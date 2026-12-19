@@ -31,12 +31,17 @@ caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guar
 
 caso('a regra fica no banco: cada porta chama só a sua função', () => {
   const consultas = w => w.nodes.filter(x => x.type === 'n8n-nodes-base.postgres' && x.name !== 'Anotar que rodou bem').map(x => x.parameters.query);
-  assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_receber_evento($1, $2::jsonb, $3::integer, $4) AS r;']);
-  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, $2::jsonb, $3::integer) AS r;']);
-  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, $2::jsonb, $3::integer, $4) AS r;']);
-  assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT ml.api_trabalhar_eventos() AS r;', 'SELECT ml.leads_para_avisar() AS l;',
-    'SELECT ml.leads_avisados($1::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
-    'SELECT ml.respostas_para_avisar() AS r;', 'SELECT ml.escaladas_para_lembrar() AS r;']);
+  assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_receber_evento($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer) AS r;']);
+  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT t.r, ml.mesma_pessoa_do_site() AS mp FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;', 'SELECT ml.leads_para_avisar() AS l;',
+    'SELECT ml.leads_avisados(NULLIF($1, \'\')::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
+    'SELECT ml.respostas_para_avisar() AS r;', 'SELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;']);
+  // O "Separar os avisos" só deixa passar o pedido de orçamento (DEC-267) e a mesma pessoa da ficha do site (DEC-452).
+  const separar = j => new Function('$input', no(w93, 'Separar os avisos').parameters.jsCode)({ first: () => ({ json: j }) }).map(x => x.json.evento);
+  assert.deepEqual(separar({ r: { avisos: [{ evento: 'orcamento_pedido', detalhe: 'x' }, { evento: 'lead_novo' }, { evento: 'mesma_pessoa', detalhe: { a: 1 } }] },
+    mp: { avisos: [{ evento: 'mesma_pessoa', detalhe: { sugestao_id: 1 } }, { evento: 'orcamento_pedido', detalhe: { a: 1 } }, { evento: 'mesma_pessoa', detalhe: 'texto' }] } }),
+    ['orcamento_pedido', 'mesma_pessoa']);
   // O 93 só chama o 30, com o aviso do pedido de orçamento (DEC-267) e o lead novo, e o 21, com a vez do chat do site
   // (DEC-284), a resposta de um contato (DEC-353) e o lembrete da escalada esperando (DEC-426); nada de fora.
   assert.deepEqual(w93.nodes.filter(x => x.name !== 'Anotar que rodou bem').map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.if', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.stickyNote']);
@@ -73,7 +78,7 @@ caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () =
 
 caso('o 81: no MCP, só a ação e o nome, e a regra no banco', () => {
   assert.equal(w81.settings.availableInMCP, true);
-  assert.equal(no(w81, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point($1::jsonb) AS r;');
+  assert.equal(no(w81, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point(NULLIF($1, \'\')::jsonb) AS r;');
   const r = rodar(w81, 'Preparar o pedido', { body: { acao: ' ligar ', nome: 'teste.eventos', marca: 'avx', ligado: true } })[0].json;
   assert.deepEqual(JSON.parse(r.pedido), { acao: 'ligar', nome: 'teste.eventos' });
 });

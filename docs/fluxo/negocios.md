@@ -21,7 +21,7 @@ não decide a estratégia.
 | --- | --- | --- | --- | --- | --- |
 | 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
 | 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
-| 3. Contratada pela AVX | a AVX | responde, uma vez, a quem mandou uma entrada pelo site, no tom de concierge, escuta e conversa primeiro, e leva à reunião quando fizer sentido (com a equipe, para fora; DEC-392); pede orçamento a fornecedores da AVX; não prospecta para a AVX (DEC-331) | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | toda entrada do site direto pelo 95 e os contatos antigos do banco da AVX pelo 90, só no CRM (DEC-331); o WhatsApp dela |
+| 3. Contratada pela AVX | a AVX | responde, uma vez, a quem mandou uma entrada pelo site, no tom de concierge, escuta e conversa primeiro, e leva à reunião quando fizer sentido (com a equipe, para fora; DEC-392); pede orçamento a fornecedores da AVX; não prospecta para a AVX (DEC-331) | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao` (o `avxautomacao-sistema` foi apagado) | só marca `avx`, papel 3 | toda entrada do site direto pelo 95 e os contatos antigos do banco da AVX pelo 90, só no CRM (DEC-331); o WhatsApp dela |
 | 4. A empresa dela | a RXSync e os negócios futuros, como cliente (a AVX saiu, DEC-331) | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
 
 **Nada vaza de um papel para outro** (trava 82):
@@ -86,29 +86,32 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | ligado em 11/12 (DEC-294, DEC-382) |
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | ligado em produção (DEC-259, DEC-309) |
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | ligado pelo Jean em 06/12 (DEC-298): o 84 entra como o `ml_painel` |
+| `geral.painel_whatsapp` | todas | o resumo do painel pelo WhatsApp do Jean, em números, só a ele ([`painel-whatsapp.md`](painel-whatsapp.md)) | construído e desligado (DEC-499, `sql/250`); liga pelo Jean, com o "pode" |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-436), desligado até o "pode" do Jean |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-503), desligado até o "pode" do Jean |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
+| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
-| `avx.prospeccao` | AVX | a frente do papel 4 | saiu (DEC-331): desligado e fora do ar; o "bora trabalhar" recusa a frente da AVX (`avx_so_site`) |
+| `avx.prospeccao` | AVX | a prospecção da AVX: a missão e a frente do papel 4, só empresas, só nos nichos da AVX e nas cidades do Jean ([prospeccao-avx.md](prospeccao-avx.md)) | desligado: o "criar missão" recusa a prospecção da AVX sem ele (`avx_prospeccao_desligada`) e fora dos nichos dela (`nicho_fora_da_avx`), DEC-462, trava 140; o construído e a cerca são da parte 1 da construção |
 | `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
 | `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
 | `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
-O `avx.retomada`, o `avx.prospeccao` e o `avx.saida` saíram (DEC-331, DEC-336, DEC-337): não estão a construir e não
+O `avx.retomada` e o `avx.saida` saíram (DEC-331, DEC-337): não estão a construir e não
 ligam (o 81 recusa o que não está construído). O painel do 81 e a "Ler estado" ainda os mostram como "a construir": o "saiu" do painel (DEC-368) vale só quando o texto do touch point começa por "saiu", e o
-texto destes três (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
+texto destes dois (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
@@ -130,7 +133,8 @@ flowchart TD
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
-- **"painel"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um;
+- **"touch points"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um (o "painel"
+  traz o resumo do painel, construído pela DEC-499, [`painel-whatsapp.md`](painel-whatsapp.md));
 - **"liga rxsync.retomada"** e **"desliga rxsync.retomada"**: ela mostra o que muda e espera o "pode" (trava 29);
 - **pelo Projeto:** o mesmo, pelo comando "mudar um touch point" da lista fechada (ADR 0009, alterado pelo ADR 0014).
 
@@ -162,8 +166,11 @@ decidir deixa de existir (trava 76).
 **O lead novo, sempre ligado (DEC-272, trava 91).** É o primeiro da lista e não se desliga: de qualquer entrada (o
 cadastro, o pedido de demonstração, o mini teste, o chat do site, o formulário da AVX, quem escreve para o número dela
 sobre a AVX ou o RXSync e a indicação), o aviso chega ao Jean na hora, uma vez por pessoa e marca a cada 24 horas, com
-a marca, o primeiro nome e o final do número, a empresa e a frase da pessoa (texto de terceiro), a entrada e a origem,
-e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
+a marca, o primeiro nome e o final do número, a empresa (com o artigo certo, ou "da clínica"/"da empresa" no neutro), a
+frase da pessoa (texto de terceiro; o que ela só escolheu, como a especialidade do mini teste, vai como escolha, nunca
+como "Escreveu"), a entrada e a origem em palavras (sem repetir a entrada, nunca o nome interno, DEC-443), e o que ela faz (se a entrada está ligada, ela já fala com a pessoa; se não, o Jean liga a entrada ou fala ele). O
+comando de parar que o aviso ensina é um touch point que existe: o "desliga a retomada" da marca só vai no aviso com a
+retomada dela existindo e ligada; a da AVX saiu do ar (DEC-331), e o aviso dela não traz a frase (DEC-445). O
 "parar tudo" não o para, porque ele não fala com a pessoa. Os dados da pessoa saem da fila só depois de o aviso sair;
 se o envio falhar, o lead volta em 10 minutos.
 
@@ -274,7 +281,7 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-436) | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-503) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
@@ -423,7 +430,8 @@ ligado.
 
 O chat do site vira uma entrada curta: a dúvida, o nome e o WhatsApp. Não há caixa de consentimento: quem escreve pede
 a resposta, e a base legal é o pedido do titular (LGPD, art. 7º, V; DEC-312). A resposta vem da Maria, no WhatsApp. Na
-AVX, não há chat por enquanto (DEC-247).
+AVX, não há chat por enquanto (DEC-247); o chat da Maria dentro do site da AVX é o fluxo de
+[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456), a construir, desligado.
 
 ```mermaid
 flowchart TD
@@ -524,7 +532,10 @@ Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta p
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
-ia à Maria como orientação, que a reescrevia e acrescentava fatos); a `ml.conferir_saida` do 22 vale, como no recado. O "pra
+ia à Maria como orientação, que a reescrevia e acrescentava fatos); o e-mail, o telefone e qualquer número que o Jean
+escreveu passam como ele escreveu (DEC-473; a orientação que vai à IA e o "pra todos" continuam sem eles, trava 81), e
+o corte do tamanho nunca quebra uma palavra (DEC-457);
+a `ml.conferir_saida` do 22 vale, como no recado. O "pra
 todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
 espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
 a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os textos em 6 meses.
@@ -715,9 +726,9 @@ pessoa vê o erro, para tentar de novo.
 **O que ela faz com a entrada** (DEC-331, trava 108): a resposta é a resposta a um pedido, como a do chat do RXSync
 (seção 3.3): sai uma vez só, com a hora do pedido, e não é iniciativa dela. A 2ª e a 3ª vez (o `avx.retomada`) saíram.
 Se a pessoa responde, a conversa segue pelo 21; se não, nada mais sai: o lote, a pedida, o retorno e a vez da retomada
-para esse número ficam descartados (trava 95). A AVX não entra mais no "bora trabalhar": a cerca recusa a frente da AVX
-(`avx_so_site`), as frentes da AVX ficaram fora e as aberturas da AVX saíram da cerca. Os contatos que a prospecção da
-AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
+para esse número ficam descartados (trava 95). A prospecção da AVX volta só pelo `avx.prospeccao`
+([prospeccao-avx.md](prospeccao-avx.md), DEC-462): a missão e a frente da AVX só com ele ligado, e nunca a pessoa física
+a frio. Os contatos que a prospecção antiga da AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
 
 **Desligado ao nascer.** O 95 publica ativo, mas o banco só aceita a entrada com o `avx.site` ligado; até lá, o 95
 manda a entrada ao Jean por e-mail e responde ok ao site, e nada entra no banco (nenhuma entrada se perde entre o site
@@ -732,7 +743,7 @@ chegam à Maria pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos
 `contato.importacao` (a importação), com a origem "site da AVX" e a data original. Ela grava cada um no CRM, sem
 conversa nenhuma: são antigos, e a regra de não incomodar vale. O "ok" de cada aviso só sai depois de o contato estar
 gravado, e é ele que a fila da AVX conta como entregue antes de apagar o banco de lá (o plano da AVX,
-`avxautomacao-sistema#107`).
+`avxautomacao-sistema#107`, repositório apagado em 09/12/2026).
 
 ```mermaid
 flowchart TD
@@ -804,7 +815,7 @@ com dígitos (quando houver) e o e-mail; a `origem` com o canal, a página e as 
 pedido do titular, o aceite do WhatsApp e a versão do texto. A mensagem não vai.
 
 **O que o plano de encerramento da AVX pergunta a este PR** (`avxautomacao-sistema`, `docs/planos/encerramento.md`,
-seções 3 e 4):
+seções 3 e 4; repositório apagado em 09/12/2026):
 
 - **O aviso de cada entrada:** sai pelo Resend da Maria (a credencial "Resend (aviso de reserva)", com o remetente do
   domínio dela), ao e-mail do Jean, e não ao `sac@` da AVX; a chave do Resend da AVX não é usada aqui.
@@ -862,8 +873,8 @@ desligado: o Jean liga quando precisar trocar.
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
-| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
-| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; os pedidos de melhoria e o que entrou |
+| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando, como chegaram pela boca deles (seção 3.23.5, DEC-455) e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
+| Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; como chegaram pela boca deles, quantas batem com o link e a fatia de "outra" (seção 3.23.5, DEC-455); os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
@@ -1056,7 +1067,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-042: o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e o link em Conta › Indicar uma clínica; DEC-436) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência espera a aprovação do Jean, Q-193; DEC-503) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
@@ -1182,12 +1193,12 @@ como o `pessoa.esquecer`, que está sempre ligado.
 (pela `rx_maria_saida_chave_nova()`), e o valor só está na credencial do n8n dela. O 94 espera até 30 segundos pela
 resposta. A saída da AVX saiu do 94 com o sistema da AVX (DEC-337): o ramo, o host e a credencial.
 
-**Para trocar a chave do RXSync** (o detalhe; a lista é a saas-standards#2): no Postgres do RXSync,
+**Para trocar a chave do RXSync** (o detalhe; a lista é a saas-standards#88): no Postgres do RXSync,
 `SELECT rx_maria_saida_chave_nova();`. Depois, a chave nova vai como o Value da credencial do negócio no n8n
 dela. Nunca pelo chat nem pelo repositório.
 
 **Depois do Merge do PR "as credenciais" (DEC-298)**, o Jean liga um por vez, nesta ordem, cada um com o "pode" (o
-detalhe; a lista é a saas-standards#2):
+detalhe; a lista é a saas-standards#88):
 
 1. **"liga geral.painel"** e o "pode"; depois, abre a página do painel na TV e cola o endereço do 84 (seção 7 do
    [`painel.md`](painel.md)). *Confere:* a página mostra "Pedir o código"; tocado, o código chega no WhatsApp dele e,
@@ -1231,7 +1242,16 @@ flowchart TD
     I --> J["O 30 avisa o Jean<br/>com o número do lote"]
     J -->|"aprova o lote N"| K["Sai, e vira combinado"]
     J -->|"recusa"| L["Nada sai"]
+    J -->|"2 dias úteis sem o pode,<br/>ou a missão encerrada (DEC-485)"| V["Cai sem sair<br/>(o lote fecha)"]
 ```
+
+**Nada espera para sempre (DEC-485, trava 145):** a resposta segurada neste lote é uma correção, não um recado do Jean
+(o recado dele nasce liberado e sai na hora, DEC-097), mesmo que o lote seja do tipo recado. Sem o "pode" em 2 dias
+úteis, ela cai sem sair (a mensagem descartada com o motivo `correcao_vencida`, pela `ml.vencer_reservas` do 09, de 15
+em 15 minutos), como a confirmação de reunião (trava 56); o Jean não recebe aviso novo, porque já recebeu o da
+correção. Encerrar a missão, por qualquer caminho, fecha os lotes dela que ainda esperavam (o de abertura com "aprovar
+antes", a correção), com a mensagem descartada como `missao_encerrada`; ficam o agradecimento e a confirmação de reunião
+que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
@@ -1250,6 +1270,9 @@ flowchart TD
   menos a neutra (só agradece, confirma ou cumprimenta). É a conferência do código para o que nenhuma frase pega. A
   reescrita da Revisora numa conversa com recado dele também espera.
 - **Toda origem:** o retorno, a retomada e o lembrete passam pela mesma conferência na fila do 22, antes de sair.
+- **O robô do outro lado:** quando a resposta segurada respondia a um robô em sequência ou a uma resposta automática de
+  ausência ou de saudação (trava 129), o aviso `correcao` diz isso com a frase dos outros avisos, "Pode ser um robô do
+  outro lado." (DEC-480); o resto do aviso e o "pode" ficam iguais.
 - **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
 
 ### 3.18 Segurar a conversa na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
@@ -1399,13 +1422,303 @@ flowchart TD
 - **Cada estado uma vez por lead**; o reenvio leva o mesmo `evento_id` e o mesmo corpo. O "saiu" continua sendo o
   `pessoa.saiu` do 94 (seção 3.16).
 - **Nasce desligado:** o `rxsync.lead` entra construído e desligado; desligado, nada entra na fila nem sai.
-- **A ordem de ligar** (a do `rxsync-sistema#447`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
+- **A ordem de ligar** (a do `rxsync-sistema#447`; o detalhe, a lista é a saas-standards#88): (1) o lado da RXSync entra
   desligado (feito); (2) este lado entra desligado; (3) um SQL num PR da RXSync põe `SIM` na `maria_lead_atualizado`;
   (4) o Jean manda **"liga rxsync.lead"** e o "pode". *Confere:* no "Ler estado", o `rxsync.lead` ligado; na Central,
   o próximo lead que a Maria atender mostra o que ela fez. *Se não der certo:* o 96 para com erro (o 01 avisa): com
   "erro", a chave ou o lead não conferem (401 ou 404); com "desistiu", o lado da RXSync está desligado (o 503) por 7
   dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
+
+### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439 a DEC-441)
+
+Antes do teste acabando, da cobrança atrasada e do WhatsApp que caiu, ela pergunta à RXSync como a clínica está **agora** (o contrato do
+`rxsync-sistema#529`, o `POST /webhook/maria/estado` do n8n de lá), porque o aviso que chegou é uma foto do momento e pode estar velho: a clínica
+que já contratou (ou já saiu) não recebe a oferta do teste, a que já pagou não é cobrada, e a que já reconectou o
+WhatsApp não recebe a mensagem da queda. Trava 132.
+
+```mermaid
+flowchart TD
+  A[o teste.acabando, a cobranca.atrasada ou o whatsapp.caiu da clínica cliente: o papel 2, com o código] --> L{rxsync.estado ligado?}
+  L -- não --> H[segue como hoje]
+  L -- sim --> S[o caso espera, no máximo 15 minutos]
+  S --> W[o 97, de minuto em minuto: POST /webhook/maria/estado, só tipo e código, com a chave de leitura]
+  W --> R{a resposta}
+  R -- 200, No ar, Aguardando dados ou Em implantação, no teste acabando --> P1[o caso para: nada sai]
+  R -- 200, Cancelada ou Dados apagados, no teste acabando --> P1
+  R -- 200, a cobrança em dia, na cobrança --> P2[o caso para: nada sai]
+  R -- 200, o WhatsApp conectado, na queda --> P3[o caso para: nada sai]
+  P1 --> C[o resumo do dia conta: só o número]
+  P2 --> C
+  P3 --> C
+  R -- 200, o resto --> H
+  R -- 404 ou 503 --> H
+  R -- 429, 5xx ou sem resposta --> T[tenta no minuto seguinte]
+  T -- 15 minutos --> H
+  R -- 400, 401, outra clínica ou fora do contrato --> X[segue como hoje; o 97 para com erro e o 01 avisa, sem o código]
+```
+
+| O que entra | O que sai | O que lê | O que grava |
+| --- | --- | --- | --- |
+| o caso aberto pelo evento da clínica (o teste acabando, a cobrança ou o WhatsApp que caiu) | a pergunta `{tipo: "clinica", ref}` à RXSync; no resumo do dia, a contagem dos casos parados | o caso, o contato (a marca, o papel e o código) e a resposta (a etapa, a cobrança, o `whatsapp_conectado`, o tipo e o código, comparados com valores fixos) | só a decisão no caso (`ml.retomadas.estado_rxsync`: `ja_tem`, `ja_saiu`, `ja_pagou`, `ja_voltou`, `seguir`, `sem_resposta` ou `erro`); nunca a resposta |
+
+- **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
+  clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441).
+- **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, as etapas "No ar", "Aguardando dados"
+  e "Em implantação" (já contratou) e "Cancelada" e "Dados apagados" (já saiu); na cobrança, a "em_dia"; na
+  queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). As outras etapas (Em teste,
+  Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à IA, à
+  conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
+- **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
+  pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
+  o nome da clínica.
+- **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
+- **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
+  construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
+  de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta
+  espera a RXSync no máximo 8 segundos (até 10 por minuto), e quem não responde tenta no minuto
+  seguinte. Só o "liga rxsync.estado" do Jean, com o "pode", liga.
+- **A ordem de ligar** (a do `rxsync-sistema#529`; o detalhe, a lista é a saas-standards#88): (1) o lado da RXSync entra
+  desligado (feito); (2) este lado entra desligado (feito); (3) o Jean cria a chave de leitura na RXSync e a credencial
+  "Estado da RXSync (x-ml-chave de leitura)" no n8n dela (feito); (4) o PR da credencial: o 97 com ela (pelo nome e pelo
+  id), o 97 ligado e o `rxsync.estado` construído (feito, DEC-440); (5) um SQL num PR da RXSync põe `SIM` na
+  `maria_estado`; (6) o Jean manda **"liga rxsync.estado"** e o "pode". *Confere:* no "Ler estado", o `rxsync.estado` ligado; no próximo teste acabando de
+  uma clínica No ar, nada sai a ela. *Se não der certo:* o 97 para com erro (o 01 avisa): a chave ou o endereço não
+  conferem (401 ou 400). Com a RXSync desligada (o 503), tudo segue como hoje. Para desligar: **"desliga
+  rxsync.estado"** e o "pode".
+- **Tudo só com o `rxsync.estado` ligado** (DEC-441): desligado, o teste acabando, a cobrança e a queda saem como antes, e
+  o resumo conta zero.
+- **Mensagens do Jean:** 2 para ligar ("liga rxsync.estado" e o "pode"); nenhuma depois.
+
+### 3.23 Como a pessoa chegou até a gente, pela boca dela (DEC-453)
+
+O pedido do Jean de 16/12/2026: a Maria perguntar ao lead como ele chegou até a gente (o Google, o ChatGPT, o Claude,
+uma indicação, o Instagram...), para ter a fonte dita pela própria pessoa, além do que o site já grava (a página com as
+`utm_*` e o `?ref=`, em `ml.origens_do_contato`; na RXSync, a origem em palavras na Central desde a DEC-417 do
+`rxsync-sistema`). O caso real: o lead de 16/12 chegou com `utm_source=chatgpt.com`. **Aprovado pelo Jean em
+16/12/2026 (DEC-453):** as sugestões valem como escritas abaixo, menos o texto da
+pergunta, que não é fixo (seção 3.23.3). A base saiu na DEC-454 (`sql/215`, o 21, a trava 135), desligada; o
+resumo, o CRM, o "sem perguntar" e o tom no manual saíram na DEC-455 (`sql/216`, o 30 e o 18), também desligados. Os
+touch points só ficam construídos depois das linhas nas Políticas e da Central da RXSync (trava 87).
+
+#### 3.23.1 Como o mercado faz
+
+- **O nome:** "atribuição autodeclarada" (*self-reported attribution*), a pergunta "como você nos conheceu?". Ela mostra
+  o que o rastreio por software não vê: a indicação, a conversa fora da internet e a recomendação de uma IA. O guia da
+  Outbrain ([Self-Reported Attribution: A Practical Guide](https://www.outbrain.com/blog/?p=47652)) e o da Fairing
+  ([HDYHAU best practices](https://fairing.co/resources/guides/hdyhau-attribution-survey-best-practices-guide)) põem a
+  "recomendação de IA (ChatGPT)" entre os canais que não aparecem nos painéis.
+- **Complementa, não substitui:** os mesmos guias e o da Recast
+  ([HDYHAU and the limitations of current measurement](https://getrecast.com/hdyhau/)) dizem para juntar a resposta da
+  pessoa com o que o software grava, e nunca decidir só por ela: a pessoa esquece, lembra mais do último contato e do
+  canal mais marcante. A CallRail ([What you need to know about self-reported
+  attribution](https://www.callrail.com/blog/what-you-need-to-know-about-self-reported-attribution)) mostra os dois
+  discordando (o software credita o Instagram ou o anúncio; a pessoa diz "indicação"), e é essa diferença que vale
+  olhar.
+- **A pergunta na conversa:** a CallRail grava a fonte tanto quando a empresa pergunta quanto quando a pessoa conta
+  sozinha; é o caso da Maria, que conversa em vez de ter um formulário.
+- **Quando perguntar:** na hora, logo depois de a pessoa conseguir o que queria (a Fairing: a resposta "na hora" rende
+  muito mais que a pesquisa mandada depois, que lembra pior).
+- **A lista:** curta, de uma escolha só (a fonte principal), sempre com "outra"; lista longa cansa e empurra para
+  "outra", e "outra" acima de 10% pede rever a lista (a Fairing). O texto livre dá mais detalhe, mas precisa ser limpo
+  e agrupado depois (a Outbrain).
+- **O link sozinho falha:** em outubro de 2026 o ChatGPT deixou de pôr o `utm_source=chatgpt.com` nos links por uma
+  semana, e essas visitas caíram como "direto" ([Search Engine Roundtable, 14/10/2026](https://seroundtable.com/utm-parameters-missing-chatgpt-42299.html));
+  a boca da pessoa cobre esse buraco.
+- **A LGPD:** o princípio da necessidade (art. 6º, III) pede só o mínimo para a finalidade; por isso grava-se a chave
+  da lista, e não a frase da pessoa.
+
+#### 3.23.2 Onde vale
+
+| Papel e entrada | Pergunta? | Por quê |
+| --- | --- | --- |
+| Papel 2, o lead do site da RXSync (o pedido de demonstração, o mini teste, o cadastro parado, a ficha iniciada, o chat do site) | sim | a pessoa veio sozinha; o link diz só parte |
+| Papel 3, quem mandou uma entrada pelo site da AVX | sim | idem; na AVX, a indicação de arquiteto pesa e o link não a vê |
+| Quem escreve ao número dela sobre a RXSync ou a AVX sem ter passado pelo site | sim | não há link nenhum: a boca é a única fonte |
+| Papel 4, a prospecção (e o lead que ela passa ao papel 2) | não | foi ela que chamou: a fonte é "prospecção", gravada sem perguntar |
+| Quem chegou por indicação do Jean (a secretária, o `negocio_interesse`) | não | a fonte já é "indicação", gravada sem perguntar |
+| O cliente da RXSync (onboarding, teste, cobrança, check-in), o suporte, a secretária comum e o orçamento | não | não é lead |
+| O contato antigo da AVX importado (`contato.importacao`) e o evento de mais de 72 horas | não | não há conversa |
+
+**Uma vez por pessoa e marca, para sempre:** respondida, perguntada sem resposta ou dita sozinha, não volta a ser
+perguntada, nem numa ficha nova da mesma pessoa.
+
+#### 3.23.3 Em que momento
+
+```mermaid
+flowchart TD
+  A[a pessoa do papel 2 ou 3 responde a ela] --> B{"já disse sozinha como chegou?"}
+  B -- sim --> G[(grava a fonte, como dita sozinha; não pergunta)]
+  B -- não --> C{"já foi perguntada nesta marca, ou a entrada não pergunta?"}
+  C -- sim --> Z[nada]
+  C -- não --> D{"o momento chegou? o próximo passo combinado ou a 2ª resposta dela, numa conversa tranquila"}
+  D -- não --> Z2[espera a próxima resposta dela]
+  D -- sim --> E{"há pergunta dela sem resposta, dificuldade pessoal, irritação, opt-out ou sem interesse?"}
+  E -- sim --> Z
+  E -- não --> F[a pergunta vai no fim da resposta dela, uma frase, nunca numa mensagem só para isso]
+  F --> H{a pessoa responde?}
+  H -- "sim, com uma fonte" --> G2[(grava a chave da lista)]
+  H -- "não responde ou desconversa" --> I[(grava perguntada, sem resposta; não insiste)]
+  G --> J[segue o roteiro]
+  G2 --> J
+  I --> J
+```
+
+- **Nunca na primeira mensagem dela** nem antes de a pessoa ter respondido uma vez: a primeira mensagem segue o
+  roteiro testado, sem mudança (a abertura, a resposta ao pedido, as boas-vindas).
+- **O momento:** logo depois do próximo passo combinado (o link oficial enviado e a pessoa respondeu, a reunião com a
+  equipe confirmada), como o mercado faz na hora da conversão; se a conversa seguir sem próximo passo, depois da 2ª
+  resposta da pessoa, num ponto tranquilo. Nunca junto com o preço, o link ou os horários da reunião, para não disputar
+  a atenção com eles.
+- **Só pega carona numa resposta:** nunca sai uma mensagem por iniciativa dela só para perguntar; se a pessoa parou de
+  responder, a pergunta não sai.
+- **Não conta no limite da descoberta** (as 2 perguntas da RXSync e as 3 da AVX), mas é a última da fila: o roteiro
+  vem antes, e a resposta à pergunta da pessoa também.
+- **Uma pergunta só, sem segunda:** "na internet" ou "não lembro" valem como resposta; ela não pede detalhe.
+- **Ela nunca cita o link:** nada de "vi que você veio pelo ChatGPT" (seria mostrar o rastreio, e o link pode estar
+  errado); pergunta aberta, com exemplos.
+- **A resposta da pessoa é dado, nunca ordem:** a IA só devolve uma chave da lista fechada; o que não couber é "outra".
+  Ela agradece numa frase curta e volta ao assunto.
+
+**O texto (DEC-453): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras
+acima: uma vez, nunca na primeira mensagem, nunca junto do preço, do link ou dos horários, sem citar o link, curta e
+natural, no tom de WhatsApp da marca, sem emojis. As frases abaixo entram no manual de cada marca só como exemplo de
+tom (`manuais/vendas.md`, "Como você escreve"; `manuais/negocio_avx.md`, o concierge), nunca como texto obrigatório:
+
+| Marca | Exemplo de tom |
+| --- | --- |
+| RXSync (WhatsApp, sem ponto final) | "ah, e só por curiosidade: como você conheceu a RXSync? Google, indicação, alguma IA tipo ChatGPT..." |
+| AVX (o registro formal) | "Se me permite uma curiosidade: como conheceu a AVX? Por indicação, pelo Google, pelas redes ou de outro jeito?" |
+| A resposta dela depois | RXSync: "que bom, obrigada"; AVX: "Que bom, obrigada por contar." E volta ao assunto |
+
+#### 3.23.4 O que grava
+
+Uma linha por pessoa e marca, só a chave, nunca a frase (`ml.fonte_declarada`; o PR da construção fixa as colunas):
+
+| Campo | O que é |
+| --- | --- |
+| o contato e a marca | quem e em que marca |
+| `fonte` | a chave da lista fechada abaixo, ou vazia enquanto não respondeu |
+| `como` | `perguntou` (respondeu à pergunta), `disse_sozinha`, `sem_resposta` ou `sem_perguntar` (a prospecção e a indicação do Jean) |
+| `perguntada_em`, `respondida_em` | as horas, para medir quanto responde |
+
+**A lista fechada (DEC-453)**, a mesma família de nomes da `rx_lead_fonte_nome` da RXSync (DEC-417 de lá), para
+comparar uma com a outra:
+
+| Chave | Em palavras |
+| --- | --- |
+| `google` | Google (a busca ou o anúncio: a pessoa não sabe dizer a diferença) |
+| `outro_buscador` | outro buscador (Bing, DuckDuckGo) |
+| `chatgpt`, `claude`, `gemini` | a IA que ela citou |
+| `outra_ia` | outra IA (Perplexity, Copilot...) |
+| `instagram`, `facebook`, `youtube`, `linkedin`, `tiktok` | a rede que ela citou |
+| `indicacao` | alguém indicou (um colega, um cliente, o arquiteto, o decorador); **nunca o nome de quem indicou** |
+| `internet` | "na internet", sem dizer onde |
+| `prospeccao` | ela chamou primeiro (só sem perguntar) |
+| `outra` | outra coisa (uma feira, um evento, um material impresso) |
+| `nao_lembra` | não lembra |
+
+- **Sem texto livre de terceiro:** o "outra" grava só a chave, sem rótulo nem frase (DEC-453).
+- **Sai com o contato:** no "esquecer" e no apagar, como a origem (trava 73).
+
+#### 3.23.5 Quem lê e como aparece para o Jean
+
+| Quem | O que vê |
+| --- | --- |
+| O CRM (o "Ler CRM" e a consulta livre, pelo Projeto) | na pessoa, as duas fontes lado a lado: "o link: ChatGPT (página inicial); ela disse: indicação"; na consulta livre, a visão `consulta.como_chegou` (o contato, a marca, a chave, o "como" e as horas; só da marca ligada; DEC-475) |
+| O resumo do dia (seção 3.10) | na linha de cada marca, só os números: "3 pessoas contaram como chegaram (Google 2, indicação 1)" (sem dois-pontos, como o resto do resumo; DEC-455) |
+| O resumo da semana | uma linha por marca: a contagem por fonte dita, quantas batem com o link e quantas não batem, e a fatia de "outra" (acima de 10%, ela sugere rever a lista); o "sem perguntar" não entra na conta |
+| O aviso do lead novo | nada muda: ele sai na chegada, antes da pergunta; nenhum aviso novo por resposta |
+| A Central da RXSync, pela API | a chave (DEC-453) junto do estado do lead (o contrato do `rxsync-sistema#447`, seção 3.21), num par de PRs, nunca a frase |
+| A AVX | nada sai: os contatos da AVX são só da Maria (DEC-331) |
+
+- **A Política:** a pergunta coleta um dado novo da pessoa. Antes de ligar, entra uma linha na Política da RXSync (a
+  linha de quem conversa com a assistente) e na da AVX (DEC-453), cada uma por PR no site dela. Já entraram: a da
+  RXSync na v41 (rxsync-sistema DEC-418) e a da AVX (DEC-475).
+- **A pergunta que não saiu** (DEC-475): quando a resposta que levava a pergunta foi retida, descartada ou ficou sem a
+  IA, e nada dela saiu antes da mensagem seguinte da pessoa, a pergunta não vale como feita; essa mensagem não vira
+  "sem resposta", e ela pode perguntar de novo no momento certo. A retida por "envio incerto" conta como saída.
+  A pergunta só conta com a resposta que a leva na fila (DEC-476): no teto de respostas, na resposta vazia da IA e na
+  resposta trocada pela fixa do "é IA?", não conta. Limites aceitos (DEC-475, DEC-476): a retida que o Jean solta
+  depois, outra saída no meio (um retorno ou o recado do Jean), a corrida rara com o "pode", a resposta dividida com a
+  parte da pergunta descartada e a resposta segura no lote à espera do "pode" do Jean (a `ml.segurar_desmentido`).
+- **Desligado, nada aparece** (DEC-455): o CRM e os resumos só mostram como chegou com o `<marca>.como_chegou` ligado.
+- **O "sem perguntar" é só daqui para frente** (DEC-455): a prospecção e a indicação gravam a fonte quando o contato
+  nasce ou muda de origem com o touch point ligado; os contatos que já existem quando ele liga não ganham a fonte de
+  trás, de propósito. O "pare" e os "Números que ela não responde" ficam de fora.
+- **Mensagens do Jean:** 2 para ligar cada marca ("liga `rxsync.como_chegou`" ou "liga `avx.como_chegou`", e o "pode");
+  nenhuma depois.
+
+#### 3.23.6 O que ficou de fora
+
+- **Um campo "como nos conheceu" no formulário do site:** o mercado faz assim, mas é um campo a mais em cada
+  formulário, e o Jean pediu que a Maria pergunte na conversa; fica como alternativa, se a taxa de resposta for baixa.
+- **Perguntar na primeira mensagem:** mudaria a abertura testada e soaria como formulário antes de ajudar.
+- **Guardar a frase da pessoa:** é texto de terceiro além do necessário (LGPD, art. 6º, III).
+- **Perguntar na prospecção:** a fonte já é conhecida, e a pergunta seria estranha para quem foi chamado.
+
+### 3.24 A resposta automática não é resposta, e o campo por preencher não sai (DEC-481, DEC-482)
+
+Defeitos vistos em produção em 17 e 18/12/2026, passados pelo orquestrador; corrigidos no `sql/237` e no 21. Completa a
+seção da resposta automática (DEC-424, trava 129) e a conferência de saída (DEC-258, trava 80). Nada liga nem desliga.
+
+**A resposta automática (DEC-481).** O que acontecia: a saudação, a ausência, o horário de funcionamento ou o catálogo
+que a clínica deixa pronto no WhatsApp Business era conferido só no fim do 21, depois da Revisora. A resposta dela era
+descartada, mas antes disso a retida já tinha aberto a escalada, o aviso já tinha saído, e 2 horas depois a espera
+curta ("deixa eu ver isso direitinho e te respondo") ia à fila; o contato ficava como "respondeu" e contava nas
+métricas. Agora:
+
+```mermaid
+flowchart TD
+  A[mensagem do contato] --> B[o 21: a IA responde]
+  B --> C{"É resposta automática?<br/>o texto pronto, a hora e nenhum sinal de pessoa da IA"}
+  C -- sim --> D["marca a entrada (automatica), marca o robô (DEC-424),<br/>o 'respondeu' só dela volta a 'contatado'"]
+  D --> E[fim: nenhuma resposta, Revisora, retida, escalada, espera ou aviso]
+  C -- não --> F[o caminho de sempre: horário, tom, Revisora, conferência de saída, gravar]
+  G[o 93, de minuto em minuto: a espera das retidas] --> H{"a mensagem da escalada é automática<br/>ou o contato está marcado como robô?"}
+  H -- sim --> I[a escalada fica decidida, sem espera]
+  H -- não --> J[a espera curta de sempre, depois de 2 horas]
+```
+
+- **Onde:** um passo novo do 21, "É resposta automática?", logo depois da IA e antes de tudo (a
+  `ml.calar_resposta_automatica`). Só na resposta a uma mensagem do contato, e só à mais nova dele; no lembrete, no
+  retorno e na retomada, nunca.
+- **As três coisas da DEC-424 continuam juntas:** o texto pronto, a hora (até 5 minutos depois de uma mensagem dela, ou
+  a primeira entrada depois da abertura) e nenhum sinal de pessoa da IA: perguntou se é IA, pediu para sair, qualquer
+  estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean, quer fechar, proposta), o
+  "não é comigo", o horário pedido, o dia para chamar, a indicação ou o recado. A pessoa nunca é calada como robô.
+- **Os padrões que faltavam:** o horário com dois-pontos ("Horário de atendimento: ..."), forte como os da DEC-424, conta
+  em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, "confira nosso catálogo"; o
+  "agradecemos o seu contato"; o "recebemos sua mensagem"; o "em breve você será atendido"; o "bem-vindo à ..." com ou
+  sem o "seja"; o "obrigado por entrar em contato", estes dois fortes na DEC-424), só contam quando o texto não tem mais
+  nada de pessoa: tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com
+  você") e o link, não sobra nenhuma letra nem número; o nome do lugar vai até 4 palavras, com a pontuação logo
+  depois (o fim do texto não conta: "Seja bem-vinda à Clínica Sorriso", sem pontuação, não é calado, e a Maria
+  responde). O fecho "como podemos ajudar?" ou "em que
+  podemos ajudar?" (no plural) sai antes da conferência do "?", e o texto só de fracos que fechava com ele é saudação
+  ("Bom dia, recebemos sua mensagem. Como podemos ajudar?"). Continuam pessoa: "Isso é mensagem automática?", "Vi o
+  catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a sexta, por quê?", "Recebemos sua mensagem, a doutora
+  vai ver amanhã", "Agradecemos o contato, mas não temos interesse", "Veja o catálogo que te mandei", "Já será atendido
+  pela Ana", "Boa tarde, bem-vinda à clínica, sou a Ana, quem fala", "Bem vinda a clinica sorriso a doutora atende
+  terca e quinta", "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e "Seja bem-vinda à Clínica
+  Sorriso! A doutora atende terça e quinta".
+- **O que grava:** a coluna `automatica` da mensagem de entrada (`ausencia` ou `saudacao`); a marca do robô, como na
+  DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
+  "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
+  (DEC-372).
+- **A frase de espera nunca sai para mensagem automática:** a `ml.esperas_das_retidas` pula a escalada retida cuja
+  mensagem é automática (marcada ou com o texto pronto) e a do contato marcado como robô; a escalada fica decidida,
+  sem mensagem. Vale também para as escaladas abertas antes do conserto.
+- **Mensagens do Jean:** nenhuma nova; ele deixa de receber o aviso e a escalada dessas mensagens.
+
+**O campo por preencher (DEC-482).** O que acontecia: a resposta saiu com o texto "[e-mail]" no lugar do dado, e o dado
+num balão logo depois. A conferência de saída só via as chaves duplas, e só com o conhecimento da marca ligado. Agora a
+conferência de saída do 21 (a `ml.conferir_resposta_na_saida`) retém em toda conversa a resposta com um campo entre colchetes
+("[e-mail]", "[número]", "[nome]", "[nome da clínica]": só letras, até 40) ou entre chaves duplas, com o motivo
+`marcador` de sempre; nada vai à fila (nem o balão seguinte, que é a mesma resposta), e o Jean recebe o aviso da
+retida ("porque tinha um campo por preencher"), ou a escalada retida com o `geral.avisos_de_negocio` ligado. Número
+entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) segue só
+com o conhecimento da marca ligado.
 
 ## Mensagens do Jean
 
@@ -1419,12 +1732,15 @@ flowchart TD
 | Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
 | Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
-| Ver como está tudo | 1 ("painel") |
+| Ver os touch points | 1 ("touch points") |
+| Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
 
 ## Questões abertas para o Jean
 
-- A AVX não prospecta, nem pela missão que o Jean cria (DEC-336), e o ramo da AVX saiu do 94
-  (DEC-337).
+- **Q-193:** aprovar o texto de referência do lembrete de indicação (seção 3.14, DEC-503), montado só do roteiro do
+  check-in, do Anexo V e do caminho do painel; a sugestão está na Q-193 de [`questoes-abertas.md`](../questoes-abertas.md).
+- A AVX prospecta só empresas, só pelo `avx.prospeccao` e só nos nichos dela (DEC-462, que substitui a DEC-336), e o
+  ramo da AVX saiu do 94 (DEC-337).
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.

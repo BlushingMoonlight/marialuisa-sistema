@@ -1,6 +1,7 @@
 // Teste: a publicação tenta de novo sozinha quando a conexão com o n8n nem abriu (scripts/n8n_api.mjs, DEC-380), com
-// espera entre as tentativas, e nunca repete a gravação que pode ter chegado ao n8n. O fetch e a espera são de mentira
-// (nada sai do computador). Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/publicar_tenta_de_novo.mjs
+// espera entre as tentativas, e só repete a gravação que pode ter chegado ao n8n quando ela diz como (idempotente, ou
+// relendo o estado antes, DEC-444). O modo longo da Action (8 minutos, 30 s de conexão) também. O fetch e a espera são
+// de mentira; o tempo de conexão é testado com um servidor local (nada sai do computador). Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/publicar_tenta_de_novo.mjs
 import assert from 'node:assert/strict';
 process.env.N8N_URL = 'https://n8n.exemplo.invalid'; process.env.N8N_API_KEY = 'chave-de-mentira';
 const m = await import('../../scripts/n8n_api.mjs');
@@ -65,18 +66,109 @@ await caso('outro erro (não de conexão) não é repetido', async () => {
   assert.equal(chamadas.length, 1);
 });
 
-await caso('o n8n_00 (o SQL e os manuais, DEC-383) também tenta de novo no ConnectTimeout, e não repete o que caiu no meio', async () => {
+await caso('o n8n_00 (o SQL e os manuais, DEC-383) também tenta de novo no ConnectTimeout, e repete o que caiu no meio (o 00 relê, DEC-444)', async () => {
   process.env.ACTIONS_ID_TOKEN_REQUEST_URL = 'https://prova.exemplo.invalid/token'; process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN = 'pedido-de-mentira';
   const z = await import('../../scripts/n8n_00.mjs');
   // A prova do GitHub (GET) e o webhook (POST): o primeiro de cada um esgota o tempo de conexão.
-  let r = preparar([erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, { value: 'prova' }), erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, { ok: true })]);
+  // Cada tentativa do webhook pede uma prova nova (DEC-444): prova (falha, passa), webhook (falha), prova, webhook.
+  let r = preparar([erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, { value: 'prova' }), erroDeConexao('UND_ERR_CONNECT_TIMEOUT'),
+    resposta(200, { value: 'prova2' }), resposta(200, { ok: true })]);
   const out = await z.pedir00({ arquivo: 'sql/999_inventado.sql' });
-  assert.equal(out.ok, true); assert.equal(r.chamadas.length, 4); assert.equal(r.esperas.length, 2);
-  assert.match(r.chamadas[3], /^POST .*\/webhook\/aplicar-sql$/);
-  // O webhook que caiu no meio pode ter aplicado o SQL: não é repetido.
-  r = preparar([resposta(200, { value: 'prova' }), erroDeConexao('ECONNRESET'), resposta(200, { ok: true })]);
-  await assert.rejects(z.pedir00({ arquivo: 'sql/999_inventado.sql' }), /fetch failed/);
-  assert.equal(r.chamadas.length, 2);
+  assert.equal(out.ok, true); assert.equal(r.chamadas.length, 5); assert.equal(r.esperas.length, 2);
+  assert.match(r.chamadas[4], /^POST .*\/webhook\/aplicar-sql$/);
+  // O webhook que caiu no meio é repetido (DEC-444): o 00 espera a vez e confere a ml.sql_aplicados antes de rodar, e o
+  // 03 regrava a mesma cópia. Cada tentativa pede uma prova nova do GitHub.
+  r = preparar([resposta(200, { value: 'prova' }), erroDeConexao('ECONNRESET'), resposta(200, { value: 'prova2' }), resposta(200, { ok: true, resultado: 'ja_aplicado' })]);
+  const de_novo = await z.pedir00({ arquivo: 'sql/999_inventado.sql' });
+  assert.equal(de_novo.ok, true); assert.equal(r.chamadas.length, 4);
+  assert.match(r.chamadas[2], /token\?audience=ml-aplicar-sql$/, 'a segunda tentativa não pediu uma prova nova');
+});
+
+// --- DEC-444: a conexão que caiu no meio, as respostas do proxy, o modo longo e o tempo de conexão ---
+
+await caso('a gravação que caiu no meio, com "conferir": relê o n8n; se já valeu, não repete', async () => {
+  let lidas = 0;
+  const { chamadas } = preparar([erroDeConexao('ECONNRESET'), resposta(200, {})]);
+  const r = await m.api('POST', '/workflows/x/activate', undefined, { conferir: async () => { lidas++; return { ja: true }; } });
+  assert.deepEqual(r, { ja: true }); assert.equal(chamadas.length, 1); assert.equal(lidas, 1);
+});
+
+await caso('a gravação que caiu no meio, com "conferir": se não valeu, repete depois de reler', async () => {
+  const { chamadas } = preparar([erroDeConexao('UND_ERR_HEADERS_TIMEOUT'), resposta(200, { active: true })]);
+  const r = await m.api('POST', '/workflows/x/activate', undefined, { conferir: async () => undefined });
+  assert.deepEqual(r, { active: true }); assert.equal(chamadas.length, 2);
+});
+
+await caso('a gravação idempotente (o PUT do workflow inteiro) repete sem reler', async () => {
+  const { chamadas } = preparar([erroDeConexao('ECONNRESET'), resposta(200, { id: 'x' })]);
+  assert.deepEqual(await m.api('PUT', '/workflows/x', { name: 'y' }, { idempotente: true }), { id: 'x' });
+  assert.equal(chamadas.length, 2);
+});
+
+await caso('o POST que cria: caiu no meio e o workflow já nasceu no n8n; fica com ele e não cria outro (jaValeu.criado)', async () => {
+  const { chamadas } = preparar([erroDeConexao('ECONNRESET'),
+    resposta(200, { data: [{ id: 'novo1', name: '50 - Teste - Inventado', isArchived: false }] })]);
+  const r = await m.api('POST', '/workflows', { name: '50 - Teste - Inventado' }, { conferir: m.jaValeu.criado('50 - Teste - Inventado') });
+  assert.equal(r.id, 'novo1');
+  assert.equal(chamadas.filter(c => c.startsWith('POST')).length, 1, 'criou duas vezes');
+});
+
+await caso('o POST que cria: caiu no meio e o workflow não nasceu; cria de novo', async () => {
+  const { chamadas } = preparar([erroDeConexao('ECONNRESET'), resposta(200, { data: [] }), resposta(200, { id: 'novo2' })]);
+  const r = await m.api('POST', '/workflows', { name: '50 - Teste - Inventado' }, { conferir: m.jaValeu.criado('50 - Teste - Inventado') });
+  assert.equal(r.id, 'novo2'); assert.equal(chamadas.filter(c => c.startsWith('POST')).length, 2);
+});
+
+await caso('o 503 do proxy (o n8n não está atrás) repete até a gravação; o 502 e o 504 só a leitura ou quem diz como', async () => {
+  let r = preparar([resposta(503, {}), resposta(200, { id: 'x' })]);
+  assert.deepEqual(await m.api('POST', '/workflows', {}), { id: 'x' }); assert.equal(r.chamadas.length, 2);
+  for (const st of [502, 504]) {
+    r = preparar([resposta(st, {}), resposta(200, {})]);
+    await assert.rejects(m.api('POST', '/workflows/x/activate'), new RegExp('HTTP ' + st));
+    assert.equal(r.chamadas.length, 1, st + ' repetiu a gravação sem cuidado');
+    r = preparar([resposta(st, {}), resposta(200, { ok: 1 })]);
+    assert.deepEqual(await m.api('GET', '/workflows/x'), { ok: 1 });
+  }
+});
+
+await caso('o modo longo (a Action): esperas crescentes, 8 tentativas, até 8 minutos no total do processo', async () => {
+  m.config.esperaMaxMs = 480000; m._zerarEspera();
+  try {
+    const roteiro = Array.from({ length: 9 }, () => erroDeConexao('UND_ERR_CONNECT_TIMEOUT'));
+    let r = preparar(roteiro);
+    await assert.rejects(m.api('GET', '/workflows'), /fetch failed/);
+    assert.equal(r.chamadas.length, m.ESPERAS_LONGAS_MS.length + 1);
+    const total = r.esperas.reduce((a, b) => a + b, 0);
+    assert.ok(total <= 480000 && total >= 420000, 'o total das esperas foi ' + total);
+    for (let i = 1; i < r.esperas.length; i++) assert.ok(r.esperas[i] >= r.esperas[i - 1]);
+    // O teto é do processo: com os 8 minutos gastos, a próxima falha não espera mais.
+    r = preparar([erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), resposta(200, {})]);
+    await assert.rejects(m.api('GET', '/workflows'), /fetch failed/);
+    assert.equal(r.esperas.length, 0);
+    // Um passo que voltou depois de 3 falhas passa, gastando só o que esperou.
+    m._zerarEspera();
+    r = preparar([erroDeConexao('UND_ERR_CONNECT_TIMEOUT'), erroDeConexao('ECONNREFUSED'), resposta(503, {}), resposta(200, { data: [] })]);
+    assert.deepEqual(await m.api('GET', '/workflows'), { data: [] });
+    assert.deepEqual(r.esperas, m.ESPERAS_LONGAS_MS.slice(0, 3));
+  } finally { m.config.esperaMaxMs = 0; m._zerarEspera(); }
+});
+
+await caso('o tempo de conexão escolhido (N8N_CONEXAO_S): o servidor que não completa a conexão vira ConnectTimeout', async () => {
+  const net = await import('node:net'); const http = await import('node:http');
+  // Aceita a conexão TCP e nunca responde ao TLS: a conexão segura nunca abre.
+  const mudo = net.createServer(() => {}); await new Promise(ok => mudo.listen(0, '127.0.0.1', ok));
+  // Um servidor HTTP que responde, para ver o pedido que dá certo.
+  const certo = http.createServer((req, res) => { let b = ''; req.on('data', c => b += c); req.on('end', () => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ metodo: req.method, corpo: b })); }); });
+  await new Promise(ok => certo.listen(0, '127.0.0.1', ok));
+  m.config.conexaoMs = 300;
+  try {
+    const t0 = Date.now();
+    await assert.rejects(m._buscarComTempoDeConexao(`https://127.0.0.1:${mudo.address().port}/api/v1/workflows`, { method: 'GET' }),
+      e => m.tipoDaFalha(e) === 'nao_abriu' && e.code === 'UND_ERR_CONNECT_TIMEOUT');
+    assert.ok(Date.now() - t0 < 5000, 'o tempo de conexão não valeu');
+    const r = await m._buscarComTempoDeConexao(`http://127.0.0.1:${certo.address().port}/x`, { method: 'POST', body: JSON.stringify({ a: 1 }) });
+    assert.equal(r.status, 200); assert.deepEqual(await r.json(), { metodo: 'POST', corpo: '{"a":1}' });
+  } finally { m.config.conexaoMs = 0; mudo.close(); certo.close(); }
 });
 
 if (falhas) { console.log(`\n${falhas} caso(s) falharam.`); process.exit(1); }

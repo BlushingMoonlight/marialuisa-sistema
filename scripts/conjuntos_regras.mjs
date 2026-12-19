@@ -7,6 +7,7 @@
 //   Analista: o 83 (o caso num bloco marcado como dado, DEC-280).
 // Uso: node scripts/conjuntos_regras.mjs --gravar | --conferir   (a Action "Conferir n8n e SQL" roda o --conferir)
 import fs from 'node:fs';
+import { mesmoConteudo } from './conteudo_json.mjs';
 const wf = nome => JSON.parse(fs.readFileSync(fs.readdirSync('n8n').filter(f => f.startsWith(nome + ' - '))
   .map(f => 'n8n/' + f)[0], 'utf8'));
 const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: o !== undefined });
@@ -20,7 +21,7 @@ export function doWorkflow(papel) {
     return { regras: r.regras, esquema: JSON.parse(r.esquema), formato: 'conversa' };
   }
   if (papel === 'pesquisadora') {
-    const r = rodar(wf('70'), 'Montar os pedidos', {}, { leads: [{ lead_id: 1, nome: 'n', nicho: 'clinicas', cidade: 'c', links: [], dados: [] }],
+    const r = rodar(wf('70'), 'Montar os pedidos', { 'Preparar a frente': { negocio: 'rxsync' } }, { leads: [{ lead_id: 1, nome: 'n', nicho: 'clinicas', cidade: 'c', links: [], dados: [] }],
       m: { modelo: 'm', empresa: 'openai' }, manual: 'M', verba: { ok: true } });
     return { regras: r.pedidos[0].regras, esquema: JSON.parse(r.pedidos[0].esquema), formato: 'empresa' };
   }
@@ -58,7 +59,7 @@ if (process.argv[1] && process.argv[1].endsWith('conjuntos_regras.mjs')) {
   let erros = 0;
   for (const papel of ['maria', 'pesquisadora', 'supervisora', 'diretora', 'revisora', 'analista']) {
     const a = `testes/papeis/${papel}.json`, j = JSON.parse(fs.readFileSync(a, 'utf8')), w = doWorkflow(papel);
-    const igual = JSON.stringify([j.regras, j.esquema, j.formato]) === JSON.stringify([w.regras, w.esquema, w.formato]);
+    const igual = mesmoConteudo([j.regras, j.esquema, j.formato], [w.regras, w.esquema, w.formato]);
     if (igual) continue;
     if (gravar) {
       const novo = {};

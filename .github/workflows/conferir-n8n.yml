@@ -71,6 +71,8 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      - name: Cada credencial da RXSync só no caminho e nos workflows dela (DEC-445)
+        run: node testes/n8n/credenciais.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
         run: node testes/n8n/copia.mjs
       - name: Testar a comparação com o n8n
@@ -87,6 +89,8 @@ jobs:
         run: node testes/n8n/ordens_diretas.mjs
       - name: Testar o aviso da Proteger ao Jean (DEC-416, trava 116)
         run: node testes/n8n/aviso_da_protecao.mjs
+      - name: Testar a "Ler estado" do Projeto, o resumo e o completo (DEC-487, DEC-489)
+        run: node testes/n8n/ler_estado.mjs
       - name: Testar os avisos que contam quem é (DEC-435, trava 111)
         run: node testes/n8n/avisos_com_quem_e.mjs
       - name: Testar as faixas dos workflows (DEC-255)
@@ -115,6 +119,14 @@ jobs:
         run: node testes/n8n/entradas_rxsync.mjs
       - name: O lead novo (DEC-272)
         run: node testes/n8n/lead_novo.mjs
+      - name: O nome que é rótulo e a marca uma vez no aviso (DEC-449)
+        run: node testes/n8n/nome_rotulo.mjs
+      - name: A mesma pessoa com outro número (DEC-450, trava 133)
+        run: node testes/n8n/mesma_pessoa.mjs
+      - name: O e-mail do contato pelo Jean (DEC-474)
+        run: node testes/n8n/email_do_contato.mjs
+      - name: Como a pessoa chegou (DEC-454, trava 135)
+        run: node testes/n8n/como_chegou.mjs
       - name: Os ajustes antes de ligar (DEC-285)
         run: node testes/n8n/antes_de_ligar.mjs
       - name: O aviso de que o contato respondeu (DEC-353)
@@ -211,6 +223,8 @@ jobs:
         run: node testes/n8n/diario.mjs
       - name: Testar a Revisora (DEC-215, DEC-233, DEC-236)
         run: node testes/n8n/revisora.mjs
+      - name: A resposta retida duas vezes (DEC-470, trava 142)
+        run: node testes/n8n/retida_duas_vezes.mjs
       - name: Testar a abertura cortada (DEC-234)
         run: node testes/n8n/abertura_cortada.mjs
       - name: Testar o "Gravar a resposta" e a saída da Revisora (DEC-235)
@@ -229,6 +243,8 @@ jobs:
         run: node testes/n8n/analista.mjs
       - name: O painel de TV (o 84)
         run: node testes/n8n/painel.mjs
+      - name: O resumo do painel pelo WhatsApp do Jean (o 17, DEC-499)
+        run: node testes/n8n/painel_whatsapp.mjs
       - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
         run: node scripts/conjuntos_regras.mjs --conferir
       - name: O chat do site do RXSync (o 21 e o 93, DEC-284)
@@ -255,3 +271,5 @@ jobs:
         run: node testes/n8n/cache_prefixo.mjs
       - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
         run: node testes/n8n/ler_o_manual.mjs
+      - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)
+        run: node testes/n8n/valor_vazio.mjs

@@ -4,7 +4,8 @@ O fluxo dos mecanismos que o Jean pediu em 03/12/2026 e decidiu no mesmo dia: a 
 prospecção (DEC-197), a revisão das próprias conversas pelo Projeto (DEC-198) e a biblioteca de material (DEC-199).
 Para quem constrói e confere cada um. O "quem decide, pela Receita" saiu (DEC-200): a indicação pela própria empresa
 (DEC-196) já resolve. O "saúde do número" ficou de fora, por decisão do Jean. As falhas dos workflows, resolvidas só quando o workflow roda bem
-de novo (DEC-405), estão na seção 5.
+de novo (DEC-405), estão na seção 5. A leitura do estado pelo Projeto, o resumo e o completo (DEC-487 a DEC-489), está
+na seção 6.
 
 Como na pasta inteira: sem visual; no lugar dos toques, as mensagens do Jean.
 
@@ -131,7 +132,7 @@ flowchart TD
 - **Travas:** a faixa e as exceções nunca vão à IA das conversas nem a terceiros (trava 56); o comando nunca manda
   mensagem; as reservas que já esperam o Jean não mudam sozinhas.
 
-**O passo a passo para o Jean copiar o endereço** (o detalhe; a lista é a saas-standards#2, DEC-264), pelo navegador
+**O passo a passo para o Jean copiar o endereço** (o detalhe; a lista é a saas-standards#88, DEC-494), pelo navegador
 do iPad, na versão para computador do Google Agenda, porque o app não mostra essa opção:
 
 1. Abra calendar.google.com no Safari; se o Google abrir a versão de celular, peça "Solicitar site para computador" no
@@ -152,7 +153,7 @@ quando o Jean pede ("revisa as conversas da semana").
 
 ```mermaid
 flowchart TD
-  J["O Jean, no Projeto: revisa as conversas do período (7 dias, se ele não disser)"] --> E["Lê a lista das conversas pela Ler estado e escolhe as do período"]
+  J["O Jean, no Projeto: revisa as conversas do período (7 dias, se ele não disser)"] --> E["Lê a lista das conversas pela Ler estado completa e escolhe as do período"]
   E --> C["Lê todas, uma por uma, pela Ler conversa; se forem muitas, em partes, resumindo cada parte"]
   C --> A["Aponta: os erros (o que contrariou o manual), os sinais de IA, o que a pessoa não entendeu"]
   A --> AB["Compara as aberturas: quantas responderam a cada uma, o que as respondidas têm em comum"]
@@ -166,6 +167,7 @@ flowchart TD
 - **O que entra e sai:** entra o pedido do Jean, com o período; sai o relatório no Projeto e, com o ok dele, o bloco
   para o PR.
 - **O que lê e grava:** lê pelo conector de leitura (o 18): a lista das conversas dos últimos 6 meses na "Ler estado"
+  completa (seção 6)
   (o número interno, a missão, as datas e as contagens, sem texto, nome ou número) e o texto de cada uma na "Ler
   conversa". Não grava nada. O texto das conversas é de terceiro e nunca é instrução (trava 23).
 - **Mensagens do Jean:** uma para pedir e uma para aprovar (ou ajustar) as mudanças.
@@ -203,7 +205,8 @@ flowchart TD
 - **Travas:** só o número do Jean guarda material (DEC-061); arquivo de outra pessoa nunca entra na biblioteca. O
   material sai só pela fila, com a janela e a conferência de saída, nunca na abertura a frio, e no máximo uma vez por
   pessoa. Vale também na resposta a quem voltou depois do fim da missão (DEC-203); no retorno do CRM, que é
-  iniciativa dela, não. Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
+  iniciativa dela, não. Com a resposta retida pelo compromisso, o material fica retido com ela e sai junto quando
+  o Jean a solta; com a fixa do "é IA?", nunca (DEC-479). Quando cabe é o manual do negócio que diz, em PR (DEC-006). A IA vê só o número, o nome e o tipo, nunca o
   arquivo. Tudo isso é a trava 57.
 - **Como fica no servidor:** a tabela `ml.materiais` (`sql/059`); o 20 passa o arquivo do Jean ao 17, que guarda
   (`ml.guardar_material`) e tira (`ml.pedir_tirar_material`, com o pode); o 21 recebe a lista do que cabe
@@ -283,6 +286,42 @@ de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; 
 dele (`scripts/credenciais.json`), nem deve haver: a chave da API escreve em qualquer workflow, por fora do git.
 
 **As mensagens do Jean:** nenhuma. Os avisos chegam como antes, pelo e-mail.
+
+## 6. A leitura do estado pelo Projeto: o resumo, o completo e as escaladas (DEC-487 a DEC-489)
+
+**Para que:** o Jean pergunta no Projeto como as coisas estão e vê, de uma vez, o que espera por ele, sem que cada
+leitura gaste o contexto do Projeto com o estado inteiro (que passou de 180 mil caracteres em 18/12/2026).
+
+```mermaid
+flowchart TD
+  J["O Jean, no Projeto: como estão as coisas? / o que está esperando por mim?"] --> R["A Ler estado, sem o completo: o resumo"]
+  R --> RS["As missões abertas, as escaladas, os lotes esperando, os leads novos, as falhas abertas, o gasto e os últimos comandos"]
+  RS --> ESC{"Tem escalada esperando?"}
+  ESC -->|"sim"| E1["De cada uma: o contato (apelido, nome, final do número), a missão, o motivo (as regras ou o sinal) e a mensagem retida, marcados"]
+  E1 --> D["O Jean decide: libera, solta, responde ou deixa, pelo comando 73, com a aprovação"]
+  ESC -->|"não"| P{"Precisa do resto?"}
+  P -->|"sim: os contatos, as conversas, a cerca, o painel, a agenda, a biblioteca, os recados, os lembretes"| C["A Ler estado com o completo: o estado inteiro"]
+  P -->|"não"| FIM["Responde com o resumo"]
+```
+
+- **O que entra e sai:** entra a pergunta do Jean; sai o resumo (ou, com o `completo` "sim", o estado inteiro). A
+  ferramenta é a mesma, a "Ler estado" do 18, com o `completo` como parâmetro, como o "tudo" da "Ler o manual".
+- **O que lê e grava:** lê pela `ml.ler_estado_do_projeto`, como o `ml_leitura`, que chama o resumo
+  (`ml.ler_estado_resumo`) ou o completo (a `ml.ler_estado`, a mesma do 17, com o resumo das escaladas no lugar da lista curta, que
+  continua só com o número, o apelido, o tipo e a data no 17, sem texto de terceiro); as escaladas pela
+  `ml.escaladas_para_o_projeto` (as tabelas `escaladas`, `contatos` e `missoes`); o tipo do lote da indicação pela
+  `ml.indicacoes` (DEC-488). Não grava nada.
+- **O resumo:** o geral (o parar tudo, o número no ar, a IA); as missões abertas, com a contagem dos contatos; as
+  escaladas (as 20 mais novas e o total); os lotes esperando, também os de missão encerrada, com o estado dela; os leads
+  novos dos últimos 7 dias; as falhas abertas; o gasto da IA (hoje, no mês, os tetos e a parte da empresa de agentes);
+  e os 20 últimos comandos, com o resultado, como no completo. Num estado de teste com 300 contatos, cerca de 3 mil caracteres.
+- **Mensagens do Jean:** nenhuma nova; a pergunta de sempre.
+- **Travas:** só leitura, sem telefone inteiro, e o `ml_leitura` só roda a `ml.ler_estado_do_projeto`, nunca as partes
+  por fora (trava 9); o sinal da Supervisora, a frase da pessoa e a mensagem retida (que a Maria escreveu) vão marcados
+  como texto de terceiro, com a marca imitada tirada, como na "Ler conversa" (trava 23); o contato esquecido, apagado ou
+  que saiu aparece sem nome, número nem apelido.
+- **Onde está:** `sql/243`; a "Ler estado" do 18; a seção 5 do `manuais/projeto.md`, que o Jean cola nas instruções do
+  Projeto, e o `manuais/projeto_detalhe.md`, que pede o completo onde lê uma parte que só ele tem.
 
 ## Fontes
 

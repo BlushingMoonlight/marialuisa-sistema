@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT CASE WHEN $1 IN ('true', 'false') THEN ml.parar_tudo($1::boolean) ELSE ml.recusar_comando('parar_tudo', NULL, 'ligado_invalido') END AS r;",
+        "query": "SELECT CASE WHEN $1 IN ('true', 'false') THEN ml.parar_tudo(NULLIF($1, '')::boolean) ELSE ml.recusar_comando('parar_tudo', NULL, 'ligado_invalido') END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.ligado ] }}"
         }

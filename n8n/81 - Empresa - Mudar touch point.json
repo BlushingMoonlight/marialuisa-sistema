@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.mudar_touch_point($1::jsonb) AS r;",
+        "query": "SELECT ml.mudar_touch_point(NULLIF($1, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido ] }}"
         }

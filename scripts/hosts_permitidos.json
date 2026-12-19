@@ -1,5 +1,5 @@
 {
-  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas e a pesquisa na internet, só no 07 e no 08 (DEC-100, DEC-108, DEC-126). A Google Agenda (calendar.google.com) é só a leitura do endereço secreto iCal do Jean, só no 09, sem conta e sem credencial (DEC-197, trava 56, a exceção do ADR 0009). A API do GitHub (api.github.com) é só o 85, nas Issues e nos PRs deste repositório, com o token das melhorias (DEC-294, trava 86). O n8n do RXSync é só o 94, no POST /webhook/maria/saida com a credencial x-ml-chave dele (DEC-279, DEC-298, trava 93); o da AVX saiu (DEC-337). As origens (origens) são o que um webhook aceita, não o que ele chama: a página do painel de TV no GitHub Pages, só no 84 (DEC-296, trava 94), e o site da AVX, só no 95, a ficha do site direto à Maria (DEC-331, trava 108).",
+  "_leia": "Os endereços que os workflows da Maria Luísa podem chamar (DEC-054, trava 26). Só muda por PR. A Evolution dela é outro serviço do Dokploy, numa rede separada da do n8n: o n8n a chama pelo domínio automático, com HTTPS (DEC-080). A SerpAPI (serpapi.com) é a busca de empresas e a pesquisa na internet, só no 07 e no 08 (DEC-100, DEC-108, DEC-126). A Google Agenda (calendar.google.com) é só a leitura do endereço secreto iCal do Jean, só no 09, sem conta e sem credencial (DEC-197, trava 56, a exceção do ADR 0009). A API do GitHub (api.github.com) é só o 85, nas Issues e nos PRs deste repositório, com o token das melhorias (DEC-294, trava 86). O n8n do RXSync é só o 94 e o 96, no POST /webhook/maria/saida e /webhook/maria/lead com a credencial x-ml-chave dele (DEC-279, DEC-298, DEC-396, travas 93 e 113), e o 97, no POST /webhook/maria/estado com a chave de leitura (DEC-439, trava 132); o da AVX saiu (DEC-337). As origens (origens) são o que um webhook aceita, não o que ele chama: a página do painel de TV no GitHub Pages, só no 84 (DEC-296, trava 94), e o site da AVX, só no 95, a ficha do site direto à Maria (DEC-331, trava 108), e no 98, o chat do site e o mordomo da demonstração (DEC-456, DEC-459, trava 136).",
   "hosts": [
     "token.actions.githubusercontent.com",
     "ml-evolutionapi-7ab61e-187-127-49-110.sslip.io",
@@ -19,6 +19,10 @@
     {
       "origem": "https://avxautomacao.com.br,https://www.avxautomacao.com.br",
       "workflow": 95
+    },
+    {
+      "origem": "https://avxautomacao.com.br,https://www.avxautomacao.com.br",
+      "workflow": 98
     }
   ]
 }

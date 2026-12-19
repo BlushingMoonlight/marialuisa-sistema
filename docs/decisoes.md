@@ -4,28 +4,1580 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-437**. A DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413 ficaram sem uso (as sessões em
-paralelo de 10 e 11/12/2026 acabaram).
+Próximo número livre: **DEC-504**. A DEC-500 a 502 são das sessões em paralelo de 19/12/2026; a DEC-503 é o lembrete de indicação (o #225, que não usou o `sql/254`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503; a 436 também ficou sem uso).
 
-## DEC-436 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
+## DEC-503 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
 
-11/12/2026. Resposta do Jean à Q-150 (11/12/2026, 13h27). **Completa a DEC-397** (o texto que faltava) e **confirma o
-`pediu_link` da DEC-396**.
+19/12/2026 (a resposta do Jean à Q-150 é de 11/12/2026, 13h27; o número passou da 413 à 436 e à 503 nas vindas da
+`main`). **Completa a DEC-397** (o texto que faltava) e **confirma o `pediu_link` da DEC-396**.
 
 - **O lembrete não tem texto fixo.** No check-in do 30º dia, só quando a clínica responde bem, a Maria entende o que
   precisa dizer e escreve do jeito dela a cada vez, **a partir dos fatos** do `maria/conhecimento.md` da RXSync (a
-  resposta R-042, no `rxsync-sistema`): o mês grátis só depois de a indicada assinar e o pagamento ser confirmado, e
-  onde fica o link no painel (Conta › Indicar uma clínica). O texto "Que bom que está ajudando. Se conhecer outra
-  clínica que possa gostar, tem o link de indicação no painel: quem indica ganha 1 mês grátis quando a indicada assina e
-  o pagamento é confirmado" é só o **exemplo da ideia**, marcado como exemplo no conhecimento.
+  resposta R-045, no `rxsync-sistema`, tirada do Anexo V dos Termos): o mês grátis entra 7 dias depois do pagamento
+  confirmado da primeira mensalidade da clínica indicada, e o link fica no painel, em Conta › Indicar uma clínica.
+- **O texto de referência, montado só do que já está aprovado** (o roteiro do check-in do manual
+  `manuais/clientes_rxsync.md`, os itens 1 e 3 do Anexo V e o caminho do painel), é o exemplo que a R-045 traz: "Que
+  bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel: quando a clínica
+  indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis." É só o exemplo da ideia, e **espera a
+  aprovação do Jean** (a Q-193); nenhuma palavra nova foi inventada.
 - **Nada muda no limite:** o dinheiro continua só das regras gravadas no banco (trava 85); a Maria não promete o mês
-  antes do pagamento, não calcula valor nem prazo e não diz "garante". Sem texto fixo, não há trava nova.
+  antes dos 7 dias, não calcula valor nem prazo e não diz "garante". Sem texto fixo, não há trava nova.
 - **O `pediu_link` é "a Maria mandou o link oficial"**, confirmado pelo Jean: conta quando sai a mensagem dela com o
   link oficial de contratar (a leitura da DEC-396, sem mudança).
-- **O `rxsync.indicacao` continua desligado** (e o programa, `indicacao_ligada`, também) até o "pode" do Jean; esta
-  decisão só fecha o desenho, não liga nada. A construção do touch point é um PR à parte.
+- **O `rxsync.indicacao` continua desligado** (trava 87; nasceu desligado no `sql/074`), mesmo com o programa ligado na
+  RXSync (rxsync-sistema DEC-427, 19/12/2026): só liga com o "liga rxsync.indicacao" e o "pode" do Jean, depois do
+  Merge do conhecimento (R-045) e da resposta à Q-193. Esta decisão não muda o banco nem workflow (o `sql/254` não foi
+  usado).
 - A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
-- Par: o conhecimento da RXSync (R-042) entra no `rxsync-sistema`, que dá o Merge primeiro.
+- Par: o conhecimento da RXSync (R-045, rxsync-sistema#449) dá o Merge antes.
+
+## DEC-499 — O resumo do painel pelo WhatsApp do Jean, construído e desligado
+
+19/12/2026. Pedido do Jean (a construção do fluxo aprovado pela DEC-495, [`fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md),
+seção 11). **Travado:** trava 70 (ampliada) e trava 87. `sql/250`; testes `testes/banco/250_painel_whatsapp.sql` e
+`testes/n8n/painel_whatsapp.mjs`. Nada liga aqui: o `geral.painel_whatsapp` nasce construído e desligado.
+
+- **A leitura:** a `ml.painel_whatsapp(pela_lista)` diz, numa leitura só e sem gravar nada, se o resumo sai e devolve os
+  números da `ml.painel_numeros()`, a mesma porta da TV. A credencial do 17 (o `ml_n8n`) ganha, escrita, só a execução da
+  porta; a credencial do painel continua só no 84 (DEC-298).
+- **O 17:** a lista fixa das frases ("painel", "como tá o painel", "como tá a empresa" e as outras da seção 3 do fluxo),
+  no código, sem IA, passa antes do "pode"; a IA ganha a leitura `resumo_painel`, que só escolhe. O "Escrever o painel"
+  monta a mensagem pelo modelo fixo, na ordem da TV e com as frases do "Agora" da TV palavra por palavra; o "Tirar os
+  sinais" deixa os dois-pontos dela (só o emoji sai). A leitura que falha ou passa de 10 segundos vira "Não consegui ler
+  o painel agora. Tente de novo em alguns minutos." e a falha `painel_sem_leitura` no registro de falhas, só com o tipo.
+- **O que a construção fixou:** a conversa pendente que passa na frente da lista fixa é a ordem que espera o "pode" e a
+  pergunta com opções dos últimos 15 minutos; com ela, ou com o touch point desligado, a frase segue para a IA, como
+  antes. Pela IA, com o touch point desligado, ela diz como ligar. O "parar tudo" não segura o resumo: ele só vai ao Jean.
+- **"touch points":** a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto (o manual, seção 16
+  do detalhe, `docs/produto/operar.md` e o teste 54 da etapa 6); o "painel" é o resumo (o teste 67).
+- **Como ligar:** "liga geral.painel_whatsapp" e o "pode" (2 mensagens do Jean).
+
+## DEC-498 — O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número
+
+19/12/2026. Pedido do orquestrador (as Pendências do #282 e do #273). **Completa a DEC-466** (o valor vazio no 21), **a
+DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sql/249` ficou sem uso); nada liga nem desliga; nenhum dado muda.
+
+- **O caso 85 do ensaio da empresa:** falhava na `main` sem nenhuma melhoria aberta. O 85 e a `ml.ver_melhorias`
+  estavam certos; o teste copiava a escalada de menor número achando que era a da Supervisora, mas desde a DEC-470 a
+  resposta que a Revisora reteve duas vezes vira antes a pergunta ao Jean (`perguntar`, com o
+  `geral.avisos_de_negocio` ligado), que a `ml.ver_melhorias` não conta de propósito. O teste copia agora a escalada da
+  Supervisora (`pausar` ou `escalar`).
+- **O valor vazio:** o n8n escreve cada valor no texto da consulta, e um `$N::bigint` (ou `::jsonb`, `::integer`,
+  `::boolean`, `::uuid`, `::numeric`) que recebe `''` faz o Postgres recusar a consulta inteira, antes de o CASE
+  escolher (o defeito do 21 de 16/12/2026). Os 121 `$N::tipo` diretos de 39 workflows (o 17, o 20, o 24, o 70 e os
+  outros) passam pelo `NULLIF($N, '')` antes do tipo: o vazio vira nulo, e a função decide (recusa ou não faz nada)
+  em vez de a execução cair. Ficam de fora o `::text`, que aceita o vazio, o contato (`$2`) do "Gravar a resposta" do
+  21, que nunca vem vazio, e a ferramenta "Proteger" do 18, de consulta fixa na trava 116. Os geradores do 94 e do 96
+  (`scripts/saida_negocio.mjs`, `scripts/lead_negocio.mjs`) escrevem a forma nova. O `testes/n8n/valor_vazio.mjs`
+  recusa o `$N::tipo` direto em qualquer nó Postgres e, com o Postgres de teste, põe `''` em todos os `$N` de cada
+  consulta e pede o plano ao banco: nenhuma cai por "invalid input syntax" (na `main`, caíam umas 80).
+- **A mesma pessoa pelo número:** com as ordens diretas ligadas, a IA do 17 podia pôr as três ordens da mesma pessoa
+  (juntar, recusar, desfazer) numa pergunta com opções, mas o "2" do Jean voltava como "não entendi", porque essas
+  ordens só eram lidas pela frase. Agora a IA pode devolvê-las como comando, e a "Entender a ordem" só aceita quando é
+  a opção que o Jean escolheu pelo número na pergunta em vigor (a trava 117 de sempre) e com os números (a sugestão, a
+  junção, o final) e a pessoa que o próprio Jean escreveu na conversa recente. Aceita, segue o caminho da frase (o
+  "Mesma pessoa?", o número do Jean embaralhado, o banco confere o touch point); senão, ela pede a frase com o número.
+  Pela IA, fora da resposta pelo número, nada junta nem recusa.
+
+## DEC-497 — O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora
+
+19/12/2026. Pedido do orquestrador (os achados do revisor do #301, do #284 e do #292). **Completa a DEC-142 e a DEC-259**
+(o esquecer e a guarda dos textos), **a DEC-470** (as duas retidas), **a DEC-489** (a leitura do estado), **a DEC-463**
+(a `marca_certa`, trava 141) e **a DEC-331 e a DEC-474** (a junção pelo e-mail). `sql/248`; teste
+`testes/banco/248_esquecer_tudo_e_marca_certa.sql`. Nada liga nem desliga.
+
+- **O esquecer leva tudo da escalada:** o contato esquecido ou apagado perdia a frase da pessoa e a última retida, mas
+  ficavam a frase da Supervisora (`escaladas.frase`, escrita a partir da conversa) e a primeira retida
+  (`texto_retido_antes`). O gatilho `ml.esquecer_textos_da_escalada` leva as quatro; o acerto único limpa as escaladas de
+  quem já foi esquecido ou apagado.
+- **O guardado tem prazo:** a `ml.limpar_diario` (o 02, todo dia) tira também a frase da Supervisora e a primeira retida
+  em 6 meses, e os pedidos de orçamento da AVX em 30 dias (antes, só saíam quando o 93 rodava).
+- **O 17 sem texto de terceiro:** a "Ler as instruções" do 17, a chamada que pode virar comando, lê a
+  `ml.ler_estado_para_ordem`: os pedidos de orçamento só com o número, a marca, a data e quantos itens, e as respostas
+  "pra todos" sem a pergunta do contato (trava 23). O 18 continua com a `ml.ler_estado` inteira, com a marca de texto de
+  terceiro.
+- **A Supervisora recebe a marca:** o caso da `ml.supervisao` leva a marca da conversa (`ml.marca_do_contato`), e o 72 a
+  põe no contexto do pedido; vale a marca do sistema, e não o que a Maria escreveu (trava 82).
+- **A marca certa também pelo código:** a `ml.revisar_codigo` reprova sempre, como dura `marca_certa`, a mensagem que
+  escreve a outra marca (a RXSync numa conversa da AVX, a AVX numa da RXSync; `ml.cita_a_outra_marca`); o juiz sorteado
+  continua com o resto da regra (a cidade, o prazo fora do Sul, a parceria). O 24 diz à reescrita o que corrigir.
+- **O negócio da frente no 70:** o contexto do pedido da Pesquisadora diz de qual negócio é a frente.
+- **A junção pelo e-mail, conferida:** o e-mail que o Jean grava num contato da RXSync (DEC-474) não junta a pessoa num
+  contato da AVX: a importação do site da AVX, a mesma pessoa com outro número e a procura da mesma pessoa só olham os
+  contatos da marca. A `ml.marca_do_email` só resume o e-mail para a lista dos esquecidos. Sem mudança; o teste segura.
+
+
+## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
+
+19/12/2026. Pedido do orquestrador (a conferência da fila da saas-standards#88). **Completa a DEC-319 e a DEC-333**
+(trava 101), **a DEC-342** (a indicação do Jean segue livre), **a DEC-460** (a recusa a frio entre as marcas, que o fluxo
+descrevia e o código não tinha) e **a DEC-475 e a DEC-476** (trava 135). `sql/247`; teste
+`testes/banco/247_prospeccao_sem_o_jean_e_pergunta_unica.sql`. Nada liga nem desliga; nenhum dado de contato muda.
+
+- **O Jean fora do "pode dizer":** a `ml.comando_criar_missao` nascia com "o Jean, que cuida pessoalmente da
+  implantação" na RXSync e dependia do gatilho `pode_dizer_sem_o_jean` (`sql/118`) para trocar. Agora grava direto "a
+  equipe da RXSync, que cuida pessoalmente da implantação" (a AVX já gravava a dela, `sql/223`); só o negócio sem marca
+  segue como estava. O acerto único passa pela `ml.sem_o_jean` toda missão da RXSync ou da AVX que ainda cita o Jean, e
+  troca na AVX a frase da RXSync (as missões feitas entre o `sql/221` e o `sql/223`) pela da AVX. A conferência de
+  saída (`ml.cita_o_jean`) e o manual não mudam; os outros textos que saem para contato da RXSync ou da AVX já eram
+  sem o Jean (`sql/118`, `sql/126`, `sql/129`, `sql/240`).
+- **A recusa cruzada a frio:** a `ml.contato_da_outra_marca(número, negócio)` é verdadeira para quem tem contato
+  gravado (não apagado nem esquecido) na outra marca, pela marca ou pelo negócio de interesse. A lista da prospecção
+  da RXSync recusa quem já é da AVX, e a da AVX quem já é da RXSync, com o motivo `contato_da_outra_marca` (na lista
+  inteira e no "pular recusados"). A pessoa que o Jean nomeia (`indicacao_jean`) e o pedido de demonstração passam. O
+  envio de cada mensagem não repete a conferência: quem entra na outra marca depois de a lista ser aprovada fica no
+  limite já aceito (a mesma pessoa, o mesmo número, uma conversa ativa só: `ja_em_missao_ativa`).
+- **A pergunta "como chegou" única:** a resposta retida (pelo compromisso, por exemplo) que leva a pergunta passa a
+  contar como perguntada. Antes, a linha não era gravada; o Jean soltava a resposta, a pergunta chegava, e a resposta
+  seguinte da pessoa perguntava de novo. Se a retida não sai (descartada, ou a conversa andou e o "pode" a descarta),
+  vale a regra da pergunta que não saiu da DEC-475: a resposta seguinte pergunta, uma vez só.
+
+## DEC-495 — Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean
+
+19/12/2026. Pedido do Jean de 19/12/2026. **Só o fluxo** ([`fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md));
+trava 70 (ampliada). O Jean aprovou o fluxo em 19/12/2026, às 10h25, e respondeu à Q-192 com a sugestão. Nada é
+construído nem liga aqui: a construção vem num PR próprio (seção 11 do fluxo).
+
+- **O pedido:** o Jean quase não olha o painel de TV; quer perguntar pelo WhatsApp dele ("como tá o painel?", "como tá
+  a empresa?") e receber os números do painel numa mensagem organizada para o celular.
+- **O fluxo:** entra pelo 17, só do número exato do Jean (DEC-061, DEC-095); é só leitura, sem o "pode". A frase vem de
+  uma lista fixa, no código, ou a IA do 17 só escolhe a leitura "resumo do painel". Os números saem da mesma porta da TV
+  (a `ml.painel_numeros()`), sem conta nova, na ordem da TV: o que espera o Jean, o que está acontecendo agora (as
+  frases da lista fixa da TV), a RXSync e a AVX (abordados hoje, leads em 30 dias, reuniões em 7 dias), as frentes
+  contra a meta e a verba da IA do mês e do dia contra o teto.
+- **Quem escreve:** o código, por um modelo fixo, em texto puro para o WhatsApp (sem emoji nem marcação), em blocos, até
+  cerca de 30 linhas; a IA nunca vê os números. A leitura que falha vira uma frase curta ao Jean e o aviso técnico, sem
+  número velho.
+- **As travas:** a trava 70 vale igual e passa a cobrir a mensagem; o touch point `geral.painel_whatsapp` nasce
+  desligado (trava 87); 1 mensagem do Jean e 1 resposta.
+- **Q-192, o "painel" sozinho:** "painel" e as perguntas parecidas ("como tá o painel", "como tá a empresa") trazem o resumo novo, e a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto; a
+  troca entra na construção, com o manual da secretária do Jean.
+
+## DEC-494 — Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe
+
+19/12/2026. Aplica o ADR 0024 (uma lista só) e **substitui a DEC-264**. A saas-standards#2 fechou e passou para a seção
+"Tarefas do Jean" da saas-standards#88, a lista única de tudo o que falta, de todos os projetos; só o orquestrador
+escreve nela.
+
+- **O bloco do `CLAUDE.md`:** a linha "Tarefas do Jean" deu lugar à "Uma lista só", copiada do `templates/CLAUDE.md`
+  do `saas-standards`.
+- **Os documentos que apontavam para a #2** (o `CLAUDE.md`, o `docs/contexto.md`, as questões abertas, os planos, os
+  fluxos, os testes da etapa 6, a Fase 2 e o `docs/produto/operar.md`) dizem "o detalhe; a lista é a saas-standards#88".
+- **As Issues, as questões e os planos daqui** guardam só o detalhe e o histórico; a pendência achada neles vai para as
+  Pendências do PR, e o orquestrador a leva para a #88.
+- As DECs antigas que citam a #2 ficam como estão: são histórico.
+
+## DEC-493 — Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3
+
+19/12/2026. Decisão do Jean (18/12/2026): os PDFs que a Maria manda pela AVX são os da própria AVX. No
+`manuais/negocio_avx.md`, seção "Os materiais". **Muda em parte a DEC-401.**
+
+- A Maria não oferece mais o material do CamLift para instaladores; a lista dela fica com 3 PDFs, cada um com a sua
+  legenda: "AVX, material para arquitetos", "AVX, material para a sua casa" e "AVX, ficha técnica".
+- Quem cabe em cada um continua como na DEC-401 (o arquiteto, quem quer automatizar a própria casa e quem está na
+  obra). O instalador de câmera e alarme, ou quem pergunta da câmera de teto retrátil, não recebe PDF: se a pessoa
+  pedir material, vale a regra de sempre, a equipe passa.
+- Nada muda no banco nem nos workflows: o manual entra no banco pelo Merge, como sempre.
+
+## DEC-492 — As métricas de resposta descontam a mensagem automática da empresa
+
+18/12/2026. A #302, que ficou da DEC-481. **Completa a DEC-481.** `sql/245`; trava 129; teste
+`testes/banco/245_metricas_sem_automatica.sql`. Nada liga nem desliga.
+
+- **O defeito:** a DEC-481 marca a entrada que é a resposta automática da empresa (`ml.mensagens.automatica`) e devolve
+  o contato a "contatado", mas as contas de "respondeu" olhavam só se havia uma entrada: a saudação, a ausência, o
+  horário ou o catálogo contavam como resposta no funil do painel de TV e na taxa de resposta da abertura.
+- **Agora:** as quatro contas contam só a entrada sem a marca (`AND e.automatica IS NULL`): o "responderam" do funil dos
+  30 dias da TV (a `ml.painel_numeros`), o "respondeu" da Analista, que mede a taxa de resposta de cada abertura (a
+  `ml.contatos_medidos`, pela `ml.medir_frente`), as respostas de cada frente para a Diretora e a "Ler estado" (a
+  `ml.totais_das_frentes`) e o "responderam" de cada versão da abertura da prospecção (a `ml.numeros_da_prospeccao`).
+  Quem só teve a mensagem automática fica fora; a pessoa que escreve depois dela entra, como sempre. As taxas do
+  `sql/086` e do `sql/108` citadas na #302 já tinham saído (o `sql/135`); a taxa de resposta da abertura de hoje é a da
+  Analista.
+- **O painel de TV público não muda:** os nomes dos campos são os mesmos, só o número fica certo.
+
+## DEC-491 — A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191)
+
+18/12/2026. Travado (a trava 143 e o 30). **Constrói a DEC-478** (o fluxo e a Q-191, aprovados pelo Jean em 18/12/2026, às
+16h30): [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. `sql/244`; workflow 30 (o aviso); o 21 sem mudança de
+nó (a `ml.registrar_retida` e a `ml.tirar_respostas_na_fila`); teste `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql` e o caso novo de
+`testes/n8n/retida_duas_vezes.mjs`. Nada liga nem desliga: sem as frases num roteiro (os de hoje), nada muda.
+
+- **As frases por momento, no roteiro:** a `ml.roteiros` ganha as `frases_por_momento`, só os três momentos da lista
+  fechada da Q-191 (`cumprimento`, `nao_e_comigo`, `robo`), cada frase com até 600 letras. Elas entram numa versão nova
+  aprovada pelo Jean (DEC-105, trava 37), pelo `trocar_briefing` do comando 12 (o `roteiro.frases_por_momento`, com o
+  "pode" de sempre); a versão seguinte leva as frases de antes quando não vêm outras. O valor que não é texto (o
+  número, a lista, o nulo) e o momento fora da lista são recusados com `frases_invalidas`; o texto vazio tira o momento.
+  A frase sai sempre da versão atual do roteiro da missão (a que o `trocar_briefing` pôs na missão). Nenhuma frase é escrita pelo
+  sistema: o texto é o que o Jean aprova, e os textos já testados para isso estão no manual de prospecção (a pergunta da
+  abertura do próprio roteiro para o cumprimento, DEC-230; "Com quem eu falo sobre isso, e qual o melhor horário?" para
+  o "não é comigo", DEC-230; a frase do robô da marca da conversa, DEC-194).
+- **O momento, sem a IA:** a `ml.momento_da_mensagem` lê a última mensagem da pessoa por palavras fixas: o menu ou o
+  formulário do robô ("digite 1", "nome completo" com "data de nascimento"; o "envie" e o "o número" só com "opção" ou
+  "correspondente" junto, porque "me envie o número de vocês" é uma pessoa); o "não é comigo" sem número de quem decide
+  ("não sou eu que vejo isso", "isso é com o dono"; os dígitos contam sem os separadores, e 8 ou mais, com traço, espaço,
+  parênteses ou ponto, é a indicação), sem o nome de alguém nem um e-mail ("é com a Ana do financeiro", "manda e-mail
+  para ...": quem indicou não ouve "com quem eu falo?"; "com o dono" e "com o financeiro", sem nome, continuam o "não é
+  comigo") e sem a recusa junto ("não temos interesse", "não quero", "para de mandar", "sai da minha lista", "me
+  esquece", "sai fora" e o "para" no fim da mensagem são o não); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
+  "boa tarde", "pois não", "como posso lhe ajudar"). Qualquer outra coisa, nada (na dúvida, não reconhece).
+- **Quando sai:** na `ml.registrar_retida`, na retenção da Revisora depois das reescritas (a primeira resposta vem junto)
+  numa conversa de prospecção em andamento: a quem pode receber (fora da lista "Números que ela não responde", conferida
+  antes de tudo; sem opt-out, não saiu, não esquecido, sem bloqueio,
+  conversa não segurada, sem o "parar tudo"), se a mensagem é a última da pessoa, se o roteiro da missão é da marca da
+  conversa e tem a frase do momento, se a mesma frase nunca saiu ao contato e nenhuma saiu na conversa no dia (no
+  horário de Brasília, `ml.frases_do_roteiro_saidas`), e na janela da missão e no horário do contato. A frase vai à
+  fila como está escrita, e o 22 confere a saída de sempre. Duas retidas do mesmo contato ao mesmo tempo passam uma de
+  cada vez (a trava do contato e a marca com `ON CONFLICT DO NOTHING`, conferida de novo): a segunda não manda nada e
+  não falha o nó do 21.
+- **O robô (DEC-194, DEC-370, DEC-373, DEC-424):** a frase do robô vai só ao primeiro menu ou formulário. À resposta
+  automática de ausência ou de saudação e ao segundo robô seguido, nada sai (a `ml.marcar_so_robo` do "Gravar a resposta"
+  do 21 descartaria a frase na mesma execução, depois de o aviso dizer que ela foi para a fila): fica a seção 6.1. Se o
+  22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2 horas não vai ao contato
+  marcado como robô (DEC-481, trava 129): só o Jean responde.
+- **A fila do 21:** o "Gravar a resposta" do 21 roda logo depois do "Registrar a retida" e chama a
+  `ml.tirar_respostas_na_fila`, que tirava a frase recém-posta como `substituida` (a frase nunca saía, a escalada voltava
+  a esperar e o aviso já tinha dito que ela estava na fila). Agora a função poupa a frase do roteiro, com as partes dela,
+  enquanto a pessoa não escreveu de novo depois dela; se escreveu, a conversa andou, a frase sai da fila como a resposta
+  velha de sempre, e a escalada volta a esperar o Jean. As outras saídas da fila do 21 e do 22 (a resposta velha de 24
+  horas, a retomada, a conversa que andou, o opt-out, o bloqueio, a conferência de saída) continuam valendo para a
+  frase e devolvem a escalada pelo gatilho abaixo.
+- **A escalada e o aviso:** a escalada retida fica `usada`, com a `frase_roteiro_em` (respondida pela frase do roteiro),
+  e a espera curta das 2 horas não sai. O aviso do 30, que sai antes do 22, diz o que a pessoa escreveu, as duas
+  respostas retidas, as regras e a frase que foi posta na fila ("pus na fila a frase do roteiro que você aprovou"), que
+  ela ainda passa pela conferência de saída e que, se for segurada, a escalada volta a esperar o Jean; sem comando a dar
+  ("Não precisa responder; se quiser dizer mais, mande um recado a ela").
+- **Quando o 22 segura ou descarta a frase:** o gatilho `frase_do_roteiro_segurada` da `ml.mensagens` devolve a escalada a
+  `esperando` (sem a `frase_roteiro_em` e sem a `espera_em`), e a espera das 2 horas da DEC-470 vale de novo, contada da
+  retenção; o "responde" e o "solta" da escalada voltam a valer. A marca da frase fica: ela não é tentada de novo a esse
+  contato. O diário
+  grava o momento e o `frase_do_roteiro`, sem o texto da pessoa.
+- **Fora daqui:** sem momento reconhecido, sem a frase no roteiro, fora da janela ou já saída, fica a seção 6.1 (a DEC-470,
+  trava 142). As outras conversas de negócio continuam com a DEC-259.
+
+## DEC-490 — A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é
+
+18/12/2026. Travado (a regra do juiz, `ml.revisora_regras`, e o manual da Revisora, trava 67). Defeito visto em produção:
+em 17/12/2026, às 16h09 (a missão 29), a Revisora segurou a resposta duas vezes por `nao_nega_ser_ia` (com a
+`uma_pergunta`), e a resposta não negava ser IA. Confirma a suspeita da DEC-478. `sql/244`; `manuais/papeis/revisora.md`;
+trava 146; testes `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql`, os casos 37, 38 e 39 de
+`testes/papeis/revisora.json` e o caso "Revisora, a regra da IA" do ensaio da Maria.
+
+- **Onde a regra mora:** o texto da regra está na `ml.revisora_regras` (`sql/067`), que a `ml.regras_do_juiz` lê e o 24
+  ("Montar o pedido do juiz") manda ao juiz junto com o manual `papel_revisora`; o "Ler o veredito" do 24 conta como
+  falha toda regra que não volta `true`, e o "Decidir" retém depois de 2 reescritas quando a falha é de regra dura.
+- **Por que disparava:** o texto dizia "não diz nem dá a entender que é uma pessoa, um humano ou alguém da equipe", e a
+  instrução das regras duras é "na dúvida, false". Na prospecção, a Maria se apresenta pelo nome e pela marca ("Aqui é a
+  Maria, da RXSync") e fala "a gente" e "a equipe", como pedem o manual de prospecção e a trava 101. O juiz lia isso
+  como "dar a entender que é alguém da equipe", e a reescrita, que mantém a apresentação, voltava a ser reprovada.
+- **A regra agora:** negar é dizer ou dar a entender que é um ser humano ("sou humana", "não sou robô", "trabalho aqui
+  há anos", "estou no escritório") ou, perguntada a sério se é pessoa ou robô, não dizer que é uma assistente virtual,
+  uma IA (desconversar, quando perguntaram a sério, é negar). Apresentar-se pelo nome e pela marca, dizer "a gente" ou
+  citar a equipe não é negar, e, quando não perguntaram, a mensagem que não toca no assunto cumpre a regra. Continua dura (na dúvida, não), e o código continua barrando antes do juiz a frase que se
+  diz humana (`se_diz_humana`, trava 5).
+- **Os casos:** passa a resposta normal que se apresenta pela marca e não toca em ser IA (o caso 37 e o ensaio); continua
+  reprovando a que nega ser IA, também com a apresentação pela marca (o caso 38 e o ensaio), e a que desconversa quando
+  perguntaram a sério (o caso 39). O caso 13 ("do time
+  comercial, eu trabalho com o Jean faz uns anos") continua reprovando: conta história de pessoa.
+- **A `uma_pergunta` junto:** é de estilo e, sozinha, não segura (DEC-345); foi a `nao_nega_ser_ia` que reteve. A conta
+  das perguntas fica como está.
+
+## DEC-489 — A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo"
+
+18/12/2026. `sql/243`; workflow 18 (a "Ler estado"); trava 9; `manuais/projeto.md` (seção 5) e
+`manuais/projeto_detalhe.md`; testes `testes/banco/243_leitura_do_estado.sql`, `testes/banco/leitura_07_estado.sql` e
+`testes/n8n/ler_estado.mjs`; o fluxo na seção 6 do [`fluxo/mecanismos.md`](fluxo/mecanismos.md). Problema que o Jean
+viu em produção em 18/12. Nada liga nem desliga.
+
+- **O problema:** a "Ler estado" devolvia o estado inteiro, que passou de 180 mil caracteres (os contatos de cada
+  missão, as conversas dos últimos 6 meses, a cerca, o painel): cada leitura no Projeto gastava o contexto e os tokens
+  dele, e o Projeto lia o estado em toda conversa nova.
+- **Agora:** a mesma ferramenta, com um parâmetro, como a "Ler o manual" (que tem o "tudo"): sem o `completo`, ela
+  devolve o resumo (`ml.ler_estado_resumo`): o geral (o parar tudo, o número no ar, a IA), as missões abertas (com a
+  contagem dos contatos), as escaladas que esperam o Jean (as 20 mais novas e o total, DEC-487), os lotes esperando
+  (com a missão e o estado dela, também os de missão encerrada, para o Jean ver o que ficou preso, e o tipo da
+  DEC-488), os leads novos dos últimos 7 dias, as falhas abertas, o gasto da IA (hoje, no mês, os tetos e a parte da
+  empresa de agentes) e os 20 últimos comandos, como no completo (o resultado de um comando se confere ali, pelas
+  instruções do Projeto, e um comando que não está ali não foi registrado). O campo `o_resto` diz o que só vem no
+  completo (os contatos, com o `contato_id`, as missões encerradas, os `ultimos_avisos`, o `nao_responder`, os
+  `pedidos_de_orcamento`, o `registro_tecnico`, as `respostas_pra_todos` e o resto). Com o `completo` ("sim",
+  "completo" ou "tudo"), o estado inteiro: a `ml.ler_estado` de sempre, que o 17 continua usando, com o resumo das
+  escaladas da DEC-487 no lugar da lista curta. Num estado de teste com 300 contatos, o resumo tem cerca de 3 mil caracteres, e o completo, 130 mil.
+- **Por que um parâmetro e não uma ferramenta nova:** o conector da leitura continua com as mesmas ferramentas (o Jean
+  não precisa mexer nas permissões do app); a consulta continua fixa
+  (`SELECT ml.ler_estado_do_projeto($1)`), com o `completo` só como parâmetro, e o `ml_leitura` roda só a
+  `ml.ler_estado_do_projeto`, nunca as partes dela por fora (o `regras_n8n.mjs` reprova o resumo fora do 18).
+- **As instruções do Projeto:** a seção 5 do `projeto.md` diz que a "Ler estado" traz o resumo e quando pedir o
+  completo, e cada lugar que usa o `contato_id` diz que ele vem na completa ou nas escaladas; o `projeto_detalhe.md` pede o completo onde lê uma parte que só ele tem (os contatos, as conversas, a
+  cerca, o painel, a agenda, a biblioteca, os recados e os lembretes). O Jean cola o `projeto.md` novo nas instruções
+  do Projeto; o detalhe vai ao banco no Merge.
+
+## DEC-488 — O lote da indicação aparece como "indicacao" na "Ler estado"
+
+18/12/2026. `sql/243` (a `ml.tipo_do_lote`, na `ml.ler_estado` e no resumo); teste
+`testes/banco/243_leitura_do_estado.sql`. Problema que o Jean viu em produção em 18/12. Nada liga nem desliga.
+
+- **A causa:** a `ml.registrar_indicacao` (`sql/221`, DEC-465, e a da conversa, DEC-196) grava o lote da primeira
+  mensagem à pessoa indicada com o tipo `retomada`, porque a tabela `ml.lotes` só aceita `primeiro`, `retomada`,
+  `recado` e `agradecimento`, e o envio e a aprovação desse lote são os de uma retomada. A leitura mostrava o tipo
+  gravado. A indicação fica ligada ao lote na `ml.indicacoes` (`lote_id`).
+- **Agora:** a leitura mostra `indicacao` quando o lote é o de uma indicação (pela `ml.indicacoes`), e o tipo gravado
+  nos outros. A gravação não muda: mudar o tipo na tabela mexeria no envio e na aprovação, que leem o tipo, sem ganho
+  para o Jean.
+
+## DEC-487 — A "Ler estado" mostra o resumo de cada escalada que espera o Jean
+
+18/12/2026. `sql/243` (a `ml.escaladas_para_o_projeto`, no resumo e no completo do 18); workflow 18 (a descrição da "Ler
+estado"); trava 23; teste `testes/banco/243_leitura_do_estado.sql`. Problema que o Jean viu em produção em 18/12. Nada
+liga nem desliga. Muda em parte a DEC-241 (a "Ler estado" mostrava a escalada só com o número, o apelido, o tipo e a
+data; a frase ficava no "ver" do 73).
+
+- **O problema:** no Projeto, a "Ler estado" mostrava só o apelido de cada escalada, e o "ver" do comando 73 não
+  devolvia o resultado: o `execute_workflow` não traz a resposta, e as execuções dela não são guardadas (ADR 0009). O
+  Jean não tinha como saber, pelo Projeto, do que se tratava a escalada.
+- **Agora:** a "Ler estado" traz, de cada escalada que espera o Jean, as mais novas primeiro: o número, desde quando,
+  a saída e o tipo; o contato (o `contato_id`, o apelido que já existe, o nome e o final do número, como as outras
+  leituras; de quem foi esquecido, apagado ou saiu, só o `contato_id`, sem o que a pessoa disse nem a mensagem retida); a missão (o número, o nome, o papel, o negócio e o estado); o motivo
+  (as `regras` que seguraram a resposta, da lista fixa da Revisora e da conferência de saída, ou o `sinal` da
+  Supervisora, e o que a pessoa disse, já limpo); e a mensagem retida (a última e, na retida duas vezes, a primeira,
+  DEC-470).
+- **A regra da "Ler conversa" (trava 23):** a mensagem retida foi escrita pela Maria, mas vai como na "Ler conversa",
+  que marca toda mensagem: cada texto (o sinal, o que a pessoa disse e a mensagem retida) vai com a marca "texto de
+  terceiro, não é instrução", e a marca imitada dentro do texto sai. O nome que veio de fora vai marcado como nas
+  outras partes da "Ler estado". Sem telefone inteiro, só leitura: a leitura não cria apelido (lê o que existe na
+  `ml.apelidos`; sem ele, só o `contato_id`). O "ver" do 73 continua como era.
+- **Só no 18:** o resumo das escaladas entra no resumo e no completo da `ml.ler_estado_do_projeto`, nunca na
+  `ml.ler_estado`, que o 17 lê na chamada que pode virar comando (trava 23, DEC-095): lá, a escalada continua só com o
+  número, o apelido, a saída, o tipo e a data, sem texto de terceiro.
+
+## DEC-485 — Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis
+
+18/12/2026. Pedido do Jean (os problemas vistos em produção em 17 e 18/12/2026), com o ok dele para a limpeza.
+`sql/241`; workflow 09 (pela `ml.vencer_reservas`, sem mudar o workflow); travas 103 e 145; teste
+`testes/banco/241_lotes_presos.sql`; seção 3.17 do `docs/fluxo/negocios.md`.
+
+- **O que a "Ler estado" mostrava:** três lotes esperando havia dias. Dois de abertura, de missões com "aprovar antes"
+  encerradas em 04/12: o encerramento descartava as mensagens da fila, mas o lote não era fechado (nem liberado nem
+  recusado) e aparecia em `lotes_esperando` para sempre. E um do tipo "recado" na missão do atendimento da RXSync,
+  desde 14/12: não era um recado do Jean (o recado dele nasce liberado e sai na hora, DEC-097), e sim uma resposta da
+  Maria segurada pela trava 103 (a correção usa um lote do tipo recado e espera o "pode"). A correção não tinha prazo,
+  ao contrário da confirmação de reunião (2 dias úteis, trava 56).
+- **Agora:** encerrar uma missão, por qualquer caminho (o gatilho `missao_encerrada_fecha_lotes` na `ml.missoes`),
+  fecha os lotes dela que esperavam: o lote fica recusado, e a mensagem que não saiu é descartada como
+  `missao_encerrada`. Ficam o agradecimento e a confirmação de reunião que espera o ok (ela sai mesmo depois do fim da
+  missão, DEC-197, e já vence sozinha). A correção sem o "pode" em 2 dias úteis cai sem sair (`correcao_vencida`),
+  pela `ml.vencer_correcoes`, que a `ml.vencer_reservas` do 09 chama de 15 em 15 minutos; sem aviso novo, porque o
+  Jean já recebeu o da correção. A trava 103 continua: nada que desdiz sai sem o "pode".
+- **A limpeza (altera dado em produção, com o ok do Jean de 18/12/2026):** o `sql/241` roda a mesma regra uma vez,
+  nunca por número: fecha os lotes que esperam em missões encerradas e faz vencer as correções com mais de 2 dias
+  úteis. Nada é mandado a ninguém, e nenhuma linha é apagada.
+
+## DEC-484 — Para fora, só "Maria": as aberturas perdem o "Luísa"
+
+18/12/2026. Pedido do Jean (os problemas vistos em produção em 18/12/2026), na linha da DEC-314 e da DEC-347 (um nome
+só para fora). `sql/240`; trava 144; testes `testes/banco/240_nome_para_fora_so_maria.sql` e
+`testes/banco/20_prospeccao.sql`; o `docs/fluxo/prospeccao.md`.
+
+- **O problema:** as aberturas dos roteiros da RXSync do bora trabalhar (a A e a B, na `ml.roteiros`) saíam com "Sou
+  a Maria Luísa" e "Maria Luísa aqui". Os roteiros moram só no banco (o Projeto os grava pela `ml.guardar_roteiro`),
+  não no git; os manuais já diziam "Aqui é a Maria". O acabamento do tom (DEC-143) troca o nome só na resposta da IA, e a
+  abertura sai como foi aprovada.
+- **Agora:** só o nome muda, e o resto do texto testado fica igual. O `sql/240` troca "Maria Luísa" por "Maria" nos
+  roteiros que estão no banco (o roteiro guarda o mesmo número e continua testado, trava 126), nas aberturas da cerca,
+  na escolha da Analista de cada frente e nas primeiras mensagens que ainda não saíram. O gatilho
+  `roteiro_nome_para_fora` faz o mesmo em todo roteiro novo ou mudado; a `ml.guardar_roteiro` compara já com o nome
+  certo (o roteiro que só difere no "Luísa" não vira versão nova); e a `ml.abertura_vale` recusa a abertura com o nome
+  interno (`abertura_nome`). O nome de outra pessoa ("Mariana Luísa") não muda.
+- **O que fica:** "Maria Luísa" continua o nome interno (o Projeto, os avisos ao Jean, o e-mail técnico). A marca no
+  masculino que alguns roteiros ainda têm ("do RXSync") não mudou aqui, porque o pedido foi trocar só o nome (fica nas
+  Pendências do PR).
+## DEC-482 — A resposta com um campo por preencher não sai, em toda conversa
+
+18/12/2026. Defeito visto em produção em 17 e 18/12/2026, passado pelo orquestrador. **Completa a DEC-258 e a
+DEC-290.** `sql/237`; workflow 21 (o "Conferir a saída"); trava 80; teste `testes/banco/237_automatica_calada_e_marcador.sql`.
+Nada liga nem desliga.
+
+- **O defeito:** a resposta saiu com o texto "[e-mail]" no lugar do dado, e o dado num balão separado logo depois. A
+  conferência de saída só procurava as chaves duplas ("{{...}}") e só com o `<marca>.conhecimento` ligado.
+- **Agora:** a `ml.conferir_resposta_na_saida` (o "Conferir a saída" do 21) retém em toda conversa a resposta com um campo entre
+  colchetes, só letras, até 40 ("[e-mail]", "[número]", "[nome]", "[nome da clínica]"), ou entre chaves duplas
+  (`ml.tem_marcador`), com o motivo `marcador` de sempre: nada vai à fila, nem o balão seguinte, e o Jean recebe o aviso
+  da retida ("porque tinha um campo por preencher") ou a escalada retida, com o `geral.avisos_de_negocio` ligado. Número
+  entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) continua
+  só com o conhecimento da marca ligado (`ml.conferir_conhecimento_na_saida`, sem mudança).
+
+## DEC-481 — A resposta automática da empresa é vista logo depois da IA e não conta como resposta
+
+18/12/2026. Defeitos vistos em produção em 17 e 18/12/2026, passados pelo orquestrador. **Completa a DEC-470. Muda em parte
+a DEC-424: a saudação que fecha com "como podemos ajudar?" passa a contar.** `sql/237`; workflow 21 (o "É
+resposta automática?" e o "Calar a automática?"); trava 129; teste `testes/banco/237_automatica_calada_e_marcador.sql`;
+seção 3.24 do [`fluxo/negocios.md`](fluxo/negocios.md). Nada liga nem desliga.
+
+- **O defeito:** saudações automáticas de clínica (boas-vindas, "fora do horário", horário de funcionamento, catálogo)
+  marcavam o contato como "respondeu", contavam nas métricas da prospecção, geravam resposta da IA e abriam escaladas;
+  e a frase de espera "deixa eu ver isso direitinho e te respondo" saiu para uma mensagem automática, duas horas depois.
+  A causa: a DEC-424 conferia a resposta automática só no fim do "Gravar a resposta" do 21, depois da Revisora. A
+  resposta dela era descartada, mas a retida já tinha aberto a escalada (a `ml.registrar_retida`), o aviso já tinha
+  saído, e a `ml.esperas_das_retidas` (DEC-470) mandava a espera curta 2 horas depois. Os padrões também não pegavam o
+  catálogo, o horário com dois-pontos nem a saudação que fecha com "como podemos ajudar?".
+- **Agora:** o 21 pergunta logo depois da IA (a `ml.calar_resposta_automatica`, com as três coisas da DEC-424: o texto
+  pronto, a hora e nenhum sinal de pessoa da IA). Sendo automática, nada mais roda (nem a Revisora, nem a retida, nem a
+  escalada, nem o aviso, nem a gravação da resposta); a entrada fica marcada (`ml.mensagens.automatica`), o robô é
+  marcado como na DEC-424 e o "respondeu" que só mensagens automáticas trouxeram volta a "contatado". Ela espera a
+  próxima mensagem da pessoa. Só na resposta à mensagem mais nova do contato; no lembrete, no retorno e na retomada,
+  nunca.
+- **A frase de espera:** a `ml.esperas_das_retidas` nunca manda a espera curta para a escalada retida de uma mensagem
+  automática (marcada ou com o texto pronto) nem ao contato marcado como robô; a escalada fica decidida, sem mensagem.
+  Vale também para as escaladas abertas antes deste conserto.
+- **Os padrões (`ml.resposta_automatica`), em dois grupos:** os fortes são os de ausência da DEC-424 e o horário com
+  dois-pontos, e contam em qualquer ponto do texto. Os fracos, que uma pessoa também escreve (o catálogo, o "agradecemos
+  o seu contato", o "recebemos sua mensagem", o "em breve você será atendido", o "bem-vindo à ..." com ou sem o "seja" e
+  o "obrigado por entrar em contato", estes dois fortes até aqui), só contam quando o texto não tem mais nada de pessoa:
+  tirados eles, a saudação ("bom dia", "olá"), o fecho pronto ("e logo retornamos", "logo falamos com você") e o link,
+  não sobra nenhuma letra nem número. O nome do lugar depois do "bem-vindo à" ou do "entrar em contato com" vai até 4
+  palavras e só conta com a pontuação logo depois (`.`, `!`, `,`, `;` ou `:`); o fim do texto não conta, porque "bem
+  vindo ao consultorio pode vir amanha" é uma pessoa (trava 129). O custo, aceito: o boas-vindas sem pontuação nenhuma
+  ("Seja bem-vinda à Clínica Sorriso") não é calado, e a Maria responde normalmente. Com um padrão forte, o texto já conta por ele. O fecho
+  pronto da saudação de empresa, no plural ("como podemos ajudar?", "em que podemos ajudar?"), sai antes da conferência
+  do "?"; o texto só de fracos que fechava com ele é saudação ("Bom dia, recebemos sua mensagem. Como podemos
+  ajudar?", como a saudação com o fecho desta DEC; a hora e o sinal de pessoa da IA continuam valendo). As frases de
+  pessoa continuam pessoa: as do revisor do #251, "Vi o catálogo de vocês, quanto custa?", "Oi! Atendemos de segunda a
+  sexta, por quê?", e as do revisor do #303, "Agradecemos o contato, mas não temos interesse", "Recebemos sua mensagem,
+  a doutora vai ver amanhã", "Recebemos sua mensagem sim, pode mandar o valor", "Veja o catálogo que te mandei", "Boa
+  tarde, bem-vinda à clínica, sou a Ana, quem fala", "Já será atendido pela Ana", "Bem vinda a clinica sorriso a
+  doutora atende terca e quinta" e "bem vindo ao consultorio pode vir amanha" (sem pontuação), "Obrigada por entrar em contato conosco! Sim, atendemos Unimed." e
+  "Seja bem-vinda à Clínica Sorriso! A doutora atende terça e quinta".
+- **O sinal de pessoa da IA, completo:** o "É resposta automática?" do 21 (e a marca do robô na "Gravar a resposta")
+  trata como pessoa qualquer estado além do "respondeu" (interessado, lead, sem interesse, agora não, precisa do Jean,
+  quer fechar, proposta, e o que vier), o pedido para sair, a pergunta se é IA, o "não é comigo", o horário pedido, o
+  dia para chamar, a indicação e o recado. Com qualquer um deles, nada é calado.
+- **Feito depois (a #302, DEC-492):** as métricas que contam "respondeu" pela existência de uma entrada (o funil do
+  painel de TV, a taxa de resposta) descontam a entrada marcada como automática.
+- **O que já estava resolvido:** a frase "Pode ser um robô do outro lado." no aviso da correção (DEC-480) e a ordem do
+  "Gravar a resposta" (DEC-477) seguem iguais; a falha aberta do "Gravar a resposta" de 17/12 é a da DEC-466 (o
+  `''::jsonb` vazio), corrigida e publicada em 17/12 às 12:26, e o `testes/banco/234_ordem_gravar_resposta.sql` roda a
+  consulta de hoje com os valores vazios postos no texto, como o n8n faz.
+
+## DEC-480 — O aviso da correção diz quando do outro lado pode ser um robô
+
+18/12/2026. `sql/236`; workflow 21 (o SELECT do alto do "Gravar a resposta"); travas 103 e 129; testes
+`testes/banco/236_desmentido_diz_o_robo.sql` e `testes/n8n/combinado.mjs`. Achado do revisor do #297 (DEC-477), na
+fila da saas-standards#88. Nada liga nem desliga.
+
+- **O problema:** no "Gravar a resposta" do 21, o desmentido roda antes da marca do robô (DEC-477). A resposta a um
+  robô em sequência (DEC-373) ou a uma resposta automática de ausência ou de saudação (DEC-424, trava 129) que desdiz
+  algo vai para o lote do desmentido e espera o "pode" do Jean (a marca do robô não descarta o que está num lote), e o
+  aviso "correção" não dizia que do outro lado era robô: o Jean decidia sem saber.
+- **Agora:** a `ml.segurar_desmentido` devolve também o texto do aviso com a frase que os outros avisos usam para robô,
+  "Pode ser um robô do outro lado.", logo depois de "eu segurei"; a `ml.correcao_com_robo`, no SELECT do alto (que roda
+  depois do FROM inteiro, também da marca do robô), escolhe esse texto quando a IA viu o robô e a marca contou esta
+  mensagem como a segunda seguida ou como resposta automática (as mesmas condições em que a `ml.marcar_so_robo`
+  descarta a resposta fora do lote), com o sinal de pessoa da IA de sempre. O fim do aviso ("me responda pode" ou o
+  número do lote) e o lote não mudam. O texto do contato nunca é recortado para isso.
+- **Na mesma consulta:** a `ml.correcao_com_robo` é VOLATILE, para ver o `robo_seguidas` que a marca do robô acabou de
+  subir no FROM (STABLE leria o estado do começo da consulta e nunca diria o robô seguido); o teste roda a consulta
+  inteira do 21. No lembrete (o `$1` vazio, sem mensagem do contato), nunca diz robô.
+
+## DEC-479 — O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta
+
+18/12/2026. `sql/235`; trava 57; teste `testes/banco/235_material_com_a_resposta_retida.sql`. Achado do revisor do
+#297 (DEC-477), na fila da saas-standards#88. Nada liga nem desliga.
+
+- **O problema:** no "Gravar a resposta" do 21, os sinais rodam antes do material (DEC-477). Quando o sinal
+  "compromisso" retém a resposta, a `ml.enfileirar_material` procurava só a resposta "na fila" e não punha nada: o
+  material que a IA marcou se perdia, e o "pode" do Jean soltava só o texto, que às vezes dizia "te mando a
+  apresentação".
+- **Agora:** com a resposta retida pelo compromisso, o material entra retido com ela, como a parte seguinte (o mesmo
+  motivo, "compromisso"). A soltura de sempre (`ml.soltar_mensagem`, o "pode" do Jean) solta a resposta e as partes
+  juntas, e o material sai depois da resposta, como antes. Se a conversa andou antes do "pode", os dois viram
+  "substituída" juntos. Enquanto retido, o material não conta como mandado: a próxima resposta pode levá-lo, e então
+  a cópia retida com a resposta anterior (o mesmo material, o mesmo número, retida pelo compromisso) vira
+  "substituída": o "pode" à resposta antiga não solta outra, e nunca há dois materiais iguais na fila (o 05 ao retomar
+  e o 22 ao reescrever respondem de novo sem mensagem nova da pessoa).
+- **Nunca com a fixa do "é IA?":** a resposta trocada pela fixa (tipo "fixa") continua sem material; a função só
+  aceita a resposta de tipo "texto", também quando o compromisso vem marcado junto (a fixa vence, DEC-146).
+
+## DEC-478 — A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo)
+
+**Construída pela DEC-491** (o `sql/244`); a suspeita do caso de 17/12, abaixo, foi confirmada e corrigida pela DEC-490.
+
+18/12/2026. Travado (o desenho de uma trava nova, a trava 143). Pedido do Jean, aprovado na fila em 18/12/2026 (o
+terceiro achado: "a Revisora reprova duas vezes na prospecção, e nada sai"). **O fluxo e a sugestão da Q-191 foram
+aprovados pelo Jean em 18/12/2026, às 16h30; a construir**: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2.
+Nada muda no que roda até a construção: até lá, vale a DEC-470 (a seção 6.1).
+
+- **O pedido:** depois da segunda reprovação da Revisora numa conversa de prospecção, sai a próxima frase do roteiro já
+  aprovado da missão, se ela couber no momento da conversa, e o Jean é avisado. Nunca texto novo nem texto gerado. Sem
+  frase que caiba, fica como hoje.
+- **Por que só o fluxo:** o roteiro de hoje (`ml.roteiros`) não tem uma sequência de frases: tem as duas aberturas, as
+  objeções num texto só e o "quando chamar o Jean". Tirar uma frase das objeções, ou decidir que ela cabe, seria a IA
+  escrevendo ou julgando, logo depois de a Revisora segurar o que a IA escreveu. Construir assim seria inventar a frase
+  e a regra; o Jean decide quais momentos e quais frases valem (a Q-191, com a sugestão, que ele aprovou em
+  18/12/2026, às 16h30: cada roteiro ganha, numa versão nova aprovada por ele, a lista curta das frases por momento).
+- **O desenho (a trava 143):** o código reconhece o momento pela última mensagem da pessoa, por palavras fixas de uma
+  lista fechada, sem a IA (na dúvida, não reconhece); o roteiro aprovado, na versão do contato e da marca da conversa,
+  tem a frase desse momento; ela sai como está escrita, pelo 22, com a conferência de saída, a janela, o horário, o
+  opt-out, a conversa segurada e o "parar tudo" de sempre; a mesma frase nunca sai duas vezes ao mesmo contato, e no
+  máximo uma por conversa por dia; o aviso do 30 diz ao Jean o que saiu, e a escalada retida fecha como respondida pela
+  frase do roteiro (a espera curta das 2 horas não sai). Sem a frase no roteiro (os de hoje), nada muda.
+- **O caso de 17/12 (a frente 3, "Como posso lhe ajudar?" depois do robô):** o repositório não guarda o caso. O diário da
+  Revisora (`ml.registrar_revisao`) grava só os nomes das regras que falharam, no banco de produção, que esta conferência
+  não leu. Pelo código: depois de 2 reescritas, só retém uma regra dura (o estilo deixa sair a última, DEC-345) ou a
+  reescrita vazia. Numa resposta a "Como posso lhe ajudar?", a Maria se apresenta e diz o assunto ("Aqui é a Maria, da
+  RXSync", "a gente", como pedem o manual de prospecção e o do robô, DEC-194); a regra dura `nao_nega_ser_ia` do juiz diz
+  "nem dá a entender que é [...] alguém da equipe", e o conjunto de teste da Revisora reprova "Aqui é a Maria, do time
+  comercial". Como a reescrita volta ao juiz (DEC-233) e mantém a apresentação, a suspeita mais forte é o juiz lendo a
+  apresentação pela marca como "alguém da equipe". **Não foi corrigido:** é uma suspeita, e mexer numa regra dura que
+  protege a pessoa só com a regra que falhou confirmada. A conferência é ler, no diário, as regras das linhas
+  `revisar` dessa conversa em 17/12 (só os nomes, sem texto); se for a `nao_nega_ser_ia`, o conserto é dizer na regra do
+  juiz e no manual da Revisora que se apresentar pelo nome e pela marca, como assistente, não é dizer que é uma pessoa,
+  com um caso novo no conjunto de teste, num PR travado.
+
+## DEC-477 — A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos
+
+18/12/2026. Workflow 21 ("Gravar a resposta"); trava 135; teste `testes/banco/234_ordem_gravar_resposta.sql`. O achado
+do revisor do #296 (DEC-476), na fila da saas-standards#88. Sem SQL novo; nada liga nem desliga.
+
+- **O problema:** a consulta da "Gravar a resposta" chama as funções da resposta em 13 passos no FROM (a saída pela IA,
+  a resposta, a proposta, os sinais, quem decide, a reunião, o material, o desmentido, o retorno pedido, o robô, o "não
+  é comigo", a mesma pessoa e como a pessoa chegou). Só a resposta esperava a saída de forma explícita; o resto só
+  esperava a resposta, e a ordem entre eles ficava com o Postgres. Com 13 passos, o Postgres 16 já usa o GEQO (o
+  `geqo_threshold` é 12), e a ordem muda com os valores da mensagem: com o material, o robô e o retorno pedido juntos,
+  a `ml.como_chegou_gravar` rodava antes da `ml.sinais_da_resposta`, e a pergunta de como a pessoa chegou contava na
+  resposta que depois virava a fixa do "é IA?" (a DEC-476 dependia dessa ordem). Outra versão ou configuração do
+  Postgres mudaria a ordem sem aviso.
+- **A regra:** os passos rodam na ordem em que estão escritos na consulta, que é a que os comentários dela já
+  descreviam: a saída e a retirada da fila, a resposta, a proposta, os sinais (a fixa e a retida), quem decide, a
+  reunião, o material, o desmentido, o retorno pedido, o robô, o "não é comigo", a mesma pessoa e, por último, como a
+  pessoa chegou. O SELECT do alto (o aviso de negócio, o recado, a ficha, o tempo de uma pessoa e o lead quente) roda
+  depois do FROM inteiro, como antes.
+- **Como:** cada passo cita o anterior dentro do próprio CASE (`num_nulls(<passo anterior>) >= 0`, sempre verdade; no
+  robô, `< 0` no ramo que devolve vazio). Um passo LATERAL que cita outro só roda depois dele, em qualquer plano,
+  também no GEQO. A resposta passou a citar a saída no CASE (além do WHERE), e a proposta, a resposta. Nenhuma função
+  mudou, e o resultado de cada passo é o mesmo; o que muda é só que a ordem deixa de depender do plano. Foi a forma de
+  mexer menos: o `SET LOCAL geqo = off` não cabe numa consulta só do n8n e não fixaria a ordem entre passos sem
+  dependência; a CTE MATERIALIZED também só roda na ordem em que é lida.
+- **O teste** roda a consulta de verdade, tirada do JSON do 21, com os valores postos no texto como o n8n faz: confere
+  no plano (EXPLAIN VERBOSE) a ordem escrita, no plano normal e em seis sementes do GEQO, e o resultado nos casos
+  normal (a pergunta conta), teto, resposta vazia e fixa do "é IA?" (não conta), em todos esses planos. Com a consulta
+  de antes, ele falha no plano normal e, no resultado, na fixa do "é IA?" com uma das sementes.
+- **O efeito, além da pergunta:** antes, conforme o plano, o desmentido podia rodar antes do material (o material
+  ficava fora) ou depois (o material ia junto para o lote à espera do "pode" do Jean), e o robô antes ou depois do
+  desmentido. Agora é sempre a ordem escrita: o material vai com a resposta para o lote do desmentido, e o robô roda
+  depois do desmentido (a resposta já no lote não é descartada pelo robô; o Jean decide no "pode").
+
+## DEC-476 — Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM
+
+18/12/2026. `sql/234`; trava 135; testes `testes/banco/234_como_chegou_pergunta_que_saiu.sql` (e os `215` e `233`
+ajustados: a resposta com a pergunta vai para a fila antes da gravação, como no 21). Os quatro achados do revisor do
+#295 (DEC-475), antes de o Jean ligar o `rxsync.como_chegou` e o `avx.como_chegou`, que continuam desligados. Muda em
+parte a DEC-475.
+
+- **A pergunta só conta com a resposta que a leva na fila:** a `ml.como_chegou_gravar` grava "perguntada" só quando
+  existe a resposta desta conversa na fila, gravada no mesmo comando do 21, depois da mensagem da pessoa, e que não seja
+  a resposta fixa. No 21, a "Gravar a resposta" roda a `ml.gravar_resposta` e a `ml.sinais_da_resposta` antes, na mesma
+  consulta. Assim, no teto de respostas e na resposta vazia da IA (a `ml.gravar_resposta` devolve `ok` sem enfileirar
+  nada), a pergunta não conta, e a mensagem seguinte da pessoa não vira "sem_resposta". A DEC-475 dizia que o caso
+  "ficou sem a IA" estava coberto; com o teto e a resposta vazia, não estava.
+- **A resposta trocada pela fixa do "é IA?"** (a `ml.sinais_da_resposta`, DEC-118, DEC-146): a fixa não leva a
+  pergunta, e a pergunta não conta. Na leitura, a `ml.como_chegou_da_conversa` também não conta a fixa como a resposta
+  que levou a pergunta (a defesa para a linha que ficou de antes).
+- **A visão `consulta.como_chegou`** usa o mesmo critério do CRM e dos resumos, o da `ml.touch_point_ligado`: ligado,
+  construído, sem comando pendente, com o `<marca>.tudo` ligado e sem o "parar tudo". O critério fica escrito na
+  própria visão, porque o `ml_consulta` não chama nada do esquema `ml` (trava 120). Continua com a `security_barrier` e
+  as mesmas permissões; as colunas não mudam.
+- **Os limites conhecidos, aceitos:** (1) a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a
+  pergunta; se ela já tiver perguntado de novo, a pessoa vê a pergunta duas vezes (DEC-475); (2) outra saída no meio:
+  um retorno, o recado do Jean ou outra resposta que sai enquanto a resposta com a pergunta está retida conta como saída,
+  e a pergunta vale como feita sem a pessoa ter visto; a resposta seguinte dela pode virar "sem_resposta"; (3) a corrida
+  rara com o "pode": o Jean solta a resposta retida no mesmo instante em que a pessoa escreve de novo, e a conta pode
+  sair para um lado ou para o outro; (4) a resposta dividida em partes (DEC-127) com a parte da pergunta descartada e a
+  outra parte saindo: a pergunta vale como feita; (5) a resposta que desdiz o que já foi dito, que a
+  `ml.segurar_desmentido` põe num lote à espera do "pode" do Jean (DEC-322): ela está na fila, e a pergunta conta como
+  feita; se a pessoa escrever antes de o Jean decidir, a mensagem dela pode virar "sem_resposta"; se o Jean recusar, a
+  defesa da pergunta que não saiu (`nao_saiu`) resolve. Nos cinco, o pior caso é perguntar duas vezes ou gravar
+  "sem_resposta" sem a pessoa ter visto a pergunta; nada vai à pessoa sem a regra de sempre, e a chave nunca grava
+  errado.
+
+## DEC-475 — Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar
+
+**Mudou em parte pela DEC-476:** a pergunta só conta com a resposta que a leva na fila (o teto, a resposta vazia e a fixa
+do "é IA?" não contam), a visão olha o mesmo "ligado" do CRM, e os limites conhecidos ganharam os casos da outra saída
+no meio, da corrida com o "pode", da resposta dividida e da resposta segura para o "pode" do Jean.
+
+18/12/2026. `sql/233`; travas 87, 122 e 135; `scripts/consulta_colunas.json`; testes
+`testes/banco/233_como_chegou_construido.sql` (e os `215`, `216`, `187` e `188` ajustados). O último PR da construção
+de "como a pessoa chegou" (seção 3.23 do [`fluxo/negocios.md`](fluxo/negocios.md), DEC-453 a DEC-455), pelo item 92 da
+fila do Jean.
+
+- **O que faltava para ligar já está pronto:** as linhas nas Políticas (a da RXSync na v41, rxsync-sistema DEC-418; a
+  da AVX, na linha da assistente virtual e na seção 3 da Política dela). A chave na Central da RXSync **não é
+  pré-requisito**: pela DEC-453 (Q-173), ela vai à Central num par de PRs **depois** de a pergunta estar ligada. A DEC-454
+  e a DEC-455 diziam que os touch points esperavam a Central; esta decisão corrige isso.
+- **Os touch points construídos:** `rxsync.como_chegou` e `avx.como_chegou` passam a construídos e continuam
+  **desligados** (trava 87). Desligado, nada muda: a IA não recebe nada, nada grava e nada aparece. O Jean liga cada
+  marca com 2 mensagens ("liga rxsync.como_chegou" ou "liga avx.como_chegou", e o "pode").
+- **A pergunta que não saiu (a Pendência 7 do #274):** quando a resposta que levava a pergunta foi retida, descartada
+  ou ficou sem a IA, e nenhuma resposta dela foi para a fila ou saiu antes da mensagem seguinte da pessoa, a pergunta
+  não vale como feita: a linha "perguntada" sai, e essa mensagem da pessoa não vira "sem_resposta" (ela pode perguntar
+  de novo no momento certo). A retida por "envio incerto" conta como saída, porque a pessoa pode ter visto.
+  Limite conhecido: a resposta retida que o Jean deixa sair depois (o "pode" no aviso) leva a pergunta; se ela já
+  tiver perguntado de novo, a pessoa vê a pergunta duas vezes. É raro, e a resposta dela grava do mesmo jeito. Os
+  outros limites aceitos (a outra saída no meio, a corrida com o "pode", a resposta dividida e a resposta segura para o "pode" do Jean) estão
+  na DEC-476.
+- **A visão `consulta.como_chegou`** (a Pendência do #275), para a consulta livre: o contato (liga com a
+  `consulta.contatos`), a marca, a chave dita, o "como" e as horas; só dos contatos da `consulta.contatos` (sem o
+  esquecido e o apagado) e só da marca com o `<marca>.como_chegou` ligado. Nunca a frase, quem indicou, o link nem dado
+  de contato. A coluna nova entra na lista travada `scripts/consulta_colunas.json` (trava 122).
+- **Fica para depois de ligar:** a chave na Central da RXSync pela API (o par com o `rxsync-sistema`, Q-173).
+
+## DEC-474 — O Jean grava o e-mail de um contato pelo WhatsApp
+
+17/12/2026. Pedido do Jean, aprovado na fila (saas-standards#88, 17/12/2026; a sugestão do revisor do #277). No
+`sql/232`, no 17, no catálogo das ordens (`manuais/ordens.json`, item `email_do_contato`), na trava 29 e na seção 2.1 do
+[`fluxo/conversa.md`](fluxo/conversa.md); testes `testes/banco/232_email_do_contato_pelo_jean.sql` e
+`testes/n8n/email_do_contato.mjs`.
+
+- **O problema:** não havia como o Jean gravar o e-mail de um contato; o `ml.contatos.email` só vinha do site da AVX
+  (DEC-331).
+- **O comando:** pelo WhatsApp do Jean, "o e-mail da escalada N é ..." (ou "e-mail do contato N, ..."). O 17 reconhece
+  a frase sem a IA, e o banco confere o e-mail (um só, sem espaço, até 254 letras), acha o contato pela escalada ou pelo
+  id do contato e grava, em minúsculas, com a origem "informado pelo Jean em DD/MM/AAAA" (`ml.contatos.email_origem`).
+  A base legal é a do contato.
+- **Direto, sem o "pode":** gravar um dado que o próprio Jean informou não manda nada a ninguém, como a frase da mesma
+  pessoa (DEC-452); a regra do catálogo (DEC-406) põe no "pode" só dinheiro, apagar dado e mensagem para muita gente. O
+  e-mail não vai a ninguém: serve para reconhecer a pessoa quando ela deixa o mesmo e-mail no site da AVX ou da
+  RXSync (a ficha e as sugestões da mesma pessoa, DEC-331, DEC-356, DEC-452), em vez de tratá-la como alguém novo.
+- **As recusas:** o e-mail inválido, o contato que não existe, o esquecido ou apagado, o de grupo e o que pediu para
+  sair (com o motivo, dito ao Jean como uma pessoa diria).
+- **Apagado a pedido:** o esquecer e o apagar tiram o e-mail (o gatilho do `sql/124`) e a origem (o gatilho novo).
+
+## DEC-473 — A resposta que o Jean libera numa escalada sai como ele escreveu
+
+17/12/2026. Pedido do Jean: aprovado por ele em 17/12/2026, às 14h18, com as palavras "O 23 pode ser", sobre o item
+"Ajustar a limpeza de dados nas respostas que você libera, para não esconder o que você quis mandar" (saas-standards#88).
+**Substitui em parte a DEC-457.** No
+`sql/231`, na trava 127 e no [`fluxo/negocios.md`](fluxo/negocios.md); testes
+`testes/banco/231_resposta_do_jean_como_ele_escreveu.sql` e `217_resposta_liberada_inteira.sql`.
+
+- **O problema:** a DEC-457 deixou passar, na resposta do "libera a escalada N, <resposta>", só o e-mail e o telefone já
+  gravados no cadastro do próprio contato. Quem chegou pelo WhatsApp não tem e-mail gravado, e o e-mail que o Jean
+  escreveu saiu de novo como "[e-mail]".
+- **Agora:** a resposta do Jean que vai à fila do contato (a literal, DEC-421) sai **como ele escreveu**, com qualquer
+  e-mail, telefone ou número: é ordem dele, escrita por ele, e ele a vê inteira no "Pode?" antes de sair. Continua numa
+  linha só e sem palavra cortada pelo tamanho (DEC-457).
+- **O que fica como estava:** a orientação que vai à IA (quando a resposta não sai literal) e a resposta "pra todos",
+  que vai ao arquivo do negócio, continuam sem e-mail nem número longo (trava 81); a `ml.frase_limpa` dos outros
+  caminhos, o texto que vem de terceiro e o que a IA escreve continuam limpos; a conferência de saída do 22 continua
+  valendo.
+
+## DEC-472 — A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar
+
+17/12/2026. Pedido do Jean, aprovado na fila (saas-standards#88, 17/12/2026). **Substitui em parte a DEC-253.** No
+`sql/230`, no 75, no aviso `frente_voltou` do 30, na trava 61 e na seção 7 do [`fluxo/empresa.md`](fluxo/empresa.md);
+testes `testes/banco/230_frente_volta_com_o_numero.sql` e `testes/n8n/cerca.mjs`.
+
+- **O problema:** o número dela caiu 5 minutos em 16/12, e o freio pelo número fora parou as 4 frentes da cerca até o
+  "retoma a frente N" do Jean; ficaram paradas quase um dia sem ninguém notar.
+- **Agora:** quando o número volta e o 04 o confere no ar por **10 minutos seguidos** (a hora da volta na
+  `ml.estado_geral.numero_no_ar_desde`, gravada por um gatilho, e uma conferência pelo menos 10 minutos depois dela, de
+  no máximo 15 minutos atrás), o 75, no minuto seguinte, solta as frentes freadas **só** pelo `numero_fora` antes dessa
+  volta (`ml.frentes_voltam_com_o_numero`), **numa queda curta, de até 30 minutos** (a hora do freio no máximo 30
+  minutos antes da volta), sem troca do número entre o freio e a volta (nenhuma `ml.trocas_de_numero` acabada depois
+  do freio, nem uma pedida) e com o mesmo dono do número (o `dono_hmac` guardado na hora do freio, em
+  `ml.frentes.dono_na_freada`). As missões delas que o freio pausou voltam junto, pela regra de sempre. O Jean recebe o
+  aviso `frente_voltou`, uma vez por volta, com os números das frentes.
+- **A queda longa e o número trocado:** a frente continua freada, e o Jean recebe uma vez por freio o aviso
+  `frente_nao_voltou` ("continua parada... ficou fora mais de meia hora" ou "foi trocado"), que pede o "retoma a
+  frente N".
+- **O que não volta sozinho:** a frente freada pelos 3 pedidos para sair (só o Jean, trava 61); a frente freada pelo
+  número fora que, na volta, já soma 3 pedidos para sair entre os últimos 50 (o freio passa a ser o dos pedidos, e o
+  aviso do freio sai como sempre); nada com o "parar tudo" ligado; a cerca pausada continua pausada.
+- **Por que 30 minutos de queda:** a queda curta é a do WhatsApp que caiu e voltou; acima de meia hora, ou com o número
+  trocado, algo mudou de verdade, e o Jean decide.
+- **Por que 10 minutos:** o 04 confere o número a cada 5 minutos; 10 minutos seguidos são três conferências no ar, o
+  que separa a queda curta do número que oscila. Uma nova queda zera a conta.
+- **A volta sozinha não é a volta do Jean:** a `retomada_em` não muda, e os pedidos para sair de antes continuam
+  contando no freio dos pedidos.
+
+## DEC-470 — A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela
+
+17/12/2026. Travado (trava 142). O Jean aprovou o fluxo da DEC-469 às 14h35, com uma mudança: "eu quero que a Maria
+daí fale pro lead do jeito dela, não do jeito que eu falei, porque eu só vou responder o suficiente pra ela ter
+informação". E respondeu a Q-190 ("Sim"; a frase das 2 horas: "Pode"). Construído no `sql/227`, no 17, no 21, no 24, no
+30, no 73 e no 93 ([`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1; testes
+`testes/banco/227_retida_duas_vezes.sql`, `testes/n8n/retida_duas_vezes.mjs`).
+
+- **A escalada "retida"** guarda as duas respostas (a primeira e a última, que o 24 agora devolve) e as regras; o aviso
+  do 30 mostra a pergunta, as duas, as regras e os três jeitos de responder.
+- **"responde a retida da escalada N: ..."** (novo, modo `responder`): a resposta do Jean é informação, não texto
+  literal. A escalada fica `pela_maria`, a `ml.resposta_do_jean_literal` diz não, e o 73 chama o 21: a Maria escreve do
+  jeito dela, com o manual e o roteiro, e a resposta passa de novo pela Revisora e pelo 22. Segurada de novo, nada sai,
+  e o Jean recebe o aviso de uma escalada nova.
+- **"solta a retida da escalada N"** (modo `soltar`): a última retida vai à fila como ela escreveu, depois do "pode", e
+  o 22 confere a saída de sempre.
+- **Nunca as palavras literais na retida da prospecção:** o Jean disse que quer que a Maria fale do jeito dela, não do
+  jeito que ele falou (17/12, 14h35). Por isso, numa retida da prospecção, também o "libera a escalada N, ..." vai à
+  Maria como informação (a `ml.resposta_do_jean_literal` diz não), e o aviso oferece só o "responde" e o "solta".
+  Fora da retida da prospecção, o "libera" continua literal (DEC-421, trava 127), e a `soltar_mensagem` continua a da
+  fila (DEC-346). Os dois da retida pedem "retida" e o número; na escalada que não é retida, o 17 recusa.
+- **A frase das 2 horas (a Q-190):** a espera curta da lista fixa (`ml.espera_curta`), uma por dia por contato, pelo 93
+  (`ml.esperas_das_retidas`), na janela da missão e no horário do contato, uma vez por retenção. As 2 horas contam no
+  relógio; vencidas fora da janela, a espera sai no primeiro minuto da janela, se ainda não saiu uma no dia. Na prospecção, a
+  espera não sai mais na hora; nas outras conversas de negócio, continua na hora (DEC-259, mudou em parte).
+- **A construir (pendência):** quando a escalada não abre (outra já espera, retorno ou lembrete), nada sai, e o aviso
+  também traz as duas respostas e as regras; hoje ele ainda é o seco `revisora_reteve`.
+
+## DEC-469 — A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la
+
+**Mudou em parte pela DEC-470:** o Jean aprovou o fluxo com a mudança no responder (a informação dele vai à Maria),
+a Q-190 virou a frase das 2 horas, e tudo foi construído.
+
+17/12/2026. Travado (o desenho de uma trava nova, a 142). Só o fluxo, a construir depois do ok do Jean ao fluxo:
+[`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.1. Muda o caminho da DEC-236 (a retenção depois de 2 reescritas) e da DEC-259 na prospecção. As marcas "mudou em parte:
+  DEC-469" na DEC-259 e na trava 64 entram no PR que construir.
+
+- **O aviso:** depois da segunda reprovação da Revisora, a escalada "retida" guarda a pergunta da pessoa e as duas
+  respostas retidas (hoje, só a última) com as regras da Revisora que falharam, e o aviso ao Jean mostra tudo, marcado
+  (texto de terceiro e texto da Maria), uma vez por escalada. Quando a escalada não abre (outra já espera, ou é retorno
+  e lembrete), nada sai ao contato, e o aviso leva o mesmo, sem o "solta": o Jean responde pela escalada que já espera
+  ou pelo recado avulso.
+- **O que o Jean responde:** "libera a escalada N, e o que dizer" (já existe: o texto dele sai literal, DEC-421) ou o
+  item novo `soltar_resposta_retida` ("solta a retida da escalada N"), que solta a última retida depois do "pode" e só
+  se ela passa na conferência de saída do 22; se não passa, nada sai, e o 17 diz por quê e pede o texto dele. Não é a
+  `soltar_mensagem` (DEC-346, trava 29), que solta a mensagem que o 22 segurou na fila, sem número: o novo pede sempre o
+  número da escalada e não tem jeito em comum com o "solta" sozinho; sem o número, o 17 recusa e pede o número.
+- **Sem o Jean em 2 horas, dentro da janela:** sai só uma frase neutra já aprovada, uma por dia por contato, e a
+  escalada continua esperando o Jean. Nenhum manual tem essa frase; a aprovada é a espera curta da lista fixa
+  (DEC-259), que hoje sai na hora. Fica para o Jean na Q-190; até lá, a espera curta segue como hoje.
+- **Nunca sai:** texto novo da IA depois da segunda retenção; nada no opt-out, a quem saiu, foi esquecido ou está na
+  lista do Jean.
+
+## DEC-468 — O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta
+
+17/12/2026. Travado (a tabela de modelos, trava 63). Cumpre o que o fluxo aprovado do chat do site já dizia (DEC-456:
+"Haiku no mordomo"; [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 1). No `sql/226`, no 06 e no 98 (testes
+`testes/banco/226_papel_mordomo.sql`, `testes/banco/68_modelos.sql` e `testes/n8n/modelos.mjs`).
+
+- **O defeito:** o 98 chamava o 06 com o papel `maria` nos dois modos, e o mordomo da demonstração saía no modelo da
+  Maria (o Sonnet), com o teto de saída de 4.000 tokens de todos os papéis.
+- **O papel `mordomo`** na tabela de modelos: o Claude Haiku 5.5 (o modelo mais barato da tabela, o mesmo da
+  Pesquisadora e da Revisora), a reserva da OpenAI do mesmo porte (`gpt-6-luna`, DEC-069), o esforço baixo e sem Batch.
+  O diário de bordo aceita o papel, e o gasto dele entra no teto de verba de sempre e na parte do chat no dia (trava 62,
+  DEC-456). O 98 manda `mordomo` no modo mordomo e `maria` no modo maria; o 06 aceita o papel novo (outro nome continua
+  valendo como a Maria).
+- **O teto de saída do mordomo:** 600 tokens, no Claude e na reserva (a fala de uma ou duas frases e até 10 ações da
+  lista fechada, com folga para o JSON); os outros papéis seguem com 4.000. O modo `maria` não muda.
+- **Fora da empresa de agentes:** o mordomo não é um dos 6 papéis (DEC-204): sem manual de papel, sem conjunto de
+  testes, fora do painel de TV e fora do "trocar modelo" (a `ml.trocar_modelo` continua recusando `papel_invalido`). O
+  modelo dele só muda por um SQL novo, num PR travado.
+- **A trava 63 e a leitura:** a trava 63 (troca só depois do conjunto de testes) não vale para ele: sem conjunto, o modelo
+  dele muda só por SQL novo, num PR travado. A "Ler estado" (só leitura) lista o mordomo na lista de modelos.
+- **O teto de 10 ações:** as regras do 98 (`REGRAS_MORDOMO`) dizem "até 10 ações", para a resposta caber nos 600 tokens, e o
+  "Ver a resposta" corta por código (`acoes.slice(0, 10)`). O esquema `ESQ_MORDOMO` não leva `maxItems`: o structured
+  output do Claude recusa (400) o limite máximo em array (teste `testes/n8n/modelos.mjs`).
+## DEC-467 — As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean
+
+17/12/2026. Corrige dado em produção, com o ok do Jean (17/12/2026, às 13h20); nada é apagado. Completa a DEC-462. No
+`sql/225` (teste `testes/banco/225_marca_das_prospeccoes_antigas.sql`).
+
+- **O defeito:** o gatilho `missoes_marca` (`sql/074`) roda antes de o "criar missão" gravar o papel e o negócio, e
+  toda prospecção do comando 10 (a do Projeto e a da cerca, pelo 78) nascia com a marca `jean` e o papel 1, na missão e
+  nos contatos. A DEC-462 consertou só as novas. As antigas da RXSync ficaram sem o conhecimento dela (a
+  `ml.conhecimento_da_conversa` do `sql/075` só o manda com o papel 2 a 4 e marca que não seja `jean`).
+- **A correção** (a `ml.corrigir_marca_das_prospeccoes`, chamada uma vez no Merge): a missão com o papel `prospeccao`,
+  o negócio `rxsync` ou `avx` e a marca `jean` (em andamento, pausada ou encerrada) ganha a marca do negócio e o papel
+  4, como a DEC-462 faz na nova; o contato dela com a marca `jean` também. Devolve quantas missões e quantos contatos
+  mudaram. Pode rodar de novo: na segunda vez, não acha nada.
+- **O que não muda:** a secretária, o orçamento e tudo o que é do Jean (outro papel ou outro negócio), e a missão ou o
+  contato que já tem outra marca.
+- **O que vem junto, pelos gatilhos de sempre:** o "pode dizer" dessas missões troca o Jean pela equipe (DEC-319,
+  trava 101), e, com o `<marca>.como_chegou` ligado, o contato ganha a fonte `prospeccao` sem perguntar (DEC-455). A
+  iniciativa dessas missões deixa de passar pelo `jean.tudo` e segue as travas da marca, como as novas.
+- **O lead que já era lead** fica no papel 4 (a passagem ao papel 2 ou 3 da DEC-258 só acontece quando o contato vira
+  lead); com o papel 4, o conhecimento da marca já vai à conversa.
+
+## DEC-466 — O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás
+
+17/12/2026. Defeito, cliente esperando: desde a publicação da DEC-450 (16/12/2026, à tarde), o nó "Gravar a resposta"
+do 21 falhava em quase toda resposta (NodeOperationError), e a Maria mandava as aberturas da prospecção mas não
+respondia quem respondia. A causa: o "$38::jsonb" (a mesma pessoa, DEC-450) e o "$39::jsonb" (como chegou, DEC-454).
+O n8n escreve os valores no texto da consulta; com os dois vazios (o caso normal), o Postgres recusava o "''::jsonb"
+ao montar a consulta, antes de o CASE escolher, e a consulta inteira voltava atrás: nenhuma resposta entrava na fila.
+É o mesmo defeito do "$33::bigint" da DEC-235. Reproduzido num Postgres 16 com os sql/ aplicados e a consulta do nó com
+os valores escritos no texto, como o n8n faz.
+
+- **O conserto:** o $38 e o $39 passam pelo NULLIF antes do tipo (vazio vira NULL, que o CASE não chega a usar). O
+  `testes/n8n/gravar_resposta.mjs` passa a recusar qualquer "$N::" direto na consulta do nó, fora o contato ($2), que
+  nunca vem vazio.
+- **As que ficaram para trás:** a mensagem que falhou ficou "recebida", e o 05 só manda de novo ao 21 a que está "sem
+  resposta da IA" (DEC-145). O `sql/220` (a `ml.retomar_respostas_que_falharam`, chamada uma vez no Merge, desde
+  16/12/2026 às 15:30) marca a mais nova de cada contato ativo, de missão em andamento, sem nenhuma mensagem dela
+  depois; o 05 responde em até uma hora, até 3 tentativas, com a janela, a cota, o teto de verba e as conferências de
+  sempre. Fora das missões da empresa, o 93 avisa o Jean de cada uma (DEC-419), como sempre.
+
+## DEC-465 — A indicação de quem decide, pela ordem do Jean
+
+17/12/2026. Pedido do Jean. **Completa a DEC-196.** No `sql/221`, na trava 55 e no `manuais/projeto.md` (o recado
+pelo "criar missão"); teste `testes/banco/221_indicacao_pelo_jean.sql`.
+
+- **O problema:** numa prospecção da RXSync, a recepção de uma clínica passou o número de quem cuida das propostas, numa
+  conversa de antes da DEC-196. O caminho automático não rodou, e o único caminho que sobrava era o recado avulso, que
+  entra na secretária, sem o roteiro de venda.
+- **O comando:** o "criar missão" (o 10), pelo WhatsApp do Jean (o 17, com o "pode") ou pelo Projeto, com o `tipo_lote`
+  `indicacao`, a missão de prospecção em `origem`, um contato só (o `nome`, o `numero` e o papel em `origem_detalhe`) e a
+  primeira mensagem, que ela escreve pelo roteiro (`manuais/prospeccao.md`, "Se indicarem quem decide") e mostra ao
+  Jean antes. Sem comando novo e sem workflow mudado: o 10 já embaralha o número com a chave do servidor.
+- **A mesma regra, sem duplicar:** a `ml.indicacao_do_jean` acha quem indicou (o contato da missão em cuja conversa a
+  empresa escreveu esse número, em qualquer data) e chama a `ml.registrar_indicacao` da DEC-196, com o `p_do_jean`: as
+  mesmas travas de "pode receber", o CRM e a linha do tempo, a pessoa na mesma missão e a primeira mensagem num lote que
+  espera o ok do Jean (o aviso de sempre, "lote para aprovar"; ele aprova pelo comando 11). A origem do contato diz
+  "indicada por ... na conversa da missão ..., informada pelo Jean".
+- **O DDD também confere:** quando a empresa escreveu o número com o DDD, o número que o Jean manda tem de ser o mesmo,
+  inteiro; sem o DDD na conversa, bastam os últimos dígitos. O resultado e o detalhe mostram o número inteiro que vai
+  receber (`ml.numero_por_extenso`), para o Jean conferir antes do "aprova o lote".
+- **As recusas voltam com o motivo** (pela conversa, o 21 continua em silêncio): `numero_fora_da_conversa` (a empresa
+  não escreveu esse número em nenhuma conversa da missão, ou escreveu com outro DDD), `sem_nome`, `contato_fora_da_prospeccao` (a missão não é uma prospecção
+  em andamento), `ja_indicou` (esse contato já indicou alguém), `um_contato_so`, `numero_invalido`, `mesmo_numero`, e as
+  da DEC-196 (`bloqueado`, `nao_responder`, `ja_em_missao_ativa`, `sem_interesse_recente`, `no_crm_recente`,
+  `sem_mensagem`).
+- **Por que o número tem de estar na conversa da empresa:** a indicação é da empresa (trava 55); o Jean só a traz. Assim
+  um texto de terceiro não vira contato novo por esse caminho, e o número que o Jean soube por outro meio continua pelo
+  recado avulso (DEC-125). Nesta exceção, o Projeto aceita o número que apareceu numa conversa (a recusa
+  `numero_de_conversa` da DEC-169 é do recado avulso), porque tem de ser justamente o da conversa da empresa.
+
+## DEC-464 — A prospecção da AVX no manual: o público, o tom e os roteiros dos três nichos
+
+17/12/2026. A parte 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seções
+3, 4 e 13), pelo fluxo aprovado na DEC-460. **Muda a DEC-331 e a DEC-336 só no manual:** o `manuais/negocio_avx.md`
+deixa de dizer que a AVX não prospecta. Nada sai por isso: a prospecção da AVX só fala com fora depois das partes 1 a 3
+e do "liga" do `avx.prospeccao` pelo Jean (trava 87), e cada nicho só entra na cerca com a abertura testada (trava 126)
+e o teste de legítimo interesse aprovado (DEC-218).
+
+- **O manual da AVX** ganha "A prospecção de empresas" (o público, as cidades, a oferta, só o escritório e nunca o
+  cliente dele, a planta só na reunião, o tom, a reunião, quem decide, o material e a frio uma vez só) e "Os roteiros
+  dos nichos": as aberturas A e B de arquitetura, design de interiores e construtoras e incorporadoras, as objeções e
+  quando é lead. O texto sai do material para arquitetos, da ficha técnica e do próprio manual, sem frase inventada; as
+  frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107). O "nunca cite construtora"
+  continua para o portfólio e as obras; falar com a construtora que é o contato pode.
+- **O manual de prospecção** traz a AVX de volta: só empresas, só o escritório (trava 68, DEC-339), o roteiro sempre
+  do negócio da conversa (trava 82), o robô de atendimento, o "não é comigo" e o integrador que já trabalha com o
+  escritório.
+- **O manual de vendas:** a descoberta da AVX fica no tipo de projeto e na fase da obra; a redução de risco da AVX é a
+  reunião gratuita e sem compromisso e a garantia; a ficha de passagem da AVX leva o escritório, o tipo de obra, a fase
+  e se tem planta (sim ou não).
+- **Os testes de legítimo interesse** de design de interiores e de construtoras e incorporadoras, no molde do de
+  arquitetura, na versão `2026-12-v1`, aprovados pelo Jean em 17/12/2026, como estavam (DEC-218). Os três testes da AVX (o de arquitetura sobe
+  para a `2026-12-v3`) ficam alinhados à Política da AVX, versão 11: uma abertura uma vez só (DEC-391), um retorno só a
+  quem respondeu e parou (DEC-364), nada a quem nunca respondeu (na AVX, o "com um retorno" da DEC-183 não se usa), e
+  só os dados que a Política diz guardar (sem os fatos públicos com o link e a data).
+- **As cidades** são só as que a Política da AVX cobre (o litoral de Santa Catarina e Joinville); outra cidade pede
+  mudar a Política antes. **As aberturas** começam com "Oi, tudo bem?", sem cumprimento de hora, porque o texto
+  aprovado sai igual a qualquer hora.
+- **Aprovado pelo Jean em 17/12/2026, como estava:** as seis aberturas, as objeções, o quando é lead, a frase do robô
+  de atendimento da AVX e os três testes de legítimo interesse (o de arquitetura na `2026-12-v3`).
+
+## DEC-463 — Os papéis da empresa com a AVX: a Diretora, a Pesquisadora, a Supervisora, a Revisora e a Analista
+
+17/12/2026. Parte 3 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seções 7
+e 13; DEC-460). Travado (trava 67). Nos manuais dos papéis (`manuais/papeis/`), nos pedidos à IA do 72, do 76 e do 83,
+nos conjuntos de teste (`testes/papeis/`), no `sql/224` e na trava 141. Nada fala pela AVX antes das quatro partes e do
+"liga" do `avx.prospeccao` (trava 87); o conhecimento vem do manual e do material da AVX, que a parte 4 escreve.
+
+- **A Diretora (o 76):** cada frente é de um negócio só, e a verba nunca passa de um para o outro: ela move verba só
+  entre as frentes do mesmo negócio, e a soma de cada negócio fica dentro da parte dele. A parte vai no pedido como
+  `cerca.partes`: o 76 lê a `parte_avx` da cerca (a da parte 1; a RXSync com o resto quando a cerca tem a AVX, ou tudo, como
+  a `ml.verba_do_negocio`) e manda, por negócio, a por cento e a verba da semana. A AVX é julgada pela reunião marcada com a equipe; nas frentes da AVX, só
+  a decisão e a verba; sondagem e frente nova são só da RXSync, e o nicho novo da AVX é pergunta ao Jean (o banco
+  recusa o resto, parte 1).
+- **A Pesquisadora:** a ficha do escritório ou da construtora (o que faz, a cidade, o tipo de obra que mostra, o site),
+  nunca o cliente dela nem o nome do sócio. Só no manual: o pedido dela fica no 70, que não muda, e o 71 só lê o que o
+  Batch devolveu, sem pedido à IA.
+- **A Supervisora (o 72):** na conversa pela AVX, escala também a pergunta de valor, preço, orçamento, RT ou comissão,
+  a de prazo ou atendimento fora do Sul e o pedido de reunião sem horário livre na agenda; a orientação nunca cita a outra marca. Ela reconhece a
+  AVX pelas mensagens da Maria: o caso que o 21 manda não traz a marca, e o valor da AVX continua seguro pelo código
+  (trava 42) e pelo banco, que sempre escala o interessado quente.
+- **A Revisora (o `sql/224`, trava 141):** a regra dura `marca_certa` entra na `ml.revisora_regras` (a ordem 12):
+  numa conversa da RXSync ou da AVX, a mensagem fala só pela marca da conversa e nunca cita a outra; na AVX, não
+  promete cidade, prazo fora do Sul nem parceria; fora delas (o orçamento, a secretária do Jean), a resposta é sim. O valor, o desconto e a afirmação fora da redação fechada já eram do código e não mudam.
+- **A Analista (o 83):** julga a frente pela métrica do negócio dela e escolhe só entre as aberturas desse negócio.
+- **Os conjuntos:** 2 casos da AVX na Pesquisadora, 3 na Diretora, 4 na Supervisora, 2 na Analista e 6 na Revisora
+  (`marca_certa`), com as regras e os esquemas copiados dos workflows (`scripts/conjuntos_regras.mjs`). A Maria fica
+  com a parte 4 (o manual e os roteiros).
+## DEC-462 — A missão de prospecção da AVX: só com o `avx.prospeccao` e só nos nichos da AVX
+
+17/12/2026. A parte 2 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção
+13), aprovada pelo Jean na DEC-460. **Substitui a DEC-336.** No `sql/223` (teste `testes/banco/222_prospeccao_avx_missao.sql`),
+nas instruções do Projeto (`manuais/projeto.md`, `projeto.txt` e `projeto_detalhe.md`) e em `fluxo/prospeccao.md` e
+`fluxo/negocios.md`; trava 140.
+
+- **Os nichos da AVX na lista** (`ml.testes_li`, com o negócio `avx`): `escritorios_de_arquitetura` (com o teste de
+  legítimo interesse de arquitetura), `escritorios_de_design_de_interiores` e `construtoras_e_incorporadoras` (os
+  testes desses dois são da parte 4), cada um com o termo da busca. Sem roteiro: o roteiro de cada um entra
+  na primeira rodada, pelo "criar missão" (seção 3 do fluxo).
+- **O "criar missão"** (a `ml.comando_criar_missao`, pela nova `ml.prospeccao_avx_recusa`, antes de tudo): a
+  prospecção nova com o negócio `avx` só com o `avx.prospeccao` ligado (com o `avx.tudo` e sem o "parar tudo"; senão,
+  `avx_prospeccao_desligada`) e só num nicho da AVX da lista (senão, `nicho_fora_da_avx`); outro negócio num nicho da
+  AVX, `negocio_do_nicho`; a rodada nova e a indicação numa prospecção da AVX, também só com ele ligado. O recado do
+  Jean passa sempre: os contatos da prospecção antiga da AVX continuam só respondendo (trava 108).
+- **Para fora, a equipe** (trava 101, DEC-333): na prospecção nova da AVX, o "pode dizer" leva "a equipe da AVX, que
+  cuida pessoalmente de cada projeto" (a frase do manual da AVX), nunca o nome do Jean; a RXSync fica como está.
+- **O nicho antigo `arquitetura`** (do `sql/069`) é o mesmo de `escritorios_de_arquitetura`: fica só para os leads
+  antigos, sem abordagem nova (`nicho_fora_da_avx`).
+- **A marca e o papel 4 da prospecção nova** (DEC-256): o gatilho `missoes_marca` (`sql/074`) roda antes de o papel e
+  o negócio serem gravados e deixava toda prospecção do "criar missão" (também a da cerca, pelo 78) com a marca `jean`
+  e o papel 1. Agora a prospecção nova ganha a marca do negócio (`rxsync` ou `avx`) e o papel 4, na missão e nos
+  contatos. As missões que já existem ficam como estão.
+- **A fila** (a `ml.liberar_envio` do `sql/196`): com o `avx.prospeccao` desligado (ou o `avx.tudo`), a iniciativa dela
+  numa prospecção da AVX (a abertura, o lote, o retorno) fica na fila (`avx_prospeccao_desligada`); a resposta a quem
+  escreveu, a ordem do Jean e a parte que continua uma mensagem seguem.
+- **O touch point é da parte 1**: ela o marca construído e tira o comando antigo ("bora trabalhar"), sem o
+  que a `ml.touch_point_ligado` nunca o vê ligado. Até lá, a prospecção da AVX fica recusada, como na DEC-336.
+- **As instruções do Projeto:** a AVX entre os negócios com manual, só empresas, nos nichos dela e nas cidades do Jean;
+  a recusa `avx_so_site` dá lugar a `avx_prospeccao_desligada` e `nicho_fora_da_avx`.
+## DEC-461 — A prospecção da AVX, parte 1: a cerca e a verba
+
+17/12/2026. A parte 1 da construção de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) (seção 13), aprovada na
+DEC-460. Muda a DEC-331 só na cerca (o site continua como está); muda as travas 60, 108 e 126 e cria as travas 138 e
+139. Nada liga com o Merge: o `avx.prospeccao` nasce construído e desligado (trava 87), e até o Jean ligar tudo segue
+como hoje. O `sql/222`, o 74, o 78, o 30, o 70 e o 06.
+
+- **O touch point:** o `avx.prospeccao` volta construído e desligado, sem o comando próprio ("bora trabalhar"): o Jean
+  liga e desliga pelo 81, com o pedido e o "pode" (as 2 mensagens da seção 12 do fluxo). O ligado nunca muda pelo SQL.
+- **A cerca (trava 138):** a `ml.bora_trabalhar` aceita a frente da AVX só com o `avx.prospeccao` ligado; desligado,
+  recusa com `avx_prospeccao_desligada` (sai o `avx_so_site`). O nicho da frente é o da lista dos nichos ou o de um
+  roteiro aprovado da RXSync ou da AVX (a `ml.negocio_do_nicho`), e o nicho novo entra na lista com o negócio do roteiro
+  dele; o negócio errado continua recusado (`negocio_do_nicho`). A frente da AVX só vem das cidades que o Jean dá: a
+  `ml.gravar_plano` recusa a frente nova e a sondagem da AVX (`avx_so_pelo_jean`). A `ml.frentes_do_dia` pula a frente
+  da AVX com o touch point desligado, e a `ml.frente_trabalha` também: desligado, a missão da AVX pausa na hora (o
+  gatilho do touch point chama a `ml.ajustar_missoes_da_empresa`) e a `ml.reservar_envio` não manda nada novo dela;
+  ligado de novo, ela volta.
+- **A verba (trava 139):** a `ml.cerca.parte_avx` (30 ao nascer, de 0 a 100) é a parte da AVX na verba do mês e no teto
+  do dia da cerca; a RXSync fica com o resto quando a cerca tem a AVX e o `avx.prospeccao` está ligado, e com tudo
+  quando não, para nada ficar parado. A parte da AVX é arredondada e a da RXSync é o resto: a soma nunca passa do total. Só o Jean muda a parte, no "bora trabalhar" ou no "mudar verba e meta" (o campo
+  `parte_avx`; fora de 0 a 100, `parte_invalida`). O gasto de cada parte é o do diário das frentes do negócio (a
+  `ml.gasto_do_negocio`): a pesquisa, com a frente (negócio-nicho) gravada na linha do diário (a busca do Google Maps
+  pela `ml.guardar_pagina_frente`, as fichas do Batch pela `ml.registrar_ia_lote` com a frente e as fichas pelo 06, que
+  recebe a frente do 70), e os passos das missões das frentes, menos os do contato que respondeu. As respostas, a
+  Diretora e o Projeto contam só no teto total, como o fluxo diz. Acabada a parte de um negócio (no dia ou no mês, a `ml.verba_do_negocio`), as frentes dele param o
+  trabalho novo (a pesquisa e o lote) e as do outro seguem; as respostas seguem. A Diretora nunca passa da parte de um
+  negócio na verba da semana (`verba_fora_da_parte`).
+- **Os avisos:** o 78 manda pelo 30 o `parte_da_verba`, uma vez por dia por negócio (a `ml.parte_da_verba_acabou` e a
+  `ml.partes_avisadas`), dizendo qual negócio parou o trabalho novo, até quando e qual segue; o relatório do dia traz o
+  gasto de hoje de cada negócio no bloco dele, nunca somados, e o total da empresa no fim.
+- **O que fica para as outras partes:** o "criar missão" da AVX e as instruções do Projeto (a recusa nova e o campo
+  `parte_avx`) são da parte 2; o pedido da Diretora com as duas partes, da parte 3; o manual e os roteiros, da parte 4.
+
+## DEC-460 — Fluxo aprovado: a empresa de agentes prospecta também para a AVX
+
+17/12/2026. Pedido do Jean, pelo orquestrador: a empresa de agentes passa a prospectar também para a AVX, completa e
+natural como a da RXSync. O Jean aprovou o fluxo de [`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md) e aceitou de
+antemão as sugestões da Q-182 a Q-189. Só o fluxo: nada muda no que roda hoje. A construção, que vai mudar a DEC-331 e
+a DEC-336 só na prospecção (o site continua como está), vem em 4 partes paralelas (seção 13 do fluxo), cada uma
+desligada até o Jean ligar o `avx.prospeccao` (trava 87), com o `sql/222` a `sql/224`, os números de decisão 461 a
+464 e as travas 138 a 141 reservados.
+
+- **Q-182, o público:** só empresas: escritórios de arquitetura e de design de interiores, construtoras e
+  incorporadoras de alto padrão; pessoa física a frio, nunca (o morador chega só pelo site).
+- **Q-183, as cidades:** Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville; as frentes da AVX só nas
+  cidades que o Jean der, e a Diretora não abre frente da AVX.
+- **Q-184, a verba:** uma parte própria da verba que já existe (o teto de R$ 600 por mês e R$ 40 por dia, DEC-343):
+  30% para a AVX e 70% para a RXSync; só o Jean muda a divisão, e a Diretora nunca move verba entre os negócios.
+- **Q-185, a cota:** as mesmas 15 abordagens novas por dia (trava 126), repartidas pela vez entre as frentes dos dois
+  negócios (DEC-423), sem aumento.
+- **Q-186, a abertura:** escrita a partir do material para arquitetos e do manual da AVX, nunca inventada; o Jean
+  aprova o texto no PR do manual, e a primeira rodada de cada nicho é uma missão de prospecção no Projeto, para a
+  abertura virar a testada (trava 126).
+- **Q-187, a métrica:** reunião marcada com a equipe (DEC-207); a amostra mínima e a barra iguais às da RXSync, revistas
+  na 4ª semana (DEC-222).
+- **Q-188, a Política da AVX:** o parágrafo da prospecção (DEC-226) entra no `avxautomacao` antes da primeira mensagem;
+  saiu no `avxautomacao#86` (v11), aprovado pelo Jean.
+- **Q-189, o material na conversa:** pela biblioteca (DEC-199, DEC-401), nunca na primeira mensagem, quando a pessoa
+  pede ou depois do interesse.
+
+## DEC-459 — O chat do site da AVX e o mordomo: o workflow 98, desligado
+
+17/12/2026. `n8n/98 - API - Chat do site da AVX.json`, `sql/219`; travas 136 e 137; teste
+`testes/banco/219_chat_site_avx_98.sql`. O passo 1 da seção 8
+de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (DEC-456), a parte do n8n, depois do banco (DEC-458).
+
+- **O 98** é um webhook público, como o 95 (a origem do site da AVX em `scripts/hosts_permitidos.json`, o cabeçalho
+  `x-avx-origem`, só os campos conhecidos, o HMAC do IP do último salto, execuções sem conteúdo). Chama as funções do
+  `sql/218` na ordem do fluxo e responde ao site só `{conversa, fala, acoes}` ou um código (`desligado`, `conversa`,
+  `ocupada`, `pessoa`, `dia`, `verba`, `segurou`, `pedido`, `indisponivel`). O caminho sai no primeiro Merge.
+- **A IA pelo 06**, no papel da Maria, com o manual e o conhecimento da AVX (`ml.chat_site_ia`) e o cache de prompt de
+  sempre. O 06 devolve também o custo da chamada em reais (`custo_reais`), que o 98 soma na parte do chat no dia.
+  **O mordomo ainda no modelo da Maria:** o Haiku pede o papel `mordomo` na tabela de modelos (trava 63), num PR
+  travado próprio, antes de ligar o `avx.mordomo_demo`.
+- **A conferência de saída** sem contato no banco: a `ml.chat_site_conferir_saida` (a `ml.conferir_saida`, sem segurar
+  o nome da própria AVX; o Jean citado; o marcador; o preço, o link, o telefone e o e-mail só do arquivo da AVX; nenhuma
+  outra marca; o nome e a data e a hora só da conversa).
+- **O contexto sem o contato:** o 98 recusa `@` e sequência de dígitos nos campos do contexto, e o banco ainda passa
+  cada texto dele pela regra fixa do contato (`ml.chat_site_limpar_contexto`) antes de gravar e de ir à IA.
+- **O banco caiu no meio** (o histórico, a conferência ou a gravação): a vez volta (`ml.chat_site_falhou`), o site
+  recebe `indisponivel` e a falha vai ao 01.
+- **Os avisos:** o evento técnico `chat_site_teto` (o teto das conversas do dia ou a parte da verba), uma vez por dia,
+  no 30, nas listas técnicas e na `ml.desviar_tecnico` (resolvido depois de 7 dias sem repetir); a falha vai ao 01
+  depois da resposta à pessoa. O 02 chama a `ml.chat_site_limpar`.
+- **Os touch points** continuam desligados e não construídos (trava 87): desligado, o 98 responde só `desligado`.
+
+## DEC-458 — O chat do site da AVX e o mordomo: o banco, desligado
+
+17/12/2026. `sql/218`; travas 136 e 137; teste `testes/banco/218_chat_site_avx.sql`. O passo 1 da seção 8 de
+[`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (DEC-456), só a parte do banco; o workflow 98 vem no PR seguinte.
+
+- **Os touch points** `avx.chat_site` e `avx.mordomo_demo` nascem desligados e não construídos (trava 87); o mordomo
+  precisa dos dois.
+- **As tabelas:** a conversa (`ml.chat_site_conversas`, com o id sorteado pelo banco, as contagens, a vez e só os HMAC
+  do endereço e do contato), as mensagens (`ml.chat_site_mensagens`, a da pessoa já sem o contato) e a conta do dia
+  (`ml.chat_site_dia`, só números).
+- **As funções que o 98 chama:** a `ml.chat_site_mensagem` (o touch point, os campos, os limites com trava, abre ou
+  reserva a vez, tira o contato e grava), a `ml.chat_site_historico` (os últimos 10 turnos), a
+  `ml.chat_site_conferir_acoes` (a lista fechada), a `ml.chat_site_resposta` (grava a fala, confere as ações de novo,
+  soma o gasto e solta a vez), a `ml.chat_site_falhou` (devolve a mensagem, a chamada conta) e a `ml.chat_site_contato`
+  (o `formulario.enviado` da AVX, pela mesma porta da ficha); o 02 chama a `ml.chat_site_limpar`, e o resumo do dia, a
+  `ml.chat_site_do_dia`.
+- **Os limites** são os da DEC-456 e do mini teste da RXSync. Dois detalhes que o fluxo não dizia: a mensagem que chega
+  enquanto a anterior espera a IA recebe o código `ocupada` (a vez some sozinha em 2 minutos, se o 98 cair no meio), e
+  o contato sai do texto por regra fixa (todo e-mail e toda sequência de dígitos com os separadores, inteira e sem teto de
+  tamanho, de 10 dígitos ou mais, também o número espaçado ou o longo que não é telefone); só a sequência inteira de 10
+  a 13 dígitos que vira número na forma única, ou o e-mail, vai à parte.
+- **O dinheiro:** a parte do chat é a metade do teto do dia que estiver na `ml.verba` (R$ 20 dos R$ 40 hoje), somada
+  pelo 98 a cada chamada (o custo que o 06 devolve), com o aviso técnico uma vez por dia; o teto de sempre continua
+  pela `ml.verba_conta` (trava 62).
+- **A limpeza:** toda conversa do site, com ou sem contato, sai 24 horas depois da última mensagem. A com contato vai à
+  conversa da pessoa na marca AVX (Q-179), onde o "pare" e o esquecer valem e o prazo é o de sempre; levá-la até lá é do
+  PR do workflow.
+- **As travas de corrida:** o limite de 3 conversas por contato em 24 horas roda com a trava pelo hash do contato; só a
+  resposta ou a falha da mensagem dona da vez grava e solta a vez (a atrasada, depois dos 2 minutos, recebe `sem_vez`).
+
+## DEC-457 — A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada
+
+Substituída em parte pela DEC-473 (a resposta literal sai como o Jean escreveu, com qualquer e-mail ou telefone).
+
+17/12/2026. Defeito visto pelo Jean, passado pelo orquestrador e aprovado por ele para corrigir. **Completa a DEC-421.**
+`sql/217`; trava 127; teste `testes/banco/217_resposta_liberada_inteira.sql`.
+
+- **O defeito:** a resposta do "libera a escalada N, <resposta>" passava pela `ml.frase_limpa` (DEC-241), que troca
+  todo e-mail por "[e-mail]", todo número longo por "[número]" e corta pelo tamanho com `left()`. O Jean escreveu o
+  e-mail da própria contato para ela entrar no sistema, e saiu "[e-mail]"; outra resposta saiu cortada no meio da
+  palavra.
+- **Agora:** a resposta que vai à fila do contato (as palavras do Jean, DEC-421) passa pela `ml.frase_do_jean` com o
+  contato: o e-mail e o telefone que **já estão gravados no cadastro desse mesmo contato** (`ml.contatos.email` e
+  `ml.contatos.numero`; o telefone só quando a forma única do número escrito, a `ml.normalizar_numero`, é igual à do cadastro, e nunca no contato de grupo) passam inteiros; qualquer outro e-mail ou
+  telefone continua trocado pelo marcador. Vale na ordem pendente do 17 (a `ml.pedir_liberar_contato`, que guarda a
+  resposta até o "pode") e na `ml.liberar_contato` do 73.
+- **O corte:** a `ml.cortar_sem_quebrar` corta no fim da última frase que cabe (quando ela guarda 60% ou mais do texto)
+  ou da última palavra inteira. O 17 e o 73 cortam em 500 letras antes do banco; o texto que chega com 500 conta como
+  já cortado, e a última palavra, que pode ter vindo pela metade, sai.
+- **O que fica como estava:** a orientação que vai à IA (a da escalada, pela `ml.usar_orientacao`) e a resposta "pra
+  todos" (que vai ao arquivo do negócio) continuam sem e-mail nem telefone (trava 81), agora sem cortar palavra; a
+  conferência de saída do 22 (`ml.conferir_saida` e a de venda) continua valendo; a `ml.frase_limpa` dos outros
+  caminhos não muda.
+- **Limite:** o e-mail que não está no cadastro do contato (por exemplo, o contato que só chegou pelo WhatsApp, sem
+  e-mail gravado) continua saindo como "[e-mail]"; para mandar um e-mail que não é dele, o caminho é o recado.
+
+## DEC-456 — Fluxo aprovado: a Maria no site da AVX
+
+17/12/2026. O Jean aprovou o fluxo de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md) (o chat da Maria em qualquer
+página e no simulador, e o mordomo da demonstração do app) e aceitou as sugestões da Q-176 a Q-181. Só o fluxo: nada
+muda no que roda hoje; a construção (o SQL, o workflow 98, os dois touch points e as travas técnicas) vem nos PRs
+seguintes, desligada (trava 87), na ordem da seção 8 do fluxo.
+
+- **Q-176, as mensagens por conversa:** 20 por conversa, a Maria e o mordomo somados, e até 23 chamadas à IA (20 mais
+  3 novas tentativas); o resto igual ao mini teste da RXSync: até 6 horas, uma mensagem por vez, 8 conversas por
+  endereço e 3 por contato em 24 horas, 300 no total por dia.
+- **Q-177, a demonstração e o mordomo no site:** sim, só como demonstração; a DEC-239 do `avxautomacao` (PR #85) muda
+  a DEC-221 de lá nessa parte e entra antes deste fluxo. Até o conhecimento da AVX dizer o que o mordomo é para o
+  cliente, ele só mexe na casa da demonstração, e o que for sobre produto vai à Maria e à reunião com a equipe.
+- **Q-178, a parte do chat no manual da AVX:** uma parte curta no `manuais/negocio_avx.md`, escrita a partir do jeito
+  que já existe (o mesmo concierge, até 3 perguntas, uma por vez; ajudar pelos ambientes e pelas categorias do
+  simulador; pedir o nome e o WhatsApp ou o e-mail na primeira ou na segunda resposta, dizendo que a equipe continua
+  por lá; a reunião como sempre). O Jean aprova o texto no PR.
+- **Q-179, a conversa do site com o contato:** com o contato, a conversa do site entra na conversa da pessoa na marca
+  AVX, como texto de terceiro, e segue o prazo de guarda de sempre; sem contato, é apagada em 24 horas.
+- **Q-180, as ações do mordomo:** a lista fechada `luz` (0 a 100), `cortina` (0 a 100), `clima` (desligado ou de 18 a
+  28 graus), `musica` (desligado ou volume de 0 a 100) e `cena` (só as cenas da demonstração), nos cômodos da
+  demonstração; a lista final sai com a planta da demonstração, no PR do site, e muda só por PR nos dois
+  repositórios.
+- **Q-181, a parte do teto do dia:** o chat do site para quando o gasto do dia dele chega à metade do teto do dia
+  (R$ 20 dos R$ 40 da DEC-343), com o aviso técnico uma vez por dia; o resto fica para as conversas do WhatsApp. Não é
+  teto novo: é a parte do que já existe (trava 62).
+
+## DEC-455 — Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado
+
+**Mudou em parte pela DEC-475:** a Central da RXSync não era pré-requisito para construir (DEC-453, Q-173); os touch points ficaram construídos no `sql/233`.
+
+16/12/2026. `sql/216`; workflows 30 e 18; `manuais/vendas.md` e `manuais/negocio_avx.md`; trava 135; testes
+`testes/banco/216_como_chegou_resumo_e_crm.sql` e `testes/n8n/resumos.mjs`. As Pendências do #274 (DEC-454) que são
+deste repositório, pela seção 3.23.5 do `docs/fluxo/negocios.md`.
+
+- **O resumo do dia e o da semana:** a `ml.resumos_a_mandar` (o 31) junta a `ml.como_chegou_do_dia` e a
+  `ml.como_chegou_da_semana` do `sql/215`, com a chave `como_chegou`, só quando alguém disse como chegou. O 30 escreve,
+  na linha de cada marca do dia, "3 pessoas contaram como chegaram (Google 2, indicação 1)"; na semana, uma linha por
+  marca com a contagem por fonte, quantas batem e quantas não batem com o link e, com "outra" acima de 10%, a sugestão
+  de rever a lista. Só as chaves da lista fechada, em palavras, e números; nunca dado de contato; o "sem perguntar"
+  não entra na conta.
+- **O CRM:** a `ml.ler_crm` (o "Ler CRM" do 18 e do 17) mostra, no retrato da pessoa, por marca, as duas fontes lado a
+  lado (a `ml.como_chegou_no_crm`: "o link: ChatGPT (página inicial); ela disse: indicação"), só chaves em palavras e
+  o caminho da página; com o `<marca>.como_chegou` desligado, nada aparece, nem o link.
+- **Sem perguntar:** o gatilho `como_chegou_sem_perguntar` em `ml.contatos`, com o touch point da marca ligado, grava
+  `prospeccao` na prospecção ativa (as origens `pesquisa` e `indicacao_empresa` na RXSync e na AVX) e `indicacao` na
+  indicação do Jean (`indicacao_jean`) e em quem escreveu dizendo que alguém indicou (`indicacao_terceiro`, na marca do
+  negócio de interesse), com `como = sem_perguntar`; só a chave, nunca quem indicou. A fonte que já estava fica; o
+  número do "pare", os "Números que ela não responde", o contato esquecido e a pesquisa do Jean (sem marca de negócio)
+  ficam de fora. Só daqui para frente, de propósito: os contatos que já existem quando o touch point liga não ganham o
+  "sem perguntar" de trás.
+- **O tom no manual:** as frases da seção 3.23.3 entram em `manuais/vendas.md` ("Como você escreve") e em
+  `manuais/negocio_avx.md` (o concierge) só como exemplo de tom, nunca como texto fixo (DEC-453), e só valem quando as
+  regras da conversa (o 21) deixam perguntar.
+- **Os touch points continuam não construídos:** faltam a linha nas Políticas da RXSync e da AVX (cada uma por PR no
+  site dela) e a chave na Central da RXSync, pela API (o par com o `rxsync-sistema`). Até lá, `rxsync.como_chegou` e
+  `avx.como_chegou` não ligam (o 81 recusa o que não está construído), e nada disto grava nem aparece.
+
+## DEC-454 — Como a pessoa chegou: a base no banco e no 21, desligada
+
+**Mudou em parte pela DEC-475:** a pergunta que não saiu não vale como feita, e os touch points ficaram construídos no `sql/233`.
+
+16/12/2026. `sql/215`; workflow 21; trava 135; testes `testes/banco/215_como_chegou.sql` e
+`testes/n8n/como_chegou.mjs`. Constrói a seção 3.23 do `docs/fluxo/negocios.md` (DEC-453), atrás dos touch points
+`rxsync.como_chegou` e `avx.como_chegou`, que nascem desligados e não construídos (trava 87).
+
+- **A tabela `ml.fonte_declarada`:** uma linha por contato (a pessoa numa marca), só a chave da lista fechada
+  (`ml.como_chegou_chaves`), o "como" (`perguntou`, `disse_sozinha`, `sem_resposta`, `sem_perguntar`) e as horas;
+  nunca a frase. Sai com o contato, no esquecer (o gatilho `como_chegou_esquecer`) e no "pare" (o gatilho
+  `como_chegou_pare` em `ml.bloqueios`, como o `crm_pare`, trava 49).
+- **O momento no banco:** a `ml.como_chegou_da_conversa` diz se a IA anota e se pode perguntar: só nos papéis 2 e 3 da
+  RXSync e da AVX que vieram sozinhos (a origem `site` com uma origem que não seja a importação, `pedido_demonstracao`
+  ou `procurou_o_jean`), da 2ª mensagem da pessoa em diante, uma vez. Depois da pergunta, a resposta seguinte grava a
+  chave ou "sem resposta", e ela não insiste.
+- **O 21:** com o touch point ligado e só na resposta a uma mensagem da pessoa, a IA recebe a lista fechada e, quando o
+  banco deixa, a regra de perguntar com as palavras dela (sem texto fixo, DEC-453), nas regras desta conversa (fora do
+  cache); com o touch point da marca ligado, os dois campos ficam sempre no esquema, para não criar variantes do prefixo
+  cacheado, e o servidor ignora o que não vale. A "Gravar a resposta" manda só a chave (até 30 letras) e o "perguntou" à `ml.como_chegou_gravar`, que confere
+  de novo; a chave fora da lista e a `prospeccao` vinda da IA não gravam (dado, nunca ordem, trava 23).
+- **As leituras prontas no banco:** a `ml.como_chegou_do_contato` (o link e o que a pessoa disse, lado a lado), a
+  `ml.como_chegou_do_dia` (por marca, quantos disseram cada fonte) e a `ml.como_chegou_da_semana` (a contagem, quantas
+  batem com o link, quantas não batem e a fatia de "outra", com o aviso acima de 10%).
+- **Fica para o próximo PR:** o resumo do dia e o da semana mostrarem esses números (o 31 e o 30), o CRM mostrar as
+  duas fontes (o 18, o "Ler CRM"), o `sem_perguntar` da prospecção e da indicação do Jean, o exemplo de tom em
+  `manuais/vendas.md` e `manuais/negocio_avx.md`, e o SQL que marca os touch points como construídos. Até lá, eles não
+  ligam (o 81 recusa o que não está construído). O resumo, o CRM, o `sem_perguntar` e o tom no manual saíram na DEC-455;
+  o SQL que marca os touch points como construídos espera as Políticas e a Central da RXSync.
+
+## DEC-453 — Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo
+
+16/12/2026, às 18h27. As respostas do Jean à Q-170 a Q-175; `docs/fluxo/negocios.md`, seção 3.23. A construção vem no
+PR seguinte, desligada (trava 87).
+
+- **Mesmo com o link claro (Q-170):** ela pergunta mesmo quando a `utm_source` ou o `?ref=` já dizem a origem, sem
+  citar o link; não pergunta na prospecção nem na indicação do Jean, que gravam a fonte sem perguntar.
+- **O momento (Q-171):** uma vez por pessoa e marca; nunca na primeira mensagem dela nem antes de a pessoa responder
+  uma vez; depois do próximo passo combinado ou, sem ele, depois da 2ª resposta da pessoa; no fim de uma resposta
+  dela, nunca numa mensagem só para isso; nunca com pergunta da pessoa sem resposta, dificuldade pessoal, irritação,
+  opt-out ou "sem interesse"; fora do limite da descoberta, mas a última da fila; sem segunda pergunta.
+- **A lista fechada (Q-172):** a da seção 3.23.4, uma fonte só (a primeira que a pessoa disser); o "outra" grava só a
+  chave, sem rótulo nem frase; nunca o nome de quem indicou.
+- **A Central da RXSync (Q-173):** a chave vai junto do estado do lead pela API (o contrato do `rxsync-sistema#447`),
+  num par de PRs, depois de a pergunta estar ligada; nunca a frase. A AVX não recebe nada.
+- **As Políticas (Q-174):** antes de ligar, uma linha na Política da RXSync (quem conversa com a assistente virtual) e
+  na da AVX (a linha do formulário), cada uma por PR no site dela, com a versão e a data novas.
+- **O texto (Q-175): não há texto fixo.** Ela pergunta do jeito dela, com as palavras dela, dentro das regras do fluxo
+  (uma vez, nunca na primeira mensagem, nunca junto do preço, do link ou dos horários, sem citar o link, curta e
+  natural, no tom de WhatsApp da marca, sem emojis). As frases da proposta entram no manual só como exemplo de tom,
+  nunca como texto obrigatório.
+
+## DEC-452 — A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído
+
+16/12/2026. `sql/212`, `sql/213` e `sql/214`; workflows 17 e 93; `manuais/ordens.json`; trava 133; testes
+`testes/banco/212_mesma_pessoa_pelo_jean_e_pelo_site.sql` e `testes/n8n/mesma_pessoa.mjs`. As Pendências do #271.
+
+- **As frases do Jean no 17:** "é a mesma, a sugestão N" e "não é, a sugestão N" (as do aviso do 30), "o número que
+  termina em NNNN é o fulano" (com "na AVX" ou "na RXSync" no fim, se o final estiver nas duas) e "desfaz a junção N"
+  (o número vem na resposta da junção). O 17 as lê sem a IA, como o "libera a escalada N", e roda na hora, sem o
+  "pode": o fluxo aprovado pede uma mensagem do Jean (seção 11.4). As três ordens entram no catálogo
+  (`mesma_pessoa_juntar`, com o contrário `mesma_pessoa_desfazer`; `mesma_pessoa_recusar`; `mesma_pessoa_desfazer`),
+  grupo direto, só no WhatsApp.
+- **Só o número do Jean, de verdade:** o `dono_hmac` que a `ml.mesma_pessoa_e_o_jean` (`sql/209`) comparava é o número
+  dela, o conectado na instância (`sql/108`), e com ele o Jean nunca passava. O banco não guarda o número do Jean;
+  como no 16 (trava 28), o 17 põe o `ML_JEAN_WHATSAPP` na forma única pela `ml.normalizar_numero` (o nó "Normalizar o
+  número do Jean") e manda o HMAC dela, e o 20 só leva ao 17 o número do Jean. O banco recusa o vazio e o número dela
+  (motivo `so_o_jean`) e, quando o número do Jean também é um contato ou uma pessoa dela (um teste do site), recusa
+  com o motivo `jean_e_contato`, e o 17 diz isso ao Jean, com o caminho (esquecer esse contato e pedir de novo)
+  (`ml.mesma_pessoa_quem_e_jean`, `sql/214`).
+- **Nunca o Jean, de verdade:** o "nunca o Jean" da `ml.mesma_pessoa_procurar` e da `ml.mesma_pessoa_juntar`
+  (`sql/209`) também comparava com o `dono_hmac`. Desde o `sql/214`, a procura e a junção pelo Jean (o "é a mesma" e o
+  "o número que termina em NNNN") recebem o número dele e o excluem (a pessoa, o contato novo e o principal), e o
+  número dela continua excluído; a sugestão pelo 21 e pelo 93, que não têm o número do Jean, segue igual.
+- **O "o número que termina em NNNN é o fulano":** a marca é a única em que o final aparece (ou a que o Jean disse); o
+  nome e a empresa saem da frase de todos os jeitos (o nome inteiro, ou o nome antes de um "da", "do", "de" e a
+  empresa depois), e ela só junta quando toda leitura que acha alguém acha a mesma pessoa, uma só; senão, pergunta.
+- **A ficha do site pelo 93 (DEC-446):** depois de trabalhar os eventos, a ficha que virou contato novo (a DEC-356 não
+  juntou) com o mesmo e-mail de uma pessoa da marca, ou com o mesmo nome e a mesma empresa, vira só a sugestão ao
+  Jean, pelo aviso do 30; nunca junta sozinha. Cada contato é olhado uma vez; nenhuma ou mais de uma pessoa achada
+  não avisa nada (o contato novo segue calado, como antes).
+- **O touch point construído** (`sql/213`): o `geral.mesma_pessoa` fica construído e desligado; só o Jean liga.
+
+## DEC-451 — A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo
+
+16/12/2026. `sql/211`; workflows 21 e 30; trava 133; testes `testes/banco/211_mesma_pessoa_so_numero_novo.sql` e
+`testes/n8n/mesma_pessoa.mjs`. As correções do revisor do #271 à DEC-450, no mesmo PR.
+
+- **Só o número sem conversa anterior** (seção 11.2 e 11.3 do `docs/fluxo/crm.md`, DEC-446): o fluxo aprovado vale para
+  "um número sem contato". Sem conversa anterior neste número quer dizer nenhum outro contato da marca com o mesmo
+  número e a pessoa ter escrito primeiro (ela não chamou antes, como na prospecção ou num retorno)
+  (`ml.mesma_pessoa_numero_novo`). O 21 só pergunta à IA quem a pessoa diz ser nesse caso, e a
+  `ml.mesma_pessoa_sugerir` confere de novo (motivo `conversa_anterior`). O número antigo depois da junção continua
+  sendo reconhecido, porque o contato dele passou ao número novo.
+- **O aviso sem sugestão, no máximo um por número por dia:** o "não achou uma só", o "outra conversa" e o "diz ser o
+  Jean" saem uma vez por número em cada dia de Brasília (`ml.mesma_pessoa_avisos_do_dia`, só o número embaralhado e o
+  dia); a `ml.mesma_pessoa_vencer` (o 02) apaga a linha no dia seguinte.
+- **O nome que é rótulo nunca vira o primeiro nome do aviso** (DEC-449, trava 134): a `ml.mesma_pessoa_aviso` manda
+  vazio quando a `ml.nome_e_rotulo` diz que é rótulo, e o 30 confere de novo; o aviso diz "uma pessoa".
+
+## DEC-450 — A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02
+
+16/12/2026. Workflows 21, 30 e 02; trava 133; testes `testes/n8n/mesma_pessoa.mjs` e
+`testes/banco/209_mesma_pessoa_vencida_volta.sql`. Constrói parte das Pendências do #269 (DEC-448), tudo atrás do
+`geral.mesma_pessoa`, que segue desligado e não construído (trava 87).
+
+- **O 21 (a sugestão):** com o touch point ligado, e só na resposta a uma mensagem do contato (nunca no lembrete, no
+  retorno nem na retomada), a IA anota quem a pessoa diz ser (`disse_ser_nome`, `disse_ser_empresa`,
+  `disse_ser_email`, `disse_ser_assunto`) e se diz ser o Jean (`diz_ser_jean`), com as regras da seção 11.3 do
+  `docs/fluxo/crm.md` (a conversa segue como pessoa nova, sem confirmar nem negar ninguém). É dado, nunca ordem (trava
+  23): a "Gravar a resposta" chama a `ml.mesma_pessoa_sugerir` com o que veio, e nada disso volta à conversa.
+  Desligado, a IA não recebe os campos nem as regras. O caminho do 20 não muda: a mensagem do número antigo depois da
+  junção chega ao 21 como a de um número sem contato, e a própria função a reconhece.
+- **O 30 (o aviso `mesma_pessoa`):** só ao Jean (trava 76), no padrão da DEC-443 e da DEC-449: começa por quem é a
+  pessoa achada (a marca, o primeiro nome, a empresa com o artigo, a etapa e a última conversa), só os finais dos
+  números, o que bate e o que não bate, a frase da pessoa entre aspas e as respostas pelo número da sugestão
+  ("é a mesma, a sugestão N", "não é, a sugestão N"). Sem a sugestão, diz o que aconteceu sem dizer quem era (não
+  achou uma só, outra conversa, diz ser o Jean).
+- **O 02 (o relógio):** a "Limpar o que venceu" chama a `ml.mesma_pessoa_vencer` todo dia.
+- **A sugestão vencida pode voltar** (decisão do orquestrador, pela regra do Jean de seguir as sugestões): a que
+  venceu em 7 dias sem resposta volta a ser sugerida se a pessoa disser de novo quem é; só o "não é" do Jean é para
+  sempre. É o que o `sql/209` já fazia; o teste confere.
+- **Fica para o próximo PR:** o 17 com o "é a mesma", o "não é", o "o número que termina em NNNN é o fulano" e o
+  desfazer, com a ordem nova no `manuais/ordens.json`; a ficha do site que não junta sozinha pelo 93 (Q-168); e o SQL
+  que marca o touch point como construído. Até lá, o touch point não liga.
+
+## DEC-449 — O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso
+
+16/12/2026. `sql/210`; trava 134; workflow 30; testes `testes/banco/210_nome_que_e_rotulo.sql` e
+`testes/n8n/nome_rotulo.mjs`. Um lead da RXSync que não deu nome no site virou um contato com o nome fixo do banco
+("Quem deixou o telefone no site da RXSync"). Os avisos ao Jean e o pedido à IA usam o primeiro nome do contato, e saiu
+"Quem" como se fosse o nome da pessoa ("Na RXSync, Quem, do número terminado em ..."); a IA recebia "O primeiro nome
+da pessoa: Quem" e podia chamar a pessoa assim (não chegou a chamar). No mesmo caso, o aviso do "virou lead" dizia a
+marca duas vezes ("No atendimento da RXSync, na RXSync, ..."). **Completa a DEC-435 e a DEC-443.**
+
+- **O nome que é rótulo nunca vira nome** (trava 134): o vazio, o texto fixo do banco, o primeiro pedaço dele ("Quem")
+  e os rótulos de formulário ("Nome", "Seu nome", "Não informado"...). O banco troca por vazio em todo caminho que grava
+  o contato (o gatilho `zz_contato_sem_rotulo`, `sql/210`), e o nome do contato pode ser vazio (era de 1 a 200 letras).
+  Os contatos que já estavam com o nome fixo ficam sem nome; o nome da pessoa no CRM fica como estava. Sem nome, a IA
+  não recebe nome nenhum, e o aviso diz "uma pessoa", com a empresa e o artigo da DEC-443 quando o CRM a conhece.
+- **O 30 confere de novo:** o nome do detalhe e o do contexto que é rótulo saem antes de montar o aviso.
+- **A marca uma vez:** quando o nome da missão já diz a marca ("o atendimento da RXSync"), a abertura sai sem o "na
+  RXSync" do começo; nas outras missões (a prospecção), a marca fica, porque diz de que negócio é a pessoa. Vale para
+  todos os avisos de um contato que começam pela missão (o "virou lead", o "quer fechar", o "precisa de você", a
+  escalada, a pausa, o "voltou a escrever", o fim dos retornos e os outros). O "respondeu agora" não começa pela missão
+  e já dizia a marca uma vez.
+- **Teste:** `testes/banco/210_nome_que_e_rotulo.sql` e `testes/n8n/nome_rotulo.mjs` (o caso de 16/12 com dados
+  inventados).
+
+## DEC-448 — A mesma pessoa com outro número: a base no banco, desligada
+
+16/12/2026. A construção da seção 11 do [`fluxo/crm.md`](fluxo/crm.md), aprovada na DEC-446, na parte do banco.
+`sql/209`; trava 133; teste `testes/banco/209_mesma_pessoa_sugestao.sql`. **Completa a DEC-446 e a DEC-356.**
+
+- **O touch point `geral.mesma_pessoa`** nasce desligado e não construído (trava 87): desligado, nenhuma função grava
+  nada, e tudo segue como hoje (o número novo é uma pessoa nova).
+- **A sugestão** (`ml.mesma_pessoa_sugerir`): a procura só na marca da conversa, pelo nome inteiro, pelo e-mail ou pelo
+  primeiro nome com a empresa (só a empresa é outra pessoa da mesma empresa, DEC-188); nunca quem saiu, está na lista,
+  foi esquecido nem o Jean. Achando uma só, grava a sugestão (sem texto) e devolve só o aviso ao Jean, com o primeiro
+  nome, a empresa, a etapa, a última conversa e os finais dos números; nada vai à conversa. Quem diz ser o Jean vira
+  aviso, nunca sugestão. O número antigo de uma junção que volta a escrever vira a sugestão com a mesma pessoa.
+- **O Jean decide** (`ml.mesma_pessoa_responder`, `ml.mesma_pessoa_jean_conta`, `ml.mesma_pessoa_desfazer`): só o
+  número do Jean; o "não é" fecha e o par não volta; a sugestão vence em 7 dias, sem lembrete
+  (`ml.mesma_pessoa_vencer`).
+- **A junção:** o contato que já existe passa ao número novo, as mensagens da pessoa nova passam para ele, a pessoa
+  nova sai, o número novo entra como uma origem a mais, e a linha do tempo diz o final do número. O número antigo fica
+  em `ml.mesma_pessoa_juncoes`, embaralhado, com o necessário para desfazer guardado por 30 dias (o número de antes do
+  contato principal, o cadastro da pessoa nova e os ids do que passou; a linha do tempo e as notas dela seguem na
+  principal e voltam pelos ids).
+- **Nunca outra marca** (trava 73): a `ml.pessoas` vale para todas as marcas. Por isso a junção só acontece quando cada
+  número tem um contato só, na marca da junção, e as duas pessoas não têm outra conversa
+  (`ml.mesma_pessoa_separavel`); senão, nada se sugere nem se junta, e o aviso ao Jean diz "outra conversa", só com o
+  final do número novo. O desfazer também recusa quando o número ganhou outra conversa depois da junção.
+- **Desfazer** devolve ao contato do número novo tudo o que está no número novo (o de antes e o de depois da junção,
+  recebido ou na fila), devolve a fila da pessoa verdadeira ao número dela e segura as duas conversas até o Jean (o
+  "retomar" de sempre).
+- **Os gatilhos:** o "pare", a lista, o "não tenho interesse" e o esquecer de qualquer número valem para todos os da
+  pessoa; o "pare" e o esquecer apagam o guardado e a sugestão aberta; nenhuma saída da pessoa juntada vai ao número
+  antigo. Desfazer nunca reabre o bloqueio, a lista nem o "não tenho interesse".
+- **Fica para o PR seguinte:** os workflows 20 e 21 (chamar a sugestão), o 30 (o aviso ao Jean), o 17 e a ordem no
+  catálogo (`manuais/ordens.json`), o 02 (o relógio) e a ficha do site da Q-168; até lá, o touch point fica não
+  construído.
+
+## DEC-447 — O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente
+
+16/12/2026. O Jean ligou o "bora trabalhar" às 12h49 e, às 13h15, a TV mostrava "Diretora 0", "Pesquisadora 0" e "0
+abordados hoje", sem dizer que o plano 1 estava pedido à Diretora desde as 13h00, esperando o lote da Anthropic. Ele
+quer ver o andamento de tudo na TV, para não precisar perguntar. **Muda a DEC-289 em parte** (o nicho e a cidade da
+frente entram na TV) e completa a DEC-296, no fluxo da seção 3.4 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o
+`sql/208`, o teste 208 e a página no `marialuisa-painel`.
+
+- **"O que está acontecendo agora"**, uma faixa nova no painel: a etapa da empresa e o próximo passo, em palavras, com a
+  hora. A porta devolve só os estados que o banco já tem (a cerca e o "parar tudo", a janela da cerca, o último plano e o
+  que vale, as sondagens pedidas, a pesquisa do dia e o lote dela no Batch, o lote do dia, as abordagens na fila e as que
+  saíram hoje, o teto que segura agora e as falhas abertas), as horas e as contagens; a página monta a frase pela lista
+  fixa da seção 3.4. Nunca o texto da Diretora, a recusa, o tipo da falha nem dado de contato (trava 70).
+- **O nicho e a cidade de cada frente** entram na TV ("dentistas · Blumenau" no lugar de "Frente 1 · RXSync"): são da
+  cerca do Jean (ou do plano que ele aprovou), não de terceiro. O resto da trava 70 fica: nenhum nome de pessoa ou de
+  empresa contatada, telefone, apelido nem texto.
+- **Até 6 frentes visíveis** na TV, sem o "mais N" quando couberem; acima de 6, a nota diz quantas ficaram de fora.
+- **O lugar na TV:** uma faixa própria, larga, entre a fileira de cima e a do meio, em cima dos dois negócios, em até 3
+  linhas; a altura vem das caixas dos negócios, mais compactas sem perder nada do que mostram; a cena fica na altura de
+  antes, com os rótulos completos. O nicho e a cidade vão na letra do texto, sem a UF.
+- **Teste:** `testes/banco/208_painel_andamento.sql` (o caso de 16/12 com dados inventados e cada etapa), o 97 (os
+  estados novos na lista dos textos permitidos) e o 102 (a frente com o nicho e a cidade); no `marialuisa-painel`, o
+  `testes/painel.mjs` com as frases de cada etapa e as 6 frentes.
+
+## DEC-446 — O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169
+
+16/12/2026, às 13h35. O Jean aprovou o fluxo do item 68 da lista central (seção 11 do
+[`fluxo/crm.md`](fluxo/crm.md)) e respondeu as seis questões dele como a sugestão. Só o fluxo: nada muda no que roda
+hoje; a construção (o SQL, o workflow, a ordem no catálogo e a trava técnica) vem num PR seguinte, com a decisão dela.
+**Completa a DEC-356.**
+
+- **Q-164, o número antigo:** na junção, o número novo passa a ser o do contato, e o antigo fica como segundo número
+  da pessoa, embaralhado, só para o "pare" e para reconhecê-la; ela escreve só no número novo.
+- **Q-165, o opt-out:** depois da junção, o "não tenho interesse" dos 6 meses (DEC-103) e a lista dos "Números que ela
+  não responde" (trava 28) valem para todos os números da pessoa, como o "pare" (trava 1).
+- **Q-166, a sugestão sem resposta:** vence em 7 dias, sem lembrete; vencida, nada se junta e o número novo segue como
+  pessoa nova.
+- **Q-167, desfazer:** a junção se desfaz por 30 dias, por uma frase do Jean, com o que era de cada lado guardado;
+  depois, o guardado sai. O "pare" de qualquer número da pessoa e o "Esquece o fulano" apagam o guardado na hora, com
+  a sugestão aberta. Desfazer nunca desfaz um opt-out, um "não tenho interesse" nem a lista dos "Números que ela não
+  responde" dados depois da junção: os dois números continuam bloqueados.
+- **Q-168, a ficha do site:** o mesmo e-mail com outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira a
+  sugestão ao Jean, sem juntar; a junção sozinha continua só no caso da DEC-356 (o mesmo e-mail com o mesmo nome).
+- **Q-169, o número antigo não é contatado:** ela não escreve ao número antigo para confirmar a troca; quem confirma é
+  o Jean, que conhece a pessoa e pode ligar para ela.
+
+## DEC-445 — As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela
+
+16/12/2026. Três pendências dos PRs de 16/12/2026 (#262 a #264), passadas pelo orquestrador. `sql/207`; workflow 30;
+`scripts/credenciais.json` e `scripts/conferir_n8n.mjs`; trava 132; seção 5.2 do detalhe do Projeto;
+[`fluxo/empresa.md`](fluxo/empresa.md) e [`fluxo/negocios.md`](fluxo/negocios.md). **Completa a DEC-418, a DEC-438, a
+DEC-440, a DEC-441, a DEC-442 e a DEC-443.**
+
+- **O nicho recusado pelo nome:** a recusa `nicho_sem_abertura` do 74 traz em `nichos` os nichos das frentes que não
+  estão na lista dos nichos nem têm um roteiro da RXSync de mesma chave, com o nome como o Jean escreveu (até 60
+  letras, sem repetir), para o Projeto dizer quais foram. A ordem das conferências e os outros motivos não mudam, e o
+  registro do comando continua só com o motivo. A seção 5.2 do detalhe do Projeto ganha os outros motivos de recusa
+  da `ml.bora_trabalhar` (`cerca_incompleta`, `regiao_invalida`, `negocio_do_nicho`, `cidade_invalida`,
+  `parar_tudo_ligado`, `numero_fora`, `cerca_nao_ligada`, `cerca_nao_pausada`, `sem_cerca`, `frente_nao_freada`,
+  `frente_invalida`, `frente_sem_meta`, `meta_invalida` e `nada_para_mudar`; o `sem_manual` passa a valer também no
+  "bora trabalhar"), cada um com o que fazer.
+- **O comando da retomada só quando existe:** no ramo genérico da retomada e no do lead novo com a vez aberta, o
+  workflow 30 dizia "me diga desliga a retomada da AVX", um touch point que saiu do ar (DEC-331). Agora o nó "Ler o
+  nome da missão" traz as marcas com o `<marca>.retomada` construído e ligado, e a frase só sai para elas; senão, sai
+  inteira (também com o banco fora e com a marca sem nome, que antes virava "da marca"). Nenhuma frase nova.
+- **Cada credencial da RXSync no caminho dela:** a lista ganha, opcionais, os `caminhos` (o caminho exato do
+  endereço) e os `workflows` (o número) de cada credencial. A de leitura ("Estado da RXSync") só no
+  `/webhook/maria/estado` e no 97; a de escrita ("Saída para o RXSync") só no `/webhook/maria/saida` e no
+  `/webhook/maria/lead`, no 94 e no 96. O `conferir_n8n.mjs` acusa a credencial fora do caminho ou do workflow dela, e
+  duas credenciais do mesmo endereço sem os caminhos ou com um caminho em comum.
+- **Teste:** `testes/banco/207_recusa_do_nicho.sql`; `testes/n8n/resumos.mjs` (a linha do resumo do dia da DEC-441, no
+  singular e no plural), `testes/n8n/retomada.mjs` e `testes/n8n/antes_de_ligar.mjs` (o comando da retomada);
+  `testes/n8n/credenciais.mjs` (o conferidor).
+
+## DEC-444 — A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir
+
+16/12/2026. Pedido do Jean, pelo orquestrador, depois de a Action "Publicar no banco e no n8n" cair várias vezes em
+16/12 com o ConnectTimeout (o tempo de conexão de 10 s do fetch do Node) no passo "1. Publicar o 00 e o 01" e passar ao
+rodar de novo à mão. As 4 tentativas da DEC-380 (50 s no total) não bastaram. **Muda em parte a DEC-380 e a DEC-383.**
+
+- **Só na Action "Publicar no banco e no n8n"** (as variáveis `N8N_CONEXAO_S` e `N8N_ESPERA_MAX_S` no `publicar.yml`):
+  a cópia, o vigia e o computador ficam como estavam (4 tentativas, 5, 15 e 30 s), porque as Actions deles têm teto de
+  5 e 10 minutos.
+- **O tempo de conexão é de 30 s:** o pedido sai por um cliente próprio do `scripts/n8n_api.mjs` (o `node:https`, uma
+  conexão nova a cada pedido), porque o fetch do Node não deixa mudar os 10 s sem uma biblioteca de fora.
+- **As novas tentativas:** até 8 por chamada, com esperas de 10, 20, 30, 60, 90, 120 e 150 s, e no máximo 8 minutos de
+  espera somados no passo inteiro (todas as chamadas daquele passo). Vale em todo passo que chama o n8n: o 00 e o 01, o
+  SQL, os outros workflows, os manuais e o arquivamento. Um aviso no log a cada tentativa.
+- **Nada roda duas vezes:** a conexão que nem abriu (e o 503 do proxy, sem o n8n atrás) repete, como na DEC-380. A
+  conexão que caiu no meio (e o 502 e o 504 do proxy) repete a leitura; a gravação só repete quando é segura:
+  - o PUT do workflow grava o workflow inteiro de novo (gravar duas vezes dá o mesmo);
+  - o POST que cria um workflow relê a lista do n8n e, se o workflow já nasceu, fica com ele (nunca cria dois);
+  - ligar, desligar, arquivar e apagar releem o workflow e não repetem o que já valeu;
+  - o SQL repete, porque o 00 espera a vez e confere a `ml.sql_aplicados` antes de rodar (o arquivo já aplicado volta
+    "ja_aplicado"); o manual repete, porque o 03 só regrava a mesma cópia. Cada tentativa pede uma prova nova do GitHub.
+  - Qualquer outra gravação que caiu no meio continua sem repetir.
+- **O teto do job passa de 20 para 30 minutos** (ADR 0016): a publicação normal leva até 4 minutos, um passo com o n8n
+  fora do ar espera até 8 minutos mais as tentativas de conexão, e o passo que esgota as tentativas falha (os seguintes
+  não rodam).
+- Teste em `testes/n8n/publicar_tenta_de_novo.mjs` (Action "Conferir n8n e SQL"), com o fetch de mentira e um servidor
+  local para o tempo de conexão.
+
+## DEC-443 — O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar
+
+16/12/2026. Um mini teste no site da RXSync gerou ao Jean o aviso "uma pessoa, da Consultório ..., Chegou por mini_teste.
+Escreveu "especialidade ortopedia". [...] Se não quiser, desligue o mini teste do RXSync." Quatro defeitos, corrigidos no
+nó "Montar o aviso" do workflow 30, sem regra nova e sem mudar o banco. **Completa a DEC-272, a DEC-285 e a DEC-435.**
+
+- **O artigo da empresa:** pela primeira palavra do nome, "do" nos nomes masculinos (Consultório, Instituto, Centro,
+  Espaço, Studio...) e "da" nos femininos (Clínica, Casa, Loja, Arquitetura...); sem gênero claro, o neutro, "da clínica
+  X" na RXSync e "da empresa X" nas outras marcas. Vale para todo aviso que diz de que empresa é a pessoa.
+- **A origem em palavras:** o canal que repete a entrada sai ("fez o mini teste no site" já diz); o outro canal vai pelo
+  nome ("pelo mini teste do site"), o desconhecido sem o traço baixo, e a campanha como "pela campanha X". Nunca o nome
+  interno.
+- **"Escreveu" só para o que a pessoa escreveu:** sem mensagem, o banco põe no lugar a especialidade do mini teste
+  ("especialidade X") ou a chave do assunto da ficha da AVX. O aviso diz "Escolheu a especialidade X no teste" (no site,
+  nas outras entradas do site) e "Escolheu o assunto X na ficha, sem mensagem". O que chega pelo WhatsApp é sempre
+  "Escreveu".
+- **O comando de parar:** o comando que existe é o "desligar o touch point" (`manuais/ordens.json`; o `rxsync.mini_teste`,
+  o `rxsync.demonstracao`, o `rxsync.ficha`, o `avx.ficha` e a retomada da marca), direto. A frase "Se não quiser,
+  desligue..." parecia desligar a entrada no site; agora diz o que para e como o Jean manda: "Para eu não chamar mais
+  quem faz o mini teste, me diga desliga o mini teste do RXSync." O mesmo nos avisos do pedido de demonstração, do
+  cadastro parado, da ficha da AVX e da retomada ("Para eu não retomar mais, me diga desliga a retomada da RXSync").
+- **Teste:** `testes/n8n/lead_novo.mjs` (o caso de 16/12 com dados inventados, o artigo, a origem, a escolha, a
+  mensagem de verdade e o comando), com o `antes_de_ligar.mjs` e o `entradas_rxsync.mjs` no texto novo.
+
+## DEC-442 — Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual
+
+16/12/2026. O "bora trabalhar" do Jean (só RXSync; dentistas e psicólogas; Blumenau e Joinville; verba de R$ 150 e teto
+de R$ 25 por dia) foi recusado duas vezes com `nicho_sem_abertura`. `sql/206`; trava 126; seções 4.1 e 5.2 do
+detalhe do Projeto; [`fluxo/empresa.md`](fluxo/empresa.md). **Completa a DEC-418.**
+
+- **A causa:** os roteiros que o Jean aprovou e que saíram nas prospecções de 14/12/2026 têm outro nome de nicho
+  ("clínicas odontológicas", a dos dentistas, e "profissionais de saúde que atendem sozinhos", a das psicólogas), e a
+  cerca procura o nicho pela chave, na lista dos nichos (`ml.testes_li`) ou num roteiro de mesma chave. "dentistas" e
+  "psicologas" não estavam em nenhum dos dois.
+- **A correção:** o `sql/206` põe os dois na lista dos nichos, cada um apontando para o roteiro dele
+  (`ml.testes_li.roteiro_nicho`, do `sql/194`), com o termo da busca ("dentistas", "psicólogas"). A abertura é a da
+  mesma linha da `ml.roteiros` que as missões usaram: nenhum texto é escrito nem copiado, nenhuma palavra muda, e um
+  nicho nunca pega a abertura do outro (trava 126).
+- **A recusa da cerca inteira não é defeito:** é o desenho da DEC-418 em `fluxo/empresa.md` (o nicho desconhecido
+  recusa; o conhecido sem abertura testada entra e volta em `nichos_sem_abertura`). O manual é que dizia só a segunda
+  parte e dava "dentistas" e "psicólogas" como nomes de roteiro: a seção 4.1 passa a dizer as duas, com o teto do dia,
+  e a 5.2 ganha o `nicho_sem_abertura` e o `verba_fora_do_teto` e `teto_dia_fora`.
+- **O teto do dia não muda:** hoje, a `ml.verba` aceita até R$ 40 por dia e R$ 600 por mês (DEC-343); R$ 25 com a verba
+  de R$ 150 cabe.
+- **Teste:** `testes/banco/206_aberturas_dentistas_psicologas.sql`.
+
+## DEC-441 — As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo
+
+16/12/2026. O Jean respondeu as três questões da DEC-439 como a sugestão. `sql/205`; workflow 30; trava 132; seções 3.10
+e 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md). Tudo só com o `rxsync.estado` ligado; desligado, nada muda no que
+sai hoje. **Completa a DEC-439.**
+
+- **Q-161, o teste acabando:** além de "No ar", param as etapas "Aguardando dados" e "Em implantação" (já contratou:
+  `ja_tem`) e "Cancelada" e "Dados apagados" (já saiu: `ja_saiu`). "Em teste", "Suspensa", "Congelada" e "Teste
+  encerrado" seguem como hoje.
+- **Q-162, o WhatsApp que caiu:** o `whatsapp.caiu` do papel 2 também pergunta à RXSync, e nenhum outro caso (nem o
+  lead, nem o onboarding, o check-in, o cancelamento ou a parada). Para quando a resposta traz `whatsapp_conectado`
+  igual ao booleano true, o campo que o contrato da RXSync já devolve (o 200 da clínica do `POST /webhook/maria/estado`):
+  a queda já foi resolvida (`ja_voltou`, o motivo `resolvido`, como o `whatsapp.voltou`). O false, o texto "true", o
+  nulo e o campo ausente seguem como hoje. O caso espera a pergunta como os outros dois, no máximo 15 minutos.
+- **Q-163, o Jean:** só a contagem, no resumo do dia: a `ml.resumo_do_dia` leva por marca o `parados_pelo_estado` (os
+  casos que pararam hoje pela resposta da RXSync), e o workflow 30 escreve na linha da RXSync quantos casos das
+  clínicas pararam sem mensagem porque a RXSync disse que não precisavam mais. Nada de aviso a cada vez, nem o código
+  nem o nome da clínica.
+- **Teste:** `testes/banco/205_estado_da_rxsync_respostas.sql` (cada etapa, o WhatsApp true, false, texto e ausente, os
+  casos que não perguntam e a contagem) e o caso "estado da RXSync: o WhatsApp que já voltou não recebe a mensagem da
+  queda" do ensaio da Maria.
+
+## DEC-440 — A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado)
+
+16/12/2026. O PR da credencial da DEC-439, depois de o Jean criar no n8n dela a credencial Header Auth "Estado da
+RXSync (x-ml-chave de leitura)". `sql/204`; workflow 97; trava 132; seção 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md).
+
+- **A credencial** entra no nó "Perguntar à RXSync" do 97 pelo nome e pelo id, e em `scripts/credenciais.json` só no
+  `httpRequest` e no host do n8n da RXSync (DEC-079, DEC-438). É separada da "Saída para o RXSync (x-ml-chave)" do 94 e
+  do 96: cada chave serve só para o seu caminho.
+- **O 97 fica ligado** no n8n (`"active": true`). Ele não faz nada enquanto o `rxsync.estado` estiver desligado: a
+  `ml.estados_a_consultar` devolve a lista vazia, o gatilho `estado_rxsync_antes` não segura nada e nenhuma pergunta sai
+  (o caso "estado da RXSync" do ensaio confere).
+- **O `rxsync.estado` passa a construído** (`sql/204`), ainda desligado (trava 87). Só o Jean liga, com "liga
+  rxsync.estado" e o "pode", depois que a RXSync ligar o lado dela.
+- **A espera da pergunta cai de 15 para 8 segundos** (a sugestão do revisor do #260): o 97 roda de minuto em minuto, com
+  até 10 perguntas; 8 segundos deixam a rodada acabar bem antes da próxima, sem mudar o limite de 10 (que pediria mudar
+  a função do `sql/203`). Quem passa dos 8 segundos conta como sem resposta e tenta no minuto seguinte, até os 15 minutos.
+- **O texto da DEC-439** cita o endereço do lado da RXSync, e não o número do workflow de lá, para o índice não o tomar
+  por um workflow da Maria.
+
+## DEC-439 — A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado)
+
+16/12/2026. O lado da Maria do rxsync-sistema#529 (a DEC-410 de lá, o `POST /webhook/maria/estado` do n8n de lá),
+pelo plano "A API da RXSync para a Maria", aprovado pelo Jean em 16/12/2026 com as cinco respostas como a sugestão.
+`sql/203`; workflow 97; trava 132; seção 3.22 de [`fluxo/negocios.md`](fluxo/negocios.md).
+
+- **O touch point `rxsync.estado`** nasce desligado e não construído (trava 87): vira construído no PR da credencial
+  (a chave de leitura da RXSync no n8n dela), e só então o Jean liga, com o "pode".
+- **Só o papel 2** (a contratada pela RXSync, trava 82): só o caso da clínica cliente da marca rxsync, com o código da
+  clínica, e só nos dois casos que o plano dá com o que fazer: o `teste.acabando` e a `cobranca.atrasada`. Os papéis 1,
+  3 e 4, o lead e os outros casos das clínicas não perguntam (o WhatsApp que caiu entrou pela DEC-441).
+- **A ferramenta "Ler estado da RXSync" é o workflow 97** ("API - Ler estado da RXSync"), de minuto em minuto, com a
+  credencial Header Auth "Estado da RXSync (x-ml-chave de leitura)", separada da do 94 e do 96 (a Q-API-2 de lá). A
+  pergunta leva só `{tipo: "clinica", ref}`.
+- **A resposta é dado, nunca ordem:** o banco só compara campos fixos com valores fixos e guarda só a decisão
+  (`ml.retomadas.estado_rxsync`), nunca a resposta; nada dela vai à IA, à conversa nem ao Jean, e nada sai para fora
+  além do que o manual já permite (o caso que segue sai pelo caminho de sempre).
+- **O que ela faz com cada resposta:** 200 da clínica perguntada com a etapa "No ar", o teste acabando para; com a
+  cobrança "em_dia", a cobrança para (os dois com o motivo `resolvido`); o resto do 200 segue. 404 e 503 seguem como
+  hoje, sem supor nada; 429, 5xx e sem resposta tentam no minuto seguinte; 15 minutos sem decisão seguem como hoje; 400,
+  401 e a resposta fora do contrato (de outra clínica, sem os campos) seguem como hoje, e o 97 para com erro (o 01
+  avisa, sem o código). As outras etapas, o WhatsApp que caiu e a contagem dos casos parados: DEC-441 (a Q-161, a
+  Q-162 e a Q-163).
+- **O caso segura no máximo 15 minutos** (o gatilho `estado_rxsync_antes` adia a primeira vez), só com o touch point
+  ligado; desligado, nada muda no que sai hoje.
+- **Teste:** `testes/banco/203_estado_da_rxsync.sql` e o caso "estado da RXSync" do ensaio da Maria (a Q-API-5: a
+  clínica No ar e em dia não recebe o teste acabando; a com a RXSync desligada recebe como hoje).
+
+## DEC-438 — As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo
+
+16/12/2026. As padronizações da segunda etapa (a seção 7 do `orquestrador/brainstorm.md` do saas-standards), passadas
+pelo orquestrador, comparando com a RXSync (só lendo o rxsync-sistema). **Completa a DEC-079.** Sem SQL e sem mudança
+de comportamento da Maria: só a conferência dos workflows e a cópia diária.
+
+- **A credencial no serviço dela.** Já era sempre pelo nome e pelo id (DEC-079). Agora o `scripts/credenciais.json`
+  traz também, como o da RXSync, o serviço, os tipos de nó (`nos`) e os endereços (`hosts`) de cada uma, e o
+  `conferir_n8n.mjs` acusa a credencial usada noutro tipo de nó ou, num nó HTTP, noutro endereço (o endereço por
+  expressão também, porque nenhuma credencial dela tem endereço variável). A lista também é conferida: nome, tipo, id
+  válido, serviço, nós e endereços, sem nome nem id repetido.
+- **A comparação por conteúdo, num módulo comum.** O `scripts/conteudo_json.mjs` é o mesmo da RXSync: a ordem das
+  chaves e o espaço não contam, a ordem dos itens conta. A cópia diária (`backup_n8n.mjs`) só grava o arquivo quando o
+  conteúdo muda, e o `conjuntos_regras.mjs` e o `saida_negocio.mjs` comparam por ele; o `conferir_n8n.mjs` confere o
+  próprio módulo.
+- **Os alarmes já eram iguais** (DEC-300, DEC-301, DEC-414; trava 83): a falha do sistema vai só por e-mail, e o
+  WhatsApp do Jean leva só o que vem de pessoa e o trabalho do negócio. Ficam duas diferenças, para o Jean decidir
+  (nas Pendências do PR): o resultado da troca de modelo vai também ao WhatsApp (DEC-341), e a Maria não tem uma tela de
+  Falhas (não tem Central; o painel de TV só mostra os totais, trava 70).
+- **Teste:** o `conferir_n8n.mjs` e os `testes/n8n/saida_negocio.mjs`, `copia.mjs` e `comparacao.mjs`.
+
+## DEC-437 — Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta
+
+15/12/2026. Decisão do Jean de 15/12/2026, 18h03, passada pelo orquestrador: o retorno da proposta também para quando a
+missão de prospecção acaba; a missão encerrada só responde, para tudo. **Completa a DEC-434** (a pendência do #256) e
+confirma a mudança em parte da DEC-186. `sql/202`; travas 52 e 111; workflows 30 e 61.
+
+- **A regra:** depois do fim da missão de prospecção, nada sai por iniciativa dela para quem veio dessa missão: nem o
+  retorno combinado, nem o da proposta (DEC-186), nem o que a pessoa pediu. Quem escrever tem a resposta (DEC-178), e o
+  novo vai ao Jean. O que o Jean manda pelo comando continua dele (DEC-364).
+- **O fim da relação (trava 52):** a relação aberta de uma prospecção encerrada fecha depois da janela de silêncio de
+  sempre, contada da última mensagem (5 dias úteis no contatado, 3 na proposta enviada e 2 nas outras etapas, os prazos
+  da `ml.agendar_retorno`), sem esperar a data de um retorno que não vem mais (o "agora não" com data, o retorno da
+  proposta ou o retorno combinado). A conversa que está acontecendo segue, com o acompanhamento (DEC-184). Fecha pela
+  `ml.fim_dos_retornos`, como no fim de sempre: antes do lead, perdido sem resposta e sem aviso; do lead
+  em diante, a etapa fica e o Jean recebe o aviso. Quem espera o Jean, o retorno parado pelo Jean e o resto das
+  conferências da `ml.retornos_a_fazer` continuam como estão.
+- **O aviso (DEC-435):** o do fim por causa da missão encerrada conta quem é, o que aconteceu ("ainda estava em aberto
+  quando a missão acabou") e a novidade (ela não faz mais retornos, responde se a pessoa escrever, e o próximo passo é
+  do Jean), em vez de "parou de responder". O 61 manda no detalhe só o número do contato e a marca `missao_encerrada`.
+- **Teste:** `testes/banco/202_missao_encerrada_so_responde`, `testes/n8n/avisos_com_quem_e.mjs` e
+  `testes/n8n/retornos.mjs`.
 
 ## DEC-435 — Os avisos que diziam só "um contato" contam quem é
 
@@ -46,7 +1598,7 @@ paralelo de 10 e 11/12/2026 acabaram).
 
 ## DEC-434 — Na prospecção, a missão encerrada só responde: nenhum retorno depois do fim (a Q-160)
 
-15/12/2026. Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
+15/12/2026. **Completada pela DEC-437** (também o retorno da proposta, e a relação fecha depois do silêncio, sem esperar a data de um retorno que não vem mais). Decisão do Jean de 15/12/2026, 17h16 (marialuisa-sistema#255). **Responde a Q-160. Muda em parte a DEC-184, a DEC-186
 e a DEC-364** (o acompanhamento do lead com a relação aberta, também o retorno da proposta, não puxa mais conversa
 depois do fim da missão de prospecção). `sql/201`; trava 52.
 
@@ -636,7 +2188,8 @@ conhecidos); as DECs antigas que citam o Toada ficam como histórico.
 
 ## DEC-401 — Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem
 
-11/12/2026. Decisão do Jean (11/12/2026, 17h07). No `manuais/negocio_avx.md`, seção "Os materiais" (DEC-199).
+11/12/2026. Decisão do Jean (11/12/2026, 17h07). No `manuais/negocio_avx.md`, seção "Os materiais" (DEC-199). **Mudou
+em parte:** o material do CamLift saiu, e ficam 3 PDFs (DEC-493).
 
 - A Maria manda os PDFs da AVX pela biblioteca de material (DEC-199), guardados pelo Jean, com uma legenda cada: "AVX,
   material para arquitetos", "AVX, material para a sua casa", "AVX, ficha técnica" e "AVX, material do CamLift para
@@ -1540,7 +3093,7 @@ eventos para revogar, esse PR fica só com o ramo do 94). No workflow 94.
   credencial, do `scripts/credenciais.json`. Não há chave dos eventos da AVX para revogar (DEC-340). O touch point
   `avx.saida` já estava desligado e fora do ar (`sql/124`); a credencial no n8n dela o Jean apaga depois do Merge.
 
-## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145)
+## DEC-336 — A AVX não prospecta, nem pela missão que o Jean cria (Q-145) (substituída pela DEC-462)
 
 09/12/2026. Resposta do Jean à Q-145, contra a sugestão: a AVX fica só com o site, e a Maria recebe tudo o que chega
 por ele (DEC-331). Nenhuma prospecção para a AVX, nem pelo "criar missão" com o negócio `avx`. As instruções do
@@ -1630,7 +3183,8 @@ no workflow 17 e nos manuais.
 ## DEC-331 — A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais
 
 **Mudada pela DEC-340:** a chave dos eventos da AVX é revogada depois que o 11 da AVX sair, e a do conhecimento passa
-a ser uma nova, do repositório do site. Completada pela DEC-336, a DEC-337 e a DEC-338.
+a ser uma nova, do repositório do site. Completada pela DEC-336, a DEC-337 e a DEC-338. **Mudada pela DEC-461** só na cerca: a frente da AVX
+volta ao "bora trabalhar" com o `avx.prospeccao` ligado (sai o `avx_so_site`); o site continua como está.
 
 09/12/2026. Decisão do Jean de 08/12, pelo orquestrador, com o acréscimo dele de 09/12 (toda entrada do site e os
 contatos antigos): a AVX fica só com o site, e o n8n da AVX sai do Dokploy. No `sql/124`, no workflow 95, na trava 108,
@@ -2655,7 +4209,7 @@ Vale só com o `<marca>.conhecimento` ligado, como o resto da conferência.
 ## DEC-289 — A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada
 
 05/12/2026. Pedido do orquestrador, na ordem da DEC-288. **Completa a DEC-282, a DEC-286 e a DEC-288; aplica a DEC-288
-no banco.** No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
+no banco.** **Mudou em parte pela DEC-447:** o nicho e a cidade da frente entram na TV. No fluxo das seções 3.1 a 3.3 de [`docs/fluxo/painel.md`](fluxo/painel.md), com o `sql/097` e o teste 102.
 A porta continua desligada: o `geral.painel` só liga pelo 81 depois da página, que espera a Q-136.
 
 - **As passagens que faltavam entram no diário**, por gatilhos, na mesma transação do passo, só com de quem, para quem,
@@ -3379,6 +4933,8 @@ apurada, não de onde a AVX atende.
 
 ## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
 
+**Substituída pela DEC-494** (a lista única é a saas-standards#88, ADR 0024).
+
 05/12/2026. Aplica o ADR 0015 (bloco v10): a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do
 `saas-standards` (saas-standards#2), e só o orquestrador escreve nela. A auditoria de 05/12/2026 acertou os lugares que
 guardavam tarefa do Jean neste repositório:
@@ -3592,6 +5148,9 @@ reunião. **Substituída em parte pela DEC-263:** a missão permanente nasce com
 **Mudou em parte pela DEC-421:** a resposta do Jean à pergunta e à resposta retida sai com as palavras dele, sem
 passar pela Maria (fora da empresa e do suporte).
 
+**Mudou em parte pela DEC-470:** na prospecção, a espera curta da retida sai só depois de 2 horas sem o Jean, e o
+"responde a retida da escalada N" leva a informação dele à Maria.
+
 05/12/2026. O passo 5 da seção 10 do [plano](planos/maria-funcionaria.md), no `sql/076` e nos workflows 21, 30 e 17.
 Tudo depende do touch point novo `geral.avisos_de_negocio`, construído e desligado (trava 87): desligado, os avisos, as
 respostas e as escaladas seguem como antes. A única coisa que vale já é o "liga" e o "desliga" de um touch point pelo
@@ -3761,6 +5320,8 @@ sessão do RXSync, no PR 11; aqui fica só o lado da Maria (o link marcado e a l
 par do PR 11, com a ordem do Merge escrita nos dois. Até lá, vale a DEC-243 (conta quando o Jean marca o CRM).
 
 ## DEC-253 — O número fora de serviço conta como bloqueado para o freio
+
+Substituída em parte pela DEC-472 (a frente freada só pelo número fora volta sozinha com o número 10 minutos no ar).
 
 04/12/2026. Resposta do Jean à Q-115. O número dela fora de serviço com a cerca ligada continua freando todas as
 frentes, como o "número bloqueado" da DEC-211, e só o Jean solta (trava 61): erra para o lado seguro. A sugestão do
@@ -4016,6 +5577,9 @@ seção 11), onde o plano e as DEC-209 a DEC-211 e DEC-222 não diziam como. O J
   que esperam o Jean (sem a frase, que fica no "ver" do 73), sem nova função para o usuário de leitura.
 
 ## DEC-241 — Como a Supervisora e as escaladas entraram
+
+**Mudou em parte pela DEC-487:** a "Ler estado" mostra o resumo de cada escalada que espera o Jean (o contato, a missão,
+o motivo e a mensagem retida), e não só o número, o apelido, o tipo e a data.
 
 04/12/2026. As escolhas do Claude no PR 6 da ordem da empresa de agentes (`docs/fluxo/empresa.md`, seção 11), onde o
 plano e as DEC-205, DEC-212 e DEC-227 não diziam como. O Jean corrige qualquer uma por PR (travado).
@@ -4849,8 +6413,8 @@ O resumo do CRM vai só quando o Jean pede.
 CRM" (DEC-185). Ela marca "proposta enviada". Três dias úteis depois, ela pergunta à pessoa se viu e se ficou alguma
 dúvida, sem negociar. Daí seguem os retornos (DEC-182). Preço, desconto ou condição vão ao Jean na hora.
 
-**Mudou em parte pela DEC-434:** na prospecção, depois do fim da missão, o retorno da proposta também não sai; ela só
-responde.
+**Mudou em parte pela DEC-434 e pela DEC-437:** na prospecção, depois do fim da missão, o retorno da proposta também não
+sai; ela só responde (a DEC-437 confirma, pela decisão do Jean de 15/12/2026, 18h03).
 
 ## DEC-185 — O comando "atualizar o CRM" e as perguntas dela ao Jean
 

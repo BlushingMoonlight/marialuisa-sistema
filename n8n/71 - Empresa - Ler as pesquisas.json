@@ -206,7 +206,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- As fichas (só os fatos que o código aceita, trava 68), o custo de cada resposta pela metade do preço no diário e no\n-- ciclo dos créditos (DEC-205, trava 65), e o lote fechado.\nSELECT ml.fechar_lote_pesquisa($1::bigint, $2::jsonb) AS f;",
+        "query": "-- As fichas (só os fatos que o código aceita, trava 68), o custo de cada resposta pela metade do preço no diário e no\n-- ciclo dos créditos (DEC-205, trava 65), e o lote fechado.\nSELECT ml.fechar_lote_pesquisa(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS f;",
         "options": {
           "queryReplacement": "={{ [ String($json.lote_id), JSON.stringify($json.resultados) ] }}"
         }

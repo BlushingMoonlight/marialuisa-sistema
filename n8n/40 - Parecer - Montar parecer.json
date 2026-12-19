@@ -256,7 +256,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.gravar_parecer($1::bigint, $2, $3::jsonb) AS g;",
+        "query": "SELECT ml.gravar_parecer(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::jsonb) AS g;",
         "options": {
           "queryReplacement": "={{ [ $('Montar o pedido').first().json.missao_id, String($json.r.texto).slice(0, 20000), $('Montar o pedido').first().json.citacoes ] }}"
         }

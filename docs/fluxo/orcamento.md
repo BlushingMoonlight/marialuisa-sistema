@@ -426,7 +426,7 @@ Os passos no Projeto:
 | Pedido | mensagem do Jean → perguntas do briefing | `missoes` ativas, `manuais` |
 | Briefing | respostas do Jean → briefing fechado | nada |
 | Pesquisa | briefing → lista com a origem e o horário de cada um | a web |
-| Estado | pergunta do Jean → o estado real | a "Ler estado" do workflow 18 (campos, sem o texto das conversas; DEC-066) |
+| Estado | pergunta do Jean → o estado real | a "Ler estado" do workflow 18 (campos, sem o texto das conversas; DEC-066): o resumo e, com o `completo`, o estado inteiro (DEC-489) |
 
 Os passos no n8n (o que lê → o que grava):
 
@@ -445,7 +445,7 @@ Os passos no n8n (o que lê → o que grava):
 | Mudar avisos | `missoes` | `avisos_preferencias`, `comandos` |
 | Resposta da IA, nos dias de reserva (21, 17, 23, 40) | `estado_geral` (a reserva) | o mesmo de sempre, mais `uso_ia` e `estado_geral` (a reserva, a parada); a mensagem que chegou fica "sem resposta da IA" se as duas IAs pararam |
 | Voltar à IA (05) | `estado_geral`, `mensagens` "sem resposta da IA" | `estado_geral`; manda as pendentes de novo ao 21 |
-| Ler estado e ler conversa (o 18) | só as funções `ml.ler_estado` e `ml.ler_conversa` | nada |
+| Ler estado e ler conversa (o 18) | só as funções `ml.ler_estado_do_projeto` (o resumo ou a `ml.ler_estado`, DEC-489) e `ml.ler_conversa` | nada |
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 

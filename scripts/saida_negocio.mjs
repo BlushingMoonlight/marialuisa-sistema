@@ -3,7 +3,7 @@
 // (ml.saida_resultado). Um ramo por negócio, com o endereço fixo (o host precisa estar em scripts/hosts_permitidos.json,
 // trava 26) e a chave da Maria para aquele negócio numa credencial "Header Auth" (cabeçalho x-ml-chave, pelo nome e pelo
 // id de scripts/credenciais.json, DEC-079). Com a lista vazia (como entrou), o 94 não existe.
-// Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json, a linha em
+// Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json (com o host em "hosts", DEC-438), a linha em
 // saida_destinos.json, `node scripts/saida_negocio.mjs --gravar` e um SQL que marca o touch point <marca>.saida como
 // construído. O Jean liga pelo comando 81.
 // Os negócios "a ligar" (a_ligar: a marca, o host e o nome da credencial, sem o id) já têm o endereço e o nome
@@ -15,7 +15,7 @@
 // Uso: node scripts/saida_negocio.mjs --gravar   (grava ou apaga o n8n/94; o que já bate fica como está, e o "id" da
 //                                                  cópia é mantido)
 //      node scripts/saida_negocio.mjs --conferir (o n8n/94 bate com a lista; roda na Action "Conferir n8n e SQL")
-import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import { aplicar as aplicarSinal } from './sinal_caminho.mjs'; import crypto from 'node:crypto'; import { pathToFileURL } from 'node:url'; import { canonico } from './conteudo_json.mjs';
 
 export const NOME = '94 - API - Avisar a saída';
 export const ARQUIVO = `n8n/${NOME}.json`;
@@ -111,7 +111,7 @@ export function montar(destinos) {
     }, {
       id: idDe(gravar), name: gravar, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, y], executeOnce: true,
       parameters: { operation: 'executeQuery',
-        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;',
+        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements(NULLIF($1, \'\')::jsonb) x;',
         options: { queryReplacement: `={{ [ JSON.stringify($('${separar}').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
       credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
     }, {
@@ -147,15 +147,13 @@ export function montar(destinos) {
 }
 
 export const texto = w => JSON.stringify(w, null, 2) + '\n';
-// O conteúdo que importa, normalizado: as chaves em ordem, os nós pelo nome e sem o "id" do workflow (o n8n dá o id
+// O conteúdo que importa, normalizado (a canonico do conteudo_json.mjs, DEC-438): as chaves em ordem, os nós pelo nome e sem o "id" do workflow (o n8n dá o id
 // e a cópia diária o grava; ele não muda o que o 94 faz).
-const ordenar = v => Array.isArray(v) ? v.map(ordenar)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordenar(v[k])])) : v;
 export function normal(w) {
   if (!w || typeof w !== 'object') return JSON.stringify(w);
   const { id, ...resto } = w;
   if (Array.isArray(resto.nodes)) resto.nodes = [...resto.nodes].sort((a, b) => String(a && a.name).localeCompare(String(b && b.name)));
-  return JSON.stringify(ordenar(resto));
+  return JSON.stringify(canonico(resto));
 }
 // O texto do arquivo bate com o workflow montado? (JSON inválido não bate.)
 export function bate(textoDoArquivo, w) {

@@ -119,8 +119,18 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
     // 11/12/2026: as faixas das sessões em paralelo, até a DEC-394 (esta: a DEC-390 a 394).
     ...Array.from({ length: 20 }, (_, i) => 375 + i),
-    // 12/12/2026: a DEC-413 é do PR da Q-150 (#225), que ainda não entrou.
-    413]);
+    // A DEC-413 e a DEC-436 ficaram sem uso: o PR da Q-150 (#225) passou para a DEC-503 (19/12/2026).
+    413, 436,
+    // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX, com o sql/222 a 224 e as travas 138 a 141), enquanto
+    // os PRs delas não entram; a DEC-465 (a indicação pelo Jean, sql/221) e a 466 (o conserto do 21) entraram antes.
+    461, 462, 463, 464,
+    // 17/12/2026: a DEC-471 ficou sem uso (a sessão em paralelo da fila da saas-standards#88 usou só a 468 a 470).
+    471,
+    // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
+    // 482, a 484, a 485, a 487 a 492).
+    483, 486,
+    // 19/12/2026: a DEC-500 a 502 são das sessões em paralelo de 19/12, enquanto os PRs delas não entram (a DEC-503 é a do #225).
+    500, 501, 502]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

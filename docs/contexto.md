@@ -13,7 +13,7 @@ DEC-249, DEC-255), em **quatro papéis separados**: a secretária do Jean, a con
 e a empresa dela, de prospecção e venda (a empresa de agentes). Não é produto nem SaaS: o Jean é o CEO e o único que dá
 ordens, e ela executa. O Jean fala com ela por um Projeto "Maria Luísa" no app do Claude e pelo WhatsApp dele, e ela
 age pelo WhatsApp dela, um número para todos os negócios. A visão está em
-[`docs/produto/visao.md`](produto/visao.md). Este repositório (privado) guarda os documentos, o fluxograma, as
+[`docs/produto/visao.md`](produto/visao.md). Este repositório (público de propósito, sem dado de terceiro) guarda os documentos, o fluxograma, as
 travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows do n8n e o SQL.
 
 ## 2. O que é diferente de um SaaS
@@ -21,8 +21,8 @@ travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows 
 O bloco do `saas-standards` vale inteiro (PR, revisor, Merge do orquestrador, alinhamento, fluxograma primeiro, git
 como via de escrita). O que muda:
 
-- **Não há site, e o único repositório público é o do painel de TV.** Não existe um `marialuisa` no GitHub Pages; tudo
-  fica aqui, privado. A exceção é o `marialuisa-painel` (DEC-220): público, só a página do painel, sem dado nenhum.
+- **Não há site.** Não existe um `marialuisa` no GitHub Pages; tudo fica aqui, público de propósito, sem dado de
+  terceiro. O `marialuisa-painel` (DEC-220) também é público: só a página do painel, sem dado nenhum.
 - **Não há clientes nem planos dela.** Quem manda é só o Jean; os negócios dele são os "contratantes". Quem ela
   contata (fornecedores, leads, as clínicas clientes do RXSync, quem preenche a ficha de um site) são terceiros: os
   dados deles nunca entram no repositório.
@@ -129,8 +129,8 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
   construída depois de o Jean aprovar o fluxo dela. No fim de cada missão, ela sugere o que melhorar no manual, e o que
   o Jean aprovar vira um bloco pronto que ele manda ao orquestrador, para o PR (DEC-092, DEC-112). A construção da
   Fase 2 terminou (DEC-112), a revisão independente dela foi aplicada, e a Fase 2 está fechada (DEC-121). O roteiro dos
-  testes (`docs/testes/etapa-6.md`) e os passos que o Jean faz à mão são o detalhe; a lista é a saas-standards#2 (ADR
-  0015, DEC-264).
+  testes (`docs/testes/etapa-6.md`) e os passos que o Jean faz à mão são o detalhe; a lista é a saas-standards#88
+  (ADR 0024, DEC-494).
 
 ## 5. Os limites fixos, com as decisões
 
@@ -195,9 +195,10 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
   que a aplica. Decisão que muda outra marca a antiga como "substituída por DEC-NNN". ADR do `saas-standards` vence DEC.
 - Perguntas para o Jean em [`docs/questoes-abertas.md`](questoes-abertas.md) (`Q-NNN`); respondida, vira DEC e
   passa para "Respondidas" (`- Q-NNN → DEC-NNN`) no mesmo PR, e os outros documentos passam a citar a DEC.
-- Issues neste repositório. O índice de cada fase é a Issue "Fase N — índice", sem lista do que o Jean faz.
+- Issues neste repositório, só com o detalhe e o histórico: tudo o que falta mora na saas-standards#88 (ADR 0024).
+  O índice de cada fase é a Issue "Fase N — índice", sem lista do que o Jean faz.
 - As tarefas do Jean não ficam aqui, nem no índice, nas questões, nos planos ou nos fluxos: os documentos guardam só o
-  detalhe (o passo a passo) e dizem "o detalhe; a lista é a saas-standards#2" (DEC-264).
+  detalhe (o passo a passo) e dizem "o detalhe; a lista é a saas-standards#88" (DEC-494).
 
 ## 8. Dados de terceiros
 

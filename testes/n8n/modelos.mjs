@@ -53,4 +53,26 @@ caso('os 6 papéis são os mesmos na tabela, nos manuais e nos conjuntos de test
   for (const p of check) assert.match('papel_' + p, /^[a-z_]{1,40}$/);
   assert.match(fs.readFileSync('scripts/publicar_manuais.mjs', 'utf8'), /'papel_'/);
 });
+caso('o mordomo do site da AVX (DEC-468): o 98 chama com o papel mordomo, o 06 aceita e dá a fala curta só a ele', () => {
+  const w98 = JSON.parse(fs.readFileSync('n8n/98 - API - Chat do site da AVX.json', 'utf8'));
+  const papel98 = modo => new Function('$json', 'return ' + no(w98, 'Perguntar à IA (06)').parameters.workflowInputs.value.papel.replace(/^=\{\{|\}\}$/g, ''))({ modo });
+  assert.equal(papel98('mordomo'), 'mordomo'); assert.equal(papel98('maria'), 'maria'); assert.equal(papel98(''), 'maria');
+  const papel = (nome, p) => new Function('$', '$json', 'return ' + no(w06, nome).parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(() => mk({ papel: p }), {});
+  assert.equal(papel('Ler a reserva', 'mordomo')[0], 'mordomo');
+  assert.ok(papel('Somar o gasto', 'mordomo').includes('mordomo'), 'o diário no papel do mordomo');
+  const m = { empresa: 'anthropic', modelo: 'claude-haiku-5-5', reserva: 'gpt-6-luna', esforco: 'low' };
+  const pedir = p => new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(
+    () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', papel: p }), mk({ ia_reserva: false, m }))[0].json;
+  const mo = pedir('mordomo');
+  assert.equal(mo.claude.max_tokens, 600); assert.equal(mo.openai.max_completion_tokens, 600);
+  for (const p of ['maria', 'revisora', '']) { const r = pedir(p); assert.equal(r.claude.max_tokens, 4000, p); assert.equal(r.openai.max_completion_tokens, 4000, p); }
+  // O teto do 98: "até 10 ações" nas regras e o corte por código; o esquema NÃO leva maxItems (o Claude recusa, DEC-468).
+  const c98 = no(w98, 'Montar o pedido').parameters.jsCode;
+  assert.match(c98, /até 10 ações/); assert.ok(!/maxItems/.test(c98), 'o esquema do mordomo sem maxItems');
+  assert.match(no(w98, 'Ver a resposta').parameters.jsCode, /x\.r\.acoes\.slice\(0, 10\)/);
+  // A linha do mordomo: o Haiku, a reserva do mesmo porte, fora dos 6 papéis da empresa e do "trocar modelo".
+  const sql = fs.readFileSync('sql/226_papel_mordomo.sql', 'utf8');
+  assert.match(sql, /\('mordomo', 'anthropic', 'claude-haiku-5-5', 'gpt-6-luna', 'low', false\)/);
+  assert.ok(!fs.existsSync('testes/papeis/mordomo.json') && !fs.existsSync('manuais/papeis/mordomo.md'));
+});
 console.log(`A tabela de modelos: ${n} casos certos.`);

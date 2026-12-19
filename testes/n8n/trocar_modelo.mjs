@@ -20,7 +20,7 @@ caso('o 79: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.equal(w79.settings.availableInMCP, true);
   assert.deepEqual(liga(w79, 'Receber o comando'), ['Preparar o pedido']);
   assert.deepEqual(liga(w79, 'Preparar o pedido'), ['Rodar o comando']);
-  assert.match(no(w79, 'Rodar o comando').parameters.query, /^SELECT ml\.trocar_modelo\(\$1::jsonb\) AS r;$/);
+  assert.match(no(w79, 'Rodar o comando').parameters.query, /^SELECT ml\.trocar_modelo\(NULLIF\(\$1, ''\)::jsonb\) AS r;$/);
   const pedir = b => JSON.parse(rodar(w79, 'Preparar o pedido', {}, mk({ body: b }))[0].json.pedido);
   assert.deepEqual(pedir({ papel: 'supervisora', empresa: 'anthropic', modelo: 'claude-haiku-5-5', extra: 'sai', mudou_por: 'sai' }),
     { papel: 'supervisora', empresa: 'anthropic', modelo: 'claude-haiku-5-5' });
@@ -43,7 +43,7 @@ caso('o 80: a cada 5 minutos, fora do MCP, testa pelo 06 com a troca e só o ban
   assert.equal(p.parameters.workflowId.value, 'nome:06 - Sistema - Perguntar à IA');
   assert.equal(p.parameters.workflowInputs.value.troca, '={{ $json.troca }}');
   assert.equal(p.onError, 'continueRegularOutput');
-  assert.match(no(w80, 'Fechar a troca').parameters.query, /ml\.fechar_troca\(\$1::bigint, \$2::jsonb, NULLIF\(\$3, ''\)\)/);
+  assert.match(no(w80, 'Fechar a troca').parameters.query, /ml\.fechar_troca\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::jsonb, NULLIF\(\$3, ''\)\)/);
   assert.equal(no(w80, 'Avisar o Jean (30)').parameters.workflowInputs.value.evento, "={{ 'troca_modelo' }}");
   assert.doesNotMatch(JSON.stringify(w80), /ml\.modelos|UPDATE|22 - Conversas|evolution|Evolution/);
 });
@@ -57,7 +57,7 @@ caso('o 06: o modelo em teste só com a troca, e a resposta diz o modelo que res
   assert.deepEqual(repl({ papel: 'x', troca: "1; DROP" }), ['maria', '']);
   assert.deepEqual(repl({ papel: 'maria' }), ['maria', '']);
   const d = rodar(w06, 'Devolver a resposta', { 'Somar o gasto': mk({ r: { a: 1 }, modelo: 'gpt-6-luna' }) })[0].json;
-  assert.deepEqual(d, { ok: true, r: { a: 1 }, modelo: 'gpt-6-luna' });
+  assert.deepEqual(d, { ok: true, r: { a: 1 }, modelo: 'gpt-6-luna', custo_reais: 0 });
 });
 const troca = (papel, extra = {}) => ({ t: { troca: 7, papel, modelo: 'claude-haiku-5-5', conjunto: conjunto(papel), manual: 'Manual de teste.', hoje: '2026-12-04', ...extra } });
 caso('o 80 monta um pedido por caso, com as regras e o esquema do conjunto e o caso marcado como dado', () => {

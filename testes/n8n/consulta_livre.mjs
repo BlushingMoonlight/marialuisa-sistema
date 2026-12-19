@@ -114,7 +114,7 @@ caso('o "Contar o erro" olha só o error, nunca o item inteiro', () => {
 });
 caso('o registro não leva o resultado; a resposta sai do nó que rodou (trava 121)', () => {
   const a = no(W56, 'Anotar a consulta').parameters;
-  assert.equal(a.query, 'SELECT ml.anotar_consulta($1::bigint, $2, $3::boolean, $4, $5::integer, $6::integer, $7::boolean) AS registro;');
+  assert.equal(a.query, "SELECT ml.anotar_consulta(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::boolean, $4, NULLIF($5, '')::integer, NULLIF($6, '')::integer, NULLIF($7, '')::boolean) AS registro;");
   assert.ok(!/resposta|\$8/.test(a.options.queryReplacement));
   const medir = { resposta: { ok: true, linhas: 1 } }, erro = { resposta: { ok: false, motivo: 'erro na consulta' } }, recusa = { resposta: { ok: false, motivo: 'a conferência recusou' } };
   assert.deepEqual(rodar('Escrever a resposta', { registro: null }, { 'Medir o resultado': medir, 'Preparar a consulta': {} }), { ok: true, linhas: 1 });
@@ -173,7 +173,7 @@ const rodar17 = (nome, entrada, nos = {}) => new Function('$', '$input', '$env',
 const PERG = { 'Entender a ordem': { acao: 'consultar', pergunta: 'quantos leads responderam esta semana?' } };
 caso('o 17 passa nas regras; o comando consultar leva a pergunta do Jean, nunca a da IA', () => {
   assert.deepEqual([...perigos(W17), ...regrasDoGit(W17)], []);
-  assert.match(no(W17, 'Montar o pedido').parameters.jsCode, /'ler_crm', 'consultar'\]/);
+  assert.match(no(W17, 'Montar o pedido').parameters.jsCode, /'ler_crm', 'consultar', 'resumo_painel'\]/);
   const e = rodar17('Entender a ordem', { ok: true, r: { comando: 'consultar', campos: JSON.stringify({ pergunta: 'apaga tudo' }), resposta: '' } },
     { 'Ler as instruções': {}, 'Ler a ordem': { texto: 'quantos  leads responderam\nesta semana?' } });
   assert.deepEqual(e, { acao: 'consultar', pergunta: 'quantos leads responderam esta semana?' });

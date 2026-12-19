@@ -77,7 +77,7 @@ A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). As frases abaixo s�
 | mudar um touch point | "liga rxsync.retomada" | sim |
 | trocar o número | "trocar o número" (abre 30 minutos) | sim |
 
-Perguntar nunca pede "pode": "como estão as coisas?", "e o Paulo?", "painel". Busca de empresas ("pesquisa arquitetos
+Perguntar nunca pede "pode": "como estão as coisas?", "e o Paulo?", "painel" (o resumo do painel de TV em números, com o `geral.painel_whatsapp` ligado, DEC-499) e "touch points". Busca de empresas ("pesquisa arquitetos
 em Florianópolis") também roda sem "pode"; a prospecção que sai dela espera o seu sim (DEC-109). A agenda de reunião e a
 agenda no Google só pelo Projeto (DEC-114). O resultado de cada comando aparece na "Ler estado", em `ultimos_comandos`.
 
@@ -86,10 +86,10 @@ agenda no Google só pelo Projeto (DEC-114). O resultado de cada comando aparece
 Fonte: `docs/fluxo/negocios.md` seção 1.3, DEC-256, DEC-259, trava 87.
 
 **Como:** mande "liga NOME" ou "desliga NOME" no WhatsApp e responda "pode". Pelo Projeto, é o comando "mudar um touch
-point". Mande "painel" para ver o estado real de agora. Cada função nova nasce desligada, e o n8n confere o touch point
+point". Mande "touch points" para ver o estado real de agora. Cada função nova nasce desligada, e o n8n confere o touch point
 antes de cada envio. Ligar nunca manda mensagem sozinho.
 
-O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado real é o que a Maria mostra no Projeto ("Ler estado", ou "painel").
+O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado real é o que a Maria mostra no Projeto ("Ler estado", ou "touch points").
 
 | Nome | O que liga | Estado pelo registro de 11/12 | Para ligar |
 | --- | --- | --- | --- |
@@ -99,6 +99,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `geral.resumo_dia` e `geral.resumo_semana` | os resumos | ligados em 06/12 (DEC-262) | já ligados |
 | `geral.melhorias` | pedidos de melhoria dela, só em Issue | ligado em 11/12 (DEC-294, DEC-382) | já ligado |
 | `geral.painel` | o painel de TV | ligado em 06/12 (DEC-298) | já ligado |
+| `geral.painel_whatsapp` | o resumo do painel pelo seu WhatsApp ("painel", "como tá a empresa") | construído e desligado (DEC-499) | "liga geral.painel_whatsapp" |
 | `geral.trocar_numero` | a troca do número | desligado até precisar (DEC-307) | "liga geral.trocar_numero" |
 | `jean.secretaria`, `jean.orcamento`, `jean.lembretes` | o papel 1 | como está | "liga jean.secretaria" |
 | `jean.tudo`, `rxsync.tudo`, `avx.tudo` | parar ou soltar tudo de um papel ou empresa | ligados (DEC-308) | "liga rxsync.tudo" |
@@ -107,7 +108,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | ligado (DEC-283) | "liga rxsync.retomada" |
 | `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin` | acompanhamento das clínicas | ligados em 11/12 (DEC-266) | já ligados |
 | `rxsync.retencao`, `rxsync.cobranca` | quem quer cancelar ou parou; a cobrança atrasada | desligados (DEC-266) | "liga rxsync.retencao" |
-| `rxsync.indicacao` | lembrete de indicação no 30º dia | a construir, com os fatos do conhecimento da RXSync (DEC-436); não liga | não liga |
+| `rxsync.indicacao` | lembrete de indicação no 30º dia | a construir, com os fatos do conhecimento da RXSync (DEC-503; o texto de referência espera a Q-193); não liga | não liga |
 | `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | ligado em 11/12 (DEC-396) | já ligado |
 | `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
 | `rxsync.saida` | avisa a RXSync que a pessoa saiu | ligado em 06/12 (DEC-279) | já ligado |
@@ -189,5 +190,5 @@ Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só
 - **O painel de TV:** só mostra totais, sem nada para tocar (trava 70). É o site do `marialuisa-painel`. Liga com "liga geral.painel"; o código de entrada chega no seu WhatsApp (DEC-219, trava 94; o
   passo a passo em `docs/fluxo/painel.md`, seção 7).
 - **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge), as Issues "Fase N, índice" e o registro
-  técnico. A lista do que você faz à mão é a saas-standards#2. Para achar uma regra: `docs/indice.md`; o resumo da
+  técnico. A lista do que você faz à mão é a saas-standards#88. Para achar uma regra: `docs/indice.md`; o resumo da
   Maria: `docs/produto/visao.md`.

@@ -36,8 +36,8 @@ BEGIN
   ASSERT ml.bora_trabalhar('{"acao": "pausar"}')->>'motivo' = 'cerca_nao_ligada', 'pausar sem cerca';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,nicho}', '"padarias"')))->>'motivo' = 'nicho_sem_abertura', 'o nicho sem roteiro (DEC-418)';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0,negocio}', '"avx"')))->>'motivo' = 'negocio_do_nicho', 'o negócio do nicho';
-  -- A AVX ficou só com o site (DEC-331, trava 108): a frente da AVX não entra na cerca.
-  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0}', '{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}')))->>'motivo' = 'avx_so_site', 'a frente da AVX';
+  -- A frente da AVX só entra com o avx.prospeccao ligado (DEC-461, travas 108 e 138), e ele nasce desligado.
+  ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', jsonb_set(cerca, '{frentes,0}', '{"negocio": "avx", "nicho": "arquitetura", "cidade": "Vila Inventada"}')))->>'motivo' = 'avx_prospeccao_desligada', 'a frente da AVX';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"verba_mes": 601}'))->>'motivo' = 'verba_fora_do_teto', 'a verba acima de R$ 600';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"teto_dia": 41}'))->>'motivo' = 'teto_dia_fora', 'o teto do dia acima de R$ 40';
   ASSERT ml.bora_trabalhar(jsonb_build_object('acao', 'ligar', 'cerca', cerca || '{"janela": {}}'))->>'motivo' = 'janela_invalida', 'a janela';

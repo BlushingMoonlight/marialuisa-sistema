@@ -9,13 +9,24 @@ Como funciona:
 - quando o Jean responde, a resposta vira uma decisão (`DEC-NNN` em [decisoes.md](decisoes.md)) e a questão passa para
   "Respondidas", no mesmo PR;
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
-- o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
+- o que o Jean faz à mão não fica aqui: a lista é a saas-standards#88 (ADR 0024, DEC-494).
 
-Próximo número livre: **Q-161**.
+Próximo número livre: **Q-194**.
 
 ## Em aberto
 
-Nenhuma.
+### Q-193 — Aprovar o texto de referência do lembrete de indicação
+
+De: DEC-503; [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14.
+
+O lembrete do check-in do 30º dia não tem texto fixo (a Q-150, DEC-503): a Maria escreve do jeito dela, a partir dos
+fatos da R-045 do conhecimento da RXSync. O exemplo que acompanha a R-045 foi montado só do que já está aprovado (o
+roteiro do check-in no `manuais/clientes_rxsync.md`, os itens 1 e 3 do Anexo V dos Termos e o caminho Conta › Indicar
+uma clínica), sem palavra nova: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de
+indicação no painel: quando a clínica indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis."
+Falta o Jean aprovar esse exemplo (ou corrigir) antes de ligar o `rxsync.indicacao`, que segue desligado (trava 87).
+
+**Sugestão:** aprovar como está; a correção, se houver, entra num PR do `rxsync-sistema` (a R-045), nunca aqui.
 
 ## Respondidas
 
@@ -168,7 +179,7 @@ Nenhuma.
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 - Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens saiu depois, no `sql/181`, DEC-398)
-- Q-150 → DEC-436 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)
+- Q-150 → DEC-503 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)
 - Q-151 → DEC-414 (um jeito só de dar uma falha como resolvida: o da Maria, que a RXSync já segue desde a `DEC-346` e a `DEC-349` de lá; nada muda na Maria)
 - Q-152 → DEC-406 (o que pede o "pode" quando a Maria só conversa: a tabela da seção 2.1 do `docs/fluxo/conversa.md`)
 - Q-153 → DEC-407 (o desfazer volta a última ordem direta, em até 24 horas, com o grupo do item contrário)
@@ -179,6 +190,38 @@ Nenhuma.
 - Q-158 → DEC-432 (a missão encerrada que fecha a escalada tira a pausa do contato)
 - Q-159 → DEC-433 (o cadastro parado: meia hora depois e, sem resposta, mais uma 24 horas depois; nada mais)
 - Q-160 → DEC-434 (na prospecção, a missão encerrada só responde: nenhum retorno depois do fim)
+- Q-161 → DEC-441 (o teste acabando para também em Aguardando dados, Em implantação, Cancelada e Dados apagados)
+- Q-162 → DEC-441 (o WhatsApp que caiu também pergunta e para com o WhatsApp conectado; nenhum outro caso, nem o lead)
+- Q-163 → DEC-441 (só a contagem dos casos parados, no resumo do dia)
+- Q-164 → DEC-446 (na junção, o número antigo fica como segundo número, embaralhado, só para o "pare" e o reconhecimento)
+- Q-165 → DEC-446 (o "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa)
+- Q-166 → DEC-446 (a sugestão de junção sem resposta vence em 7 dias, sem lembrete)
+- Q-167 → DEC-446 (a junção se desfaz por 30 dias, por uma frase do Jean)
+- Q-168 → DEC-446 (a ficha do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa, vira a sugestão ao Jean)
+- Q-169 → DEC-446 (ela não escreve ao número antigo; quem confirma é o Jean)
+- Q-170 → DEC-453 (pergunta como a pessoa chegou mesmo com o link claro, sem citar o link)
+- Q-171 → DEC-453 (o momento: depois do próximo passo combinado ou da 2ª resposta, no fim de uma resposta dela, uma vez)
+- Q-172 → DEC-453 (a lista fechada da seção 3.23.4; o "outra" só com a chave, sem rótulo)
+- Q-173 → DEC-453 (a chave vai à Central da RXSync pela API, num par de PRs, depois de ligar)
+- Q-174 → DEC-453 (uma linha na Política da RXSync e na da AVX, antes de ligar)
+- Q-175 → DEC-453 (não há texto fixo: ela pergunta do jeito dela; as frases são só exemplo de tom no manual)
+- Q-176 → DEC-456 (20 mensagens por conversa no chat do site da AVX, a Maria e o mordomo somados; o resto igual ao mini teste)
+- Q-177 → DEC-456 (a demonstração e o mordomo voltam ao site só como demonstração, pela DEC-239 do `avxautomacao`)
+- Q-178 → DEC-456 (uma parte curta do chat do site no `manuais/negocio_avx.md`, a partir do jeito que já existe; o Jean aprova o texto no PR)
+- Q-179 → DEC-456 (com o contato, a conversa do site entra na conversa da pessoa na AVX; sem contato, apagada em 24 horas)
+- Q-180 → DEC-456 (a lista fechada do mordomo: luz, cortina, clima, musica e cena, nos cômodos da demonstração)
+- Q-181 → DEC-456 (o chat do site para na metade do teto do dia, R$ 20, com o aviso técnico uma vez por dia)
+- Q-182 → DEC-460 (o público: só empresas, arquitetura, design de interiores, construtoras e incorporadoras de alto padrão; pessoa física a frio, nunca)
+- Q-183 → DEC-460 (as cidades: Balneário Camboriú, Itapema, Itajaí, Florianópolis e Joinville)
+- Q-184 → DEC-460 (a verba: 30% da verba que já existe para a AVX e 70% para a RXSync, que só o Jean muda)
+- Q-185 → DEC-460 (a cota: as mesmas 15 abordagens por dia, repartidas entre as frentes dos dois negócios)
+- Q-186 → DEC-460 (a abertura: do material para arquitetos, aprovada no PR do manual, com a primeira rodada de cada nicho no Projeto)
+- Q-187 → DEC-460 (a métrica: reunião marcada com a equipe; a amostra e a barra iguais às da RXSync)
+- Q-188 → DEC-460 (a Política da AVX: o parágrafo da prospecção antes da primeira mensagem)
+- Q-189 → DEC-460 (o material na conversa: pela biblioteca, nunca na primeira mensagem)
+- Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
+- Q-191 → DEC-491 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão, aprovada no fluxo da DEC-478 e construída)
+- Q-192 → DEC-495 ("painel" e as perguntas parecidas trazem o resumo novo; a lista dos touch points passa a ser "touch points", como a sugestão)
 
 ## Fontes
 

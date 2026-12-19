@@ -19,7 +19,8 @@ export const AGENDA = '09 - Sistema - Ler a agenda';
 const TIPOS_09 = ['n8n-nodes-base.stickyNote', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.code', 'n8n-nodes-base.if',
   'n8n-nodes-base.postgres', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.executeWorkflow'];
 export const CREDENCIAL_LEITURA = 'Banco da Maria Luísa (leitura)';
-export const LEITURAS = ['SELECT ml.ler_estado() AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;',
+// A "Ler estado" (DEC-489): o resumo ou, com o completo como parâmetro, o estado inteiro.
+export const LEITURAS = ['SELECT ml.ler_estado_do_projeto($1) AS estado;', 'SELECT ml.ler_conversa($1) AS conversa;', 'SELECT ml.ler_crm($1, $2) AS crm;',
   // O detalhe das instruções do Projeto, uma seção por vez (DEC-334): só o projeto_detalhe, nunca outro manual.
   'SELECT ml.ler_o_manual($1) AS manual;'];
 // A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
@@ -223,6 +224,9 @@ export function regrasDoGit(w) {
     // As leituras: o 18 (o Projeto) e o 17 (as perguntas do Jean pelo WhatsApp, DEC-095; o CRM, DEC-185), nunca outro.
     if (/ml\.(ler_estado|ler_conversa|ler_crm)\b/.test(txt) && num !== 18 && num !== 17)
       out.push(`o nó "${n.name}" usa a leitura do Projeto fora do 18 e do 17`);
+    // O resumo do estado é só do 18 (DEC-489); o 17 lê o estado inteiro pela ml.ler_estado.
+    if (/ml\.(ler_estado_do_projeto|ler_estado_resumo|escaladas_para_o_projeto)\b/.test(txt) && num !== 18)
+      out.push(`o nó "${n.name}" usa a "Ler estado" do Projeto fora do 18 (DEC-489)`);
     // O detalhe das instruções do Projeto só pela "Ler o manual" do 18 (DEC-334); o 17 lê o manual inteiro pela ml.ler_manual.
     // A conferência, os limites, o registro e o dicionário da consulta livre só no 56 (trava 123, DEC-404).
     if (/ml\.(pode_consultar|conferir_consulta|anotar_consulta|dicionario_consulta)\b/.test(txt) && num !== 56)

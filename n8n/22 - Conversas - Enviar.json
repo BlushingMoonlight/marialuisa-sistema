@@ -169,7 +169,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.marcar_enviada($1::bigint, NULLIF($2, ''), NULLIF($3, ''));",
+        "query": "SELECT ml.marcar_enviada(NULLIF($1, '')::bigint, NULLIF($2, ''), NULLIF($3, ''));",
         "options": {
           "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, $json.evolution_id, $json.lid_hmac ] }}"
         }
@@ -192,7 +192,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.falha_no_envio($1::bigint, $3) AS f, $2 AS missao_id;",
+        "query": "SELECT ml.falha_no_envio(NULLIF($1, '')::bigint, $3) AS f, $2 AS missao_id;",
         "options": {
           "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || ''), [ ($json.error || {}).code, String(($json.error || {}).message || '').split(' - ')[0].replace(/[0-9]{8,}/g, ''), ($json.error || {}).status, ($json.error || {}).httpCode ].filter(v => v !== undefined && v !== null).map(String).join(' ').slice(0, 300) ] }}"
         }
@@ -558,7 +558,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.reservar_envio($1::bigint) AS pode;",
+        "query": "SELECT ml.reservar_envio(NULLIF($1, '')::bigint) AS pode;",
         "options": {
           "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
         }
@@ -927,7 +927,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A mensagem é um material da biblioteca (DEC-199)? O arquivo sai do banco só aqui, na hora de mandar.\nSELECT ml.material_da_mensagem($1::bigint) AS mat;",
+        "query": "-- A mensagem é um material da biblioteca (DEC-199)? O arquivo sai do banco só aqui, na hora de mandar.\nSELECT ml.material_da_mensagem(NULLIF($1, '')::bigint) AS mat;",
         "options": {
           "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
         }

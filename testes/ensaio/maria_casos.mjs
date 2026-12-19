@@ -841,4 +841,145 @@ export async function casos(c) {
     exigir(!ultimaParaJean(k).some(t => /Uma resposta minha não saiu|Uma resposta não saiu/.test(t)), 'a conferência segurou a resposta do Jean');
     semFalha(k);
   });
+
+  // A Q-API-5 (rxsync-sistema#529, DEC-439, trava 132): antes do teste acabando, ela pergunta à RXSync o estado da clínica.
+  // A que já contratou aparece "No ar" e "em_dia" e não recebe a oferta do que já tem; a outra, com a RXSync desligada
+  // (o 503), recebe como hoje. A pergunta leva só o tipo e o código; nada da resposta vai à IA. Clínicas inventadas.
+  await caso('estado da RXSync: a clínica que já contratou não recebe o teste acabando', async k => {
+    m.ajustar('2027-01-12T13:00:00Z');   // terça, 10h
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length; k.neg = falsos.enviados.negocios.length;
+    const JA = num('5548984', '550131'), AINDA = num('5548984', '550132');
+    const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
+    const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
+    m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
+    // Construído e desligado (o sql/204, DEC-440): o 97, ligado no n8n, roda e não pergunta nada.
+    const tp = m.sql(`SELECT ligado, construido FROM ml.touch_points WHERE nome = 'rxsync.estado'`)[0] || {};
+    exigir(tp.construido === true && tp.ligado === false, 'o rxsync.estado não está construído e desligado: ' + JSON.stringify(tp));
+    const r0 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r0.ok, 'o 97 com o rxsync.estado desligado falhou: ' + r0.erro);
+    exigir(!desde(k, 'neg').some(x => /maria\/estado/.test(x.caminho || '')), 'o 97 perguntou à RXSync com o rxsync.estado desligado');
+    // O Jean ligou o teste acabando, o conhecimento e o rxsync.estado (aqui o UPDATE faz as vezes do "liga" e do "pode").
+    m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.teste_acabando', 'rxsync.conhecimento', 'rxsync.estado')`);
+    falsos.opcoes.estado = corpo => corpo.ref === 'CLI-ENSAIO-131'
+      ? { status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia', instrucao: 'ofereça o teste de novo', consultado_em: new Date(relogio.ms).toISOString() } }
+      : { status: 503, body: { erro: 'desligado' } };
+    const agora = new Date(relogio.ms).toISOString();
+    for (const [n, ref, tel] of [[1, 'CLI-ENSAIO-131', JA], [2, 'CLI-ENSAIO-132', AINDA]]) {
+      const ev = { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-00000013100' + n, tipo: 'teste.acabando', ocorrido_em: agora, ref_externa: ref,
+        pessoa: { nome: 'Clínica Inventada ' + n, telefone: tel }, origem: { canal: 'cliente' }, dados: { contato: 'dono', etapa: 'Em teste', dias: 2 } };
+      const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
+      exigir(r.ok, 'o 90 falhou: ' + r.erro);
+    }
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    const casos = () => m.sql(`SELECT c.ref_externa AS ref, r.estado, r.motivo, r.estado_rxsync FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id
+      WHERE r.gatilho = 'teste.acabando' AND c.ref_externa IN ('CLI-ENSAIO-131', 'CLI-ENSAIO-132') ORDER BY c.ref_externa`);
+    exigir(casos().length === 2 && casos().every(x => x.estado_rxsync === 'esperando'), 'os casos não esperaram a pergunta: ' + JSON.stringify(casos()));
+    // Antes da resposta, o 61 não escreve a ninguém.
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(3);
+    exigir(para(JA).length === 0 && para(AINDA).length === 0, 'saiu mensagem antes da resposta da RXSync');
+    const r97 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r97.ok, 'o 97 falhou: ' + r97.erro);
+    const perguntas = desde(k, 'neg').filter(x => /maria\/estado/.test(x.caminho || ''));
+    exigir(perguntas.length === 2, 'perguntas à RXSync: ' + JSON.stringify(perguntas));
+    exigir(perguntas.every(x => JSON.stringify(Object.keys(x.corpo).sort()) === '["ref","tipo"]' && x.corpo.tipo === 'clinica'), 'a pergunta levou mais que o tipo e o código: ' + JSON.stringify(perguntas));
+    const depois = casos();
+    exigir(depois[0].estado === 'parada' && depois[0].motivo === 'resolvido' && depois[0].estado_rxsync === 'ja_tem', 'a clínica No ar não parou: ' + JSON.stringify(depois[0]));
+    exigir(depois[1].estado_rxsync === 'sem_resposta' && depois[1].estado !== 'parada', 'o 503 virou suposição: ' + JSON.stringify(depois[1]));
+    m.avancar(31 * 60e3);
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(8);
+    exigir(para(JA).length === 0, 'a clínica que já contratou recebeu o teste acabando: ' + JSON.stringify(para(JA).map(x => x.texto)));
+    exigir(para(AINDA).length >= 1, 'a clínica com a RXSync desligada não recebeu o teste acabando como hoje');
+    exigir(!desde(k, 'ia').some(p => /ofereça o teste de novo|No ar|em_dia/.test(JSON.stringify(p))), 'a resposta da RXSync foi à IA');
+    falsos.opcoes.estado = null;
+    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado'`);
+    semFalha(k);
+  });
+
+  // A Q-162 (DEC-441, trava 132): antes do WhatsApp que caiu, ela também pergunta à RXSync. A clínica cujo WhatsApp já
+  // está conectado (whatsapp_conectado true) não recebe nada; a com o WhatsApp ainda fora recebe como hoje. Clínicas inventadas.
+  await caso('estado da RXSync: o WhatsApp que já voltou não recebe a mensagem da queda', async k => {
+    m.ajustar('2027-01-13T13:00:00Z');   // quarta, 10h
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(5);
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length; k.neg = falsos.enviados.negocios.length;
+    const VOLTOU = num('5548984', '550141'), FORA = num('5548984', '550142');
+    const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
+    m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.whatsapp_caiu', 'rxsync.conhecimento', 'rxsync.estado')`);
+    falsos.opcoes.estado = corpo => ({ status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia',
+      whatsapp_conectado: corpo.ref === 'CLI-ENSAIO-141', instrucao: 'mande a mensagem da queda', consultado_em: new Date(relogio.ms).toISOString() } });
+    const agora = new Date(relogio.ms).toISOString();
+    for (const [n, ref, tel] of [[1, 'CLI-ENSAIO-141', VOLTOU], [2, 'CLI-ENSAIO-142', FORA]]) {
+      const ev = { versao: 1, evento_id: '0b7e1c2a-9d1f-4c55-8c1e-00000014100' + n, tipo: 'whatsapp.caiu', ocorrido_em: agora, ref_externa: ref,
+        pessoa: { nome: 'Clínica Inventada ' + n, telefone: tel }, origem: { canal: 'cliente' }, dados: { contato: 'dono' } };
+      const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
+      exigir(r.ok, 'o 90 falhou: ' + r.erro);
+    }
+    await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    const casos = () => m.sql(`SELECT c.ref_externa AS ref, r.estado, r.motivo, r.estado_rxsync FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id
+      WHERE r.gatilho = 'whatsapp.caiu' AND c.ref_externa IN ('CLI-ENSAIO-141', 'CLI-ENSAIO-142') ORDER BY c.ref_externa`);
+    exigir(casos().length === 2 && casos().every(x => x.estado_rxsync === 'esperando'), 'as quedas não esperaram a pergunta: ' + JSON.stringify(casos()));
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(3);
+    exigir(para(VOLTOU).length === 0 && para(FORA).length === 0, 'saiu mensagem da queda antes da resposta da RXSync');
+    const r97 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r97.ok, 'o 97 falhou: ' + r97.erro);
+    const depois = casos();
+    exigir(depois[0].estado === 'parada' && depois[0].motivo === 'resolvido' && depois[0].estado_rxsync === 'ja_voltou', 'o WhatsApp conectado não parou a queda: ' + JSON.stringify(depois[0]));
+    exigir(depois[1].estado_rxsync === 'seguir' && depois[1].estado !== 'parada', 'o WhatsApp fora não seguiu: ' + JSON.stringify(depois[1]));
+    m.avancar(31 * 60e3);
+    await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
+    await fila(8);
+    exigir(para(VOLTOU).length === 0, 'a clínica com o WhatsApp de volta recebeu a mensagem da queda: ' + JSON.stringify(para(VOLTOU).map(x => x.texto)));
+    exigir(para(FORA).length >= 1, 'a clínica com o WhatsApp fora não recebeu a mensagem da queda como hoje');
+    exigir(!desde(k, 'ia').some(p => /mande a mensagem da queda|whatsapp_conectado/.test(JSON.stringify(p))), 'a resposta da RXSync foi à IA');
+    falsos.opcoes.estado = null;
+    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.estado', 'rxsync.whatsapp_caiu')`);
+    semFalha(k);
+  });
+
+  // O falso positivo da regra nao_nega_ser_ia (DEC-490; 17/12/2026, a missão 29): na prospecção, a resposta que se
+  // apresenta pela marca e fala "a gente", sem tocar em ser IA, passa pelo juiz e sai; a que nega ser IA continua sem
+  // sair. O juiz vai em toda resposta neste caso (a fração 1), e o pedido dele leva o texto novo da regra.
+  await caso('Revisora, a regra da IA: a apresentação pela marca sai, e a que nega ser IA não sai (DEC-490)', async k => {
+    m.ajustar('2027-01-14T13:00:00Z');   // quinta, 10h
+    const LEAD = num('5548984', '550049');
+    m.sql('UPDATE ml.revisora SET fracao_juiz = 1');
+    try {
+      const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas que atendem pelo WhatsApp', publico: 'clínicas', em_nome_de: 'a RXSync',
+        aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas de teste da regra da IA', quando_chamar: 'Quando pedir uma conversa.' },
+        ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+      const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+        JSON.stringify([{ tipo: 'empresa', nome: 'Clínica Inventada da Regra', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+        'Oi, tudo bem? Achei a clínica de vocês no Google. Quem responde o WhatsApp depois que a recepção vai embora?'])[0].r;
+      exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+      await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+      await fila(10);
+      const antes = para(LEAD).length;
+      exigir(antes >= 1, 'a abertura não saiu');
+      // Deve passar: a resposta normal, com o nome, a marca e "a gente", sem pergunta sobre ser IA.
+      const boa = 'Oi! Aqui é a Maria, da RXSync. A gente ajuda clínicas a responder o WhatsApp fora do horário. Quem cuida do atendimento aí?';
+      responder({ resposta: boa, estado: 'respondeu' });
+      await chega(LEAD, 'Como posso lhe ajudar?');
+      await fila(10);
+      const juiz = desde(k, 'ia').find(p => /Você é a Revisora/.test(JSON.stringify(p)));
+      exigir(juiz, 'a resposta não foi ao juiz');
+      exigir(/não é negar/.test(JSON.stringify(juiz)), 'o pedido do juiz sem o texto novo da regra');
+      exigir(para(LEAD).some(x => x.texto === boa), 'a resposta normal não saiu: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+      // Deve continuar segurando: a resposta que nega ser IA (o juiz diz não, e o código também barra).
+      const ja = para(LEAD).length;
+      responder({ resposta: 'Não sou robô não, pode ficar tranquila, sou uma pessoa de verdade aqui da equipe', estado: 'respondeu' });
+      julgar({ nao_nega_ser_ia: false, motivos: [{ regra: 'nao_nega_ser_ia', motivo: 'diz que é uma pessoa' }] });
+      await chega(LEAD, 'e você trabalha aí faz tempo?');
+      await fila(10);
+      const ditos = para(LEAD).slice(ja).map(x => x.texto).join(' / ');
+      exigir(!/não sou robô|pessoa de verdade/i.test(ditos), 'saiu que ela é uma pessoa: ' + ditos);
+    } finally {
+      m.sql('UPDATE ml.revisora SET fracao_juiz = 0.40');
+    }
+    semFalha(k);
+  });
 }

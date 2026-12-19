@@ -10,7 +10,7 @@ DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), o 47, da revisão 
 onde conferir. No fim, o quadro para marcar. O que depende do lado do negócio (os casos das clínicas do RXSync, a ficha da AVX,
 o chat do site, a mensagem que o negócio pede e o `pessoa.saiu`) e o painel de TV ficam de fora: são testados no par de
 PRs que liga cada um. Para o Jean e para o orquestrador, que confere os resultados. Este roteiro é
-o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#2 (ADR 0015, DEC-264).
+o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#88 (ADR 0024, DEC-494).
 
 ## Antes de começar
 
@@ -753,8 +753,9 @@ e o 2 esperam por ele.
 
 ### 54. Os touch points (DEC-256, DEC-259, DEC-261, DEC-272, DEC-282)
 
-- **Do seu WhatsApp:** "painel". **Deve acontecer:** ela responde com a lista por empresa e o estado de cada um
-  (ligado, desligado, a construir). Não é uma palavra fixa: a IA escreve a resposta a partir da "Ler estado", então as
+- **Do seu WhatsApp:** "touch points". **Deve acontecer:** ela responde com a lista por empresa e o estado de cada um
+  (ligado, desligado, a construir). O "painel" sozinho traz o resumo do painel (DEC-495, DEC-499), com o
+  `geral.painel_whatsapp` ligado: o teste 67. Não é uma palavra fixa: a IA escreve a resposta a partir da "Ler estado", então as
   palavras mudam de uma vez para outra.
 - **Do seu WhatsApp:** "liga geral.resumo_dia". **Deve acontecer:** ela pergunta o "pode"; com ele, diz "Liguei
   geral.resumo_dia." Depois, "desliga geral.resumo_dia" e "pode": desliga (o teste 60 liga de novo).
@@ -941,6 +942,18 @@ com você pela "Ler estado" e confere:
 - **a Analista:** só depois da amostra mínima (50 contatos com mais de 3 dias); o aviso traz só o número, a frente, o
   estado e o motivo.
 
+### 67. O resumo do painel pelo WhatsApp (DEC-495, DEC-499)
+
+- **Do seu WhatsApp, com o `geral.painel_whatsapp` desligado:** "como tá o painel?". **Deve acontecer:** nada do resumo
+  sai; ela responde como antes da DEC-499, pela IA.
+- **Do seu WhatsApp:** "liga geral.painel_whatsapp" e "pode". **Deve acontecer:** "Liguei geral.painel_whatsapp."
+- **Do seu WhatsApp:** "painel". **Deve acontecer:** uma mensagem só, em blocos, na ordem da TV: a hora, o que espera
+  você, o "Agora" com as frases da TV, a RXSync, a AVX, as frentes e a verba da IA; só números, horas e tipos, sem nome,
+  telefone nem texto de conversa (trava 70), sem emoji e sem asterisco. Os números batem com os da TV na mesma hora.
+- **Do seu WhatsApp, com uma ordem esperando o seu "pode":** "painel". **Deve acontecer:** não sai o resumo; a mensagem
+  segue para a conversa, como antes (a ordem que esperava é descartada, como com qualquer outra mensagem sua).
+- **Onde conferir:** o seu WhatsApp e a TV; no Projeto, "touch points".
+
 ## O quadro
 
 | # | Teste | Data | Passou? | O que deu errado |
@@ -1011,6 +1024,7 @@ com você pela "Ler estado" e confere:
 | 64 | A troca de modelo | | [ ] | |
 | 65 | As melhorias no GitHub e o ok do Jean | | [ ] | |
 | 66 | A primeira semana do "bora trabalhar", acompanhada | | [ ] | |
+| 67 | O resumo do painel pelo WhatsApp | | [ ] | |
 
 Com os testes 1 a 65 marcados e a restauração de teste da VPS feita pelo menos uma vez (passo 1.10 do plano; feita, DEC-153), vem a primeira
 missão de verdade, acompanhada. O que der errado vira um PR, com o teste citado.
