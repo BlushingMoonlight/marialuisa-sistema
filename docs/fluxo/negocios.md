@@ -132,7 +132,8 @@ flowchart TD
 
 Como o Jean usa (mensagens do Jean: 1 para pedir e 1 para o "pode"):
 
-- **"painel"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um;
+- **"touch points"**, no WhatsApp ou no Projeto: ela mostra a lista, por empresa, com o estado de cada um (o "painel"
+  trará o resumo do painel, a construir, DEC-495, [`painel-whatsapp.md`](painel-whatsapp.md));
 - **"liga rxsync.retomada"** e **"desliga rxsync.retomada"**: ela mostra o que muda e espera o "pode" (trava 29);
 - **pelo Projeto:** o mesmo, pelo comando "mudar um touch point" da lista fechada (ADR 0009, alterado pelo ADR 0014).
 
@@ -1730,7 +1731,8 @@ com o conhecimento da marca ligado.
 | Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
 | Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
-| Ver como está tudo | 1 ("painel") |
+| Ver os touch points | 1 ("touch points") |
+| Ver o resumo do painel (a construir) | 1 ("painel", "como tá a empresa" e parecidas; DEC-495) |
 
 ## Questões abertas para o Jean
 

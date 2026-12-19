@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (462)
+## Decisões (463)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-495 | Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean | trava 70 |
 | DEC-494 | Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe | — |
 | DEC-493 | Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3 | — |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
