@@ -19,7 +19,7 @@ DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sq
   Supervisora (`pausar` ou `escalar`).
 - **O valor vazio:** o n8n escreve cada valor no texto da consulta, e um `$N::bigint` (ou `::jsonb`, `::integer`,
   `::boolean`, `::uuid`, `::numeric`) que recebe `''` faz o Postgres recusar a consulta inteira, antes de o CASE
-  escolher (o defeito do 21 de 16/12/2026). Os 122 `$N::tipo` diretos de 39 workflows (o 17, o 20, o 24, o 70 e os
+  escolher (o defeito do 21 de 16/12/2026). Os 121 `$N::tipo` diretos de 39 workflows (o 17, o 20, o 24, o 70 e os
   outros) passam pelo `NULLIF($N, '')` antes do tipo: o vazio vira nulo, e a função decide (recusa ou não faz nada)
   em vez de a execução cair. Ficam de fora o `::text`, que aceita o vazio, o contato (`$2`) do "Gravar a resposta" do
   21, que nunca vem vazio, e a ferramenta "Proteger" do 18, de consulta fixa na trava 116. Os geradores do 94 e do 96
