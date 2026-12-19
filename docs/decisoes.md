@@ -4,8 +4,27 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-493** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-496** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`; a DEC-493 é do PR aberto #307 e a DEC-494, do #310). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-495 — A missão do resumo do painel pelo WhatsApp do Jean: o fluxo
+
+19/12/2026. Pedido do Jean de 19/12/2026. **Só o fluxo** ([`fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md));
+trava 70 (ampliada). Nada é construído nem liga: a construção espera o Jean aprovar o fluxo e responder à Q-192.
+
+- **O pedido:** o Jean quase não olha o painel de TV; quer perguntar pelo WhatsApp dele ("como tá o painel?", "como tá
+  a empresa?") e receber os números do painel numa mensagem organizada para o celular.
+- **O fluxo:** entra pelo 17, só do número exato do Jean (DEC-061, DEC-095); é só leitura, sem o "pode". A frase vem de
+  uma lista fixa, no código, ou a IA do 17 só escolhe a leitura "resumo do painel". Os números saem da mesma porta da TV
+  (a `ml.painel_numeros()`), sem conta nova, na ordem da TV: o que espera o Jean, o que está acontecendo agora (as
+  frases da lista fixa da TV), a RXSync e a AVX (abordados hoje, leads em 30 dias, reuniões em 7 dias), as frentes
+  contra a meta e a verba da IA do mês e do dia contra o teto.
+- **Quem escreve:** o código, por um modelo fixo, em texto puro para o WhatsApp (sem emoji nem marcação), em blocos, até
+  cerca de 30 linhas; a IA nunca vê os números. A leitura que falha vira uma frase curta ao Jean e o aviso técnico, sem
+  número velho.
+- **As travas:** a trava 70 vale igual e passa a cobrir a mensagem; o touch point `geral.painel_whatsapp` nasce
+  desligado (trava 87); 1 mensagem do Jean e 1 resposta.
+- **Em aberto:** o "painel" sozinho, que hoje mostra os touch points (Q-192).
 
 ## DEC-492 — As métricas de resposta descontam a mensagem automática da empresa
 

@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#2 (ADR 0015, DEC-264).
 
-Próximo número livre: **Q-192**.
+Próximo número livre: **Q-193**.
 
 ## Em aberto
 
@@ -28,6 +28,19 @@ dizer o texto (e o link de indicação que ele cita), que entra no conhecimento 
 exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
+
+### Q-192 — O "painel" sozinho no WhatsApp: o resumo novo ou os touch points?
+
+De: [`docs/fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md), seção 3; [`docs/fluxo/negocios.md`](fluxo/negocios.md),
+seção 1.3 e a tabela "Mensagens do Jean"; DEC-495.
+
+Hoje, "painel" sozinho, no WhatsApp ou no Projeto, mostra a lista dos touch points por empresa. O resumo novo do painel
+pelo WhatsApp (DEC-495) responde a "como tá o painel?" e parecidas, e o "painel" sozinho é a forma mais natural dessa
+pergunta. Os dois não podem usar a mesma palavra.
+
+**Sugestão:** "painel" e as perguntas parecidas ("como tá o painel", "como tá a empresa", "resumo") trazem o resumo
+novo, e a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto. A troca entra no PR da construção,
+com o manual e a tabela "Mensagens do Jean" do `negocios.md`.
 
 ## Respondidas
 
