@@ -2,8 +2,8 @@
 
 O Jean pergunta à Maria, pelo WhatsApp dele, "como tá o painel?" ou "como tá a empresa?", e recebe os números do painel
 de TV numa mensagem curta, organizada para ler no celular (DEC-495). É o passo 1 do método (o fluxo antes de tudo,
-[`LEIA-ME.md`](LEIA-ME.md)): aqui só o fluxo, os dados, as mensagens do Jean e as travas, sem visual. A missão foi
-aberta em 19/12/2026 e **só é construída depois de o Jean aprovar este fluxo** e responder à Q-192 (no fim). Liga com o
+[`LEIA-ME.md`](LEIA-ME.md)): aqui só o fluxo, os dados, as mensagens do Jean e as travas, sem visual. **Estado:** aprovado pelo Jean em 19/12/2026, às 10h25, com a
+pergunta do "painel" respondida como a sugestão (DEC-495), e a construir (seção 11). Liga com o
 painel de TV ([`painel.md`](painel.md)), de onde vêm a ordem e os números, e com as perguntas do Jean pelo WhatsApp
 (DEC-095, [`negocios.md`](negocios.md), seção 1.3).
 
@@ -29,7 +29,7 @@ flowchart TD
   D -->|não| E{"A IA do 17 escolhe a leitura 'resumo do painel'?"}
   E -->|não| Y["Segue como hoje (DEC-095: a pergunta livre, a ordem pendente)"]
   E -->|sim| F
-  F -->|não| X["Segue como hoje (o 'painel' mostra os touch points, até a Q-192 virar decisão)"]
+  F -->|não| X["Segue como hoje: nada responde pelo resumo (a lista dos touch points é a 'touch points')"]
   F -->|sim| G["Lê a porta do painel: ml.painel_numeros()"]
   G --> H{"Leu?"}
   H -->|sim| I["O código monta a mensagem pela lista fixa (seções 4 e 5)"]
@@ -49,8 +49,9 @@ flowchart TD
   mensagem sai do mesmo código da lista fixa.
 - **"Como estão as coisas?"** continua sendo a pergunta das missões (DEC-095, a `ml.ler_estado`), respondida em
   palavras pela IA, como hoje. O resumo do painel é a foto em números da empresa e dos negócios; as missões ficam lá.
-- **O conflito com "painel":** hoje, "painel" sozinho mostra a lista dos touch points ([`negocios.md`](negocios.md),
-  seção 1.3, e a tabela "Mensagens do Jean"). Até o Jean responder à Q-192, nada muda nele; a sugestão está na Q-192.
+- **"painel" e "touch points":** "painel" sozinho traz o resumo novo, e a lista dos touch points passa a ser "touch
+  points", no WhatsApp e no Projeto (DEC-495; [`negocios.md`](negocios.md), seção 1.3, e a
+  tabela "Mensagens do Jean").
 
 ## 4. O que a mensagem traz, e de onde vem
 
@@ -168,11 +169,9 @@ SQL novo, sem ler tabela nenhuma a mais.
 
 Um PR só, com a ordem: o SQL da permissão da porta à credencial do 17; o touch point `geral.painel_whatsapp`, desligado;
 no 17, a lista fixa das frases, a leitura nova no catálogo da IA, o modelo da mensagem e a falha; o teste da mensagem
-contra a trava 70; o manual da secretária do Jean com a pergunta nova; e a mudança do "painel", se a Q-192 for
-respondida como a sugestão.
+contra a trava 70; o manual da secretária do Jean com a pergunta nova; e a troca do "painel" pelo "touch points" na
+lista dos touch points (DEC-495).
 
 ## Questões abertas para o Jean
 
-- **Q-192:** o que o "painel" sozinho faz no WhatsApp, já que hoje ele mostra a lista dos touch points. **Sugestão:**
-  "painel" e as perguntas parecidas trazem o resumo novo, e a lista dos touch points passa a ser "touch points". O
-  detalhe está na Q-192 de [`questoes-abertas.md`](../questoes-abertas.md).
+Nenhuma: a pergunta do "painel" sozinho foi respondida pela DEC-495 (a sugestão).

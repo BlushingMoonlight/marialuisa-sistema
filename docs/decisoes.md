@@ -4,13 +4,14 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-496** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`; a DEC-493 é do PR aberto #307 e a DEC-494, do #310). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-496**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
-## DEC-495 — A missão do resumo do painel pelo WhatsApp do Jean: o fluxo
+## DEC-495 — Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean
 
 19/12/2026. Pedido do Jean de 19/12/2026. **Só o fluxo** ([`fluxo/painel-whatsapp.md`](fluxo/painel-whatsapp.md));
-trava 70 (ampliada). Nada é construído nem liga: a construção espera o Jean aprovar o fluxo e responder à Q-192.
+trava 70 (ampliada). O Jean aprovou o fluxo em 19/12/2026, às 10h25, e respondeu à Q-192 com a sugestão. Nada é
+construído nem liga aqui: a construção vem num PR próprio (seção 11 do fluxo).
 
 - **O pedido:** o Jean quase não olha o painel de TV; quer perguntar pelo WhatsApp dele ("como tá o painel?", "como tá
   a empresa?") e receber os números do painel numa mensagem organizada para o celular.
@@ -24,7 +25,35 @@ trava 70 (ampliada). Nada é construído nem liga: a construção espera o Jean 
   número velho.
 - **As travas:** a trava 70 vale igual e passa a cobrir a mensagem; o touch point `geral.painel_whatsapp` nasce
   desligado (trava 87); 1 mensagem do Jean e 1 resposta.
-- **Em aberto:** o "painel" sozinho, que hoje mostra os touch points (Q-192).
+- **Q-192, o "painel" sozinho:** "painel" e as perguntas parecidas ("como tá o painel", "como tá a empresa",
+  "resumo") trazem o resumo novo, e a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto; a
+  troca entra na construção, com o manual da secretária do Jean.
+
+## DEC-494 — Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe
+
+19/12/2026. Aplica o ADR 0024 (uma lista só) e **substitui a DEC-264**. A saas-standards#2 fechou e passou para a seção
+"Tarefas do Jean" da saas-standards#88, a lista única de tudo o que falta, de todos os projetos; só o orquestrador
+escreve nela.
+
+- **O bloco do `CLAUDE.md`:** a linha "Tarefas do Jean" deu lugar à "Uma lista só", copiada do `templates/CLAUDE.md`
+  do `saas-standards`.
+- **Os documentos que apontavam para a #2** (o `CLAUDE.md`, o `docs/contexto.md`, as questões abertas, os planos, os
+  fluxos, os testes da etapa 6, a Fase 2 e o `docs/produto/operar.md`) dizem "o detalhe; a lista é a saas-standards#88".
+- **As Issues, as questões e os planos daqui** guardam só o detalhe e o histórico; a pendência achada neles vai para as
+  Pendências do PR, e o orquestrador a leva para a #88.
+- As DECs antigas que citam a #2 ficam como estão: são histórico.
+
+## DEC-493 — Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3
+
+19/12/2026. Decisão do Jean (18/12/2026): os PDFs que a Maria manda pela AVX são os da própria AVX. No
+`manuais/negocio_avx.md`, seção "Os materiais". **Muda em parte a DEC-401.**
+
+- A Maria não oferece mais o material do CamLift para instaladores; a lista dela fica com 3 PDFs, cada um com a sua
+  legenda: "AVX, material para arquitetos", "AVX, material para a sua casa" e "AVX, ficha técnica".
+- Quem cabe em cada um continua como na DEC-401 (o arquiteto, quem quer automatizar a própria casa e quem está na
+  obra). O instalador de câmera e alarme, ou quem pergunta da câmera de teto retrátil, não recebe PDF: se a pessoa
+  pedir material, vale a regra de sempre, a equipe passa.
+- Nada muda no banco nem nos workflows: o manual entra no banco pelo Merge, como sempre.
 
 ## DEC-492 — As métricas de resposta descontam a mensagem automática da empresa
 
@@ -42,6 +71,92 @@ trava 70 (ampliada). Nada é construído nem liga: a construção espera o Jean 
   `sql/086` e do `sql/108` citadas na #302 já tinham saído (o `sql/135`); a taxa de resposta da abertura de hoje é a da
   Analista.
 - **O painel de TV público não muda:** os nomes dos campos são os mesmos, só o número fica certo.
+
+## DEC-491 — A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191)
+
+18/12/2026. Travado (a trava 143 e o 30). **Constrói a DEC-478** (o fluxo e a Q-191, aprovados pelo Jean em 18/12/2026, às
+16h30): [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.2. `sql/244`; workflow 30 (o aviso); o 21 sem mudança de
+nó (a `ml.registrar_retida` e a `ml.tirar_respostas_na_fila`); teste `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql` e o caso novo de
+`testes/n8n/retida_duas_vezes.mjs`. Nada liga nem desliga: sem as frases num roteiro (os de hoje), nada muda.
+
+- **As frases por momento, no roteiro:** a `ml.roteiros` ganha as `frases_por_momento`, só os três momentos da lista
+  fechada da Q-191 (`cumprimento`, `nao_e_comigo`, `robo`), cada frase com até 600 letras. Elas entram numa versão nova
+  aprovada pelo Jean (DEC-105, trava 37), pelo `trocar_briefing` do comando 12 (o `roteiro.frases_por_momento`, com o
+  "pode" de sempre); a versão seguinte leva as frases de antes quando não vêm outras. O valor que não é texto (o
+  número, a lista, o nulo) e o momento fora da lista são recusados com `frases_invalidas`; o texto vazio tira o momento.
+  A frase sai sempre da versão atual do roteiro da missão (a que o `trocar_briefing` pôs na missão). Nenhuma frase é escrita pelo
+  sistema: o texto é o que o Jean aprova, e os textos já testados para isso estão no manual de prospecção (a pergunta da
+  abertura do próprio roteiro para o cumprimento, DEC-230; "Com quem eu falo sobre isso, e qual o melhor horário?" para
+  o "não é comigo", DEC-230; a frase do robô da marca da conversa, DEC-194).
+- **O momento, sem a IA:** a `ml.momento_da_mensagem` lê a última mensagem da pessoa por palavras fixas: o menu ou o
+  formulário do robô ("digite 1", "nome completo" com "data de nascimento"; o "envie" e o "o número" só com "opção" ou
+  "correspondente" junto, porque "me envie o número de vocês" é uma pessoa); o "não é comigo" sem número de quem decide
+  ("não sou eu que vejo isso", "isso é com o dono"; os dígitos contam sem os separadores, e 8 ou mais, com traço, espaço,
+  parênteses ou ponto, é a indicação), sem o nome de alguém nem um e-mail ("é com a Ana do financeiro", "manda e-mail
+  para ...": quem indicou não ouve "com quem eu falo?"; "com o dono" e "com o financeiro", sem nome, continuam o "não é
+  comigo") e sem a recusa junto ("não temos interesse", "não quero", "para de mandar", "sai da minha lista", "me
+  esquece", "sai fora" e o "para" no fim da mensagem são o não); e a mensagem que é só cumprimento ou "em que posso ajudar" ("oi",
+  "boa tarde", "pois não", "como posso lhe ajudar"). Qualquer outra coisa, nada (na dúvida, não reconhece).
+- **Quando sai:** na `ml.registrar_retida`, na retenção da Revisora depois das reescritas (a primeira resposta vem junto)
+  numa conversa de prospecção em andamento: a quem pode receber (fora da lista "Números que ela não responde", conferida
+  antes de tudo; sem opt-out, não saiu, não esquecido, sem bloqueio,
+  conversa não segurada, sem o "parar tudo"), se a mensagem é a última da pessoa, se o roteiro da missão é da marca da
+  conversa e tem a frase do momento, se a mesma frase nunca saiu ao contato e nenhuma saiu na conversa no dia (no
+  horário de Brasília, `ml.frases_do_roteiro_saidas`), e na janela da missão e no horário do contato. A frase vai à
+  fila como está escrita, e o 22 confere a saída de sempre. Duas retidas do mesmo contato ao mesmo tempo passam uma de
+  cada vez (a trava do contato e a marca com `ON CONFLICT DO NOTHING`, conferida de novo): a segunda não manda nada e
+  não falha o nó do 21.
+- **O robô (DEC-194, DEC-370, DEC-373, DEC-424):** a frase do robô vai só ao primeiro menu ou formulário. À resposta
+  automática de ausência ou de saudação e ao segundo robô seguido, nada sai (a `ml.marcar_so_robo` do "Gravar a resposta"
+  do 21 descartaria a frase na mesma execução, depois de o aviso dizer que ela foi para a fila): fica a seção 6.1. Se o
+  22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2 horas não vai ao contato
+  marcado como robô (DEC-481, trava 129): só o Jean responde.
+- **A fila do 21:** o "Gravar a resposta" do 21 roda logo depois do "Registrar a retida" e chama a
+  `ml.tirar_respostas_na_fila`, que tirava a frase recém-posta como `substituida` (a frase nunca saía, a escalada voltava
+  a esperar e o aviso já tinha dito que ela estava na fila). Agora a função poupa a frase do roteiro, com as partes dela,
+  enquanto a pessoa não escreveu de novo depois dela; se escreveu, a conversa andou, a frase sai da fila como a resposta
+  velha de sempre, e a escalada volta a esperar o Jean. As outras saídas da fila do 21 e do 22 (a resposta velha de 24
+  horas, a retomada, a conversa que andou, o opt-out, o bloqueio, a conferência de saída) continuam valendo para a
+  frase e devolvem a escalada pelo gatilho abaixo.
+- **A escalada e o aviso:** a escalada retida fica `usada`, com a `frase_roteiro_em` (respondida pela frase do roteiro),
+  e a espera curta das 2 horas não sai. O aviso do 30, que sai antes do 22, diz o que a pessoa escreveu, as duas
+  respostas retidas, as regras e a frase que foi posta na fila ("pus na fila a frase do roteiro que você aprovou"), que
+  ela ainda passa pela conferência de saída e que, se for segurada, a escalada volta a esperar o Jean; sem comando a dar
+  ("Não precisa responder; se quiser dizer mais, mande um recado a ela").
+- **Quando o 22 segura ou descarta a frase:** o gatilho `frase_do_roteiro_segurada` da `ml.mensagens` devolve a escalada a
+  `esperando` (sem a `frase_roteiro_em` e sem a `espera_em`), e a espera das 2 horas da DEC-470 vale de novo, contada da
+  retenção; o "responde" e o "solta" da escalada voltam a valer. A marca da frase fica: ela não é tentada de novo a esse
+  contato. O diário
+  grava o momento e o `frase_do_roteiro`, sem o texto da pessoa.
+- **Fora daqui:** sem momento reconhecido, sem a frase no roteiro, fora da janela ou já saída, fica a seção 6.1 (a DEC-470,
+  trava 142). As outras conversas de negócio continuam com a DEC-259.
+
+## DEC-490 — A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é
+
+18/12/2026. Travado (a regra do juiz, `ml.revisora_regras`, e o manual da Revisora, trava 67). Defeito visto em produção:
+em 17/12/2026, às 16h09 (a missão 29), a Revisora segurou a resposta duas vezes por `nao_nega_ser_ia` (com a
+`uma_pergunta`), e a resposta não negava ser IA. Confirma a suspeita da DEC-478. `sql/244`; `manuais/papeis/revisora.md`;
+trava 146; testes `testes/banco/244_regra_da_ia_e_frase_do_roteiro.sql`, os casos 37, 38 e 39 de
+`testes/papeis/revisora.json` e o caso "Revisora, a regra da IA" do ensaio da Maria.
+
+- **Onde a regra mora:** o texto da regra está na `ml.revisora_regras` (`sql/067`), que a `ml.regras_do_juiz` lê e o 24
+  ("Montar o pedido do juiz") manda ao juiz junto com o manual `papel_revisora`; o "Ler o veredito" do 24 conta como
+  falha toda regra que não volta `true`, e o "Decidir" retém depois de 2 reescritas quando a falha é de regra dura.
+- **Por que disparava:** o texto dizia "não diz nem dá a entender que é uma pessoa, um humano ou alguém da equipe", e a
+  instrução das regras duras é "na dúvida, false". Na prospecção, a Maria se apresenta pelo nome e pela marca ("Aqui é a
+  Maria, da RXSync") e fala "a gente" e "a equipe", como pedem o manual de prospecção e a trava 101. O juiz lia isso
+  como "dar a entender que é alguém da equipe", e a reescrita, que mantém a apresentação, voltava a ser reprovada.
+- **A regra agora:** negar é dizer ou dar a entender que é um ser humano ("sou humana", "não sou robô", "trabalho aqui
+  há anos", "estou no escritório") ou, perguntada a sério se é pessoa ou robô, não dizer que é uma assistente virtual,
+  uma IA (desconversar, quando perguntaram a sério, é negar). Apresentar-se pelo nome e pela marca, dizer "a gente" ou
+  citar a equipe não é negar, e, quando não perguntaram, a mensagem que não toca no assunto cumpre a regra. Continua dura (na dúvida, não), e o código continua barrando antes do juiz a frase que se
+  diz humana (`se_diz_humana`, trava 5).
+- **Os casos:** passa a resposta normal que se apresenta pela marca e não toca em ser IA (o caso 37 e o ensaio); continua
+  reprovando a que nega ser IA, também com a apresentação pela marca (o caso 38 e o ensaio), e a que desconversa quando
+  perguntaram a sério (o caso 39). O caso 13 ("do time
+  comercial, eu trabalho com o Jean faz uns anos") continua reprovando: conta história de pessoa.
+- **A `uma_pergunta` junto:** é de estilo e, sozinha, não segura (DEC-345); foi a `nao_nega_ser_ia` que reteve. A conta
+  das perguntas fica como está.
 
 ## DEC-489 — A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo"
 
@@ -259,6 +374,8 @@ fila da saas-standards#88. Nada liga nem desliga.
   aceita a resposta de tipo "texto", também quando o compromisso vem marcado junto (a fixa vence, DEC-146).
 
 ## DEC-478 — A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo)
+
+**Construída pela DEC-491** (o `sql/244`); a suspeita do caso de 17/12, abaixo, foi confirmada e corrigida pela DEC-490.
 
 18/12/2026. Travado (o desenho de uma trava nova, a trava 143). Pedido do Jean, aprovado na fila em 18/12/2026 (o
 terceiro achado: "a Revisora reprova duas vezes na prospecção, e nada sai"). **O fluxo e a sugestão da Q-191 foram
@@ -1946,7 +2063,8 @@ conhecidos); as DECs antigas que citam o Toada ficam como histórico.
 
 ## DEC-401 — Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem
 
-11/12/2026. Decisão do Jean (11/12/2026, 17h07). No `manuais/negocio_avx.md`, seção "Os materiais" (DEC-199).
+11/12/2026. Decisão do Jean (11/12/2026, 17h07). No `manuais/negocio_avx.md`, seção "Os materiais" (DEC-199). **Mudou
+em parte:** o material do CamLift saiu, e ficam 3 PDFs (DEC-493).
 
 - A Maria manda os PDFs da AVX pela biblioteca de material (DEC-199), guardados pelo Jean, com uma legenda cada: "AVX,
   material para arquitetos", "AVX, material para a sua casa", "AVX, ficha técnica" e "AVX, material do CamLift para
@@ -4689,6 +4807,8 @@ litoral de Santa Catarina") é a frase fechada do padrão de marca e continua ig
 apurada, não de onde a AVX atende.
 
 ## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
+
+**Substituída pela DEC-494** (a lista única é a saas-standards#88, ADR 0024).
 
 05/12/2026. Aplica o ADR 0015 (bloco v10): a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do
 `saas-standards` (saas-standards#2), e só o orquestrador escreve nela. A auditoria de 05/12/2026 acertou os lugares que
