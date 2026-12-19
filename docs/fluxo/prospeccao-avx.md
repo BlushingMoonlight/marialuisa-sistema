@@ -131,7 +131,8 @@ que já é contato do site da AVX (seção 3.8 de [negocios.md](negocios.md)) n�
 quem tem missão aberta ou já falou com a marca). O retorno de quem disse "depois" segue a seção 4 do CRM.
 
 Uma marca não aborda a frio quem já é contato da outra: a abordagem a frio da AVX recusa quem já é contato da RXSync, e
-o inverso, salvo quando o Jean indica a pessoa na missão dele (DEC-342).
+o inverso, salvo quando o Jean indica a pessoa na missão dele (DEC-342). Construído no `sql/247` (DEC-496): a
+`ml.contato_da_outra_marca` e o motivo `contato_da_outra_marca`, na lista inteira e no "pular recusados".
 
 ## 6. A cerca, as frentes e a verba
 
