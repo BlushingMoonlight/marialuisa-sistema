@@ -181,9 +181,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 18/12/2026: o sql/238, o 239, o 242 e o 246 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram
   // o 237, o 240, o 241, o 243, o 244 e o 245).
   238, 239, 242, 246,
-  // 19/12/2026: o sql/248 e o 249 são das sessões em paralelo, enquanto os PRs delas não entram; o 250 é o do resumo do
-  // painel pelo WhatsApp (DEC-499).
-  248, 249]);
+  // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
+  249]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

@@ -55,6 +55,34 @@ DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sq
   "Mesma pessoa?", o número do Jean embaralhado, o banco confere o touch point); senão, ela pede a frase com o número.
   Pela IA, fora da resposta pelo número, nada junta nem recusa.
 
+## DEC-497 — O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora
+
+19/12/2026. Pedido do orquestrador (os achados do revisor do #301, do #284 e do #292). **Completa a DEC-142 e a DEC-259**
+(o esquecer e a guarda dos textos), **a DEC-470** (as duas retidas), **a DEC-489** (a leitura do estado), **a DEC-463**
+(a `marca_certa`, trava 141) e **a DEC-331 e a DEC-474** (a junção pelo e-mail). `sql/248`; teste
+`testes/banco/248_esquecer_tudo_e_marca_certa.sql`. Nada liga nem desliga.
+
+- **O esquecer leva tudo da escalada:** o contato esquecido ou apagado perdia a frase da pessoa e a última retida, mas
+  ficavam a frase da Supervisora (`escaladas.frase`, escrita a partir da conversa) e a primeira retida
+  (`texto_retido_antes`). O gatilho `ml.esquecer_textos_da_escalada` leva as quatro; o acerto único limpa as escaladas de
+  quem já foi esquecido ou apagado.
+- **O guardado tem prazo:** a `ml.limpar_diario` (o 02, todo dia) tira também a frase da Supervisora e a primeira retida
+  em 6 meses, e os pedidos de orçamento da AVX em 30 dias (antes, só saíam quando o 93 rodava).
+- **O 17 sem texto de terceiro:** a "Ler as instruções" do 17, a chamada que pode virar comando, lê a
+  `ml.ler_estado_para_ordem`: os pedidos de orçamento só com o número, a marca, a data e quantos itens, e as respostas
+  "pra todos" sem a pergunta do contato (trava 23). O 18 continua com a `ml.ler_estado` inteira, com a marca de texto de
+  terceiro.
+- **A Supervisora recebe a marca:** o caso da `ml.supervisao` leva a marca da conversa (`ml.marca_do_contato`), e o 72 a
+  põe no contexto do pedido; vale a marca do sistema, e não o que a Maria escreveu (trava 82).
+- **A marca certa também pelo código:** a `ml.revisar_codigo` reprova sempre, como dura `marca_certa`, a mensagem que
+  escreve a outra marca (a RXSync numa conversa da AVX, a AVX numa da RXSync; `ml.cita_a_outra_marca`); o juiz sorteado
+  continua com o resto da regra (a cidade, o prazo fora do Sul, a parceria). O 24 diz à reescrita o que corrigir.
+- **O negócio da frente no 70:** o contexto do pedido da Pesquisadora diz de qual negócio é a frente.
+- **A junção pelo e-mail, conferida:** o e-mail que o Jean grava num contato da RXSync (DEC-474) não junta a pessoa num
+  contato da AVX: a importação do site da AVX, a mesma pessoa com outro número e a procura da mesma pessoa só olham os
+  contatos da marca. A `ml.marca_do_email` só resume o e-mail para a lista dos esquecidos. Sem mudança; o teste segura.
+
+
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 
 19/12/2026. Pedido do orquestrador (a conferência da fila da saas-standards#88). **Completa a DEC-319 e a DEC-333**
