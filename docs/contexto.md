@@ -13,7 +13,7 @@ DEC-249, DEC-255), em **quatro papéis separados**: a secretária do Jean, a con
 e a empresa dela, de prospecção e venda (a empresa de agentes). Não é produto nem SaaS: o Jean é o CEO e o único que dá
 ordens, e ela executa. O Jean fala com ela por um Projeto "Maria Luísa" no app do Claude e pelo WhatsApp dele, e ela
 age pelo WhatsApp dela, um número para todos os negócios. A visão está em
-[`docs/produto/visao.md`](produto/visao.md). Este repositório (privado) guarda os documentos, o fluxograma, as
+[`docs/produto/visao.md`](produto/visao.md). Este repositório (público de propósito, sem dado de terceiro) guarda os documentos, o fluxograma, as
 travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows do n8n e o SQL.
 
 ## 2. O que é diferente de um SaaS
@@ -21,8 +21,8 @@ travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows 
 O bloco do `saas-standards` vale inteiro (PR, revisor, Merge do orquestrador, alinhamento, fluxograma primeiro, git
 como via de escrita). O que muda:
 
-- **Não há site, e o único repositório público é o do painel de TV.** Não existe um `marialuisa` no GitHub Pages; tudo
-  fica aqui, privado. A exceção é o `marialuisa-painel` (DEC-220): público, só a página do painel, sem dado nenhum.
+- **Não há site.** Não existe um `marialuisa` no GitHub Pages; tudo fica aqui, público de propósito, sem dado de
+  terceiro. O `marialuisa-painel` (DEC-220) também é público: só a página do painel, sem dado nenhum.
 - **Não há clientes nem planos dela.** Quem manda é só o Jean; os negócios dele são os "contratantes". Quem ela
   contata (fornecedores, leads, as clínicas clientes do RXSync, quem preenche a ficha de um site) são terceiros: os
   dados deles nunca entram no repositório.

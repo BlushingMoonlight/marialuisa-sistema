@@ -26,8 +26,8 @@ DECs de cada regra, as listas longas) está em [`docs/contexto.md`](docs/context
 
 O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/contexto.md), seção 2):
 
-- **Sem site e sem clientes dela:** tudo fica aqui, privado (o único público é o `marialuisa-painel`, sem dado
-  nenhum); quem manda é só o Jean, e quem ela contata é terceiro, cujos dados nunca entram no repositório.
+- **Sem site e sem clientes dela:** tudo fica aqui, público de propósito, sem dado de terceiro (o `marialuisa-painel`
+  também é público, sem dado nenhum); quem manda é só o Jean, e quem ela contata é terceiro, cujos dados nunca entram no repositório.
 - **Os quatro papéis não se misturam** (trava 82): cada conversa tem uma marca e um papel, e a IA recebe só o manual
   e o conhecimento deles ([`docs/fluxo/negocios.md`](docs/fluxo/negocios.md)). Cada parte entra **desligada** e só
   liga pelo touch point dela (trava 87).

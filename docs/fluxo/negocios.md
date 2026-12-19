@@ -21,7 +21,7 @@ não decide a estratégia.
 | --- | --- | --- | --- | --- | --- |
 | 1. Secretária do Jean | o Jean | recados, lembretes, agenda de reunião, orçamentos pessoais | `secretaria.md`, `orcamento.md` | as missões e os contatos com marca `jean` | a missão de secretária e de orçamento, os comandos de hoje |
 | 2. Contratada pela RXSync | a RXSync | atende o site, o chat, as fichas e o mini teste; retoma cadastros; acompanha as clínicas (onboarding, teste, conexão, check-in, retenção, cobrança) | `negocio_rxsync.md` mais o `maria/conhecimento.md` do `rxsync-sistema` | só marca `rxsync`, papel 2 | a chave dos eventos da RXSync; o WhatsApp dela |
-| 3. Contratada pela AVX | a AVX | responde, uma vez, a quem mandou uma entrada pelo site, no tom de concierge, escuta e conversa primeiro, e leva à reunião quando fizer sentido (com a equipe, para fora; DEC-392); pede orçamento a fornecedores da AVX; não prospecta para a AVX (DEC-331) | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao-sistema` | só marca `avx`, papel 3 | toda entrada do site direto pelo 95 e os contatos antigos do banco da AVX pelo 90, só no CRM (DEC-331); o WhatsApp dela |
+| 3. Contratada pela AVX | a AVX | responde, uma vez, a quem mandou uma entrada pelo site, no tom de concierge, escuta e conversa primeiro, e leva à reunião quando fizer sentido (com a equipe, para fora; DEC-392); pede orçamento a fornecedores da AVX; não prospecta para a AVX (DEC-331) | `negocio_avx.md` e `orcamento.md` mais o `maria/conhecimento.md` do `avxautomacao` (o `avxautomacao-sistema` foi apagado) | só marca `avx`, papel 3 | toda entrada do site direto pelo 95 e os contatos antigos do banco da AVX pelo 90, só no CRM (DEC-331); o WhatsApp dela |
 | 4. A empresa dela | a RXSync e os negócios futuros, como cliente (a AVX saiu, DEC-331) | prospecção e venda como serviço: busca, mensagem, retorno, venda, link | `prospeccao.md`, `vendas.md`, `manuais/papeis/` (a empresa de agentes, DEC-204) | as frentes e a cerca de cada marca | a busca de empresas, a cerca, o "bora trabalhar" |
 
 **Nada vaza de um papel para outro** (trava 82):
@@ -741,7 +741,7 @@ chegam à Maria pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos
 `contato.importacao` (a importação), com a origem "site da AVX" e a data original. Ela grava cada um no CRM, sem
 conversa nenhuma: são antigos, e a regra de não incomodar vale. O "ok" de cada aviso só sai depois de o contato estar
 gravado, e é ele que a fila da AVX conta como entregue antes de apagar o banco de lá (o plano da AVX,
-`avxautomacao-sistema#107`).
+`avxautomacao-sistema#107`, repositório apagado em 09/12/2026).
 
 ```mermaid
 flowchart TD
@@ -813,7 +813,7 @@ com dígitos (quando houver) e o e-mail; a `origem` com o canal, a página e as 
 pedido do titular, o aceite do WhatsApp e a versão do texto. A mensagem não vai.
 
 **O que o plano de encerramento da AVX pergunta a este PR** (`avxautomacao-sistema`, `docs/planos/encerramento.md`,
-seções 3 e 4):
+seções 3 e 4; repositório apagado em 09/12/2026):
 
 - **O aviso de cada entrada:** sai pelo Resend da Maria (a credencial "Resend (aviso de reserva)", com o remetente do
   domínio dela), ao e-mail do Jean, e não ao `sac@` da AVX; a chave do Resend da AVX não é usada aqui.
