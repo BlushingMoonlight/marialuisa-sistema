@@ -1720,19 +1720,19 @@ retida ("porque tinha um campo por preencher"), ou a escalada retida com o `gera
 entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) segue só
 com o conhecimento da marca ligado.
 
-### 3.25 A resposta automática não chama a IA, e as pontas que faltavam (DEC-500)
+### 3.25 A resposta automática nas pontas que faltavam, sem corte antes da IA (DEC-500)
 
-Pendências do #251, do #303 e do #264, corrigidas no `sql/251` e no 21. Completa a seção 3.24. Nada liga nem desliga.
+Pendências do #251, do #303 e do #264, corrigidas no `sql/251`. Completa a seção 3.24. O 21 não muda. Nada liga nem
+desliga.
 
 ```mermaid
 flowchart TD
   A[mensagem do contato] --> B[o 21: o silêncio, a supervisão, as fotos]
-  B --> C{"Pular a IA?<br/>o texto inteiro é o texto pronto, sem sobra,<br/>a hora e nenhum sinal de pessoa no texto"}
-  C -- sim --> D["o mesmo da 3.24: marca a entrada, marca o robô,<br/>o 'respondeu' só dela volta a 'contatado'"]
-  D --> E[fim: a IA não é chamada]
-  C -- "não ou na dúvida" --> F[o pedido à IA, como antes]
-  F --> G{"É resposta automática? (3.24)<br/>agora com o sinal de pessoa da IA"}
-  H[o 93: a espera das retidas] --> I{"a mensagem é automática?<br/>marcada, ou o texto pronto com a hora e sem sinal de pessoa"}
+  B --> F[o pedido à IA, como antes: toda mensagem]
+  F --> G{"É resposta automática? (3.24)<br/>com o sinal de pessoa da IA"}
+  H[o 93: a espera das retidas] --> I{"a mensagem é automática?<br/>marcada, ou o texto pronto inteiro, sem sobra,<br/>com a hora e sem sinal de pessoa"}
+  I -- sim --> I1[sem a espera]
+  I -- "não ou na dúvida" --> I2[a espera sai]
   J[o 93: o aviso 'respondeu'] --> K{"a entrada é automática?"}
   K -- "marcada" --> L[nunca avisa]
   K -- "texto pronto ainda sem a conferência" --> M[espera 3 minutos]
@@ -1742,16 +1742,16 @@ flowchart TD
   P -- não --> R[a fila de sempre]
 ```
 
-- **A IA não é chamada para a resposta automática:** o 21 confere antes do pedido à IA (o "Pular a IA?", a
-  `ml.calar_antes_da_ia`), com o mesmo teste da 3.24; no lugar do sinal de pessoa da IA, que ainda não existe, o sinal
-  de pessoa do próprio texto (a primeira pessoa, o interesse, o pedido para sair ou parar, o "número errado", o
-  "engano", o pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado) e, mais forte, o texto inteiro
-  pronto (`ml.so_texto_pronto`): tirando os padrões, as saudações, o horário, a pontuação e os links, não pode sobrar
-  nada; qualquer sobra ("Não estamos atendendo representantes") chama a IA. Na dúvida, a IA é chamada, e o
-  "É resposta automática?" de depois da IA confere de novo com o sinal dela. O que acontece depois de calada é o mesmo
-  de antes. No lembrete, no retorno e na retomada, nunca.
-- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, a hora e
-  nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da hora, ganha a espera.
+- **Sem corte antes da IA:** a IA continua sendo chamada para toda mensagem, e o "É resposta automática?" de depois
+  dela confere com o sinal dela (3.24). O corte antes da IA (o "Pular a IA?") saiu na revisão, pela trava 129: sem o
+  sinal da IA, o texto sozinho calava pessoas ("Bem-vindo ao consultório, já temos sistema.", "Fora do horário de
+  atendimento 👎", "Fora do horário de atendimento. Segunda às 10h."). Economizar uma chamada de IA não vale calar uma
+  pessoa.
+- **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com", o nome vai
+  até a primeira pontuação; o que a pessoa escreve depois sobra, e o texto não é pronto.
+- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, sem
+  sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da
+  hora, ganha a espera; o emoji e o dia depois do "fora do horário" sobram.
 - **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`): a entrada marcada como automática nunca conta; a de texto
   pronto ainda sem a marca espera 3 minutos (o tempo de o 21 conferir); e a automática não esconde a pessoa que escreve
   logo depois dela.

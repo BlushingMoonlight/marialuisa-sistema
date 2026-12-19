@@ -1,15 +1,15 @@
 -- Dados inventados. Teste: o sql/251 (DEC-500; travas 129 e 80).
 --   1. A pessoa no passado não é texto pronto ("Estava fora do horário de atendimento, desculpe. Atendemos sim.").
---   2. O sinal de pessoa no texto e a calada antes da IA: a automática na hora é calada (a entrada marcada, o robô, o
---      "respondeu" de volta); com sinal de pessoa no texto, sem a hora ou sem a mensagem (o lembrete), não.
+--   2. O sinal de pessoa no texto; e o corte antes da IA saiu (a ml.calar_antes_da_ia não existe: trava 129).
 --   3. A espera das retidas confere a hora e o sinal de pessoa: o texto pronto sem a hora ganha a espera.
 --   4. O "respondeu" do 93 não conta a resposta automática: a marcada nunca, a de texto pronto só depois de 3 minutos, e
 --      a pessoa que escreve depois da automática é avisada.
 --   5. A fila do 22 retém o campo por preencher de qualquer origem, com o aviso da mensagem retida; a que o Jean soltou sai.
 --   6. O lead sem mensagem fica sem frase (nada de "especialidade X").
---   7. Só o texto pronto inteiro é calado antes da IA (ml.so_texto_pronto): qualquer sobra ("Não estamos atendendo
---      representantes", "Fora do horário de atendimento. Já temos sistema") vai à IA, também na primeira entrada depois
---      da abertura, sem limite de tempo; a mensagem só de ausência, só de saudação ou só o horário continua calada.
+--   7. Só o texto pronto inteiro conta como automático na espera das retidas (ml.so_texto_pronto): qualquer sobra ("Não
+--      estamos atendendo representantes", "Bem-vindo ao consultório, já temos sistema.", o emoji) é de pessoa, também na
+--      primeira entrada depois da abertura, sem limite de tempo; a mensagem só de ausência, só de saudação ou só o
+--      horário continua automática.
 BEGIN;
 DO $t$
 DECLARE r jsonb; m bigint; k bigint; k2 bigint; k3 bigint; e1 bigint; esc bigint; s1 bigint; v_txt text; n integer;
@@ -41,23 +41,17 @@ BEGIN
   VALUES (m, 'empresa', 'Clínica Inventada', '5500000' || '251001', h, 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
   VALUES (k, h, 'saida', 'Abertura inventada.', 'enviada', now() - interval '2 minutes', now() - interval '3 minutes');
-  -- Com sinal de pessoa no texto: a IA é chamada (nada calado, nada marcado).
+  -- O corte antes da IA saiu (trava 129): a função não existe, e a mensagem automática na hora é só a do texto pronto.
+  ASSERT NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'ml' AND p.proname = 'calar_antes_da_ia'), 'a ml.calar_antes_da_ia voltou';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
   VALUES (k, h, 'entrada', 'Estamos fora do horário de atendimento, mas eu vi sua mensagem.', 'recebida', now() - interval '1 minute')
   RETURNING id INTO e1;
-  ASSERT NOT (ml.calar_antes_da_ia(e1, k)->>'calar')::boolean, 'o texto de pessoa foi calado antes da IA';
-  ASSERT (SELECT automatica IS NULL FROM ml.mensagens WHERE id = e1) AND (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k), 'marcou a pessoa';
-  -- Sem a mensagem (o lembrete, o retorno, a retomada): nada.
-  ASSERT NOT (ml.calar_antes_da_ia(NULL, k)->>'calar')::boolean, 'o lembrete calou';
-  -- A automática na hora: calada antes da IA, com o mesmo efeito de sempre.
+  ASSERT ml.mensagem_automatica(e1) IS NULL, 'o texto de pessoa contou como automático';
   UPDATE ml.mensagens SET texto = 'Olá! Seja bem-vindo à Clínica Inventada. Como podemos ajudar?' WHERE id = e1;
-  r := ml.calar_antes_da_ia(e1, k);
-  ASSERT (r->>'calar')::boolean AND r->>'tipo' = 'saudacao', 'a automática não foi calada antes da IA: ' || r::text;
-  ASSERT (SELECT automatica = 'saudacao' FROM ml.mensagens WHERE id = e1), 'a entrada não ficou marcada';
-  ASSERT (SELECT so_robo_em IS NOT NULL AND estado = 'contatado' FROM ml.contatos WHERE id = k), 'o robô ou o estado';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id = k), 'abriu escalada';
-  -- A mensagem de outro contato não é calada por este.
-  ASSERT NOT (ml.calar_antes_da_ia(e1, k + 100000)->>'calar')::boolean, 'calou com o contato trocado';
+  ASSERT ml.mensagem_automatica(e1) = 'saudacao', 'a saudação na hora não contou';
+  -- Nada é marcado por essa conferência (só o 21, depois da IA, marca).
+  ASSERT (SELECT automatica IS NULL FROM ml.mensagens WHERE id = e1) AND (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k), 'marcou';
 
   -- ---------- 3. A espera das retidas: a hora e o sinal de pessoa ----------
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
@@ -144,8 +138,21 @@ BEGIN
       'Horário de atendimento: segunda a sexta, 8h às 18h. Manda o material por e-mail',
       'Esta é uma mensagem automática. A clínica fechou',
       'Recebemos sua mensagem. Pode mandar o orçamento',
-      'Olá! Seja bem-vindo à Clínica Exemplo. Já temos automação'] LOOP
+      'Olá! Seja bem-vindo à Clínica Exemplo. Já temos automação',
+      -- Os da segunda revisão do #317: o nome do lugar para na primeira pontuação, e o emoji e o dia depois do "fora do
+      -- horário" são sobra.
+      'Bem-vindo à Clínica Sorriso, não precisamos.',
+      'Bem-vindo ao consultório, já temos sistema.',
+      'Obrigado por entrar em contato com a Clínica, dispensamos.',
+      'Olá! Seja bem-vindo à Clínica Exemplo. Já temos.',
+      'Fora do horário de atendimento 👎',
+      'Fora do horário de atendimento. Segunda às 10h.'] LOOP
     ASSERT NOT ml.so_texto_pronto(v_txt), 'a sobra contou como texto pronto: ' || v_txt;
+  END LOOP;
+  -- O boas-vindas e o "obrigado por entrar em contato com" com sobra também não são texto pronto (o 21, depois da IA).
+  FOREACH v_txt IN ARRAY ARRAY['Bem-vindo à Clínica Sorriso, não precisamos.', 'Bem-vindo ao consultório, já temos sistema.',
+      'Obrigado por entrar em contato com a Clínica, dispensamos.', 'Olá! Seja bem-vindo à Clínica Exemplo. Já temos.'] LOOP
+    ASSERT ml.resposta_automatica(v_txt) IS NULL, 'o boas-vindas com sobra virou texto pronto: ' || v_txt;
   END LOOP;
   FOREACH v_txt IN ARRAY ARRAY['Estamos fora do horário de atendimento. Em breve retornaremos.',
       'Desculpe, estamos fora do horário de atendimento.',
@@ -161,7 +168,7 @@ BEGIN
       'Obrigado por entrar em contato conosco!'] LOOP
     ASSERT ml.so_texto_pronto(v_txt), 'o texto pronto inteiro não contou: ' || v_txt;
   END LOOP;
-  -- A primeira entrada depois da abertura (sem limite de tempo): a sobra vai à IA, nada marcado; só a ausência é calada.
+  -- A primeira entrada depois da abertura (sem limite de tempo): a sobra é de pessoa; só a ausência inteira é automática.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (m, 'empresa', 'Clínica Sete', '5500000' || '251007', 'a' || repeat('7', 63), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
@@ -173,17 +180,17 @@ BEGIN
       'Estamos fora do horário de atendimento, mas já usamos outro sistema obrigado',
       'Agora estamos fora do horário de atendimento, fala com a recepção amanhã',
       'Fora do horário de atendimento. Fale com a doutora no 47 99999-0000',
-      'Nosso horário de atendimento é de seg a sex. Pode vir'] LOOP
+      'Nosso horário de atendimento é de seg a sex. Pode vir',
+      'Bem-vindo à Clínica Sorriso, não precisamos.', 'Bem-vindo ao consultório, já temos sistema.',
+      'Obrigado por entrar em contato com a Clínica, dispensamos.', 'Olá! Seja bem-vindo à Clínica Exemplo. Já temos.',
+      'Fora do horário de atendimento 👎', 'Fora do horário de atendimento. Segunda às 10h.'] LOOP
     UPDATE ml.mensagens SET texto = v_txt WHERE id = e1;
-    ASSERT NOT (ml.calar_antes_da_ia(e1, k)->>'calar')::boolean, 'calou a pessoa antes da IA: ' || v_txt;
-    ASSERT (SELECT automatica IS NULL FROM ml.mensagens WHERE id = e1) AND (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k),
-      'marcou a pessoa como robô: ' || v_txt;
     ASSERT ml.mensagem_automatica(e1) IS NULL, 'a espera das retidas viu a pessoa como automática: ' || v_txt;
   END LOOP;
   UPDATE ml.mensagens SET texto = 'Olá! No momento não estamos disponíveis. Retornaremos o seu contato assim que possível.' WHERE id = e1;
   ASSERT ml.mensagem_automatica(e1) = 'ausencia', 'a ausência só não contou na espera';
-  r := ml.calar_antes_da_ia(e1, k);
-  ASSERT (r->>'calar')::boolean AND r->>'tipo' = 'ausencia', 'a mensagem só de ausência não foi calada: ' || r::text;
+  UPDATE ml.mensagens SET texto = 'Olá! Seja bem-vindo à Clínica Exemplo. Como podemos ajudar?' WHERE id = e1;
+  ASSERT ml.mensagem_automatica(e1) = 'saudacao', 'a saudação só não contou na espera';
 END
 $t$;
 ROLLBACK;

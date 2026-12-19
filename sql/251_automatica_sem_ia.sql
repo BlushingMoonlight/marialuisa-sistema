@@ -1,28 +1,23 @@
--- 251_automatica_sem_ia.sql — A resposta automática não chama a IA, e as quatro pontas do PR #303 (DEC-500; travas 129
--- e 80; seção 3.24 do docs/fluxo/negocios.md).
--- Quem usa: o 21 (o "Pular a IA?", novo, antes do "Perguntar à IA (06)"), o 93 (a ml.esperas_das_retidas e a
--- ml.respostas_para_avisar), o 22 (a ml.desmentidos_na_fila, no "Pegar a fila") e o 90 (a ml.anotar_lead_do_evento).
+-- 251_automatica_sem_ia.sql — A resposta automática da empresa nas pontas do PR #303 (DEC-500; travas 129 e 80; seção
+-- 3.25 do docs/fluxo/negocios.md).
+-- Quem usa: o 93 (a ml.esperas_das_retidas e a ml.respostas_para_avisar), o 21 (a ml.resposta_automatica, no "É resposta
+-- automática?", depois da IA), o 22 (a ml.desmentidos_na_fila, no "Pegar a fila") e o 90 (a ml.anotar_lead_do_evento).
 -- Pode rodar de novo: sim. Só CREATE OR REPLACE. Apaga dado: não.
--- O que é:
---   1. A IA era chamada para a resposta automática da empresa, e a resposta dela era descartada logo depois (a
---      ml.calar_resposta_automatica, DEC-481): gasto à toa. Agora o 21 pergunta antes da IA (ml.calar_antes_da_ia), com o
---      mesmo teste de sempre (o texto pronto e a hora, DEC-424) e, no lugar do sinal de pessoa da IA, o sinal de pessoa
---      no próprio texto (ml.texto_de_pessoa: a primeira pessoa, o interesse, o pedido para sair, o "número errado", o
---      "sim", o passado) e, mais forte, o texto inteiro pronto (ml.so_texto_pronto: tirando os padrões, as saudações, a
---      pontuação e os links, não sobra nada; qualquer sobra chama a IA). Calada, o que acontece depois é o mesmo de antes: a entrada marcada, o robô marcado, o
---      "respondeu" de volta a "contatado", nada mais roda. Na dúvida, a IA é chamada, e a conferência depois dela continua.
---   2. As pontas do PR #303:
---      - a ml.esperas_das_retidas decidia só pelo texto: agora pela ml.mensagem_automatica (o texto pronto inteiro, a
---        hora e nenhum sinal de pessoa no texto), como o 21;
---      - o aviso "respondeu" do 93 (ml.respostas_para_avisar) contava a resposta automática: a marcada nunca conta, a
---        de texto pronto espera 3 minutos (o tempo de o 21 conferir), e a automática não esconde a pessoa que escreve
---        logo depois;
---      - a frase de espera e o que mais entra na fila sem passar pela conferência de saída do 21 (a espera curta do 93
---        e da retida, as respostas prontas do banco) é conferido no 22, antes da fila, de qualquer origem: o campo por
---        preencher fica retido com o motivo "marcador", e o Jean é avisado (DEC-482, trava 80);
---      - "Estava fora do horário de atendimento, desculpe. Atendemos sim." era ausência: a pessoa no passado ("estava",
---        "fiquei") nunca é texto pronto.
---   3. O lead que chega sem mensagem (o mini teste) ficava com a frase "especialidade X", como se a pessoa tivesse
+-- O que é: as pontas da resposta automática (a IA continua sendo chamada para toda mensagem: o corte antes da IA saiu
+-- do PR #317, porque calava pessoas de verdade, trava 129; a conferência depois da IA segue como antes):
+--   1. A ml.esperas_das_retidas decidia só pelo texto: agora pela ml.mensagem_automatica (o texto pronto inteiro, sem
+--      sobra, ml.so_texto_pronto; a hora; e nenhum sinal de pessoa no texto, ml.texto_de_pessoa), como o 21. Na dúvida, é
+--      pessoa, e a espera sai.
+--   2. O aviso "respondeu" do 93 (ml.respostas_para_avisar) contava a resposta automática: a marcada nunca conta, a de
+--      texto pronto espera 3 minutos (o tempo de o 21 conferir), e a automática não esconde a pessoa que escreve logo
+--      depois.
+--   3. A frase de espera e o que mais entra na fila sem passar pela conferência de saída do 21 (a espera curta do 93 e
+--      da retida, as respostas prontas do banco) é conferido no 22, antes da fila, de qualquer origem: o campo por
+--      preencher fica retido com o motivo "marcador", e o Jean é avisado (DEC-482, trava 80).
+--   4. "Estava fora do horário de atendimento, desculpe. Atendemos sim." era ausência: a pessoa no passado ("estava",
+--      "fiquei") nunca é texto pronto. E o nome do lugar no boas-vindas e no "obrigado por entrar em contato com" para na
+--      primeira pontuação ("Bem-vindo à Clínica Sorriso, não precisamos." não é texto pronto).
+--   5. O lead que chega sem mensagem (o mini teste) ficava com a frase "especialidade X", como se a pessoa tivesse
 --      escrito: agora a frase fica vazia.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
@@ -71,8 +66,8 @@ AS $fn$
                || '|agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
                || '|(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
                || '|(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo( completo)?'
-               || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) (\S+ ?){1,4}(?=[.!,;:])'
-               || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com (\S+ ?){1,4}(?=[.!,;:])))' AS fraco
+               || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) ([^[:space:][:punct:]]+ ?){1,4}(?=[.!,;:])'
+               || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com ([^[:space:][:punct:]]+ ?){1,4}(?=[.!,;:])))' AS fraco
         FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                                     '\s+', ' ', 'g') AS t0) n) x;
 $fn$;
@@ -82,7 +77,7 @@ REVOKE ALL ON FUNCTION ml.resposta_automatica(text) FROM PUBLIC;
 -- ---------- 2. O sinal de pessoa no próprio texto ----------
 -- O que uma pessoa escreve e o texto pronto da empresa não escreve: a primeira pessoa do singular, o interesse, o pedido
 -- para sair ou parar, o "número errado", o "engano", o pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o
--- passado (o "desculpe" não: a empresa também escreve). Serve onde a IA não foi chamada (ou não deixou o sinal): na dúvida, é pessoa.
+-- passado (o "desculpe" não: a empresa também escreve). Serve onde a IA não deu o sinal dela (a espera das retidas): na dúvida, é pessoa.
 CREATE OR REPLACE FUNCTION ml.texto_de_pessoa(p_texto text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
@@ -98,11 +93,12 @@ COMMENT ON FUNCTION ml.texto_de_pessoa(text) IS 'O texto tem sinal de pessoa (a 
 REVOKE ALL ON FUNCTION ml.texto_de_pessoa(text) FROM PUBLIC;
 
 -- ---------- 2b. Só o texto pronto, e nada mais ----------
--- Calar antes da IA (e a espera das retidas) só quando o texto inteiro é o texto pronto: tirando os padrões fortes e
--- fracos da ml.resposta_automatica, as saudações, o "desculpe", o "obrigado", o "estamos", o "no momento", o horário
--- (os dias e as horas, só quando o texto fala do horário de atendimento), a pontuação e os links, não sobra nada.
--- Qualquer sobra ("Não estamos atendendo representantes", "Fora do horário de atendimento. Já temos sistema") é de
--- pessoa até a IA dizer o contrário (trava 129: a pessoa nunca é calada como robô).
+-- A espera das retidas (ml.mensagem_automatica) só deixa de sair quando o texto inteiro é o texto pronto: tirando os
+-- padrões fortes e fracos da ml.resposta_automatica, as saudações, o "desculpe", o "obrigado", o "estamos", o "no
+-- momento", o horário (os dias e as horas, só quando o texto diz qual é o horário), a pontuação e os links, não sobra
+-- nada. Qualquer sobra ("Não estamos atendendo representantes", "Fora do horário de atendimento. Já temos sistema",
+-- "Bem-vindo ao consultório, já temos sistema.", o emoji) é de pessoa (trava 129: a pessoa nunca é calada como robô).
+-- O nome do lugar no boas-vindas e no "obrigado por entrar em contato com" para na primeira pontuação.
 CREATE OR REPLACE FUNCTION ml.so_texto_pronto(p_texto text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
@@ -110,14 +106,18 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT ml.resposta_automatica(p_texto) IS NOT NULL
      AND regexp_replace(
-           -- 4. O horário (os dias, as horas e as ligações), só quando o texto fala do horário de atendimento.
-           CASE WHEN t0 ~ 'horario de (atendimento|funcionamento)'
+           -- 4. O horário (os dias, as horas e as ligações), só quando o texto diz qual é o horário ("nosso horário de
+           -- atendimento é", "horário de atendimento:"); depois do "fora do horário", o dia e a hora são de pessoa ("Fora
+           -- do horário de atendimento. Segunda às 10h.", trava 129).
+           CASE WHEN t0 ~ 'nosso horario de (atendimento|funcionamento) (e|eh|:)|horario de (atendimento|funcionamento) ?:'
                 THEN regexp_replace(t3,
                        '\m(segunda|terca|quarta|quinta|sexta|sabado|domingo)s?(-feiras?)?\M|\m(seg|ter|qua|qui|sex|sab|dom|feriados?)\M'
                        || '|\m[0-9]{1,2} ?(h|hs|hrs|horas)([0-9]{2})?\M|\m[0-9]{1,2} ?: ?[0-9]{2}\M|\m[0-9]{1,2}h\M'
                        || '|\m(de|da|das|do|dos|a|as|ate|e|aos|nos)\M', '', 'g')
                 ELSE t3 END,
-           '[^[:alnum:]]', '', 'g') = ''
+           -- 5. Os espaços e a pontuação; o emoji e qualquer outro sinal ficam como sobra ("Fora do horário de atendimento
+           -- 👎" é de pessoa, trava 129).
+           '[[:space:].,;:!?¡¿()"''“”‘’«»*_/|–—…\[\]-]', '', 'g') = ''
   FROM (SELECT t0,
                -- 3. As saudações, os fechos de sempre e os enchimentos do texto pronto.
                regexp_replace(t2, '\m(ola|oi|bom dia|boa tarde|boa noite|tudo bem|tudo bom)\M'
@@ -132,8 +132,8 @@ AS $fn$
                        || '|agradecemos (o seu|seu|o|a sua|sua) (contato|mensagem)'
                        || '|(em instantes|em breve|logo|ja) (voce )?sera atendid[oa]'
                        || '|(confira|conheca|acesse|veja) (o |o nosso |nosso )catalogo( completo)?'
-                       || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) (\S+ ?){1,4}(?=[.!,;:])'
-                       || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com (\S+ ?){1,4}(?=[.!,;:])))', '', 'g') AS t2
+                       || '|(seja(m)? )?(muito )?bem ?-? ?vind[oa]s? (a|ao|na|no) ([^[:space:][:punct:]]+ ?){1,4}(?=[.!,;:])'
+                       || '|(obrigad[oa]s?|agradecemos) por entrar em contato (conosco|com ([^[:space:][:punct:]]+ ?){1,4}(?=[.!,;:])))', '', 'g') AS t2
               FROM (SELECT t0,
                            -- 1. O fecho "como podemos ajudar?" e os padrões fortes, em qualquer ponto.
                            regexp_replace(regexp_replace(t0, '(como|em que) podemos (te |lhe )?(ajudar|ser uteis?)( (voce|hoje))?\s*\?', '', 'g'),
@@ -146,7 +146,7 @@ AS $fn$
                     FROM (SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'),
                                                 '\s+', ' ', 'g') AS t0) n) a) b) c;
 $fn$;
-COMMENT ON FUNCTION ml.so_texto_pronto(text) IS 'O texto inteiro é o texto pronto da empresa (DEC-500, trava 129): tirando os padrões da ml.resposta_automatica, as saudações, o desculpe, o obrigado, o horário (quando o texto fala dele), a pontuação e os links, não sobra nada; qualquer sobra é de pessoa até a IA dizer o contrário.';
+COMMENT ON FUNCTION ml.so_texto_pronto(text) IS 'O texto inteiro é o texto pronto da empresa (DEC-500, trava 129), para a espera das retidas: tirando os padrões da ml.resposta_automatica (o nome do lugar para na primeira pontuação), as saudações, o desculpe, o obrigado, o horário (quando o texto diz qual é), a pontuação e os links, não sobra nada; qualquer sobra, também o emoji, é de pessoa.';
 REVOKE ALL ON FUNCTION ml.so_texto_pronto(text) FROM PUBLIC;
 
 -- ---------- 3. Uma mensagem é a resposta automática? ----------
@@ -172,24 +172,7 @@ $fn$;
 COMMENT ON FUNCTION ml.mensagem_automatica(bigint) IS 'A mensagem dada é a resposta automática da empresa (DEC-424, DEC-500, trava 129): o texto pronto inteiro, sem sobra (ml.so_texto_pronto), a hora e nenhum sinal de pessoa no texto; o tipo, ou nada.';
 REVOKE ALL ON FUNCTION ml.mensagem_automatica(bigint) FROM PUBLIC;
 
--- ---------- 4. Calar antes da IA ----------
--- O 21, antes do "Perguntar à IA (06)": a ml.calar_resposta_automatica de sempre (só a mensagem mais nova do contato, o
--- texto pronto e a hora; a marca na entrada, o robô, o "respondeu" que volta), só quando o texto inteiro é o texto
--- pronto (ml.so_texto_pronto, sem sobra nenhuma) e sem sinal de pessoa no texto, no lugar do sinal da IA. Qualquer
--- sobra chama a IA. Calada, a IA não é chamada; senão, segue tudo como antes, e o "É resposta automática?" depois da
--- IA confere de novo, com o sinal dela.
-CREATE OR REPLACE FUNCTION ml.calar_antes_da_ia(p_mensagem bigint, p_contato bigint)
-RETURNS jsonb
-LANGUAGE sql VOLATILE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT ml.calar_resposta_automatica(p_mensagem, p_contato,
-           COALESCE((SELECT ml.texto_de_pessoa(e.texto) OR NOT ml.so_texto_pronto(e.texto) FROM ml.mensagens e WHERE e.id = p_mensagem AND e.contato_id = p_contato), true));
-$fn$;
-COMMENT ON FUNCTION ml.calar_antes_da_ia(bigint, bigint) IS 'Workflow 21, antes da IA (DEC-500, trava 129): a resposta automática da empresa não chama a IA; o mesmo teste da ml.calar_resposta_automatica, só com o texto inteiro pronto (ml.so_texto_pronto, sem sobra) e sem sinal de pessoa no texto, no lugar do sinal da IA; qualquer sobra, e na dúvida, a IA é chamada.';
-REVOKE ALL ON FUNCTION ml.calar_antes_da_ia(bigint, bigint) FROM PUBLIC;
-
--- ---------- 5. A espera das retidas: o texto, a hora e o sinal de pessoa ----------
+-- ---------- 4. A espera das retidas: o texto, a hora e o sinal de pessoa ----------
 -- A do sql/237, com a ml.mensagem_automatica no lugar do texto sozinho.
 CREATE OR REPLACE FUNCTION ml.esperas_das_retidas()
 RETURNS integer
@@ -227,7 +210,7 @@ $fn$;
 COMMENT ON FUNCTION ml.esperas_das_retidas() IS 'O 93 (DEC-470, trava 142): a escalada retida da prospecção que espera o Jean há 2 horas ou mais, dentro da janela da missão e do horário do contato, ganha a espera curta da lista fixa, uma por dia por contato; nunca texto da IA; nunca para a mensagem automática (a marcada pelo 21, ou o texto pronto com a hora e sem sinal de pessoa, DEC-500) nem ao contato marcado como robô (DEC-481, trava 129).';
 REVOKE ALL ON FUNCTION ml.esperas_das_retidas() FROM PUBLIC;
 
--- ---------- 6. O "respondeu" do 93 sem a resposta automática ----------
+-- ---------- 5. O "respondeu" do 93 sem a resposta automática ----------
 -- A do sql/195, com a resposta automática fora da parte 1.
 CREATE OR REPLACE FUNCTION ml.respostas_para_avisar()
 RETURNS jsonb
@@ -319,7 +302,7 @@ $fn$;
 COMMENT ON FUNCTION ml.respostas_para_avisar() IS 'Workflow 93, a cada minuto, ao 30 como "contato_respondeu": quem respondeu à Maria depois de pelo menos 1 hora sem escrever, uma vez por resposta, nunca pela resposta automática da empresa (DEC-500), com o porquê quando ela não responde (DEC-353, DEC-420); e a mensagem que ficou sem resposta (a IA que falhou, a missão pausada, o contato pausado, a conversa segurada), com o porquê, uma vez por contato a cada hora (DEC-419, trava 127). A marca, o primeiro nome, o final do número e o contato; nunca o texto.';
 REVOKE ALL ON FUNCTION ml.respostas_para_avisar() FROM PUBLIC;
 
--- ---------- 7. O campo por preencher na fila do 22, de qualquer origem ----------
+-- ---------- 6. O campo por preencher na fila do 22, de qualquer origem ----------
 -- A do sql/195, com a conferência do marcador antes da do desmentido.
 CREATE OR REPLACE FUNCTION ml.desmentidos_na_fila()
 RETURNS TABLE (mensagem_id bigint, acao text, destino text, texto text, motivo text, missao_id bigint, contato_id bigint,
@@ -358,7 +341,7 @@ $fn$;
 COMMENT ON FUNCTION ml.desmentidos_na_fila() IS 'Workflow 22, antes da fila: o campo por preencher, de qualquer origem, fica retido com o motivo marcador e o aviso da mensagem retida (DEC-500, trava 80); a conferência da ml.segurar_desmentido em toda resposta dela na fila, de qualquer origem (o retorno, a retomada, o lembrete); a que não pode sair sozinha vai ao lote que espera o Jean, e o 22 avisa pelo 30 (DEC-322, trava 103). A resposta que o Jean escreveu não é conferida (DEC-421).';
 REVOKE ALL ON FUNCTION ml.desmentidos_na_fila() FROM PUBLIC;
 
--- ---------- 8. O lead sem mensagem fica sem frase ----------
+-- ---------- 7. O lead sem mensagem fica sem frase ----------
 -- A do sql/183, sem a especialidade no lugar da frase.
 CREATE OR REPLACE FUNCTION ml.anotar_lead_do_evento(p_marca text, p_tipo text, p_corpo jsonb, p_telefone_hmac text, p_ela_chama boolean)
 RETURNS boolean

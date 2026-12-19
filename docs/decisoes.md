@@ -35,27 +35,29 @@ passou). `sql/252`; travas 18 e 126; workflows 21, 70, 74, 76 e 86.
 - **Os testes que faltavam do lote:** a A e a B divididas, a escolha A em todo o lote, a cota do dia cheia
   (`cota_do_dia`) e o nicho sem abertura testada (`sem_abertura`), no `testes/banco/252_feriados_analista_e_numero_do_jean.sql`.
 
-## DEC-500 — A resposta automática não chama a IA, e as pontas do #303 e do #264
+## DEC-500 — A resposta automática nas pontas do #303 e do #264, sem corte antes da IA
 
 19/12/2026. Pedido do orquestrador (as Pendências do #251, do #303 e do #264). **Completa a DEC-424, a DEC-481 e a
-DEC-482** (travas 129 e 80) **e muda em parte a DEC-272** (a frase do lead novo). `sql/251` e o 21; nada liga nem
-desliga; nenhum dado muda. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.25.
+DEC-482** (travas 129 e 80) **e muda em parte a DEC-272** (a frase do lead novo). `sql/251`; o 21 não muda; nada liga
+nem desliga; nenhum dado muda. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.25.
 
-- **A IA não é chamada para a resposta automática:** a resposta era gerada e descartada logo depois (o gasto à toa da
-  Pendência do #251). O 21 confere antes do pedido à IA (o nó "Pular a IA?", a `ml.calar_antes_da_ia`), com o mesmo
-  teste da DEC-481 (o texto pronto e a hora); no lugar do sinal de pessoa da IA, o sinal de pessoa do próprio texto
-  (`ml.texto_de_pessoa`: a primeira pessoa, o interesse, o pedido para sair ou parar, o "número errado", o "engano", o
-  pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado). Calada, o que acontece depois é o mesmo de
-  antes. Na dúvida, a IA é chamada, e o "É resposta automática?" de depois dela confere de novo, com o sinal dela.
-- **Antes da IA, só o texto pronto inteiro é calado** (a revisão do PR #317, trava 129): a lista curta do sinal de
-  pessoa não basta ("Não estamos atendendo representantes", "Fora do horário de atendimento. Já temos sistema" e
-  "Nosso horário de atendimento é de seg a sex. Pode vir" seriam calados, e a hora não protege, porque a primeira
-  entrada depois da abertura passa sem limite de tempo). Por isso a `ml.so_texto_pronto`: tirando os padrões fortes e
-  fracos da `ml.resposta_automatica`, as saudações, o "desculpe", o "obrigado", o "estamos", o "no momento", o horário
-  (os dias e as horas, só quando o texto fala do horário de atendimento), a pontuação e os links, não pode sobrar
-  nada. Qualquer sobra chama a IA, e a conferência depois dela continua como está. A mensagem só de ausência, só de
-  saudação ou só o horário continua calada antes da IA. O custo aceito: a ausência com uma frase a mais da empresa
-  passa pela IA, que a cala depois pelo teste de sempre.
+- **O corte antes da IA saiu** (a revisão do PR #317, duas vezes pela trava 129): a ideia era o 21 calar a resposta
+  automática antes do pedido à IA (um nó "Pular a IA?", com uma `ml.calar_antes_da_ia`) e economizar a chamada que hoje
+  é gerada e descartada (a Pendência do #251). Sem o sinal de pessoa da IA, o texto sozinho calava pessoas de verdade:
+  primeiro "Não estamos atendendo representantes" e "Fora do horário de atendimento. Já temos sistema"; depois, pelo
+  nome do lugar no boas-vindas, que engolia até 4 palavras da pessoa, "Bem-vindo à Clínica Sorriso, não precisamos.",
+  "Bem-vindo ao consultório, já temos sistema.", "Obrigado por entrar em contato com a Clínica, dispensamos." e "Olá!
+  Seja bem-vindo à Clínica Exemplo. Já temos.", e ainda "Fora do horário de atendimento 👎" e "Fora do horário de
+  atendimento. Segunda às 10h." (exemplos inventados). O ganho (uma chamada de IA por resposta automática) não vale o
+  risco de calar uma pessoa: a IA continua sendo chamada para toda mensagem, e o "É resposta automática?" de depois
+  dela confere com o sinal dela, como na DEC-481.
+- **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com" da
+  `ml.resposta_automatica` e da `ml.so_texto_pronto`, cada palavra do nome é só letra ou número (`[^[:space:][:punct:]]+`),
+  e não mais qualquer coisa sem espaço; assim o que a pessoa escreve depois da vírgula sobra, e o texto não é pronto.
+- **Só o texto pronto inteiro conta, e o emoji é sobra** (`ml.so_texto_pronto`, na espera das retidas): tirando os
+  padrões fortes e fracos, as saudações, o "desculpe", o "obrigado", o "estamos", o "no momento", o horário (os dias e
+  as horas, só quando o texto diz qual é o horário: "nosso horário de atendimento é", "horário de atendimento:"), a
+  pontuação e os links, não pode sobrar nada. O emoji e o dia depois do "fora do horário" sobram. Na dúvida, é pessoa.
 - **A espera das retidas** (`ml.esperas_das_retidas`) decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto
   pronto inteiro, sem sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto.
 - **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`, DEC-353) não conta a resposta automática: a entrada
