@@ -4,8 +4,22 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-493** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-495** (a DEC-490 e a 491 são do PR aberto #306, com o `sql/244`; a DEC-493, do PR aberto #307). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 489 e a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. O 461 a 465 já têm dono: reservados para as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13): os números de decisão 461 a 464, o `sql/222` a `sql/224` e as travas 138 a 141; o 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-494 — Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe
+
+19/12/2026. Aplica o ADR 0024 (uma lista só) e **substitui a DEC-264**. A saas-standards#2 fechou e passou para a seção
+"Tarefas do Jean" da saas-standards#88, a lista única de tudo o que falta, de todos os projetos; só o orquestrador
+escreve nela.
+
+- **O bloco do `CLAUDE.md`:** a linha "Tarefas do Jean" deu lugar à "Uma lista só", copiada do `templates/CLAUDE.md`
+  do `saas-standards`.
+- **Os documentos que apontavam para a #2** (o `CLAUDE.md`, o `docs/contexto.md`, as questões abertas, os planos, os
+  fluxos, os testes da etapa 6, a Fase 2 e o `docs/produto/operar.md`) dizem "o detalhe; a lista é a saas-standards#88".
+- **As Issues, as questões e os planos daqui** guardam só o detalhe e o histórico; a pendência achada neles vai para as
+  Pendências do PR, e o orquestrador a leva para a #88.
+- As DECs antigas que citam a #2 ficam como estão: são histórico.
 
 ## DEC-492 — As métricas de resposta descontam a mensagem automática da empresa
 
@@ -4670,6 +4684,8 @@ litoral de Santa Catarina") é a frase fechada do padrão de marca e continua ig
 apurada, não de onde a AVX atende.
 
 ## DEC-264 — As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe
+
+Substituída por DEC-494 (a lista única é a saas-standards#88, ADR 0024).
 
 05/12/2026. Aplica o ADR 0015 (bloco v10): a lista única do que o Jean faz à mão é a Issue "Tarefas do Jean" do
 `saas-standards` (saas-standards#2), e só o orquestrador escreve nela. A auditoria de 05/12/2026 acertou os lugares que

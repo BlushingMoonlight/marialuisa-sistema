@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (459)
+## Decisões (460)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-494 | Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe | — |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
@@ -215,7 +216,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
-| DEC-264 | As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe | — |
+| DEC-264 | As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe (mudou em parte: DEC-494) | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |

@@ -1191,12 +1191,12 @@ como o `pessoa.esquecer`, que está sempre ligado.
 (pela `rx_maria_saida_chave_nova()`), e o valor só está na credencial do n8n dela. O 94 espera até 30 segundos pela
 resposta. A saída da AVX saiu do 94 com o sistema da AVX (DEC-337): o ramo, o host e a credencial.
 
-**Para trocar a chave do RXSync** (o detalhe; a lista é a saas-standards#2): no Postgres do RXSync,
+**Para trocar a chave do RXSync** (o detalhe; a lista é a saas-standards#88): no Postgres do RXSync,
 `SELECT rx_maria_saida_chave_nova();`. Depois, a chave nova vai como o Value da credencial do negócio no n8n
 dela. Nunca pelo chat nem pelo repositório.
 
 **Depois do Merge do PR "as credenciais" (DEC-298)**, o Jean liga um por vez, nesta ordem, cada um com o "pode" (o
-detalhe; a lista é a saas-standards#2):
+detalhe; a lista é a saas-standards#88):
 
 1. **"liga geral.painel"** e o "pode"; depois, abre a página do painel na TV e cola o endereço do 84 (seção 7 do
    [`painel.md`](painel.md)). *Confere:* a página mostra "Pedir o código"; tocado, o código chega no WhatsApp dele e,
@@ -1420,7 +1420,7 @@ flowchart TD
 - **Cada estado uma vez por lead**; o reenvio leva o mesmo `evento_id` e o mesmo corpo. O "saiu" continua sendo o
   `pessoa.saiu` do 94 (seção 3.16).
 - **Nasce desligado:** o `rxsync.lead` entra construído e desligado; desligado, nada entra na fila nem sai.
-- **A ordem de ligar** (a do `rxsync-sistema#447`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
+- **A ordem de ligar** (a do `rxsync-sistema#447`; o detalhe, a lista é a saas-standards#88): (1) o lado da RXSync entra
   desligado (feito); (2) este lado entra desligado; (3) um SQL num PR da RXSync põe `SIM` na `maria_lead_atualizado`;
   (4) o Jean manda **"liga rxsync.lead"** e o "pode". *Confere:* no "Ler estado", o `rxsync.lead` ligado; na Central,
   o próximo lead que a Maria atender mostra o que ela fez. *Se não der certo:* o 96 para com erro (o 01 avisa): com
@@ -1476,7 +1476,7 @@ flowchart TD
   de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta
   espera a RXSync no máximo 8 segundos (até 10 por minuto), e quem não responde tenta no minuto
   seguinte. Só o "liga rxsync.estado" do Jean, com o "pode", liga.
-- **A ordem de ligar** (a do `rxsync-sistema#529`; o detalhe, a lista é a saas-standards#2): (1) o lado da RXSync entra
+- **A ordem de ligar** (a do `rxsync-sistema#529`; o detalhe, a lista é a saas-standards#88): (1) o lado da RXSync entra
   desligado (feito); (2) este lado entra desligado (feito); (3) o Jean cria a chave de leitura na RXSync e a credencial
   "Estado da RXSync (x-ml-chave de leitura)" no n8n dela (feito); (4) o PR da credencial: o 97 com ela (pelo nome e pelo
   id), o 97 ligado e o `rxsync.estado` construído (feito, DEC-440); (5) um SQL num PR da RXSync põe `SIM` na
