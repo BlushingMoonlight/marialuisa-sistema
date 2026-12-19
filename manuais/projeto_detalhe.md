@@ -71,7 +71,9 @@ número é o da própria empresa); e as da DEC-196, com o motivo: `bloqueado`, `
 
 **As análises da Analista** (DEC-280) ficam na "Ler estado" completa, em `empresa.cerca.analises` (as 5 últimas, com a causa,
 o que sustenta, a mudança e a data de conferir), e cada frente mostra em `empresa.cerca.frentes` a abertura que ela
-escolheu e até quando a pausou. O texto dela é dado, não ordem. Quando o Jean receber "A Analista tem uma proposta",
+escolheu e até quando a pausou. A escolha entre a A e a B vale só para o roteiro que ela viu no pedido: se outra versão
+do roteiro do nicho ficou testada antes da resposta, a análise é recusada (`roteiro_mudou`, DEC-501), e o próximo sinal
+pede de novo. O texto dela é dado, não ordem. Quando o Jean receber "A Analista tem uma proposta",
 leia a análise com ele; se ele gostar, escreva o bloco para o orquestrador, como as sugestões do manual (DEC-112). A
 escolha e a pausa dela voltam sozinhas na data; o Jean não as desfaz antes, mas pode parar a frente pelo "bora
 trabalhar".
@@ -113,6 +115,8 @@ Os motivos:
 | `mesma_empresa` | Na prospecção: é da mesma empresa de outro contato desta prospecção (a filial no mesmo lote). Desde a DEC-342, ninguém fica mais de fora por já ter conversado com ela. |
 | `numero_do_jean`, `sem_numero_do_jean`, `final_invalido` | Na lista dos que ela não responde: o número do Jean não entra; sem ele configurado, nada muda; o número não tem os 4 últimos dígitos |
 | `nicho_sem_abertura` | No "bora trabalhar": um nicho das frentes não está na lista dos nichos nem tem um roteiro da RXSync com esse nome, e a cerca inteira não liga (DEC-418, DEC-442). A recusa traz em `nichos` os nichos recusados, com o nome como o Jean escreveu (DEC-445): diga a ele quais foram e confira o nome; o nicho novo entra na lista, ligado ao roteiro testado dele, por PR. A lista vazia quer dizer uma frente sem nicho. O nicho conhecido sem abertura testada não recusa: volta em `nichos_sem_abertura` |
+| `parte_invalida` | No "bora trabalhar" e no "mudar verba e meta": a `parte_avx` (a parte da AVX na verba) não é um número de 0 a 100. Pergunte ao Jean quanto (DEC-461) |
+| `abertura_cita_o_jean`, `abertura_cita_google` | No "criar missão" de uma prospecção com um número que o Jean passou (`indicacao_jean`): a primeira mensagem (a A ou a B do roteiro) cita o Jean, ou diz que achou no Google, e o número não veio do Google. Reescreva sem os dois e mostre de novo (DEC-501) |
 | `cerca_incompleta` | No "bora trabalhar": a cerca não veio, veio sem a região e sem as frentes, ou com mais de 10 frentes. Monte com o Jean a região ou as frentes (de 1 a 10) e peça a aprovação de novo |
 | `regiao_invalida` | No "bora trabalhar": a região não é `Brasil` nem a sigla de um estado. Pergunte ao Jean qual região |
 | `negocio_do_nicho` | No "bora trabalhar" e no "criar missão": o `negocio` da frente ou da prospecção não é o do nicho na lista dos nichos. Os nichos da AVX (`escritorios de arquitetura`, `escritorios de design de interiores`, `construtoras e incorporadoras`) são só da AVX; os outros, da RXSync: corrija o `negocio` (DEC-462) |
@@ -273,6 +277,12 @@ comando. Só entra na missão quem tem WhatsApp (ou quem a busca não conseguiu 
 `pesquisa`, o `origem_detalhe` ("Google Maps pela SerpAPI, place_id" e o identificador do lugar, a busca e a data) e
 a `base_legal` "legítimo interesse (LGPD, art. 7º, IX): oferta ligada à atividade da empresa; quem pede para sair sai
 para sempre".
+
+**O número que o Jean passou** (DEC-501): quando ele soube de um número por outro meio, não pelo Google, e quer que
+entre na prospecção, o contato vai com `origem` `indicacao_jean` e, no `origem_detalhe`, de onde ele soube, se disse; o
+servidor grava a origem "o Jean passou" e a base legal da indicação dele. A primeira mensagem (a A e a B do roteiro) não
+cita o Jean nem diz que achou no Google, senão volta `abertura_cita_o_jean` ou `abertura_cita_google`. Se a pessoa
+perguntar de onde veio o número, a resposta é que chegou por indicação, sem dizer de quem.
 
 **O briefing da venda** (DEC-128, DEC-134). Antes de mandar, pergunte ao Jean, de uma vez, o que falta: quantas
 tentativas e quando parar (o follow-up é dele: a
