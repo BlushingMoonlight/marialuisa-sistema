@@ -3,16 +3,14 @@
 -- docs/fluxo/prospeccao-avx.md).
 -- O que é:
 --   1. O "pode dizer" da prospecção nova da RXSync nascia com "o Jean, que cuida pessoalmente da implantação" e dependia
---      do gatilho ml.pode_dizer_sem_o_jean para virar a equipe. A ml.comando_criar_missao grava direto "a equipe da
---      RXSync, que cuida pessoalmente da implantação" (e a da AVX continua com a frase dela); só o negócio sem marca
---      segue com o Jean. Acerto único: toda missão da RXSync ou da AVX que ainda cita o Jean no "pode dizer" passa pela
---      ml.sem_o_jean, e a da AVX com a frase da RXSync fica com a frase da AVX.
---   2. A ml.contato_da_outra_marca e o motivo contato_da_outra_marca: a lista de uma prospecção da RXSync recusa quem já
---      é contato da AVX, e a da AVX quem já é contato da RXSync (a pessoa com contato gravado na outra marca, fora o apagado e
---      o esquecido); a pessoa que o Jean nomeia (indicacao_jean) e o pedido de demonstração seguem livres (DEC-342).
---   3. A ml.como_chegou_gravar conta como perguntada a resposta retida que leva a pergunta: o Jean a soltava, a pergunta
---      chegava, e a resposta seguinte da pessoa perguntava de novo. Se a retida não sai, vale a regra da pergunta que não
---      saiu (sql/234).
+--      do gatilho ml.pode_dizer_sem_o_jean. A ml.comando_criar_missao grava direto "a equipe da RXSync, que cuida
+--      pessoalmente da implantação" (a da AVX segue com a frase dela); só o negócio sem marca segue com o Jean. Acerto
+--      único: toda missão da RXSync ou da AVX que ainda cita o Jean passa pela ml.sem_o_jean.
+--   2. A ml.contato_da_outra_marca e o motivo contato_da_outra_marca: a lista da RXSync recusa quem já é contato da AVX,
+--      e a da AVX quem já é da RXSync (fora o apagado e o esquecido); quem o Jean nomeia e a demonstração seguem livres
+--      (DEC-342).
+--   3. A ml.como_chegou_gravar conta como perguntada a resposta retida que leva a pergunta, para ela não sair duas
+--      vezes; se a retida não sai, vale a regra da pergunta que não saiu (sql/234).
 -- Quem usa: o 10 (o "criar missão") e o 21 ("Gravar a resposta").
 -- Pode rodar de novo: sim (CREATE OR REPLACE; o acerto só troca o que ainda cita o Jean). Apaga dado: não. Muda dado: o
 --   "pode dizer" das missões de marca que ainda citam o Jean. Sem BEGIN/COMMIT (o arquivo inteiro já roda numa transação).
