@@ -25,8 +25,7 @@ construído nem liga aqui: a construção vem num PR próprio (seção 11 do flu
   número velho.
 - **As travas:** a trava 70 vale igual e passa a cobrir a mensagem; o touch point `geral.painel_whatsapp` nasce
   desligado (trava 87); 1 mensagem do Jean e 1 resposta.
-- **Q-192, o "painel" sozinho:** "painel" e as perguntas parecidas ("como tá o painel", "como tá a empresa",
-  "resumo") trazem o resumo novo, e a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto; a
+- **Q-192, o "painel" sozinho:** "painel" e as perguntas parecidas ("como tá o painel", "como tá a empresa") trazem o resumo novo, e a lista dos touch points passa a ser "touch points", no WhatsApp e no Projeto; a
   troca entra na construção, com o manual da secretária do Jean.
 
 ## DEC-494 — Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe

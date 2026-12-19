@@ -24,7 +24,7 @@ flowchart TD
   A["Jean escreve no WhatsApp dele: 'como tá o painel?'"] --> B{"O 20: é o número exato do Jean, em conversa individual?"}
   B -->|não| Z["Segue como mensagem comum; nada do painel sai"]
   B -->|sim| C["O 17 recebe"]
-  C --> D{"A frase está na lista fixa do resumo? (seção 3)"}
+  C --> D{"A frase está na lista fixa do resumo e não há conversa pendente com o Jean? (seção 3)"}
   D -->|sim| F{"O touch point geral.painel_whatsapp está ligado?"}
   D -->|não| E{"A IA do 17 escolhe a leitura 'resumo do painel'?"}
   E -->|não| Y["Segue como hoje (DEC-095: a pergunta livre, a ordem pendente)"]
@@ -41,9 +41,12 @@ flowchart TD
 ## 3. Como ela reconhece a pergunta
 
 - **Pela lista fixa, no código, sem IA:** a mensagem inteira, em minúsculas, sem acento, sem pontuação e sem espaço
-  sobrando, é uma destas: "painel", "como ta o painel", "como esta o painel", "e o painel", "manda o painel", "resumo",
+  sobrando, é uma destas: "painel", "como ta o painel", "como esta o painel", "e o painel", "manda o painel",
   "resumo do painel", "como ta a empresa", "como esta a empresa", "e a empresa", "como tao os numeros", "como estao os
-  numeros". A lista só muda por PR.
+  numeros". A lista só muda por PR. "resumo" sozinho **não** está nela: já é uma resposta do Jean no "mudar
+  avisos" do orçamento (DEC-028, DEC-088; [`orcamento.md`](orcamento.md)), que pede o resumo do dia. **A lista fixa não vale
+  quando há uma conversa pendente com o Jean** (o briefing, o "mudar avisos", a ordem pendente): a mensagem segue
+  para essa conversa, como hoje.
 - **Pela IA do 17, quando a frase é outra:** a IA do 17 já lê as perguntas livres do Jean (DEC-095). Ela ganha uma
   leitura nova no catálogo, "resumo do painel", que só escolhe; **ela não escreve a mensagem nem vê os números**. A
   mensagem sai do mesmo código da lista fixa.
