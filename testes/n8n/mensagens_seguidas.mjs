@@ -71,7 +71,7 @@ caso('o 21: a resposta a quem escreveu espera o silêncio; os outros modos, não
   assert.equal(no(w20, 'Responder (21)').parameters.workflowInputs.value.modo, "={{ 'nova' }}");
   // O silêncio vem do banco (DEC-173): de 40 a 63 segundos, sempre abaixo dos 65 em que o n8n guarda a execução.
   assert.equal(prox(w21, 'Esperar o silêncio?', 0), 'Quanto esperar');
-  assert.match(no(w21, 'Quanto esperar').parameters.query, /ml\.silencio_segundos\(\$1::bigint\)/);
+  assert.match(no(w21, 'Quanto esperar').parameters.query, /ml\.silencio_segundos\(NULLIF\(\$1, ''\)::bigint\)/);
   assert.equal(no(w21, 'Quanto esperar').onError, 'continueRegularOutput');
   assert.equal(prox(w21, 'Quanto esperar'), 'Esperar o silêncio');
   assert.equal(prox(w21, 'Esperar o silêncio?', 1), 'Ler o contexto');

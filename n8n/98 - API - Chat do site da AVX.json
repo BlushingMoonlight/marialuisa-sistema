@@ -477,7 +477,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O contato achado por regra fixa vira o formulario.enviado da AVX, entrada \"chat do site\", com a base legal do pedido do\n-- titular e a versão da Política (travas 95 e 136); uma vez por conversa. Sem contato, nada.\nSELECT CASE WHEN $1 <> '' THEN ml.chat_site_contato($1::uuid, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), $5, $6) END AS k;",
+        "query": "-- O contato achado por regra fixa vira o formulario.enviado da AVX, entrada \"chat do site\", com a base legal do pedido do\n-- titular e a versão da Política (travas 95 e 136); uma vez por conversa. Sem contato, nada.\nSELECT CASE WHEN $1 <> '' THEN ml.chat_site_contato(NULLIF($1, '')::uuid, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), $5, $6) END AS k;",
         "options": {
           "queryReplacement": "={{ [ $json.conversa, $json.telefone, $json.email, $json.telefone_hmac, $json.contato_hash, $json.politica_versao ] }}"
         }
@@ -502,7 +502,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Os últimos 10 turnos, lidos do banco (o site nunca manda o histórico); a mensagem da pessoa já sem o contato (trava 136).\nSELECT ml.chat_site_historico($1::uuid) AS h;",
+        "query": "-- Os últimos 10 turnos, lidos do banco (o site nunca manda o histórico); a mensagem da pessoa já sem o contato (trava 136).\nSELECT ml.chat_site_historico(NULLIF($1, '')::uuid) AS h;",
         "options": {
           "queryReplacement": "={{ [ $('Registrar a mensagem').first().json.r.conversa ] }}"
         }
@@ -750,7 +750,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A conferência de saída de sempre (travas 80, 101, 136 e 137): o que falha não sai, e o site recebe só o código.\nSELECT ml.chat_site_conferir_saida($1::uuid, $2) AS s;",
+        "query": "-- A conferência de saída de sempre (travas 80, 101, 136 e 137): o que falha não sai, e o site recebe só o código.\nSELECT ml.chat_site_conferir_saida(NULLIF($1, '')::uuid, $2) AS s;",
         "options": {
           "queryReplacement": "={{ [ $json.conversa, $json.fala ] }}"
         }
@@ -809,7 +809,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Soma o gasto do chat no dia e, só se a vez ainda é desta mensagem, grava a fala (no mordomo, só as ações da lista\n-- fechada, conferidas de novo no banco, trava 137) e solta a vez.\nSELECT ml.chat_site_resposta($1::uuid, $2::bigint, $3, $4, $5::jsonb, ARRAY(SELECT jsonb_array_elements_text($6::jsonb)), ARRAY(SELECT jsonb_array_elements_text($7::jsonb)), $8::numeric) AS g;",
+        "query": "-- Soma o gasto do chat no dia e, só se a vez ainda é desta mensagem, grava a fala (no mordomo, só as ações da lista\n-- fechada, conferidas de novo no banco, trava 137) e solta a vez.\nSELECT ml.chat_site_resposta(NULLIF($1, '')::uuid, NULLIF($2, '')::bigint, $3, $4, NULLIF($5, '')::jsonb, ARRAY(SELECT jsonb_array_elements_text(NULLIF($6, '')::jsonb)), ARRAY(SELECT jsonb_array_elements_text(NULLIF($7, '')::jsonb)), NULLIF($8, '')::numeric) AS g;",
         "options": {
           "queryReplacement": "={{ [ $('Ver a resposta').first().json.conversa, $('Ver a resposta').first().json.mensagem, $('Ver a resposta').first().json.modo, $('Ver a resposta').first().json.fala, JSON.stringify($('Ver a resposta').first().json.acoes), JSON.stringify($('Ver a resposta').first().json.comodos), JSON.stringify($('Ver a resposta').first().json.cenas), String($('Ver a resposta').first().json.custo) ] }}"
         }
@@ -973,7 +973,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A chamada que falhou, a que a verba cortou ou a fala que a conferência segurou: soma o gasto e, só se a vez ainda é\n-- desta mensagem, devolve a mensagem (a chamada conta) e solta a vez (DEC-456). Nada da fala é gravado.\nSELECT ml.chat_site_falhou($1::uuid, $2::bigint, $3::numeric) AS f;",
+        "query": "-- A chamada que falhou, a que a verba cortou ou a fala que a conferência segurou: soma o gasto e, só se a vez ainda é\n-- desta mensagem, devolve a mensagem (a chamada conta) e solta a vez (DEC-456). Nada da fala é gravado.\nSELECT ml.chat_site_falhou(NULLIF($1, '')::uuid, NULLIF($2, '')::bigint, NULLIF($3, '')::numeric) AS f;",
         "options": {
           "queryReplacement": "={{ [ $('Registrar a mensagem').first().json.r.conversa, String($('Registrar a mensagem').first().json.r.mensagem), String(($('Ver a resposta').isExecuted ? $('Ver a resposta').first().json.custo : 0) || 0) ] }}"
         }

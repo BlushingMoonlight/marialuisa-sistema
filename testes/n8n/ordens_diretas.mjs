@@ -67,7 +67,7 @@ caso('a ordem direta roda pelo mesmo caminho do "pode" e diz como desfazer', () 
   assert.deepEqual(c['Guardar a ordem'].main, [[{ node: 'Saiu direto?', type: 'main', index: 0 }]]);
   assert.deepEqual(c['Saiu direto?'].main.map(x => x.map(y => y.node)), [['Preparar a ordem confirmada'], ['Pedir o pode']]);
   assert.match(no('Saiu direto?').conditions.conditions[0].leftValue, /\$json\.o && \$json\.o\.direta === true/);
-  assert.match(no('Guardar a ordem').query, /ml\.guardar_ordem\(\$1, \$2::jsonb, \$3\)/);
+  assert.match(no('Guardar a ordem').query, /ml\.guardar_ordem\(\$1, NULLIF\(\$2, ''\)::jsonb, \$3\)/);
   assert.match(no('Ler as instruções').query, /ml\.catalogo_das_ordens\(\) AS ordens/);
   assert.match(no('Marcar o ponto').query, /\$4 AS desfazivel, \$5 AS ordem_id/);
   assert.match(no('Ver o resultado').query, /ml\.anotar_ordem_direta\(\$3, CASE WHEN \$4 = 'true' THEN '\{"feito": false\}'::jsonb ELSE s\.r END\)/);

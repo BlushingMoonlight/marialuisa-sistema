@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.bora_trabalhar($1::jsonb) AS r;",
+        "query": "SELECT ml.bora_trabalhar(NULLIF($1, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido ] }}"
         }

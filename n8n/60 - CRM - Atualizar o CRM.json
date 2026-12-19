@@ -78,7 +78,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só anota no CRM (DEC-185, trava 53): a regra e as recusas ficam na função.\nSELECT ml.comando_atualizar_crm($1::jsonb) AS r;",
+        "query": "-- Só anota no CRM (DEC-185, trava 53): a regra e as recusas ficam na função.\nSELECT ml.comando_atualizar_crm(NULLIF($1, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.campos ] }}"
         }

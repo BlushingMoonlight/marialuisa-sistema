@@ -170,7 +170,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só os totais na sondagem; a busca fica 7 dias para a frente que nascer dela (DEC-240, DEC-304).\nSELECT ml.gravar_sondagem($1::bigint, $2::jsonb) AS r;",
+        "query": "-- Só os totais na sondagem; a busca fica 7 dias para a frente que nascer dela (DEC-240, DEC-304).\nSELECT ml.gravar_sondagem(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ String($json.sondagem), JSON.stringify($json.busca) ] }}"
         }

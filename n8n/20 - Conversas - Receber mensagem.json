@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O número do WhatsApp vem completo, com o país: com o \"+\", o de fora do Brasil também é reconhecido (DEC-148).\nSELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($3::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
+        "query": "-- O número do WhatsApp vem completo, com o país: com o \"+\", o de fora do Brasil também é reconhecido (DEC-148).\nSELECT ml.normalizar_numero($1) AS pessoa, ml.normalizar_numero($2) AS jean, COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text(NULLIF($3, '')::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
         "options": {
           "queryReplacement": "={{ [ (String($json.pessoa || '').replace(/\\D/g, '').length >= 8 ? '+' + String($json.pessoa).replace(/\\D/g, '') : $json.pessoa), $env.ML_JEAN_WHATSAPP || '', JSON.stringify($json.citados) ] }}"
         }
@@ -225,7 +225,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.receber_e_atender($1, $2, $3::boolean, NULLIF($4, ''), $5, ARRAY(SELECT jsonb_array_elements_text($6::jsonb)), NULLIF($7, ''), NULLIF($8, '')) AS r;",
+        "query": "SELECT ml.receber_e_atender($1, $2, NULLIF($3, '')::boolean, NULLIF($4, ''), $5, ARRAY(SELECT jsonb_array_elements_text(NULLIF($6, '')::jsonb)), NULLIF($7, ''), NULLIF($8, '')) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.hmac_pessoa, $json.hmac_conversa, $json.grupo, $json.texto, $json.tipo, $json.citados, String($('Normalizar os números').first().json.pessoa || ''), $('Ler a mensagem').first().json.nome ] }}"
         }
@@ -453,7 +453,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text($1::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
+        "query": "SELECT COALESCE((SELECT jsonb_agg(ml.normalizar_numero(x)) FROM jsonb_array_elements_text(NULLIF($1, '')::jsonb) AS t(x)), '[]'::jsonb) AS citados;",
         "options": {
           "queryReplacement": "={{ [ $json.numeros ] }}"
         }
@@ -1045,7 +1045,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A transcrição no teto (DEC-239): os segundos do áudio e o custo pelo preço por minuto, no diário. A que deu erro entra\n-- sem custo; o áudio mudo que a OpenAI transcreveu vazio conta, porque ela cobra. Se a gravação falhar, o passo para (trava 65).\nSELECT ml.registrar_transcricao($1::integer, NULLIF($2, '')::bigint, $3) AS uso;",
+        "query": "-- A transcrição no teto (DEC-239): os segundos do áudio e o custo pelo preço por minuto, no diário. A que deu erro entra\n-- sem custo; o áudio mudo que a OpenAI transcreveu vazio conta, porque ela cobra. Se a gravação falhar, o passo para (trava 65).\nSELECT ml.registrar_transcricao(NULLIF($1, '')::integer, NULLIF($2, '')::bigint, $3) AS uso;",
         "options": {
           "queryReplacement": "={{ [ String(Math.max(0, parseInt($('Ler a mensagem').first().json.segundos, 10) || 0)), /^[0-9]{1,18}$/.test(String(($('Decidir').first().json.r || {}).contato_id || '')) ? String($('Decidir').first().json.r.contato_id) : '', ($('Transcrever o áudio').first().json || {}).error ? 'falhou' : 'ok' ] }}"
         }

@@ -95,7 +95,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.api_receber_evento($1, $2::jsonb, $3::integer, $4) AS r;",
+        "query": "SELECT ml.api_receber_evento($1, NULLIF($2, '')::jsonb, NULLIF($3, '')::integer, $4) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
         }

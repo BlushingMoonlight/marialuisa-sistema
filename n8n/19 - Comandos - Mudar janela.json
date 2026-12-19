@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.mudar_janela(NULLIF($1, '')::bigint, $2::jsonb) AS r;",
+        "query": "SELECT ml.mudar_janela(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.missao_id, $json.janela ] }}"
         }

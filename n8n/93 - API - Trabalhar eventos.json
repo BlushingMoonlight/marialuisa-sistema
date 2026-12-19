@@ -245,7 +245,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois de o 30 avisar todos (DEC-272, trava 91): os leads saem da fila com os dados da pessoa. Se o 30 falhou, este nó\n-- não roda, e os leads voltam a ser lidos em 10 minutos.\nSELECT ml.leads_avisados($1::jsonb) AS avisados;",
+        "query": "-- Depois de o 30 avisar todos (DEC-272, trava 91): os leads saem da fila com os dados da pessoa. Se o 30 falhou, este nó\n-- não roda, e os leads voltam a ser lidos em 10 minutos.\nSELECT ml.leads_avisados(NULLIF($1, '')::jsonb) AS avisados;",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($('Separar os leads').all().map(i => String(i.json.lead_id))) ] }}"
         }

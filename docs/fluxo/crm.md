@@ -442,6 +442,9 @@ flowchart TD
 - **As mensagens do Jean:** uma, a resposta ao aviso ("é a mesma" ou "não é"), ou a frase dele contando quem é o
   número. **Mensagens do Jean do pedido ao fim: 1.** Sem a frase dele, nada se junta, por mais que bata. A ordem
   entra no catálogo das ordens (`manuais/ordens.json`, travado) no PR que constrói.
+  Quando o Jean escreve de um jeito que cabe em mais de uma ordem e ela pergunta com opções numeradas, o número que ele
+  responde também vale, dentro dos 15 minutos da pergunta, com os números (a sugestão, a junção, o final) e a pessoa que
+  ele mesmo escreveu; senão, ela pede a frase com o número (DEC-498). Continua uma mensagem dele, mais a do número.
 - **O que se junta** (a pessoa que já existe é a principal, como no HubSpot e no Salesforce):
   - o número novo passa a ser o do contato que já existe, com o histórico de antes, como na DEC-356; o número antigo
     fica como segundo número da pessoa, embaralhado, só para o "pare" e para reconhecê-la, e ela escreve só no novo
