@@ -142,8 +142,10 @@ gasto e as outras travas.
 
 - Os horários partem em 3 a janela da empresa: sem a janela do Jean, a cerca grava a padrão (DEC-263) só nos dias
   úteis, das 8h às 19h, sem o sábado (a menor mudança: as faixas da janela já existiam). No sábado e no domingo,
-  nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). Os feriados contam como
-  dia útil.
+  nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). O feriado nacional não é
+  dia útil (DEC-501): os fixos (1º/1, 21/4, 1º/5, 7/9, 12/10, 2/11, 15/11, 20/11 e 25/12) e a Sexta-feira da Paixão,
+  calculada pela Páscoa (`ml.feriado_nacional`); nele, nenhuma abordagem nova sai, nenhuma cabe no dia e nenhuma frente
+  pesquisa nem abre o lote. Carnaval e Corpus Christi são ponto facultativo e contam como dia útil (Q-193).
 - O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário
   (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
   (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira
@@ -193,7 +195,8 @@ flowchart TD
 - A abertura do nicho (DEC-418, trava 126): a do roteiro que o Jean aprovou para aquele nicho (`ml.roteiros`, DEC-105),
   na versão que vale, só depois de ela ter saído pelo menos uma vez numa prospecção (`ml.abertura_do_nicho`): a de
   dentista só para dentista, a de psicóloga só para psicóloga. A A vai a metade do lote e a B à outra, como na
-  prospecção; a escolha da Analista vale se for uma das duas. A versão nova do roteiro espera sair numa prospecção
+  prospecção; a escolha da Analista vale se for uma das duas e se o roteiro ainda for o que ela viu no pedido (o pedido
+  guarda o roteiro; com outra versão testada no meio, a escolha é recusada, `roteiro_mudou`, DEC-501). A versão nova do roteiro espera sair numa prospecção
   antes de a empresa usar. Nada se inventa: nicho sem abertura testada não recebe abordagem (o lote para com
   `sem_abertura`).
 - Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
@@ -460,7 +463,7 @@ mais velhos, pelo menos 50). O sinal conta nas 2 janelas seguidas: as respostas 
 para sair (2 ou mais por janela) acima do dobro da base; quem escreveu e pediu para sair conta só como saída. O sinal
 que espera mais de 7 dias sai, e a conta mede de novo. O 83, de hora em hora, pede a análise do sinal, uma por vez,
 só com a cerca ligada, o conjunto de testes dela publicado e verba, pelo Batch ou pelo 06. O banco confere o que volta
-e aplica a mudança de dado: a escolha de uma abertura aprovada da mesma cerca (que o 78 passa a usar) ou a pausa do
+e aplica a mudança de dado: a escolha de uma das aberturas do roteiro do nicho que ela viu no pedido (que o 78 passa a usar) ou a pausa do
 trabalho novo da frente (sem pesquisa nem lote até a data, no máximo 14 dias; as respostas a quem escreveu e a fila
 seguem). Na data de conferir (de 7 a 30 dias), a abertura fica só com 25 contatos depois, o sinal pelo menos 10%
 melhor e o contrapeso sem piorar; senão, volta. A pausa acaba na data, mesmo que a conta não rode. O Jean é avisado pelo 30 só com o número, a frente e o estado; o texto fica na

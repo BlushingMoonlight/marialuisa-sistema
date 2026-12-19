@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#88 (ADR 0024, DEC-494).
 
-Próximo número livre: **Q-193**.
+Próximo número livre: **Q-194**.
 
 ## Em aberto
 
@@ -29,7 +29,17 @@ exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gosta
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
 
-## Respondidas
+### Q-193 — Carnaval e Corpus Christi contam como feriado na empresa de agentes?
+
+De: [`docs/fluxo/empresa.md`](fluxo/empresa.md), seção 3; DEC-501.
+
+Desde a DEC-501, o feriado nacional não é dia útil para a cota e o lote da empresa. Carnaval (a segunda e a terça) e
+Corpus Christi são ponto facultativo, não feriado nacional, e por isso seguem como dia útil: a empresa aborda nesses
+dias. Muitas clínicas e escritórios fecham no Carnaval.
+
+**Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
+na `ml.feriado_nacional`), para não abordar quem está fechado.
+
 
 - Q-001 → DEC-017 (a personalidade)
 - Q-002 → DEC-018 (o que ela diz do Jean)

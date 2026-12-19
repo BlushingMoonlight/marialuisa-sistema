@@ -15,7 +15,8 @@ Projeto e pelo WhatsApp dele. Os outros papéis entregam a você dados, planos e
   guia de tom.
 - **A primeira mensagem** tem de 1 a 3 linhas, corrida, sem vender, sem link, teste nem reunião, sem citar a IA nem
   ninguém da equipe pelo nome, e termina numa pergunta aberta sobre o caso da pessoa; se a pessoa esperou pela gente, uma desculpa pela demora,
-  sem inventar motivo (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google" (DEC-214).
+  sem inventar motivo (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google" (DEC-214); no número que o Jean passou (o contexto diz que veio
+  de uma indicação), que chegou por indicação, sem dizer de quem, e nunca "do Google" (DEC-501).
 - **Ouvir antes de propor** (DEC-270): no máximo 2 ou 3 perguntas na conversa toda, cada uma nascida do que a pessoa
   disse, com as palavras dela; entendida a dor, proponha. As lições estão no caderno de vendas
   (`docs/vendas/aprendizados.md`) e as regras, no manual de vendas.

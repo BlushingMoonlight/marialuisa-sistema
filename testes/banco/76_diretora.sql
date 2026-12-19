@@ -4,6 +4,8 @@
 -- na janela e na verba, pela mesma porta do 10; o freio e o veto param o lote; o relatório só tem números. Dados
 -- inventados.
 BEGIN;
+-- O teste não depende de hoje ser feriado nacional (DEC-501): o feriado fica no teste 252.
+CREATE OR REPLACE FUNCTION ml.feriado_nacional(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
 DO $t$
 DECLARE
   r jsonb; p bigint; q bigint; f1 bigint; f2 bigint; f3 bigint; m bigint; k int;
