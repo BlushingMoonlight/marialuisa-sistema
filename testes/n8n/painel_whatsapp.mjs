@@ -51,7 +51,7 @@ caso('as ligações: a lista e a IA levam à mesma leitura; o resto vai ao Jean 
 
 caso('a leitura: só a ml.painel_whatsapp, com a credencial do 17, até 10 segundos, e a falha continua', () => {
   const p = no('Ler o painel');
-  assert.match(p.parameters.query, /SET LOCAL statement_timeout = '10s';\nSELECT ml\.painel_whatsapp\(\$1::boolean\) AS p;$/);
+  assert.match(p.parameters.query, /SET LOCAL statement_timeout = '10s';\nSELECT ml\.painel_whatsapp\(NULLIF\(\$1, ''\)::boolean\) AS p;$/);
   assert.equal(p.parameters.options.queryReplacement, "={{ [ $json.pela === 'lista' ? 'true' : 'false' ] }}");
   assert.equal(p.credentials.postgres.id, 'WBPjA2uUcyoa1Lpm');
   assert.equal(p.onError, 'continueRegularOutput');

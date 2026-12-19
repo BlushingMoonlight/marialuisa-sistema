@@ -136,7 +136,7 @@ caso('o 30: o artigo pelo primeiro nome, só nos avisos ao Jean; o nome dos dois
 });
 caso('o 72: o lead da Supervisora vai ao 30 com de quem é (ml.com_quem_do_aviso, DEC-316)', () => {
   const w72 = ler('72 - Empresa - Supervisionar');
-  assert.match(no(w72, 'Decidir').parameters.query, /SELECT ml\.com_quem_do_aviso\(ml\.decidir_supervisao\([^]*\),\s*\$1::bigint, NULLIF\(\$2, ''\)::bigint\) AS d;/);
+  assert.match(no(w72, 'Decidir').parameters.query, /SELECT ml\.com_quem_do_aviso\(ml\.decidir_supervisao\([^]*\),\s*NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint\) AS d;/);
   assert.match(no(w72, 'Avisar o Jean (30)').parameters.workflowInputs.value.detalhe, /\$json\.d\.detalhe/);
 });
 caso('o 21: o "precisa do Jean" passa pela ml.aviso_de_negocio na gravação', () => {
@@ -188,7 +188,7 @@ caso('o 17: "liga" e "desliga" um touch point, pelo nome fixo, esperando o pode 
   assert.deepEqual(prep({ comando: 'mudar_touch_point', campos: { acao: 'ligar', nome: 'rxsync.retomada' } }), { acao: 'ligar', nome: 'rxsync.retomada' });
   assert.deepEqual(liga(w17, 'É o 73?', 1), ['É o touch point?']);
   assert.deepEqual(liga(w17, 'É o touch point?', 0), ['Mudar o touch point']);
-  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(\$1::jsonb\) AS t\) s;/);
+  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(NULLIF\(\$1, ''\)::jsonb\) AS t\) s;/);
   const fim = t => rodar(no(w17, 'Contar o touch point').parameters.jsCode, {}, { t })[0].json.texto;
   assert.equal(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: true }), 'Liguei rxsync.retomada.');
   assert.match(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: false }), /só age quando o tudo da marca/);

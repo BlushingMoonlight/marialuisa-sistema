@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT COALESCE(jsonb_agg(CASE WHEN e->>'tipo' = 'grupo' THEN e->>'numero' ELSE ml.normalizar_numero(e->>'numero') END ORDER BY o), '[]'::jsonb) AS normalizados FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS t(e, o);",
+        "query": "SELECT COALESCE(jsonb_agg(CASE WHEN e->>'tipo' = 'grupo' THEN e->>'numero' ELSE ml.normalizar_numero(e->>'numero') END ORDER BY o), '[]'::jsonb) AS normalizados FROM jsonb_array_elements(NULLIF($1, '')::jsonb) WITH ORDINALITY AS t(e, o);",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify($json.contatos) ] }}"
         }
@@ -94,7 +94,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r;",
+        "query": "SELECT ml.comando_criar_missao(NULLIF($1, '')::jsonb, NULLIF($2, '')::jsonb, $3) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.briefing, $json.contatos, $json.mensagem ] }}"
         }

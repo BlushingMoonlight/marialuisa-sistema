@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.trocar_modelo($1::jsonb) AS r;",
+        "query": "SELECT ml.trocar_modelo(NULLIF($1, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido ] }}"
         }

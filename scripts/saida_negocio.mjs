@@ -111,7 +111,7 @@ export function montar(destinos) {
     }, {
       id: idDe(gravar), name: gravar, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, y], executeOnce: true,
       parameters: { operation: 'executeQuery',
-        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements($1::jsonb) x;',
+        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements(NULLIF($1, \'\')::jsonb) x;',
         options: { queryReplacement: `={{ [ JSON.stringify($('${separar}').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
       credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
     }, {

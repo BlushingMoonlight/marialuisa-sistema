@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.decidir_plano($1::jsonb) AS r;",
+        "query": "SELECT ml.decidir_plano(NULLIF($1, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido ] }}"
         }
