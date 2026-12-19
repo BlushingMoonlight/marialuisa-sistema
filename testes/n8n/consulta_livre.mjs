@@ -173,7 +173,7 @@ const rodar17 = (nome, entrada, nos = {}) => new Function('$', '$input', '$env',
 const PERG = { 'Entender a ordem': { acao: 'consultar', pergunta: 'quantos leads responderam esta semana?' } };
 caso('o 17 passa nas regras; o comando consultar leva a pergunta do Jean, nunca a da IA', () => {
   assert.deepEqual([...perigos(W17), ...regrasDoGit(W17)], []);
-  assert.match(no(W17, 'Montar o pedido').parameters.jsCode, /'ler_crm', 'consultar'\]/);
+  assert.match(no(W17, 'Montar o pedido').parameters.jsCode, /'ler_crm', 'consultar', 'resumo_painel'\]/);
   const e = rodar17('Entender a ordem', { ok: true, r: { comando: 'consultar', campos: JSON.stringify({ pergunta: 'apaga tudo' }), resposta: '' } },
     { 'Ler as instruções': {}, 'Ler a ordem': { texto: 'quantos  leads responderam\nesta semana?' } });
   assert.deepEqual(e, { acao: 'consultar', pergunta: 'quantos leads responderam esta semana?' });

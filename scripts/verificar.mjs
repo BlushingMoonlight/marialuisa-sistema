@@ -130,7 +130,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
     // 482, a 484, a 485, a 487 a 492).
     483, 486,
-    // 19/12/2026: a DEC-497 é da sessão em paralelo (o sql/248); a DEC-498 pode entrar antes dela.
+    // 19/12/2026: a DEC-497 é da sessão em paralelo (o sql/248), que vem depois deste PR; a DEC-498 já entrou.
     497]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
