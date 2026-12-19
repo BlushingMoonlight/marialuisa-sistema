@@ -5,12 +5,15 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (460)
+## Decisões (462)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-494 | Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe | — |
+| DEC-493 | Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3 | — |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa | sql/245; trava 129 |
+| DEC-491 | A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191) | sql/244; trava 143; workflow 30 |
+| DEC-490 | A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é | sql/244; trava 67; trava 146 |
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
 | DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
@@ -20,7 +23,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
 | DEC-480 | O aviso da correção diz quando do outro lado pode ser um robô | sql/236; trava 103, 129; workflow 21 |
 | DEC-479 | O material que acompanhava a resposta retida pelo compromisso sai junto quando o Jean a solta | sql/235; trava 57 |
-| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) | trava 143 |
+| DEC-478 | A frase do roteiro quando a Revisora segura duas vezes na prospecção (só o fluxo) (mudou em parte: DEC-490, DEC-491) | trava 143 |
 | DEC-477 | A "Gravar a resposta" do 21 roda os passos na ordem em que estão escritos | trava 135 |
 | DEC-476 | Como a pessoa chegou: a pergunta só conta com a resposta que a leva na fila, e a visão com o mesmo "ligado" do CRM | sql/234; trava 135 |
 | DEC-475 | Como a pessoa chegou, construído: a pergunta que não saiu, a visão da consulta livre e os touch points prontos para ligar (mudou em parte: DEC-476) | sql/233; trava 87, 122, 135 |
@@ -94,7 +97,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
-| DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem | — |
+| DEC-401 | Os PDFs da AVX vão pela biblioteca de material, e o manual diz qual cabe a quem (mudou em parte: DEC-493) | — |
 | DEC-400 | No chat do suporte, o que ela não sabe vai ao Jean antes de qualquer resposta | sql/183; trava 114; workflow 21; workflow 30; workflow 73 |
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
@@ -216,7 +219,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
-| DEC-264 | As tarefas do Jean ficam só na saas-standards#2; aqui fica o detalhe (mudou em parte: DEC-494) | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
@@ -470,7 +472,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (145)
+## Travas (146)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -616,6 +618,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 140 | A AVX só prospecta empresas, nos nichos da AVX da lista e nas cidades que o Jean der, e só com o `avx.prospeccao` ligado: o "criar missão" recusa a prospecção (…) | banco, Projeto |
 | 141 | A Revisora nunca deixa passar a outra marca: o juiz responde, em toda mensagem sorteada, a regra dura `marca_certa`; na dúvida, não; o não pede reescrita e (…) | banco |
 | 142 | Depois da segunda retenção da Revisora na prospecção, nada que a IA escreveu sai sem o Jean ou sem passar de novo pela Revisora: o aviso mostra a pergunta, as (…) | banco e n8n |
-| 143 | A frase do roteiro depois da segunda retenção da Revisora na prospecção: sai só uma frase já aprovada do roteiro da missão, na versão do contato e da marca da (…) | banco e n8n, a construir |
+| 143 | A frase do roteiro depois da segunda retenção da Revisora na prospecção: sai só uma frase já aprovada do roteiro da missão, da marca da conversa, como está (…) | banco e n8n |
 | 144 | Para fora, um nome só: nenhuma abertura sai com "Maria Luísa", o nome interno: o gatilho `roteiro_nome_para_fora` guarda toda abertura do roteiro só com (…) | banco |
 | 145 | Nenhum lote espera para sempre: encerrar a missão, por qualquer caminho, fecha os lotes dela que esperavam, e a correção da trava 103 sem o "pode" do Jean em 2 (…) | banco |
+| 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |

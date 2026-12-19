@@ -1,5 +1,9 @@
 # Plano: a Maria como funcionária de todos os negócios
 
+> **Concluído, histórico.** Este plano já foi construído; o texto abaixo é o de 04/12/2026 e não foi atualizado. O que
+> ele diz que "ainda não entrou" (como a DEC-226) já entrou, e o `avxautomacao-sistema` que ele cita foi apagado em
+> 09/12/2026. O estado de hoje está em [`docs/indice.md`](../indice.md) e em [`docs/contexto.md`](../contexto.md).
+
 Para o Jean, o orquestrador (a sessão do `saas-standards`) e as sessões que vão construir cada parte. Escrito em
 04/12/2026, a pedido do Jean, **só como plano**: este documento não liga nada e não muda código, workflow nem SQL. Ele
 junta as 17 decisões do Jean (DEC-246), as respostas dele às questões da primeira versão e a regra dos avisos

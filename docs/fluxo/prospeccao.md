@@ -362,9 +362,11 @@ flowchart TD
 
 ### 6.2 A frase do roteiro quando a Revisora segura duas vezes (DEC-478, trava 143)
 
-**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478); a construir.** Até a
-construção, nada muda no que roda e continua valendo a seção 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora
-na prospecção, hoje nada sai e a conversa fica parada até ele responder ou até a espera curta das 2 horas.
+**Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478) e construídos**
+(`sql/244` e o aviso do 30; DEC-491). As frases entram no roteiro numa versão nova aprovada pelo Jean (as
+`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro (os de hoje), nada muda e vale a seção
+6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
+conversa ficava parada até ele responder ou até a espera curta das 2 horas.
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
 missão**, se houver uma que caiba no momento da conversa, e o Jean é avisado do que saiu. Nunca sai texto novo nem
@@ -373,39 +375,58 @@ texto que a IA escreveu ou adaptou: só a frase como o Jean a aprovou no roteiro
 
 ```mermaid
 flowchart TD
-  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> B{pode sair algo a este contato? sem opt-out, não saiu, não esquecido, sem bloqueio, conversa não segurada, sem o parar tudo}
+  A[a 2ª reprovação da Revisora numa conversa de prospecção] --> B{pode sair algo a este contato? fora da lista não responde, sem opt-out, não saiu, não esquecido, sem bloqueio, conversa não segurada, sem o parar tudo}
   B -- não --> Z[como a seção 6.1: nada sai]
   B -- sim --> C{o código reconhece o momento pela última mensagem da pessoa, sem a IA? lista fechada de momentos}
   C -- não reconhece --> Z2[como a seção 6.1: a escalada retida e o aviso ao Jean]
-  C -- reconhece --> D{o roteiro aprovado da missão, na versão deste contato e da marca desta conversa, tem a frase desse momento?}
+  C -- reconhece --> D{a versão atual do roteiro aprovado da missão, da marca desta conversa, tem a frase desse momento?}
   D -- não tem --> Z2
   D -- tem --> E{essa frase já saiu a este contato? ou já saiu uma frase do roteiro nesta conversa hoje?}
   E -- já saiu --> Z2
   E -- não --> F{na janela da missão e no horário do contato?}
   F -- não --> Z2
-  F -- sim --> G[a frase vai à fila como está no roteiro; o 22 confere a saída de sempre]
-  G -- o 22 segura --> Z2
-  G -- sai --> H[aviso ao Jean: a pergunta da pessoa, as duas retidas, as regras e a frase do roteiro que saiu]
-  H --> I[(a escalada retida fica registrada como respondida pela frase do roteiro; a espera curta das 2 horas não sai)]
+  F -- sim --> G[a frase vai à fila como está no roteiro; a escalada fica respondida pela frase]
+  G --> H[aviso ao Jean: a pergunta da pessoa, as duas retidas, as regras e a frase posta na fila]
+  H --> J{o 22 confere a saída de sempre}
+  J -- sai --> I[(a escalada fica respondida pela frase do roteiro; a espera curta das 2 horas não sai)]
+  J -- segura ou descarta --> K[(a escalada volta a esperar o Jean, com a espera das 2 horas valendo, como a seção 6.1)]
 ```
 
 | Passo | Lê | Grava | Sai |
 | --- | --- | --- | --- |
 | A 2ª reprovação (o 24, o 21) | a última mensagem da pessoa, a missão, o roteiro do contato (a versão e a marca), as frases que já saíram a ele | o diário (o momento reconhecido e qual frase, sem o texto da pessoa) | nada ainda |
 | A frase cabe (o banco, sem a IA) | a lista fechada de momentos (as palavras fixas), as frases por momento do roteiro aprovado | a fila (a frase como está no roteiro), a marca de que a frase saiu a este contato | a frase, pelo 22, com a conferência de saída de sempre |
-| O aviso (o 30) | a escalada retida, a frase que saiu | a escalada como respondida pela frase do roteiro | o aviso ao Jean, uma vez por retenção |
+| O aviso (o 30) | a escalada retida, a frase posta na fila | a escalada como respondida pela frase do roteiro | o aviso ao Jean, uma vez por retenção: "pus na fila a frase..." |
+| O 22 segura ou descarta a frase | a marca da frase que saiu (a mensagem) | a escalada de volta a `esperando`, sem a `frase_roteiro_em` | nada; a espera das 2 horas da seção 6.1 vale de novo |
 
-- **Só frase aprovada:** a frase vem do roteiro que o Jean aprovou (DEC-105), na versão que o contato recebeu, e da marca
+- **Só frase aprovada:** a frase vem do roteiro que o Jean aprovou (DEC-105), na versão atual do roteiro da missão (a
+  que o `trocar_briefing` pôs nela), e da marca
   da conversa (trava 82). Ela sai como está escrita, sem a IA trocar uma palavra; o roteiro nunca muda pelo que o contato
   escreveu (trava 37).
+- **Os momentos e as frases (DEC-491):** `cumprimento` (só "oi", "boa tarde", "pois não", "como posso lhe
+  ajudar", "em que posso ajudar"), `nao_e_comigo` ("não sou eu que vejo isso", "isso é com o dono", sem o número de quem
+  decide, contado sem os separadores, sem o nome de alguém nem um e-mail, como "é com a Ana do financeiro" ou "manda
+  e-mail para ...", e sem a recusa junto, como "não temos interesse", "sai da minha lista", "me esquece", "sai fora" ou o
+  "para" no fim) e `robo` (o menu, como "digite 1", ou o formulário, como "nome completo" e "data de nascimento"). Os textos já
+  testados estão no manual de prospecção: a pergunta da abertura do próprio roteiro, "Com quem eu falo sobre isso, e qual
+  o melhor horário?" e a frase do robô da marca (DEC-194, DEC-230). O Jean os aprova na versão do roteiro.
 - **Só quando cabe, e quem decide é o código:** o momento é reconhecido por palavras fixas, de uma lista fechada (a
   aprovada pelo Jean, DEC-478), nunca pela IA. Na dúvida, não reconhece, e fica como a seção 6.1.
 - **Uma vez:** a mesma frase nunca sai duas vezes ao mesmo contato, e sai no máximo uma frase do roteiro por conversa por
   dia por esse caminho.
 - **O resto continua:** a conferência de saída do 22, a janela, o horário do contato, o opt-out, a conversa segurada, o
-  "parar tudo" e a trava da apresentação repetida valem como sempre; o 22 segurou, nada sai, e fica como a seção 6.1.
+  "parar tudo" e a trava da apresentação repetida valem como sempre; o 22 segurou ou descartou, nada sai, e a escalada
+  volta a esperar o Jean como a seção 6.1 (a espera das 2 horas vale; a mesma frase não é tentada de novo).
+- **O robô (DEC-194, DEC-373, DEC-481):** a frase do robô vai só ao primeiro menu ou formulário. À resposta automática
+  de ausência ou de saudação e ao segundo robô seguido, nada sai (o 21 descartaria a frase na mesma execução, depois do
+  aviso): fica a seção 6.1. Se o 22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2
+  horas não sai, porque ela nunca vai ao contato marcado como robô (trava 129): só o Jean responde. É o desenho
+  aprovado: a espera curta é uma frase para pessoa, e o robô só recebe a frase do robô.
+- **A fila do 21:** a resposta nova do 21 tira da fila o que dela ainda não saiu (DEC-346), menos a frase do roteiro
+  desta retida, que fica até sair; se a pessoa escrever de novo antes, a conversa andou, a frase sai da fila e a
+  escalada volta a esperar o Jean.
 - **O Jean sempre sabe:** o aviso diz o que a pessoa escreveu (marcado como texto de terceiro), as duas respostas retidas,
-  as regras e a frase do roteiro que saiu.
+  as regras e a frase do roteiro posta na fila, e que, se o 22 a segurar, a escalada volta a esperar.
 - **Mensagens do Jean:** nenhuma para a frase sair; o aviso só informa. Se ele quiser dizer mais, o recado avulso (DEC-125).
 - **Fora daqui:** as outras conversas de negócio (o orçamento, os clientes, a secretária) continuam com a seção 6.1 e a
   DEC-259.
