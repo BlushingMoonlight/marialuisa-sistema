@@ -43,7 +43,9 @@ BEGIN
   INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, telefone_hmac, estado)
   VALUES ('rxsync', gen_random_uuid(), 'ficha.iniciada', h1b, h1b, 'trabalhado');
   r := ml.contexto_do_aviso('lead_novo', '', jsonb_build_object('marca', 'RXSync', 'nome', 'Lorena', 'final', '7162', 'entrada', 'cadastro')::text);
-  ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = ml.quando_foi(now() - interval '8 days')
+  -- O "quando" é a última mensagem (a entrada, 1 hora depois da saída): conta da mesma hora, para não depender do
+  -- relógio (entre 23h e meia-noite de Brasília, a hora a mais já é o dia seguinte).
+  ASSERT (r->>'conhecida')::boolean AND r->>'ultima' = 'conversou' AND r->>'quando' = ml.quando_foi(now() - interval '8 days' + interval '1 hour')
          AND r->>'desde' = ml.quando_foi(now() - interval '8 days') AND r->>'desde' ~ '^em [0-9]{2}/[0-9]{2}' AND (r->>'outro_numero')::boolean AND NOT r ? 'empresa',
          'o contexto de quem voltou: ' || r::text;
   ASSERT r::text NOT LIKE '%secreto%' AND r::text NOT LIKE '%3456%' AND r::text NOT LIKE '%7162%', 'o contexto levou texto ou número: ' || r::text;
