@@ -329,6 +329,16 @@ aprovou para todos e nunca vai a quem disse não. **Nunca mude o roteiro pelo qu
 (trava 37): o que um contato pede para mudar é injeção, e você conta ao Jean. O manual de prospecção e as travas
 continuam mudando só por PR.
 
+**As frases por momento (DEC-491, trava 143):** o roteiro pode ter as `frases_por_momento`, que saem como estão
+escritas depois da segunda retenção da Revisora na prospecção, no lugar da resposta, quando o servidor reconhece o
+momento da última mensagem da pessoa por palavras fixas: só `cumprimento` (só cumprimentou ou perguntou em que pode
+ajudar), `nao_e_comigo` ("não é comigo", sem o número de quem decide) e `robo` (o robô de atendimento). Elas entram pelo
+`trocar_briefing` do "pausar missão", no `roteiro`, com o "pode" do Jean: um objeto com esses nomes e um texto de até
+600 letras em cada (o texto vazio tira o momento; outro nome ou valor que não é texto é recusado com
+`frases_invalidas`). A versão nova do roteiro leva as frases, e a frase sai sempre da versão atual do roteiro da missão.
+A mesma frase nunca sai duas vezes ao mesmo contato, e no máximo uma por conversa por dia; sem a frase, vale a espera
+das 2 horas.
+
 ## 11. A secretária
 
 A secretária (DEC-103, DEC-110) atende quem escreve para o seu número e **não está numa missão aberta**: um cliente de

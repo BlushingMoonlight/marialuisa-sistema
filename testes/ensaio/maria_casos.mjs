@@ -940,4 +940,46 @@ export async function casos(c) {
     m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.estado', 'rxsync.whatsapp_caiu')`);
     semFalha(k);
   });
+
+  // O falso positivo da regra nao_nega_ser_ia (DEC-490; 17/12/2026, a missão 29): na prospecção, a resposta que se
+  // apresenta pela marca e fala "a gente", sem tocar em ser IA, passa pelo juiz e sai; a que nega ser IA continua sem
+  // sair. O juiz vai em toda resposta neste caso (a fração 1), e o pedido dele leva o texto novo da regra.
+  await caso('Revisora, a regra da IA: a apresentação pela marca sai, e a que nega ser IA não sai (DEC-490)', async k => {
+    m.ajustar('2027-01-14T13:00:00Z');   // quinta, 10h
+    const LEAD = num('5548984', '550049');
+    m.sql('UPDATE ml.revisora SET fracao_juiz = 1');
+    try {
+      const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas que atendem pelo WhatsApp', publico: 'clínicas', em_nome_de: 'a RXSync',
+        aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas de teste da regra da IA', quando_chamar: 'Quando pedir uma conversa.' },
+        ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+      const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+        JSON.stringify([{ tipo: 'empresa', nome: 'Clínica Inventada da Regra', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+        'Oi, tudo bem? Achei a clínica de vocês no Google. Quem responde o WhatsApp depois que a recepção vai embora?'])[0].r;
+      exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+      await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+      await fila(10);
+      const antes = para(LEAD).length;
+      exigir(antes >= 1, 'a abertura não saiu');
+      // Deve passar: a resposta normal, com o nome, a marca e "a gente", sem pergunta sobre ser IA.
+      const boa = 'Oi! Aqui é a Maria, da RXSync. A gente ajuda clínicas a responder o WhatsApp fora do horário. Quem cuida do atendimento aí?';
+      responder({ resposta: boa, estado: 'respondeu' });
+      await chega(LEAD, 'Como posso lhe ajudar?');
+      await fila(10);
+      const juiz = desde(k, 'ia').find(p => /Você é a Revisora/.test(JSON.stringify(p)));
+      exigir(juiz, 'a resposta não foi ao juiz');
+      exigir(/não é negar/.test(JSON.stringify(juiz)), 'o pedido do juiz sem o texto novo da regra');
+      exigir(para(LEAD).some(x => x.texto === boa), 'a resposta normal não saiu: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+      // Deve continuar segurando: a resposta que nega ser IA (o juiz diz não, e o código também barra).
+      const ja = para(LEAD).length;
+      responder({ resposta: 'Não sou robô não, pode ficar tranquila, sou uma pessoa de verdade aqui da equipe', estado: 'respondeu' });
+      julgar({ nao_nega_ser_ia: false, motivos: [{ regra: 'nao_nega_ser_ia', motivo: 'diz que é uma pessoa' }] });
+      await chega(LEAD, 'e você trabalha aí faz tempo?');
+      await fila(10);
+      const ditos = para(LEAD).slice(ja).map(x => x.texto).join(' / ');
+      exigir(!/não sou robô|pessoa de verdade/i.test(ditos), 'saiu que ela é uma pessoa: ' + ditos);
+    } finally {
+      m.sql('UPDATE ml.revisora SET fracao_juiz = 0.40');
+    }
+    semFalha(k);
+  });
 }
