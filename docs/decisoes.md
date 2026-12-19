@@ -4,8 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-496**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-497**. A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
+
+19/12/2026. Pedido do orquestrador (a conferência da fila da saas-standards#88). **Completa a DEC-319 e a DEC-333**
+(trava 101), **a DEC-342** (a indicação do Jean segue livre), **a DEC-460** (a recusa a frio entre as marcas, que o fluxo
+descrevia e o código não tinha) e **a DEC-475 e a DEC-476** (trava 135). `sql/247`; teste
+`testes/banco/247_prospeccao_sem_o_jean_e_pergunta_unica.sql`. Nada liga nem desliga; nenhum dado de contato muda.
+
+- **O Jean fora do "pode dizer":** a `ml.comando_criar_missao` nascia com "o Jean, que cuida pessoalmente da
+  implantação" na RXSync e dependia do gatilho `pode_dizer_sem_o_jean` (`sql/118`) para trocar. Agora grava direto "a
+  equipe da RXSync, que cuida pessoalmente da implantação" (a AVX já gravava a dela, `sql/223`); só o negócio sem marca
+  segue como estava. O acerto único passa pela `ml.sem_o_jean` toda missão da RXSync ou da AVX que ainda cita o Jean, e
+  troca na AVX a frase da RXSync (as missões feitas entre o `sql/221` e o `sql/223`) pela da AVX. A conferência de
+  saída (`ml.cita_o_jean`) e o manual não mudam; os outros textos que saem para contato da RXSync ou da AVX já eram
+  sem o Jean (`sql/118`, `sql/126`, `sql/129`, `sql/240`).
+- **A recusa cruzada a frio:** a `ml.contato_da_outra_marca(número, negócio)` é verdadeira para quem tem contato
+  gravado (não apagado nem esquecido) na outra marca, pela marca ou pelo negócio de interesse. A lista da prospecção
+  da RXSync recusa quem já é da AVX, e a da AVX quem já é da RXSync, com o motivo `contato_da_outra_marca` (na lista
+  inteira e no "pular recusados"). A pessoa que o Jean nomeia (`indicacao_jean`) e o pedido de demonstração passam. O
+  envio de cada mensagem não repete a conferência: quem entra na outra marca depois de a lista ser aprovada fica no
+  limite já aceito (a mesma pessoa, o mesmo número, uma conversa ativa só: `ja_em_missao_ativa`).
+- **A pergunta "como chegou" única:** a resposta retida (pelo compromisso, por exemplo) que leva a pergunta passa a
+  contar como perguntada. Antes, a linha não era gravada; o Jean soltava a resposta, a pergunta chegava, e a resposta
+  seguinte da pessoa perguntava de novo. Se a retida não sai (descartada, ou a conversa andou e o "pode" a descarta),
+  vale a regra da pergunta que não saiu da DEC-475: a resposta seguinte pergunta, uma vez só.
 
 ## DEC-495 — Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean
 
