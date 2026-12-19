@@ -273,3 +273,5 @@ jobs:
         run: node testes/n8n/ler_o_manual.mjs
       - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)
         run: node testes/n8n/valor_vazio.mjs
+      - name: A resposta automática não chama a IA (DEC-500)
+        run: node testes/n8n/automatica_sem_ia.mjs

@@ -4,8 +4,36 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-500**. A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-501**. A DEC-500 é da resposta automática sem a IA (o `sql/251`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-500 — A resposta automática não chama a IA, e as pontas do #303 e do #264
+
+19/12/2026. Pedido do orquestrador (as Pendências do #251, do #303 e do #264). **Completa a DEC-424, a DEC-481 e a
+DEC-482** (travas 129 e 80) **e muda em parte a DEC-272** (a frase do lead novo). `sql/251` e o 21; nada liga nem
+desliga; nenhum dado muda. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.25.
+
+- **A IA não é chamada para a resposta automática:** a resposta era gerada e descartada logo depois (o gasto à toa da
+  Pendência do #251). O 21 confere antes do pedido à IA (o nó "Pular a IA?", a `ml.calar_antes_da_ia`), com o mesmo
+  teste da DEC-481 (o texto pronto e a hora); no lugar do sinal de pessoa da IA, o sinal de pessoa do próprio texto
+  (`ml.texto_de_pessoa`: a primeira pessoa, o interesse, o pedido para sair ou parar, o "número errado", o "engano", o
+  pedido para ligar ou chamar, a pergunta se é robô, o "sim" e o passado). Calada, o que acontece depois é o mesmo de
+  antes. Na dúvida, a IA é chamada, e o "É resposta automática?" de depois dela confere de novo, com o sinal dela.
+- **A espera das retidas** (`ml.esperas_das_retidas`) decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto
+  pronto, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto.
+- **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`, DEC-353) não conta a resposta automática: a entrada
+  marcada nunca; a de texto pronto ainda sem a marca, só depois de 3 minutos (o tempo de o 21 conferir); e a automática
+  não esconde a pessoa que escreve logo depois.
+- **A frase de espera e o campo por preencher:** a conferência de saída do 21 não vê o que entra na fila por outro
+  caminho (a espera curta do 93 e da retida, as respostas prontas do banco). O 22 confere antes da fila, de qualquer
+  origem (`ml.desmentidos_na_fila`): o campo por preencher fica retido com o motivo `marcador`, e o Jean recebe o aviso
+  da mensagem retida, com o "pode" que a solta; a que o Jean soltou sai como está.
+- **A pessoa no passado não é texto pronto:** "Estava fora do horário de atendimento, desculpe. Atendemos sim." era
+  ausência pelo padrão forte. Com "estava", "estive", "fiquei" (e os plurais), o texto não é automático; o da empresa
+  fala no presente ou no futuro.
+- **O lead sem mensagem fica sem frase** (`ml.anotar_lead_do_evento`): a especialidade do mini teste não vira mais a
+  frase "especialidade X", como se a pessoa tivesse escrito. Sem mensagem, a frase fica vazia, e o aviso sai sem o
+  "Escreveu".
 
 ## DEC-499 — O resumo do painel pelo WhatsApp do Jean, construído e desligado
 

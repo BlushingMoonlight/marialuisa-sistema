@@ -33,7 +33,9 @@ caso('o 21 guarda a foto que chegou, antes de esperar o silêncio', () => {
   assert.equal(w21.connections['Seguir com a Maria?'].main[0][0].node, 'Ler as fotos');
   assert.equal(w21.connections['Seguir depois da Supervisora?'].main[0][0].node, 'Ler as fotos');
   assert.deepEqual(w21.connections['Seguir depois da Supervisora?'].main[1], []);
-  assert.equal(w21.connections['Ler as fotos'].main[0][0].node, 'Montar o pedido');
+  // Entre as fotos e o pedido, a conferência da resposta automática antes da IA (DEC-500): o "não" segue ao pedido.
+  assert.equal(w21.connections['Ler as fotos'].main[0][0].node, 'Pular a IA?');
+  assert.equal(w21.connections['Calar antes da IA?'].main[1][0].node, 'Montar o pedido');
   const l = no(w21, 'Ler as fotos');
   assert.match(l.parameters.query, /ml\.tirar_fotos_da_vez/);
   assert.equal(l.onError, 'continueRegularOutput');
