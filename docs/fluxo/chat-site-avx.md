@@ -143,7 +143,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |
-| O resumo do dia | uma linha: as conversas no site e quantas deixaram o contato | o resumo de sempre (DEC-262) |
+| O resumo do dia | uma linha: as conversas no site e quantas deixaram o contato, só no dia com conversa (DEC-502) | o resumo de sempre (DEC-262) |
 
 ## 7. As travas (136 e 137, DEC-458)
 
@@ -167,7 +167,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
    `avxautomacao#85` (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes do PR deste
    fluxo; na construção, o PR daqui (o banco e o 98) entra antes do PR do chat no site, e os dois se citam.
 3. O manual: uma parte curta do chat do site no `manuais/negocio_avx.md` (DEC-456), escrita a partir do jeito que já
-   existe, por PR; o Jean aprova o texto no PR.
+   existe, por PR; o Jean aprova o texto no PR (saiu, DEC-502, com a linha do chat no resumo do dia).
 4. O Jean liga o `avx.chat_site` e o `avx.mordomo_demo`.
 
 ## 9. Mensagens do Jean

@@ -4,8 +4,33 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-500**. A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-503**. A DEC-500 e a DEC-501 ficam com as sessões em paralelo de 19/12/2026; a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-502 — O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence
+
+19/12/2026. As pendências do #278, do #279 e do #304, passadas pelo orquestrador. **Completa a DEC-456, a DEC-459 e a
+DEC-485.** `sql/253`; workflow 30 (dois textos novos); `manuais/negocio_avx.md`; travas 103 e 145; testes
+`testes/banco/253_chat_no_resumo_e_correcao_vencida.sql` e `testes/n8n/resumos.mjs`.
+
+- **A parte do chat no manual** (passo 3 da seção 8 de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), Q-178): o
+  mesmo concierge da ficha, até 3 perguntas, uma por vez, pelos ambientes e pelas categorias do simulador; o nome e o
+  telefone ou o e-mail na primeira ou na segunda resposta, com a equipe continuando por lá; nunca o WhatsApp nem número no
+  chat (o padrão do site); com o "[contato recebido]", agradecer e não pedir de novo; a reunião como sempre, pelo contato
+  deixado. O Jean aprova o texto no PR. Os touch points `avx.chat_site` e `avx.mordomo_demo` continuam desligados.
+- **O resumo do dia:** com conversa no chat do site no dia, a `ml.resumos_a_mandar` leva o `chat_site` (a
+  `ml.chat_site_do_dia`: as conversas e quantas deixaram o contato), e o 30 escreve uma linha, só com os números. Sem
+  conversa, nada muda.
+- **A limpeza e o aviso técnico do dia** já estavam no ar desde a DEC-459 (o 02 chama a `ml.chat_site_limpar`; o 98
+  devolve o `chat_site_teto`, que o 30 escreve), e nada mudou neles.
+- **A correção na "Ler estado":** o lote que espera o "pode" da trava 103 aparece como `correcao` (a `ml.tipo_do_lote`),
+  e não como `recado`, o tipo gravado, que fica igual.
+- **A correção que vence:** a `ml.vencer_reservas` do 09 devolve o aviso `correcao_vencida` de cada correção que caiu em
+  2 dias úteis, só com o apelido do contato; o 09 já manda ao 30 cada aviso que ela devolve. Muda a DEC-485, que não
+  avisava (a pendência do #304): a resposta segurada caía sem sair, e o Jean não ficava sabendo.
+- **Fica de fora:** levar a conversa do site à conversa da pessoa na marca AVX (Q-179, respondida pela DEC-456). O fluxo
+  não diz onde essa conversa entra, e gravá-la como mensagens do WhatsApp mexeria na resposta única e nas contagens; vai
+  às Pendências do PR.
 
 ## DEC-499 — O resumo do painel pelo WhatsApp do Jean, construído e desligado
 
@@ -327,6 +352,8 @@ data; a frase ficava no "ver" do 73).
   número, o apelido, a saída, o tipo e a data, sem texto de terceiro.
 
 ## DEC-485 — Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis
+
+Mudada em parte pela DEC-502 (a correção que vence avisa o Jean).
 
 18/12/2026. Pedido do Jean (os problemas vistos em produção em 17 e 18/12/2026), com o ok dele para a limpeza.
 `sql/241`; workflow 09 (pela `ml.vencer_reservas`, sem mudar o workflow); travas 103 e 145; teste

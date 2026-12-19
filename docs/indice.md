@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (467)
+## Decisões (468)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-502 | O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence | sql/253; trava 103, 145; workflow 30 |
 | DEC-499 | O resumo do painel pelo WhatsApp do Jean, construído e desligado | sql/250; trava 70; trava 87 |
 | DEC-498 | O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número | sql/249; trava 133 |
 | DEC-497 | O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora | sql/248; trava 141 |
@@ -22,7 +23,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
 | DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
-| DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis | sql/241; trava 103, 145; workflow 09 |
+| DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis (mudou em parte: DEC-502) | sql/241; trava 103, 145; workflow 09 |
 | DEC-484 | Para fora, só "Maria": as aberturas perdem o "Luísa" | sql/240; trava 144 |
 | DEC-482 | A resposta com um campo por preencher não sai, em toda conversa | sql/237; trava 80; workflow 21 |
 | DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
