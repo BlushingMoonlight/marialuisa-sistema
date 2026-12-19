@@ -741,7 +741,7 @@ chegam à Maria pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos
 `contato.importacao` (a importação), com a origem "site da AVX" e a data original. Ela grava cada um no CRM, sem
 conversa nenhuma: são antigos, e a regra de não incomodar vale. O "ok" de cada aviso só sai depois de o contato estar
 gravado, e é ele que a fila da AVX conta como entregue antes de apagar o banco de lá (o plano da AVX,
-`avxautomacao-sistema#107`).
+`avxautomacao-sistema#107`, repositório apagado em 09/12/2026).
 
 ```mermaid
 flowchart TD
@@ -813,7 +813,7 @@ com dígitos (quando houver) e o e-mail; a `origem` com o canal, a página e as 
 pedido do titular, o aceite do WhatsApp e a versão do texto. A mensagem não vai.
 
 **O que o plano de encerramento da AVX pergunta a este PR** (`avxautomacao-sistema`, `docs/planos/encerramento.md`,
-seções 3 e 4):
+seções 3 e 4; repositório apagado em 09/12/2026):
 
 - **O aviso de cada entrada:** sai pelo Resend da Maria (a credencial "Resend (aviso de reserva)", com o remetente do
   domínio dela), ao e-mail do Jean, e não ao `sac@` da AVX; a chave do Resend da AVX não é usada aqui.
