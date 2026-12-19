@@ -1,5 +1,9 @@
 # Plano: a Maria como funcionária de todos os negócios
 
+> **Concluído, histórico.** Este plano já foi construído; o texto abaixo é o de 04/12/2026 e não foi atualizado. O que
+> ele diz que "ainda não entrou" (como a DEC-226) já entrou, e o `avxautomacao-sistema` que ele cita foi apagado em
+> 09/12/2026. O estado de hoje está em [`docs/indice.md`](../indice.md) e em [`docs/contexto.md`](../contexto.md).
+
 Para o Jean, o orquestrador (a sessão do `saas-standards`) e as sessões que vão construir cada parte. Escrito em
 04/12/2026, a pedido do Jean, **só como plano**: este documento não liga nada e não muda código, workflow nem SQL. Ele
 junta as 17 decisões do Jean (DEC-246), as respostas dele às questões da primeira versão e a regra dos avisos
@@ -20,7 +24,7 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
 11, 13, 14, 16, 17c e 19. Um touch point continua a construir: o `rxsync.indicacao` (o PR 17c); o `jean.tudo` foi
 construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
-o Jean faz à mão fica nos documentos; a lista é a saas-standards#2.
+o Jean faz à mão fica nos documentos; a lista é a saas-standards#88.
 
 ## 1. O que o Jean decidiu
 
@@ -908,7 +912,7 @@ O FAQ público de cada site sai do mesmo arquivo, das respostas com `site: sim`,
 ## 10. Os PRs, em ordem
 
 Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. O que o Jean faz para ligar cada um
-(a coluna "Como liga") é o detalhe; a lista é a saas-standards#2 (ADR 0015, DEC-264). Os números de DEC, Q, trava, SQL
+(a coluna "Como liga") é o detalhe; a lista é a saas-standards#88 (ADR 0024, DEC-494). Os números de DEC, Q, trava, SQL
 e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 ### Fase 0: os defeitos de hoje (independentes, podem ir já)

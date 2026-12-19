@@ -10,7 +10,7 @@ DEC-192), os testes 45 e 46, da missão 5 (DEC-195, DEC-196), o 47, da revisão 
 onde conferir. No fim, o quadro para marcar. O que depende do lado do negócio (os casos das clínicas do RXSync, a ficha da AVX,
 o chat do site, a mensagem que o negócio pede e o `pessoa.saiu`) e o painel de TV ficam de fora: são testados no par de
 PRs que liga cada um. Para o Jean e para o orquestrador, que confere os resultados. Este roteiro é
-o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#2 (ADR 0015, DEC-264).
+o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#88 (ADR 0024, DEC-494).
 
 ## Antes de começar
 

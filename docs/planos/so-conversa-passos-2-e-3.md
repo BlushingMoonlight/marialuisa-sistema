@@ -34,7 +34,7 @@ Ou seja, **o código dos passos 2 e 3 está pronto e nasceu desligado**. Os dois
 
 ## O que falta
 
-Só o que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#2):
+Só o que é do Jean, quando ele quiser (o detalhe; a lista é a saas-standards#88):
 
 1. **Ligar a consulta livre:** pelo Projeto, pedir "liga o geral.consulta_livre" e aprovar o comando "mudar um touch
    point" (o 81). É o passo 4 da seção 3.7 do fluxo.

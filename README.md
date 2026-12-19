@@ -3,7 +3,7 @@
 A Maria Luísa, a agente do Jean, que trabalha para os negócios dele em quatro papéis (a secretária dele, a contratada
 pela RXSync, a contratada pela AVX e a empresa dela, de prospecção e venda; ADR 0014 do `saas-standards`). O Jean dá as
 ordens pelo Projeto do Claude e pelo WhatsApp dele; ela conversa com os contatos pelo WhatsApp dela, e os negócios
-falam com ela só pela API dela. Privado.
+falam com ela só pela API dela. Público de propósito, sem dado de terceiro.
 
 ## Onde está cada coisa
 
