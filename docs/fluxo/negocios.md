@@ -1248,8 +1248,8 @@ flowchart TD
 **Nada espera para sempre (DEC-485, trava 145):** a resposta segurada neste lote é uma correção, não um recado do Jean
 (o recado dele nasce liberado e sai na hora, DEC-097), mesmo que o lote seja do tipo recado. Sem o "pode" em 2 dias
 úteis, ela cai sem sair (a mensagem descartada com o motivo `correcao_vencida`, pela `ml.vencer_reservas` do 09, de 15
-em 15 minutos), como a confirmação de reunião (trava 56); o Jean não recebe aviso novo, porque já recebeu o da
-correção. Encerrar a missão, por qualquer caminho, fecha os lotes dela que ainda esperavam (o de abertura com "aprovar
+em 15 minutos), como a confirmação de reunião (trava 56), e o Jean recebe o aviso `correcao_vencida`, só com o apelido
+do contato (DEC-502). Na "Ler estado", o lote que espera aparece como `correcao`, e não como recado (DEC-502). Encerrar a missão, por qualquer caminho, fecha os lotes dela que ainda esperavam (o de abertura com "aprovar
 antes", a correção), com a mensagem descartada como `missao_encerrada`; ficam o agradecimento e a confirmação de reunião
 que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 
