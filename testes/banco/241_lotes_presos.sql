@@ -1,6 +1,6 @@
 -- Teste: nenhum lote fica esperando para sempre (DEC-485, travas 103 e 145). A missão encerrada fecha os lotes que
 -- esperavam, sem mandar nada (nem a recusa da reserva) e sem mexer no agradecimento; a correção sem o "pode" do Jean
--- em 2 dias úteis cai sem sair, pela ml.vencer_reservas do 09; a correção nova continua esperando. Dados inventados.
+-- em 2 dias úteis cai sem sair, pela ml.vencer_reservas do 09 (com o aviso da DEC-502, no teste 253); a correção nova continua esperando. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -47,7 +47,8 @@ BEGIN
   ASSERT ml.vencer_correcoes() = 0, 'a correção nova venceu';
   ASSERT (SELECT NOT liberado AND NOT recusado FROM ml.lotes WHERE id = lc2), 'a correção nova não espera mais';
   UPDATE ml.lotes SET criado_em = now() - interval '5 days' WHERE id = lc2;
-  SELECT count(*) INTO n FROM ml.vencer_reservas();
+  -- Desde a DEC-502, a correção vencida avisa o Jean (correcao_vencida), nunca como reunião.
+  SELECT count(*) FILTER (WHERE aviso = 'reuniao_vencida') INTO n FROM ml.vencer_reservas();
   ASSERT n = 0, 'a correção vencida virou aviso de reunião';
   ASSERT (SELECT recusado FROM ml.lotes WHERE id = lc2), 'a correção de 5 dias não venceu';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'correcao_vencida' FROM ml.mensagens WHERE id = resp), 'a mensagem da correção vencida';

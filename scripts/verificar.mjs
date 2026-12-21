@@ -129,9 +129,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
     // 482, a 484, a 485, a 487 a 492).
     483, 486,
-    // 19/12/2026: a DEC-500 a 502 são das sessões em paralelo de 19/12 (a 500 e a 501 já entraram; a 502 é do #316,
-    // enquanto ele não entra); a DEC-503 é a do #225.
-    500, 501, 502]);
+    // 21/12/2026: a DEC-503 (#225), a 504 (#319) e a 505 (#320) são dos PRs abertos, enquanto eles não entram.
+    503, 504, 505]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
