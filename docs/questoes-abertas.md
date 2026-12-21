@@ -29,17 +29,6 @@ exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gosta
 quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
 RXSync, e sem dizer "garante" nem prometer resultado).
 
-### Q-193 — Carnaval e Corpus Christi contam como feriado na empresa de agentes?
-
-De: [`docs/fluxo/empresa.md`](fluxo/empresa.md), seção 3; DEC-501.
-
-Desde a DEC-501, o feriado nacional não é dia útil para a cota e o lote da empresa. Carnaval (a segunda e a terça) e
-Corpus Christi são ponto facultativo, não feriado nacional, e por isso seguem como dia útil: a empresa aborda nesses
-dias. Muitas clínicas e escritórios fecham no Carnaval.
-
-**Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
-na `ml.feriado_nacional`), para não abordar quem está fechado.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -233,6 +222,7 @@ na `ml.feriado_nacional`), para não abordar quem está fechado.
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 - Q-191 → DEC-491 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão, aprovada no fluxo da DEC-478 e construída)
 - Q-192 → DEC-495 ("painel" e as perguntas parecidas trazem o resumo novo; a lista dos touch points passa a ser "touch points", como a sugestão)
+- Q-193 → DEC-505 (Carnaval, a segunda e a terça, e o Corpus Christi contam como feriado na empresa de agentes, como a sugestão)
 - Q-194 → DEC-504 (o que fica da conversa do site com o contato: o texto inteiro, sem o telefone e o e-mail, por 6 meses, como as outras conversas; o esquecer apaga junto)
 - Q-195 → DEC-504 (a Maria lê a conversa do site quando a pessoa continua pelo WhatsApp: só a mais recente, os últimos 10 turnos, só na AVX)
 

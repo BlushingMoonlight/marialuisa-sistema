@@ -145,7 +145,8 @@ gasto e as outras travas.
   nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). O feriado nacional não é
   dia útil (DEC-501): os fixos (1º/1, 21/4, 1º/5, 7/9, 12/10, 2/11, 15/11, 20/11 e 25/12) e a Sexta-feira da Paixão,
   calculada pela Páscoa (`ml.feriado_nacional`); nele, nenhuma abordagem nova sai, nenhuma cabe no dia e nenhuma frente
-  pesquisa nem abre o lote. Carnaval e Corpus Christi são ponto facultativo e contam como dia útil (Q-193).
+  pesquisa nem abre o lote. A segunda e a terça de Carnaval e o Corpus Christi, ponto facultativo, contam como feriado
+  também, pela mesma conta da Páscoa (a resposta do Jean de 21/12/2026, DEC-505); a quarta-feira de Cinzas é dia útil.
 - O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário
   (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
   (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira

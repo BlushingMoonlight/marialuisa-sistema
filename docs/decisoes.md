@@ -4,8 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-505**. A DEC-504 é a do fluxo da conversa do site com o contato. A DEC-503 (o lembrete de indicação, #225) e a DEC-505 (o Carnaval e o Corpus Christi, com o `sql/254`, #320) são de PRs abertos, reservadas enquanto eles não entram; contando com elas, a próxima a pegar é a DEC-506. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-506**. A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-505 — Carnaval e Corpus Christi contam como feriado na empresa de agentes
+
+21/12/2026. Resposta do Jean à Q-193 ("sim, os dois", como a sugestão). **Mudou em parte a DEC-501.** `sql/254`; trava
+126; teste `testes/banco/254_carnaval_e_corpus_christi.sql`.
+
+- **A segunda e a terça de Carnaval e o Corpus Christi não são dia útil** para a cota e o lote da empresa, como a
+  Sexta-feira da Paixão: a `ml.feriado_nacional` passa a contar os três, pela Páscoa (48 e 47 dias antes e 60 dias
+  depois, a mesma conta da `ml.domingo_de_pascoa`). Nesses dias, nenhuma primeira mensagem da empresa sai, nenhuma
+  abordagem nova cabe e nenhuma frente pesquisa nem abre o lote, pelos mesmos caminhos da DEC-501 (a
+  `ml.horario_de_abordagem`, a `ml.abordagens_livres_hoje` e a `ml.frente_abre_lote`), que não mudam.
+- São ponto facultativo, não feriado da lei; contam porque muitas clínicas e escritórios fecham neles, e a empresa não
+  aborda quem está fechado. A quarta-feira de Cinzas continua dia útil.
+- O nome da função fica, para nada que a chama mudar. O CRM (DEC-193) continua contando o dia útil como antes, e as
+  respostas e o que o Jean manda saem como sempre.
+- A Q-193 passa para "Respondidas". O fluxo: [`fluxo/empresa.md`](fluxo/empresa.md), seção 3.
 
 ## DEC-504 — Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp
 
@@ -61,6 +77,9 @@ DEC-485.** `sql/253`; workflow 30 (dois textos novos); `manuais/negocio_avx.md`;
   às Pendências do PR.
 
 ## DEC-501 — O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção
+
+**Mudou em parte pela DEC-505:** a segunda e a terça de Carnaval e o Corpus Christi também contam como feriado na
+empresa (a resposta do Jean à Q-193).
 
 19/12/2026. Pedido do Jean (as pendências do #248 e do #263, e a decisão dele de 19/12/2026 sobre o número que ele
 passou). `sql/252`; travas 18 e 126; workflows 21, 70, 74, 76 e 86.
