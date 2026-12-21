@@ -1067,7 +1067,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência espera a aprovação do Jean, Q-193; DEC-503) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
@@ -1720,6 +1720,55 @@ retida ("porque tinha um campo por preencher"), ou a escalada retida com o `gera
 entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) segue só
 com o conhecimento da marca ligado.
 
+### 3.25 A resposta automática nas pontas que faltavam, sem corte antes da IA (DEC-500)
+
+Pendências do #251, do #303 e do #264, corrigidas no `sql/251`. Completa a seção 3.24. O 21 não muda. Nada liga nem
+desliga.
+
+```mermaid
+flowchart TD
+  A[mensagem do contato] --> B[o 21: o silêncio, a supervisão, as fotos]
+  B --> F[o pedido à IA, como antes: toda mensagem]
+  F --> G{"É resposta automática? (3.24)<br/>com o sinal de pessoa da IA"}
+  H[o 93: a espera das retidas] --> I{"a mensagem é automática?<br/>marcada, ou o texto pronto inteiro, sem sobra,<br/>com a hora e sem sinal de pessoa"}
+  I -- sim --> I1[sem a espera]
+  I -- "não ou na dúvida" --> I2[a espera sai]
+  J[o 93: o aviso 'respondeu'] --> K{"a entrada é automática?"}
+  K -- "marcada" --> L[nunca avisa]
+  K -- "texto pronto ainda sem a conferência" --> M[espera 3 minutos]
+  K -- não --> N[avisa, como antes]
+  O[o 22: antes da fila, de qualquer origem] --> P{"campo por preencher?"}
+  P -- sim --> Q["fica retida (marcador), e o Jean recebe o aviso da mensagem retida"]
+  P -- não --> R[a fila de sempre]
+```
+
+- **Sem corte antes da IA:** a IA continua sendo chamada para toda mensagem, e o "É resposta automática?" de depois
+  dela confere com o sinal dela (3.24). O corte antes da IA (o "Pular a IA?") saiu na revisão, pela trava 129: sem o
+  sinal da IA, o texto sozinho calava pessoas ("Bem-vindo ao consultório, já temos sistema.", "Fora do horário de
+  atendimento 👎", "Fora do horário de atendimento. Segunda às 10h."). Economizar uma chamada de IA não vale calar uma
+  pessoa.
+- **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com", o nome vai
+  até a primeira pontuação; o que a pessoa escreve depois sobra, e o texto não é pronto.
+- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, sem
+  sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da
+  hora, ganha a espera; o emoji e o dia depois do "fora do horário" sobram.
+- **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`): a entrada marcada como automática nunca conta; a de texto
+  pronto ainda sem a marca espera 3 minutos (o tempo de o 21 conferir); e a automática não esconde a pessoa que escreve
+  logo depois dela.
+- **O campo por preencher na fila do 22:** o que entra na fila sem passar pela conferência de saída do 21 (a espera
+  curta do 93 e da retida, as respostas prontas do banco) é conferido antes da fila
+  (`ml.desmentidos_na_fila`): o campo entre colchetes ou entre chaves duplas fica retido com o motivo `marcador`, e o
+  Jean recebe o aviso da mensagem retida ("porque tinha um campo por preencher"), com o "pode" que a solta. A que o
+  Jean soltou sai como está.
+- **A pessoa no passado não é texto pronto:** "Estava fora do horário de atendimento, desculpe. Atendemos sim." é uma
+  pessoa ("estava", "estive", "fiquei" e os plurais). O texto pronto da empresa fala no presente ou no futuro
+  ("Desculpe, estamos fora do horário de atendimento" continua automático).
+- **O lead sem mensagem fica sem frase:** o evento de lead que chega sem mensagem (o mini teste, com só a especialidade
+  escolhida) entra em `ml.leads_novos` com a frase vazia; antes, ficava "especialidade X", como se a pessoa tivesse
+  escrito. O aviso ao Jean sai sem o "Escreveu".
+- **Mensagens do Jean:** nenhuma nova. Ele deixa de receber o "respondeu" da resposta automática e passa a receber o
+  aviso da mensagem retida quando um campo por preencher chegaria à fila por outro caminho.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1737,8 +1786,6 @@ com o conhecimento da marca ligado.
 
 ## Questões abertas para o Jean
 
-- **Q-193:** aprovar o texto de referência do lembrete de indicação (seção 3.14, DEC-503), montado só do roteiro do
-  check-in, do Anexo V e do caminho do painel; a sugestão está na Q-193 de [`questoes-abertas.md`](../questoes-abertas.md).
 - A AVX prospecta só empresas, só pelo `avx.prospeccao` e só nos nichos dela (DEC-462, que substitui a DEC-336), e o
   ramo da AVX saiu do 94 (DEC-337).
 

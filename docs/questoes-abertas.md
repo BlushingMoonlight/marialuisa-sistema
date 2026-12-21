@@ -15,18 +15,16 @@ Próximo número livre: **Q-194**.
 
 ## Em aberto
 
-### Q-193 — Aprovar o texto de referência do lembrete de indicação
+### Q-193 — Carnaval e Corpus Christi contam como feriado na empresa de agentes?
 
-De: DEC-503; [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14.
+De: [`docs/fluxo/empresa.md`](fluxo/empresa.md), seção 3; DEC-501.
 
-O lembrete do check-in do 30º dia não tem texto fixo (a Q-150, DEC-503): a Maria escreve do jeito dela, a partir dos
-fatos da R-045 do conhecimento da RXSync. O exemplo que acompanha a R-045 foi montado só do que já está aprovado (o
-roteiro do check-in no `manuais/clientes_rxsync.md`, os itens 1 e 3 do Anexo V dos Termos e o caminho Conta › Indicar
-uma clínica), sem palavra nova: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de
-indicação no painel: quando a clínica indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis."
-Falta o Jean aprovar esse exemplo (ou corrigir) antes de ligar o `rxsync.indicacao`, que segue desligado (trava 87).
+Desde a DEC-501, o feriado nacional não é dia útil para a cota e o lote da empresa. Carnaval (a segunda e a terça) e
+Corpus Christi são ponto facultativo, não feriado nacional, e por isso seguem como dia útil: a empresa aborda nesses
+dias. Muitas clínicas e escritórios fecham no Carnaval.
 
-**Sugestão:** aprovar como está; a correção, se houver, entra num PR do `rxsync-sistema` (a R-045), nunca aqui.
+**Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
+na `ml.feriado_nacional`), para não abordar quem está fechado.
 
 ## Respondidas
 
@@ -179,7 +177,7 @@ Falta o Jean aprovar esse exemplo (ou corrigir) antes de ligar o `rxsync.indicac
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 - Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens saiu depois, no `sql/181`, DEC-398)
-- Q-150 → DEC-503 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync)
+- Q-150 → DEC-503 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync; o texto de referência aprovado pelo Jean em 21/12/2026)
 - Q-151 → DEC-414 (um jeito só de dar uma falha como resolvida: o da Maria, que a RXSync já segue desde a `DEC-346` e a `DEC-349` de lá; nada muda na Maria)
 - Q-152 → DEC-406 (o que pede o "pode" quando a Maria só conversa: a tabela da seção 2.1 do `docs/fluxo/conversa.md`)
 - Q-153 → DEC-407 (o desfazer volta a última ordem direta, em até 24 horas, com o grupo do item contrário)

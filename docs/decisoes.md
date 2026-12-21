@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-504**. A DEC-500 a 502 são das sessões em paralelo de 19/12/2026; a DEC-503 é o lembrete de indicação (o #225, que não usou o `sql/254`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-504**, que já está com o PR aberto #319 (o fluxo da conversa do site com o contato): a próxima sem dono é a DEC-505. A DEC-502 é do PR aberto #316 (o chat do site no manual e no resumo do dia), reservada enquanto ele não entra; a DEC-503 é o lembrete de indicação (o #225, que não usou o `sql/254`). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503; a 436 também ficou sem uso).
 
 ## DEC-503 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
@@ -19,18 +19,85 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **O texto de referência, montado só do que já está aprovado** (o roteiro do check-in do manual
   `manuais/clientes_rxsync.md`, os itens 1 e 3 do Anexo V e o caminho do painel), é o exemplo que a R-045 traz: "Que
   bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel: quando a clínica
-  indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis." É só o exemplo da ideia, e **espera a
-  aprovação do Jean** (a Q-193); nenhuma palavra nova foi inventada.
+  indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis." É só o exemplo da ideia, e **o Jean
+  o aprovou como está em 21/12/2026**; nenhuma palavra nova foi inventada.
 - **Nada muda no limite:** o dinheiro continua só das regras gravadas no banco (trava 85); a Maria não promete o mês
   antes dos 7 dias, não calcula valor nem prazo e não diz "garante". Sem texto fixo, não há trava nova.
 - **O `pediu_link` é "a Maria mandou o link oficial"**, confirmado pelo Jean: conta quando sai a mensagem dela com o
   link oficial de contratar (a leitura da DEC-396, sem mudança).
 - **O `rxsync.indicacao` continua desligado** (trava 87; nasceu desligado no `sql/074`), mesmo com o programa ligado na
   RXSync (rxsync-sistema DEC-427, 19/12/2026): só liga com o "liga rxsync.indicacao" e o "pode" do Jean, depois do
-  Merge do conhecimento (R-045) e da resposta à Q-193. Esta decisão não muda o banco nem workflow (o `sql/254` não foi
+  Merge do conhecimento (R-045). Esta decisão não muda o banco nem workflow (o `sql/254` não foi
   usado).
 - A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
 - Par: o conhecimento da RXSync (R-045, rxsync-sistema#449) dá o Merge antes.
+
+## DEC-501 — O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção
+
+19/12/2026. Pedido do Jean (as pendências do #248 e do #263, e a decisão dele de 19/12/2026 sobre o número que ele
+passou). `sql/252`; travas 18 e 126; workflows 21, 70, 74, 76 e 86.
+
+- **O feriado nacional não é dia útil** na empresa de agentes (muda a DEC-418 nesse ponto): os fixos (1º/1, 21/4, 1º/5,
+  7/9, 12/10, 2/11, 15/11, 20/11 e 25/12) e a Sexta-feira da Paixão, calculada pela Páscoa (`ml.feriado_nacional`; o
+  repositório não tinha a lista). No feriado, nenhuma primeira mensagem da empresa sai (`ml.horario_de_abordagem`),
+  nenhuma abordagem nova cabe no dia (`ml.abordagens_livres_hoje`) e nenhuma frente pesquisa nem abre o lote
+  (`ml.frente_abre_lote`). Carnaval e Corpus Christi são ponto facultativo e seguem como dia útil até o Jean responder
+  a Q-193. O CRM (DEC-193) continua contando o feriado como dia útil.
+- **A escolha da Analista vale só para o roteiro do pedido:** o pedido guarda o roteiro cujas aberturas ela viu
+  numeradas (`ml.analises.roteiro_id`); se outra versão do roteiro do nicho ficou testada antes da resposta, a escolha é
+  recusada (`roteiro_mudou`). O pedido de antes do `sql/252` segue como era.
+- **O 74 sem aberturas e com o nome inteiro do nicho:** a cerca não leva mais aberturas (a DEC-418 já tirou do banco), e o
+  nome do nicho vai até 120 letras, como o do roteiro, para a chave bater com a dele. As notas do 70, do 74, do 76 e do 86
+  deixam de falar das aberturas da cerca e do teste de legítimo interesse obrigatório.
+- **O número que o Jean passou entra na prospecção** (decisão do Jean em 19/12/2026): o número que ele soube por outro
+  meio, não pelo Google, entra numa prospecção nova com a origem `indicacao_jean`. O servidor grava a origem "o Jean
+  passou, por outro meio (não veio do Google), em DD/MM/AAAA" com o detalhe dele, e a base legal da indicação do Jean (o
+  legítimo interesse, LGPD, art. 7º, IX). A primeira mensagem (a A e a B) continua sem citar o Jean e não diz que achou
+  no Google (`abertura_cita_o_jean`, `abertura_cita_google`). Na conversa, a IA sabe que o número veio de uma indicação
+  e, se perguntarem, diz isso, sem dizer de quem, nunca "do Google" (muda a DEC-214 nesse ponto). Como na DEC-342, o
+  número dele não para no "a frio, uma vez só", na outra marca nem no número de conversa; o opt-out e o apagar a pedido
+  valem como sempre. Fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 3.
+- **Os testes que faltavam do lote:** a A e a B divididas, a escolha A em todo o lote, a cota do dia cheia
+  (`cota_do_dia`) e o nicho sem abertura testada (`sem_abertura`), no `testes/banco/252_feriados_analista_e_numero_do_jean.sql`.
+
+## DEC-500 — A resposta automática nas pontas do #303 e do #264, sem corte antes da IA
+
+19/12/2026. Pedido do orquestrador (as Pendências do #251, do #303 e do #264). **Completa a DEC-424, a DEC-481 e a
+DEC-482** (travas 129 e 80) **e muda em parte a DEC-272** (a frase do lead novo). `sql/251`; o 21 não muda; nada liga
+nem desliga; nenhum dado muda. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.25.
+
+- **O corte antes da IA saiu** (a revisão do PR #317, duas vezes pela trava 129): a ideia era o 21 calar a resposta
+  automática antes do pedido à IA (um nó "Pular a IA?", com uma `ml.calar_antes_da_ia`) e economizar a chamada que hoje
+  é gerada e descartada (a Pendência do #251). Sem o sinal de pessoa da IA, o texto sozinho calava pessoas de verdade:
+  primeiro "Não estamos atendendo representantes" e "Fora do horário de atendimento. Já temos sistema"; depois, pelo
+  nome do lugar no boas-vindas, que engolia até 4 palavras da pessoa, "Bem-vindo à Clínica Sorriso, não precisamos.",
+  "Bem-vindo ao consultório, já temos sistema.", "Obrigado por entrar em contato com a Clínica, dispensamos." e "Olá!
+  Seja bem-vindo à Clínica Exemplo. Já temos.", e ainda "Fora do horário de atendimento 👎" e "Fora do horário de
+  atendimento. Segunda às 10h." (exemplos inventados). O ganho (uma chamada de IA por resposta automática) não vale o
+  risco de calar uma pessoa: a IA continua sendo chamada para toda mensagem, e o "É resposta automática?" de depois
+  dela confere com o sinal dela, como na DEC-481.
+- **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com" da
+  `ml.resposta_automatica` e da `ml.so_texto_pronto`, cada palavra do nome é só letra ou número (`[^[:space:][:punct:]]+`),
+  e não mais qualquer coisa sem espaço; assim o que a pessoa escreve depois da vírgula sobra, e o texto não é pronto.
+- **Só o texto pronto inteiro conta, e o emoji é sobra** (`ml.so_texto_pronto`, na espera das retidas): tirando os
+  padrões fortes e fracos, as saudações, o "desculpe", o "obrigado", o "estamos", o "no momento", o horário (os dias e
+  as horas, só quando o texto diz qual é o horário: "nosso horário de atendimento é", "horário de atendimento:"), a
+  pontuação e os links, não pode sobrar nada. O emoji e o dia depois do "fora do horário" sobram. Na dúvida, é pessoa.
+- **A espera das retidas** (`ml.esperas_das_retidas`) decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto
+  pronto inteiro, sem sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto.
+- **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`, DEC-353) não conta a resposta automática: a entrada
+  marcada nunca; a de texto pronto ainda sem a marca, só depois de 3 minutos (o tempo de o 21 conferir); e a automática
+  não esconde a pessoa que escreve logo depois.
+- **A frase de espera e o campo por preencher:** a conferência de saída do 21 não vê o que entra na fila por outro
+  caminho (a espera curta do 93 e da retida, as respostas prontas do banco). O 22 confere antes da fila, de qualquer
+  origem (`ml.desmentidos_na_fila`): o campo por preencher fica retido com o motivo `marcador`, e o Jean recebe o aviso
+  da mensagem retida, com o "pode" que a solta; a que o Jean soltou sai como está.
+- **A pessoa no passado não é texto pronto:** "Estava fora do horário de atendimento, desculpe. Atendemos sim." era
+  ausência pelo padrão forte. Com "estava", "estive", "fiquei" (e os plurais), o texto não é automático; o da empresa
+  fala no presente ou no futuro.
+- **O lead sem mensagem fica sem frase** (`ml.anotar_lead_do_evento`): a especialidade do mini teste não vira mais a
+  frase "especialidade X", como se a pessoa tivesse escrito. Sem mensagem, a frase fica vazia, e o aviso sai sem o
+  "Escreveu".
 
 ## DEC-499 — O resumo do painel pelo WhatsApp do Jean, construído e desligado
 

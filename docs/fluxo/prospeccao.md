@@ -120,6 +120,30 @@ flowchart TD
   pela SerpAPI", o identificador do lugar, a busca e a data); a base legal é o **legítimo interesse** (LGPD, art. 7º, IX), para uma oferta ligada à atividade da
   própria empresa; quem pede para sair sai para sempre (trava 1). A primeira mensagem não precisa dizer como sair
   (DEC-177).
+- **O número que o Jean passou** (DEC-501; trava 18). O Jean soube de um número por outro meio, não pelo Google (uma
+  feira, um conhecido), e quer que ele entre na prospecção. O fluxo:
+
+  ```mermaid
+  flowchart TD
+    J["O Jean, no Projeto: 'põe este número na prospecção', com o nome e, se quiser, de onde ele soube"] --> P["O Projeto monta o contato com a origem indicacao_jean e a primeira mensagem pelo roteiro"]
+    P --> V{"A primeira mensagem (a A e a B) cita o Jean ou o Google?"}
+    V -->|sim| R["Recusa: abertura_cita_o_jean ou abertura_cita_google; o Projeto reescreve"]
+    V -->|não| S["O servidor grava a origem 'o Jean passou' (a data e o detalhe dele) e a base legal da indicação do Jean"]
+    S --> T["As travas de sempre: o bloqueado, a lista do 'não responde', a missão aberta, o 'sem interesse' de 6 meses, o CRM de 6 meses, a mesma empresa"]
+    T --> F["A primeira mensagem sai na janela e no ritmo, como na prospecção"]
+    F --> C{"Perguntaram de onde veio o número?"}
+    C -->|sim| I["'Chegou por indicação', sem dizer de quem; nunca 'do Google'"]
+  ```
+
+  | Passo | O que entra | O que lê | O que grava |
+  |---|---|---|---|
+  | o "criar missão" (o 10) | o contato com `origem` `indicacao_jean` e o detalhe do Jean; a primeira mensagem | as travas de sempre | o contato com `origem_detalhe` "o Jean passou, por outro meio (não veio do Google), em DD/MM/AAAA: (o detalhe)" e a `base_legal` do legítimo interesse (LGPD, art. 7º, IX), gravadas pelo servidor |
+  | a conversa (o 21) | a mensagem da pessoa | `ml.numero_que_o_jean_passou` | nada a mais: a IA só sabe que o número veio de uma indicação |
+
+  As mensagens do Jean são as de sempre do "criar missão" (o texto e o número, e o "pode" dele). A primeira mensagem
+  continua sem citar o Jean, e sem dizer que achou no Google, porque não achou. Como na pessoa que o Jean nomeia
+  (DEC-342), o número dele não para no "a frio, uma vez só", na outra marca nem no número que só apareceu numa conversa.
+  Quem pede para sair sai para sempre, e o número é apagado a pedido, como todo contato.
 - **Não volta quem já disse não:** quem disse "sem interesse" para aquele negócio não entra numa prospecção do mesmo
   negócio por 6 meses (DEC-103); quem pediu para sair, nunca mais (trava 1).
 - **O "Não me Ligue":** ela não consulta (DEC-024, DEC-103); o risco é maior na prospecção.
