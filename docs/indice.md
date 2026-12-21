@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (469)
+## Decisões (470)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-504 | Fluxo para aprovar: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-501 | O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção | sql/252; trava 18, 126; workflow 21, 70, 74, 76, 86 |
 | DEC-500 | A resposta automática nas pontas do #303 e do #264, sem corte antes da IA | sql/251; trava 129, 80 |
 | DEC-499 | O resumo do painel pelo WhatsApp do Jean, construído e desligado | sql/250; trava 70; trava 87 |
@@ -479,7 +480,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (146)
+## Travas (147)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -629,3 +630,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 144 | Para fora, um nome só: nenhuma abertura sai com "Maria Luísa", o nome interno: o gatilho `roteiro_nome_para_fora` guarda toda abertura do roteiro só com (…) | banco |
 | 145 | Nenhum lote espera para sempre: encerrar a missão, por qualquer caminho, fecha os lotes dela que esperavam, e a correção da trava 103 sem o "pode" do Jean em 2 (…) | banco |
 | 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |
+| 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |

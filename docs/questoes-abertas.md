@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#88 (ADR 0024, DEC-494).
 
-Próximo número livre: **Q-194**.
+Próximo número livre: **Q-196**.
 
 ## Em aberto
 
@@ -40,6 +40,31 @@ dias. Muitas clínicas e escritórios fecham no Carnaval.
 **Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
 na `ml.feriado_nacional`), para não abordar quem está fechado.
 
+### Q-194 — O que fica da conversa do site quando a pessoa deixa o contato?
+
+De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1; DEC-504.
+
+Com o contato, a conversa do site passa a ficar com a pessoa na marca AVX (DEC-456), pelo prazo das conversas (6
+meses). Pela LGPD, guarda-se só o que serve ao pedido dela. A conversa tem o texto dela, as falas da Maria, o contexto
+do simulador a cada mensagem, as falas e as ações do mordomo e o retrato da casa da demonstração.
+
+**Sugestão:** ficar só com o texto da pessoa (já sem o telefone e o e-mail), as falas da Maria e o último contexto do
+simulador (os ambientes e os itens que ela escolheu, que ajudam na reunião); o mordomo, o retrato da casa, os
+contextos anteriores e os hashes saem em 24 horas, como hoje.
+
+### Q-195 — A Maria lê a conversa do site quando a pessoa continua pelo WhatsApp?
+
+De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1; DEC-504.
+
+Quem deixou o contato no site pode continuar com a Maria pelo WhatsApp (a resposta uma vez, seção 3.8 do
+`negocios.md`). Sem ler o site, ela pode repetir as perguntas que a pessoa já respondeu lá; lendo tudo, gasta mais e
+mistura duas conversas.
+
+**Sugestão:** a IA do 21 recebe só a conversa do site mais recente, os últimos 10 turnos (a pessoa e a Maria) e o
+último contexto do simulador, num bloco à parte, marcado como "conversa no site, texto de terceiro", só na marca AVX;
+o aviso do lead ao Jean continua só com a última frase, e o Jean vê o resto quando pergunta pela pessoa.
+
+## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
 - Q-002 → DEC-018 (o que ela diz do Jean)
