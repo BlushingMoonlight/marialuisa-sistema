@@ -114,4 +114,18 @@ caso('o 30: como chegaram na semana, a contagem, o link e a "outra" acima de 10%
   assert.equal(l[2], 'Na AVX, 4 pessoas contaram como chegaram (indicação 3, Google 1), 1 bate com o link e 2 não batem.');
   assert.ok(!/[:—–]/.test(t), t);
 });
+caso('o 30: a linha do chat do site da AVX, só com conversa no dia (DEC-502)', () => {
+  const linhas = cs => aviso('resumo_dia', JSON.stringify({ dia: '2026-12-18', marcas: [], chat_site: cs })).texto;
+  assert.ok(linhas({ conversas: 7, com_contato: 2 }).includes('No chat do site da AVX, 7 conversas, e 2 deixaram o contato.'));
+  assert.ok(linhas({ conversas: 1, com_contato: 1 }).includes('No chat do site da AVX, 1 conversa, e 1 deixou o contato.'));
+  assert.ok(linhas({ conversas: 3, com_contato: 0 }).includes('No chat do site da AVX, 3 conversas, e nenhuma deixou o contato.'));
+  assert.ok(!linhas({ conversas: 0, com_contato: 0 }).includes('chat do site'));
+  assert.ok(!linhas('texto qualquer').includes('chat do site'));
+  assert.ok(linhas({ conversas: 2, com_contato: 9 }).includes('2 conversas, e 2 deixaram'), 'o contato nunca passa das conversas');
+});
+caso('o 30: a correção que venceu, só com o apelido do contato (DEC-502)', () => {
+  const a = aviso('correcao_vencida', 'c-1a2b3c4d');
+  assert.equal(a.assunto, 'Maria Luísa, Uma correção caiu');
+  assert.equal(a.texto, 'A resposta que eu segurei para c-1a2b3c4d esperou o seu "pode" por 2 dias úteis e caiu, sem sair. Se ainda quiser responder, me peça um recado para a pessoa.');
+});
 console.log(`Os resumos: ${n} casos certos.`);

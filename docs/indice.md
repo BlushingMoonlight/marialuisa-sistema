@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (470)
+## Decisões (471)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
+| DEC-502 | O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence | sql/253; trava 103, 145; workflow 30 |
 | DEC-501 | O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção | sql/252; trava 18, 126; workflow 21, 70, 74, 76, 86 |
 | DEC-500 | A resposta automática nas pontas do #303 e do #264, sem corte antes da IA | sql/251; trava 129, 80 |
 | DEC-499 | O resumo do painel pelo WhatsApp do Jean, construído e desligado | sql/250; trava 70; trava 87 |
@@ -25,7 +26,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |
 | DEC-487 | A "Ler estado" mostra o resumo de cada escalada que espera o Jean | sql/243; trava 23; workflow 18 |
-| DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis | sql/241; trava 103, 145; workflow 09 |
+| DEC-485 | Nenhum lote fica esperando para sempre: a missão encerrada fecha os lotes, e a correção vence em 2 dias úteis (mudou em parte: DEC-502) | sql/241; trava 103, 145; workflow 09 |
 | DEC-484 | Para fora, só "Maria": as aberturas perdem o "Luísa" | sql/240; trava 144 |
 | DEC-482 | A resposta com um campo por preencher não sai, em toda conversa | sql/237; trava 80; workflow 21 |
 | DEC-481 | A resposta automática da empresa é vista logo depois da IA e não conta como resposta | sql/237; trava 129; workflow 21 |
