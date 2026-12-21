@@ -11,7 +11,7 @@ Como funciona:
 - o índice da fase é a Issue "Fase 2 — índice" (#8);
 - o que o Jean faz à mão não fica aqui: a lista é a saas-standards#88 (ADR 0024, DEC-494).
 
-Próximo número livre: **Q-194**.
+Próximo número livre: **Q-196**.
 
 ## Em aberto
 
@@ -40,6 +40,7 @@ dias. Muitas clínicas e escritórios fecham no Carnaval.
 **Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
 na `ml.feriado_nacional`), para não abordar quem está fechado.
 
+## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
 - Q-002 → DEC-018 (o que ela diz do Jean)
@@ -232,6 +233,8 @@ na `ml.feriado_nacional`), para não abordar quem está fechado.
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 - Q-191 → DEC-491 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão, aprovada no fluxo da DEC-478 e construída)
 - Q-192 → DEC-495 ("painel" e as perguntas parecidas trazem o resumo novo; a lista dos touch points passa a ser "touch points", como a sugestão)
+- Q-194 → DEC-504 (o que fica da conversa do site com o contato: o texto inteiro, sem o telefone e o e-mail, por 6 meses, como as outras conversas; o esquecer apaga junto)
+- Q-195 → DEC-504 (a Maria lê a conversa do site quando a pessoa continua pelo WhatsApp: só a mais recente, os últimos 10 turnos, só na AVX)
 
 ## Fontes
 
