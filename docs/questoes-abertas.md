@@ -40,30 +40,6 @@ dias. Muitas clínicas e escritórios fecham no Carnaval.
 **Sugestão:** contar a segunda e a terça de Carnaval e o Corpus Christi como feriado também (a mesma conta da Páscoa,
 na `ml.feriado_nacional`), para não abordar quem está fechado.
 
-### Q-194 — O que fica da conversa do site quando a pessoa deixa o contato?
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1; DEC-504.
-
-Com o contato, a conversa do site passa a ficar com a pessoa na marca AVX (DEC-456), pelo prazo das conversas (6
-meses). Pela LGPD, guarda-se só o que serve ao pedido dela. A conversa tem o texto dela, as falas da Maria, o contexto
-do simulador a cada mensagem, as falas e as ações do mordomo e o retrato da casa da demonstração.
-
-**Sugestão:** ficar só com o texto da pessoa (já sem o telefone e o e-mail), as falas da Maria e o último contexto do
-simulador (os ambientes e os itens que ela escolheu, que ajudam na reunião); o mordomo, o retrato da casa, os
-contextos anteriores e os hashes saem em 24 horas, como hoje.
-
-### Q-195 — A Maria lê a conversa do site quando a pessoa continua pelo WhatsApp?
-
-De: [`docs/fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1; DEC-504.
-
-Quem deixou o contato no site pode continuar com a Maria pelo WhatsApp (a resposta uma vez, seção 3.8 do
-`negocios.md`). Sem ler o site, ela pode repetir as perguntas que a pessoa já respondeu lá; lendo tudo, gasta mais e
-mistura duas conversas.
-
-**Sugestão:** a IA do 21 recebe só a conversa do site mais recente, os últimos 10 turnos (a pessoa e a Maria) e o
-último contexto do simulador, num bloco à parte, marcado como "conversa no site, texto de terceiro", só na marca AVX;
-o aviso do lead ao Jean continua só com a última frase, e o Jean vê o resto quando pergunta pela pessoa.
-
 ## Respondidas
 
 - Q-001 → DEC-017 (a personalidade)
@@ -257,6 +233,8 @@ o aviso do lead ao Jean continua só com a última frase, e o Jean vê o resto q
 - Q-190 → DEC-470 (a frase das 2 horas: a espera curta da lista fixa, uma por dia por contato)
 - Q-191 → DEC-491 (os momentos e as frases do roteiro depois da segunda retenção: a lista curta por momento, como a sugestão, aprovada no fluxo da DEC-478 e construída)
 - Q-192 → DEC-495 ("painel" e as perguntas parecidas trazem o resumo novo; a lista dos touch points passa a ser "touch points", como a sugestão)
+- Q-194 → DEC-504 (o que fica da conversa do site com o contato: o texto inteiro, sem o telefone e o e-mail, por 6 meses, como as outras conversas; o esquecer apaga junto)
+- Q-195 → DEC-504 (a Maria lê a conversa do site quando a pessoa continua pelo WhatsApp: só a mais recente, os últimos 10 turnos, só na AVX)
 
 ## Fontes
 

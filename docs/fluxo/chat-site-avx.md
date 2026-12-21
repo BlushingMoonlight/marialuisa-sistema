@@ -8,8 +8,9 @@ cada parte nasce desligada, pelo touch point dela (trava 87): o banco saiu (`sql
 workflow 98 também (`sql/219`, DEC-459), os dois desligados; o mordomo ganhou o papel `mordomo` na tabela de modelos,
 o Haiku com uma fala curta (`sql/226`, DEC-468), antes de ligar o `avx.mordomo_demo`. A pesquisa técnica que sustenta as escolhas fica fora
 do repositório (relatórios de 17/12/2026 sobre o chat, a "casa viva" e o Home Assistant); as fontes estão no PR.
-**A seção 4.1 (onde entra a conversa do site quando a pessoa deixa o contato, DEC-504) está escrita para o Jean
-aprovar; a construção dela só começa depois da aprovação, e o `avx.chat_site` só liga depois de ela sair.**
+**A seção 4.1 (onde entra a conversa do site quando a pessoa deixa o contato, DEC-504) foi aprovada pelo Jean em
+21/12/2026, com as respostas dele sobre o que fica e quem lê (DEC-504) e o pedido de não ser chamada no site; a construção é o próximo passo,
+e o `avx.chat_site` só liga depois de ela sair.**
 
 ## 1. O que o Jean decidiu (17/12/2026)
 
@@ -113,15 +114,15 @@ não sai, e o site recebe só o código. No site, a fala entra só como texto.
   navegador; fechou o site, some. Na volta, conversa nova.
 - **No n8n (a fonte da verdade):** a conversa vive até 6 horas (como o mini teste da RXSync). Sem contato, ela é
   apagada 24 horas depois da última mensagem. Com contato, ela entra na conversa da pessoa na marca AVX, como texto
-  de terceiro, e segue o prazo de guarda de sempre (DEC-456); onde e como, na seção 4.1 (DEC-504, a aprovar).
+  de terceiro, e segue o prazo de guarda de sempre (DEC-456); onde e como, na seção 4.1 (DEC-504).
 - **O "esquecer" e o "pare"** valem como em qualquer conversa da marca, a partir do contato.
 
-### 4.1 A conversa do site com o contato: onde ela entra (DEC-504, a aprovar pelo Jean)
+### 4.1 A conversa do site com o contato: onde ela entra (DEC-504, aprovada pelo Jean em 21/12/2026)
 
 **Como está hoje** (o `sql/218`): toda conversa do site, com ou sem contato, sai na limpeza de 24 horas, e só a última
 frase da pessoa segue, no evento `formulario.enviado` e no aviso do lead (trava 91). A DEC-456 decidiu que, com o
-contato, a conversa entra na conversa da pessoa na marca AVX; esta seção diz onde e como. **A construção só começa
-depois de o Jean aprovar este fluxo**, num PR travado, desligada junto com o `avx.chat_site` (trava 87), e o
+contato, a conversa entra na conversa da pessoa na marca AVX; esta seção diz onde e como. **O Jean aprovou este fluxo
+em 21/12/2026; a construção é o próximo passo**, num PR travado, desligada junto com o `avx.chat_site` (trava 87), e o
 `avx.chat_site` só liga depois de ela sair.
 
 **Onde entra: fica nas tabelas do chat do site, ligada ao contato da pessoa na marca AVX; nunca em `ml.mensagens`.**
@@ -157,7 +158,7 @@ flowchart TD
   K[a pessoa não deixa contato] --> J
 ```
 
-**Que dado passa** (a sugestão da Q-194):
+**Que dado passa** (DEC-504, resposta do Jean em 21/12/2026: o texto inteiro da conversa, sem o telefone e o e-mail, por 6 meses, como as outras conversas):
 
 | O quê | Depois das 24 horas |
 | --- | --- |
@@ -175,13 +176,27 @@ diz isso (seção 3, "A conversa passa então a seguir o prazo das conversas com
 meses depois da última mensagem), e a base legal é a do contato, o pedido do titular (art. 7º, V; trava 95): nada muda
 na Política. O **esquecer** e o apagar a pedido (o `privacidade@` da AVX, pelo `pessoa.esquecer`) apagam a conversa do
 site junto com o resto ([`esquecer.md`](esquecer.md), seção 2); o contato que sai do CRM leva a conversa junto. O
-**"pare"** vale como em qualquer conversa: nada mais sai por iniciativa dela, e a conversa guardada segue o prazo das
-outras mensagens do contato.
+**"pare"** pelo WhatsApp vale como em qualquer conversa: nada mais sai por iniciativa dela, e a conversa guardada segue
+o prazo das outras mensagens do contato. O pedido escrito no chat do site, a seguir.
+
+**Quando a pessoa pede no site para não ser chamada** (resposta do Jean em 21/12/2026): depois de deixar o contato, a
+pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
+
+- **A mensagem da equipe para ela fica segurada:** o 98 reconhece o pedido pela mesma conferência do "pare" do
+  WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
+  "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
+  para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
+- **Sem bloquear o número para sempre:** o número digitado no site não é confirmado (pode ser o de outra pessoa), e o
+  bloqueio para sempre (trava 1) só vem do "pare" escrito pelo próprio número no WhatsApp ou do esquecer.
+- **Quem solta é só o Jean** (o retomar, como na seção 3.18), por exemplo quando a própria pessoa escreve pelo WhatsApp.
+  Ele vê a marca quando pergunta pela pessoa (o 17 e o 18) e no resumo do dia, nas mensagens seguradas.
+- **No site,** a Maria responde só que entendeu e que a equipe não vai chamar, sem pedir mais nada.
+- **Sem contato,** não há a quem segurar: nada sai, como hoje.
 
 **Só na marca AVX** (trava 82): a conversa do site nunca aparece na conversa, na IA nem na leitura de outra marca, mesmo
 que a mesma pessoa seja contato da RXSync ou da secretária.
 
-**Quem lê** (a sugestão da Q-195):
+**Quem lê** (DEC-504, resposta do Jean em 21/12/2026, como a sugestão):
 
 - **A IA da conversa da AVX no WhatsApp (o 21):** recebe a conversa do site num bloco à parte do histórico, marcado
   como "conversa no site, texto de terceiro", só a mais recente, os últimos 10 turnos (a pessoa e a Maria) e o último
@@ -207,8 +222,8 @@ Jean.
 
 **Mensagens do Jean e avisos:** nenhuma mensagem nova e nenhum aviso novo.
 
-**A construção** (depois da aprovação, um PR travado, antes de ligar o `avx.chat_site`): o vínculo e a limpeza no
-banco (um `sql/` novo), o motor gravando o vínculo, o bloco no 21, a leitura no 17 e no 18, o esquecer, e o teste no
+**A construção** (o próximo passo, um PR travado, antes de ligar o `avx.chat_site`): o vínculo e a limpeza no
+banco (um `sql/` novo), o motor gravando o vínculo e a marca de segurada pelo pedido no site, o bloco no 21, a leitura no 17 e no 18, o esquecer, e o teste no
 banco da trava 147.
 
 ## 5. Os limites: o mesmo modelo do mini teste da RXSync
@@ -250,11 +265,12 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
   "[contato recebido]") antes de gravar a mensagem e antes do histórico que vai à IA (trava 81); o contato entra só como o
   pedido do titular (trava 95); a conversa do site apagada em 24 horas (a com contato já foi à conversa da pessoa); sem o `avx.chat_site`, nada grava nem
   chama a IA.
-- **A conversa do site guardada com o contato (trava 147, DEC-504, a construir depois da aprovação):** o vínculo com
+- **A conversa do site guardada com o contato (trava 147, DEC-504, aprovada, a construir):** o vínculo com
   o contato só pelo motor, a partir do evento que a própria conversa gerou, e só na marca AVX; nada do chat entra em
   `ml.mensagens`, nas filas do 22 nem nas contagens; o que não é da pessoa (o mordomo, o retrato da casa, os hashes)
   sai em 24 horas; o resto sai com o prazo do contato, no esquecer e no apagar a pedido; sem vínculo, sai como a
-  conversa sem contato (seção 4.1).
+  conversa sem contato; o pedido para não ser chamada no site segura a conversa do contato, sem o bloqueio para sempre
+  (seção 4.1).
 - **O mordomo da demonstração (trava 137):** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
   dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
   chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`,
