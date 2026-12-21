@@ -39,7 +39,7 @@ BEGIN
   -- 3. A indicação e o lote da empresa (a ml.nao_incomodar), em qualquer negócio.
   ASSERT ml.nao_incomodar(h1, 'outro') AND ml.nao_incomodar(h1, NULL), 'a iniciativa dela chamaria de novo';
   -- 4. A pessoa que o Jean nomeia entra (DEC-342).
-  r := ml.comando_criar_missao(b || '{"negocio": "outro"}', jsonb_build_array(c || '{"origem": "indicacao_jean", "origem_detalhe": "o Jean passou"}'), 'Oi, do Jean.');
+  r := ml.comando_criar_missao(b || '{"negocio": "outro"}', jsonb_build_array(c || '{"origem": "indicacao_jean", "origem_detalhe": "o Jean passou"}'), 'Oi, abertura da indicação.');  -- a primeira mensagem não cita o Jean (DEC-501)
   ASSERT (r->>'ok')::boolean, 'a missão do Jean recusou: ' || r::text;
   -- 5. Quem escreveu pelo site (a permanente) não conta como a frio.
   m := ml.missao_permanente('rxsync');

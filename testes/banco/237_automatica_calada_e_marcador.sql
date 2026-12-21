@@ -83,6 +83,9 @@ BEGIN
   -- A escalada retida de uma mensagem automática (de antes do conserto), há 3 horas: nenhuma espera, e fica decidida.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (m, 'empresa', 'Consultório Inventado', '5500000' || '237002', h2, 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k2;
+  -- A abertura dela logo antes: a hora da resposta automática (DEC-500, a ml.mensagem_automatica confere a hora).
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
+  VALUES (k2, h2, 'saida', 'Abertura inventada.', 'enviada', now() - interval '3 hours 1 minute', now() - interval '3 hours 2 minutes');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
   VALUES (k2, h2, 'entrada', 'Olá! No momento não estamos disponíveis. Retornaremos assim que possível.', 'recebida', now() - interval '3 hours')
   RETURNING id INTO e1;
@@ -91,7 +94,7 @@ BEGIN
   n := ml.esperas_das_retidas();
   ASSERT n = 0, 'a espera saiu para a mensagem automática';
   ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a escalada não ficou decidida';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida'), 'a frase de espera foi à fila';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida' AND estado = 'na_fila'), 'a frase de espera foi à fila';
   -- A mesma escalada com a mensagem de uma pessoa: a espera sai (o de sempre).
   UPDATE ml.mensagens SET texto = 'vocês atendem condomínio?' WHERE id = e1;
   UPDATE ml.escaladas SET espera_em = NULL WHERE id = esc;

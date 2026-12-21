@@ -1720,6 +1720,55 @@ retida ("porque tinha um campo por preencher"), ou a escalada retida com o `gera
 entre colchetes ("[1]") não conta. O resto da conferência (o preço, o link, a outra marca, o nome e a data) segue só
 com o conhecimento da marca ligado.
 
+### 3.25 A resposta automática nas pontas que faltavam, sem corte antes da IA (DEC-500)
+
+Pendências do #251, do #303 e do #264, corrigidas no `sql/251`. Completa a seção 3.24. O 21 não muda. Nada liga nem
+desliga.
+
+```mermaid
+flowchart TD
+  A[mensagem do contato] --> B[o 21: o silêncio, a supervisão, as fotos]
+  B --> F[o pedido à IA, como antes: toda mensagem]
+  F --> G{"É resposta automática? (3.24)<br/>com o sinal de pessoa da IA"}
+  H[o 93: a espera das retidas] --> I{"a mensagem é automática?<br/>marcada, ou o texto pronto inteiro, sem sobra,<br/>com a hora e sem sinal de pessoa"}
+  I -- sim --> I1[sem a espera]
+  I -- "não ou na dúvida" --> I2[a espera sai]
+  J[o 93: o aviso 'respondeu'] --> K{"a entrada é automática?"}
+  K -- "marcada" --> L[nunca avisa]
+  K -- "texto pronto ainda sem a conferência" --> M[espera 3 minutos]
+  K -- não --> N[avisa, como antes]
+  O[o 22: antes da fila, de qualquer origem] --> P{"campo por preencher?"}
+  P -- sim --> Q["fica retida (marcador), e o Jean recebe o aviso da mensagem retida"]
+  P -- não --> R[a fila de sempre]
+```
+
+- **Sem corte antes da IA:** a IA continua sendo chamada para toda mensagem, e o "É resposta automática?" de depois
+  dela confere com o sinal dela (3.24). O corte antes da IA (o "Pular a IA?") saiu na revisão, pela trava 129: sem o
+  sinal da IA, o texto sozinho calava pessoas ("Bem-vindo ao consultório, já temos sistema.", "Fora do horário de
+  atendimento 👎", "Fora do horário de atendimento. Segunda às 10h."). Economizar uma chamada de IA não vale calar uma
+  pessoa.
+- **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com", o nome vai
+  até a primeira pontuação; o que a pessoa escreve depois sobra, e o texto não é pronto.
+- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, sem
+  sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da
+  hora, ganha a espera; o emoji e o dia depois do "fora do horário" sobram.
+- **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`): a entrada marcada como automática nunca conta; a de texto
+  pronto ainda sem a marca espera 3 minutos (o tempo de o 21 conferir); e a automática não esconde a pessoa que escreve
+  logo depois dela.
+- **O campo por preencher na fila do 22:** o que entra na fila sem passar pela conferência de saída do 21 (a espera
+  curta do 93 e da retida, as respostas prontas do banco) é conferido antes da fila
+  (`ml.desmentidos_na_fila`): o campo entre colchetes ou entre chaves duplas fica retido com o motivo `marcador`, e o
+  Jean recebe o aviso da mensagem retida ("porque tinha um campo por preencher"), com o "pode" que a solta. A que o
+  Jean soltou sai como está.
+- **A pessoa no passado não é texto pronto:** "Estava fora do horário de atendimento, desculpe. Atendemos sim." é uma
+  pessoa ("estava", "estive", "fiquei" e os plurais). O texto pronto da empresa fala no presente ou no futuro
+  ("Desculpe, estamos fora do horário de atendimento" continua automático).
+- **O lead sem mensagem fica sem frase:** o evento de lead que chega sem mensagem (o mini teste, com só a especialidade
+  escolhida) entra em `ml.leads_novos` com a frase vazia; antes, ficava "especialidade X", como se a pessoa tivesse
+  escrito. O aviso ao Jean sai sem o "Escreveu".
+- **Mensagens do Jean:** nenhuma nova. Ele deixa de receber o "respondeu" da resposta automática e passa a receber o
+  aviso da mensagem retida quando um campo por preencher chegaria à fila por outro caminho.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |

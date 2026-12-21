@@ -261,6 +261,8 @@ jobs:
         run: node testes/n8n/memoria.mjs
       - name: O combinado pelo Jean vale como fato, e a resposta que desdiz espera o pode (DEC-321, DEC-322)
         run: node testes/n8n/combinado.mjs
+      - name: O número que o Jean passou é uma indicação na conversa, nunca do Google (DEC-501)
+        run: node testes/n8n/numero_do_jean.mjs
       - name: Segurar a conversa pelo Projeto na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
         run: node testes/n8n/segurar.mjs
       - name: Testar o retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327)
@@ -273,3 +275,5 @@ jobs:
         run: node testes/n8n/ler_o_manual.mjs
       - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)
         run: node testes/n8n/valor_vazio.mjs
+      - name: A resposta automática passa pela IA, sem corte antes do 21 (DEC-500, trava 129)
+        run: node testes/n8n/automatica_sem_ia.mjs

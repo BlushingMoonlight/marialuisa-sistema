@@ -98,7 +98,8 @@ As DECs de cada um: [`docs/contexto.md`](docs/contexto.md), seção 5.
 - **Nenhuma mensagem antes do briefing fechado** ou, no "bora trabalhar", **da cerca aprovada pelo Jean** (dentro
   dela, a trava do lote não vale).
 - **Só a Maria fala com fora**, com um nome só e a marca no feminino; a primeira mensagem não cita a IA (fora o aviso
-  que o Jean ligou) nem o Jean, e a origem do número é "do Google".
+  que o Jean ligou) nem o Jean, e a origem do número é "do Google" (no número que o Jean passou, "por indicação",
+  sem dizer de quem, DEC-501).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR.
 - **Só o token da instância dela na Evolution, nunca a chave geral** (trava 78); a VPS fora do projeto `ml` é recurso
   compartilhado. **O desenho nasce do zero.**

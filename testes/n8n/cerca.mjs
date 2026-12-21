@@ -25,7 +25,11 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.deepEqual(Object.keys(p), ['acao', 'cerca']);
   assert.deepEqual(p.cerca.frentes, [{ negocio: 'rxsync', nicho: 'clinicas', cidade: 'Cidade Exemplo' }]);
   assert.deepEqual(p.cerca.janela, { inicio: '09:00', fim: '18:00', dias: [1, 2] });
-  assert.deepEqual(Object.keys(p.cerca.aberturas), ['rxsync']);
+  // A cerca não leva aberturas (DEC-418, DEC-501): cada nicho usa a abertura testada do roteiro dele.
+  assert.equal(p.cerca.aberturas, undefined);
+  // O nome do nicho vai inteiro até 120 letras, como o do roteiro (DEC-501), não cortado em 40.
+  const longo = 'Clínicas de fisioterapia e pilates - zona sul e centro histórico';
+  assert.equal(pedir({ acao: 'ligar', cerca: { frentes: [{ negocio: 'rxsync', nicho: longo, cidade: 'Cidade Exemplo' }] } }).cerca.frentes[0].nicho, longo);
   assert.equal(p.cerca.verba_mes, '100');
   assert.equal(p.cerca.regiao, undefined);
   // A região no lugar das cidades (DEC-304): as frentes vão vazias, e o banco confere a região.
