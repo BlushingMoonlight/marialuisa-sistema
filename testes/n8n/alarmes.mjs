@@ -40,7 +40,7 @@ caso('o 22 e o 30: as mensagens que pararam em sequência viram um aviso só, co
 caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o banco (DEC-540)', () => {
   assert.deepEqual(no(w01, 'De 20 em 20 segundos').parameters.rule.interval, [{ field: 'seconds', secondsInterval: 20 }]);
   assert.deepEqual(liga(w01, 'De 20 em 20 segundos'), ['Juntar as falhas em sequência']); assert.deepEqual(liga(w01, 'Juntar as falhas em sequência'), ['Avisar o Jean (falhas juntas)']);
-  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.falhas_para_avisar\(\);$/);
+  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.falhas_da_rodada\(\);$/);
   // A que o banco já tratou não passa pelo 30; a nova sem isso, e a do banco fora, vão direto.
   const decidir = (g, workflow_nome = '21 - Conversas - Responder', est = {}) => new Function('$input', '$', '$getWorkflowStaticData', no(w01, 'Decidir o aviso').parameters.jsCode)(mk(g), () => mk({ workflow_nome }), () => est)[0].json;
   assert.deepEqual(decidir({ r: { nova: true, tratada: true } }), { avisar: false }); assert.deepEqual(decidir({ r: { nova: true, tratada: false } }), { avisar: true, banco_fora: false });
@@ -58,6 +58,28 @@ caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o ban
   assert.match(aviso('falha', J(Array.from({ length: 9 }, (_, i) => ({ w: '7' + i + ' - Empresa - Um', n: 1, e: [], f: [] })))), / E mais 3 workflows\. Pode ser/);
   assert.match(aviso('falha', J([{ w: '21 - Conversas - Responder', n: 2, e: ['resposta'] }])), /^Deram 2 falhas em sequência, num workflow\. 21 - /);
 });
+caso('o 01 e o 30: a falha só conta como avisada depois de o envio ser confirmado (DEC-550)', () => {
+  const l = '0b9f3c1e-2a4d-4e6f-8a1b-3c5d7e9f0a1b', det = 'juntas ' + JSON.stringify([l + ':2', { w: '90 - API - Receber eventos', n: 1, e: ['lead'], f: [''], d: '90 - API - Receber eventos (Erro) no nó Gravar o evento' }]);
+  // O lote no começo não muda o texto.
+  assert.equal(aviso('falha', det), aviso('falha', det.replace('"' + l + ':2",', '')));
+  assert.match(aviso('falha_continua', 'juntas ' + JSON.stringify([l + ':0', { w: 'x', n: 1, d: '85 - Empresa - Melhorias (Erro) 9 vezes, no nó Abrir' }])), /^Uma falha não se resolveu sozinha \(85 - Empresa - Melhorias \(Erro\) 9 vezes no nó Abrir\)/);
+  // O 01: o certo marca, o erro devolve, e os dois tentam de novo se o banco piscar.
+  const chama = no(w01, 'Avisar o Jean (falhas juntas)');
+  assert.equal(chama.onError, 'continueErrorOutput'); assert.ok(!chama.alwaysOutputData, 'um item vazio marcaria o que falhou'); assert.equal(chama.parameters.options.waitForSubWorkflow, true);
+  assert.deepEqual(liga(w01, chama.name, 0), ['Marcar as falhas como avisadas']); assert.deepEqual(liga(w01, chama.name, 1), ['Devolver as falhas à fila']);
+  for (const [x, f] of [['Marcar as falhas como avisadas', 'falhas_avisadas'], ['Devolver as falhas à fila', 'falhas_devolver']]) {
+    assert.ok(no(w01, x).parameters.query.endsWith(`SELECT ml.${f}($1) AS ${f === 'falhas_avisadas' ? 'avisadas' : 'voltaram'};`)); assert.equal(no(w01, x).retryOnFail, true);
+  }
+  // O 30: cada canal que aceita marca; a recusa é anotada antes do e-mail.
+  for (const x of ['Anotar (WhatsApp)', 'Anotar (e-mail)']) assert.match(no(w30, x).parameters.query, /ml\.falhas_avisadas\(\$3\)/);
+  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Anotar a recusa']); assert.deepEqual(liga(w30, 'Anotar a recusa'), ['Mandar por e-mail']); assert.equal(no(w30, 'Anotar a recusa').onError, 'continueRegularOutput');
+  const val = (e, detalhe, j) => new Function('$', '$json', '$execution', 'return (' + e.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(() => mk({ detalhe }), j, { id: '77' });
+  const recusa = j => val(no(w30, 'Anotar a recusa').parameters.options.queryReplacement, det, j);
+  assert.deepEqual(recusa({ evolucao_falhou: true, error: { message: 'Request failed', status: 400 } }), [det, 'Request failed 400']); assert.match(recusa({ error: 'x' })[1], /^envio_sem_resposta/);
+  // O e-mail: a nova tentativa leva a mesma chave, e o Resend não manda duas vezes; outro aviso tem a chave da execução dele.
+  const chave = d => val(no(w30, 'Mandar por e-mail').parameters.headerParameters.parameters.find(x => x.name === 'Idempotency-Key').value, d, {});
+  assert.equal(chave(det), 'aviso-' + l + ':2'); assert.match(chave(''), /^aviso-execucao-77-[0-9]+$/); assert.match(chave('x "' + l + ':2"'), /^aviso-execucao-77-/);
+});
 caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);
   assert.match(aviso('teto_voltou', 'teto_do_mes'), /^O teto de verba do mês não segura mais a IA\./);
@@ -73,7 +95,7 @@ caso('o 01: o banco que caiu avisa uma vez, e uma quando volta; a falha do 30 va
   assert.deepEqual(volta({ responde: true }), [], 'a volta repetiu');
   assert.equal(no(w01, 'Perguntar ao banco').onError, 'continueRegularOutput');
   assert.deepEqual(liga(w01, 'Ver se o banco voltou'), ['Avisar o Jean (de hora em hora)']);
-  assert.match(no(w01, 'Ver as falhas e os comandos').parameters.query, /ml\.vigiar_falhas_e_comandos\(\) UNION ALL SELECT evento, detalhe FROM ml\.alarmes_que_voltaram\(\);$/);
+  assert.match(no(w01, 'Ver as falhas e os comandos').parameters.query, /ml\.vigiar_e_por_na_fila\(\) UNION ALL SELECT evento, detalhe FROM ml\.alarmes_que_voltaram\(\);$/);
   assert.deepEqual(liga(w01, 'Falha do 30?'), ['Mandar por e-mail (falha do 30)', 'Mandar pelo WhatsApp (falha do 30)']);
   const corpo = no(w01, 'Mandar pelo WhatsApp (falha do 30)').parameters.workflowInputs.value.corpo.replace(/^=\{\{/, '').replace(/\}\}$/, '');
   const m = JSON.parse(new Function('$', '$env', 'return (' + corpo + ')')(nome => ({ 'Montar a falha': mk({ tipo: 'Erro', no: 'Montar o aviso' }), 'Decidir o aviso': mk({ banco_fora: false }) })[nome], { ML_JEAN_WHATSAPP: 'numero' }));

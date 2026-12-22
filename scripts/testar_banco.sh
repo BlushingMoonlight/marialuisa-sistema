@@ -80,6 +80,11 @@ for t in $TESTES; do
   if "${quem[@]}" -f "testes/banco/$t" > /tmp/teste_saida.txt 2>&1; then echo "✅ $t"
   else echo "❌ $t"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
 done
+# As duas rodadas ao mesmo tempo (DEC-550): duas conexões, por isso fora dos .sql.
+if [ "${SO_REGUA:-}" != 1 ]; then
+  if SQL="${COMO_N8N[*]}" bash testes/banco/297_duas_rodadas.sh > /tmp/teste_saida.txt 2>&1; then echo "✅ 297_duas_rodadas.sh"
+  else echo "❌ 297_duas_rodadas.sh"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
+fi
 if "${COMO_N8N[@]}" -f testes/regua/regua.sql > /tmp/teste_saida.txt 2>&1; then echo "✅ a régua (testes/regua/)"
 else echo "❌ a régua (testes/regua/)"; sed 's/^/   /' /tmp/teste_saida.txt; falhas=$((falhas + 1)); fi
 [ "$falhas" = 0 ] || { echo "$falhas teste(s) falharam."; exit 1; }
