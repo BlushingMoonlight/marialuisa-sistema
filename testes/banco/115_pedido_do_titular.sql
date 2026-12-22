@@ -23,7 +23,7 @@ BEGIN
   ON CONFLICT (papel) DO NOTHING;
   mp := ml.missao_permanente('rxsync');
   UPDATE ml.missoes SET janela = todo_dia WHERE id = mp;
-  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync';
+  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos';
 
   -- 1. O chat novo: o pedido do titular.
   ev := jsonb_build_object('versao', 1, 'evento_id', '5c7e1c2a-9d1f-4c55-8c1e-000000115001', 'tipo', 'chat.iniciado',

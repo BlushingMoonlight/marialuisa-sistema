@@ -97,10 +97,11 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
+| `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529): falta vaga de webhook no plano do Resend; enquanto isso, o Jean recebe um aviso na Central, pelo workflow 41 da RXSync, e a resposta se lê no Resend |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -878,7 +879,8 @@ o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre
 - **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
   noutro lugar e o teste de outro sistema não contam.
 - **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
-  Maria responder. Nunca um terceiro no dia. Nos dias seguintes, por 7 dias, o mesmo assunto (o passo) só volta se piorar.
+  Maria responder. Nunca um terceiro no dia. Num dia novo, quem trava ou pede uma pessoa avisa, mesmo com o assunto já avisado;
+  só o pedido de ajuda no mesmo passo não volta por 7 dias.
 - **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
 
 | Entra | Lê | Grava | Mensagens do Jean |
@@ -2058,7 +2060,7 @@ flowchart TD
   F --> G{"o Resend diz entregue?"}
   G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
   G -- não --> I["conta a falha e não repete sem ele"]
-  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+  H --> J["na AVX, diz que o Jean recebe um aviso na Central,<br/>e a resposta se lê no Resend"]
 ```
 
 - **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
@@ -2067,8 +2069,12 @@ flowchart TD
 
 ### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
 
-O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
-servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+**Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. Por escolha do
+Jean, sem custo, o workflow 41 da RXSync o avisa na Central, e a resposta se lê no Resend (rxsync-sistema, DEC-445). O 33 fica pronto
+para quando houver um segundo webhook; o "Como ligar", abaixo, só vale nesse dia, e o aviso da RXSync sai junto.
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend. A AVX não tem servidor (DEC-331), e a entrada dela já é da Maria: o
+webhook do Resend iria direto ao 33, no n8n dela.
 
 ```mermaid
 flowchart TD
@@ -2099,7 +2105,7 @@ flowchart TD
 - **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
 - **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
 
-**Como ligar** (uma vez, depois do Merge):
+**Como ligar** (uma vez, quando o plano do Resend aceitar mais um webhook):
 
 1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
    `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
@@ -2122,6 +2128,66 @@ flowchart TD
 O e-mail que chega entre os passos 1 e 4 não se perde: sem o segredo, o 33 pede que o Resend tente de novo. *Se não der
 certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada entrega: 401 é o segredo errado (refazer o
 2 e o 4), 503 é o segredo que falta. *Para trocar o segredo*, os passos 2 a 4 de novo.
+
+### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
+
+Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
+seções 3.1, 3.2, 3.6 e 3.7. Trava 163.
+
+```mermaid
+flowchart TD
+  A[o evento da RXSync abre a vez] --> B{"o rxsync.textos_fixos está ligado?"}
+  B -- não --> C[a vez de sempre, escrita pela IA]
+  B -- sim --> D{qual momento?}
+  D -- "mini teste" --> E1[na hora em que o evento chega]
+  D -- "cadastro parado" --> E2[30 minutos depois]
+  D -- "cadastro concluído, no lugar das boas-vindas" --> E3["1 hora depois"]
+  D -- "teste acabando" --> E4[na hora em que o evento chega]
+  E1 --> F{"respondeu, saiu, já fez o passo ou desligou?"}
+  E2 --> F
+  E3 --> F
+  E4 --> F
+  F -- sim --> G[acaba, sem mensagem]
+  F -- não --> H{"dia útil, das 8h às 18h, e nada segura a conversa?"}
+  H -- não --> I[espera o próximo minuto que vale] --> F
+  H -- "sim: a conta e o fim do teste" --> P{"a RXSync confirma agora?"}
+  P -- não --> G
+  P -- "sem resposta" --> I
+  P -- sim --> J
+  H -- "sim: os outros" --> J["o texto aprovado, com a saudação, o nome e a data"]
+  J --> K[a fila do 22, com as conferências de sempre]
+  K --> L[se a pessoa responder, a IA segue a conversa]
+```
+
+| Momento | O que entra | O que também para | O texto no lugar de |
+| --- | --- | --- | --- |
+| Mini teste | `mini_teste.concluido` | já criou a conta; já conversa com ela na marca | a mensagem da IA e a retomada dela |
+| Cadastro parado | `ficha.iniciada` | terminou o cadastro; já conversa com ela na marca | as duas mensagens da IA (DEC-433) |
+| Conta sem o WhatsApp | `ficha.concluida`; ou o `onboarding.parado`, etapa `conectar_whatsapp`, que vale no lugar dela | já conectou, já cancelou | as boas-vindas e o aviso do 3º dia |
+| Teste acabando | `teste.acabando`, com `termina_em` | já pagou (`cliente.pagou`), já cancelou, o WhatsApp fora do ar, passou o dia | a mensagem da IA |
+
+- **O que lê e grava:** lê o contato, a conversa, as escaladas, a relação do CRM e o caso; grava em `ml.retomadas` (o momento, a
+  hora e a mensagem) e em `ml.mensagens` (a fila). Um por vez aberta, até 5 por minuto.
+- **Cada momento precisa também do touch point dele** (o `rxsync.mini_teste`, o `rxsync.ficha`, o `rxsync.onboarding` com o
+  `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
+- **O número da assistente:** o aviso da RXSync vem sem telefone quando a conta só tem o número que a assistente atende. O 93 casa
+  pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava e não abre mais nada
+  para ele. Os retornos do CRM passam para o outro número em que a mesma pessoa já conversa; sem ele, ou se no CRM
+  ele é de outra pessoa, param. O outro número não vale se algum contato da conta pediu para parar, só pediu a resposta, ou está
+  segurado, pausado ou no "não responde". O fim do teste vai só por
+  esse outro número, e o código da clínica fica só na vez (`ml.retomadas.texto_fixo_ref`). Isto vale no Merge, com ou sem o touch point.
+- **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
+  ligado; desligado, esses dois não saem.
+- **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
+  demonstração e o chat.
+- **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a
+  data já não seria verdade.
+- **Como ligar:** o Jean manda "liga rxsync.textos_fixos" e o "pode". Nada sai na hora: só para quem fizer o passo depois.
+  *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga rxsync.textos_fixos"; o texto que estava na fila sai dela, e
+  os momentos voltam à IA.
+- **Quem configura no teste** é a clínica, com a ajuda dela passo a passo. Se a pessoa travar ou pedir que a equipe faça, ela diz
+  que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean
 

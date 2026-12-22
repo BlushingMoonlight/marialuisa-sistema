@@ -21,7 +21,7 @@ DECLARE
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync';
+  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos';
   -- A missão do Jean na marca (a prospecção do RXSync) com uma pessoa que já conversa com ela.
   INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, janela)
   VALUES ('prospeccao', 'rxsync', 'em_andamento', 'teste', 'teste', 'a RXSync', true, todo_dia) RETURNING id INTO mpr;
