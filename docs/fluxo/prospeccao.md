@@ -357,7 +357,7 @@ flowchart TD
   E -- a Revisora segura de novo --> C
   D -- "solta a retida da escalada N" --> F[sai a última retida como ela escreveu, depois do pode e da conferência de saída do 22]
   D -- "libera a escalada N, e o que dizer" --> E
-  D -- nada em 2 horas --> H[o 93, na janela da missão e no horário do contato: a espera curta da lista fixa, uma por dia por contato; a escalada continua esperando o Jean]
+  D -- nada em 2 horas --> H[o 93, na janela da missão e no horário do contato: o aviso de novo ao Jean, uma vez; à pessoa, nada; a escalada continua esperando]
 ```
 
 | Passo | Lê | Grava | Sai |
@@ -365,7 +365,7 @@ flowchart TD
 | A 2ª reprovação (o 24, o 21) | a pergunta da pessoa, as duas respostas, as regras que falharam | a escalada "retida" (`texto_retido_antes`, `texto_retido`, `motivo_retida`, `retida_em`), o diário | o aviso ao Jean (o 30), sem espera na hora |
 | "responde a retida da escalada N: ..." ou o "libera a escalada N, ..." (o 17, com o "pode"; o 73) | a escalada, a última mensagem da pessoa | a escalada `pela_maria` e a orientação (sem e-mail nem telefone, trava 81) | a resposta que a Maria escreve pelo 21, que passa pela Revisora e pelo 22; segurada de novo, nova escalada e novo aviso |
 | "solta a retida da escalada N" (o 17, com o "pode"; o 73) | a escalada e a última retida | a escalada usada; a fila (`ml.soltar_resposta_retida`) | a última retida, se passa na conferência de saída do 22 |
-| 2 horas sem o Jean (o 93, de minuto em minuto, `ml.esperas_das_retidas`) | a escalada esperando, a janela da missão, o horário do contato | a `espera_em` da escalada | a espera curta (`ml.espera_curta`), uma por dia por contato, uma vez por retenção |
+| 2 horas sem o Jean (o 93, de minuto em minuto, `ml.retidas_para_lembrar`) | a escalada esperando, a janela da missão, o horário do contato | a `espera_em` da escalada | o mesmo aviso ao Jean, como lembrete, uma vez por retenção; nada à pessoa (DEC-517) |
 
 - **Nunca as palavras literais na retida da prospecção:** o Jean dá a informação, e a Maria fala do jeito dela (17/12,
   14h35). Por isso o "libera a escalada N, ..." numa retida da prospecção também vai à Maria como informação (a
@@ -375,10 +375,10 @@ flowchart TD
   do "libera a escalada N" e da `soltar_mensagem` (DEC-346, trava 29, a
   mensagem que o 22 segurou na fila, sem número). Na escalada que não é retida, o 17 recusa os dois e diz para usar o
   "libera". Sem a informação depois dos dois-pontos, o responder é recusado.
-- **A frase das 2 horas** é a espera curta da lista fixa (DEC-259, trava 64; formal na AVX), a resposta do Jean (DEC-470).
-  Na prospecção ela não sai mais na hora; nas outras conversas de negócio, continua na hora (DEC-259). Se as 2 horas
-  vencem fora da janela (as 2 horas contam no relógio), ela sai no primeiro minuto da janela, se a escalada ainda
-  espera e se ainda não saiu uma espera ao contato no dia.
+- **As 2 horas** (DEC-517, muda em parte a DEC-470): a espera curta não sai mais à pessoa horas depois da pergunta. O Jean
+  recebe o aviso de novo, uma vez; se as 2 horas vencem fora da janela (elas contam no relógio), no primeiro minuto da
+  janela. Nas outras conversas de negócio, a espera curta continua saindo na hora (DEC-259), menos à pergunta simples
+  (a seção 6.3).
 - **Nunca sai:** texto novo da IA sem passar pela Revisora; nada no opt-out, a quem saiu, foi esquecido, está bloqueado
   ou com a conversa segurada.
 - **Mensagens do Jean:** 2 (a resposta e o "pode"); para deixar, nenhuma.
@@ -391,7 +391,7 @@ flowchart TD
 (`sql/244` e o aviso do 30; DEC-491). As frases entram no roteiro numa versão nova aprovada pelo Jean (as
 `frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro (os de hoje), nada muda e vale a seção
 6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
-conversa ficava parada até ele responder ou até a espera curta das 2 horas.
+conversa ficava parada até ele responder ou até a espera curta das 2 horas (hoje, o lembrete ao Jean, DEC-517).
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
 missão**, se houver uma que caiba no momento da conversa, e o Jean é avisado do que saiu. Nunca sai texto novo nem
@@ -413,8 +413,8 @@ flowchart TD
   F -- sim --> G[a frase vai à fila como está no roteiro; a escalada fica respondida pela frase]
   G --> H[aviso ao Jean: a pergunta da pessoa, as duas retidas, as regras e a frase posta na fila]
   H --> J{o 22 confere a saída de sempre}
-  J -- sai --> I[(a escalada fica respondida pela frase do roteiro; a espera curta das 2 horas não sai)]
-  J -- segura ou descarta --> K[(a escalada volta a esperar o Jean, com a espera das 2 horas valendo, como a seção 6.1)]
+  J -- sai --> I[(a escalada fica respondida pela frase do roteiro; o lembrete das 2 horas não sai)]
+  J -- segura ou descarta --> K[(a escalada volta a esperar o Jean, com as 2 horas valendo, como a seção 6.1)]
 ```
 
 | Passo | Lê | Grava | Sai |
@@ -422,7 +422,7 @@ flowchart TD
 | A 2ª reprovação (o 24, o 21) | a última mensagem da pessoa, a missão, o roteiro do contato (a versão e a marca), as frases que já saíram a ele | o diário (o momento reconhecido e qual frase, sem o texto da pessoa) | nada ainda |
 | A frase cabe (o banco, sem a IA) | a lista fechada de momentos (as palavras fixas), as frases por momento do roteiro aprovado | a fila (a frase como está no roteiro), a marca de que a frase saiu a este contato | a frase, pelo 22, com a conferência de saída de sempre |
 | O aviso (o 30) | a escalada retida, a frase posta na fila | a escalada como respondida pela frase do roteiro | o aviso ao Jean, uma vez por retenção: "pus na fila a frase..." |
-| O 22 segura ou descarta a frase | a marca da frase que saiu (a mensagem) | a escalada de volta a `esperando`, sem a `frase_roteiro_em` | nada; a espera das 2 horas da seção 6.1 vale de novo |
+| O 22 segura ou descarta a frase | a marca da frase que saiu (a mensagem) | a escalada de volta a `esperando`, sem a `frase_roteiro_em` | nada; o lembrete das 2 horas da seção 6.1 vale de novo |
 
 - **Só frase aprovada:** a frase vem do roteiro que o Jean aprovou (DEC-105), na versão atual do roteiro da missão (a
   que o `trocar_briefing` pôs nela), e da marca
@@ -441,7 +441,7 @@ flowchart TD
   dia por esse caminho.
 - **O resto continua:** a conferência de saída do 22, a janela, o horário do contato, o opt-out, a conversa segurada, o
   "parar tudo" e a trava da apresentação repetida valem como sempre; o 22 segurou ou descartou, nada sai, e a escalada
-  volta a esperar o Jean como a seção 6.1 (a espera das 2 horas vale; a mesma frase não é tentada de novo).
+  volta a esperar o Jean como a seção 6.1 (o lembrete das 2 horas vale; a mesma frase não é tentada de novo).
 - **O robô (DEC-194, DEC-373, DEC-481):** a frase do robô vai só ao primeiro menu ou formulário. À resposta automática
   de ausência ou de saudação e ao segundo robô seguido, nada sai (o 21 descartaria a frase na mesma execução, depois do
   aviso): fica a seção 6.1. Se o 22 segurar a frase do robô, a escalada volta a esperar o Jean, mas a espera curta das 2
@@ -455,6 +455,29 @@ flowchart TD
 - **Mensagens do Jean:** nenhuma para a frase sair; o aviso só informa. Se ele quiser dizer mais, o recado avulso (DEC-125).
 - **Fora daqui:** as outras conversas de negócio (o orçamento, os clientes, a secretária) continuam com a seção 6.1 e a
   DEC-259.
+
+### 6.3 A pergunta simples e a apresentação (DEC-517, trava 152)
+
+Vale em toda conversa da RXSync e da AVX, não só na prospecção.
+
+```mermaid
+flowchart TD
+  A[a resposta que a Maria escreveu] --> B{ela se apresenta como assistente virtual, IA ou robô, sem a pessoa perguntar?}
+  B -- sim, e dá para consertar --> C[o servidor conserta e segue]
+  B -- sim, e não dá --> D[a Maria escreve de novo]
+  B -- não --> E[a Revisora, com os fatos da marca, o manual do negócio e a origem do banco]
+  C --> E
+  E -- passa --> F[sai]
+  E -- retida depois das reescritas --> G{a mensagem inteira da pessoa é uma pergunta simples?}
+  G -- sim --> H[sai na hora o fato do manual, conferido na saída; o Jean só é informado]
+  G -- não --> I[a seção 6.1: a escalada e o aviso ao Jean na hora, com a frase da pessoa]
+```
+
+- **As perguntas simples** (palavras fixas, a mensagem inteira; na dúvida, nada): qual site, quem é, de onde veio o número, o que
+  é, quanto custa e se o teste é grátis. As respostas são os fatos do manual do negócio (`ml.fatos_da_marca`); de onde veio o
+  número, pela origem que o banco tem.
+- **O comando 10** passa pela mesma conferência: a apresentação simples sai consertada, e o resultado diz.
+- **Mensagens do Jean:** nenhuma.
 
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 

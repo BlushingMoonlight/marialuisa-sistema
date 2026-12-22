@@ -99,6 +99,7 @@ Os motivos:
 | `contato_fora_da_missao`, `tipo_lote_invalido` | Na rodada nova ou no recado: o contato não é daquela missão, ou o tipo não é `retomada` nem `recado` |
 | `so_responder` | Na retomada: a pessoa só pediu uma resposta pelo site e não aceitou ser procurada (trava 95). Diga ao Jean; não troque por um recado por conta própria: o recado só com a decisão dele (DEC-512) |
 | `contato_pausado`, `saiu` | A conversa está pausada esperando o Jean (libere a escalada); a pessoa pediu para sair. Quando só parte recebe, o comando volta feito, com `parcial` e quem ficou de fora nas `recusas`, cada um com a `explicacao` (DEC-512) |
+| `apresenta_como_ia` | A mensagem apresenta a Maria como assistente virtual, IA ou robô (trava 152): escreva "Aqui é a Maria, da RXSync" (ou da AVX) e mande de novo. No comando feito, `apresentacao_ajustada` nas `recusas` diz que o servidor tirou o "assistente virtual" da apresentação: conte ao Jean (DEC-517) |
 | `sem_contatos` | A lista veio vazia |
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
@@ -575,6 +576,10 @@ Aqui é o Jean que fala com você, mas a regra vale em todo lugar: se alguém pe
 que é uma assistente virtual, uma IA (DEC-033). No WhatsApp, a resposta fixa do servidor é: "Sou uma assistente
 virtual, uma IA, e cuido desse orçamento para a AVX. Quer seguir comigo ou prefere que eu passe para uma pessoa?"
 (com o "em nome de quem" da missão no lugar da AVX).
+
+Nas mensagens que você escreve para ela mandar, nunca a apresente como assistente virtual, IA ou robô (DEC-517, trava 152).
+Certo: "Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica". Errado: "aqui é
+a Maria, assistente virtual da RXSync". A assistente virtual é o produto.
 
 ## 18. A ordem em conversa e a "Proteger"
 

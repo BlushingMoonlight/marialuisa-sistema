@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (479)
+## Decisões (480)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
@@ -47,7 +48,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-474 | O Jean grava o e-mail de um contato pelo WhatsApp | sql/232; trava 29 |
 | DEC-473 | A resposta que o Jean libera numa escalada sai como ele escreveu | sql/231; trava 127 |
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
-| DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela | sql/227; trava 142 |
+| DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela (mudou em parte: DEC-517) | sql/227; trava 142 |
 | DEC-469 | A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la (mudou em parte: DEC-470) | trava 64 |
 | DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta | sql/226; trava 63 |
 | DEC-467 | As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean | sql/225 |
@@ -459,7 +460,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-036 | O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat (mudou em parte: DEC-064) | — |
 | DEC-035 | O plano da Fase 2 (mudou em parte: DEC-042) | — |
 | DEC-034 | A Evolution dela é própria, no projeto dela do Dokploy | — |
-| DEC-033 | A resposta a "é pessoa ou robô?" diz que ela é uma IA | — |
+| DEC-033 | A resposta a "é pessoa ou robô?" diz que ela é uma IA (mudou em parte: DEC-517) | — |
 | DEC-032 | "É pra quem?": o contexto verdadeiro que melhor serve à missão | — |
 | DEC-031 | Como as respostas do Jean viram fluxo e trava (mudou em parte: DEC-093, DEC-097, DEC-263) | — |
 | DEC-030 | Sem a fase "só o Projeto": as fases são 4 (mudou em parte: DEC-090) | — |
@@ -489,7 +490,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (150)
+## Travas (151)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -641,5 +642,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |
 | 149 | O aviso de recesso com a data da volta é "agora não" até a data, e nunca uma escalada: só o aviso pronto, com recesso, férias ou fechados e a data, de amanhã (…) | banco |
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
+| 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |

@@ -48,11 +48,12 @@ caso('o 30 mostra as duas respostas, as regras, a espera das 2 horas e os comand
   assert.match(js, /solta a retida da escalada/); assert.match(js, /responde a retida da escalada/); assert.match(js, /motivoRetida/);
   // Na retida da prospecção, nunca a opção das palavras literais.
   const ramo = js.slice(js.indexOf('pj.espera_em_2h === true'), js.indexOf("    : ['Uma resposta minha não saiu'"));
-  assert.doesNotMatch(ramo, /libera a escalada/); assert.match(ramo, /se ainda não saiu uma hoje/);
+  assert.doesNotMatch(ramo, /libera a escalada/); assert.match(ramo, /está sem resposta, esperando você/);
+  assert.match(ramo, /pj\.lembrete === true/); assert.doesNotMatch(ramo, /espera curta|não precisa responder/);
 });
 caso('o 30 diz a frase do roteiro posta na fila, e que a escalada volta a esperar se o 22 a segurar (DEC-491, trava 143)', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
-  const ramo = js.slice(js.indexOf('resposta_retida: curto(pj.frase_roteiro, 300)'), js.indexOf('    : pj.espera_em_2h === true'));
+  const ramo = js.slice(js.indexOf(': curto(pj.frase_roteiro, 300)\n'), js.indexOf('    : pj.espera_em_2h === true'));
   assert.ok(ramo.length > 50, 'o ramo da frase do roteiro');
   assert.match(ramo, /pus na fila a frase do roteiro que você aprovou/); assert.match(ramo, /pj\.retido_antes/); assert.match(ramo, /motivoRetida/);
   assert.match(ramo, /volta a esperar você/); assert.match(ramo, /2 horas/);
@@ -63,6 +64,6 @@ caso('o 24 e o 21 levam a última retida; o 93 roda o temporizador', () => {
     x => ({ 'Decidir': mk({ falhas: ['sem_promessa'], avisar: true }), 'Receber a resposta': mk({ resposta: 'a segunda' }) })[x] || { isExecuted: false }, mk({}))[0].json;
   assert.equal(r.ultima, 'a segunda');
   assert.match(no(w21, 'Registrar a retida').parameters.query, /\$6, \$7\) AS q;/);
-  assert.match(no(w93, 'Ler as escaladas esperando').parameters.query, /ml\.esperas_das_retidas\(\)/);
+  assert.match(no(w93, 'Ler as escaladas esperando').parameters.query, /ml\.retidas_para_lembrar\(\)/);
 });
 console.log(`A resposta retida duas vezes: ${n} casos certos.`);

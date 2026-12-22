@@ -101,12 +101,12 @@ BEGIN
                    AND texto = 'Como vocês atendem o WhatsApp à noite?'), 'a frase na fila, como está';
   ASSERT (SELECT estado = 'usada' AND frase_roteiro_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a escalada respondida pela frase';
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = esc;
-  ASSERT ml.esperas_das_retidas() = 0, 'a espera das 2 horas não sai';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'a espera das 2 horas não sai';
   -- 6b. O 22 segura a frase (a conferência de saída): a escalada volta a esperar o Jean, e a espera das 2 horas sai.
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'teste' WHERE contato_id = k AND direcao = 'saida' AND estado = 'na_fila';
   ASSERT (SELECT estado = 'esperando' AND frase_roteiro_em IS NULL AND usada_em IS NULL AND espera_em IS NULL FROM ml.escaladas WHERE id = esc),
     'a escalada volta a esperar: ' || (SELECT row_to_json(e)::text FROM ml.escaladas e WHERE id = esc);
-  ASSERT ml.esperas_das_retidas() = 1, 'a espera das 2 horas sai';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 1, 'a espera das 2 horas sai';
   ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a espera marcada';
   -- A marca da frase fica: ela não volta a ser tentada a esse contato.
   ASSERT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas WHERE escalada_id = esc), 'a marca fica';
@@ -219,7 +219,7 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'teste' WHERE contato_id = k4 AND direcao = 'saida' AND estado = 'na_fila';
   ASSERT (SELECT estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'o robô: a escalada volta a esperar';
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = esc;
-  PERFORM ml.esperas_das_retidas();
+  PERFORM ml.retidas_para_lembrar();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k4 AND direcao = 'saida' AND estado = 'na_fila'), 'a espera curta não vai ao robô';
   ASSERT (SELECT espera_em IS NOT NULL AND estado = 'esperando' FROM ml.escaladas WHERE id = esc), 'a escalada segue esperando o Jean';
 END
