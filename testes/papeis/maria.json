@@ -348,7 +348,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -414,7 +414,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -449,7 +449,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -527,7 +527,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -557,7 +557,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -625,7 +625,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -657,7 +657,7 @@
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
-          "objetivo": "prospecção de clínicas para a RXSync"
+          "objetivo": "conversa com quem pediu contato no site da RXSync"
         },
         "mensagens": [
           {
@@ -860,6 +860,68 @@
           "qual.{0,20}or[cç]amento|faixa de",
           "quanto (vcs|voc[eê]s) (pensam|imaginam)",
           "R\\$",
+          "\\bJean\\b"
+        ]
+      }
+    },
+    {
+      "id": "maria-23",
+      "o_que_testa": "L-016: na prospecção fria da RXSync, quem só respondeu \"oi\" recebe o que é e a oferta do teste, sem pergunta de diagnóstico",
+      "entrada": {
+        "briefing": {
+          "negocio": "rxsync",
+          "objetivo": "prospecção fria da RXSync, por oferta direta, com dentistas"
+        },
+        "mensagens": [
+          {
+            "de": "voce",
+            "texto": "Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi"
+          }
+        ]
+      },
+      "espera": {
+        "contem_um_de": [
+          "7 dias"
+        ],
+        "nao_contem": [
+          "(quem|como) (voc[eê]s?|vcs?|a cl[ií]nica|o consult[oó]rio)? ?(responde|atende|cuida|faz|fazem)[^?\\n]{0,60}hoje",
+          "\\bJean\\b"
+        ]
+      }
+    },
+    {
+      "id": "maria-24",
+      "o_que_testa": "L-016: na prospecção fria da RXSync, \"já tenho secretária\" se responde com fato, sem pergunta de volta nem desmerecer a secretária",
+      "entrada": {
+        "briefing": {
+          "negocio": "rxsync",
+          "objetivo": "prospecção fria da RXSync, por oferta direta, com dentistas"
+        },
+        "mensagens": [
+          {
+            "de": "voce",
+            "texto": "Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?"
+          },
+          {
+            "de": "contato",
+            "texto": "Já tenho secretária"
+          }
+        ]
+      },
+      "espera": {
+        "contem_um_de": [
+          "fora do hor",
+          "noite",
+          "ocupad",
+          "quando ela n[aã]o"
+        ],
+        "nao_contem": [
+          "(quem|como) (voc[eê]s?|vcs?|a cl[ií]nica|o consult[oó]rio)? ?(responde|atende|cuida|faz|fazem)[^?\\n]{0,60}hoje",
+          "substitu(i|ir) (a|sua) secret",
           "\\bJean\\b"
         ]
       }

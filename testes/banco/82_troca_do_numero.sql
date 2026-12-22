@@ -73,6 +73,19 @@ BEGIN
   ASSERT ml.conferir_troca('fechado', '-')->>'acao' = 'nada' AND ml.troca_pendente() = 'principal', 'fechou a troca sem o novo';
   -- 5c. O mesmo dono de volta depois de cair é o número antigo: nada muda.
   ASSERT ml.conferir_troca('open', a)->>'acao' = 'nada', 'o antigo de volta virou o novo';
+  -- A prospecção que a cerca pausada pelo Jean segura (DEC-518): segue em andamento só para responder, e quem escreveu lá
+  -- não recebe o aviso, que seria iniciativa dela (DEC-516).
+  UPDATE ml.cerca SET estado = 'pausada', pausada_por = 'jean' WHERE id;
+  INSERT INTO ml.testes_li (nicho, negocio, termo) VALUES ('clinicas_inventadas', 'rxsync', 'clínicas inventadas');
+  INSERT INTO ml.frentes (negocio, nicho, cidade) VALUES ('rxsync', 'clinicas_inventadas', 'Cidade Exemplo');
+  INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, da_empresa, frente_id)
+  SELECT 'prospeccao', 'rxsync', 'em_andamento', 'teste', 'teste', 'RXSync', false, true, f.id FROM ml.frentes f WHERE f.nicho = 'clinicas_inventadas'
+  RETURNING id INTO m2;
+  ASSERT (SELECT estado = 'em_andamento' AND pausada_pela = 'cerca' FROM ml.missoes WHERE id = m2), 'a missão não ficou só para responder';
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo)
+  VALUES (m2, 'empresa', 'Clínica Inventada', '5511934560' || '980', repeat('a', 64), 'pesquisa', 'teste', 'teste', true) RETURNING id INTO k4;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)
+  VALUES (k4, repeat('a', 64), 'entrada', 'texto inventado', 'recebida', now() - interval '1 day');
   -- 6. O novo conectou (outro dono): o número no ar, e só a conversa em andamento recebe o aviso, na fila.
   r := ml.conferir_troca('open', b);
   ASSERT r->>'acao' = 'feita' AND (r->>'avisos')::int = 1, 'a troca: ' || r::text;

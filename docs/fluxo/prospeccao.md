@@ -156,7 +156,8 @@ as datas. Disso nasce o **roteiro do nicho**:
 
 - **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
   nome dela e o negócio, por que escolheu aquela empresa e uma pergunta aberta sobre o caso dela, curta, como uma pessoa, sem emoji,
-  sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177);
+  sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177); na prospecção
+  fria da RXSync, a oferta direta no lugar da pergunta (DEC-516, seção 6.4);
 - **as objeções** do nicho, com a resposta a cada uma;
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;
 - **o resumo da pesquisa**, com as fontes, e **o motivo** da versão.
@@ -271,7 +272,8 @@ flowchart TD
 - **Os primeiros passos da conversa** (DEC-230, `manuais/prospeccao.md`): a quem só cumprimentou, ela cumprimenta e
   refaz a pergunta da abertura com outras palavras, sem explicar o produto ainda; a quem diz que não é com ela, pede
   numa pergunta só o nome de quem cuida disso e o melhor horário (com o número, segue a indicação abaixo); a quem já
-  usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar.
+  usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar. Na prospecção fria da
+  RXSync, não: vale a seção 6.4.
 - **"Número errado" e "é engano"** (DEC-515, trava 150) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-515); o número não volta numa
   prospecção do mesmo negócio por 6 meses.
@@ -455,6 +457,33 @@ flowchart TD
 - **Mensagens do Jean:** nenhuma para a frase sair; o aviso só informa. Se ele quiser dizer mais, o recado avulso (DEC-125).
 - **Fora daqui:** as outras conversas de negócio (o orçamento, os clientes, a secretária) continuam com a seção 6.1 e a
   DEC-259.
+
+### 6.4 A oferta direta: a prospecção fria da RXSync (DEC-516, trava 151)
+
+Só nas conversas da RXSync em que ela escreveu primeiro a quem não pediu contato. A AVX e quem chega pelo site seguem as seções
+de cima.
+
+```mermaid
+flowchart TD
+  A["Abertura aprovada, num balão só: o que é, 7 dias grátis, Quer testar?<br/>metade A, metade B (com o preço)"] --> R{"A pessoa respondeu o quê?"}
+  R -- "parar, ou número errado" --> S[bloqueio e confirmação, como sempre]
+  R -- "não tenho interesse" --> N["agradece e para, sem pergunta"]
+  R -- "resposta automática ou robô" --> B["não explica o produto; espera a pessoa"]
+  B --> R
+  R -- "oi, quem é?, como assim?" --> E["diz o que é, o que resolve e oferece o teste"]
+  R -- "pergunta (preço, site, agenda)" --> P["responde a pergunta primeiro e oferece o teste"]
+  R -- "objeção" --> O["um fato do manual e, se couber, o próximo passo"]
+  E --> T{"Topou ou pediu o link?"}
+  P --> T
+  O --> T
+  T -- sim --> L["o link oficial e a ajuda para configurar"]
+  T -- "outra dúvida" --> R
+```
+
+- **O que lê:** a conversa, o roteiro da missão (a versão aprovada) e se a conversa é da prospecção fria da RXSync
+  (`ml.oferta_direta_da_conversa`). **O que grava:** o de sempre.
+- **No máximo uma pergunta por resposta,** e só a que leva ao próximo passo. Nenhuma pergunta de diagnóstico.
+- **As mensagens do Jean:** nenhuma a mais.
 
 ## 7. O relatório e a melhora a cada rodada (DEC-105)
 

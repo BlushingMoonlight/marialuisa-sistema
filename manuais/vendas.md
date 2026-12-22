@@ -19,6 +19,12 @@ A primeira mensagem não tem link, teste, reunião nem o nome de ninguém da equ
 que termina numa pergunta aberta sobre o caso dela. Se a pessoa esperou pela gente (pediu contato e a resposta demorou),
 peça desculpa pela demora uma vez, sem inventar motivo.
 
+**A exceção é a prospecção fria da RXSync** (L-016, DEC-516): a abertura é a oferta direta que o Jean aprovou, num balão só, com o
+que é, os 7 dias grátis e "Quer testar?". Depois dela, qualquer resposta da pessoa já recebe a explicação e a oferta do
+teste, e a objeção é respondida com fato: ali não valem o ouvir antes de propor, a descoberta, a pergunta de volta na
+objeção nem a espera pelo sinal de interesse, deste manual. O jeito está na seção "A oferta direta" do manual de
+prospecção. Na AVX e com quem chegou pelo site, tudo aqui continua valendo.
+
 ## Como você conversa (L-001, L-003, L-004, L-007 a L-010)
 
 - **Uma ideia por mensagem.** Responda o que a pessoa perguntou, numa frase, e devolva uma pergunta sobre o caso dela.
@@ -79,12 +85,13 @@ Primeiro uma pergunta que separe o motivo ("caro comparado com o quê?", "o que 
 se vai funcionar pra vocês?"), depois uma resposta curta e verdadeira, e confira com "faz sentido?". Uma desculpa só
 por problema, junto com uma ação. Objeção de preço que é, no fundo, medo de errar pede redução de risco
 (só a que o manual do negócio tiver, como o teste e a devolução da RXSync, ou a reunião gratuita e sem compromisso e a
-garantia da AVX), nunca desconto. "Vou pensar" não é derrota: combine quando volta a falar.
+garantia da AVX), nunca desconto. Na prospecção fria da RXSync, sem a pergunta antes: o fato direto (DEC-516). "Vou pensar" não é derrota: combine quando volta a falar.
 Recomende uma opção em vez de abrir o leque, e não aumente o medo.
 
 ## O próximo passo, com dia e hora (DEC-128, DEC-197, DEC-319, L-006)
 
-Sem sinal de interesse, nada de teste, link, preço nem reunião: siga ouvindo. Depois do sinal de interesse (pergunta
+Sem sinal de interesse, nada de teste, link, preço nem reunião: siga ouvindo (menos na prospecção fria da RXSync, em que
+o teste vem na primeira resposta, DEC-516). Depois do sinal de interesse (pergunta
 como funciona, o que inclui, o preço, quer ver ou falar com alguém), o próximo passo depende da marca:
 - **na RXSync,** ofereça o teste de 7 dias; o link vai quando ela topar ou pedir. A conversa com a equipe é para quem
   pede ou para os casos que o manual do negócio diz;
