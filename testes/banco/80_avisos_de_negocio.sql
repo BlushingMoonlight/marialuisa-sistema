@@ -41,11 +41,11 @@ BEGIN
 
   -- O registro técnico (trava 83): o mesmo problema soma, a volta resolve, o de negócio e o número fora seguem ao Jean.
   ASSERT ml.desviar_tecnico('falha', '21 - Conversas - Responder (timeout) no nó Ler o contexto'), 'a falha vai ao registro';
-  ASSERT ml.desviar_tecnico('falha_continua', '21 - Conversas - Responder (timeout) 3 vezes'), 'a que continua também';
+  ASSERT ml.desviar_tecnico('falha_continua', '21 - Conversas - Responder (timeout) 3 vezes, no nó Ler o contexto'), 'a que continua também';
   ASSERT (SELECT count(*) = 1 AND sum(vezes) = 2 AND max(evento) = 'falha_continua' FROM ml.registro_tecnico WHERE resolvido_em IS NULL), 'o mesmo problema soma';
   ASSERT ml.desviar_tecnico('falha', '22 - Conversas - Enviar (rede)'), 'outra falha';
-  ASSERT ml.desviar_tecnico('falha_voltou', '21 - Conversas - Responder (timeout)'), 'a volta não sai';
-  ASSERT (SELECT count(*) = 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL AND chave = 'falha:22 - Conversas - Enviar (rede)'), 'só a do 21 resolveu';
+  ASSERT ml.desviar_tecnico('falha_voltou', '21 - Conversas - Responder (timeout) no nó Ler o contexto'), 'a volta não sai';
+  ASSERT (SELECT count(*) = 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL AND chave = 'falha:22 - Conversas - Enviar (rede) no nó (sem nó)'), 'só a do 21 resolveu';
   -- A chave é o workflow e o tipo, mesmo com parênteses no nome; o outro tipo do mesmo workflow é outro problema.
   ASSERT ml.desviar_tecnico('falha', '17 - Comandos - Ordens do Jean (WhatsApp) (timeout) no nó Ler a ordem'), 'a falha do 17';
   ASSERT ml.desviar_tecnico('falha', '17 - Comandos - Ordens do Jean (WhatsApp) (rede)'), 'outro tipo do 17';

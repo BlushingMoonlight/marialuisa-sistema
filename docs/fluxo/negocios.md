@@ -315,7 +315,7 @@ dela não manda nada; quando ele volta, o WhatsApp diz quando caiu e o que tocou
 
 **Como ficou no passo 5 (DEC-259), com o `geral.avisos_de_negocio` ligado:** o 30 desvia ao `ml.registro_tecnico` a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
-vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
+vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha; na que pode ter deixado alguém para trás, também o nó, DEC-540) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme sai também por e-mail e WhatsApp; o que não é alarme
 fica só aqui (DEC-536). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
@@ -2232,6 +2232,8 @@ flowchart TD
   WhatsApp, menos para quem está numa missão do Jean. O texto espera 24 horas sem mensagem de nenhum dos lados e o que estiver
   pendente (a pergunta ao Jean, a ajuda, a promessa), dentro do prazo de 5 dias. O que
   a pessoa escreve antes do texto é conversa; o não e a data combinada param. Os outros três momentos não mudam.
+- **Na hora de sair** (DEC-540): se a pessoa, ou alguém daqui, escreveu depois de o texto entrar na fila, ele não sai. A vez volta a esperar ou
+  encerra, pela regra de cada texto. Vale também para a abertura e para os retornos da seção 3.33.
 - **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
   demonstração e o chat.
 - **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a

@@ -20,7 +20,8 @@ BEGIN
       ASSERT (r->>'nova')::boolean, 'a primeira falha não avisou';
       e := w || ' (' || t || ') no nó Perguntar à IA (06)';
       ASSERT ml.canal_do_aviso('falha', e) = CASE WHEN w LIKE '17%' THEN 'email' ELSE 'whatsapp' END AND ml.aviso_nos_dois('falha', e) = (w NOT LIKE '17%'), 'o canal de ' || e;
-      ASSERT ml.desviar_tecnico('falha', e), 'fora do registro técnico: ' || e;
+      -- Desde a DEC-540, a ml.registrar_falha já grava no registro técnico.
+      ASSERT EXISTS (SELECT 1 FROM ml.registro_tecnico q WHERE q.chave = ml.chave_da_falha(e) AND q.vezes = 1), 'fora do registro técnico: ' || e;
       -- Sem laço: o 20 e o 21 que falham de novo (também com o eco do próprio aviso ao Jean) só somam.
       FOR n IN 1..5 LOOP
         ASSERT NOT (ml.registrar_falha(w, 'Perguntar à IA (06)', t)->>'nova')::boolean, 'a falha repetida avisou de novo: ' || e;
@@ -54,6 +55,7 @@ $t$;
 -- na chave certa; a que já voltou se resolve; a linha certa não muda.
 DELETE FROM ml.registro_tecnico; DELETE FROM ml.falhas;
 SELECT ml.registrar_falha('21 - Conversas - Responder', 'Um nó', 'NodeOperationError');
+DELETE FROM ml.registro_tecnico;
 INSERT INTO ml.registro_tecnico (chave, evento, detalhe, ultima_em)
 SELECT 'falha:' || d, ev, d, now() - q FROM (VALUES
   ('21 - Conversas - Responder (NodeOperationError) no nó Um nó', 'falha', interval '7 hours'),
