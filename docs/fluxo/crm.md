@@ -285,7 +285,7 @@ flowchart TD
   proposta enviada fecha as de mandar, a reunião fecha a de responder, o ganho e o perdido fecham todas. Quem pede para sair
   fecha; quem é esquecido leva a pendência junto.
 - **O e-mail:** no WhatsApp ela não manda; diz que a equipe manda. O aviso leva o endereço que a pessoa passou e um texto
-  pronto, que só sai pelo Projeto, com o "pode" do Jean. O endereço fica só na pendência aberta e no aviso.
+  pronto, que só sai pelo Projeto, com o "pode" do Jean (DEC-520). O endereço fica só na pendência aberta e no aviso.
 - **As mensagens do Jean:** nenhuma nova; para fechar o que ele resolveu por fora, uma, a que ele já manda ao CRM.
 - **O que lê e grava:** lê `mensagens`, `contatos`, `lotes` e `escaladas`; grava `ml.promessas`. Aparece na "Ler estado":
   o total e as vencidas no resumo, todas no completo.
