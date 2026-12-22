@@ -70,8 +70,11 @@ AS $fn$
     WHEN w = '93' THEN CASE
       WHEN no IN ('Quais chats', 'Tem chat', 'Responder o chat (21)') THEN 'resposta'
       WHEN no IN ('Separar os avisos', 'Avisar o Jean', 'Ler as respostas', 'Separar as respostas', 'Avisar o Jean da resposta') THEN 'aviso'
-      -- Depois de o Jean ser avisado do lead, e o lembrete das escaladas (que volta no minuto seguinte).
-      WHEN no IN ('Confirmar os leads avisados', 'Ler as escaladas esperando', 'Separar os lembretes', 'Avisar o Jean do lembrete') THEN NULL
+      -- O "Ler as escaladas esperando" já marcou o lembrete no banco (lembrada_em, espera_em): se ele se perde daqui em diante, o das
+      -- retidas não volta, e o do dia só amanhã.
+      WHEN no IN ('Separar os lembretes', 'Avisar o Jean do lembrete') THEN 'aviso'
+      -- Depois de o Jean ser avisado do lead; e a leitura das escaladas, que ao falhar desfaz a marca e volta no minuto seguinte.
+      WHEN no IN ('Confirmar os leads avisados', 'Ler as escaladas esperando') THEN NULL
       ELSE 'lead' END
     WHEN w = '95' THEN CASE WHEN no ~ '^(Responder|Recusar)' OR no = 'Parar com alerta (e-mail)' THEN NULL ELSE 'lead' END
     WHEN w = '98' THEN CASE

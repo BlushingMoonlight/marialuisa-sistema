@@ -49,7 +49,7 @@ BEGIN
       ('21 - Conversas - Responder', 'Gravar a resposta', 'resposta'), ('21 - Conversas - Responder', 'Avisar o Jean', 'aviso'), ('21 - Conversas - Responder', 'Devolver o resultado', NULL),
       ('90 - API - Receber eventos', 'Gravar o evento', 'lead'), ('90 - API - Receber eventos', 'Responder', NULL), ('90 - API - Receber eventos', 'Anotar que rodou bem', NULL),
       ('92 - API - Consultar leads', 'Consultar', NULL), ('94 - API - Avisar a saída', 'Conferir o resultado (RXSync)', NULL),
-      ('93 - API - Trabalhar eventos', 'Trabalhar os eventos', 'lead'), ('93 - API - Trabalhar eventos', 'Ler as escaladas esperando', NULL), ('93 - API - Trabalhar eventos', 'Um nó novo', 'lead'),
+      ('93 - API - Trabalhar eventos', 'Trabalhar os eventos', 'lead'), ('93 - API - Trabalhar eventos', 'Ler as escaladas esperando', NULL), ('93 - API - Trabalhar eventos', 'Separar os lembretes', 'aviso'), ('93 - API - Trabalhar eventos', 'Avisar o Jean do lembrete', 'aviso'), ('93 - API - Trabalhar eventos', 'Um nó novo', 'lead'),
       ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar e e-mail)', 'lead'), ('95 - API - Ficha do site da AVX', 'Parar com alerta (e-mail)', NULL),
       ('98 - API - Chat do site da AVX', 'Parar com alerta (contato)', 'lead'), ('98 - API - Chat do site da AVX', 'Parar com alerta (IA)', 'resposta'),
       ('17 - Comandos - Ordens do Jean (WhatsApp)', 'Um nó', NULL), ('02 - Sistema - Limpeza', '22 - Pegar a fila', NULL)) v(w, no, efeito) LOOP
