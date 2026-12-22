@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (507)
+## Decisões (508)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
@@ -23,7 +24,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
 | DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele | sql/275; trava 159; workflow 17, 73 |
-| DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás (mudou em parte: DEC-540) | sql/274; trava 158; workflow 22, 25, 30 |
+| DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás (mudou em parte: DEC-540, DEC-542) | sql/274; trava 158; workflow 22, 25, 30 |
 | DEC-524 | Quem disse não, disse que está satisfeito ou que é número errado não tem retorno marcado, em nenhum caminho | sql/273; trava 150, 157; workflow 21 |
 | DEC-523 | O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead | sql/272; trava 42, 156 |
 | DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
