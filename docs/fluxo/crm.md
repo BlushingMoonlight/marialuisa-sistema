@@ -113,7 +113,7 @@ flowchart LR
   L --> AN
   PR --> AN
   AN --> I
-  X --> I
+  X --> L
 ```
 
 | Etapa | Entra quando | Quem move |
@@ -121,19 +121,23 @@ flowchart LR
 | Contatado | Na prospecção, a abertura saiu (a relação nasce aqui, DEC-228) | Ela |
 | Conversando | A pessoa respondeu (ou a relação nasce aqui, quando a primeira mensagem é da pessoa) | Ela |
 | Interessado | A conversa marca o contato como interessado (fora da prospecção, a relação nasce aqui) | Ela |
-| Lead | A conversa marca lead | Ela |
+| Lead | A conversa marca lead; a pessoa traz uma necessidade concreta; ou quem ela deu como perdido volta com interesse (DEC-523) | Ela |
 | Reunião marcada | O Jean confirma o horário reservado (o "aprova o lote", DEC-197), a ficha da secretária é escrita (DEC-137), ou o Jean conta | Ela ou o Jean |
 | Reunião feita | O Jean conta | O Jean |
 | Proposta enviada | O Jean conta que mandou (DEC-186) | O Jean |
 | Negociação | O Jean conta, ou a pessoa discute a proposta (ela só passa ao Jean) | Ela ou o Jean |
 | Ganho | O Jean conta | Só o Jean |
-| Perdido | A pessoa diz que não tem interesse; ou acabam os retornos antes do lead; ou o contatado chega ao fim sem responder; ou o Jean conta | Ela ou o Jean |
+| Perdido | A pessoa diz que não tem interesse (nunca quem trouxe uma necessidade concreta, DEC-523); ou acabam os retornos antes do lead; ou o contatado chega ao fim sem responder; ou o Jean conta | Ela ou o Jean |
 | Agora não | A pessoa diz "agora não", com ou sem data | Ela ou o Jean |
 
 - **Os motivos da perda** (lista fechada): sem interesse, sem resposta, sem decisão, preço, já tem outro, sem orçamento
   agora, não é quem decide, não atende, pediu para sair, outro.
-- **De perdido a interessado:** o perdido que ela marcou (sem interesse, não atende) volta a interessado se a pessoa
-  mostrar interesse de novo; o perdido que o Jean contou, nunca.
+- **De perdido a lead** (DEC-523, trava 156): o perdido que ela marcou volta a lead se a pessoa mostrar interesse de novo,
+  perguntar o preço ou fizer um pedido concreto. O servidor confere o texto na chegada da mensagem, antes da IA, então vale
+  também com a conversa segurada, o contato pausado ou a missão parada; na dúvida, a IA decide. O
+  bloqueio do "sem interesse" e os retornos parados só saem quando a IA confirma o interesse (os que o Jean parou, não); se ela
+  marcar "sem interesse", a volta se desfaz inteira, sem aviso. A volta não marca retorno sozinha. Lê a mensagem, `relacoes` e `contatos`; grava `relacoes`, `atividades`,
+  `contatos` e `sem_interesse`. O Jean recebe um aviso. O perdido que o Jean contou nunca muda: só o aviso, uma vez por semana.
 - **A IA nunca rebaixa um lead** (DEC-104) e nunca marca ganho. Quem já está mais à frente nunca volta por um estado da
   conversa.
 - **Na prospecção, desde o primeiro contato** (DEC-228): a empresa entra no CRM como contatado quando a abertura sai e
@@ -144,7 +148,7 @@ flowchart LR
   passa ao contato ativo, e o retorno segue a missão de agora. Menos quando o contato antigo está segurado, pausado, saiu,
   espera o Jean ou quer fechar: aí a relação fica nele, e a proteção continua.
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes: interessado, se já tinha sido;
-  senão, conversando.
+  senão, conversando; com interesse, preço ou pedido na mensagem, lead (DEC-523).
 - **O cadastro do cliente no sistema do negócio** (o RXSync, a AVX) é do Jean, à mão: ela não toca em outro sistema.
 
 ## 3. O acompanhamento dela e o fim
@@ -245,7 +249,8 @@ flowchart TD
 ## 5. O que vai ao Jean e quando (DEC-187)
 
 Os avisos que já vão na hora continuam: a ficha da reunião marcada (DEC-137), o "quer fechar" e quem volta depois da
-missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
+missão (DEC-178). O CRM acrescenta só isto. O lead vai na hora; o fim dos retornos, o retorno preso, a pergunta dela e o
+contato que respondeu esperam o resumo do dia (DEC-522; a tabela, em [negocios.md](negocios.md), seção 1.4):
 - o lead e o "quer falar com o Jean" (como hoje);
 - o fim dos retornos de um lead;
 - o retorno vencido que não pode sair, uma vez por retorno, com o motivo (DEC-512, trava 148): quem é, por que não saiu
@@ -363,6 +368,8 @@ Calculada na leitura, sem pontos:
 - **As notas** (`ml.notas_pessoa`): até 5 por pessoa, curtas (até 120 letras), da IA ou do Jean, sobre como falar com
   ela ("quem decide é o sócio"). Nunca dado sensível (saúde, religião, política, vida pessoal): o banco recusa as
   palavras dessa lista. A nota da IA é texto de terceiro e nunca vira instrução (trava 23).
+- **A nota não vai à IA que responde à pessoa.** O preço que o Jean aprovou para ela vale pelo recado, em
+  `ml.precos_aprovados` (DEC-523, trava 42; o [`negocios.md`](negocios.md), seção 3.17).
 - **O fornecedor:** a relação de fornecedor guarda, na linha do tempo, o que ele cotou em cada missão (o preço, o prazo,
   o frete), tirado do registro do preço (DEC-175). A próxima missão de orçamento vê quem respondeu bem.
 
