@@ -101,6 +101,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -1901,6 +1902,64 @@ flowchart TD
   que serve a ela no Projeto; a conversa do WhatsApp não a lê.
 - **De quem:** a equipe da marca (o contato@ da RXSync ou o sac@ da AVX). Travas 9 e 25.
 
+### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
+servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+
+```mermaid
+flowchart TD
+  A[chega um e-mail numa caixa da AVX] --> B[o Resend guarda e avisa o 33]
+  B --> C{a assinatura do Resend confere?}
+  C -- não --> D[recusa, e nada fica]
+  C -- sim --> E{é da AVX, e não saiu dos domínios do Jean?}
+  E -- não --> D2[nada fica]
+  E -- sim --> F["guarda a caixa, o domínio e o tipo"]
+  F --> G{parece golpe, propaganda ou automático?}
+  G -- "não, ou é da caixa de privacidade" --> H["avisa o Jean em até 1 minuto,<br/>no máximo um aviso a cada 30 minutos"]
+  G -- sim --> I["junta no aviso do dia, a partir das 18h"]
+  H --> J[o Jean lê e responde no Resend]
+  I --> J
+```
+
+- **O que entra:** só o aviso do Resend (quem mandou, para quem, o assunto, o Message-ID e se tem anexo). O e-mail não é
+  aberto: ela não tem, nem ganha, chave para ler os e-mails.
+- **O que grava:** `ml.avx_emails`, com a caixa, o domínio de quem mandou, o tipo e se tem anexo, por 30 dias. O assunto e
+  o endereço servem só para decidir o tipo, na hora.
+- **Parece golpe, propaganda ou automático:** o e-mail sem Message-ID, o remetente automático (`no-reply` e parecidos), a
+  cobrança em inglês no assunto quando não é resposta, e o que vai às caixas que o site não publica (`info@`,
+  `contato@`). Boleto, fatura, cobrança, nota fiscal e vencido são palavras de cliente: sozinhas, avisam logo.
+- **O que não dá para ler** vira um aviso genérico, e nada dele vai ao log do banco. **A exceção ao "nada é descartado":**
+  o e-mail que sai dos domínios da casa não avisa, para não fazer laço; ele fica só no Resend.
+- **O que sai:** o aviso `email_avx`, pelo 30, no WhatsApp do Jean (ou no e-mail, com o número dela fora do ar). O "parar
+  tudo" não o para, porque ele não fala com ninguém de fora.
+- **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
+- **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
+
+**Como ligar** (uma vez, depois do Merge):
+
+1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
+   `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
+   conector, com o ok do Jean. O webhook da RXSync não muda.
+2. O Jean abre esse webhook no Resend e copia o **Signing secret** (começa com `whsec_`). Ele nunca passa pelo chat.
+3. No Dokploy, projeto **ml**, no terminal do contêiner do Postgres, o Jean entra no banco, sem guardar o histórico:
+
+   ```sh
+   psql -U "$POSTGRES_USER" -d ml -v HISTFILE=/dev/null
+   ```
+
+4. Cola, com o segredo no lugar de `COLE_AQUI`. A resposta é "Pronto: segredo guardado e avx.email ligado.":
+
+   ```sql
+   SELECT ml.avx_email_guardar_segredo('COLE_AQUI');
+   ```
+
+5. Para testar: mandar um e-mail ao `sac@` de um endereço que não seja dos domínios do Jean. O aviso chega em 1 minuto.
+
+O e-mail que chega entre os passos 1 e 4 não se perde: sem o segredo, o 33 pede que o Resend tente de novo. *Se não der
+certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada entrega: 401 é o segredo errado (refazer o
+2 e o 4), 503 é o segredo que falta. *Para trocar o segredo*, os passos 2 a 4 de novo.
+
 ### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
 
 Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
@@ -1913,9 +1972,8 @@ flowchart TD
   B -- sim --> D{qual momento?}
   D -- "mini teste" --> E1[na hora em que o evento chega]
   D -- "cadastro parado" --> E2[30 minutos depois]
-  D -- "conta pronta, sem o WhatsApp" --> E3["na hora em que o evento chega: a RXSync conta 1 hora depois"]
-  D -- "teste acabando" --> E4["depois de a RXSync responder como a clínica está"]
-  D -- "cadastro concluído" --> X[não abre as boas-vindas]
+  D -- "cadastro concluído, no lugar das boas-vindas" --> E3["1 hora depois"]
+  D -- "teste acabando" --> E4[na hora em que o evento chega]
   E1 --> F{"respondeu, saiu, já fez o passo ou desligou?"}
   E2 --> F
   E3 --> F
@@ -1923,7 +1981,11 @@ flowchart TD
   F -- sim --> G[acaba, sem mensagem]
   F -- não --> H{"dia útil, das 8h às 18h, e nada segura a conversa?"}
   H -- não --> I[espera o próximo minuto que vale] --> F
-  H -- sim --> J["o texto aprovado, com a saudação, o nome e a data"]
+  H -- "sim: a conta e o fim do teste" --> P{"a RXSync confirma agora?"}
+  P -- não --> G
+  P -- "sem resposta" --> I
+  P -- sim --> J
+  H -- "sim: os outros" --> J["o texto aprovado, com a saudação, o nome e a data"]
   J --> K[a fila do 22, com as conferências de sempre]
   K --> L[se a pessoa responder, a IA segue a conversa]
 ```
@@ -1932,13 +1994,18 @@ flowchart TD
 | --- | --- | --- | --- |
 | Mini teste | `mini_teste.concluido` | já criou a conta; já conversa com ela na marca | a mensagem da IA e a retomada dela |
 | Cadastro parado | `ficha.iniciada` | terminou o cadastro; já conversa com ela na marca | as duas mensagens da IA (DEC-433) |
-| Conta sem o WhatsApp | `onboarding.parado`, etapa `conectar_whatsapp` | a clínica entrou no ar (`cliente.golive`) | as boas-vindas e o aviso do 3º dia |
-| Teste acabando | `teste.acabando`, com `termina_em` | já contratou, já cancelou, o WhatsApp fora do ar, passou o dia | a mensagem da IA |
+| Conta sem o WhatsApp | `ficha.concluida`; ou o `onboarding.parado`, etapa `conectar_whatsapp`, que vale no lugar dela | já conectou, já cancelou | as boas-vindas e o aviso do 3º dia |
+| Teste acabando | `teste.acabando`, com `termina_em` | já pagou (`cliente.pagou`), já cancelou, o WhatsApp fora do ar, passou o dia | a mensagem da IA |
 
 - **O que lê e grava:** lê o contato, a conversa, as escaladas, a relação do CRM e o caso; grava em `ml.retomadas` (o momento, a
   hora e a mensagem) e em `ml.mensagens` (a fila). Um por vez aberta, até 5 por minuto.
 - **Cada momento precisa também do touch point dele** (o `rxsync.mini_teste`, o `rxsync.ficha`, o `rxsync.onboarding` com o
   `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
+- **O número da assistente:** o aviso da RXSync vem sem telefone quando a conta só tem o número que a assistente atende. O 93 casa
+  pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava e não abre mais nada
+  para ele. O fim do teste vai só a quem já conversa com ela por outro número. Isto vale no Merge, com ou sem o touch point.
+- **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
+  ligado; desligado, esses dois não saem.
 - **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
   demonstração e o chat.
 - **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a

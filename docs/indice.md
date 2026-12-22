@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (489)
+## Decisões (490)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
+| DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
@@ -499,7 +500,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (154)
+## Travas (155)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -654,6 +655,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a abertura que cita "assistente virtual" passa só inteira, palavra por (…) | banco e n8n |
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
+| 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |

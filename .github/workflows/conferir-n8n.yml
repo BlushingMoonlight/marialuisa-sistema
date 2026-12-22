@@ -285,3 +285,5 @@ jobs:
         run: node testes/n8n/chat_site_com_o_contato.mjs
       - name: A oferta direta, só na prospecção fria da RXSync (DEC-516, trava 151)
         run: node testes/n8n/oferta_direta.mjs
+      - name: O e-mail das caixas da AVX vira aviso ao Jean (DEC-529, trava 161)
+        run: node testes/n8n/email_da_avx.mjs

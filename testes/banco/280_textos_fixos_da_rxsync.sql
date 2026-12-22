@@ -16,22 +16,32 @@ END
 $h$;
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 
-CREATE FUNCTION pg_temp.evento(p_n integer, p_tipo text, p_hmac text, p_nome text, p_ref text, p_dados jsonb DEFAULT '{}', p_ha interval DEFAULT '0') RETURNS void
+CREATE FUNCTION pg_temp.evento(p_n integer, p_tipo text, p_hmac text, p_nome text, p_ref text, p_dados jsonb DEFAULT '{}', p_ha interval DEFAULT '0', p_sem_tel boolean DEFAULT false) RETURNS void
 LANGUAGE plpgsql AS $f$
 DECLARE v jsonb; c jsonb; agora text := to_char((now() - p_ha) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
 BEGIN
   c := jsonb_build_object('versao', 1, 'evento_id', '3b7e1c2a-9d1f-4c55-8c1e-' || lpad(p_n::text, 12, '0'), 'tipo', p_tipo, 'ocorrido_em', agora, 'ref_externa', p_ref,
-    'pessoa', jsonb_build_object('nome', p_nome, 'telefone', '5511934' || '572' || lpad((ascii(p_hmac))::text, 3, '0')),
+    'pessoa', jsonb_build_object('nome', p_nome, 'telefone', CASE WHEN NOT p_sem_tel THEN '5511934' || '572' || lpad((ascii(p_hmac))::text, 3, '0') END),
     'origem', jsonb_build_object('canal', CASE WHEN ml.caso_de_cliente(p_tipo) THEN 'cliente' ELSE 'ficha' END, 'pagina', '/teste'),
     'consentimento', jsonb_build_object('whatsapp', true, 'texto_versao', 'v1', 'marcado_em', agora), 'dados', p_dados);
-  v := ml.api_receber_evento(encode(sha256(convert_to('chave-inventada-da-rxsync', 'UTF8')), 'hex'), c, 600, repeat(p_hmac, 64));
+  v := ml.api_receber_evento(encode(sha256(convert_to('chave-inventada-da-rxsync', 'UTF8')), 'hex'), c, 600, CASE WHEN NOT p_sem_tel THEN left(repeat(p_hmac, 64), 64) END);
   ASSERT (v->>'codigo')::int IN (200, 202), 'o evento não entrou: ' || v::text;
   PERFORM ml.api_trabalhar_eventos();
 END
 $f$;
+-- A RXSync responde à pergunta da vez da pessoa; devolve a decisão.
+CREATE FUNCTION pg_temp.rxsync(p_hmac text, p_ref text, p_etapa text, p_conectado boolean, p_mais jsonb DEFAULT '{}') RETURNS text LANGUAGE plpgsql AS $f$
+DECLARE v bigint;
+BEGIN
+  PERFORM ml.textos_fixos_a_enfileirar();
+  v := (SELECT q.id FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = left(repeat(p_hmac, 64), 64) AND q.estado_rxsync = 'esperando');
+  ASSERT v IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_array_elements(ml.estados_a_consultar()) j WHERE j->>'id' = v::text AND j->'corpo'->>'ref' = p_ref), 'não perguntou à RXSync por ' || p_ref;
+  RETURN ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', p_ref, 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false) || p_mais);
+END
+$f$;
 -- Os textos da pessoa, na ordem.
 CREATE FUNCTION pg_temp.textos(p_hmac text) RETURNS text[] LANGUAGE sql AS $f$
-  SELECT COALESCE(array_agg(m.texto ORDER BY m.id), '{}') FROM ml.mensagens m WHERE m.numero_hmac = repeat(p_hmac, 64) AND m.direcao = 'saida' AND m.estado IN ('na_fila', 'enviada') $f$;
+  SELECT COALESCE(array_agg(m.texto ORDER BY m.id), '{}') FROM ml.mensagens m WHERE m.numero_hmac = left(repeat(p_hmac, 64), 64) AND m.direcao = 'saida' AND m.estado IN ('na_fila', 'enviada') $f$;
 
 DO $t$
 DECLARE v bigint; k bigint; r record; x record; sau text; dia text; lim text; mis bigint; i int;
@@ -40,7 +50,7 @@ BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo)
   VALUES ('rxsync', encode(sha256(convert_to('chave-inventada-da-rxsync', 'UTF8')), 'hex'), '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada', 'rxsync.onboarding', 'rxsync.teste_acabando', 'rxsync.conhecimento', 'rxsync.checkin', 'rxsync.whatsapp_caiu');
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada', 'rxsync.onboarding', 'rxsync.teste_acabando', 'rxsync.conhecimento', 'rxsync.checkin', 'rxsync.whatsapp_caiu', 'rxsync.estado');
   mis := ml.missao_permanente('rxsync');
   UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}' WHERE id = mis;
   sau := CASE WHEN extract(hour FROM now() AT TIME ZONE 'America/Sao_Paulo') < 12 THEN 'bom dia'
@@ -72,54 +82,77 @@ BEGIN
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('4') = ARRAY['Oi Caio, ' || sau || ', aqui é a Maria, da RXSync. Vi que você começou o cadastro no nosso site e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?'], 'o do cadastro: ' || pg_temp.textos('4')::text;
 
-  -- 5. Quem termina o cadastro antes do texto não o recebe, e as boas-vindas não abrem mais.
+  -- 5. Quem termina o cadastro antes do texto não o recebe; no lugar das boas-vindas, a conta sem o WhatsApp, 1 hora depois,
+  --    e só com a RXSync confirmando agora, pelo código da clínica (a pessoa tinha feito o mini teste antes).
   PERFORM pg_temp.evento(5, 'ficha.iniciada', '5', 'Davi Inventado', 'CLI-5');
+  UPDATE ml.contatos SET ref_externa = 'mt-5' WHERE numero_hmac = repeat('5', 64);
   PERFORM pg_temp.evento(6, 'ficha.concluida', '5', 'Davi Inventado', 'CLI-5');
   UPDATE ml.retomadas SET texto_fixo_em = now() WHERE texto_fixo = 'cadastro_parado';
   PERFORM ml.textos_fixos_a_enfileirar();
-  ASSERT pg_temp.textos('5') = '{}', 'escreveu a quem concluiu';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('5', 64) AND q.gatilho = 'ficha.concluida'), 'as boas-vindas abriram';
-
-  -- 6. A conta sem o WhatsApp, 1 hora depois (o evento da RXSync); o do 3º dia não repete; o nome de clínica some limpo.
+  ASSERT pg_temp.textos('5') = '{}', 'escreveu a quem concluiu, ou antes de 1 hora';
+  SELECT q.* INTO r FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('5', 64) AND q.gatilho = 'ficha.concluida';
+  ASSERT r.texto_fixo = 'conta_sem_whatsapp' AND r.texto_fixo_em > now() + interval '50 minutes', 'a hora do cadastro concluído';
+  -- A RXSync avisa que ela não conectou: vale a vez nova, e só ela.
   PERFORM pg_temp.evento(7, 'onboarding.parado', '5', 'Clínica Sorriso Inventado', 'CLI-5', '{"etapa": "conectar_whatsapp", "dias_parado": 0}');
   UPDATE ml.contatos SET nome = 'Clínica Sorriso Inventado' WHERE numero_hmac = repeat('5', 64);
+  ASSERT (SELECT count(*) FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('5', 64) AND q.estado IN ('esperando', 'ativa')) = 1, 'duas vezes abertas para a mesma conta';
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT pg_temp.textos('5') = '{}', 'saiu sem a RXSync confirmar';
+  ASSERT pg_temp.rxsync('5', 'CLI-5', 'Em implantação', false) = 'seguir', 'a conta sem o WhatsApp';
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('5') = ARRAY['Oi, ' || sau || ', aqui é a Maria, da RXSync. Sua conta tá pronta e falta conectar o WhatsApp da clínica. Quer que eu te passe o passo a passo por aqui?'], 'o da conta: ' || pg_temp.textos('5')::text;
+
+  -- 6. O do 3º dia e outro aviso não repetem; quem parou antes de conectar segue como antes; quem conectou ou cancelou, nada.
   PERFORM pg_temp.evento(8, 'onboarding.parado', '5', 'Davi Inventado', 'CLI-5', '{"etapa": "Em teste", "dias_parado": 3}');
+  PERFORM pg_temp.evento(9, 'onboarding.parado', '5', 'Davi Inventado', 'CLI-5', '{"etapa": "conectar_whatsapp", "dias_parado": 3}');
   ASSERT (SELECT count(*) FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('5', 64) AND q.gatilho = 'onboarding.parado') = 1, 'o aviso da conta parada abriu em dobro';
-  -- Quem parou antes de conectar, sem o texto, segue como antes.
-  PERFORM pg_temp.evento(9, 'onboarding.parado', '6', 'Eva Inventada', 'CLI-6', '{"etapa": "Aguardando dados", "dias_parado": 15}');
+  PERFORM pg_temp.evento(10, 'onboarding.parado', '6', 'Eva Inventada', 'CLI-6', '{"etapa": "Aguardando dados", "dias_parado": 15}');
   ASSERT (SELECT texto_fixo IS NULL FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'o contrato parado mudou';
-  -- A clínica que entrou no ar antes do texto não o recebe.
-  PERFORM pg_temp.evento(10, 'onboarding.parado', '7', 'Fabio Inventado', 'CLI-7', '{"etapa": "conectar_whatsapp", "dias_parado": 0}');
-  PERFORM pg_temp.evento(11, 'cliente.golive', '7', 'Fabio Inventado', 'CLI-7', jsonb_build_object('golive_em', to_char(now(), 'YYYY-MM-DD')));
+  PERFORM pg_temp.evento(11, 'onboarding.parado', '7', 'Fabio Inventado', 'CLI-7', '{"etapa": "conectar_whatsapp", "dias_parado": 0}');
+  ASSERT pg_temp.rxsync('7', 'CLI-7', 'No ar', true) = 'ja_voltou', 'já conectou';
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('7') = '{}', 'pediu para conectar a quem já conectou';
 
-  -- 7. O teste acabando, com a data; depois do dia, não sai.
+  -- 7. O teste acabando, com a data em dia e mês; depois do dia, com o WhatsApp fora do ar, pago ou cancelado, não sai.
   dia := to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'YYYY-MM-DD'); lim := to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date + 2, 'DD/MM');
   PERFORM pg_temp.evento(12, 'teste.acabando', '8', 'Gil Inventado', 'CLI-8', jsonb_build_object('termina_em', dia));
+  ASSERT pg_temp.rxsync('8', 'CLI-8', 'Em teste', true) = 'seguir', 'o teste em curso';
+  ASSERT (SELECT proximo_em = 'infinity' FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'a resposta da RXSync devolveu a vez à IA';
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('8') = ARRAY['Oi Gil, ' || sau || ', aqui é a Maria, da RXSync. Seu teste vai até ' || lim || ' e nada é cobrado sozinho. Como foi a assistente com os pacientes até aqui?'], 'o do fim do teste: ' || pg_temp.textos('8')::text;
   PERFORM pg_temp.evento(13, 'teste.acabando', '9', 'Hugo Inventado', 'CLI-9', jsonb_build_object('termina_em', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 'YYYY-MM-DD')));
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('9') = '{}' AND (SELECT motivo FROM ml.retomadas ORDER BY id DESC LIMIT 1) = 'prazo', 'saiu depois do fim do teste';
-  -- Com o rxsync.estado: espera a resposta, para com o WhatsApp fora do ar e nunca volta à IA.
-  UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'rxsync.estado';
   PERFORM pg_temp.evento(14, 'teste.acabando', 'a', 'Iara Inventada', 'CLI-A', jsonb_build_object('termina_em', dia));
-  v := (SELECT max(id) FROM ml.retomadas);
-  PERFORM ml.textos_fixos_a_enfileirar();
-  ASSERT pg_temp.textos('a') = '{}', 'saiu sem esperar a RXSync';
-  ASSERT ml.estado_rxsync_resultado(v, 200, '{"tipo":"clinica","ref":"CLI-A","etapa":"Em teste","whatsapp_conectado":false}') = 'fora_do_ar', 'o WhatsApp fora do ar';
-  PERFORM ml.textos_fixos_a_enfileirar();
-  ASSERT pg_temp.textos('a') = '{}', 'saiu com o WhatsApp fora do ar';
+  ASSERT pg_temp.rxsync('a', 'CLI-A', 'Em teste', false) = 'fora_do_ar', 'o WhatsApp fora do ar';
   PERFORM pg_temp.evento(15, 'teste.acabando', 'b', 'Joel Inventado', 'CLI-B', jsonb_build_object('termina_em', dia));
-  v := (SELECT max(id) FROM ml.retomadas);
-  ASSERT ml.estado_rxsync_resultado(v, 200, '{"tipo":"clinica","ref":"CLI-B","etapa":"Em teste","whatsapp_conectado":true}') = 'seguir', 'seguir';
-  ASSERT (SELECT proximo_em = 'infinity' FROM ml.retomadas WHERE id = v), 'a resposta da RXSync devolveu a vez à IA';
+  ASSERT pg_temp.rxsync('b', 'CLI-B', 'Em teste', true, '{"cancelamento_pedido": true}') = 'ja_saiu', 'cancelou pela Central';
+  -- O primeiro pagamento para o texto, também sem telefone; e, sem telefone, o número que ela tem é o da assistente.
+  PERFORM pg_temp.evento(16, 'teste.acabando', '9e', 'Kelly Inventada', 'CLI-K', jsonb_build_object('termina_em', dia));
+  PERFORM pg_temp.evento(17, 'cliente.pagou', '9e', 'Kelly Inventada', 'CLI-K', jsonb_build_object('pago_em', dia || 'T10:00:00-03:00', 'plano', NULL));
+  ASSERT (SELECT q.motivo = 'resolvido' AND c.numero_da_assistente_em IS NULL FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.ref_clinica = 'CLI-K'), 'o pagamento não parou o texto';
   PERFORM ml.textos_fixos_a_enfileirar();
-  ASSERT cardinality(pg_temp.textos('b')) = 1, 'não saiu depois da resposta da RXSync';
-  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado';
+  ASSERT pg_temp.textos('a') = '{}' AND pg_temp.textos('b') = '{}' AND pg_temp.textos('9e') = '{}', 'saiu fora do ar, cancelado ou pago';
+
+  -- 7b. O número da assistente: o aviso sem telefone para o que esperava, e nada mais abre para esse número.
+  PERFORM pg_temp.evento(30, 'onboarding.parado', '0', 'Nina Inventada', 'CLI-N', '{"etapa": "conectar_whatsapp"}');
+  PERFORM pg_temp.evento(31, 'cliente.golive', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('golive_em', to_char(now(), 'YYYY-MM-DD'), 'conectado_em', '2026-12-22T10:00:00-03:00'), '0', true);
+  ASSERT (SELECT c.numero_da_assistente_em IS NOT NULL AND q.motivo = 'resolvido' FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.ref_clinica = 'CLI-N'), 'o go-live sem telefone';
+  PERFORM pg_temp.evento(32, 'teste.acabando', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('termina_em', dia), '0', true);
+  ASSERT (SELECT motivo FROM ml.api_eventos ORDER BY id DESC LIMIT 1) = 'so_numero_da_assistente', 'a conta com um número só';
+  PERFORM pg_temp.evento(33, 'mini_teste.concluido', '0', NULL, 'mt-n');
+  ASSERT (SELECT count(*) FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('0', 64)) = 1, 'abriu uma vez para o número da assistente';
+  -- A pessoa que já conversa com ela por outro número recebe por ele.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio, pessoa_id)
+  SELECT missao_id, tipo, 'Nina Inventada', '5511934' || '572' || '999', repeat('c1', 32), origem, origem_detalhe, base_legal, 'respondeu', true, marca, papel_negocio, pessoa_id FROM ml.contatos WHERE ref_clinica = 'CLI-N' RETURNING id INTO k;
+  UPDATE ml.contatos SET pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE ref_clinica = 'CLI-N') WHERE id = k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, repeat('c1', 32), 'entrada', 'oi', 'recebida', now() - interval '3 days');
+  PERFORM pg_temp.evento(34, 'teste.acabando', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('termina_em', dia), '0', true);
+  ASSERT (SELECT contato_id = k AND texto_fixo = 'teste_acabando' FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'o outro número da pessoa';
+  DELETE FROM ml.retomadas WHERE contato_id = k;
+  -- O aviso seguinte com o telefone diz que o número é da pessoa de novo.
+  PERFORM pg_temp.evento(35, 'cliente.pagou', '0', 'Nina Inventada', 'CLI-N', '{}');
+  ASSERT (SELECT bool_and(numero_da_assistente_em IS NULL) FROM ml.contatos WHERE numero_hmac = repeat('0', 64)), 'o número não voltou a ser da pessoa';
 
   -- 8. O que segura: a resposta para; a conversa segurada, os retornos parados, a escalada aberta e a conversa de agora
   --    esperam; o "pare", o "não responde" e quem só pediu a resposta param.
@@ -135,9 +168,12 @@ BEGIN
   DELETE FROM ml.escaladas WHERE contato_id = k;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, repeat('c', 64), 'entrada', 'já volto', 'recebida', now() - interval '20 minutes');
   UPDATE ml.retomadas SET evento_em = now() - interval '10 minutes' WHERE contato_id = k;
+  UPDATE ml.contatos SET ref_clinica = 'CLI-C' WHERE id = k;
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('c') = '{}', 'saiu no meio da conversa';
   UPDATE ml.mensagens SET criada_em = now() - interval '2 hours' WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT pg_temp.rxsync('c', 'CLI-C', 'Em implantação', false) = 'seguir', 'depois do silêncio, a pergunta';
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT cardinality(pg_temp.textos('c')) = 1, 'não saiu depois do silêncio';
   PERFORM pg_temp.evento(21, 'mini_teste.concluido', 'd', NULL, 'mt-d', '{}', '10 minutes');
@@ -156,8 +192,8 @@ BEGIN
   FOR x IN SELECT * FROM ml.fila_para_enviar(50, '{}') LOOP
     ASSERT x.acao = 'enviar', 'o texto aprovado não saiu: ' || x.acao || ' ' || COALESCE(x.motivo, '');
   END LOOP;
-  ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida' AND estado = 'na_fila' AND iniciativa = 'retomada' AND parte_de IS NULL) = 6
-     AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de IS NOT NULL), 'os seis textos, cada um num balão';
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida' AND estado = 'na_fila' AND iniciativa = 'retomada' AND parte_de IS NULL) = 5
+     AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE parte_de IS NOT NULL), 'os cinco textos, cada um num balão';
   FOR x IN SELECT DISTINCT t FROM unnest(ARRAY['mini_teste', 'cadastro_parado', 'conta_sem_whatsapp', 'teste_acabando']) m,
              LATERAL (SELECT ml.montar_texto_fixo(m, 'Ana Inventada', NULL, '2026-12-30', now()) AS t) y LOOP
     ASSERT ml.limpar_tom(ml.limpar_sinais(x.t)) = x.t, 'a limpeza muda o texto aprovado: ' || x.t;

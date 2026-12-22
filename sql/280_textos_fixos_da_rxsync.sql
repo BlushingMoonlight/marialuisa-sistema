@@ -2,19 +2,23 @@
 -- num balão, sem a IA (DEC-531; trava 163; seção 3.30 de docs/fluxo/negocios.md).
 -- Quem usa: o 93, de minuto em minuto (a ml.textos_fixos_a_enfileirar); o 97 (a ml.estado_rxsync_resultado).
 -- Pode rodar de novo: sim (IF NOT EXISTS, CREATE OR REPLACE e o touch point que não muda se já existe).
--- Apaga dado: não. Muda dado de produção: não. Nada sai no Merge.
+-- Apaga dado: não. Muda dado de produção: só o cliente.pagou na lista dos tipos da rxsync e da teste.
+-- Nada sai no Merge.
 -- O que é: tudo só com o touch point `rxsync.textos_fixos`, que nasce construído e desligado (trava 87).
 --   1. Os quatro momentos: o mini teste, o cadastro parado no meio, a conta pronta sem o WhatsApp e o teste acabando. O
 --      gatilho zz_texto_fixo da ml.retomadas marca a vez que abre com ele ligado; a que já estava aberta segue como antes.
 --   2. A vez marcada sai do caminho da IA: o proximo_em dela fica no infinito, e a hora mora na texto_fixo_em. O que para
 --      uma vez (o "pare", a resposta, a reunião, o prazo, o touch point) continua o mesmo.
---   3. No lugar das boas-vindas e do aviso de conta parada, um texto só: a ficha concluída não abre mais as boas-vindas,
---      e quem recebeu o da conta sem o WhatsApp não recebe o aviso do 3º dia.
+--   3. No lugar das boas-vindas e do aviso de conta parada, um texto só: a ficha concluída abre o da conta sem o WhatsApp,
+--      1 hora depois, e quem o recebeu não recebe o aviso do 3º dia.
 --   4. O horário: dia útil, das 8h às 18h de Brasília, fora os feriados e 24, 25 e 31/12 e 1º/01. O que ficou na fila
 --      além dele volta a esperar.
---   5. A saudação da hora do envio reconhece o nome entre o "Oi" e o "boa tarde" (a ml.saudacao_da_hora do sql/264).
--- Funções recriadas a partir da última versão: saudacao_da_hora (264), detalhe_do_caso (081), estado_rxsync_resultado (205)
---   e vez_no_lead (086).
+--   5. O que a RXSync conta: os textos que afirmam como a clínica está só saem com ela confirmando agora; o aviso sem telefone
+--      quer dizer que só existe o número da assistente, e nada por iniciativa dela vai a ele; o cliente.pagou é aceito.
+--   6. A saudação da hora do envio reconhece o nome entre o "Oi" e o "boa tarde" (a ml.saudacao_da_hora do sql/264).
+-- Funções recriadas a partir da última versão: saudacao_da_hora (264), detalhe_do_caso e api_evento_do_cliente (102),
+--   estados_a_consultar (203), estado_rxsync_resultado (205), vez_no_lead (095), api_touch_point (124) e
+--   api_trabalhar_eventos (255).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -30,6 +34,8 @@ ALTER TABLE ml.retomadas ADD COLUMN IF NOT EXISTS texto_fixo_mensagem bigint REF
 COMMENT ON COLUMN ml.retomadas.texto_fixo IS 'O momento cujo texto aprovado esta vez manda, sem a IA; vazio: a vez de sempre (DEC-531, trava 163).';
 COMMENT ON COLUMN ml.retomadas.texto_fixo_em IS 'Desde quando o texto aprovado pode sair (DEC-531).';
 COMMENT ON COLUMN ml.retomadas.texto_fixo_mensagem IS 'A mensagem com o texto aprovado que foi à fila (DEC-531).';
+ALTER TABLE ml.retomadas ADD COLUMN IF NOT EXISTS texto_fixo_perguntado_em timestamptz;
+COMMENT ON COLUMN ml.retomadas.texto_fixo_perguntado_em IS 'Quando ela perguntou à RXSync como a clínica está, antes de mandar o texto; a resposta vale 45 minutos (DEC-531).';
 CREATE INDEX IF NOT EXISTS retomadas_texto_fixo ON ml.retomadas (texto_fixo_em) WHERE texto_fixo IS NOT NULL;
 
 ALTER TABLE ml.retomadas DROP CONSTRAINT IF EXISTS retomadas_estado_rxsync_check;
@@ -121,7 +127,7 @@ COMMENT ON FUNCTION ml.saudacao_da_hora(text, timestamptz) IS 'A saudação do c
 REVOKE ALL ON FUNCTION ml.saudacao_da_hora(text, timestamptz) FROM PUBLIC;
 
 -- ---------- 3. O que a RXSync conta ----------
--- A do sql/081, com a etapa que a RXSync manda 1 hora depois da conta criada (conectar_whatsapp).
+-- A do sql/102, com a etapa que a RXSync manda 1 hora depois da conta criada (conectar_whatsapp) e as datas conectado_em e pago_em.
 CREATE OR REPLACE FUNCTION ml.detalhe_do_caso(p_tipo text, p_dados jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -143,7 +149,7 @@ BEGIN
   -- O motivo escolhido numa lista: palavras curtas, sem número nem pontuação.
   IF (d->>'motivo_escolhido') ~ '^[a-z_]{1,40}$' THEN v := v || jsonb_build_object('motivo_escolhido', d->>'motivo_escolhido'); END IF;
   -- As datas: só a data, no formato do envelope.
-  FOREACH v_n IN ARRAY ARRAY['termina_em', 'golive_em', 'caiu_em'] LOOP
+  FOREACH v_n IN ARRAY ARRAY['termina_em', 'golive_em', 'caiu_em', 'conectado_em', 'pago_em'] LOOP
     IF (d->>v_n) ~ '^\d{4}-\d{2}-\d{2}' THEN
       BEGIN
         v := v || jsonb_build_object(v_n, ((d->>v_n)::timestamptz)::text);
@@ -162,7 +168,7 @@ $fn$;
 COMMENT ON FUNCTION ml.detalhe_do_caso(text, jsonb) IS 'Os campos fixos do evento da clínica que ficam no caso: os dias, a etapa (também a conectar_whatsapp, DEC-531) e o plano por lista fixa (como o RXSync manda, DEC-297), o motivo escolhido, as datas e o link de pagamento; o resto do "dados" nunca entra (trava 84, DEC-266).';
 REVOKE ALL ON FUNCTION ml.detalhe_do_caso(text, jsonb) FROM PUBLIC;
 
--- A do sql/205, com o fim do teste de quem está com o WhatsApp fora do ar.
+-- A do sql/205, com o que cada texto aprovado precisa confirmar.
 CREATE OR REPLACE FUNCTION ml.estado_rxsync_resultado(p_retomada bigint, p_codigo integer, p_corpo jsonb)
 RETURNS text
 LANGUAGE plpgsql
@@ -177,11 +183,16 @@ BEGIN
     -- Só o papel 2 da RXSync (trava 82): outro contato nunca decide por aqui.
     WHEN k.id IS NULL OR k.marca IS DISTINCT FROM 'rxsync' OR k.papel_negocio IS DISTINCT FROM 2 THEN 'sem_resposta'
     -- A resposta certa: a clínica perguntada, por campos fixos e valores fixos. Nada do texto vira ordem.
-    WHEN p_codigo = 200 AND jsonb_typeof(p_corpo) = 'object' AND p_corpo->>'tipo' = 'clinica' AND p_corpo->>'ref' = k.ref_externa THEN
-      CASE WHEN r.gatilho = 'teste.acabando' AND p_corpo->>'etapa' IN ('No ar', 'Aguardando dados', 'Em implantação') THEN 'ja_tem'
-           WHEN r.gatilho = 'teste.acabando' AND p_corpo->>'etapa' IN ('Cancelada', 'Dados apagados') THEN 'ja_saiu'
-           -- O texto do fim do teste pergunta como foi a assistente: com o WhatsApp fora do ar agora, ele não sai (DEC-531).
+    WHEN p_codigo = 200 AND jsonb_typeof(p_corpo) = 'object' AND p_corpo->>'tipo' = 'clinica' AND p_corpo->>'ref' = CASE WHEN r.texto_fixo IS NULL THEN k.ref_externa ELSE COALESCE(k.ref_clinica, k.ref_externa) END THEN
+      -- Os textos aprovados (DEC-531): só segue o que a RXSync confirma agora.
+      CASE WHEN r.texto_fixo IS NOT NULL AND (p_corpo->>'etapa' IN ('Cancelada', 'Dados apagados') OR p_corpo->'cancelamento_pedido' = 'true'::jsonb) THEN 'ja_saiu'
+           WHEN r.texto_fixo = 'conta_sem_whatsapp' AND (p_corpo->>'etapa' IN ('No ar', 'Suspensa', 'Congelada', 'Teste encerrado') OR p_corpo->'whatsapp_conectado' = 'true'::jsonb) THEN 'ja_voltou'
+           WHEN r.texto_fixo = 'conta_sem_whatsapp' AND NOT (p_corpo->>'etapa' IN ('Em teste', 'Em implantação') AND p_corpo->'whatsapp_conectado' = 'false'::jsonb) THEN 'sem_resposta'
+           WHEN r.texto_fixo = 'teste_acabando' AND (p_corpo->>'etapa' <> 'Em teste' OR p_corpo->>'cobranca' <> 'sem_cobranca') THEN 'ja_tem'
            WHEN r.texto_fixo = 'teste_acabando' AND p_corpo->'whatsapp_conectado' = 'false'::jsonb THEN 'fora_do_ar'
+           WHEN r.texto_fixo = 'teste_acabando' AND (p_corpo->>'etapa' IS NULL OR p_corpo->'whatsapp_conectado' IS DISTINCT FROM 'true'::jsonb) THEN 'sem_resposta'
+           WHEN r.gatilho = 'teste.acabando' AND p_corpo->>'etapa' IN ('No ar', 'Aguardando dados', 'Em implantação') THEN 'ja_tem'
+           WHEN r.gatilho = 'teste.acabando' AND p_corpo->>'etapa' IN ('Cancelada', 'Dados apagados') THEN 'ja_saiu'
            WHEN r.gatilho = 'cobranca.atrasada' AND p_corpo->>'cobranca' = 'em_dia' THEN 'ja_pagou'
            -- Só o booleano true; o texto "true", o nulo e o campo ausente seguem como hoje.
            WHEN r.gatilho = 'whatsapp.caiu' AND p_corpo->'whatsapp_conectado' = 'true'::jsonb THEN 'ja_voltou'
@@ -204,7 +215,7 @@ $fn$;
 COMMENT ON FUNCTION ml.estado_rxsync_resultado(bigint, integer, jsonb) IS 'Workflow 97 (DEC-439, DEC-441, trava 132): decide o caso pela resposta da RXSync, por campos e valores fixos; nunca guarda a resposta. O texto aprovado do fim do teste também para com o WhatsApp fora do ar (DEC-531).';
 REVOKE ALL ON FUNCTION ml.estado_rxsync_resultado(bigint, integer, jsonb) FROM PUBLIC;
 
--- A do sql/086: com o texto aprovado, uma vez só.
+-- A do sql/095: com o texto aprovado, uma vez só.
 CREATE OR REPLACE FUNCTION ml.vez_no_lead(p_retomada bigint)
 RETURNS jsonb
 LANGUAGE sql STABLE
@@ -218,6 +229,301 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.vez_no_lead(bigint) IS 'A vez da entrada no aviso do lead novo: o gatilho, as vezes (uma, com o texto aprovado, DEC-531), a espera e a cidade (DEC-285).';
 REVOKE ALL ON FUNCTION ml.vez_no_lead(bigint) FROM PUBLIC;
+
+-- ---------- 3b. O número da assistente e o código da clínica ----------
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS ref_clinica text CHECK (ref_clinica ~ '^CLI-[A-Za-z0-9_.:-]{1,56}$');
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS numero_da_assistente_em timestamptz;
+COMMENT ON COLUMN ml.contatos.ref_clinica IS 'O código da clínica na RXSync (CLI-), que a ref_externa não guarda quando a pessoa chegou antes por outra entrada (DEC-531).';
+COMMENT ON COLUMN ml.contatos.numero_da_assistente_em IS 'Desde quando a RXSync diz que este número é o da assistente da clínica (o aviso sem telefone): nada por iniciativa dela vai a ele; vazio: é da pessoa (DEC-531, trava 163).';
+
+UPDATE ml.marcas SET tipos = array_append(tipos, 'cliente.pagou') WHERE marca IN ('rxsync', 'teste') AND NOT 'cliente.pagou' = ANY (tipos);
+
+-- A pessoa da conta que já escreveu a ela por um número que não é o da assistente: pela mesma pessoa do CRM ou pelo e-mail.
+CREATE OR REPLACE FUNCTION ml.outro_numero_da_pessoa(p_ref text)
+RETURNS bigint
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT x.id FROM ml.contatos x JOIN ml.missoes mi ON mi.id = x.missao_id
+  WHERE x.marca = 'rxsync' AND x.numero IS NOT NULL AND x.numero_da_assistente_em IS NULL AND x.estado <> 'saiu' AND x.ativo
+    AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND mi.estado = 'em_andamento'
+    AND EXISTS (SELECT 1 FROM ml.contatos k WHERE k.marca = 'rxsync' AND p_ref IN (k.ref_clinica, k.ref_externa) AND k.numero_hmac <> x.numero_hmac
+                  AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND (k.pessoa_id = x.pessoa_id OR lower(k.email) = lower(x.email)))
+    AND NOT EXISTS (SELECT 1 FROM ml.contatos n WHERE n.marca = 'rxsync' AND n.numero_hmac = x.numero_hmac AND n.numero_da_assistente_em IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = x.id AND m.direcao = 'entrada' AND m.automatica IS NULL)
+  ORDER BY x.id DESC LIMIT 1;
+$fn$;
+COMMENT ON FUNCTION ml.outro_numero_da_pessoa(text) IS 'O contato por onde a pessoa da conta já conversa com ela, fora do número da assistente da clínica; vazio se não há (DEC-531, trava 163).';
+REVOKE ALL ON FUNCTION ml.outro_numero_da_pessoa(text) FROM PUBLIC;
+
+-- O que um aviso da RXSync sobre a clínica muda, antes de qualquer touch point e mesmo sem telefone: casa pelo código.
+CREATE OR REPLACE FUNCTION ml.anotar_a_clinica(e ml.api_eventos)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_ids bigint[];
+BEGIN
+  IF e.marca <> 'rxsync' OR COALESCE(e.ref_externa, '') !~ '^CLI-.' OR e.corpo IS NULL OR e.tipo = 'mensagem.pedido'
+     OR NOT (ml.caso_de_cliente(e.tipo) OR e.tipo IN ('whatsapp.voltou', 'cliente.pagou')) THEN RETURN; END IF;
+  SELECT COALESCE(array_agg(x.id), '{}') INTO v_ids FROM ml.contatos x
+  WHERE x.marca = e.marca AND (e.ref_externa IN (x.ref_clinica, x.ref_externa) OR x.numero_hmac = e.telefone_hmac);
+  -- Já conectou, já pagou ou cancelou: o texto que pergunta por isso para.
+  UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
+  WHERE r.contato_id = ANY (v_ids) AND r.estado IN ('esperando', 'ativa')
+    AND ((r.texto_fixo = 'conta_sem_whatsapp' AND e.tipo IN ('cliente.golive', 'whatsapp.caiu', 'whatsapp.voltou', 'teste.acabando', 'cliente.pagou', 'cliente.cancelamento'))
+      OR (r.texto_fixo = 'teste_acabando' AND e.tipo IN ('cliente.pagou', 'cliente.cancelamento')));
+  IF COALESCE(e.corpo->'pessoa'->>'telefone', '') = '' THEN
+    -- O telefone nulo: os números que ela tem da conta são o da assistente. Quem já conversa por outro número fica de fora,
+    -- porque o contato dele não leva o código da clínica.
+    UPDATE ml.contatos SET numero_da_assistente_em = now()
+    WHERE marca = e.marca AND numero_da_assistente_em IS NULL AND e.ref_externa IN (ref_clinica, ref_externa);
+    UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
+    FROM ml.contatos x
+    WHERE x.id = r.contato_id AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa)
+      AND r.estado IN ('esperando', 'ativa') AND r.gatilho <> 'chat.iniciado';
+    UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'numero_da_assistente'
+    FROM ml.contatos x
+    WHERE x.id = m.contato_id AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa)
+      AND m.direcao = 'saida' AND m.estado = 'na_fila' AND (m.iniciativa IS NOT NULL OR m.retorno) AND m.tentou_em IS DISTINCT FROM 'infinity'::timestamptz;
+  ELSE
+    -- O aviso com este telefone diz que ele é o da pessoa.
+    UPDATE ml.contatos SET numero_da_assistente_em = NULL
+    WHERE marca = e.marca AND numero_hmac = e.telefone_hmac AND numero_da_assistente_em IS NOT NULL;
+  END IF;
+END
+$fn$;
+COMMENT ON FUNCTION ml.anotar_a_clinica(ml.api_eventos) IS 'Workflow 93 (DEC-531, trava 163): pelo código da clínica, para os textos aprovados de quem já conectou, pagou ou cancelou, e marca o número da assistente quando o aviso vem sem telefone.';
+REVOKE ALL ON FUNCTION ml.anotar_a_clinica(ml.api_eventos) FROM PUBLIC;
+
+-- A do sql/124, com o cliente.pagou.
+CREATE OR REPLACE FUNCTION ml.api_touch_point(p_marca text, p_tipo text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE
+    WHEN p_tipo IN ('pessoa.esquecer', 'contato.importacao') THEN NULL
+    WHEN p_marca = 'teste' THEN 'teste.eventos'
+    WHEN p_tipo = 'mensagem.pedido' THEN p_marca || '.mensagem_pedido'
+    WHEN p_marca = 'avx' THEN CASE p_tipo WHEN 'formulario.enviado' THEN 'avx.ficha' WHEN 'orcamento.pedido' THEN 'avx.orcamento_fornecedores' END
+    WHEN p_marca = 'rxsync' THEN CASE p_tipo
+      WHEN 'ficha.iniciada' THEN 'rxsync.ficha' WHEN 'ficha.concluida' THEN 'rxsync.ficha'
+      WHEN 'formulario.enviado' THEN 'rxsync.demonstracao' WHEN 'mini_teste.concluido' THEN 'rxsync.mini_teste'
+      WHEN 'chat.iniciado' THEN 'rxsync.chat' WHEN 'onboarding.parado' THEN 'rxsync.onboarding'
+      WHEN 'teste.acabando' THEN 'rxsync.teste_acabando' WHEN 'whatsapp.caiu' THEN 'rxsync.whatsapp_caiu'
+      WHEN 'whatsapp.voltou' THEN 'rxsync.whatsapp_caiu' WHEN 'cliente.golive' THEN 'rxsync.checkin'
+      WHEN 'cliente.cancelamento' THEN 'rxsync.retencao' WHEN 'cliente.parou' THEN 'rxsync.retencao'
+      WHEN 'cobranca.atrasada' THEN 'rxsync.cobranca'
+      -- O primeiro pagamento só para o texto do fim do teste (DEC-531).
+      WHEN 'cliente.pagou' THEN 'rxsync.textos_fixos' END
+  END;
+$fn$;
+REVOKE ALL ON FUNCTION ml.api_touch_point(text, text) FROM PUBLIC;
+
+-- A do sql/102, com o aviso sem telefone e o cliente.pagou.
+CREATE OR REPLACE FUNCTION ml.api_evento_do_cliente(e ml.api_eventos)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  k ml.contatos; v_missao bigint; v_tel text; v_num text; v_nome text; v_em timestamptz; v_comeca timestamptz;
+  v_tipo text := e.tipo; v_det jsonb; v_id bigint; n integer;
+BEGIN
+  IF e.marca <> 'rxsync' THEN RETURN 'sem_trabalho_construido'; END IF;
+  IF v_tipo = 'whatsapp.voltou' THEN
+    WITH x AS (UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
+               FROM ml.contatos c
+               WHERE r.contato_id = c.id AND r.gatilho = 'whatsapp.caiu' AND r.estado IN ('esperando', 'ativa') AND c.marca = e.marca
+                 AND ((e.ref_externa IS NOT NULL AND c.ref_externa = e.ref_externa) OR (e.telefone_hmac IS NOT NULL AND c.numero_hmac = e.telefone_hmac))
+               RETURNING 1)
+    SELECT count(*) INTO n FROM x;
+    RETURN CASE WHEN n > 0 THEN 'caso_resolvido' ELSE 'sem_caso' END;
+  END IF;
+  -- O primeiro pagamento: a ml.anotar_a_clinica já parou o texto do fim do teste; nada mais sai (DEC-531).
+  IF v_tipo = 'cliente.pagou' THEN RETURN 'registrado'; END IF;
+  IF NOT ml.caso_de_cliente(v_tipo) THEN RETURN 'sem_trabalho_construido'; END IF;
+  IF NOT ml.retomada_ligada(e.marca, v_tipo) THEN RETURN 'caso_desligado'; END IF;
+  -- Só o WhatsApp que o dono deu para falar com a RXSync; nunca o número que a assistente da clínica atende (trava 84).
+  -- O RXSync manda o aviso da clínica com o canal "cliente" e só com o WhatsApp do responsável pela conta (o
+  -- rx_maria_telefone_dono do sql/135 de lá devolve nulo se for o da assistente), sem o "contato": esse canal vale como o
+  -- dono (DEC-297). O "contato" que vier com outro valor continua fechando a porta.
+  IF COALESCE(e.corpo->'dados'->>'contato', CASE WHEN e.corpo->'origem'->>'canal' = 'cliente' THEN 'dono' END)
+     IS DISTINCT FROM 'dono' THEN RETURN 'sem_dono'; END IF;
+  v_tel := e.corpo->'pessoa'->>'telefone';
+  -- Sem telefone, só existe o número da assistente da clínica: nunca se escreve nele. O texto do fim do teste só vai à pessoa
+  -- que já conversa com ela por outro número (DEC-531, trava 163).
+  IF COALESCE(v_tel, '') = '' AND v_tipo = 'teste.acabando' AND ml.touch_point_ligado('rxsync.textos_fixos') THEN
+    SELECT x.numero, x.numero_hmac INTO v_tel, e.telefone_hmac FROM ml.contatos x WHERE x.id = ml.outro_numero_da_pessoa(e.ref_externa);
+    IF v_tel IS NULL THEN RETURN 'so_numero_da_assistente'; END IF;
+  END IF;
+  IF e.telefone_hmac IS NULL OR COALESCE(v_tel, '') = '' THEN RETURN 'sem_telefone'; END IF;
+  -- O "pare" vale para todas as marcas, para sempre (trava 1), e a lista do Jean também.
+  IF EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = e.telefone_hmac)
+     OR EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = e.telefone_hmac AND x.estado = 'saiu') THEN RETURN 'saiu'; END IF;
+  IF EXISTS (SELECT 1 FROM ml.nao_responder n2 WHERE n2.numero_hmac = e.telefone_hmac) THEN RETURN 'nao_responder'; END IF;
+  v_num := ml.normalizar_numero(v_tel);
+  IF v_num IS NULL THEN RETURN 'sem_telefone'; END IF;
+  BEGIN
+    v_em := LEAST((e.corpo->>'ocorrido_em')::timestamptz, now());
+  EXCEPTION WHEN others THEN
+    v_em := e.recebido_em;
+  END;
+  v_em := COALESCE(v_em, e.recebido_em);
+  v_det := ml.detalhe_do_caso(v_tipo, e.corpo->'dados');
+  -- O go-live conta do dia do go-live; os outros, do evento. O evento velho não abre nada.
+  IF v_tipo = 'cliente.golive' THEN
+    v_em := LEAST(COALESCE((v_det->>'golive_em')::timestamptz, v_em), now());
+    IF v_em < now() - interval '25 days' THEN RETURN 'evento_velho'; END IF;
+  ELSIF v_em < now() - interval '2 days' THEN RETURN 'evento_velho';
+  END IF;
+  IF v_tipo = 'cobranca.atrasada' AND NOT v_det ? 'link_pagamento' THEN RETURN 'sem_link'; END IF;
+  -- A mesma clínica é a mesma pessoa na marca (trava 73): o contato numa missão em andamento, o ativo primeiro.
+  SELECT x.* INTO k FROM ml.contatos x JOIN ml.missoes mi ON mi.id = x.missao_id
+  WHERE x.marca = e.marca AND x.numero_hmac = e.telefone_hmac AND x.esquecido_em IS NULL AND x.apagado_em IS NULL
+    AND mi.estado = 'em_andamento'
+  ORDER BY x.ativo DESC, x.id DESC LIMIT 1 FOR UPDATE;
+  IF FOUND THEN
+    -- Quem era lead vira cliente: o papel 2 e a origem de cliente (a conversa passa ao manual de clientes).
+    UPDATE ml.contatos SET papel_negocio = 2, origem = 'cliente',
+      base_legal = 'execução do contrato: a clínica é cliente da RXSync e deu este WhatsApp para falar com a RXSync (DEC-266)',
+      ref_externa = COALESCE(ref_externa, e.ref_externa)
+    WHERE id = k.id;
+    IF k.papel_negocio = 4 THEN INSERT INTO ml.passagens_de_papel (contato_id, marca, de, para) VALUES (k.id, e.marca, 4, 2); END IF;
+    -- A origem de antes não se perde (DEC-010): fica nas origens do contato, com a base legal de antes.
+    IF k.origem IS DISTINCT FROM 'cliente' THEN
+      INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal)
+      VALUES (k.id, e.marca, e.tipo, 'cliente', false, left('antes de virar cliente: ' || COALESCE(k.origem, '') || '; ' || COALESCE(k.base_legal, ''), 300));
+    END IF;
+  ELSE
+    v_missao := ml.missao_permanente(e.marca);
+    v_nome := COALESCE(NULLIF(ml.frase_limpa(e.corpo->'pessoa'->>'nome', 200), ''), 'O dono de uma clínica cliente da RXSync');
+    INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio)
+    VALUES (v_missao, 'pessoa', left(v_nome, 200), v_num, e.telefone_hmac, 'cliente',
+            left('A RXSync, pelo evento ' || v_tipo || ' de ' || to_char(e.recebido_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'), 500),
+            'execução do contrato: a clínica é cliente da RXSync e deu este WhatsApp para falar com a RXSync (DEC-266)',
+            'a_contatar', NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = e.telefone_hmac AND x.ativo),
+            e.ref_externa, e.marca, 2)
+    RETURNING * INTO k;
+  END IF;
+  -- O ritmo de cada caso (seção 7.7): o check-in no 3º dia do go-live; os outros, na hora (sempre na janela).
+  v_comeca := CASE WHEN v_tipo = 'cliente.golive' THEN v_em + interval '3 days' ELSE now() END;
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, detalhe)
+  VALUES (k.id, k.marca, v_tipo, v_em, v_comeca, v_comeca, v_det)
+  ON CONFLICT DO NOTHING
+  RETURNING id INTO v_id;
+  RETURN CASE WHEN v_id IS NULL THEN 'caso_ja_aberto' ELSE 'caso_aberto' END;
+END
+$fn$;
+REVOKE ALL ON FUNCTION ml.api_evento_do_cliente(ml.api_eventos) FROM PUBLIC;
+
+-- A do sql/255, com a ml.anotar_a_clinica antes de cada evento e o código da clínica depois.
+CREATE OR REPLACE FUNCTION ml.api_trabalhar_eventos()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE e ml.api_eventos; v_motivo text; v_feitos integer := 0; v_jean integer := 0; v_apagados integer;
+  v_avisos jsonb := '[]'; v_pedido bigint; v_pedidas integer; v_origem bigint;
+BEGIN
+  FOR e IN SELECT * FROM ml.api_eventos WHERE estado = 'a_trabalhar' ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED LOOP
+    -- O aviso da clínica sem telefone, o fim do teste resolvido e o número que voltou a ser da pessoa (DEC-531, trava 163).
+    PERFORM ml.anotar_a_clinica(e);
+    IF e.tipo = 'pessoa.esquecer' THEN
+      v_motivo := ml.api_esquecer_pessoa(e.marca, e.ref_externa, e.telefone_hmac);
+    ELSIF e.marca = 'teste' THEN
+      v_motivo := 'registrado';
+    -- O chat do site do RXSync entra pelo mesmo caminho da pessoa (DEC-284).
+    ELSIF e.tipo IN ('ficha.iniciada', 'ficha.concluida', 'formulario.enviado', 'mini_teste.concluido', 'chat.iniciado') THEN
+      v_origem := COALESCE((SELECT max(o.id) FROM ml.origens_do_contato o), 0);
+      v_motivo := ml.api_evento_da_pessoa(e);
+      -- A conversa do site da AVX que gerou este evento liga ao contato, na mesma transação (DEC-506, trava 147). Um
+      -- erro aqui não para a fila: a conversa fica sem vínculo e sai na limpeza de 24 horas.
+      IF e.marca = 'avx' AND e.tipo = 'formulario.enviado' THEN
+        BEGIN
+          PERFORM ml.chat_site_ligar(e, v_origem);
+        EXCEPTION WHEN others THEN
+          RAISE WARNING 'conversa do site não ligada: %', SQLSTATE;
+        END;
+      END IF;
+    ELSIF ml.caso_de_cliente(e.tipo) OR e.tipo IN ('whatsapp.voltou', 'cliente.pagou') THEN
+      v_motivo := ml.api_evento_do_cliente(e);
+    ELSIF e.tipo = 'orcamento.pedido' THEN
+      v_pedido := ml.api_evento_do_orcamento(e);
+      v_motivo := CASE WHEN v_pedido IS NOT NULL THEN 'pedido_guardado'
+        WHEN e.marca <> 'avx' OR NOT ml.touch_point_ligado('avx.orcamento_fornecedores') THEN 'desligado' ELSE 'sem_itens' END;
+      IF v_pedido IS NOT NULL THEN
+        v_avisos := v_avisos || jsonb_build_object('evento', 'orcamento_pedido', 'detalhe', (SELECT jsonb_build_object('marca', m.nome,
+          'pedido_id', p.id, 'itens', jsonb_array_length(p.itens)) FROM ml.pedidos_de_orcamento p JOIN ml.marcas m ON m.marca = p.marca WHERE p.id = v_pedido)::text);
+      END IF;
+    ELSIF e.tipo = 'mensagem.pedido' THEN
+      -- A mensagem que o negócio pede (DEC-274): só o nome de um modelo do arquivo oficial, a quem já conversa com ela.
+      v_motivo := ml.api_mensagem_pedida(e);
+    ELSE
+      v_motivo := 'sem_trabalho_construido';
+    END IF;
+    -- O código da clínica fica no contato: quem fez o mini teste antes guarda, na ref_externa, o código do lead (DEC-531).
+    IF e.marca = 'rxsync' AND e.ref_externa LIKE 'CLI-_%' AND e.telefone_hmac IS NOT NULL AND e.tipo <> 'pessoa.esquecer' THEN
+      UPDATE ml.contatos SET ref_clinica = e.ref_externa
+      WHERE marca = e.marca AND numero_hmac = e.telefone_hmac AND ref_clinica IS DISTINCT FROM e.ref_externa AND esquecido_em IS NULL AND apagado_em IS NULL;
+    END IF;
+    UPDATE ml.api_eventos SET estado = CASE WHEN v_motivo = 'esquecer_recusado' THEN 'precisa_do_jean' ELSE 'trabalhado' END,
+      motivo = v_motivo, trabalhado_em = now(), corpo = NULL,
+      -- O esquecer recusado guarda quem é, para o Jean refazer; o resto perde o que identifica a pessoa.
+      ref_externa = CASE WHEN v_motivo = 'esquecer_recusado' THEN e.ref_externa END,
+      telefone_hmac = CASE WHEN v_motivo = 'esquecer_recusado' THEN e.telefone_hmac END
+    WHERE id = e.id;
+    IF v_motivo = 'esquecer_recusado' THEN v_jean := v_jean + 1; ELSE v_feitos := v_feitos + 1; END IF;
+  END LOOP;
+  -- O que a pessoa disse no chat do site sobre ser chamada (DEC-506): a dúvida e a preferência avisam o Jean.
+  BEGIN
+    v_avisos := v_avisos || ml.chat_site_avisos();
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'avisos do chat do site não montados: %', SQLSTATE;
+  END;
+  -- As mensagens pedidas que podem sair agora vão à fila (DEC-274); um erro aqui não desfaz os eventos da rodada.
+  BEGIN
+    v_pedidas := ml.mensagens_pedidas_a_enfileirar();
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'mensagens pedidas não enfileiradas: %', SQLSTATE;
+    v_pedidas := NULL;
+  END;
+  DELETE FROM ml.api_eventos WHERE recebido_em < now() - interval '30 days';
+  GET DIAGNOSTICS v_apagados = ROW_COUNT;
+  -- Depois da contagem: o apagados conta só os eventos.
+  DELETE FROM ml.pedidos_de_orcamento WHERE recebido_em < now() - interval '30 days';
+  RETURN jsonb_build_object('trabalhados', v_feitos, 'precisa_do_jean', v_jean, 'apagados', v_apagados, 'avisos', v_avisos,
+    'mensagens_pedidas', v_pedidas);
+END
+$fn$;
+REVOKE ALL ON FUNCTION ml.api_trabalhar_eventos() FROM PUBLIC;
+
+-- A do sql/203: a pergunta do texto aprovado sai na hora de mandar, pelo código da clínica.
+CREATE OR REPLACE FUNCTION ml.estados_a_consultar()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v jsonb;
+BEGIN
+  -- Solta o que não pergunta mais: o caso que acabou, o touch point desligado e os 15 minutos sem decisão. Segue como
+  -- hoje, pelo aviso que chegou (nada vira suposição).
+  UPDATE ml.retomadas r SET estado_rxsync = 'sem_resposta', proximo_em = LEAST(r.proximo_em, now())
+  WHERE r.estado_rxsync = 'esperando'
+    AND (r.estado NOT IN ('esperando', 'ativa') OR NOT ml.touch_point_ligado('rxsync.estado') OR COALESCE(r.texto_fixo_perguntado_em, r.criada_em) <= now() - interval '15 minutes');
+  -- Só o papel 2 da RXSync, só o código da clínica; até 10 por minuto (o limite da RXSync é 60).
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', x.id::text, 'corpo', jsonb_build_object('tipo', 'clinica', 'ref', x.ref)) ORDER BY x.id), '[]'::jsonb)
+  INTO v
+  FROM (SELECT r.id, CASE WHEN r.texto_fixo IS NULL THEN k.ref_externa ELSE COALESCE(k.ref_clinica, k.ref_externa) END AS ref FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id
+        WHERE r.estado_rxsync = 'esperando' AND r.estado IN ('esperando', 'ativa') AND r.marca = 'rxsync'
+          AND k.marca = 'rxsync' AND k.papel_negocio = 2 AND COALESCE(CASE WHEN r.texto_fixo IS NULL THEN k.ref_externa ELSE COALESCE(k.ref_clinica, k.ref_externa) END, '') ~ '^[A-Za-z0-9._-]{1,80}$'
+        ORDER BY r.id LIMIT 10) x;
+  RETURN v;
+END
+$fn$;
+REVOKE ALL ON FUNCTION ml.estados_a_consultar() FROM PUBLIC;
 
 -- ---------- 4. A vez que abre com o touch point ligado ----------
 CREATE OR REPLACE FUNCTION ml.texto_fixo_da_vez()
@@ -234,18 +540,16 @@ BEGIN
   END IF;
   IF NEW.marca <> 'rxsync' THEN RETURN NEW; END IF;
   SELECT * INTO k FROM ml.contatos WHERE id = NEW.contato_id;
-  -- A clínica entrou no ar: o texto que pede para conectar o WhatsApp não sai mais.
-  IF NEW.gatilho = 'cliente.golive' THEN
-    UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
-    FROM ml.contatos x
-    WHERE x.id = r.contato_id AND r.texto_fixo = 'conta_sem_whatsapp' AND r.estado IN ('esperando', 'ativa') AND r.marca = NEW.marca
-      AND (x.numero_hmac = k.numero_hmac OR x.ref_externa = k.ref_externa);
-    RETURN NEW;
+  -- O número da assistente da clínica: quem responde é ela. Só a resposta ao chat do site segue.
+  IF NEW.gatilho <> 'chat.iniciado' AND EXISTS (SELECT 1 FROM ml.contatos x WHERE x.marca = NEW.marca AND x.numero_hmac = k.numero_hmac AND x.numero_da_assistente_em IS NOT NULL) THEN
+    RETURN NULL;
   END IF;
   IF NOT ml.touch_point_ligado('rxsync.textos_fixos') THEN RETURN NEW; END IF;
-  -- As boas-vindas saíram: o texto da conta sem o WhatsApp vem 1 hora depois, se ela não conectou.
-  IF NEW.gatilho = 'ficha.concluida' THEN RETURN NULL; END IF;
-  IF NEW.gatilho = 'mini_teste.concluido' THEN
+  IF NEW.gatilho = 'ficha.concluida' THEN
+    -- No lugar das boas-vindas, 1 hora depois do cadastro concluído.
+    NEW.texto_fixo := 'conta_sem_whatsapp';
+    NEW.comeca_em := NEW.evento_em + interval '1 hour';
+  ELSIF NEW.gatilho = 'mini_teste.concluido' THEN
     -- Quem já criou a conta não recebe a pergunta do mini teste.
     IF EXISTS (SELECT 1 FROM ml.origens_do_contato o JOIN ml.contatos x ON x.id = o.contato_id
                WHERE o.marca = NEW.marca AND o.evento = 'ficha.concluida' AND x.numero_hmac = k.numero_hmac) THEN RETURN NULL; END IF;
@@ -254,6 +558,14 @@ BEGIN
     NEW.texto_fixo := 'cadastro_parado';
   ELSIF NEW.gatilho = 'onboarding.parado' THEN
     IF NEW.detalhe->>'etapa' = 'conectar_whatsapp' THEN
+      -- O aviso da RXSync de que ela não conectou: vale no lugar da vez que ainda espera; se o texto já foi, nada.
+      IF EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+                 WHERE r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.passo > 0 AND r.criada_em > now() - interval '30 days'
+                   AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica)) THEN RETURN NULL; END IF;
+      UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
+      FROM ml.contatos x
+      WHERE x.id = r.contato_id AND r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.estado IN ('esperando', 'ativa')
+        AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica);
       NEW.texto_fixo := 'conta_sem_whatsapp';
     ELSE
       -- O aviso do 3º dia de quem já recebeu (ou vai receber) o texto da conta sem o WhatsApp não sai em dobro. O do
@@ -261,7 +573,7 @@ BEGIN
       v_dias := CASE WHEN NEW.detalhe->>'dias_parado' ~ '^[0-9]{1,3}$' THEN (NEW.detalhe->>'dias_parado')::integer ELSE 0 END;
       IF v_dias < 15 AND EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
                                  WHERE r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.criada_em > now() - interval '30 days'
-                                   AND (x.numero_hmac = k.numero_hmac OR x.ref_externa = k.ref_externa)) THEN RETURN NULL; END IF;
+                                   AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica)) THEN RETURN NULL; END IF;
       RETURN NEW;
     END IF;
   ELSIF NEW.gatilho = 'teste.acabando' AND NEW.detalhe->>'termina_em' ~ '^\d{4}-\d{2}-\d{2}' THEN
@@ -271,10 +583,12 @@ BEGIN
   END IF;
   NEW.texto_fixo_em := COALESCE(NEW.comeca_em, now());
   NEW.proximo_em := 'infinity';
+  -- A pergunta à RXSync sai na hora de mandar, e não agora.
+  NEW.estado_rxsync := NULL;
   RETURN NEW;
 END
 $fn$;
-COMMENT ON FUNCTION ml.texto_fixo_da_vez() IS 'Gatilho da ml.retomadas (DEC-531, trava 163): com o rxsync.textos_fixos ligado, a vez que abre num dos quatro momentos manda o texto aprovado, fora do caminho da IA; as boas-vindas e o aviso repetido da conta parada não abrem.';
+COMMENT ON FUNCTION ml.texto_fixo_da_vez() IS 'Gatilho da ml.retomadas (DEC-531, trava 163): com o rxsync.textos_fixos ligado, a vez que abre num dos quatro momentos manda o texto aprovado, fora do caminho da IA; as boas-vindas e o aviso repetido da conta parada não abrem. Nada abre, ligado ou não, para o número da assistente de uma clínica.';
 REVOKE ALL ON FUNCTION ml.texto_fixo_da_vez() FROM PUBLIC;
 -- O nome começa com zz para rodar depois do estado_rxsync_antes e do vez_do_evento_atrasado.
 DROP TRIGGER IF EXISTS zz_texto_fixo ON ml.retomadas;
@@ -302,7 +616,7 @@ BEGIN
       UPDATE ml.retomadas SET estado = 'parada', motivo = 'desligada', acabou_em = now() WHERE id = x.id;
     ELSE
       BEGIN
-        UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL, passo = 0, texto_fixo_mensagem = NULL WHERE id = x.id;
+        UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL, passo = 0, texto_fixo_mensagem = NULL, estado_rxsync = NULL, texto_fixo_perguntado_em = NULL WHERE id = x.id;
       EXCEPTION WHEN unique_violation THEN NULL;  -- Outra vez da mesma pessoa abriu enquanto isso: a de agora vale.
       END;
     END IF;
@@ -323,6 +637,8 @@ BEGIN
         OR EXISTS (SELECT 1 FROM ml.nao_responder b WHERE b.numero_hmac = k.numero_hmac)
         -- Quem só pediu a resposta no chat do site (trava 95).
         OR ml.so_responder_na_marca(k.id) THEN 'saiu'
+      -- O número passou a ser o da assistente da clínica.
+      WHEN EXISTS (SELECT 1 FROM ml.contatos c WHERE c.marca = x.marca AND c.numero_hmac = k.numero_hmac AND c.numero_da_assistente_em IS NOT NULL) THEN 'resolvido'
       WHEN NOT ml.touch_point_ligado('rxsync.textos_fixos') OR NOT ml.retomada_ligada(x.marca, x.gatilho) THEN 'desligada'
       -- A resposta em qualquer conversa dela na marca.
       WHEN EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.contatos c ON c.id = m.contato_id
@@ -350,6 +666,15 @@ BEGIN
       OR EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.contatos c ON c.id = m.contato_id
                  WHERE c.numero_hmac = k.numero_hmac AND c.marca = x.marca AND m.estado <> 'descartada'
                    AND GREATEST(m.criada_em, m.enviada_em) > now() - interval '1 hour');
+    -- A conta e o fim do teste afirmam como a clínica está: só saem com a RXSync confirmando agora (a resposta vale 45
+    -- minutos). Sem o rxsync.estado, ou sem resposta, o texto espera, e o prazo acaba com ele.
+    IF x.texto_fixo IN ('conta_sem_whatsapp', 'teste_acabando')
+       AND NOT (x.estado_rxsync IS NOT DISTINCT FROM 'seguir' AND x.texto_fixo_perguntado_em > now() - interval '45 minutes') THEN
+      IF ml.touch_point_ligado('rxsync.estado') AND (x.texto_fixo_perguntado_em IS NULL OR x.texto_fixo_perguntado_em <= now() - interval '45 minutes') THEN
+        UPDATE ml.retomadas SET estado_rxsync = 'esperando', texto_fixo_perguntado_em = now() WHERE id = x.id;
+      END IF;
+      CONTINUE;
+    END IF;
     v_txt := ml.montar_texto_fixo(x.texto_fixo, k.nome, k.empresa_site, v_data, now());
     IF v_txt IS NULL THEN
       UPDATE ml.retomadas SET estado = 'parada', motivo = 'sem_texto', acabou_em = now() WHERE id = x.id;
