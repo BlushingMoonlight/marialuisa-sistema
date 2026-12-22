@@ -20,6 +20,12 @@ trava 97; teste `testes/banco/262_evento_atrasado_sem_abertura.sql`; o fluxo em
   ou quando, depois do evento, já houve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean com ela,
   aberta ou encerrada. Na implantação parada vale também o mesmo nome inteiro noutro número. O chat de agora continua
   com a resposta na hora, e o atrasado de quem ninguém procurou também.
+- **O outro número do mesmo cadastro** (o mesmo código ou o mesmo e-mail na marca) também conta como conversa na regra de
+  mais de 1 hora de atraso.
+- **O aviso do lead diz a verdade:** quando nenhuma vez nasce porque a pessoa já está em conversa, o lead leva a chave
+  `ja_em_conversa`, e o 30 diz "Já estou em conversa com essa pessoa; não mando outra abertura", no lugar do "Já vou
+  falar com a pessoa". No resumo de muitos leads, eles saem dos que ela chama e contam à parte. A implantação parada não
+  é lead e não gera esse aviso.
 - **Nada se perde:** o evento fica gravado, a origem e a dúvida ficam no contato, e o aviso do lead conta ao Jean. Com
   mais de 1 hora de atraso e a pessoa em conversa, o evento é só histórico: a etapa e o retorno do CRM não mudam, e a
   mensagem que já está na fila fica igual. O contato que já existe não ganha a marca de só responder (trava 95), que é
