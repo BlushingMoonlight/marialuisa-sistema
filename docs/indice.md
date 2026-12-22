@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (483)
+## Decisões (484)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
+| DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
@@ -102,7 +103,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-421 | A resposta do Jean à pergunta e à resposta retida sai com as palavras dele | sql/195; trava 127 |
 | DEC-420 | O aviso de que o contato respondeu diz a verdade quando ela não vai responder | sql/195; trava 127; workflow 30 |
 | DEC-419 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê (mudou em parte: DEC-518) | sql/195; trava 127; workflow 93, 30 |
-| DEC-418 | A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho | sql/194; trava 60, 126 |
+| DEC-418 | A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho (mudou em parte: DEC-516) | sql/194; trava 60, 126 |
 | DEC-417 | O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado | sql/193; trava 76, 116 |
 | DEC-416 | A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa | sql/192; trava 76, 116 |
 | DEC-415 | O passo 3 das ordens diretas: a resposta à pergunta vale 15 minutos, e o Projeto ganha a "Proteger" | sql/191; trava 115, 119, 121 |
@@ -162,7 +163,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
-| DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA | sql/135; workflow 30 |
+| DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA (mudou em parte: DEC-516) | sql/135; workflow 30 |
 | DEC-346 | O lead do site sem trava, e o Jean sem trava (mudou em parte: DEC-400, DEC-515) | sql/134 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
@@ -234,7 +235,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
 | DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515) | — |
-| DEC-270 | O caderno de vendas e a conversa que ouve | — |
+| DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
@@ -273,7 +274,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236) | sql/064; trava 45; workflow 24 |
 | DEC-232 | Como o diário de bordo e o teto de verba entraram | sql/063; workflow 02; workflow 22; workflow 20 |
 | DEC-231 | Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram | sql/062; trava 62; trava 67; trava 63 |
-| DEC-230 | Na prospecção: o cumprimento, o "não é comigo" e a concorrente | — |
+| DEC-230 | Na prospecção: o cumprimento, o "não é comigo" e a concorrente (mudou em parte: DEC-516) | — |
 | DEC-229 | O ritmo que vale os minutos do Jean e o aviso da abertura que fica para a próxima janela | sql/061 |
 | DEC-228 | O CRM desde o primeiro contato da prospecção, e quando sai cada retorno | sql/061 |
 | DEC-227 | A resposta do Jean a uma escalada tira o contato da pausa | — |
@@ -289,7 +290,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-217 | O diário de bordo: tudo o que a empresa faz, sem texto, por 6 meses | — |
 | DEC-216 | De onde vêm os leads: o Google Maps e o CNPJ ativo (o CNPJ saiu na DEC-224) (mudou em parte: DEC-224) | trava 26 |
 | DEC-215 | O conjunto de testes da Revisora (mudou em parte: DEC-235, DEC-236) | — |
-| DEC-214 | A primeira mensagem não fala de IA nem do Jean (mudou em parte: DEC-270, DEC-273) | — |
+| DEC-214 | A primeira mensagem não fala de IA nem do Jean (mudou em parte: DEC-270, DEC-273, DEC-516) | — |
 | DEC-213 | O fechamento na empresa de agentes (mudou em parte: DEC-319) | — |
 | DEC-212 | As escaladas vão ao WhatsApp do Jean na hora | — |
 | DEC-211 | O freio por dano | — |
@@ -493,7 +494,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (152)
+## Travas (153)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -645,6 +646,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |
 | 149 | O aviso de recesso com a data da volta é "agora não" até a data, e nunca uma escalada: só o aviso pronto, com recesso, férias ou fechados e a data, de amanhã (…) | banco |
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
+| 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a abertura que cita "assistente virtual" passa só inteira, palavra por (…) | banco e n8n |
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |

@@ -31,7 +31,7 @@ de testes do papel Maria (`testes/papeis/maria.json`) e, quando der, uma medida 
   - Ela só entra quando o SQL da noite passar a contá-la, num PR próprio.
   - Até lá, a medida fica escrita aqui, marcada "a contar".
 
-Próximo número livre: **L-016**.
+Próximo número livre: **L-017**.
 
 ## As lições
 
@@ -53,6 +53,7 @@ Próximo número livre: **L-016**.
   - `manuais/vendas.md`, "Como você conversa";
   - caso `maria-08`;
   - **medida (a contar):** as linhas por resposta e as respostas com link ou preço antes de a pessoa pedir.
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-002 — A abertura: curta, corrida e com uma pergunta aberta
 
@@ -79,6 +80,7 @@ Próximo número livre: **L-016**.
   - caso `maria-09` (a primeira resposta a quem chegou escrevendo);
   - o teste `testes/n8n/caderno_vendas.mjs` (a regra no roteiro do nicho do Projeto);
   - **medida (a contar):** a taxa de resposta à abertura, que já existe por versão (A e B).
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-003 — A pergunta nasce do que a pessoa disse
 
@@ -96,6 +98,7 @@ Próximo número livre: **L-016**.
   - `manuais/vendas.md`, "Como você conversa";
   - a regra no workflow 21;
   - caso `maria-10`.
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-004 — As palavras dela, sem devolver as negativas
 
@@ -134,6 +137,7 @@ Próximo número livre: **L-016**.
   - a regra no workflow 21;
   - casos `maria-12` e `maria-22` (na AVX);
   - **medida (a contar):** as perguntas da Maria até o lead.
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-006 — O teste ou a conversa com a equipe só com interesse; o link e o preço só se perguntarem
 
@@ -155,6 +159,7 @@ Próximo número livre: **L-016**.
   - a regra no workflow 21;
   - caso `maria-13`;
   - **medida (a contar):** as respostas com link ou preço sem a pessoa ter pedido; as conversas que chegam ao teste.
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-007 — Diante de uma dificuldade, o fato, uma frase curta e a ação
 
@@ -242,6 +247,7 @@ Próximo número livre: **L-016**.
   - `manuais/vendas.md`, "A objeção";
   - a regra no workflow 21;
   - caso `maria-17`.
+- Mudada pela L-016, só na prospecção fria da RXSync.
 
 ### L-012 — Quem diz que não precisa mais
 
@@ -322,3 +328,27 @@ Próximo número livre: **L-016**.
   - `manuais/vendas.md`, "Como você escreve";
   - a regra no workflow 21;
   - caso `maria-21`.
+
+### L-016 — Na prospecção fria da RXSync, a oferta direta
+
+- **Data:** 22/12/2026.
+- **De onde veio:** a ordem do Jean, depois de 47 empresas receberem a abertura por pergunta e nenhuma se interessar.
+- **A situação:** a primeira mensagem a quem não pediu contato, e a resposta a quem escreve de volta.
+- **O que estava errado:**
+  - a abertura perguntava como a clínica trabalha sem dizer o que a RXSync é;
+  - a quem respondia "oi", a Maria refazia a pergunta;
+  - a objeção era devolvida com outra pergunta.
+- **A regra nova:** só na prospecção fria da RXSync (a AVX e quem chega pelo site não mudam).
+  - A abertura é a oferta: o que é, o que resolve, os 7 dias grátis e "Quer testar?", num balão só.
+  - A pessoa respondeu qualquer coisa: a mensagem seguinte diz o que é, o que resolve e oferece o teste.
+  - Objeção se responde com fato do manual.
+  - No máximo uma pergunta por vez, e só a que leva ao próximo passo.
+  - Muda a L-001, a L-002, a L-003, a L-005, a L-006 e a L-011 só ali.
+- **Antes:** "oi" / "oi, tudo bem? quem responde o WhatsApp aí quando a recepção sai?"
+- **Depois:** "oi" / "é uma assistente virtual que atende o WhatsApp do consultório quando vcs não conseguem e já marca o
+  paciente / dá pra testar 7 dias grátis, te mando o link?"
+- **Onde foi parar:**
+  - `manuais/prospeccao.md`, "A oferta direta", e as ressalvas em `manuais/vendas.md` e `manuais/negocio_rxsync.md`;
+  - a regra da conversa no workflow 21 e a `nao_vende_cedo` da Revisora;
+  - casos `maria-23` e `maria-24`;
+  - **medida (a contar):** interessados e cadastros por abertura (A e B), não só respostas.

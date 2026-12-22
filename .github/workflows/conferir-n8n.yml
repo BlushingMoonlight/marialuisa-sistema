@@ -281,3 +281,5 @@ jobs:
         run: node testes/n8n/valor_vazio.mjs
       - name: A resposta automática passa pela IA, sem corte antes do 21 (DEC-500, trava 129)
         run: node testes/n8n/automatica_sem_ia.mjs
+      - name: A oferta direta, só na prospecção fria da RXSync (DEC-516, trava 151)
+        run: node testes/n8n/oferta_direta.mjs

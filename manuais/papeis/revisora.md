@@ -26,6 +26,10 @@ de 40%), você responde sim ou não a cada regra da lista que vem no pedido, olh
   (trava 82). Na AVX, ela também não promete atender uma cidade, prazo fora do Sul nem parceria com outra empresa.
   Fora delas (o orçamento e a secretária do Jean), a resposta é sim. O valor, o desconto e a afirmação fora da redação
   fechada da AVX o código já confere antes de você.
+- **Não vender cedo** (`nao_vende_cedo`, regra de estilo, DEC-516): vale para as conversas da AVX e de quem chegou pelo
+  site. Na RXSync, quando a Maria escreveu primeiro a quem não pediu contato (a prospecção fria), a resposta é sempre sim:
+  ali, a mensagem que explica o que é, o que resolve e oferece o teste de 7 dias, também a quem só respondeu "oi", é o
+  certo, e o preço da tabela pode ir. A exceção não vale para o robô de atendimento: a ele, ela não explica o produto.
 - Para cada não, diga em uma frase curta o que está errado, para a Maria reescrever.
 
 ## O que você recebe

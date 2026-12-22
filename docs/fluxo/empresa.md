@@ -223,7 +223,8 @@ flowchart TD
   dentista só para dentista, a de psicóloga só para psicóloga. A A vai a metade do lote e a B à outra, como na
   prospecção; a escolha da Analista vale se for uma das duas e se o roteiro ainda for o que ela viu no pedido (o pedido
   guarda o roteiro; com outra versão testada no meio, a escolha é recusada, `roteiro_mudou`, DEC-501). A versão nova do roteiro espera sair numa prospecção
-  antes de a empresa usar. Nada se inventa: nicho sem abertura testada não recebe abordagem (o lote para com
+  antes de a empresa usar; a exceção é a versão cujo texto exato o Jean aprovou por PR (`aprovada_em`, DEC-516, trava 151),
+  que vale já no Merge: hoje, a oferta direta de dentistas e psicólogas. Nada se inventa: nicho sem abertura testada não recebe abordagem (o lote para com
   `sem_abertura`).
 - Como entrou (DEC-240): o workflow 70 pesquisa, o 71 lê o Batch; o código do banco decide quem vira lead
   (`ml.leads_da_busca`) e grava só o fato com o link do lead e o trecho que está no que o Maps publicou
@@ -263,6 +264,10 @@ flowchart TD
 | a renovação | o mesmo, da primeira página | `ml.proxima_da_busca` | a busca substituída (o prazo de 7 dias recomeça), o diário |
 - A primeira mensagem tem de 1 a 3 linhas, corrida, sem vender, sem link, teste nem reunião, sem citar a IA nem o
   Jean, e termina numa pergunta aberta (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google".
+- **Na RXSync, a oferta direta** (DEC-516, trava 151): a abertura diz o que é o produto, os 7 dias grátis e pergunta "Quer
+  testar?", num balão só (a B também diz o preço); e a resposta a quem escrever qualquer coisa já explica e oferece o
+  teste ([prospeccao.md](prospeccao.md), seção 6.4). A Analista mede só quem recebeu a abertura nova, e a Diretora a vê à
+  parte, em `abertura_nova`.
 - No máximo 2 retornos, cada um com um ângulo novo.
 
 ## 4. A resposta de um contato
