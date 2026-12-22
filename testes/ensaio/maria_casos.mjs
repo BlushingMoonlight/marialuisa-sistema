@@ -997,7 +997,7 @@ export async function casos(c) {
   };
   const PERGUNTA = 'Quem responde o WhatsApp da clínica depois que a recepção vai embora?';
   await caso('abertura: a saudação automática em segundos não perde a pergunta, e a hora é a do envio', async k => {
-    const LEAD = num('5548984', '550095');
+    const LEAD = num('5548984', '550295');
     // Escrita como "boa tarde", sai às 8h16.
     await abrir(LEAD, 'Clínica Abertura Inventada', '2026-12-28T11:15:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
     exigir(para(LEAD)[0].texto === 'Oi, bom dia. Maria aqui, da RXSync', 'a saudação da hora: ' + para(LEAD)[0].texto);
@@ -1016,7 +1016,7 @@ export async function casos(c) {
     semFalha(k);
   });
   await caso('abertura: a pessoa que escreve no meio recebe a resposta, sem o balão por cima', async k => {
-    const LEAD = num('5548984', '550096');
+    const LEAD = num('5548984', '550296');
     await abrir(LEAD, 'Clínica Pessoa Inventada', '2026-12-28T13:00:00Z', 'Oi, bom dia. Maria aqui, da RXSync\n' + PERGUNTA);
     responder({ resposta: 'Tudo bem, e quem responde o WhatsApp da clínica depois que a recepção sai?', estado: 'respondeu' });
     m.avancar(8e3);
@@ -1027,7 +1027,7 @@ export async function casos(c) {
     semFalha(k);
   });
   await caso('número errado: confirma uma vez, encerra e nada mais sai', async k => {
-    const LEAD = num('5548984', '550097');
+    const LEAD = num('5548984', '550297');
     const kc = await abrir(LEAD, 'Clínica Engano Inventada', '2026-12-28T14:00:00Z', 'Oi, bom dia. Maria aqui, da RXSync\n' + PERGUNTA);
     m.avancar(20e3);
     const kia = falsos.enviados.ia.length;
@@ -1040,7 +1040,7 @@ export async function casos(c) {
     semFalha(k);
   });
   await caso('não tenho interesse: agradece e para, sem outra pergunta', async k => {
-    const LEAD = num('5548984', '550098');
+    const LEAD = num('5548984', '550298');
     await abrir(LEAD, 'Clínica Sem Interesse Inventada', '2026-12-28T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
     await fila(3);
     const antes = para(LEAD).length;
@@ -1052,7 +1052,7 @@ export async function casos(c) {
     semFalha(k);
   });
   await caso('recesso com data: "agora não" até a data, a pergunta sai, sem IA e sem escalada', async k => {
-    const LEAD = num('5548984', '550099');
+    const LEAD = num('5548984', '550299');
     const kc = await abrir(LEAD, 'Clínica Recesso Inventada', '2026-12-28T16:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
     const kia = falsos.enviados.ia.length;
     m.avancar(4e3);
