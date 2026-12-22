@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.aprovar_lote(NULLIF($1, '')::bigint, $2) AS r;",
+        "query": "SELECT ml.aprovar_lote(NULLIF($1::text, '')::bigint, $2) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.lote_id, $json.decisao ] }}"
         }

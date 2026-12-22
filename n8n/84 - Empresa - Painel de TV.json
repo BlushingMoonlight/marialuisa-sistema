@@ -61,7 +61,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.painel_pedido($1, NULLIF($2, '')) AS r;",
+        "query": "SELECT ml.painel_pedido($1, NULLIF($2::text, '')) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, $json.hash ] }}"
         }

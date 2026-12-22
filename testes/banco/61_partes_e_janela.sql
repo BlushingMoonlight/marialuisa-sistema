@@ -36,7 +36,7 @@ BEGIN
   -- A abertura sai em balões, um por linha (DEC-271, no lugar da abertura inteira da DEC-234): o primeiro agora, o
   -- segundo na fila, como parte.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = 'Boa tarde! Sou a Maria, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = ml.saudacao_da_hora('Boa tarde! Sou a Maria, do Exemplo', now()), 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   ASSERT (SELECT texto FROM ml.mensagens WHERE parte_de = a1 AND estado = 'na_fila') = 'Quem responde o WhatsApp da clínica à noite?',
     'o segundo balão não ficou na fila';

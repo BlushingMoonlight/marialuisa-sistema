@@ -236,7 +236,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A missão do dia da frente, conferida de novo com a cerca, pela ml.comando_criar_missao (DEC-210, trava 60).\nSELECT ml.lote_do_dia(NULLIF($1, '')::bigint) AS r;",
+        "query": "-- A missão do dia da frente, conferida de novo com a cerca, pela ml.comando_criar_missao (DEC-210, trava 60).\nSELECT ml.lote_do_dia(NULLIF($1::text, '')::bigint) AS r;",
         "options": {
           "queryReplacement": "={{ [ String($json.frente) ] }}"
         }

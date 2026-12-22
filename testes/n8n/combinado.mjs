@@ -69,9 +69,9 @@ caso('o 30: a correção espera o "aprova o lote", e a recusa não manda nada', 
 });
 caso('o 24: o juiz e a reescrita leem o combinado pelo Jean como dito por ordem dele', () => {
   const w24 = ler('24 - Conversas - Revisar a resposta');
-  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.combinados_com_o_contato\(NULLIF\(\$2, ''\)::bigint\) AS combinados,/);
+  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.combinados_com_o_contato\(NULLIF\(\$2::text, ''\)::bigint\) AS combinados,/);
   // E o permitido (DEC-345): o briefing da missão e o conhecimento da marca.
-  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.permitido_para_o_juiz\(NULLIF\(\$2, ''\)::bigint\) AS permitido;$/);
+  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.permitido_para_o_juiz\(NULLIF\(\$2::text, ''\)::bigint\) AS permitido;$/);
   const juiz = rodar(no(w24, 'Montar o pedido do juiz').parameters.jsCode, nome => ({
     'Receber a resposta': mk({ resposta: 'Pode mandar as fotos, a gente lança', contato_id: '2', conversa: '[]' }) })[nome],
     mk({ j: { regras: [{ regra: 'sem_promessa', tipo: 'dura', texto: 'não prometa' }], esquema: {} }, manual: 'm',
@@ -131,6 +131,6 @@ caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na c
   const r = calc(l, { pessoa: contato, jean: '11900000' + '001', citados: [] });
   assert.equal(r.length, 1); assert.equal(r[0].json.do_aparelho, true); assert.equal(r[0].json.evolution_id, 'ABC123');
   // E vai à "Anotar a mensagem do aparelho", que só chama a função do banco.
-  assert.match(no(w20, 'Anotar a mensagem do aparelho').parameters.query, /\nSELECT ml\.jean_escreveu_do_aparelho\(NULLIF\(\$1, ''\), NULLIF\(\$2, ''\), \$3, \$4\) AS r;$/);
+  assert.match(no(w20, 'Anotar a mensagem do aparelho').parameters.query, /\nSELECT ml\.jean_escreveu_do_aparelho\(NULLIF\(\$1::text, ''\), NULLIF\(\$2::text, ''\), \$3, \$4\) AS r;$/);
 });
 console.log(`\n${n} casos certos.`);

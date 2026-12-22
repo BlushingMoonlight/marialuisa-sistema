@@ -122,10 +122,10 @@ caso('sem lead novo, a página seguinte ou a renovação, uma chamada por vez, n
   // Uma página por chamada: a primeira busca pede 20 (uma página), e cada página é guardada com o custo.
   assert.equal(no(w70, 'Buscar no Google Maps (07)').parameters.workflowInputs.value.quantos, '20');
   assert.match(no(w70, 'Ler a busca guardada').parameters.query, /ml\.verba_da_busca\(\)/);
-  assert.match(no(w70, 'Guardar a busca').parameters.query, /ml\.guardar_pagina_frente\(\$1, \$2, \$3, 0, NULLIF\(\$4, ''\)::jsonb\)/);
+  assert.match(no(w70, 'Guardar a busca').parameters.query, /ml\.guardar_pagina_frente\(\$1, \$2, \$3, 0, NULLIF\(\$4::text, ''\)::jsonb\)/);
   // Sem lead novo, não para: pergunta ao banco pela página seguinte e volta a escolher os leads com ela.
   assert.deepEqual(liga(w70, 'Algum lead novo?', 1), ['Ver a próxima página']);
-  assert.match(no(w70, 'Ver a próxima página').parameters.query, /ml\.proxima_da_busca\(\$1, \$2, \$3, NULLIF\(\$4, ''\)::boolean\)/);
+  assert.match(no(w70, 'Ver a próxima página').parameters.query, /ml\.proxima_da_busca\(\$1, \$2, \$3, NULLIF\(\$4::text, ''\)::boolean\)/);
   assert.match(no(w70, 'Ver a próxima página').parameters.options.queryReplacement, /\$\('Guardar a busca'\)\.isExecuted \|\| \$\('Guardar a página'\)\.isExecuted/);
   assert.deepEqual(liga(w70, 'Buscar mais?', 0), ['Buscar a página no Google Maps (07)']);
   assert.deepEqual(liga(w70, 'Buscar mais?', 1), ['Devolver o resumo']);

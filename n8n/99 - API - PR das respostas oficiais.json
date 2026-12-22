@@ -522,7 +522,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O PR que inclui ou que tira, a espera ou o que não há a tirar (DEC-507).\nSELECT ml.resposta_oficial_aberta(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::integer, NULLIF($4, '')) AS r;",
+        "query": "-- O PR que inclui ou que tira, a espera ou o que não há a tirar (DEC-507).\nSELECT ml.resposta_oficial_aberta(NULLIF($1::text, '')::bigint, $2, NULLIF($3::text, '')::integer, NULLIF($4::text, '')) AS r;",
         "options": {
           "queryReplacement": "={{ [ String($json.id), $json.acao, String($json.pr || ''), String($json.r_id || '') ] }}"
         }
@@ -558,7 +558,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Antes de criar o ramo, que é público: se a rodada cair, a lista do Jean avisa (DEC-507).\nSELECT ml.resposta_oficial_ramo(NULLIF($1, '')::bigint, $2);",
+        "query": "-- Antes de criar o ramo, que é público: se a rodada cair, a lista do Jean avisa (DEC-507).\nSELECT ml.resposta_oficial_ramo(NULLIF($1::text, '')::bigint, $2);",
         "options": {
           "queryReplacement": "={{ [ String($json.id), $json.acao ] }}"
         }
