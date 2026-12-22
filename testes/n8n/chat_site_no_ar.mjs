@@ -1,0 +1,29 @@
+// Teste do 98: o site pergunta se a conversa está no ar (DEC-541, trava 136). Só { modo: "estado" }, com a mesma origem e o
+// mesmo HMAC do endereço da mensagem; nada mais entra, e a resposta sai sem a "Registrar a mensagem" nem a IA. E o mordomo
+// nunca passa de 10 ações por pedido (trava 137). Dados inventados. Rodar: node testes/n8n/chat_site_no_ar.mjs
+import fs from 'node:fs'; import crypto from 'node:crypto'; import assert from 'node:assert/strict';
+const w = JSON.parse(fs.readFileSync(new URL('../../n8n/98 - API - Chat do site da AVX.json', import.meta.url), 'utf8'));
+const no = n => w.nodes.find(x => x.name === n).parameters;
+const conferir = (body, origem = 'avx-site-2026') => new Function('$input', '$env', 'require', no('Conferir o pedido').jsCode)(
+  { first: () => ({ json: { headers: { 'x-avx-origem': origem, 'x-forwarded-for': '203.0.113.9, 198.51.100.7' }, body } }) }, { ML_HMAC_CHAVE: 'inventada' }, () => crypto)[0].json;
+const estado = conferir({ modo: 'estado' }), mensagem = conferir({ modo: 'maria', mensagem: 'oi' });
+assert.equal(estado.caminho, 'estado'); assert.match(estado.endereco_hash, /^[0-9a-f]{64}$/);
+assert.equal(estado.endereco_hash, mensagem.endereco_hash, 'o limite por endereço não é o mesmo');
+assert.deepEqual(Object.keys(estado).sort(), ['caminho', 'endereco_hash']);
+assert.equal(conferir({ modo: 'estado' }, 'outro').caminho, 'recusar');
+for (const a of [{ mensagem: 'oi' }, { conversa: 'x' }, { outro: 1 }]) assert.equal(conferir({ modo: 'estado', ...a }).caminho, 'recusar', JSON.stringify(a));
+const i = no('Qual caminho?').rules.values.findIndex(r => r.conditions.conditions[0].rightValue === 'estado');
+const para = (n, k) => w.connections[n].main[k].map(x => x.node);
+assert.deepEqual(para('Qual caminho?', i), ['Ver se está no ar']);
+assert.deepEqual([para('Ver se está no ar', 0), para('Ver se está no ar', 1)], [['Responder (estado)'], ['Responder (estado)']]);
+assert.ok(!w.connections['Responder (estado)'], 'a resposta do estado segue para outro nó');
+const corpo = j => JSON.parse(new Function('$json', 'return ' + no('Responder (estado)').responseBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(j));
+for (const e of ['ligado', 'desligado', 'limite']) assert.deepEqual(corpo({ estado: e }), { codigo: e });
+assert.deepEqual(corpo({ error: 'sem conexão' }), { codigo: 'indisponivel' });
+console.log('✅ o 98 diz se a conversa está no ar, sem gravar e sem a IA');
+
+const acoes = Array.from({ length: 14 }, (_, k) => ({ tipo: 'luz', comodo: 'sala', valor: k }));
+const resposta = new Function('$', '$input', no('Ver a resposta').jsCode)(() => ({ first: () => ({ json: { conversa: 'c1', mensagem: '2', modo: 'mordomo', comodos: ['sala'], cenas: [] } }) }),
+  { first: () => ({ json: { ok: true, r: { fala: 'Pronto.', acoes }, custo_reais: 0.01 } }) })[0].json;
+assert.equal(resposta.ok, true); assert.deepEqual(resposta.acoes, acoes.slice(0, 10), 'passou de 10 ações');
+console.log('✅ o mordomo: 14 ações pedidas pela IA viram 10');

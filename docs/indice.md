@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (506)
+## Decisões (507)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
 | DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta | sql/285; trava 167; workflow 01, 30, 34 |

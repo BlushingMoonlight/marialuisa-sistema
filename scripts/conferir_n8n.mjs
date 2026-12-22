@@ -79,6 +79,8 @@ const SINAL = 'Anotar que rodou bem';
 // dispensados são os sem efeito (o testes/banco/287 confere que são mesmo):
 const SEM_EFEITO_FORA = {
   '95': ['Responder (recebido sem e-mail)', 'Parar com alerta (e-mail)', 'Responder (desligado nada saiu)', 'Responder (recebido sem gravar)', 'Responder (nada saiu)'],
+  // O site perguntando se a conversa está no ar (DEC-541): sem resposta, o botão não aparece; a pessoa ainda não escreveu nada.
+  '98': ['Ver se está no ar', 'Responder (estado)'],
 };
 const ultimaFuncao = nome => {
   const re = new RegExp('CREATE OR REPLACE FUNCTION ml\\.' + nome + '\\([\\s\\S]*?AS \\$fn\\$([\\s\\S]*?)\\$fn\\$');
@@ -211,6 +213,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 18/12/2026: o sql/238, o 239, o 242 e o 246 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram
   // o 237, o 240, o 241, o 243, o 244 e o 245).
   238, 239, 242, 246,
+  // 22/12/2026: o sql/289 é do #358, enquanto ele não entra.
+  289,
   // 22/12/2026: o sql/260 está sem uso.
   260,
   // 22/12/2026: do sql/270 ao 280, dos PRs abertos no mesmo dia, enquanto eles não entram.

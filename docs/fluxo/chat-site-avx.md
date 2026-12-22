@@ -44,11 +44,18 @@ orquestrador no `saas-standards`, como a do 95. Dois touch points novos, os dois
 
 Desligado, o 98 responde só `desligado`, sem chamar a IA nem gravar; o site esconde o chat.
 
+**Antes de mostrar a entrada da conversa, o site pergunta se a conversa está no ar (DEC-541):** uma vez por visita, só com
+`{ modo: "estado" }` e o cabeçalho de origem, sem nada da pessoa. O 98 responde `ligado`, `desligado` ou `limite`, com as
+mesmas condições de uma conversa nova (o `avx.chat_site`, o `avx.conhecimento`, o manual, o limite por endereço, o do dia e
+a verba), e só lê: nada grava, nada conta, nada chama a IA. A entrada só aparece com o `ligado`; com outra resposta ou
+sem resposta, a pessoa vê o site com o formulário, como sempre.
+
 ```mermaid
 flowchart TD
   A[a pessoa escreve no site: o id da conversa, a mensagem, o modo e o contexto] --> B[98: o cabeçalho de origem confere?]
   B -- não --> X[400, nada grava]
-  B -- sim --> C{o touch point do modo está ligado?}
+  B -- sim, só a pergunta --> E0[(ligado, desligado ou limite: só lê)]
+  B -- sim, a mensagem --> C{o touch point do modo está ligado?}
   C -- não --> D[desligado: nada grava, nada chama a IA]
   C -- sim --> E{mensagem até 500 letras e contexto só com os campos conhecidos?}
   E -- não --> W[400]
@@ -313,7 +320,9 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
    fluxo; na construção, o PR daqui (o banco e o 98) entra antes do PR do chat no site, e os dois se citam.
 3. O manual: uma parte curta do chat do site no `manuais/negocio_avx.md` (DEC-456), escrita a partir do jeito que já
    existe, por PR; o Jean aprovou o texto em 21/12/2026 (saiu, DEC-502, com a linha do chat no resumo do dia).
-4. O Jean liga o `avx.chat_site` e o `avx.mordomo_demo`.
+4. No dia de ligar: o orquestrador põe o endereço do 98 no `assets/chat/chat.js` do `avxautomacao` (sozinho, não mostra
+   nada: a entrada espera o `ligado`), e o Jean liga o `avx.conhecimento`, o `avx.chat_site` e o `avx.mordomo_demo`,
+   construídos desde o `sql/290` (DEC-541). Sem o `avx.conhecimento`, a conversa não fica no ar.
 
 ## 9. Mensagens do Jean
 

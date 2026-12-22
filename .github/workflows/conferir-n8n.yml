@@ -295,6 +295,8 @@ jobs:
         run: node testes/n8n/automatica_sem_ia.mjs
       - name: A conversa do site com o contato no 21 e o "não me chamem" no 98 (DEC-506, trava 147)
         run: node testes/n8n/chat_site_com_o_contato.mjs
+      - name: Testar se a conversa do site da AVX está no ar, no 98 (DEC-541, trava 136)
+        run: node testes/n8n/chat_site_no_ar.mjs
       - name: O contato do chat do site que não entra abre a falha, e a pessoa recebe a resposta (DEC-538)
         run: node testes/n8n/chat_site_contato_falhou.mjs
       - name: A oferta direta, só na prospecção fria da RXSync (DEC-516, trava 151)
