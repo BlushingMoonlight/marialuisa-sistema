@@ -187,6 +187,9 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
   "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
+- **O que é o pedido:** o verbo dito para a pessoa ("não me chamem", "não entrem em contato", "não quero ser chamada"). O
+  que ela fala da casa ("não ligue a luz da sala") não é, e a fala ao mordomo nunca conta. O pedido vale mesmo com o
+  limite ou a verba do chat estourados: a mensagem não entra e a IA não é chamada, mas a conversa fica segurada.
 - **Sem bloquear o número para sempre:** o número digitado no site não é confirmado (pode ser o de outra pessoa), e o
   bloqueio para sempre (trava 1) só vem do "pare" escrito pelo próprio número no WhatsApp ou do esquecer.
 - **Quem solta é só o Jean** (o retomar, como na seção 3.18), por exemplo quando a própria pessoa escreve pelo WhatsApp.

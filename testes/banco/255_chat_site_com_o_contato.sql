@@ -2,14 +2,17 @@
 -- AVX só pelo motor, a partir do evento que ela gerou; nada vai a ml.mensagens; em 24 horas saem o mordomo, o retrato da
 -- casa, os contextos antigos e os hashes; sem vínculo, sai em 24 horas (até 3 dias com o evento na fila do motor); a
 -- ligada sai com o prazo de 6 meses e com o esquecer; o 21, o 17 e o 18 leem só a mais recente, sem o contato, só na
--- AVX; o "não me chamem" no chat depois do contato segura o contato, sem o bloqueio da trava 1.
+-- AVX; o "não me chamem" no chat depois do contato segura o contato, sem o bloqueio da trava 1,
+-- também com os limites estourados; o que ela fala da casa e o que diz ao mordomo não seguram; o telefone sem o DDD sai.
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean;
+  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean; f text;
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chat255-' || g, 'UTF8')), 'hex') FROM generate_series(1, 12) g);
   tel1 text := '5548934' || '255' || '001';
   tel3 text := '5548934' || '255' || '003';
+  tel5 text := '5548934' || '255' || '005';
+  h5 text := encode(sha256('chat255-tel5'::bytea), 'hex');
   tel4 text := '5548934' || '255' || '004';
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
@@ -133,6 +136,84 @@ BEGIN
   r := ml.chat_site_limpar();
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_conversas WHERE contato_id = k), 'a ligada passou dos 6 meses: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens), 'sobrou mensagem do chat';
+
+  -- 9. As frases (a revisão do #322): o que é o pedido e o que é só a casa.
+  FOREACH f IN ARRAY ARRAY['não entrem em contato', 'não precisam entrar em contato', 'não quero ser chamado',
+      'não quero que a equipe me chame', 'Pensando bem, não me chamem', 'pare', 'Pare, por favor', 'não me liguem mais',
+      'não me liga, por favor', 'não precisa me ligar', 'não quero que vocês me liguem', 'não quero que ninguém da AVX me procure',
+      'não quero que alguém me ligue', 'não quero ser contatada', 'prefiro não ser procurada', 'prefiro que não me chamem',
+      'não liguem pra mim', 'não ligue para o meu número', 'não falem comigo', 'ninguém me ligue', 'nunca mais me liguem',
+      'parem de me ligar', 'por favor não entre em contato comigo', 'não quero que entrem em contato', 'não é para entrar em contato',
+      'não liguem', 'não precisa ligar', 'Gostei das luzes da sala, mas não me chamem', 'não me chamem de novo', 'não me perturbe',
+      'não me liguem à noite nem de dia', 'remova meu número', 'não quero mais receber mensagens', 'não quero contato',
+      'desisti, não precisam mais me chamar', 'não quero ninguém me ligando', 'me deixa em paz', 'não quero que façam contato', 'não quero ligações',
+      'não quero falar com ninguém', 'não quero que me liguem a toda hora', 'não quero que o pessoal da AVX me ligue'] LOOP
+    ASSERT ml.chat_site_pede_para_nao_chamar(f), 'o pedido passou: ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['não ligue a luz da sala', 'Quero que o ar não ligue quando não tem ninguém em casa',
+      'não quero ligar a luz toda hora', 'não precisa ligar o ar agora', 'não quero que ligue a luz sozinha', 'não ligue o ar à noite',
+      'quero que a cortina não ligue junto', 'a luz para de ligar sozinha?', 'não quero que o som me ligue a tv',
+      'não me chame de senhora', 'não, me liga mais tarde', 'não quero automatizar o quarto, me chamem amanhã', 'podem me chamar',
+      'não vejo a hora de vocês me ligarem', 'não esqueçam de me chamar', 'quando eu quero sair, tudo apaga', 'quero sair de casa e a luz apagar',
+      'o sensor não pode entrar em contato com a água', 'o barulho não me incomoda', 'pode tirar da lista a persiana',
+      'não quero que a campainha chame atenção', 'a cortina, não quero mais', 'chega, já escolhi as luzes', 'não quero que a câmera mande aviso toda hora',
+      'a câmera para de mandar imagem quando cai a internet?', 'não procure outra cor', 'quero automatizar a sala', 'não sei meu número de cor',
+      'não quero que a casa me chame pelo nome', 'Não tenho pressa, entrem em contato quando puderem', 'não ligo para a cor', '',
+      'vocês não vão me ligar?', 'ainda não me chamaram', 'não quero mensagens na tela', 'não quero ser incomodada pelo barulho',
+      'não consigo entrar em contato com vocês', 'não precisa ligar tudo junto', 'não precisa chamar o elevador'] LOOP
+    ASSERT NOT ml.chat_site_pede_para_nao_chamar(f), 'a conversa sobre a casa virou pedido: ' || f;
+  END LOOP;
+
+  -- 10. O telefone sem o DDD sai da conversa ligada; os números comuns ficam.
+  FOREACH f IN ARRAY ARRAY['meu zap é 91234-5678', '91234-5678', '9 1234 5678', '912345678', '91234–5678', 'fixo 3222-5678',
+      'meu telefone é 3222 5678', 'me liga no 32225678', 'cel: 9 1 2 3 4 5 6 7 8', '48 91234–5678'] LOOP
+    ASSERT ml.chat_site_tirar_numero(f) !~ '[0-9]' AND ml.chat_site_tirar_numero(f) LIKE '%[contato recebido]%', 'o telefone ficou: ' || ml.chat_site_tirar_numero(f);
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['a parede tem 2450 x 3120 mm', 'parede de 2450 3120', 'R$ 91.234,56', 'uns R$ 25000000', '2026-2027', 'de 3000-4000 lumens',
+      'são 2450-3120 mm', 'CEP 89460-000', 'dia 25/12/2026', 'dia 2026-12-25', 'quero 9 luzes e 12000 btus', '1.234.567 reais', 'apto 1204, 85 m2'] LOOP
+    ASSERT ml.chat_site_tirar_numero(f) = f, 'comeu número comum: ' || f || ' -> ' || ml.chat_site_tirar_numero(f);
+  END LOOP;
+
+  -- 11. Na conversa: a fala ao mordomo nunca conta; o pedido segura com cada limite estourado; o retrato da casa não vira
+  -- contexto do simulador nem quando a chamada do mordomo falhou; o telefone sem o DDD sai do que já estava gravado.
+  UPDATE ml.chat_site_dia SET conversas = 0, gasto_reais = 0;
+  r := ml.chat_site_mensagem(NULL, 'maria', 'Tenho outro, o 91234-5678', '{"ambientes": ["varanda"]}', h[5]);
+  cv := (r->>'conversa')::uuid;
+  PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Certo.', NULL, NULL, NULL, 0);
+  r := ml.chat_site_mensagem(cv, 'maria', 'O principal é ' || tel5, NULL, h[5]);
+  PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Obrigada.', NULL, NULL, NULL, 0);
+  ASSERT ml.chat_site_contato(cv, tel5, NULL, h5, h[4], '2026-12-v9')->>'resultado' = 'ok', 'o contato da parte 11';
+  PERFORM ml.api_trabalhar_eventos();
+  SELECT contato_id INTO k FROM ml.chat_site_conversas WHERE id = cv;
+  ASSERT k IS NOT NULL, 'a conversa da parte 11 não ligou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens WHERE conversa_id = cv AND texto ~ '[0-9]{4}'), 'o telefone sem o DDD ficou ao ligar';
+  r := ml.chat_site_mensagem(cv, 'mordomo', 'pare', '{"comodos": [{"id": "sala"}], "cenas": []}', h[5]);
+  ASSERT NOT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint), 'a fala ao mordomo contou';
+  PERFORM ml.chat_site_falhou(cv, (r->>'mensagem')::bigint, 0);
+  ASSERT ml.chat_site_da_conversa(k)->'contexto_do_simulador' = '{"ambientes": ["varanda"]}'::jsonb, 'o retrato da casa virou o contexto do simulador';
+  r := ml.chat_site_mensagem(cv, 'maria', 'ou no 98765-4321', NULL, h[5]);
+  ASSERT (SELECT texto FROM ml.chat_site_mensagens WHERE id = (r->>'mensagem')::bigint) = 'ou no [contato recebido]', 'o telefone sem o DDD entrou na ligada';
+  -- A vez ainda é da mensagem de cima: ocupada.
+  ASSERT NOT (ml.chat_site_mensagem(cv, 'maria', 'não ligue a luz', NULL, h[5]) ? 'parar'), 'a casa segurou no limite';
+  ASSERT NOT (ml.chat_site_mensagem(cv, 'mordomo', 'pare', NULL, h[5]) ? 'parar')
+     AND (SELECT segurada_em IS NULL FROM ml.contatos WHERE id = k), 'o mordomo segurou no limite';
+  FOREACH f IN ARRAY ARRAY['ocupada', 'mensagens', 'verba', 'velha'] LOOP
+    UPDATE ml.contatos SET segurada_em = NULL WHERE id = k;
+    UPDATE ml.chat_site_conversas SET parar_em = NULL, vez_ate = CASE WHEN f = 'ocupada' THEN now() + interval '1 minute' END,
+      mensagens = CASE WHEN f = 'mensagens' THEN 20 ELSE 3 END, aberta_em = now() - CASE WHEN f = 'velha' THEN interval '7 hours' ELSE interval '1 hour' END WHERE id = cv;
+    UPDATE ml.chat_site_dia SET gasto_reais = CASE WHEN f = 'verba' THEN 1000 ELSE 0 END;
+    SELECT count(*) INTO n_msg FROM ml.chat_site_mensagens;
+    r := ml.chat_site_mensagem(cv, 'maria', 'não me chamem', NULL, h[5]);
+    ASSERT r->>'resultado' = 'limite' AND (r->>'parar')::boolean, 'o pedido se perdeu no limite ' || f || ': ' || r::text;
+    ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k) AND (SELECT parar_em IS NOT NULL FROM ml.chat_site_conversas WHERE id = cv),
+      'o limite ' || f || ' não segurou o contato';
+    ASSERT (SELECT count(*) FROM ml.chat_site_mensagens) = n_msg, 'o limite ' || f || ' gravou a mensagem';
+  END LOOP;
+  -- Em 24 horas o retrato sai do banco também.
+  UPDATE ml.chat_site_conversas SET ultima_em = now() - interval '25 hours' WHERE id = cv;
+  PERFORM ml.chat_site_limpar();
+  ASSERT (SELECT array_agg(contexto) FROM ml.chat_site_mensagens WHERE conversa_id = cv AND contexto IS NOT NULL) = ARRAY['{"ambientes": ["varanda"]}'::jsonb],
+    'o retrato da casa ficou depois das 24 horas';
 END
 $t$;
 ROLLBACK;

@@ -277,3 +277,5 @@ jobs:
         run: node testes/n8n/valor_vazio.mjs
       - name: A resposta automática passa pela IA, sem corte antes do 21 (DEC-500, trava 129)
         run: node testes/n8n/automatica_sem_ia.mjs
+      - name: A conversa do site com o contato no 21 e o "não me chamem" no 98 (DEC-506, trava 147)
+        run: node testes/n8n/chat_site_com_o_contato.mjs

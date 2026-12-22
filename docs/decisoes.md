@@ -4,8 +4,32 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-507**. A DEC-506 é a da construção da conversa do site ligada ao contato (o `sql/255`, a trava 147). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-509**. A DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`); a DEC-506 é a da construção da conversa do site ligada ao contato (o `sql/255`, a trava 147); a DEC-507 (com o `sql/256`, #323) e a DEC-509 (com o `sql/258`) são de sessões em paralelo de 21/12/2026, reservadas enquanto os PRs delas não entram. A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
+
+21/12/2026. Decisão do Jean ("a partir de agora a gente migra tudo pro 5.6"). `sql/257` (travado); trava 63; teste
+`testes/banco/257_modelos_5_6.sql`.
+
+- **A troca:** na `ml.modelos`, todo papel no `claude-sonnet-5-5` passa ao `claude-sonnet-5-6`, e todo papel no
+  `claude-opus-5-5`, ao `claude-opus-5-6`, com a reserva, o esforço, o Batch e o papel iguais. A Haiku continua
+  `claude-haiku-5-5` (a Anthropic não tem Haiku 5.6): a Pesquisadora, a Revisora, o mordomo e a chamada mínima do 05.
+  O Batch lê o modelo da mesma tabela e troca junto. Nenhum workflow tem o nome do Sonnet ou do Opus: o modelo sai só
+  da tabela (trava 63).
+- **O preço** (a página de modelos e a de preços da Anthropic, conferidas em 21/12/2026), igual ao da 5.5, por milhão de
+  tokens: o Opus 5.6 a US$ 4 a entrada, US$ 5 a escrita no cache de 5 minutos, US$ 0,20 a leitura do cache e US$ 20 a
+  saída; o Sonnet 5.6 a US$ 2, US$ 2,50, US$ 0,10 e US$ 10. A escrita no cache segue a conta de 1,25x a entrada da
+  `ml.custo_da_resposta` (DEC-330). Os preços da 5.5 ficam na `ml.ia_config`: a resposta ou o lote do Batch que ainda
+  voltar com a 5.5 soma certo no teto de R$ 40 por dia e R$ 600 por mês (DEC-343, trava 62).
+- **O "trocar modelo"** confere o modelo pelo preço na `ml.ia_config`, sem lista de nomes: com o preço, ele já aceita a
+  5.6.
+- **A trava 63 por SQL:** a troca de geração foi pedida pelo Jean e entra por um SQL num PR travado, sem passar pelo
+  conjunto de testes de cada papel antes, como o mordomo (DEC-468). Para conferir depois, o Jean pode pedir o "só
+  testar" (DEC-303) de cada papel, que roda o conjunto no modelo de hoje sem mudar a tabela; se um papel falhar, o
+  "trocar modelo" volta à 5.5, que continua com preço. Uma troca que estivesse aberta no Merge (pedida ou testando)
+  segue com o modelo que pediu.
+- O `scripts/medir_cache.mjs` conta a leitura do cache da 5.6 como a da 5.5 (0,05 da entrada).
 
 ## DEC-506 — Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp
 
@@ -28,10 +52,14 @@ Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e
   põe no bloco `<conversa_no_site>`, à parte da conversa do WhatsApp, como texto de terceiro; a `ml.ler_conversa` (o
   18 e a leitura pela pessoa do 17) traz a parte do site à parte e se a conversa está segurada.
 - **O "não me chamem" no site:** a `ml.chat_site_pedido_de_parar`, na "Ler o histórico" do 98, reconhece, depois do
-  contato, a conferência do "pare" do WhatsApp (`ml.conferir_entrada`) e o "não me chamem" e parecidos; marca a conversa
+  contato, o que é o pedido (a `ml.chat_site_pede_para_nao_chamar`: a conferência do "pare" do WhatsApp e o verbo dito
+  para a pessoa, "não me chamem", "não entrem em contato"; "não ligue a luz" não é, e a fala ao mordomo nunca conta); marca a conversa
   e põe a marca da "Segurar a conversa" (`segurada_em`) no contato ligado, ou o motor põe ao ligar. Nada sai por
   iniciativa dela, nem a resposta uma vez da ficha; só o "retomar" do Jean solta. Sem o bloqueio da trava 1. No site, a
-  Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA, pela conferência de saída de sempre.
+  Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA, pela conferência de saída de sempre. Com
+  o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar e segura do mesmo jeito.
+- **O telefone sem o DDD** sai do texto da conversa ligada (`ml.chat_site_tirar_numero`, ao ligar e em cada mensagem
+  nova), sem mexer em medida, preço, data ou faixa.
 - **Sem mudar:** nada do chat entra em `ml.mensagens`, nos lotes nem nas filas do 22; a resposta uma vez da ficha
   (DEC-331, trava 108), o funil e as contagens do resumo continuam como estão.
 
