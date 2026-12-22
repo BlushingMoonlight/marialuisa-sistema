@@ -48,7 +48,7 @@ caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro t
       // Com o banco fora, o WhatsApp vai por um nó próprio, sem nada depois (DEC-536).
       if (nome === 'Mandar pelo WhatsApp (banco fora)') { saiu.push('whatsapp'); assert.deepEqual(liga(w30, nome), []); return; }
       if (nome === 'Mandar por e-mail') saiu.push('email');
-      else assert.ok(/^Anotar \((WhatsApp|e-mail)\)$/.test(nome), 'um nó novo no caminho do aviso: ' + nome);
+      else assert.ok(/^Anotar (\((WhatsApp|e-mail)\)|a recusa)$/.test(nome), 'um nó novo no caminho do aviso: ' + nome);
       passo(nome, {});
     };
     passo('Ver o canal', bancoFora ? { error: 'x' } : canal, bancoFora ? 1 : 0);
