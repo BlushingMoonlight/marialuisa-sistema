@@ -1,0 +1,305 @@
+{
+  "name": "33 - Avisos - Vigiar as rotinas do GitHub",
+  "active": true,
+  "nodes": [
+    {
+      "id": "efaf842a-6bf6-56f8-b2a4-47d80e0a8ff9",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -240
+      ],
+      "parameters": {
+        "content": "## Vigiar as rotinas do GitHub (33)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
+        "height": 360,
+        "width": 520
+      }
+    },
+    {
+      "id": "31bfa729-afed-53b6-8933-7869e4ad37ee",
+      "name": "De meia em meia hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "27200c50-15af-5989-ae92-f9f3b4b84884",
+      "name": "Ler as rodadas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&status=completed&per_page=100",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "8af7445b-dbf6-50fc-ba7e-4f992c46d601",
+      "name": "Separar as quatro rotinas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// De cada rotina, a última rodada que terminou e, se falhou, desde quando falha sem uma boa no meio. A cancelada e a pulada\n// não contam. Só o nome do arquivo, o resultado e a hora passam daqui (o título do commit e o autor, nunca). Sem resposta do\n// GitHub, a lista vai vazia, e o banco não avisa nada.\nconst j = $input.first().json || {};\nconst rodadas = (Array.isArray(j.workflow_runs) ? j.workflow_runs : []).filter(r => r && r.head_branch === 'main' && ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));\nconst acoes = [];\nfor (const nome of ['backup', 'publicar', 'vigiar', 'no-ar']) {\n  const suas = rodadas.filter(r => String(r.path || '').split('@')[0] === '.github/workflows/' + nome + '.yml')\n    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));\n  if (!suas.length) continue;\n  let desde = '';\n  for (const r of suas) { if (r.conclusion === 'success') break; desde = String(r.updated_at || ''); }\n  acoes.push({ nome, ok: !desde, desde });\n}\nreturn [{ json: { acoes: JSON.stringify(acoes) } }];\n"
+      }
+    },
+    {
+      "id": "ca25cc29-3eaa-5328-95b4-c73fcd3b612f",
+      "name": "Ver o que avisar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A que falhou e não voltou sozinha, e a que voltou depois de avisada (DEC-536, trava 167).\nSELECT evento, detalhe FROM ml.vigiar_acoes(NULLIF($1::text, '')::jsonb);",
+        "options": {
+          "queryReplacement": "={{ [ $json.acoes ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c8f47fc4-5382-528e-bb0d-e510ae32332b",
+      "name": "Algum aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fee07c9c-38a2-5323-9ec6-522bb57ef20e",
+              "leftValue": "={{ !!$json.evento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e9abdf3c-ac68-5211-b914-ff0d4f8099e4",
+      "name": "Avisar o Jean (30)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        1200,
+        -20
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "8fe8ebb3-67fc-5104-86c9-3adfb8e71749",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(33::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler as rodadas\",\"Separar as quatro rotinas\",\"Ver o que avisar\",\"Algum aviso?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De meia em meia hora": {
+      "main": [
+        [
+          {
+            "node": "Ler as rodadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as rodadas": {
+      "main": [
+        [
+          {
+            "node": "Separar as quatro rotinas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as quatro rotinas": {
+      "main": [
+        [
+          {
+            "node": "Ver o que avisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver o que avisar": {
+      "main": [
+        [
+          {
+            "node": "Algum aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Algum aviso?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (30)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean (30)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

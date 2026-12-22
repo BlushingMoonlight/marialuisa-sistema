@@ -321,7 +321,8 @@ do parecer. Quem não vende o que foi pedido (ou cujo número não é de vendas)
 ```mermaid
 flowchart LR
   EV["Evento: quer fechar, precisa do Jean, mensagem retida, número caiu, IA mudou, teto de respostas, parecer pronto, outro"] --> SI{"É alarme do sistema: número caiu, IA mudou, falha?"}
-  SI -->|"sim"| EM
+  SI -->|"sim, uma vez e na volta (DEC-536)"| EM
+  SI -->|"sim, com o número no ar"| WA
   SI -->|"não"| TR{"É aviso de trava: mensagem retida ou teto de respostas?"}
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
@@ -343,7 +344,7 @@ flowchart LR
   resumo do dia ligado (DEC-262), o resumo por missão para, o "só no resumo" leva esses avisos ao resumo do dia, e o "me
   avise na hora" deixa na hora também o que iria a ele.
 - "Mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023, DEC-115).
-- "Número caiu" e "IA mudou" são alarmes do sistema: vão sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300).
+- "Número caiu" e "IA mudou" são alarmes do sistema: vão por e-mail e WhatsApp, uma vez e na volta (DEC-536).
 - Quem manda todos esses avisos é o 30. Se a falha for do próprio 30, ela não volta a ele: o 01 manda o e-mail direto ao
   Jean, só com o tipo e a etapa da falha (DEC-402).
 - "IA mudou" avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram

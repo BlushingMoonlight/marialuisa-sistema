@@ -229,7 +229,7 @@ no `aviso` do briefing ou no "mudar avisos", e o servidor lê **só estas palavr
 | o que espera o "pode": lote, indicação, correção, mensagem retida, a mesma pessoa, o plano proposto | a resposta retida que já teve outra pronta no lugar |
 | a correção ou a reserva que caiu; a frente que parou ou não voltou | empresas sem a primeira mensagem ou para a próxima janela |
 | a "Proteger", o lembrete que ele pediu, a troca de modelo | parecer pronto, pergunta do CRM, plano que já vale, análise, parte da verba, frente que voltou, o "esqueci" |
-| a falha que perde lead ou deixa alguém sem resposta (também por e-mail); o seu número fora do ar (por e-mail) | |
+| o alarme do sistema e a volta dele, por e-mail e WhatsApp (DEC-536): o seu número, o n8n ou o banco fora, a IA parada ou no teto, a mensagem que não saiu, a falha que pode ter perdido um lead ou que não se resolveu sozinha, a agenda sem ler, a cópia ou a publicação que falhou | a falha técnica isolada não vai a lugar nenhum: fica no registro técnico, na "Ler estado" completa |
 
 O resumo sai em dia útil, às 17h50, com o total e uma linha por tipo. O que chega depois, no sábado ou no domingo sai no
 próximo dia útil; nada some. Se o Jean perguntar antes o que mudou, leia o estado e as conversas.

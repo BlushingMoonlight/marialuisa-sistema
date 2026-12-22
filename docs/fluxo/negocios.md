@@ -146,7 +146,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode perder um lead (22, 90, 92, 93, 94, 95 e 98) e a de receber ou responder uma mensagem (20 e 21), que vão aos dois (DEC-514, DEC-519): vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
+| Aviso de negócio: vai ao WhatsApp do Jean, pela Maria | Coisa técnica: o alarme vai por e-mail e WhatsApp, uma vez e na volta (DEC-536); a falha isolada que se resolve sozinha fica só no registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -192,10 +192,36 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | O plano que já vale, a análise da Analista, a parte da verba que acabou, a frente que voltou | `plano`, `analise`, `parte_da_verba`, `frente_voltou` | no resumo |
 | O "esqueci" | `esquecido` | no resumo |
 | A troca de modelo que o Jean pediu | `troca_modelo` | na hora, e por e-mail (DEC-341) |
-| Falha de receber, de responder ou que perde um lead | `falha`, `falha_continua`, `falha_voltou` | na hora, e por e-mail (DEC-514, DEC-519); as outras falhas, só por e-mail |
-| O número fora do ar e a volta | `numero_caiu`, `numero_voltou`, `numero_trocado`, `troca_falhou`, `fora_do_ar` | na hora, por e-mail |
-| O resto do alarme do sistema | `ia_claude_falhou`, `ia_reserva`, `ia_voltou`, `ia_parada`, `ia_destravou`, `teto_do_dia`, `teto_do_mes`, `chat_site_teto`, `agenda_sem_ler`, `audio_sem_arquivo`, `mensagem_sem_numero`, `falha_no_envio`, `envio_incerto`, `parecer_nao_saiu`, `comandos_demais`, `protecao_sem_aviso` | por e-mail e no registro técnico, nunca no WhatsApp |
+| O alarme do sistema e a volta dele | a tabela de baixo | na hora, por e-mail e WhatsApp, uma vez, e outra quando volta (DEC-536) |
+| A falha técnica que se resolve sozinha | `falha`, `falha_voltou`, `ia_claude_falhou`, o `plano` e a `analise` que falharam ou saíram da cerca | só no registro técnico |
 | Os próprios resumos | `resumo`, `resumo_dia`, `resumo_semana`, `relatorio_empresa` | na hora deles |
+
+**Os alarmes** (DEC-536, trava 167; decisão do Jean em 22/12/2026). Alarme é o que pede a atenção do Jean ou para o serviço. Vai
+por e-mail **e** pelo WhatsApp, na hora, uma vez, e outra quando volta. Com o número dela fora do ar, o e-mail vai na hora e o
+WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou nesse tempo.
+
+| Alarme | Evento no 30 | Quem manda | A volta |
+| --- | --- | --- | --- |
+| O número dela fora do ar | `numero_caiu` | 04 | `numero_voltou` |
+| O número trocado, ou a troca que não aconteceu | `numero_trocado`, `troca_falhou` | 04 | uma vez só |
+| O n8n fora do ar | `fora_do_ar` | 22, quando volta | ele mesmo; enquanto está fora, só o e-mail do GitHub (o `no-ar`) |
+| O banco fora do ar | `falha`, com "o banco não respondeu" | 01, e o 30 sem o banco | `banco_voltou`, do 01, de hora em hora |
+| A IA parada | `ia_parada` | 06 | `ia_destravou`, do 05 |
+| Os créditos do Claude que acabaram | `ia_reserva` | 06 | `ia_voltou`, do 05 |
+| O teto de verba da IA | `teto_do_dia`, `teto_do_mes` | 06 ou 01 | `teto_voltou`, do 01, das 7h às 21h |
+| O teto do chat do site da AVX | `chat_site_teto` | 98 | uma vez por dia; o aviso já diz que volta amanhã |
+| Uma mensagem que não saiu, ou pode não ter saído | `falha_no_envio`, `envio_incerto` | 22 | uma vez por mensagem |
+| Alguém que pode ter ficado sem resposta | `audio_sem_arquivo`, `mensagem_sem_numero` | 20 | uma vez cada |
+| A falha que pode ter perdido um lead ou deixado alguém sem resposta | `falha` | 01 | `falha_voltou` |
+| A falha técnica que não se resolveu sozinha em 6 horas | `falha_continua` | 01 | `falha_voltou` |
+| A falha do próprio 30 | direto do 01 | 01, sem o 30 | não tem |
+| A agenda que ela não lê há 6 horas | `agenda_sem_ler` | 09 | `agenda_voltou`, do 01, das 7h às 21h |
+| O parecer que não saiu | `parecer_nao_saiu` | 40 | uma vez só |
+| Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
+| A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
+| A cópia do n8n, a publicação, o vigia ou a conferência do ar que falhou e não voltou em 45 minutos | `acao_falhou` | 33 (o GitHub manda o e-mail dele também) | `acao_voltou` |
+
+Fora da lista, no GitHub: os testes do dia e as conferências de PR não param serviço nenhum e continuam só no e-mail do GitHub.
 
 **Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto: a mensagem já marcada, o
 aviso de ausência, a saudação longa que chega em segundos ou, na exceção, o que a Supervisora disse ser automático. Uma
@@ -209,7 +235,7 @@ resumo nenhum, como antes; "me avise na hora" deixa na hora também o que iria a
 ```mermaid
 flowchart TD
   A[um evento chega ao 30] --> S{"é alarme do sistema ou falha que perde lead?"}
-  S -- sim --> S1[o caminho de sempre: e-mail, ou os dois]
+  S -- sim --> S1[e-mail e WhatsApp, uma vez e na volta; a falha isolada, só no registro]
   S -- não --> R{"geral.resumo_dia ligado?"}
   R -- não --> H[na hora]
   R -- sim --> P{"a preferência da missão decide?"}
@@ -271,15 +297,14 @@ mesma Issue. Até a última fase, quem lê é o orquestrador, na rodada dele, co
 diária do Claude Code (seção 3.13) passa a ler e corrigir por PR. A Issue não leva dado de terceiro, só o
 workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
 
-**A única exceção técnica que chega ao Jean é a que só ele resolve com a mão:** o número dela fora do ar. Ele chega por
-**e-mail**, que é o canal de reserva de hoje (DEC-046), porque com o número fora o WhatsApp dela não manda nada. Hoje
-esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_ar`, DEC-172).
+**O número dela fora do ar** chega na hora por **e-mail**, que é o canal de reserva (DEC-046), porque sem o número o WhatsApp
+dela não manda nada; quando ele volta, o WhatsApp diz quando caiu e o que tocou nesse tempo (DEC-536).
 
 **Como ficou no passo 5 (DEC-259), com o `geral.avisos_de_negocio` ligado:** o 30 desvia ao `ml.registro_tecnico` a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
-volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
-DEC-309): o registro guarda junto, não no lugar. A falha que pode perder um lead e a do 20 e do 21 saem também pelo WhatsApp (DEC-514, DEC-519). Até o token da Issue (trava 86), o orquestrador lê o registro pela
+volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme sai também por e-mail e WhatsApp; o que não é alarme
+fica só aqui (DEC-536). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
 
 ```mermaid
@@ -289,10 +314,10 @@ flowchart TD
   B -- sim --> D{é uma volta?}
   D -- sim --> E[(resolve a linha aberta do mesmo problema)]
   D -- não --> F[(soma na linha aberta do problema, ou abre uma)]
-  E --> G{"é a falha que pode perder um lead?"}
+  E --> G{"é alarme, e ainda não foi avisado, ou é a volta de um que foi?"}
   F --> G
-  G -- não --> H[só o e-mail do Jean]
-  G -- sim --> I[o WhatsApp do Jean e o e-mail; com o número fora, só o e-mail]
+  G -- não --> H[fica só no registro]
+  G -- sim --> I[o e-mail e o WhatsApp do Jean; com o número fora, o e-mail agora e o WhatsApp na volta]
 ```
 
 ### 1.5 A API

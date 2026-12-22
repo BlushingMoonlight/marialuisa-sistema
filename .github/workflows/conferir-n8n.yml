@@ -113,6 +113,8 @@ jobs:
         run: node testes/n8n/avisos_na_hora.mjs
       - name: A ajuda no teste da RXSync (DEC-535, trava 166)
         run: node testes/n8n/ajuda_no_teste.mjs
+      - name: Os alarmes por e-mail e WhatsApp (DEC-536, trava 167)
+        run: node testes/n8n/alarmes.mjs
       - name: A janela padrão (DEC-263)
         run: node testes/n8n/janela_padrao.mjs
       - name: As clínicas do RXSync (DEC-266)

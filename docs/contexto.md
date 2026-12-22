@@ -37,8 +37,8 @@ como via de escrita). O que muda:
   `templates/maria-conhecimento.md` do `saas-standards`). A API fica na faixa 90 a 99 do n8n e **não é MCP**.
 - **Avisos:** a partir do PR 5 do plano, o que é de negócio vai ao WhatsApp do Jean, com a frase da pessoa e o que
   decidir (trava 76), e o que é técnico vai ao registro técnico, uma Issue com a etiqueta "registro técnico" (trava
-  83); o alarme do sistema (a falha, a IA, o número, o teto de verba) vai sempre por e-mail, nunca ao WhatsApp do Jean
-  (DEC-300).
+  83); o alarme do sistema (a falha, a IA, o número, o teto de verba) vai por e-mail e WhatsApp, uma vez e na volta
+  (DEC-536).
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as
   mensagens do Jean no Projeto no lugar dos toques. A exceção é o painel de TV (DEC-219): só para olhar, sem nada para
   tocar, lendo só os totais (trava 70); o ADR 0004 muda pelo orquestrador antes do PR dele.

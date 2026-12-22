@@ -45,6 +45,8 @@ caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro t
       const x = no(w30, nome);
       if (x.type === 'n8n-nodes-base.if') return passo(nome, j, expr(x.parameters.conditions.conditions[0].leftValue, j) === true ? 0 : 1);
       if (nome === 'Mandar pelo WhatsApp (25)') { saiu.push(whatsappFalha ? 'whatsapp falhou' : 'whatsapp'); return passo(nome, whatsappFalha ? { evolucao_falhou: true } : { key: {} }); }
+      // Com o banco fora, o WhatsApp vai por um nó próprio, sem nada depois (DEC-536).
+      if (nome === 'Mandar pelo WhatsApp (banco fora)') { saiu.push('whatsapp'); assert.deepEqual(liga(w30, nome), []); return; }
       if (nome === 'Mandar por e-mail') saiu.push('email');
       else assert.ok(/^Anotar \((WhatsApp|e-mail)\)$/.test(nome), 'um nó novo no caminho do aviso: ' + nome);
       passo(nome, {});
@@ -56,12 +58,13 @@ caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro t
   assert.deepEqual(andar(lead), ['whatsapp', 'email']);
   // O touch point desligado: igual.
   assert.deepEqual(andar({ ...lead, tecnico: false }), ['whatsapp', 'email']);
-  // O número fora do ar, o WhatsApp que recusa e o banco fora: o e-mail, uma vez.
+  // O número fora do ar e o WhatsApp que recusa: o e-mail, uma vez. O banco fora: os dois, uma vez cada (DEC-536).
   assert.deepEqual(andar({ ...lead, canal: 'email' }), ['email']);
   assert.deepEqual(andar(lead, { whatsappFalha: true }), ['whatsapp falhou', 'email']);
-  assert.deepEqual(andar(lead, { bancoFora: true }), ['email']);
-  // A outra falha técnica: só o e-mail.
+  assert.deepEqual(andar(lead, { bancoFora: true }), ['email', 'whatsapp']);
+  // Sem o registro técnico, a falha técnica vai só por e-mail; com ele, fica só no registro (DEC-536).
   assert.deepEqual(andar({ canal: 'email', nos_dois: false, agora: true, tecnico: true }), ['email']);
+  assert.deepEqual(andar({ canal: 'email', nos_dois: false, so_registro: true, agora: true, tecnico: true }), []);
 });
 caso('o 22: a falha no envio é alarme do sistema, com texto próprio, e não "a conferência segurou" (DEC-310)', () => {
   const w22 = ler('22 - Conversas - Enviar');

@@ -234,8 +234,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 **O que entra e o que grava:**
 
 1. **A falha** (como antes): o workflow falha, o n8n chama o 01, que grava em `ml.falhas` só o workflow, o nó e o tipo
-   (`ml.registrar_falha`, DEC-039). A primeira vez é a falha nova, com um aviso ao Jean (pelo 30, que manda pelo
-   e-mail, DEC-300). A mesma falha aberta só soma em "vezes" e **zera a conta de sucessos seguidos dela** (a conta é
+   (`ml.registrar_falha`, DEC-039). A primeira vez é a falha nova, que chega ao 30: a que pode ter deixado alguém para trás é
+   alarme, por e-mail e WhatsApp; a técnica fica só no registro técnico (DEC-536). A mesma falha aberta só soma em "vezes" e **zera a conta de sucessos seguidos dela** (a conta é
    de cada falha, DEC-412: a de outro nó do mesmo workflow segue a sua).
 2. **O sinal de sucesso**: no fim de cada caminho de sucesso, o workflow passa pelo "Anotar que rodou bem"
    (`ml.marcar_sucesso(NN, id da execução, nós)`), que leva **a lista dos nós que rodaram nessa execução** (DEC-412:
@@ -252,7 +252,7 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
    - a falha tem **3 sucessos seguidos do caminho dela depois da última vez que se repetiu** (como o "recovery
      threshold" do Sentry, contra a falha intermitente): fecha a falha e manda o "voltou a funcionar", uma vez;
-   - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes;
+   - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes (o Jean só recebe a primeira, e só se ainda não sabia dela; DEC-536);
    - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado): sem lembrete
      sem fim e sem "voltou".
 4. **A falha do próprio 30** (DEC-038, DEC-402): continua sem aviso pelo 30 e com o e-mail direto do 01 na falha nova;
@@ -285,7 +285,8 @@ fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
 de sucesso não ficam guardadas, ADR 0009), então a API não mostra o sucesso; e não há credencial da API do n8n dentro
 dele (`scripts/credenciais.json`), nem deve haver: a chave da API escreve em qualquer workflow, por fora do git.
 
-**As mensagens do Jean:** nenhuma. Os avisos chegam como antes, pelo e-mail.
+**As mensagens do Jean:** nenhuma. Desde a DEC-536, a tabela diz o que chega ao 30, e ao Jean vai uma vez por problema e outra na
+volta, por e-mail e WhatsApp; a falha técnica que se resolve em menos de 6 horas fica só no registro técnico.
 
 ## 6. A leitura do estado pelo Projeto: o resumo, o completo e as escaladas (DEC-487 a DEC-489)
 
