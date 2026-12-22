@@ -28,19 +28,34 @@ console.log('✅ o 98 diz se a conversa está no ar, sem gravar e sem a IA');
 
 // O contato deixado na demonstração: o mesmo caminho do chat (a "Montar o contato" não olha o modo), e o mordomo confirma.
 // Só quando ele foi gravado: com número inválido, limite ou falha, ele nunca diz que a equipe recebeu, e indica o formulário.
-const regras = (texto, gravar) => new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ isExecuted: n !== 'Gravar o contato' || gravar !== undefined,
+// Na conversa com a Maria, o mesmo; e, com o número fora do formato, ela pede de novo uma vez só.
+const regras = (modo, texto, gravar, { achou = true, antes = [] } = {}) => new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ isExecuted: n !== 'Gravar o contato' || gravar !== undefined,
   first: () => n === 'Gravar o contato' ? (gravar ? { json: { k: gravar } } : undefined) : { json: n === 'Registrar a mensagem'
-    ? { r: { conversa: 'c1', mensagem: '2', texto }, ia: { conhecimento: 'c' }, ctx: null } : { modo: 'mordomo' } } }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto }], parar: null } }) })[0].json.regras;
-const DEU = 'Falem comigo: [contato recebido]', RECEBEU = /já o recebeu: agradeça uma vez, diga que a equipe da AVX vai falar com ela/;
-assert.match(regras(DEU, { resultado: 'ok' }), RECEBEU); assert.match(regras(DEU, { resultado: 'ok' }), /Nunca peça contato/);
-// O número inválido nem chega à "Gravar o contato"; o null é a gravação que caiu.
-for (const g of [undefined, null, { resultado: 'erro', campo: 'evento' }, { resultado: 'limite', codigo: 'pessoa' }, { resultado: 'desligado' }]) {
-  const t = regras(DEU, g); assert.doesNotMatch(t, RECEBEU, JSON.stringify(g)); assert.match(t, /NÃO foi registrado.*formulário do site/, JSON.stringify(g));
+    ? { r: { conversa: 'c1', mensagem: '2', texto, ...(achou ? { contato: { telefone: 'x' } } : {}) }, ia: { conhecimento: 'c', manual: 'm' }, ctx: null } : { modo } } }),
+{ first: () => ({ json: { h: [...antes, { quem: 'pessoa', texto }], parar: null } }) })[0].json.regras;
+const DEU = 'Falem comigo: [contato recebido]', RECEBEU = /já o recebeu: agradeça uma vez/, FORMULARIO = /NÃO foi registrado.*formulário do site/, DE_NOVO = /Peça, só desta vez/;
+for (const modo of ['maria', 'mordomo']) {
+  assert.match(regras(modo, DEU, { resultado: 'ok' }), RECEBEU, modo);
+  // O null é a gravação que caiu; o undefined, a "Montar o contato" que caiu ou sem a versão da Política.
+  for (const g of [undefined, null, { resultado: 'erro', campo: 'evento' }, { resultado: 'limite', codigo: 'pessoa' }, { resultado: 'desligado' }]) {
+    const t = regras(modo, DEU, g), q = modo + ' ' + JSON.stringify(g);
+    assert.doesNotMatch(t, RECEBEU, q); assert.doesNotMatch(t, DE_NOVO, q); assert.match(t, FORMULARIO, q);
+  }
+  const ja = regras(modo, DEU, { resultado: 'ja_recebido' });
+  assert.match(ja, /já tem o contato que a pessoa deixou antes.*formulário/); assert.doesNotMatch(ja, RECEBEU);
+  assert.doesNotMatch(regras(modo, 'acende a luz'), /já o recebeu|NÃO foi registrado/);
+  // O telefone sem o DDD fica no texto (o banco só tira 10 dígitos ou mais): também não entrou.
+  assert.match(regras(modo, 'meu número é 91234-5678', undefined, { achou: false }), /escrito na mensagem está incompleto.*não entrou: nunca diga que a equipe da AVX o recebeu.*formulário do site/);
 }
-assert.match(regras(DEU, { resultado: 'ja_recebido' }), /já tem o contato que a pessoa deixou antes.*formulário/); assert.doesNotMatch(regras(DEU, { resultado: 'ja_recebido' }), RECEBEU);
-assert.doesNotMatch(regras('acende a luz'), /já o recebeu|NÃO foi registrado/);
+// O número fora do formato: o banco o tira do texto, mas não acha contato nenhum, e a "Gravar o contato" não roda.
+const FORA = { achou: false }, OUTRA_VEZ = { achou: false, antes: [{ quem: 'pessoa', texto: DEU }, { quem: 'maria', texto: 'Pode conferir o número?' }] };
+assert.match(regras('maria', DEU, undefined, FORA), DE_NOVO); assert.doesNotMatch(regras('maria', DEU, undefined, FORA), RECEBEU);
+assert.match(regras('maria', DEU, { resultado: 'erro', campo: 'telefone' }), DE_NOVO);
+assert.match(regras('maria', DEU, undefined, OUTRA_VEZ), FORMULARIO); assert.doesNotMatch(regras('maria', DEU, undefined, OUTRA_VEZ), DE_NOVO);
+for (const x of [FORA, OUTRA_VEZ]) { const t = regras('mordomo', DEU, undefined, x); assert.match(t, FORMULARIO); assert.doesNotMatch(t, DE_NOVO); }
+assert.match(regras('mordomo', DEU, { resultado: 'ok' }), /Nunca peça contato/);
 assert.ok(!/modo/.test(no('Montar o contato').jsCode), 'o contato passou a depender do modo');
-console.log('✅ o contato deixado na demonstração segue o caminho do chat, e o mordomo confirma');
+console.log('✅ o contato deixado na demonstração segue o caminho do chat, e a Maria e o mordomo só confirmam o que foi gravado');
 
 // O "não me chamem" na demonstração (DEC-548): quem decide é o banco, e a frase é a fixa, sem a IA.
 const parou = new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'

@@ -110,7 +110,8 @@ ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração 
 na mesma conversa e no mesmo histórico. Pergunta de preço, projeto ou visita feita ao mordomo recebe uma fala curta de
 que é a demonstração e que a Maria, no mesmo chat, ajuda com isso. O mordomo não pede contato; se a pessoa escrever um ali, ele
 entra como no chat (seção 3), e o mordomo agradece e diz que a equipe da AVX vai falar com ela, só quando o contato
-foi gravado; se não foi, indica o formulário (DEC-541).
+foi gravado; se não foi, indica o formulário (DEC-541). **A Maria também só agradece o contato gravado:** com o telefone ou
+o e-mail fora do formato, pede de novo uma vez e, na segunda, indica o formulário; com a gravação que não entrou, o formulário.
 
 **O que vai à IA** (trava 81 e 82): o manual da AVX e o conhecimento da AVX, nunca de outra marca; o histórico como
 texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA: o 98 o tira do

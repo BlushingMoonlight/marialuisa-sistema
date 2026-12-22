@@ -115,6 +115,9 @@ Testes: `testes/banco/292` e `testes/n8n/lembrete_de_indicacao.mjs`.
   `avx.mordomo_demo`), para o site só então dizer, ao lado do campo da demonstração, que quem responde é uma IA. O contato escrito ali
   já entrava pelo caminho do chat, mas ele não dizia nada; agora agradece e diz que a equipe da AVX vai falar com a pessoa, só quando o contato foi gravado.
   Com número inválido, limite ou falha, ele diz que não registrou e indica o formulário.
+- **Na conversa com a Maria, o mesmo:** ela agradecia todo "[contato recebido]", também o que não entrou. Agora só agradece o que foi
+  gravado; com o telefone ou o e-mail fora do formato (também o sem DDD), pede de novo uma vez e, na segunda, indica o formulário; com limite, recusa ou
+  falha na gravação, indica o formulário.
 - **As 10 ações do mordomo** já tinham teto (DEC-468: a regra, o corte no 98 e o banco); agora o corte tem teste no 98 e no banco. O
   esquema continua sem `maxItems`, que o Claude recusa.
 - **O que ligar o `avx.conhecimento` muda também no WhatsApp da AVX** (DEC-258): a Maria passa a responder pelo arquivo oficial, com
