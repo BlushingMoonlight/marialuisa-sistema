@@ -109,7 +109,8 @@ BEGIN
   ASSERT r::text NOT LIKE '%5511934567%' AND r::text NOT LIKE '%5511900000%', 'telefone inteiro no resumo';
   ASSERT ml.ler_estado_do_projeto(NULL)->>'leitura' = 'resumo' AND ml.ler_estado_do_projeto('não')->>'leitura' = 'resumo', 'o vazio e o não';
   FOREACH c IN ARRAY ARRAY['"sim"', '"Completo"', '" tudo "', '"true"']::jsonb[] LOOP
-    ASSERT ml.ler_estado_do_projeto(c #>> '{}') = jsonb_set(ml.ler_estado(), '{empresa,escaladas_esperando}', ml.escaladas_para_o_projeto(NULL)), 'o completo com ' || c::text;
+    -- As promessas entram à parte (sql/276, DEC-527).
+    ASSERT ml.ler_estado_do_projeto(c #>> '{}') - 'promessas' = jsonb_set(ml.ler_estado(), '{empresa,escaladas_esperando}', ml.escaladas_para_o_projeto(NULL)), 'o completo com ' || c::text;
   END LOOP;
   ASSERT length(ml.ler_estado()::text) > length(r::text), 'o completo menor que o resumo';
   -- Só leitura: as funções novas são STABLE.
