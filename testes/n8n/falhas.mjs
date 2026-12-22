@@ -27,8 +27,8 @@ caso('o 01 roda de hora em hora e manda ao 30 cada aviso que o banco devolve', (
 caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos demais', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
   const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
-  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Enquanto ela se repetir, aviso de novo a cada 6 horas, e aviso quando o workflow rodar bem de novo/);
-  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^A falha continua \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo daqui a 6 horas/);
+  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Aviso de novo só quando o workflow rodar bem/);
+  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^Uma falha não se resolveu sozinha \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo só quando o workflow rodar bem/);
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').assunto, /Voltou a funcionar/);
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^O workflow rodou bem de novo depois da falha, então dou como resolvida \(12 - Comandos - Pausar missão/);
   assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /6 horas/);
@@ -47,33 +47,33 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   // O efeito vem do banco, pelo nó (ml.efeito_da_falha, DEC-525): sem efeito, ou com o banco fora, o texto não afirma nada.
   assert.match(no(w30, 'Ler o nome da missão').parameters.query, /ml\.efeito_da_falha\(\$3\) AS efeito/);
   for (const d of ['22 - Conversas - Enviar (Erro) no nó Devolver o resultado', '90 - API - Receber eventos (Erro) no nó Responder'])
-    assert.match(aviso('falha', d, null).texto, /\)\. Enquanto ela se repetir/);
-  assert.match(aviso('falha', '22 - Conversas - Enviar (Erro) no nó Pegar a fila', 'envio').texto, /\. Uma mensagem minha pode não ter saído\. Enquanto/);
-  assert.match(aviso('falha', '21 - Conversas - Responder (Erro) no nó Avisar o Jean', 'aviso').texto, /\. Um aviso a você pode não ter chegado\. Enquanto/);
+    assert.match(aviso('falha', d, null).texto, /\)\. Aviso de novo/);
+  assert.match(aviso('falha', '22 - Conversas - Enviar (Erro) no nó Pegar a fila', 'envio').texto, /\. Uma mensagem minha pode não ter saído\. Aviso de novo/);
+  assert.match(aviso('falha', '21 - Conversas - Responder (Erro) no nó Avisar o Jean', 'aviso').texto, /\. Um aviso a você pode não ter chegado\. Aviso de novo/);
   // A que pode perder um lead (DEC-514) diz isso no texto do 30; o detalhe não muda, para a volta fechar a linha do registro técnico.
   assert.match(aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento', 'lead').texto,
-    /\(90 - API - Receber eventos \(NodeOperationError\) no nó Gravar o evento\)\. Um lead pode não ter chegado\. Enquanto/);
+    /\(90 - API - Receber eventos \(NodeOperationError\) no nó Gravar o evento\)\. Um lead pode não ter chegado\. Aviso de novo/);
   assert.doesNotMatch(aviso('falha', '12 - Comandos - Pausar missão (NodeOperationError) no nó 20 - x').texto, /lead|sem resposta|chegado/);
   // A de receber e a de responder (DEC-519), cada uma com o seu texto; só na falha nova.
   const t20 = aviso('falha', '20 - Conversas - Receber mensagem (NodeApiError:500) no nó Gravar', 'mensagem').texto, t21 = aviso('falha', '21 - Conversas - Responder (NodeOperationError)', 'resposta').texto;
-  assert.match(t20, /\. Uma mensagem pode não ter chegado a mim\. Enquanto ela se repetir/); assert.doesNotMatch(t20, /lead|sem resposta/);
-  assert.match(t21, /\(NodeOperationError\)\)\. Alguém pode estar sem resposta\. Enquanto ela se repetir/); assert.doesNotMatch(t21, /lead|chegado/);
+  assert.match(t20, /\. Uma mensagem pode não ter chegado a mim\. Aviso de novo/); assert.doesNotMatch(t20, /lead|sem resposta/);
+  assert.match(t21, /\(NodeOperationError\)\)\. Alguém pode estar sem resposta\. Aviso de novo/); assert.doesNotMatch(t21, /lead|chegado/);
   assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)', 'resposta').texto,
     /^Deu uma falha nova num workflow \(21 - Conversas - Responder \(NodeOperationError\) no nó Perguntar à IA \(06\)\)\./);
   assert.match(aviso('falha_continua', '21 - Conversas - Responder (NodeOperationError) 3 vezes, no nó Usar a revisada').texto,
-    /^A falha continua \(21 - Conversas - Responder \(NodeOperationError\) 3 vezes no nó Usar a revisada\)\./);
+    /^Uma falha não se resolveu sozinha \(21 - Conversas - Responder \(NodeOperationError\) 3 vezes no nó Usar a revisada\)\./);
 });
-caso('a falha do próprio 30 vai direto por e-mail, sem passar pelo 30 nem pelo WhatsApp (DEC-402)', () => {
+caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 30 (DEC-402, DEC-536)', () => {
   const liga = (w, de, i = 0) => (w.connections[de]?.main[i] || []).map(x => x.node);
   assert.deepEqual(liga(w01, 'Decidir o aviso'), ['Avisar a falha?', 'Falha do 30?']);
-  assert.deepEqual(liga(w01, 'Falha do 30?'), ['Mandar por e-mail (falha do 30)']);
+  assert.deepEqual(liga(w01, 'Falha do 30?'), ['Mandar por e-mail (falha do 30)', 'Mandar pelo WhatsApp (falha do 30)']);
   assert.deepEqual(liga(w01, 'Falha do 30?', 1), []);
   assert.match(no(w01, 'Falha do 30?').parameters.conditions.conditions[0].leftValue, /\$json\.por_email === true/);
   const em = no(w01, 'Mandar por e-mail (falha do 30)');
   assert.equal(em.parameters.url, 'https://api.resend.com/emails');
   assert.deepEqual(em.credentials, no(w30, 'Mandar por e-mail').credentials);
   assert.equal(em.onError, 'continueRegularOutput');
-  // O e-mail diz só o tipo e o nó, nunca a mensagem do erro (DEC-039), e vai ao e-mail do Jean, nunca ao WhatsApp.
+  // O e-mail diz só o tipo e o nó, nunca a mensagem do erro (DEC-039), e vai ao e-mail do Jean; o WhatsApp sai por outro nó (DEC-536).
   const corpo = em.parameters.jsonBody;
   assert.match(corpo, /\$env\.ML_JEAN_EMAIL/); assert.doesNotMatch(corpo, /WHATSAPP|message/i);
   const texto = (f, banco_fora) => JSON.parse(new Function('$', '$env', 'return ' + corpo.slice(3, -2))(nome => ({
@@ -82,7 +82,7 @@ caso('a falha do próprio 30 vai direto por e-mail, sem passar pelo 30 nem pelo 
   assert.deepEqual(e.to, ['jean@exemplo.com']);
   assert.match(e.subject, /falha no workflow dos avisos/);
   assert.match(e.text, /^Deu uma falha no 30, o workflow que avisa você \(NodeApiError:500\) no nó Mandar pelo WhatsApp \(25\)\./);
-  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto/);
+  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto ele falhar/);
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });

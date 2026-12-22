@@ -218,7 +218,8 @@ BEGIN
       AND c.aberta AND NOT c.retornos_parados AND c.retornos_feitos < ml.retornos_maximos(c.id)
       AND NOT ml.respondeu_ao_texto(k.id, r.texto_fixo, m.enviada_em)
       -- A data combinada e a ordem do Jean depois do 7º texto valem mais: ele fica com a relação.
-      AND c.volta_em IS NULL AND ml.retorno_pedido_aberto(k.id) IS NULL
+      -- A data de antes do 7º texto já passou, e não segura nada.
+      AND (c.volta_em IS NULL OR c.volta_em < (m.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date) AND ml.retorno_pedido_aberto(k.id) IS NULL
       AND NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = c.id AND a.tipo = 'jean_contou' AND a.quando >= m.enviada_em
                         AND a.texto NOT LIKE 'Próximo passo do Jean%')
   LOOP

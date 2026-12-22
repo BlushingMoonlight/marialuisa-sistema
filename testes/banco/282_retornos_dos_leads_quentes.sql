@@ -258,6 +258,16 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- A data velha, de antes do 7º texto, não segura: nenhum retorno do CRM sai depois dele.
+  k := pg_temp.pessoa('s', 'Sara Inventada', false); SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
+  UPDATE ml.relacoes SET volta_em = current_date - 10 WHERE id = rel;
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, texto_fixo, texto_fixo_em, detalhe)
+  VALUES (k, 'rxsync', 'texto.retorno', now() - interval '90 minutes', now(), 'infinity', 'ativa', 'link_7_dia', now(), jsonb_build_object('de', 'link', 'base', now() - interval '7 days'));
+  ASSERT pg_temp.minuto(k) LIKE '%' || c7, 'o 7º texto da data velha';
+  ASSERT (SELECT retornos_feitos = 1 FROM ml.relacoes WHERE id = rel), 'a data velha segurou o encerramento';
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
+  ASSERT (SELECT array_agg(f.acao) = '{fim}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o CRM voltou depois do 7º dia pela data velha';
+
   -- 7. A prospecção pausada: a vez abre de verdade, vence, e nada sai; com o prazo passado, acaba sem mandar.
   k := pg_temp.pessoa('v', 'Vera Inventada', false);
   INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, papel, negocio, marca, papel_negocio, janela, retornos, aprovar_antes)

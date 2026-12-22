@@ -20,6 +20,8 @@ caso('os essenciais existem no git com esse nome', () => {
 });
 caso('a Action só lê e roda só na main', () => {
   const y = fs.readFileSync('.github/workflows/no-ar.yml', 'utf8');
+  for (const w of [y, fs.readFileSync('.github/workflows/vigiar.yml', 'utf8')]) assert.match(w, /N8N_CONEXAO_S: '30'\n\s+N8N_ESPERA_MAX_S: '120'/, 'a conexão que falha não tenta de novo');
+  assert.match(fs.readFileSync('scripts/conferir_no_ar.mjs', 'utf8'), /buscarComNovasTentativas\('GET', BASE \+ '\/healthz\/readiness'/);
   assert.match(y, /contents: read/); assert.doesNotMatch(y, /contents: write/);
   assert.match(y, /refs\/heads\/main/); assert.match(y, /node scripts\/conferir_no_ar\.mjs/);
   assert.doesNotMatch(fs.readFileSync('scripts/conferir_no_ar.mjs', 'utf8'), /deactivate|activate'|POST|PUT|PATCH|DELETE/);
