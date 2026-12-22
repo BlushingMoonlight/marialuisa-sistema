@@ -1,5 +1,5 @@
 -- 279_situacao_antes_da_iniciativa.sql — Antes de toda retomada, retorno, check-in e lembrete da RXSync, a Maria confere a
--- situação da clínica agora, e a mensagem não diz o que a situação desmente (DEC-530, trava 162; seção 3.24 de
+-- situação da clínica agora, e a mensagem não diz o que a situação desmente (DEC-530, trava 162; seção 3.31 de
 -- docs/fluxo/negocios.md).
 --
 -- Quem usa: o 97 (a ml.rxsync_a_consultar e a ml.rxsync_resposta), o 61 (a ml.retomadas_a_fazer e a ml.retornos_a_fazer), o
@@ -54,23 +54,24 @@ $fn$;
 COMMENT ON FUNCTION ml.contato_da_rxsync(bigint) IS 'Se o contato é da marca RXSync, em qualquer papel (DEC-530).';
 REVOKE ALL ON FUNCTION ml.contato_da_rxsync(bigint) FROM PUBLIC;
 
--- O código da clínica (CLI-) vem antes do código do lead: quem fez o mini teste e depois o cadastro é a clínica. O mais novo
--- que a RXSync mandou para o número vale mais que o do contato, que guarda o primeiro.
+-- O código da clínica vem antes do código do lead: quem fez o mini teste e depois o cadastro é a clínica. O mais novo que a
+-- RXSync mandou para o número fica na ref_clinica (DEC-531); a ref_externa guarda o primeiro. Em plpgsql porque a coluna é
+-- do sql/280, que num banco novo entra depois deste.
 CREATE OR REPLACE FUNCTION ml.codigo_na_rxsync(p_contato bigint)
 RETURNS text
-LANGUAGE sql STABLE
+LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT c.ref FROM (
-    SELECT e.ref_externa AS ref, 1 AS ordem, e.recebido_em AS em, e.id
-    FROM ml.contatos k JOIN ml.api_eventos e ON e.marca = 'rxsync' AND e.telefone_hmac = k.numero_hmac
-    WHERE k.id = p_contato AND e.ref_externa LIKE 'CLI-%'
-    UNION ALL SELECT k.ref_externa, CASE WHEN k.ref_externa LIKE 'CLI-%' THEN 2 ELSE 4 END, NULL, k.id FROM ml.contatos k WHERE k.id = p_contato
-    UNION ALL SELECT x.ref_externa, CASE WHEN x.ref_externa LIKE 'CLI-%' THEN 3 ELSE 5 END, NULL, x.id
-    FROM ml.contatos k JOIN ml.contatos x ON x.numero_hmac = k.numero_hmac AND x.marca = 'rxsync' AND x.id <> k.id AND x.esquecido_em IS NULL AND x.apagado_em IS NULL
-    WHERE k.id = p_contato) c
-  WHERE c.ref ~ '^[A-Za-z0-9._-]{1,80}$' AND ml.contato_da_rxsync(p_contato)
-  ORDER BY c.ordem, c.em DESC, c.id DESC LIMIT 1;
+BEGIN
+  IF NOT ml.contato_da_rxsync(p_contato) THEN RETURN NULL; END IF;
+  RETURN (SELECT c.ref FROM (
+      SELECT u.ref, CASE WHEN u.novo THEN 1 WHEN u.ref LIKE 'CLI-%' THEN 2 ELSE 3 END AS ordem, x.id <> k.id AS outro, x.id
+      FROM ml.contatos k JOIN ml.contatos x ON x.id = k.id OR (x.numero_hmac = k.numero_hmac AND x.marca = 'rxsync' AND x.esquecido_em IS NULL AND x.apagado_em IS NULL)
+        CROSS JOIN LATERAL (VALUES (x.ref_clinica, true), (x.ref_externa, false)) u(ref, novo)
+      WHERE k.id = p_contato) c
+    WHERE c.ref ~ '^[A-Za-z0-9._-]{1,80}$'
+    ORDER BY c.ordem, c.outro, c.id DESC LIMIT 1);
+END
 $fn$;
 COMMENT ON FUNCTION ml.codigo_na_rxsync(bigint) IS 'O código do contato na RXSync: o da clínica antes do código do lead, o mais novo primeiro; vazio sem código (DEC-530).';
 REVOKE ALL ON FUNCTION ml.codigo_na_rxsync(bigint) FROM PUBLIC;
@@ -354,15 +355,22 @@ BEGIN
     f := replace(f, ' mini teste ', ' minitest ');
     IF f ~ (' (nao|nem) ([a-z]+ )?(terminou|terminaram|concluiu|concluiram|finalizou|finalizaram|completou|completaram) ([a-z]+ ){0,2}' || c_cad || ' ')
        OR f ~ (' (o|a|seu|sua|teu|tua) ' || c_cad || ' ([a-z]+ ){0,2}(ficou|esta|ta|continua|parou) ([a-z]+ ){0,2}(parad[oa]|incomplet[oa]|pela metade|no meio|pendente) ')
-       OR f ~ (' (parou|pararam) ([a-z]+ ){0,3}' || c_cad || ' ')
-       OR (f ~ (' (faltou|falta) ([a-z]+ ){0,4}' || c_cad || ' ') AND f !~ ' nao (faltou|falta) ') THEN v := v || 'cadastro'::text; END IF;
-    IF f ~ ' (seu|teu) teste ([a-z0-9]+ ){0,4}(acaba|termina|vence|expira|acabando|terminando|vencendo) '
+       OR f ~ (' ' || c_cad || ' ([a-z]+ ){0,3}nao (foi|esta|ta|ficou) ([a-z]+ )?(concluid[oa]|finalizad[oa]|terminad[oa]|complet[oa]|pront[oa]) ')
+       OR f ~ (' (comecou|comecaram|iniciou|iniciaram|abriu) ([a-z]+ ){0,3}' || c_cad || ' ([a-z]+ ){0,8}(nao|parou|pararam|sem) ')
+       OR (f ~ (' ' || c_cad || ' ') AND f ~ ' nao ([a-z]+ )?(chegou|chegaram|conseguiu|conseguiram) ([a-z]+ ){0,2}(terminar|concluir|finalizar|completar) ')
+       OR f ~ (' ' || c_cad || ' ([a-z]+ ){0,3}(em aberto|sem terminar|sem concluir) ')
+       OR f ~ (' (parou|pararam|deixou|deixaram) ([a-z]+ ){0,3}' || c_cad || ' ')
+       OR (f ~ (' (faltou|falta|faltando) ([a-z]+ ){0,4}' || c_cad || ' ') AND f !~ ' nao (faltou|falta|esta faltando|ta faltando) ') THEN v := v || 'cadastro'::text; END IF;
+    IF f ~ ' (seu|teu) teste ([a-z]+ )?vai ate '
+       OR f ~ ' (seu|teu) teste ([a-z0-9]+ ){0,4}(acaba|termina|vence|expira|acabando|terminando|vencendo) '
        OR f ~ ' o teste ([a-z]+ ){0,3}(esta|ta) (acabando|terminando|vencendo|quase no fim) '
        OR f ~ ' o teste ([a-z]+ ){0,3}(acaba|termina|vence|expira) ([a-z]+ )?(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo) '
        OR f ~ ' (falta|faltam|resta|restam) ([a-z0-9]+ ){0,4}(seu|teu) teste ' THEN v := v || 'acabando'::text; END IF;
     IF f ~ ' (o|seu|teu) teste ([a-z]+ ){0,3}(acabou|terminou|venceu|expirou|encerrou) ' THEN v := v || 'acabou'::text; END IF;
     IF f ~ ' (o|a|seu|sua) (whatsapp|conexao|numero) ([a-z]+ ){0,4}(caiu|desconectou|desconectad[oa]|(esta|ta|ficou) fora do ar) '
-       OR f ~ (' (whatsapp|numero|' || c_voce || '|que) ([a-z]+ ){0,3}nao ([a-z]+ ){0,2}(conectou|conectaram|conectad[oa]|reconectou|reconectaram) ') THEN v := v || 'whatsapp'::text; END IF;
+       OR f ~ (' (whatsapp|numero|' || c_voce || '|que) ([a-z]+ ){0,3}nao ([a-z]+ ){0,2}(conectou|conectaram|conectad[oa]|reconectou|reconectaram) ')
+       OR (f ~ ' (faltou|falta|faltando) ([a-z]+ ){0,2}(conectar|reconectar) ' AND f !~ ' nao (faltou|falta) ')
+       OR f ~ ' (clinica|voces?|whatsapp|assistente) ([a-z]+ ){0,2}(esta|ta|ficou|continua) sem (conexao|o whatsapp|whatsapp) ' THEN v := v || 'whatsapp'::text; END IF;
     IF f ~ ' (sua assistente|assistente da clinica|assistente de voces|sua clinica|a clinica|voces?) ([a-z]+ )?(esta|estao|ta|tao|continua|ficou|entrou|entraram) ([a-z]+ ){0,2}(no ar|funcionando) '
        OR f ~ ' assistente ja (esta|ta|entrou) ([a-z]+ )?(no ar|funcionando) ' THEN v := v || 'no_ar'::text; END IF;
     IF f !~ ' (quem|gente|clinicas) ' AND (f ~ (' ' || c_voce || ' ([a-z]+ ){0,2}nao ([a-z]+ )?(contratou|contrataram|assinou|assinaram) ')
@@ -431,6 +439,13 @@ DECLARE m ml.mensagens; r ml.retomadas; v_texto text;
 BEGIN
   IF NOT ml.touch_point_ligado('rxsync.estado') OR NOT ml.iniciativa_na_rxsync(p_mensagem) THEN RETURN 'ok'; END IF;
   SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
+  -- O texto aprovado (DEC-531) que já saiu com a RXSync confirmando há até 45 minutos: vale a confirmação dele, que é pelo
+  -- código da clínica da vez, e só uma situação mais nova o desmente.
+  SELECT * INTO r FROM ml.retomadas x WHERE x.texto_fixo_mensagem = COALESCE(m.parte_de, m.id);
+  IF FOUND AND r.texto_fixo IN ('conta_sem_whatsapp', 'teste_acabando') AND r.estado_rxsync = 'seguir' AND r.texto_fixo_perguntado_em > now() - interval '45 minutes' THEN
+    RETURN CASE WHEN ml.caso_desmentido(CASE r.texto_fixo WHEN 'conta_sem_whatsapp' THEN 'onboarding.parado' ELSE 'teste.acabando' END, '{}', 0, m.contato_id)
+                THEN 'desmente' ELSE 'ok' END;
+  END IF;
   PERFORM ml.pedir_situacao(m.contato_id);
   IF NOT ml.situacao_pronta(m.contato_id) THEN RETURN 'esperar'; END IF;
   IF m.iniciativa IN ('retomada', 'cobranca') THEN
@@ -456,6 +471,18 @@ AS $fn$
 DECLARE m ml.mensagens; r ml.retomadas;
 BEGIN
   SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
+  -- O texto aprovado (DEC-531) espera 1 hora e pergunta de novo, no caminho dele: a hora mora na texto_fixo_em, nunca no
+  -- proximo_em, que é o do caminho da IA.
+  SELECT * INTO r FROM ml.retomadas x WHERE x.texto_fixo_mensagem = COALESCE(m.parte_de, m.id) FOR UPDATE;
+  IF FOUND THEN
+    BEGIN
+      UPDATE ml.retomadas SET passo = 0, estado = 'ativa', motivo = NULL, acabou_em = NULL, texto_fixo_mensagem = NULL,
+        texto_fixo_em = now() + interval '1 hour', texto_fixo_perguntado_em = NULL, estado_rxsync = NULL
+      WHERE id = r.id AND estado = 'fim' AND motivo = 'tres_contatos';
+    EXCEPTION WHEN unique_violation THEN NULL;
+    END;
+    RETURN;
+  END IF;
   IF m.retorno THEN
     -- O retorno não conta como feito; o próximo dia útil, para não escrever o mesmo a cada meia hora.
     WITH u AS (
@@ -467,7 +494,7 @@ BEGIN
   ELSIF m.iniciativa = 'retomada' THEN
     SELECT * INTO r FROM ml.retomadas x WHERE x.contato_id = m.contato_id AND x.passo > 0 AND x.ultima_vez_em <= m.criada_em
     ORDER BY x.ultima_vez_em DESC, x.id DESC LIMIT 1 FOR UPDATE;
-    IF FOUND AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos')) THEN
+    IF FOUND AND r.texto_fixo IS NULL AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos')) THEN
       BEGIN
         UPDATE ml.retomadas SET passo = passo - 1, estado = 'ativa', motivo = NULL, acabou_em = NULL,
           proximo_em = CASE WHEN gatilho = 'whatsapp.caiu' THEN now() + interval '1 hour' ELSE ml.somar_dias_uteis(now(), 1) END

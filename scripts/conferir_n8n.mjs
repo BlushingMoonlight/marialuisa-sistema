@@ -114,6 +114,8 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       const depois = ((w.connections || {})[SINAL] || {}).main || [];
       if (depois.some(o => (o || []).some(x => x.node !== 'Devolver o resultado'))) erro(f, `depois do "${SINAL}", só o "Devolver o resultado" (DEC-405)`);
       const sub = (w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
+      // O trabalho já foi feito: a falha passageira ao devolver o resultado tenta de novo, em vez de virar erro (DEC-525).
+      if ((w.nodes || []).some(n => n.name === 'Devolver o resultado' && !(n.retryOnFail === true && n.maxTries === 3))) erro(f, 'o "Devolver o resultado" tenta 3 vezes (retryOnFail e maxTries, DEC-525)');
       if (sub && !depois.some(o => (o || []).some(x => x.node === 'Devolver o resultado'))) erro(f, `quem é chamado por outro devolve o resultado de antes do sinal ("Devolver o resultado", DEC-405)`);
     }
   }
@@ -189,8 +191,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   249,
   // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
   // 258, da DEC-509.
-  // 22/12/2026: do 270 ao 275 e o 277, das sessões em paralelo de 22/12, enquanto os PRs delas não entram (o 276 é da DEC-527, e o 278, da DEC-529).
-  270, 271, 272, 273, 274, 275, 277]);
+  // 22/12/2026: os números dos PRs abertos no mesmo dia, enquanto eles não entram.
+  270, 271, 272, 273, 274, 275, 277, 279, 280, 281, 282, 283, 284, 285]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

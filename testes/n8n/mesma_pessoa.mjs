@@ -215,7 +215,7 @@ caso('o 17: a opção da mesma pessoa escolhida pelo número vai ao mesmo caminh
   assert.ok(!enumDe(null).some(x => x.startsWith('mesma_pessoa')));
 });
 caso('o 93: a ficha do site vira só a sugestão, depois dos eventos, e o aviso vai ao 30 com o detalhe', () => {
-  assert.match(no(w93, 'Trabalhar os eventos').parameters.query, /SELECT t\.r, ml\.mesma_pessoa_do_site\(\) AS mp FROM \(SELECT ml\.api_trabalhar_eventos\(\) AS r OFFSET 0\) t;$/);
+  assert.match(no(w93, 'Trabalhar os eventos').parameters.query, /SELECT t\.r, ml\.mesma_pessoa_do_site\(\) AS mp, ml\.textos_fixos_a_enfileirar\(\) AS textos FROM \(SELECT ml\.api_trabalhar_eventos\(\) AS r OFFSET 0\) t;$/);
   const sep = j => new Function('$input', no(w93, 'Separar os avisos').parameters.jsCode)(mk(j)).map(x => x.json);
   const d = { sugestao_id: 3, origem: 'site', final_novo: '1234', final_antigo: '5678' };
   const r = sep({ r: { avisos: [{ evento: 'orcamento_pedido', detalhe: 'x' }] }, mp: { avisos: [{ evento: 'mesma_pessoa', detalhe: d }, { evento: 'outro', detalhe: d }] } });

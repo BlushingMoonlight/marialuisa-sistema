@@ -5,14 +5,15 @@ DO $t$
 DECLARE w text; e text; r jsonb; x record; n int; d text;
 BEGIN
   PERFORM ml.marcar_numero(true);
-  FOREACH w IN ARRAY ARRAY['22 - Conversas - Enviar', '90 - API - Receber eventos', '92 - API - Consultar leads', '93 - API - Trabalhar eventos',
-    '94 - API - Avisar a saída', '95 - API - Ficha do site da AVX', '98 - API - Chat do site da AVX'] LOOP
+  FOREACH w IN ARRAY ARRAY['22 - Conversas - Enviar', '90 - API - Receber eventos', '93 - API - Trabalhar eventos',
+    '95 - API - Ficha do site da AVX', '98 - API - Chat do site da AVX'] LOOP
     FOREACH e IN ARRAY ARRAY['falha', 'falha_continua', 'falha_voltou'] LOOP
       ASSERT ml.canal_do_aviso(e, w || ' (NodeOperationError) no nó Um nó') = 'whatsapp' AND ml.aviso_nos_dois(e, w || ' (NodeOperationError)'),
         format('%s do %s fora do WhatsApp', e, w);
     END LOOP;
   END LOOP;
-  -- As outras falhas e os outros alarmes não mudam (trava 83).
+  -- As outras falhas e os outros alarmes não mudam (trava 83). O 92 e o 94 saíram da lista: não deixam lead para trás (DEC-525).
+  ASSERT ml.canal_do_aviso('falha', '92 - API - Consultar leads (Erro)') = 'email' AND ml.canal_do_aviso('falha', '94 - API - Avisar a saída (Erro)') = 'email', 'o 92 ou o 94 foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('falha', '91 - API - Receber conhecimento (Erro)') = 'email', 'a falha do 91 foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('falha', '02 - Sistema - Limpeza (Erro) 90 - ') = 'email', 'a falha do 02 foi ao WhatsApp';
   ASSERT ml.canal_do_aviso('ia_reserva', '90 - API - Receber eventos') = 'email', 'outro alarme foi ao WhatsApp';

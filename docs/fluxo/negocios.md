@@ -96,11 +96,12 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-503), desligado até o "pode" do Jean |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
-| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.27, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
+| `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529): falta vaga de webhook no plano do Resend; enquanto isso, o Jean recebe um aviso na Central, pelo workflow 41 da RXSync, e a resposta se lê no Resend |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -147,7 +148,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode perder um lead (22, 90, 92, 93, 94, 95 e 98) e a de receber ou responder uma mensagem (20 e 21), que vão aos dois (DEC-514, DEC-519): vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean, pelo nó (DEC-514, DEC-519, DEC-525), que vai aos dois: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -286,7 +287,7 @@ esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
-DEC-309): o registro guarda junto, não no lugar. A falha que pode perder um lead e a do 20 e do 21 saem também pelo WhatsApp (DEC-514, DEC-519). Até o token da Issue (trava 86), o orquestrador lê o registro pela
+DEC-309): o registro guarda junto, não no lugar. A falha que pode ter deixado alguém para trás sai também pelo WhatsApp (DEC-514, DEC-519), pelo nó em que aconteceu (DEC-525). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
 
 ```mermaid
@@ -616,7 +617,7 @@ resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre 
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
 **Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
-"pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+"pergunta", sem pausar o contato (o aviso diz o texto que a Maria pôs na fila para a pessoa, ou que nada saiu, DEC-525). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
@@ -1412,6 +1413,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
+| O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando, ou que há um prazo a confirmar com a equipe | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
 | A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
 | O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
 | A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`) e o sinal `desdiz`; a reescrita e a primeira depois do recado do Jean seguem sozinhas (DEC-345) | o aviso `correcao`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
@@ -1620,12 +1622,12 @@ flowchart TD
 
 - **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
   clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441). Desde a DEC-530, a seção
-  3.27 pergunta também nesses, por outra porta.
+  3.31 pergunta também nesses, por outra porta.
 - **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, as etapas "No ar", "Aguardando dados"
   e "Em implantação" (já contratou) e "Cancelada" e "Dados apagados" (já saiu); na cobrança, a "em_dia"; na
   queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). As outras etapas (Em teste,
   Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à
-  conversa nem ao Jean (à IA, só a frase nossa da seção 3.27), e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
+  conversa nem ao Jean (à IA, só a frase nossa da seção 3.31), e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
 - **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
   pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
   o nome da clínica.
@@ -1954,6 +1956,30 @@ flowchart TD
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
 
+**O pedido concreto e quem volta (DEC-523, trava 156; a etapa, no [`crm.md`](crm.md), seção 2):**
+
+```mermaid
+flowchart TD
+  A["Mensagem da pessoa"] --> B{"Estava perdida, e a mensagem mostra interesse,<br/>pergunta o preço ou faz um pedido?"}
+  B -- "sim, perdida por ela" --> C["lead de novo, na chegada,<br/>também com a conversa segurada"]
+  B -- "sim, perdida pelo Jean" --> D["fica como está"]
+  C --> L{"A IA lê e marca sem interesse?"}
+  L -- sim --> M["a volta se desfaz inteira, sem aviso"]
+  L -- não --> J["aviso ao Jean, uma vez"]
+  D --> J
+  B -- não --> E{"Tarefa, período ou volume, sem um não claro?"}
+  C --> E
+  E -- não --> F["a conversa de sempre"]
+  E -- sim --> G["a verdade do que não há<br/>e o mais próximo que existe"]
+  G --> H{"A IA se despede ou marca sem interesse?"}
+  H -- "se despede" --> G
+  H -- "marca sem interesse" --> I["pergunta ao Jean, resumida; a etapa é lead"]
+```
+
+- **O que lê e grava:** as mensagens ainda sem resposta; `ml.relacoes`, `ml.atividades`, `ml.contatos`, `ml.sem_interesse` e
+  `ml.escaladas` (a pergunta). Nada sai por causa da volta: a conversa segurada continua segurada.
+- **Mensagens do Jean:** 2 para responder à pergunta, como hoje; no aviso da volta, nenhuma.
+
 ### 3.27 O e-mail pelo Projeto (DEC-520)
 
 ```mermaid
@@ -1968,7 +1994,7 @@ flowchart TD
   F --> G{"o Resend diz entregue?"}
   G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
   G -- não --> I["conta a falha e não repete sem ele"]
-  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+  H --> J["na AVX, diz que o Jean recebe um aviso na Central,<br/>e a resposta se lê no Resend"]
 ```
 
 - **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
@@ -1977,8 +2003,12 @@ flowchart TD
 
 ### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
 
-O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
-servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+**Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. Por escolha do
+Jean, sem custo, o workflow 41 da RXSync o avisa na Central, e a resposta se lê no Resend (rxsync-sistema, DEC-445). O 33 fica pronto
+para quando houver um segundo webhook; o "Como ligar", abaixo, só vale nesse dia, e o aviso da RXSync sai junto.
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend. A AVX não tem servidor (DEC-331), e a entrada dela já é da Maria: o
+webhook do Resend iria direto ao 33, no n8n dela.
 
 ```mermaid
 flowchart TD
@@ -2009,7 +2039,7 @@ flowchart TD
 - **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
 - **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
 
-**Como ligar** (uma vez, depois do Merge):
+**Como ligar** (uma vez, quando o plano do Resend aceitar mais um webhook):
 
 1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
    `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
@@ -2032,6 +2062,66 @@ flowchart TD
 O e-mail que chega entre os passos 1 e 4 não se perde: sem o segredo, o 33 pede que o Resend tente de novo. *Se não der
 certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada entrega: 401 é o segredo errado (refazer o
 2 e o 4), 503 é o segredo que falta. *Para trocar o segredo*, os passos 2 a 4 de novo.
+
+### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
+
+Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
+seções 3.1, 3.2, 3.6 e 3.7. Trava 163.
+
+```mermaid
+flowchart TD
+  A[o evento da RXSync abre a vez] --> B{"o rxsync.textos_fixos está ligado?"}
+  B -- não --> C[a vez de sempre, escrita pela IA]
+  B -- sim --> D{qual momento?}
+  D -- "mini teste" --> E1[na hora em que o evento chega]
+  D -- "cadastro parado" --> E2[30 minutos depois]
+  D -- "cadastro concluído, no lugar das boas-vindas" --> E3["1 hora depois"]
+  D -- "teste acabando" --> E4[na hora em que o evento chega]
+  E1 --> F{"respondeu, saiu, já fez o passo ou desligou?"}
+  E2 --> F
+  E3 --> F
+  E4 --> F
+  F -- sim --> G[acaba, sem mensagem]
+  F -- não --> H{"dia útil, das 8h às 18h, e nada segura a conversa?"}
+  H -- não --> I[espera o próximo minuto que vale] --> F
+  H -- "sim: a conta e o fim do teste" --> P{"a RXSync confirma agora?"}
+  P -- não --> G
+  P -- "sem resposta" --> I
+  P -- sim --> J
+  H -- "sim: os outros" --> J["o texto aprovado, com a saudação, o nome e a data"]
+  J --> K[a fila do 22, com as conferências de sempre]
+  K --> L[se a pessoa responder, a IA segue a conversa]
+```
+
+| Momento | O que entra | O que também para | O texto no lugar de |
+| --- | --- | --- | --- |
+| Mini teste | `mini_teste.concluido` | já criou a conta; já conversa com ela na marca | a mensagem da IA e a retomada dela |
+| Cadastro parado | `ficha.iniciada` | terminou o cadastro; já conversa com ela na marca | as duas mensagens da IA (DEC-433) |
+| Conta sem o WhatsApp | `ficha.concluida`; ou o `onboarding.parado`, etapa `conectar_whatsapp`, que vale no lugar dela | já conectou, já cancelou | as boas-vindas e o aviso do 3º dia |
+| Teste acabando | `teste.acabando`, com `termina_em` | já pagou (`cliente.pagou`), já cancelou, o WhatsApp fora do ar, passou o dia | a mensagem da IA |
+
+- **O que lê e grava:** lê o contato, a conversa, as escaladas, a relação do CRM e o caso; grava em `ml.retomadas` (o momento, a
+  hora e a mensagem) e em `ml.mensagens` (a fila). Um por vez aberta, até 5 por minuto.
+- **Cada momento precisa também do touch point dele** (o `rxsync.mini_teste`, o `rxsync.ficha`, o `rxsync.onboarding` com o
+  `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
+- **O número da assistente:** o aviso da RXSync vem sem telefone quando a conta só tem o número que a assistente atende. O 93 casa
+  pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava e não abre mais nada
+  para ele. Os retornos do CRM passam para o outro número em que a mesma pessoa já conversa; sem ele, ou se no CRM
+  ele é de outra pessoa, param. O outro número não vale se algum contato da conta pediu para parar, só pediu a resposta, ou está
+  segurado, pausado ou no "não responde". O fim do teste vai só por
+  esse outro número, e o código da clínica fica só na vez (`ml.retomadas.texto_fixo_ref`). Isto vale no Merge, com ou sem o touch point.
+- **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
+  ligado; desligado, esses dois não saem.
+- **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
+  demonstração e o chat.
+- **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a
+  data já não seria verdade.
+- **Como ligar:** o Jean manda "liga rxsync.textos_fixos" e o "pode". Nada sai na hora: só para quem fizer o passo depois.
+  *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga rxsync.textos_fixos"; o texto que estava na fila sai dela, e
+  os momentos voltam à IA.
+- **Quem configura no teste** é a clínica, com a ajuda dela passo a passo. Se a pessoa travar ou pedir que a equipe faça, ela diz
+  que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean
 
@@ -2060,7 +2150,7 @@ certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada e
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.
 
-### 3.27 A situação da clínica antes de toda iniciativa dela (DEC-530)
+### 3.31 A situação da clínica antes de toda iniciativa dela (DEC-530)
 
 Antes de toda retomada, caso de clínica, check-in, retorno, lembrete e rodada com um contato da RXSync, ela pergunta como a
 clínica está **agora**, e a mensagem não diz o que a situação desmente. Usa a porta da seção 3.22. Trava 162.
@@ -2104,6 +2194,9 @@ flowchart TD
 - **Desconhecida ou velha:** nenhuma frase sobre o cadastro, o teste, a conexão, o plano ou o cancelamento. O aviso da própria
   RXSync com menos de 2 horas vale como de agora.
 - **O caso novo pergunta de novo:** a situação de antes do evento dele não vale, mesmo com menos de 45 minutos.
+- **Os textos aprovados** (seção 3.30): os da conta sem o WhatsApp e do fim do teste já saem com a RXSync confirmando, e essa
+  confirmação vale aqui; o do cadastro parado espera a confirmação. Sem ela, o texto espera 1 hora e pergunta de novo, dentro do
+  prazo dele, sempre fora do caminho da IA.
 - **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
 - **O check-in que para** não volta sozinho quando a conta volta.
 - **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou ficar retida.

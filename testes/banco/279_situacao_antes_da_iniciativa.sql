@@ -8,7 +8,7 @@ DECLARE
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, retornos_pausados = false WHERE id;
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE marca = 'rxsync';
-  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado';
+  UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.estado', 'rxsync.textos_fixos');
   mp := ml.missao_permanente('rxsync');
   UPDATE ml.missoes SET janela = todo WHERE id = mp;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio)
@@ -75,10 +75,12 @@ BEGIN
       'A assistente deixa tudo funcionando fora do horário', 'O teste termina em 7 dias sem cobrança', 'O teste acaba sozinho, sem cobrança', 'Você não precisa terminar o cadastro agora',
       'Se o WhatsApp caiu, é só conectar de novo', 'Seu teste já acabou?', 'Você já contratou alguém para a recepção?', 'Está tudo funcionando por aí?', 'Um paciente cancelou a consulta e ninguém viu',
       'Muita clínica ainda não contratou ninguém para isso', 'A assistente fica no ar 24 horas', 'Você cancela quando quiser', 'O cadastro leva 5 minutos', 'Vocês não assinam contrato de fidelidade',
-      'Não falta nada no cadastro, é só chamar', 'Como foi o mini teste?', 'Quando seu teste terminar, você decide'] LOOP
+      'Não falta nada no cadastro, é só chamar', 'Vi que você fez o teste no site, me conta como foi?', 'Você faz o cadastro e conecta o WhatsApp em minutos', 'Depois do cadastro é só conectar o WhatsApp', 'Como foi o mini teste?', 'Quando seu teste terminar, você decide'] LOOP
     ASSERT NOT ml.texto_desdiz_a_situacao(q, k), 'derrubou a mensagem boa: ' || q;
   END LOOP;
-  FOREACH q IN ARRAY ARRAY['Você ainda não contratou', 'Vi que você cancelou', 'Vi que cancelou', 'Notei que ainda não assinou o plano', 'Você não terminou o cadastro, posso ajudar?', 'Vi que seu teste acabou, posso ajudar?',
+  FOREACH q IN ARRAY ARRAY['Você ainda não contratou', 'Vi que você cancelou', 'Vi que cancelou', 'Notei que ainda não assinou o plano', 'Seu cadastro ainda não foi concluído', 'Você começou o cadastro e não concluiu', 'Notei que ficou faltando terminar o cadastro',
+      'Ainda falta conectar o WhatsApp da clínica', 'Vi que você começou o cadastro no nosso site e não chegou a terminar', 'O cadastro de vocês está em aberto', 'Você deixou o cadastro no meio',
+      'A clínica está sem conexão', 'O WhatsApp ainda não está conectado', 'Seu teste vai até 28/12', 'Você não terminou o cadastro, posso ajudar?', 'Vi que seu teste acabou, posso ajudar?',
       'Se puder ver hoje, seu teste acaba amanhã', 'O seu cadastro ficou pela metade', 'Você parou no meio do cadastro', 'O teste já está acabando', 'O WhatsApp de vocês está fora do ar', 'Vi que a clínica não conectou o WhatsApp',
       'Que bom que vocês já estão no ar', 'Sua conta foi cancelada', E'Oi, tudo bem?\nSeu teste venceu'] LOOP
     ASSERT ml.texto_desdiz_a_situacao(q, k), 'afirmou sem saber: ' || q;
@@ -194,8 +196,7 @@ BEGIN
 
   -- 10. O código da clínica que chegou depois vale mais que o do lead; a resposta do código antigo não serve.
   PERFORM ml.pedir_situacao(k2);
-  INSERT INTO ml.api_eventos (marca, evento_id, tipo, conteudo_hash, ref_externa, telefone_hmac, estado)
-  SELECT 'rxsync', '0b7e1c2a-9d1f-4c55-8c1e-000000279001', 'ficha.concluida', repeat('a', 64), 'CLI-ENSAIO-973', numero_hmac, 'trabalhado' FROM ml.contatos WHERE id = k2;
+  UPDATE ml.contatos SET ref_clinica = 'CLI-ENSAIO-973' WHERE id = k2;
   ASSERT ml.codigo_na_rxsync(k2) = 'CLI-ENSAIO-973', 'o código da clínica';
   ASSERT ml.rxsync_resposta('s' || k2, 'teste-ensaio-972', 200, '{"tipo": "lead", "ref": "teste-ensaio-972", "etapa": "conversa", "tem_conta": false}') = 'ignorado', 'a resposta do código antigo valeu';
   -- A resposta certa que não diz a situação (o lead com o cadastro no meio) é desconhecida, sem erro; a de outro código é erro.
@@ -206,6 +207,55 @@ BEGIN
   -- O 404: desconhecida, sem segurar mais.
   ASSERT ml.rxsync_resposta('s' || k2, 'CLI-ENSAIO-973', 404, '{"erro": "desconhecido"}') = 'sem_resposta', 'o 404 decidiu errado';
   ASSERT ml.situacao_pronta(k2) AND ml.situacao_para_a_ia(k2)->>'situacao' = 'desconhecida', 'o 404';
+
+  -- 11. Os textos aprovados (sql/280, DEC-531) com esta conferência.
+  UPDATE ml.contatos SET estado = 'a_contatar' WHERE id = k;
+  DELETE FROM ml.mensagens WHERE contato_id = k; DELETE FROM ml.origens_do_contato WHERE contato_id = k;
+  CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.textos_fixos';
+  FOR x IN SELECT * FROM (VALUES
+      ('ficha.iniciada', '{}'::jsonb, 'cadastro_parado', '{"etapa": "Aguardando dados"}'::jsonb),
+      ('onboarding.parado', '{"etapa": "conectar_whatsapp"}', 'conta_sem_whatsapp', '{"etapa": "Em teste", "whatsapp_conectado": false}'),
+      ('teste.acabando', jsonb_build_object('termina_em', to_char(now() + interval '2 days', 'YYYY-MM-DD')), 'teste_acabando', '{"etapa": "Em teste", "whatsapp_conectado": true, "cobranca": "sem_cobranca"}')) c(gatilho, det, momento, corpo) LOOP
+    DELETE FROM ml.retomadas WHERE contato_id = k; DELETE FROM ml.mensagens WHERE contato_id = k; DELETE FROM ml.situacoes_rxsync WHERE contato_id = k;
+    PERFORM set_config('ml.ref_da_clinica', 'CLI-ENSAIO-971', true);
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, detalhe) VALUES (k, 'rxsync', x.gatilho, now() - interval '3 hours', now() - interval '1 hour', now(), x.det) RETURNING id INTO r;
+    ASSERT (SELECT texto_fixo = x.momento AND proximo_em = 'infinity' FROM ml.retomadas WHERE id = r), x.momento || ': a vez não é do texto aprovado';
+    PERFORM ml.textos_fixos_a_enfileirar();
+    IF x.momento <> 'cadastro_parado' THEN
+      ASSERT ml.rxsync_a_consultar() @> jsonb_build_array(jsonb_build_object('id', r::text)), x.momento || ': não perguntou';
+      ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}') = 'seguir', x.momento || ': a confirmação';
+      PERFORM ml.textos_fixos_a_enfileirar();
+      -- A confirmação do texto vale mesmo sem a situação do contato.
+      DELETE FROM ml.situacoes_rxsync WHERE contato_id = k;
+    END IF;
+    SELECT texto_fixo_mensagem INTO m FROM ml.retomadas WHERE id = r;
+    ASSERT m IS NOT NULL, x.momento || ': o texto não foi à fila';
+    IF x.momento = 'cadastro_parado' THEN
+      ASSERT ml.liberar_envio(m)->>'motivo' = 'conferindo_situacao', 'o cadastro parado não esperou a pergunta';
+      PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}');
+    END IF;
+    ASSERT (ml.liberar_envio(m)->>'liberar')::boolean, x.momento || ': o texto confirmado caiu: ' || (SELECT estado || ' ' || COALESCE(motivo, '') || ' ' || texto FROM ml.mensagens WHERE id = m);
+    -- Sem a confirmação valendo e sem resposta: o texto não sai, e a vez espera no caminho dela, nunca no da IA.
+    UPDATE ml.retomadas SET texto_fixo_perguntado_em = CASE WHEN texto_fixo_perguntado_em IS NOT NULL THEN now() - interval '46 minutes' END WHERE id = r;
+    DELETE FROM ml.situacoes_rxsync WHERE contato_id = k;
+    INSERT INTO ml.situacoes_rxsync (contato_id, pedida_em) VALUES (k, now() - interval '16 minutes');
+    ASSERT ml.liberar_envio(m)->>'motivo' = 'situacao_desmente', x.momento || ': afirmou sem a confirmação';
+    ASSERT (SELECT estado = 'ativa' AND passo = 0 AND proximo_em = 'infinity' AND texto_fixo = x.momento AND texto_fixo_mensagem IS NULL AND texto_fixo_em = now() + interval '1 hour'
+                   AND texto_fixo_perguntado_em IS NULL AND estado_rxsync IS NULL FROM ml.retomadas WHERE id = r), x.momento || ': a vez voltou errada';
+    PERFORM ml.textos_fixos_a_enfileirar();
+    ASSERT (SELECT texto_fixo_mensagem IS NULL FROM ml.retomadas WHERE id = r), x.momento || ': repetiu antes da hora';
+    UPDATE ml.situacoes_rxsync SET consultada_em = now(), situacao = 'aguardando_dados', whatsapp = false WHERE contato_id = k;
+    ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.retomada_id = r AND f.acao = 'contato'), x.momento || ': foi ao caminho da IA';
+  END LOOP;
+  -- O WhatsApp que conectou depois da confirmação: o texto da conta não sai.
+  DELETE FROM ml.retomadas WHERE contato_id = k; DELETE FROM ml.mensagens WHERE contato_id = k;
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, detalhe) VALUES (k, 'rxsync', 'onboarding.parado', now() - interval '3 hours', now(), now(), '{"etapa": "conectar_whatsapp"}') RETURNING id INTO r;
+  m := ml.enfileirar_resposta(k, 'Falta conectar o WhatsApp da clínica', 'texto'); PERFORM ml.marcar_iniciativa(m, 'retomada');
+  UPDATE ml.retomadas SET estado = 'fim', motivo = 'tres_contatos', passo = 1, ultima_vez_em = now(), acabou_em = now(), texto_fixo_mensagem = m, estado_rxsync = 'seguir', texto_fixo_perguntado_em = now() WHERE id = r;
+  UPDATE ml.situacoes_rxsync SET consultada_em = now(), situacao = 'em_teste', whatsapp = true WHERE contato_id = k;
+  ASSERT ml.liberar_envio(m)->>'motivo' = 'situacao_desmente', 'disse que falta conectar o que já conectou';
+  ASSERT (SELECT estado = 'fim' FROM ml.retomadas WHERE id = r), 'o caso resolvido voltou';
 END
 $t$;
 ROLLBACK;

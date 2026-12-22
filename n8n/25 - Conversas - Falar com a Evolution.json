@@ -57,7 +57,10 @@
       ],
       "parameters": {
         "jsCode": "// O único lugar com o nome da instância dela (o endereço da Evolution fica fixo nos dois nós HTTP) (trava 78): os outros\n// workflows pedem a ação. Uma instância só, a de sempre: na troca do número, o Jean conecta o número novo nela (DEC-307).\n// Só as rotas da instância, com o token dela; nunca a chave geral (trava 17).\nconst p = $('Receber o pedido').first().json;\nconst INSTANCIA = 'maria-luisa';\nconst ACOES = {\n  estado: ['GET', 'instance/connectionState', 15000],\n  // O dono da instância (o número conectado), só para o 04 conferir a troca (DEC-307); o número não sai do 04.\n  dono: ['GET', 'instance/fetchInstances', 15000],\n  enviar_texto: ['POST', 'message/sendText', 45000],\n  enviar_midia: ['POST', 'message/sendMedia', 120000],\n  numeros: ['POST', 'chat/whatsappNumbers', 30000],\n};\nconst a = ACOES[p.acao];\nif (!a) throw new Error('ação da Evolution desconhecida');\nlet corpo = {};\ntry { corpo = p.corpo ? JSON.parse(p.corpo) : {}; } catch (e) { throw new Error('corpo inválido para a Evolution'); }\nconst caminho = p.acao === 'dono' ? a[1] + '?instanceName=' + INSTANCIA : a[1] + '/' + INSTANCIA;\nreturn [{ json: { lado: 'principal', metodo: a[0], caminho, tempo: a[2], corpo: a[0] === 'POST' ? JSON.stringify(corpo) : '' } }];\n"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "id": "0f357a5d-3b21-56c6-a654-d98c34271fa3",
@@ -159,7 +162,10 @@
       ],
       "parameters": {
         "jsCode": "// A Evolution recusou ou não respondeu: o 25 nunca falha por isso (o workflow de erro não é chamado a cada envio); quem\n// chamou confere o evolucao_falhou e segue o caminho de falha dele, como antes. O erro vai como veio.\nreturn $input.all().map(i => ({ json: { evolucao_falhou: true, error: (i.json && i.json.error) || { message: 'a Evolution não respondeu' } } }));\n"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "id": "db26559a-dc10-566d-ab16-7806f28d1337",
@@ -198,7 +204,10 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a falha\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
