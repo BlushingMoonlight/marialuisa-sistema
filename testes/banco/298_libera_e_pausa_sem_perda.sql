@@ -60,12 +60,13 @@ CREATE FUNCTION pg_temp.anda(k bigint, p interval) RETURNS void LANGUAGE sql AS 
   UPDATE ml.mensagens SET criada_em = criada_em - p, enviada_em = enviada_em - p, tentou_em = tentou_em - p, enviando_em = enviando_em - p, sai_depois_de = sai_depois_de - p WHERE contato_id = k;
   UPDATE ml.escaladas SET criada_em = criada_em - p, liberada_em = liberada_em - p, usada_em = usada_em - p WHERE contato_id = k;
   UPDATE ml.contatos SET segurada_em = segurada_em - p WHERE id = k;
+  UPDATE ml.perguntas_ao_jean SET guardada_em = guardada_em - p WHERE contato_id = k;
   UPDATE ml.missoes SET retomada_em = retomada_em - p WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k) $f$;
 -- Uma rodada do 22, pela consulta inteira dele (o envio incluído): a ação e o número da mensagem.
 CREATE FUNCTION pg_temp.rodada(k bigint) RETURNS TABLE(acao text, m bigint, t text) LANGUAGE sql AS $f$
   SELECT f.acao, COALESCE(f.entrada_id, f.mensagem_id), f.texto
   FROM (SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(50, ARRAY['', ''])) f
-  WHERE f.contato_id = k $f$;
+  WHERE f.contato_id = k OR (f.contato_id IS NULL AND f.acao = 'conferir_resposta') $f$;
 CREATE FUNCTION pg_temp.ve(k bigint) RETURNS text LANGUAGE sql AS $f$ SELECT COALESCE(string_agg(acao || ':' || m, ','), '(nada)') FROM pg_temp.rodada(k) $f$;
 CREATE FUNCTION pg_temp.saiu(p bigint) RETURNS void LANGUAGE sql AS $f$
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now(), enviando_em = NULL, tentou_em = NULL WHERE id = p $f$;
@@ -127,7 +128,7 @@ BEGIN
   -- Com uma automática da empresa por último, o 21 não escreveria: o Jean é avisado, uma vez.
   k := pg_temp.novo('31'); e := pg_temp.fala(k, 'Aceita cartão?', 60); x := pg_temp.escalada(k, e); UPDATE ml.escaladas SET pela_maria = true WHERE id = x;
   PERFORM pg_temp.segura(k); PERFORM ml.liberar_contato(x, 'Aceita só no débito'); e2 := pg_temp.fala(k, 'Olá! Estamos fora do horário', 0); UPDATE ml.mensagens SET automatica = 'ausencia' WHERE id = e2;
-  PERFORM pg_temp.solta(k); v := pg_temp.ve(k); ASSERT v LIKE 'conferir_resposta:%' AND pg_temp.ve(k) = '(nada)', '3: a automática calou o libera sem aviso: ' || v;
+  PERFORM pg_temp.solta(k); PERFORM pg_temp.ve(k); PERFORM pg_temp.anda(k, '3 minutes'); v := pg_temp.ve(k); ASSERT v LIKE 'conferir_resposta:%' AND pg_temp.ve(k) = '(nada)', '3: a automática calou o libera sem aviso: ' || v;
 
   -- 4. O primeiro balão saiu, e o segundo ficou preso na conversa segurada: ele sai ao soltar; se a pessoa escreveu no meio, não.
   FOREACH c IN ARRAY ARRAY['quieta', 'escreveu'] LOOP

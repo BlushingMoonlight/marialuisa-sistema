@@ -5,17 +5,18 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (517)
+## Decisões (518)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada | sql/298; trava 104, 159; workflow 21 |
+| DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 21, 30 |
+| DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada (mudou em parte: DEC-557) | sql/298; trava 104, 159; workflow 21 |
 | DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |
 | DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
 | DEC-545 | O check-in que cai no fim de semana, no feriado ou no recesso sai no primeiro horário útil, uma vez só | sql/293; trava 169; workflow 21 |
-| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima (mudou em parte: DEC-551) | sql/291; trava 159; workflow 10 |
+| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima (mudou em parte: DEC-551, DEC-557) | sql/291; trava 159; workflow 10 |
 | DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
@@ -391,7 +392,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-148 | A revisão ampla de 02/12/2026, 5: os textos de terceiro (mudou em parte: DEC-170) | trava 23 |
 | DEC-147 | A revisão ampla de 02/12/2026, 4: as ordens do Jean | sql/032 |
 | DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências | sql/031 |
-| DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas | sql/030 |
+| DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas (mudou em parte: DEC-557) | sql/030 |
 | DEC-144 | A revisão ampla de 02/12/2026, 1: a operação | — |
 | DEC-143 | O acabamento automático do tom (mudou em parte: DEC-156, DEC-262) | — |
 | DEC-142 | "Esquece o fulano" (mudou em parte: DEC-170) | — |
