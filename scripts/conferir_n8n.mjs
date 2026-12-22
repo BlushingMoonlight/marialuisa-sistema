@@ -235,7 +235,9 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 22/12/2026: o sql/290 é do #361, enquanto ele não entra.
   290,
   // 22/12/2026: o sql/299 é de um PR aberto no mesmo dia, enquanto ele não entra.
-  299]);
+  299,
+  // 22/12/2026: o sql/304 é do #373 e o 305, do #375, enquanto eles não entram.
+  304, 305]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

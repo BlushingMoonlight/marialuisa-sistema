@@ -92,9 +92,10 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila() v WHERE v.evento LIKE 'falha%'), 'passou pelo 30';
   ASSERT (SELECT count(*) = 2 AND bool_and(x.fechou = 'caminho') FROM ml.falhas_a_avisar x WHERE x.evento = 'falha_voltou'), 'a volta';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL), 'a volta não fechou o registro';
-  -- O resto continua indo ao 30.
+  -- O resto também entra na fila, desde a DEC-559.
   INSERT INTO ml.comandos (comando, feito) SELECT 'teste', true FROM generate_series(1, 21);
-  ASSERT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila() v WHERE v.evento = 'comandos_demais'), 'os comandos demais';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila()), 'os comandos demais pelo 30';
+  ASSERT (SELECT count(*) = 1 FROM ml.falhas_a_avisar WHERE evento = 'comandos_demais'), 'os comandos demais';
 
   -- 7. O número dela fora: o e-mail, e uma vez só na lista da volta, também com novas tentativas.
   PERFORM pg_temp.limpa(); UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; PERFORM ml.registrar_falha('90 - API - Receber eventos', 'Gravar o evento', e);

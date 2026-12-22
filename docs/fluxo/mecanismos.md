@@ -283,6 +283,10 @@ canal aceita, e o 01, quando o 30 volta bem. Sem confirmação, o aviso volta: 1
 no registro técnico. Enquanto ele espera, as falhas novas se juntam no aviso seguinte. A que continua e a que voltou entram na mesma fila, na
 mesma gravação que as marca; a que continua sai sozinha, com o texto dela.
 
+**Os outros alarmes, pela mesma fila (DEC-559, trava 167):** o 30 põe na fila o alarme (o número, a IA, o teto, a agenda, os comandos demais, as
+mensagens que não saíram e o resto da lista da DEC-536) e o aviso das perguntas antigas, e o 01 os entrega em até 20 segundos, um por um. O
+número e a IA parada, e a volta deles, passam na frente de tudo; os comuns saem um por minuto; a volta espera o aviso da queda.
+
 | O que aconteceu | A nova tentativa |
 | --- | --- |
 | Um canal aceitou | Nenhuma |

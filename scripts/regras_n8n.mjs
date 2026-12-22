@@ -286,11 +286,11 @@ export function regrasDoGit(w) {
     if (/ml\.ler_o_manual\b/.test(txt) && num !== 18) out.push(`o nó "${n.name}" usa a "Ler o manual" fora do 18 (DEC-334)`);
     // As perguntas do CRM ao Jean gravam cada pergunta como feita: só o 62 as chama, uma vez por dia útil (trava 54).
     if (/ml\.perguntas_do_dia\b/.test(txt) && num !== 62) out.push(`o nó "${n.name}" chama as perguntas do CRM fora do 62 (trava 54)`);
-    // Por onde o aviso vai (DEC-536, trava 167): só o 30 pergunta, pela ml.rota_do_aviso, que marca o alarme como avisado.
+    // Por onde o aviso vai (DEC-536, trava 167): só o 30 pergunta, pela ml.rota_com_fila (DEC-559), que marca o alarme como avisado.
     if (/ml\.canal_do_aviso\b/.test(txt)) out.push(`o nó "${n.name}" pergunta o canal do aviso por fora da ml.rota_do_aviso: o alarme sairia por um canal só ou repetido (trava 167)`);
-    if (/ml\.rota_do_aviso\b/.test(txt) && num !== 30) out.push(`o nó "${n.name}" usa a ml.rota_do_aviso fora do 30 (trava 167)`);
+    if (/ml\.(rota_do_aviso|rota_com_fila)\b/.test(txt) && num !== 30) out.push(`o nó "${n.name}" usa a ml.rota_do_aviso fora do 30 (trava 167)`);
   }
-  if (num === 30 && !(w.nodes || []).some(n => /ml\.rota_do_aviso\(\$1, left\(\$3, 300\), /.test(textoDe(n)))) out.push('o 30 não pergunta por onde o aviso vai com o evento e o detalhe (trava 167)');
+  if (num === 30 && !(w.nodes || []).some(n => /ml\.rota_com_fila\(\$1, \$3, /.test(textoDe(n)))) out.push('o 30 não pergunta por onde o aviso vai com o evento e o detalhe (trava 167)');
   return out;
 }
 
