@@ -8,6 +8,7 @@ name: Cópia diária do n8n
 # ar) e fica vermelha; o vigia desliga o que for perigoso.
 # Por que essa frequência: uma vez por dia basta para o git ter o que está no ar, e o pedido de cópia nova cobre o resto;
 # fica como estava (ADR 0016, DEC-269).
+# A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
     - cron: '0 9 * * *'   # 6h da manhã (Brasília)
@@ -37,20 +38,27 @@ jobs:
     runs-on: ubuntu-latest
     # Quase tudo é espera: até 12 minutos por vez, 3 vezes.
     timeout-minutes: 60
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       # A conexão que falha tenta de novo por até 2 minutos (scripts/n8n_api.mjs, DEC-536).
       N8N_CONEXAO_S: '30'
       N8N_ESPERA_MAX_S: '120'
-    steps:
+    steps: &passos
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-556).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/testar_conexao.mjs
       # Até 3 vezes: espera as publicações, atualiza a main, copia e só grava se nenhuma publicação entrou nem a main andou
       # nesse meio tempo. O código 75 é "ainda há publicação": fica adiada, sem gravar.
       - name: Esperar as publicações, copiar e guardar
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         id: copia
         env:
           IGNORAR: ${{ inputs.ignorar_publicacao }}
@@ -89,3 +97,30 @@ jobs:
         run: |
           echo "::error title=Cópia::A cópia foi gravada, mas o conferir_n8n.mjs reprovou o que está no n8n (veja o passo acima). O vigia desliga o que for perigoso."
           exit 1
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada:
+  # a fila (concurrency) é uma só, nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  copiar_2:
+    needs: copiar
+    if: ${{ needs.copiar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_3:
+    needs: copiar_2
+    if: ${{ needs.copiar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_4:
+    needs: copiar_3
+    if: ${{ needs.copiar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
