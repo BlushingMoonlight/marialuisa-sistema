@@ -179,7 +179,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Lembrete das escaladas que esperam | `escaladas_esperando` | na hora as de gente; no resumo as que nasceram só de resposta automática (dois lembretes separados) |
 | O contato respondeu | `contato_respondeu` | no resumo quando ela segue a conversa; na hora quando a pessoa ficou sem resposta |
 | Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
-| Alguém em teste ou configurando a RXSync pediu ajuda ou travou (seção 3.7, DEC-535) | `ajuda_no_teste` | na hora, um por pessoa por assunto; um segundo só se piorar |
+| Alguém em teste ou configurando a RXSync pediu ajuda ou travou (seção 3.7, DEC-535) | `ajuda_no_teste` | na hora, um por pessoa por dia; um segundo só se piorar |
 | A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
 | A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
 | O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
@@ -849,9 +849,11 @@ o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre
 - **O que o Jean lê:** quem é, em que passo está (o cadastro, a conta, o formulário, o WhatsApp, a agenda, o teste, o painel ou o
   pagamento), a frase curta da pessoa e que a Maria já está ajudando.
 - **Quem percebe:** a IA marca na mesma resposta, sem chamada a mais, e o servidor confere pelo texto; para quem já começou,
-  o texto sozinho basta, se a IA não marcar.
-- **Um por pessoa por assunto** (o passo), por 7 dias. Um segundo só se piorar: pediu uma pessoa, ou travou de novo depois de a
-  Maria responder. Nunca um terceiro.
+  o texto sozinho basta, se a IA não marcar. Para quem não começou, nem a marca da IA avisa.
+- **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
+  noutro lugar e o teste de outro sistema não contam.
+- **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
+  Maria responder. Nunca um terceiro no dia. Nos dias seguintes, por 7 dias, o mesmo assunto (o passo) só volta se piorar.
 - **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
 
 | Entra | Lê | Grava | Mensagens do Jean |
@@ -864,7 +866,7 @@ flowchart TD
   B -- não --> Z[nada; a conversa segue]
   B -- sim --> C{"pediu ajuda, travou ou quer uma pessoa?"}
   C -- não --> Z
-  C -- sim --> D{"já avisei deste assunto?"}
+  C -- sim --> D{"já avisei hoje, ou deste assunto?"}
   D -- não --> E{"a pergunta ao Jean ou a retida desta mensagem já vai?"}
   D -- "sim, e piorou" --> E
   D -- "sim, sem piorar, ou já foram dois" --> Z

@@ -13,10 +13,11 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 workflow 21 e 30; trava 166. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.7. Completa a DEC-522 (vai na hora).
 Testes: `testes/banco/284_ajuda_no_teste.sql` e `testes/n8n/ajuda_no_teste.mjs`.
 
-- **Quem:** só quem já começou o cadastro, o teste ou a configuração da RXSync. A dúvida comum de quem ainda não começou não conta.
+- **Quem:** só quem já começou o cadastro, o teste ou a configuração da RXSync. A dúvida comum de quem ainda não começou não conta,
+  nem com a marca da IA.
 - **Quando:** pediu ajuda, travou (não consegue, deu erro, não entendeu duas vezes, a assistente não respondeu) ou quer uma pessoa.
 - **O aviso:** quem é, o passo, a frase curta e que a Maria já está ajudando. Não pausa, não escala, e nada é dito à pessoa.
-- **Sem repetir:** um por pessoa por assunto, por 7 dias; um segundo só se piorar. Se a pergunta ao Jean já vai pela mesma mensagem,
+- **Sem repetir:** um por pessoa por dia, e um segundo só se piorar; o mesmo assunto, nos 7 dias seguintes, também só se piorar. Se a pergunta ao Jean já vai pela mesma mensagem,
   ela é o aviso.
 - **Sem botão de ligar:** só fala com o Jean, como o lead novo (DEC-272), e vale com o Merge.
 

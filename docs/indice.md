@@ -662,7 +662,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a (…) | banco |
 | 155 | Na hora, ao WhatsApp do Jean, só o que precisa dele, e nada do que saiu da hora some: a regra fica num lugar só, no banco; o que ela não reconhece ou não (…) | banco e n8n |
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
-| 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, pelo que a IA marca e pelo (…) | banco e n8n |
+| 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, e a marca da IA nunca (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |
