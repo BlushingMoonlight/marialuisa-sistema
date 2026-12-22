@@ -16,7 +16,9 @@
 --   conversa gerou; o gatilho ml.chat_site_so_pelo_motor recusa qualquer outro caminho e outro contato que não o da AVX;
 -- - ml.chat_site_pedido_de_parar e ml.chat_site_segurar_contato: o "não me chamem" escrito no chat depois do contato
 --   põe a marca da "Segurar a conversa" (segurada_em) no contato ligado, sem o bloqueio para sempre da trava 1;
--- - ml.chat_site_pede_para_nao_chamar: o que é o pedido (o verbo se refere à pessoa) e o que é só conversa sobre a casa;
+-- - ml.chat_site_ler_pedido: a leitura única do que a pessoa disse sobre ser chamada (a casa, o convite ou o limite, o pedido);
+-- - ml.chat_site_anotar_pedido, ml.chat_site_aplicar_pedido e ml.chat_site_avisos: o que fica anotado, o que segura ou para a
+--   resposta automática da ficha, e o aviso ao Jean;
 -- - ml.chat_site_mensagem: a do sql/218, que grava o modo de cada mensagem da pessoa e lê o pedido antes dos limites;
 -- - ml.chat_site_tirar_numero: tira também o telefone sem o DDD do texto da conversa ligada (o gatilho
 --   ml.chat_site_texto_ligado nas mensagens novas e a ml.chat_site_ligar nas de antes);
@@ -38,6 +40,14 @@ ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS contato_id bigint RE
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS ligada_em timestamptz;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS parar_em timestamptz;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS enxuta_em timestamptz;
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido text CHECK (pedido IN ('parar', 'duvida', 'preferencia', 'whatsapp'));
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_frase text CHECK (length(pedido_frase) <= 200);
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS avisar_pedido boolean NOT NULL DEFAULT false;
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_avisos smallint NOT NULL DEFAULT 0;
+COMMENT ON COLUMN ml.chat_site_conversas.pedido IS 'O que a pessoa disse por último sobre ser chamada, depois do contato: parar e duvida seguram; preferencia (a hora ou outro meio) para a resposta automática da ficha; whatsapp, só anotado (trava 147).';
+COMMENT ON COLUMN ml.chat_site_conversas.pedido_frase IS 'A frase dela (texto de terceiro, sem o contato, até 200 letras), que o 21 e o Jean leem; sai com a conversa.';
+COMMENT ON COLUMN ml.chat_site_conversas.avisar_pedido IS 'A dúvida ou a preferência espera o aviso ao Jean (o motor manda com a conversa já ligada).';
+COMMENT ON COLUMN ml.chat_site_conversas.pedido_avisos IS 'Quantos avisos desta conversa já foram ao Jean (até 3).';
 ALTER TABLE ml.chat_site_mensagens ADD COLUMN IF NOT EXISTS modo text CHECK (modo IN ('maria', 'mordomo'));
 COMMENT ON COLUMN ml.chat_site_mensagens.modo IS 'Na mensagem da pessoa: com quem ela falava (a Maria ou o mordomo da demonstração). Diz se o contexto é o do simulador ou o retrato da casa, mesmo quando a resposta falhou (trava 147).';
 COMMENT ON COLUMN ml.chat_site_conversas.contato_id IS 'O contato da pessoa na marca AVX, gravado só pelo motor a partir do evento que a própria conversa gerou (DEC-504, DEC-506, trava 147); sai com o contato.';
@@ -181,7 +191,7 @@ RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE c ml.chat_site_conversas; v_contato bigint;
+DECLARE c ml.chat_site_conversas; v_contato bigint; m record; v text;
 BEGIN
   IF e.marca IS DISTINCT FROM 'avx' OR e.tipo IS DISTINCT FROM 'formulario.enviado' OR e.evento_id IS NULL THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.chat_site_conversas x WHERE x.evento_id = e.evento_id AND x.contato_em IS NOT NULL FOR UPDATE;
@@ -198,120 +208,321 @@ BEGIN
   PERFORM set_config('ml.chat_site_ligando', '', true);
   -- O que já estava gravado passa pelo gatilho ml.chat_site_texto_ligado (o telefone sem o DDD sai).
   UPDATE ml.chat_site_mensagens SET texto = texto WHERE conversa_id = c.id;
-  IF c.parar_em IS NOT NULL THEN
-    PERFORM ml.chat_site_segurar_contato(v_contato);
-    RETURN 'ligada_segurada';
+  -- A preferência dita antes de deixar o contato também vale (a última); o "não me chamem" de antes, não: ela deixou o
+  -- contato depois.
+  IF c.pedido IS NULL THEN
+    FOR m IN SELECT x.id, x.texto FROM ml.chat_site_mensagens x WHERE x.conversa_id = c.id AND x.quem = 'pessoa' AND x.modo = 'maria' ORDER BY x.id DESC LOOP
+      v := ml.chat_site_ler_pedido(m.texto);
+      IF v IN ('preferencia', 'whatsapp') THEN
+        UPDATE ml.chat_site_conversas SET pedido = v, pedido_frase = ml.frase_limpa(m.texto, 200), avisar_pedido = (v = 'preferencia') WHERE id = c.id;
+        EXIT;
+      END IF;
+    END LOOP;
   END IF;
+  PERFORM ml.chat_site_aplicar_pedido(c.id);
+  IF c.parar_em IS NOT NULL THEN RETURN 'ligada_segurada'; END IF;
   RETURN 'ligada';
 END
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_ligar(ml.api_eventos, bigint) IS 'O motor (DEC-504, DEC-506, trava 147): liga a conversa do site que gerou o formulario.enviado da AVX ao contato da marca AVX que o evento criou ou juntou, na mesma transação; sem contato da AVX, sem vínculo. Com o pedido para não ser chamada, segura o contato.';
 REVOKE ALL ON FUNCTION ml.chat_site_ligar(ml.api_eventos, bigint) FROM PUBLIC;
 
--- ---------- 3. O pedido para não ser chamada, escrito no chat do site (o 98) ----------
--- O que é o pedido: a conferência do "pare" do WhatsApp (a ml.conferir_entrada) e os jeitos de dizer "não me chamem". Quem
--- conversa aqui fala da casa ("não ligue a luz da sala"), então o verbo tem de se referir à pessoa ("me", "pra mim",
--- "comigo", "a equipe me chame", "ser chamada", "entrar em contato"). O "não ligue" sem dizer a quem só vale quando é a
--- mensagem inteira. Cada trecho entre pontuação é lido à parte: "não, me liga mais tarde" não é pedido.
-CREATE OR REPLACE FUNCTION ml.chat_site_pede_para_nao_chamar(p_texto text)
-RETURNS boolean
+-- ---------- 3. O que a pessoa disse sobre ser chamada, no chat do site (o 98) ----------
+-- Uma leitura só da mensagem inteira, em ordem (DEC-506):
+--   1. É da casa? Os trechos que falam da automação ("não ligue a luz", "a câmera para de mandar imagem") saem da leitura.
+--      A fala ao mordomo nem chega aqui.
+--   2. Há convite ("me chamem no WhatsApp") ou só um limite de hora ou de meio ("não me ligue antes das 9h")?
+--   3. É pedido para não ser chamada?
+-- E devolve uma palavra:
+--   nada         nada sobre ser chamada (ou sobre a casa);
+--   convite      quer ser chamada, sem limite;
+--   whatsapp     quer ser chamada pelo WhatsApp, e não por ligação: a resposta da ficha, que é por ele, serve;
+--   preferencia  quer ser chamada, mas a certa hora ou por outro meio: a resposta automática não sai, e o Jean é avisado;
+--   parar        o pedido claro: segura o contato;
+--   duvida       parece o pedido e o contrário ao mesmo tempo, ou não dá para saber: segura e avisa o Jean.
+-- O que a conferência do "pare" do WhatsApp (a ml.conferir_entrada) reconhece e não é da casa sempre segura (parar ou
+-- duvida), mesmo com convite. O "não," que só responde ("não, me liga mais tarde") não é parte do pedido.
+CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text)
+RETURNS text
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  v_tudo text := btrim(regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g'));
-  v_nu text; t text; s text;
-  c_verbo constant text := '(cham(e|em|a|ar|ando)|lig(ue|uem|a|ar|ando)|procur(e|em|ar|ando)|contat(e|em|ar)|contact(e|em|ar)|escrev(a|am|er)|incomod(e|em)|perturb(e|em)|importun(e|em|ar)|telefon(e|em|ar))';
+  -- As palavras da casa: só contam como casa perto do verbo, nunca sozinhas.
+  c_casa constant text := '(luz|luzes|lampadas?|iluminacao|ar|arcondicionado|tvs?|televis(ao|or|oes)|som|sons|musicas?|caixas?|cortinas?|persianas?|cameras?|alarmes?|aquecedor(es)?|aquecimento|ventilador(es)?|bombas?|piscina|banheira|sauna|motor(es)?|portao|portoes|portas?|janelas?|aparelhos?|leds?|fitas?|spots?|abajur|lustres?|sistema|tomadas?|cafeteira|forno|fogao|geladeira|irrigacao|jardim|chuveiro|exaustor|sensor(es)?|robo|aspirador|maquinas?|interfone|campainha|elevador|despertador|assistente|alexa|cenas?|casa|quarto|sala|cozinha|varanda|gerador|fechaduras?|controle|interruptor(es)?|projetor)';
+  c_v constant text := '((cham|lig|procur|contat|telefon|retorn)arem|escreverem|responderem|cham(e|em|a|ar|ando)|lig(ue|uem|a|ar|ando)|procur(e|em|a|ar|ando)|contat(e|em|ar)|contact(e|em|ar)|escrev(a|am|er|endo)|incomod(e|em)|perturb(e|em)|importun(e|em|ar)|telefon(e|em|ar)|retorn(e|em|ar)|respond(a|am|er)|avis(e|em|ar))';
+  c_nao constant text := '(nao|nem|ninguem|nunca|jamais)';
+  -- O que cabe entre o "não" e o verbo.
+  c_meio constant text := '((mais|e|precisam?|precisar|precisava|preciso|quero|queria|quer|gostaria|necessario|pode|podem|deve|devem|de|para|pra|que|voces|vcs|ninguem|favor|a equipe|alguem|ficar?|fiquem|fique|tentem?|voltem?|eh?|tem|era|a|gosto|autorizei|autorizo|permito|admito|curto|suporto|pensem?|em|necessidade|precisao|motivo|porque) ){0,5}';
+  c_quem constant text := '((a|o|os|as|um|uma) )?(equipe|alguem|ninguem|nenhuma?|voces|vcs|avx|empresa|pessoal|gente|vendedor[a-z]*|consultor[a-z]*|atendentes?|maria|time|outra pessoa|qualquer pessoa)( (de|da|do) [a-z]+| [a-z]+)?';
+  c_canal constant text := '(fixo|whats|whatsapp|wpp|zap|zapzap|mensage(m|ns)|msgs?|texto|escrito|e ?mails?|sms|telefone|celular|ligacao|ligacoes|telefonemas?|video ?chamada)';
+  c_zap constant text := '(whats|whatsapp|wpp|zap|zapzap|mensage(m|ns)|msgs?|texto|escrito)';
+  c_outro constant text := '(fixo|e ?mails?|sms|telefone|celular|ligacao|ligacoes|telefonemas?|video ?chamada)';
+  c_hora constant text := '(antes d[aeo]s?|depois d[aeo]s?|a partir d[aeo]s?|ate (as|a|o|segunda|sexta|amanha)|so (de|a|as|pela|no|na|depois|amanha|apos)( |$)|apos (as|o)|entre (as )?[0-9]|as [0-9]{1,2}|[0-9]{1,2} ?(h|hs|hrs|horas?)( |$)|[0-9]{1,2}h[0-9]{2}|agora|hoje|amanha|de manha|de madrugada|da manha|da tarde|da noite|(a|de|pela|na|no) (manha|tarde|noite|madrugada|almoco)|cedo|mais tarde|muito tarde|meio dia|fim de semana|finais de semana|fins de semana|sabados?|domingos?|feriados?|segunda|terca|quarta|quinta|sexta|(essa|esta|proxima|outra) semana|semana que vem|mes que vem|ano que vem|horario|durante|enquanto|expediente|a toda hora|toda hora|o tempo todo|todo dia|todos os dias)';
+  v_orig text; v_t text; s text; v_fim text; r text[]; v_nu text;
+  v_todo text := '';        -- a mensagem sem os trechos da casa, uma barra entre os trechos
+  v_resto text;             -- sem os pedidos: onde o convite é procurado
+  v_pare boolean := false; v_pedido boolean := false; v_solto boolean := false; v_convite boolean := false;
+  v_hora boolean := false; v_firme boolean := false; v_pergunta boolean; v_casa boolean := false; v_so boolean := false; v_rede boolean := false;
 BEGIN
-  IF v_tudo = '' THEN RETURN false; END IF;
-  -- A mensagem inteira: o "pare", o "chega", o "sair" (as palavras sozinhas da ml.conferir_entrada, que só valem assim) e
-  -- o "não liguem", o "não precisa ligar", sem as palavras de cortesia em volta.
-  IF (ml.conferir_entrada(v_tudo)->>'sair')::boolean AND NOT (ml.conferir_entrada('x ' || v_tudo)->>'sair')::boolean THEN RETURN true; END IF;
-  v_nu := btrim(regexp_replace(' ' || v_tudo || ' ', ' (oi|ola|olha|gente|pessoal|entao|bem|bom|pensando|ok|ta|favor|por|pf|pfv|obrigad[oa]|obg|desculpa|mais|nunca|desisti|ja|agora|maria)(?= )', '', 'g'));
-  IF v_nu ~ '^(nao|nem) ((precisam?|e pra|e para|quero que|quero) )?(cham|lig|procur|telefon)(e|em|ue|uem|ar|a)$'
-     OR v_nu ~ '^(pare|parem|para) de (chamar|ligar|procurar|telefonar)$' THEN RETURN true; END IF;
+  v_orig := btrim(regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g'));
+  IF v_orig = '' THEN RETURN 'nada'; END IF;
+  -- A palavra sozinha ("pare", "chega", "sair"): só vale quando é a mensagem inteira (o "x" na frente a desfaz).
+  IF (ml.conferir_entrada(v_orig)->>'sair')::boolean AND NOT (ml.conferir_entrada('x ' || v_orig)->>'sair')::boolean THEN RETURN 'parar'; END IF;
 
-  FOREACH t IN ARRAY regexp_split_to_array(COALESCE(p_texto, ''), '[.!?,;:\n()]+|\s[-–—]+\s') LOOP
-    s := ' ' || btrim(regexp_replace(ml.simplificar(t), '[^a-z0-9]+', ' ', 'g')) || ' ';
+  -- O jeito de escrever no celular.
+  v_t := regexp_replace(regexp_replace(regexp_replace(ml.simplificar(p_texto), '\mq\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|naum)\M', 'nao', 'g');
+  v_t := regexp_replace(v_t, '\m(nao|nem)\s*[,;.!]+', ' ', 'g');
+  FOR r IN SELECT regexp_matches(v_t, '([^.!?,;:\n()]+)([.!?,;:\n()]*)', 'g') LOOP
+    s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' '; v_fim := r[2];
     CONTINUE WHEN s = '  ';
-    -- O que parece pedido e é a casa ou a conversa: ligar um aparelho, "me chame de", o barulho que não incomoda, o
-    -- aparelho que para de mandar ou de ligar, "quando quero sair", tirar um item da lista.
-    s := regexp_replace(s, ' (me )?lig(ar|ue|uem|a|ando)(?= (mais )?(a|o|as|os|um|uma|na|no|nas|nos|ess[ae]s?|est[ae]s?|aquel[ae]s?|tudo|nada|sozinh[oa]s?|automatic[a-z]*) (?!(noite|tarde|partir|qualquer|toda|toa|meu|minha)\M))', ' acender', 'g');
-    s := regexp_replace(s, ' me cham[a-z]+(?= de (?!(novo|volta|jeito|forma|maneira)\M))', ' tratar', 'g');
-    IF s !~ '^ nao me (incomoda|perturba)( mais| por favor| pf)* $' THEN s := regexp_replace(s, ' nao me (incomoda|perturba)(?= )', ' tudo bem', 'g'); END IF;
-    IF s !~ '^( (por|favor|entao|ok|olha|gente|quero que|eu))* par(a|e|em) ' THEN
-      s := regexp_replace(s, ' par(a|e|em|ar|am) de (?=(mandar|enviar|escrever|chamar|ligar|procurar) )', ' deixa de ', 'g');
+    v_pergunta := position('?' IN v_fim) > 0;
+    v_casa := v_casa OR s ~ (' ' || c_casa || ' ');
+
+    -- 1. O QUE É DA CASA sai da leitura, trecho a trecho.
+    -- Ligar um aparelho ("ligue a luz", "me liga a tv", "ligar sozinho"); com o "me", só com o nome do aparelho.
+    s := regexp_replace(s, ' (me )?lig(ar|ue|uem|a|am|ando)(?= (mais )?((a|o|as|os|um|uma|na|no|nas|nos|ess[ae]s?|est[ae]s?|aquel[ae]s?|tudo|todas?|todos?|toda a|minhas?|meus?) ){0,3}(' || c_casa || '|sozinh[oa]s?|junt[oa]s?|automatic[a-z]*|sem querer) )', ' acender', 'g');
+    s := regexp_replace(s, '(?<! me) lig(ar|ue|uem|a|am|ando)(?= (tudo|nada|isso|ess[ae]s?|aquel[ae]s?|quando|se|toda vez|sempre que|de repente|direto) )', ' acender', 'g');
+    -- O aparelho é quem faz: "a câmera para de mandar imagem", "a campainha me chama", "quero que o ar não ligue". Só com
+    -- ele como sujeito ("o preço da câmera" não é). O subjuntivo ("ligue", "mandem", "parem") sem um "que" antes é ordem
+    -- para a equipe, não para o aparelho; o "não me liga mais" também.
+    IF s !~ ' nao me ((cham|lig|mand|procur|escrev|envi)[a-z]+ mais|liguem|chamem|mandem|procurem|escrevam|enviem|contatem) ' THEN
+      s := regexp_replace(s, '((^| (a|o|as|os|um|uma|minha|meu|essa|esse|nossa|nosso|algum|alguma)| que| se| quando)( (outra|outro|nova|novo))? ' || c_casa || '( (da|de|do|na|no|la|aqui|nova|novo) [a-z]+| (?!(e|mas|entao|por|ai|so)\M)[a-z]+)?( (nao|que|nunca|ja|so|tambem|fica|precisa|pode|vai|deve))*) (par(a|am|ar) de |me |se )?(lig(a|am)|cham(a|am)|mand(a|am)|envi(a|am)|avis(a|am)|retorn(a|am)|procur(a|am)|respond(e|em)|entr(a|am)|toc(a|am)|incomod(a|am)|perturb(a|am)|(lig|cham|mand|envi|avis|retorn|procur|entr|respond|toc|incomod|perturb)(ar|er|ando|endo))(?= )', '\1 funciona', 'g');
+      s := regexp_replace(s, '( que ((a|o|as|os|um|uma|minha|meu|essa|esse|nenhuma?|nada) )?' || c_casa || '( (da|de|do|na|no|la|aqui|nova|novo) [a-z]+| (?!(e|mas|entao|por|ai|so)\M)[a-z]+)?( (nao|nunca|so|tambem|fique|possa|deva))*) (par(e|em) de |me |se )?(lig|cham|mand|envi|avis|retorn|procur|entr|respond|toc|incomod|perturb)[a-z]*(?= )', '\1 funciona', 'g');
     END IF;
-    s := regexp_replace(s, ' (quando|se|sempre que|toda vez que|na hora que|antes de)( eu| a gente)? (quero|quiser) sair(?= )', ' saida', 'g');
-    IF s !~ ' quero sair( (da|dessa|desta) lista| daqui| desse chat| do cadastro| por favor| pf)* $' THEN s := regexp_replace(s, ' quero sair(?= )', ' saida', 'g'); END IF;
-    IF s !~ ' me tirar da lista ' THEN s := regexp_replace(s, ' tirar da lista(?= )', ' trocar', 'g'); END IF;
-    -- "Não quero que ligue a luz", "não quero que mande aviso toda hora": sem o "me", não é com a pessoa.
-    s := regexp_replace(s, ' que (?=(mande|mandem|chame|chamem|escreva|escrevam|procure|procurem|ligue) )', ' que ele ', 'g');
+    s := regexp_replace(s, ' par(a|e|am|em|ar) de (?=funciona )', ' ', 'g');
+    -- O aviso que a automação manda: "não quero que mande aviso", "mensagem na tela", "não me mande nada quando a câmera".
+    s := regexp_replace(s, ' (mande|mandem|manda|mandar|envie|enviem|receber)(?= ((mais|nenhum|nenhuma|um|uma|o|a|os|as|tanto|tanta) )*(avisos?|alertas?|notificac[a-z]*|sinal|imagem|imagens|sol|calor|visitas?|vento|chuva|barulho|claridade|conta) )', ' ter', 'g');
+    s := regexp_replace(s, ' mensage(m|ns)(?= (na|no|nas|nos|da|do) (tela|painel|' || c_casa || ') )', ' coisa', 'g');
+    IF s ~ (' (quando|toda vez que|sempre que|cada vez que|se) ((a|o|as|os|algum|alguma|alguem|um|uma) )?' || c_casa || ' ')
+       OR s ~ (' (quando|toda vez que|sempre que|cada vez que) (alguem|algum|uma pessoa|o cachorro|o gato) .*' || c_casa || ' ') THEN
+      s := regexp_replace(s, ' (mande|mandem|manda|mandar|envie|enviem|avise|avisem|ligue|liga|chame|chama)(?= )', ' ter', 'g');
+    END IF;
+    -- O que incomoda não é a equipe: "o barulho não me incomoda", "não quero ser incomodada pelo barulho".
+    IF s ~ ' nao me (incomoda|perturba)(m)? (o|a|os|as|se|que|ter|nem|esse|essa|isso|em) '
+       OR s ~ ' (barulho|ruido|som|cheiro|claridade|sol|calor|frio|cor|preco|valor|isso|isto|nada|obra|prazo)( [a-z]+){0,3} nao me (incomoda|perturba) ' THEN
+      s := regexp_replace(s, ' nao me (incomoda|perturba)(?=m? )', ' tudo bem', 'g');
+    END IF;
+    s := regexp_replace(s, ' (incomodad|perturbad|procurad|chamad)[oa]s?(?= (pel[oa]s?|com|por) ((o|a|os|as|um|uma|esse|essa|tanto|tanta|muito|muita) )*(barulhos?|ruidos?|claridade|sol|calor|vizinh[oa]s?|poeira|cachorros?|mosquitos?|vento|gente na rua|' || c_casa || ') )', ' cansada', 'g');
+    -- O jeito de falar: "me chame de senhora", "me chama a atenção", "me tira uma dúvida".
+    s := regexp_replace(s, ' me cham[a-z]+(?= de (?!(novo|volta|jeito|forma|maneira|madrugada|manha|tarde|noite|dia|graca|segunda|terca|quarta|quinta|sexta|sabado|domingo)\M))', ' tratar', 'g');
+    s := regexp_replace(s, ' (me )?cham[a-z]+(?= ((a|muito|muita|tanto|tanta|mais) ){0,2}atencao )', ' destaca', 'g');
+    s := regexp_replace(s, ' me (tira|tire|tirem)(?= (uma?|da|do|a|essa) (duvida|serio) )', ' explica', 'g');
+    -- Sair de casa, tirar um item da lista, o contato que é toque.
+    s := regexp_replace(s, ' (quando|se|sempre que|toda vez que|na hora que|antes de|cada vez que)( eu| a gente)? (quero|quiser|queria) sair(?= )', ' saida', 'g');
+    s := regexp_replace(s, ' quero sair(?= (de|do|da|pra|para|sem|cedo|e|com|a) (?!(lista|chat|cadastro|conversa|grupo|base|sistema)\M))', ' saida', 'g');
+    IF s !~ ' (me tirar|meu|minha) ' AND s ~ (' tirar da lista (de|a|o|as|os|um|uma|essa|esse|aquela|aquele) |' || c_casa || ' .*tirar da lista ') THEN
+      s := regexp_replace(s, ' tirar da lista(?= )', ' trocar', 'g');
+    END IF;
+    s := regexp_replace(s, ' contato(?= (visual|eletrico|fisico|direto|com (a|o|as|os) (agua|sol|chuva|piso|chao|parede|pele|fogo|' || c_casa || ')) )', ' toque', 'g');
 
-    s := regexp_replace(s, ' mensage(m|ns)(?= (na|no|nas|nos) )', ' aviso', 'g');
-    s := regexp_replace(s, ' incomodad[oa]s?(?= (pel[oa]s?|com) )', ' cansada', 'g');
+    -- "Se não me ligarem, eu escrevo" não é pedido.
+    s := regexp_replace(s, ' (se|caso) (voces |a equipe |ninguem )?nao me(?= )', ' talvez me', 'g');
 
-    -- A conferência do "pare", sem as palavras sozinhas (o "x" tira o começo do trecho).
-    IF (ml.conferir_entrada(btrim('x' || s))->>'sair')::boolean THEN RETURN true; END IF;
-    -- "Não me chamem", "não precisa me ligar", "não quero que me procurem", "ninguém me ligue", "nunca mais me liguem".
-    IF s ~ (' (nao|nem|ninguem|nunca|jamais|parem?|para|evitem?) ((mais|e|precisam?|preciso|quero|queria|gostaria|necessario|pode|podem|deve|devem|de|para|pra|que|voces|ninguem) ){0,4}me ' || c_verbo || ' ')
-       -- "Não quero que a equipe me chame", "não quero ninguém me ligando".
-       OR s ~ (' (nao|nem) (quero|queria|gostaria|preciso|precisa|desejo) (mais )?((de )?que )?((a|o|os|as) )?(equipe|alguem|ninguem|nenhum[a]?|voces|vcs|avx|empresa|pessoal|gente|vendedor[a-z]*|consultor[a-z]*|atendente[s]?|maria|time)( (de|da|do) [a-z]+| [a-z]+)? (fique |fiquem |venha |volte |voltem )?(a )?me ' || c_verbo || ' ')
-       -- "Não liguem pra mim", "não falem comigo", "não quero ligação".
-       OR s ~ (' (nao|nem|parem?|para) ((mais|precisam?|quero|que|de|e|pra|para|voces|ninguem|a equipe|alguem) ){0,4}(' || c_verbo || '|fal(e|em|ar)|mand(e|em|ar)( mensage(m|ns)| nada| msg)?) (mais )?((pra|para|p) (mim|(o )?meu (numero|telefone|celular|zap|whats|whatsapp))|(pro|no|ao) meu (numero|telefone|celular|zap|whats|whatsapp)|comigo) ')
-       OR s ~ ' (nao|nem) (quero|desejo|preciso) (mais )?(de )?(receber )?(nenhuma )?(ligacao|ligacoes|telefonema|telefonemas|mensage(m|ns)) (de voces|da equipe|da avx|de ninguem|nenhuma|por favor) '
-       OR s ~ ' (nao|nem) (quero|desejo) (mais )?(receber )?(nenhuma )?(ligacao|ligacoes|telefonemas?)( por favor)? $'
-       OR s ~ ' (nao|nem) (quero|desejo) (mais )?(falar|conversar) com (ninguem|voces|vcs|a equipe|vendedor[a-z]*)( da avx| de voces| mais| agora)? $'
-       OR s ~ ' (parem?|deixem?) de me (incomodar|perturbar) '
-       -- "Não quero ser chamada", "prefiro não ser contatada".
-       OR s ~ ' (nao|nem) ((quero|queria|gostaria|desejo|preciso|precisa|de|mais|que) ){0,3}(ser|serem|seja|fosse) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s? (?!de )'
-       -- "Não entrem em contato", "não precisam entrar em contato"; o "contato com a água" não.
-       OR s ~ ' (nao|nem|ninguem|parem?|para|nunca) ((mais|precisam?|preciso|quero|queria|gostaria|necessario|e|de|que|para|pra|voces|vcs|ninguem|alguem|a|equipe|avx|pode|podem|devem|voltem|tentem|me) ){0,5}(entr(ar|e|em|ando)|entra|fa(z|zer|ca|cam)) (mais )?(em )?contato (?!com (?!(eu|minha|meu)\M))' THEN
-      RETURN true;
+    -- 3a. A conferência do "pare" do WhatsApp, no que sobrou.
+    IF (ml.conferir_entrada(btrim('x' || s))->>'sair')::boolean THEN v_pare := true; END IF;
+    -- O "não" seguido de um verbo sem dizer a quem ("não precisa ligar", "não liguem"): é o trecho inteiro.
+    v_nu := btrim(regexp_replace(s, ' (oi|ola|olha|gente|pessoal|entao|bem|bom|pensando|ok|ta|favor|por|pf|pfv|obrigad[oa]|obg|desculpa|mais|ja|agora|maria|mas|e|tambem|voces|viu|tao|so)(?= )', '', 'g'));
+    IF v_nu ~ ('^' || c_nao || ' ((precisam?|e pra|e para|era para|quero que|quero|precisava|e necessario) )?(cham|lig|procur|telefon|retorn|respond|contat|escrev)(e|em|ue|uem|ar|er|a|am)( nao)?$')
+       OR v_nu ~ '^(pare|parem|para) de (chamar|ligar|procurar|telefonar|escrever|insistir)$' THEN
+      -- "Retornar", "contatar" e o plural são da equipe; o "ligar" e o "chamar" no singular podem ser da casa.
+      IF v_nu ~ '(retorn|contat|respond|telefon|liguem|chamem|procurem|escrev|precisam|insistir)' THEN v_pedido := true;
+      ELSE v_solto := true; END IF;
+      s := ' pedido ';
+    END IF;
+    -- A pergunta com "não" é convite ou cobrança ("vocês não podem me ligar hoje?"), nunca o pedido.
+    IF v_pergunta AND NOT v_pare THEN s := regexp_replace(s, ' (nao|nem)(?= )', '', 'g'); END IF;
+    v_todo := v_todo || s || '|';
+  END LOOP;
+
+  -- 3b. OS PEDIDOS, com o verbo dito para a pessoa. Cada um vira " pedido " para o convite não ser achado dentro dele.
+  v_resto := v_todo;
+  -- "Não me chamem", "não precisa me ligar", "não quero que me procurem", "parem de me ligar".
+  v_resto := regexp_replace(v_resto, ' ' || c_nao || ' ' || c_meio || 'me ' || c_v || '(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (parem?|parar|para|evitem?|evitar) (de )(ficar )?me (' || c_v || '|incomodar|perturbar|mandar|encher)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' evitem? me ' || c_v || '(?= )', ' pedido', 'g');
+  -- "Não quero que a equipe me chame", "não quero ninguém me ligando", "não quero que alguém entre em contato".
+  v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|queria|gostaria|preciso|precisa|desejo) (mais )?((de )?que )?' || c_quem || ' (fique |fiquem |venha |volte |voltem )?(a )?(me ' || c_v || '|entr(e|em|ando) em contato|(ligue|liguem|ligando) (pra|para) mim)(?= )', ' pedido', 'g');
+  -- "Não liguem pra mim", "não falem comigo".
+  v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(' || c_v || '|fal(e|em|ar)|mand(e|em|ar)|envi(e|em|ar))( mensage(m|ns)| nada| msg)? (mais )?((pra|para|p) (mim|(o )?meu (numero|telefone|celular|zap|whats|whatsapp|email|e mail))|(pro|no|ao) meu (numero|telefone|celular|zap|whats|whatsapp|email|e mail)|comigo)(?= )', ' pedido', 'g');
+  -- "Não mandem mensagem", "não me mande WhatsApp", "não quero ligação", "sem ligações, por favor".
+  v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(me )?(mand(e|em|a|ar|ando)|envi(e|em|ar)|receber) ((mais|nenhuma?|por|no|um|uma) ){0,2}(' || c_canal || '|nada|propagandas?|ofertas?|promoc[a-z]*)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo|preciso|precisa|gosto|aceito|atendo) ((mais|de|nenhuma?|por|receber|sua|suas) ){0,3}(ligacao|ligacoes|telefonemas?|mensage(m|ns)|contatos?|retorno|whats|whatsapp|zap)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo) (mais )?(falar|conversar) (mais )?com (ninguem|voces|vcs|a equipe|vendedor[a-z]*)(?= )', ' pedido', 'g');
+  -- "Não quero ser chamada", "prefiro não ser contatada".
+  v_resto := regexp_replace(v_resto, ' ' || c_nao || ' ' || c_meio || '(ser|serem|seja|fosse) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s?(?! de)(?= )', ' pedido', 'g');
+  -- "Não entrem em contato", "não precisa retornar", "não precisa dar retorno".
+  v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(me )?((entr(ar|e|em|ando)|entra|fa(z|zer|ca|cam)|ter|manter|mantenham) (mais )?(em )?contato|(dar|deem|dando) (mais )?(um )?retorno|retorn(ar|em|e)( (o|a|meu|minha) (contato|ligacao))?)(?= )', ' pedido', 'g');
+  -- "Apaguem meu número", "cancela o contato", "dispenso o contato".
+  v_resto := regexp_replace(v_resto, ' (apag(a|ar|ue|uem)|remov(a|am|e|er)|tir(a|ar|e|em)|exclu(a|am|i|ir)|delet(a|ar|e|em)|esquec(a|am|e)|retir(a|ar|e|em)|risc(a|ar|quem|que)|descart(a|ar|e|em)|jog(a|ue|uem) fora|desconsider(a|ar|e|em)) ((o|os|a|as|esse|este) )?(meus?|minhas?) (numero|contato|telefone|celular|cadastro|dados|zap|whats|whatsapp|nome|email|e mail)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (cancel(a|ar|e|em|o|ado)|dispens(o|ar|a|e|em|amos)|desconsider(a|ar|e|em)|suspend(a|am|er)|esquec(a|am|e)|nao aceito|nao autorizo|abro mao d[oe]) ((o|a|os|as|esse|essa|este|esta|qualquer|meu|minha|todo|futuro|futuros|pedido de) ){0,3}(contatos?|ligacao|ligacoes|telefonemas?|retornos?|atendimento|mensage(m|ns)|chamada|cadastro)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' chega de (tanta |tanto |mais )?(mensage(m|ns)|ligacao|ligacoes|contato|telefonemas?|whats|whatsapp|zap)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, '(?<! nao) me esquec(a|am|e|em)(?= (\||por favor|de vez|ai|pf))| nao (me )?ench(a|am|e|em) (o |meu |mais )*(saco|paciencia)(?= )', ' pedido', 'g');
+  -- "Não liguem antes do meio-dia": sem o "me", com a hora logo depois, e nada da casa na mensagem.
+  IF NOT v_casa THEN
+    v_resto := regexp_replace(v_resto, ' ' || c_nao || ' ' || c_meio || '(cham|lig|procur|telefon|escrev|retorn)(e|em|ue|uem|ar|er|a|am)(?= (mais )?' || c_hora || ')', ' pedido', 'g');
+  END IF;
+  v_resto := regexp_replace(v_resto, ' me deix(a|e|em) (em paz|quiet[oa])(?= )', ' pedido', 'g');
+  IF v_resto <> v_todo THEN v_pedido := true; END IF;
+  -- A rede: sobrou um "não" e, no mesmo trecho, "me ligar" ou parecido, dito de um jeito que a leitura não conhece. Na
+  -- dúvida, segura e avisa. Fora os "não" que chamam ("não esqueçam", "não demorem", "não tem problema").
+  v_rede := v_resto ~ ' (nao|nem|ninguem|nunca)( (?!(esquec|deix|hesit|demor|problem|vej|som[ae]|suma|import|incomod|custa|vergonha|tard|perc|mas|porem|entao|e|que horas|sei|entend|vao|vai|pod|quando|por|temos|pressa|pedido|se)[a-z]*)[a-z]+){1,6} me (cham|lig|procur|contat|telefon)[a-z]* ';
+  -- O verbo solto: com a casa na mensagem é da casa; sem ela, é dúvida.
+  IF v_solto AND v_casa AND NOT v_pedido AND NOT v_pare THEN v_solto := false; END IF;
+
+  -- 2. O CONVITE e o LIMITE, no que não é pedido.
+  v_convite := v_resto ~ ' (me|mim) (cham(a|e|em|ar)|lig(a|ar|ue|uem)|mand(a|e|em|ar)|escrev(a|am|e|er)|procur(a|e|em|ar)|respond(a|am|e|er)|retorn(a|e|em|ar)|envi(a|e|em|ar)|contat(e|em|ar)) '
+    OR v_resto ~ ' (pode|podem|podia|podiam|poderiam|conseguem|consegue|fiquem a vontade para|quero que|queria que|gostaria que|espero que|aguardo que) ((me|voces|vcs|sim|entao|a equipe|so|ja) ){0,2}(cham(e|em|ar)|lig(ue|uem|ar)|mand(e|em|ar)|escrev(am|er|a)|respond(am|er|a)|entr(ar|em|e) em contato|retorn(ar|em|e)|procur(ar|em|e)) '
+    OR v_resto ~ ' (aguardo|espero|fico no aguardo|esperando|aguardando|quero|queria|gostaria de|prefiro|aceito) ((o|a|um|uma|do|pelo|seu|sua|de) ){0,3}(contato|retorno|ligacao|aguardo) '
+    OR v_resto ~ '(^|\|) (por favor |entao |mas |e |sim ){0,2}(chamem|liguem|escrevam|respondam|retornem|mandem|entrem em contato|entre em contato) '
+    OR v_resto ~ (' (falar|conversar|falo|converso|combinamos|resolver|respondo|atendo) ((so|melhor|bem|por|pelo|pela|no|na|mais) ){1,3}' || c_canal || ' ');
+  -- O meio que ela quer: "prefiro mensagem", "só por e-mail", "pelo WhatsApp mesmo", "manda por e-mail".
+  v_so := v_resto ~ (' (prefiro|pode ser|pode vir|preferia|preferimos|melhor|so|somente|apenas|de preferencia|preferencia|preferencialmente|exclusivamente|tem que ser|sempre) ((que|por|pelo|pela|no|na|via|a|o|uma|um|me|seja|for|falem|mandem|mande|falar|responder|receber|atendo|respondo|vejo|uso) ){0,4}' || c_canal || ' ')
+    OR v_resto ~ (' (cham[a-z]+|lig[a-z]+|mand[a-z]+|escrev[a-z]+|respond[a-z]+|fal[a-z]+|envi[a-z]+|contato|retorn[a-z]+)( [a-z]+){0,4} (por|pelo|pela|no|na|via|um|uma|o) ' || c_canal || ' ')
+    OR v_resto ~ (' ' || c_canal || ' (e|eh|seria|fica) (bem )?(melhor|mais facil|mais pratico|preferivel) ')
+    OR v_resto ~ (' (mand[a-z]+|envi[a-z]+|respond[a-z]+) ' || c_canal || ' ')
+    OR v_resto ~ ('\| ?(pelo|por|via|no|so no|so pelo) ' || c_canal || ' (mesmo |por favor |e melhor |ta bom )?\|');
+  -- Quem não usa o WhatsApp quer outro meio.
+  IF v_resto ~ (' (nao|nem) (uso|tenho|vejo|olho) (muito |mais )?(o |a )?' || c_zap || ' ') THEN
+    v_so := true;
+    v_resto := regexp_replace(v_resto, ' (nao|nem) (uso|tenho|vejo|olho) (muito |mais )?(o |a )?' || c_zap || '(?= )', ' fixo', 'g');
+  END IF;
+  v_convite := v_convite OR v_so;
+  -- A hora: num trecho sobre ser chamada, ou num trecho curto só com ela; nunca num trecho da casa. O "a partir de agora"
+  -- não é limite.
+  FOREACH s IN ARRAY string_to_array(v_resto, '|') LOOP
+    s := regexp_replace(s, ' (a partir de|de) (agora|hoje)( em diante| pra frente| para frente)?(?= )', ' desde', 'g');
+    CONTINUE WHEN s !~ (' ' || c_hora);
+    CONTINUE WHEN s ~ (' ' || c_casa || ' ');
+    IF s ~ (' pedido | me ' || c_v || ' | (contato|retorno|chamem|liguem|chamar|ligar|falar|conversar|atender|atendo|posso|disponivel|livre|retornem|mandem|ligacao) ')
+       OR array_length(string_to_array(btrim(s), ' '), 1) <= 5 AND (v_pedido OR v_pare OR v_solto OR v_convite) THEN
+      v_hora := true;
+      v_convite := v_convite OR s ~ ' (atendo|atender|falar|disponivel|livre) ' AND s ~ ' (so|consigo|posso|estou|fico|melhor|hoje|depois) ';
     END IF;
   END LOOP;
-  RETURN false;
+  -- O que torna o pedido firme: "nunca", "nem de dia", "desisti", "já fechei com outra", "a toda hora".
+  v_firme := v_todo ~ ' (nunca|jamais|de jeito nenhum|de forma alguma|em hipotese alguma|em hipotese nenhuma|desisti|perdi o interesse|nem (hoje|amanha|nunca|(de|a|por|no|na) [a-z]+)) '
+    OR v_todo ~ ' (nao tenho|sem|nao ha|perdi|acabou) (mais )?(o )?interesse | ja (fechei|contratei|comprei|resolvi) | nao quero mais (nada|saber|o projeto|o orcamento) ';
+
+  -- A DECISÃO.
+  IF v_pare THEN RETURN CASE WHEN v_convite OR (v_hora AND NOT v_firme) THEN 'duvida' ELSE 'parar' END; END IF;
+  IF v_pedido THEN
+    IF v_firme AND NOT v_convite THEN
+      RETURN CASE WHEN v_hora AND v_todo ~ ' (so|somente|apenas) (de|a|as|pela|no|na|depois|apos|amanha) ' THEN 'preferencia' ELSE 'parar' END;
+    END IF;
+    IF v_firme THEN RETURN 'duvida'; END IF;
+    IF v_todo ~ ' (a toda hora|toda hora|o tempo todo|todo dia|todos os dias) ' AND NOT v_convite THEN RETURN 'duvida'; END IF;
+    IF v_hora THEN RETURN 'preferencia'; END IF;
+    IF v_convite THEN
+      -- Quer o WhatsApp no lugar da ligação: a resposta da ficha serve. Qualquer outro meio, não.
+      RETURN CASE WHEN v_resto ~ (' ' || c_zap || ' ') AND v_resto !~ (' ' || c_outro || ' ') THEN 'whatsapp' ELSE 'preferencia' END;
+    END IF;
+    RETURN 'parar';
+  END IF;
+  IF v_rede THEN RETURN 'duvida'; END IF;
+  IF v_solto THEN RETURN CASE WHEN v_convite AND v_resto ~ (' ' || c_zap || ' ') AND NOT v_hora THEN 'whatsapp' WHEN v_convite OR v_hora THEN 'preferencia' ELSE 'duvida' END; END IF;
+  IF v_convite AND v_hora THEN RETURN 'preferencia'; END IF;
+  IF v_so AND v_resto ~ (' ' || c_outro || ' ') AND v_resto !~ (' ' || c_zap || ' ') THEN RETURN 'preferencia'; END IF;
+  RETURN CASE WHEN v_convite THEN 'convite' ELSE 'nada' END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_pede_para_nao_chamar(text) IS 'O chat do site da AVX (DEC-506, trava 147): se a mensagem é o pedido para não ser chamada, com o verbo dito para a pessoa ("me", "pra mim", "comigo", "ser chamada", "entrar em contato"); o que ela fala da casa ("não ligue a luz") não é.';
-REVOKE ALL ON FUNCTION ml.chat_site_pede_para_nao_chamar(text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_ler_pedido(text) IS 'O chat do site da AVX (DEC-506, trava 147): o que a pessoa disse sobre ser chamada, na mensagem inteira: nada, convite, whatsapp, preferencia (hora ou outro meio), parar ou duvida (segura e avisa o Jean). O que fala da casa não conta; o que a conferência do "pare" reconhece sempre segura.';
+REVOKE ALL ON FUNCTION ml.chat_site_ler_pedido(text) FROM PUBLIC;
 
--- Marca a conversa e, já ligada, segura o contato; ainda não ligada, o motor segura ao ligar.
-CREATE OR REPLACE FUNCTION ml.chat_site_marcar_parar(p_conversa uuid)
+-- O que a pessoa disse vale no contato ligado: o pedido claro e a dúvida seguram; a preferência de hora ou de outro meio
+-- para a vez da ficha (a resposta automática sairia pelo WhatsApp, na janela dela, contra o que a pessoa pediu), sem
+-- segurar a conversa: se ela escrever, a Maria responde, e o Jean, avisado, manda o recado na hora e pelo meio certos.
+CREATE OR REPLACE FUNCTION ml.chat_site_aplicar_pedido(p_conversa uuid)
 RETURNS void
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_contato bigint;
+DECLARE c ml.chat_site_conversas;
 BEGIN
-  UPDATE ml.chat_site_conversas SET parar_em = COALESCE(parar_em, now()) WHERE id = p_conversa AND contato_em IS NOT NULL
-  RETURNING contato_id INTO v_contato;
-  IF v_contato IS NOT NULL THEN PERFORM ml.chat_site_segurar_contato(v_contato); END IF;
+  SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa;
+  IF c.contato_id IS NULL THEN RETURN; END IF;
+  IF c.parar_em IS NOT NULL THEN PERFORM ml.chat_site_segurar_contato(c.contato_id); RETURN; END IF;
+  IF c.pedido IS DISTINCT FROM 'preferencia' THEN RETURN; END IF;
+  -- Sem motivo novo na vez (o painel não ganha chave): o 'respondeu' aqui é "a própria pessoa disse como quer".
+  UPDATE ml.retomadas SET estado = 'parada', motivo = 'respondeu', acabou_em = now()
+  WHERE contato_id = c.contato_id AND marca = 'avx' AND gatilho = 'formulario.enviado' AND estado IN ('esperando', 'ativa');
+  -- A resposta da ficha já escrita e ainda na fila também não sai; com a pessoa já escrevendo no WhatsApp, nada muda.
+  UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'preferencia_do_site'
+  WHERE m.contato_id = c.contato_id AND m.direcao = 'saida' AND m.estado = 'na_fila' AND m.lote_id IS NULL
+    AND (m.enviando_em IS NULL OR m.enviando_em < now() - interval '5 minutes')
+    AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = c.contato_id AND e.direcao = 'entrada');
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_marcar_parar(uuid) IS 'O pedido para não ser chamada (DEC-506, trava 147): marca a conversa que já tem o contato e segura o contato ligado.';
-REVOKE ALL ON FUNCTION ml.chat_site_marcar_parar(uuid) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_aplicar_pedido(uuid) IS 'O chat do site da AVX (DEC-506, trava 147): no contato ligado, o pedido e a dúvida seguram a conversa; a preferência de hora ou de outro meio para só a resposta automática da ficha.';
+REVOKE ALL ON FUNCTION ml.chat_site_aplicar_pedido(uuid) FROM PUBLIC;
 
--- Na "Ler o histórico" do 98, depois de o contato entrar: true quando a mensagem é o pedido, e a Maria responde só que
--- entendeu, sem a IA. Só depois do contato e só no que a pessoa disse à Maria: a fala ao mordomo nunca conta.
-CREATE OR REPLACE FUNCTION ml.chat_site_pedido_de_parar(p_conversa uuid, p_mensagem bigint)
-RETURNS boolean
+-- Anota na conversa o que a pessoa disse (só com o contato já deixado), com a frase, que o 21 e o Jean leem mesmo quando a
+-- mensagem não entrou por causa do limite. Já segurada, o que ela disser depois a favor de ser chamada não solta: vira
+-- dúvida, e o Jean é avisado. Devolve o que ficou (parar ou duvida, o 98 responde sem a IA) ou nulo.
+CREATE OR REPLACE FUNCTION ml.chat_site_anotar_pedido(p_conversa uuid, p_texto text)
+RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE c ml.chat_site_conversas; v_texto text;
+DECLARE c ml.chat_site_conversas; v text := ml.chat_site_ler_pedido(p_texto);
 BEGIN
+  IF v = 'nada' THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
-  IF NOT FOUND OR c.contato_em IS NULL THEN RETURN false; END IF;
-  SELECT m.texto INTO v_texto FROM ml.chat_site_mensagens m
-  WHERE m.id = p_mensagem AND m.conversa_id = c.id AND m.quem = 'pessoa' AND m.modo = 'maria';
-  IF v_texto IS NULL OR NOT ml.chat_site_pede_para_nao_chamar(v_texto) THEN RETURN false; END IF;
-  PERFORM ml.chat_site_marcar_parar(c.id);
-  RETURN true;
+  IF NOT FOUND OR c.contato_em IS NULL THEN RETURN NULL; END IF;
+  IF c.parar_em IS NOT NULL AND v IN ('convite', 'whatsapp', 'preferencia') THEN v := 'duvida'; END IF;
+  IF v = 'convite' THEN RETURN NULL; END IF;
+  UPDATE ml.chat_site_conversas SET pedido = v, pedido_frase = ml.frase_limpa(ml.chat_site_tirar_numero(p_texto), 200),
+    parar_em = CASE WHEN v IN ('parar', 'duvida') THEN COALESCE(parar_em, now()) END,
+    -- Até 3 avisos por conversa: a mensagem repetida no limite não enche o WhatsApp do Jean.
+    avisar_pedido = v IN ('duvida', 'preferencia') AND pedido_avisos < 3
+  WHERE id = c.id;
+  PERFORM ml.chat_site_aplicar_pedido(c.id);
+  RETURN CASE WHEN v IN ('parar', 'duvida') THEN v END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_pedido_de_parar(uuid, bigint) IS 'Workflow 98 (DEC-504, DEC-506, trava 147): depois do contato, o "pare", o "não me chamem" ou parecido dito à Maria no chat do site marca a conversa e segura o contato ligado (o motor segura ao ligar); true quando é o pedido. A fala ao mordomo nunca conta. Sem o bloqueio da trava 1.';
+COMMENT ON FUNCTION ml.chat_site_anotar_pedido(uuid, text) IS 'O chat do site da AVX (DEC-506, trava 147): anota na conversa que já tem o contato o que a pessoa disse sobre ser chamada (parar, duvida, preferencia, whatsapp), com a frase, e aplica no contato ligado; devolve parar ou duvida quando segura.';
+REVOKE ALL ON FUNCTION ml.chat_site_anotar_pedido(uuid, text) FROM PUBLIC;
+
+-- Na "Ler o histórico" do 98, depois de o contato entrar: parar ou duvida quando a conversa ficou segurada, e a Maria
+-- responde uma frase fixa, sem a IA. Só no que a pessoa disse à Maria: a fala ao mordomo nunca conta.
+CREATE OR REPLACE FUNCTION ml.chat_site_pedido_de_parar(p_conversa uuid, p_mensagem bigint)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_texto text;
+BEGIN
+  SELECT m.texto INTO v_texto FROM ml.chat_site_mensagens m
+  WHERE m.id = p_mensagem AND m.conversa_id = p_conversa AND m.quem = 'pessoa' AND m.modo = 'maria';
+  IF v_texto IS NULL THEN RETURN NULL; END IF;
+  RETURN ml.chat_site_anotar_pedido(p_conversa, v_texto);
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_pedido_de_parar(uuid, bigint) IS 'Workflow 98 (DEC-504, DEC-506, trava 147): lê o que a pessoa disse à Maria sobre ser chamada, depois do contato; parar ou duvida quando segura o contato, nulo no resto (a preferência fica anotada). A fala ao mordomo nunca conta. Sem o bloqueio da trava 1.';
 REVOKE ALL ON FUNCTION ml.chat_site_pedido_de_parar(uuid, bigint) FROM PUBLIC;
+
+-- Os avisos ao Jean (o motor os devolve, e o 93 os manda ao 30): a dúvida e a preferência, só com a conversa ligada, com o
+-- apelido e a frase da pessoa (texto de terceiro, sem o contato). Marcado antes de sair, como os outros avisos do 93.
+CREATE OR REPLACE FUNCTION ml.chat_site_avisos()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c ml.chat_site_conversas; v jsonb := '[]'; v_apelido text;
+BEGIN
+  FOR c IN SELECT * FROM ml.chat_site_conversas WHERE avisar_pedido AND contato_id IS NOT NULL ORDER BY ultima_em LIMIT 10 FOR UPDATE SKIP LOCKED LOOP
+    v_apelido := ml.apelido_do_contato(c.contato_id);
+    UPDATE ml.chat_site_conversas SET avisar_pedido = false, pedido_avisos = pedido_avisos + 1 WHERE id = c.id;
+    CONTINUE WHEN v_apelido IS NULL;
+    v := v || jsonb_build_array(jsonb_build_object('evento', 'chat_site_pedido', 'detalhe', jsonb_strip_nulls(jsonb_build_object(
+      'apelido', v_apelido, 'tipo', c.pedido, 'frase', c.pedido_frase,
+      'ja_escrevi', CASE WHEN EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = c.contato_id AND m.direcao = 'saida' AND m.estado = 'enviada') THEN true END))::text));
+  END LOOP;
+  RETURN v;
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_avisos() IS 'O motor (DEC-506, trava 147): os avisos chat_site_pedido ao Jean, a dúvida (segurada) e a preferência de hora ou de meio, com o apelido e a frase da pessoa, até 3 por conversa.';
+REVOKE ALL ON FUNCTION ml.chat_site_avisos() FROM PUBLIC;
 
 -- A mensagem da pessoa (a do sql/218), com o modo de cada mensagem e o pedido para não ser chamada lido antes dos limites.
 CREATE OR REPLACE FUNCTION ml.chat_site_mensagem(p_conversa uuid, p_modo text, p_texto text, p_contexto jsonb, p_endereco_hash text)
@@ -348,10 +559,10 @@ BEGIN
   ELSE
     SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
     -- O pedido para não ser chamada é lido antes de qualquer limite (trava 147): com a conversa velha, cheia ou ocupada, ou
-    -- a verba no fim, a mensagem não entra e a IA não é chamada, mas o contato fica segurado, e o 98 diz que entendeu.
-    IF FOUND AND p_modo = 'maria' AND c.contato_em IS NOT NULL AND ml.chat_site_pede_para_nao_chamar(v_texto) THEN
-      PERFORM ml.chat_site_marcar_parar(c.id);
-      v_parar := '{"parar": true}';
+    -- a verba no fim, a mensagem não entra e a IA não é chamada, mas o contato fica segurado, e o 98 diz que entendeu. A
+    -- preferência (a hora, o meio) também fica anotada.
+    IF FOUND AND p_modo = 'maria' AND c.contato_em IS NOT NULL THEN
+      v_parar := jsonb_strip_nulls(jsonb_build_object('parar', ml.chat_site_anotar_pedido(c.id, v_texto)));
     END IF;
     IF c.id IS NULL OR c.aberta_em < now() - make_interval(hours => (l->>'horas')::int) THEN RETURN ml.chat_site_limite('conversa') || v_parar; END IF;
     IF c.mensagens >= (l->>'mensagens')::int OR c.chamadas >= (l->>'chamadas')::int THEN RETURN ml.chat_site_limite('conversa') || v_parar; END IF;
@@ -386,7 +597,7 @@ BEGIN
     'restam', (l->>'mensagens')::int - c.mensagens);
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_mensagem(uuid, text, text, jsonb, text) IS 'Workflow 98, antes da IA: o touch point do modo, os campos e os limites com trava (DEC-456, trava 136); abre a conversa (id sorteado aqui) ou reserva a vez; grava a mensagem já sem o contato e devolve o contato achado à parte. O pedido para não ser chamada, depois do contato, segura o contato mesmo com o limite ou a verba estourados (parar, DEC-506, trava 147). Desligado: nada grava.';
+COMMENT ON FUNCTION ml.chat_site_mensagem(uuid, text, text, jsonb, text) IS 'Workflow 98, antes da IA: o touch point do modo, os campos e os limites com trava (DEC-456, trava 136); abre a conversa (id sorteado aqui) ou reserva a vez; grava a mensagem já sem o contato e devolve o contato achado à parte. O pedido para não ser chamada, depois do contato, segura o contato mesmo com o limite ou a verba estourados (parar ou duvida), e a preferência fica anotada (DEC-506, trava 147). Desligado: nada grava.';
 REVOKE ALL ON FUNCTION ml.chat_site_mensagem(uuid, text, text, jsonb, text) FROM PUBLIC;
 
 -- ---------- 4. Quem lê: o 21, o 17 e o 18 (travas 81, 82 e 147) ----------
@@ -418,7 +629,8 @@ BEGIN
   ORDER BY m.id DESC LIMIT 1;
   RETURN jsonb_strip_nulls(jsonb_build_object('marca', 'conversa no site da AVX, ' || c_marca,
     'quando', c.ultima_em, 'turnos', v_turnos, 'contexto_do_simulador', v_ctx,
-    'pediu_para_nao_ser_chamada', CASE WHEN c.parar_em IS NOT NULL THEN true END));
+    'pediu_para_nao_ser_chamada', CASE WHEN c.parar_em IS NOT NULL THEN true END,
+    'disse_como_quer_ser_chamada', CASE WHEN c.pedido IS NOT NULL THEN replace(c.pedido_frase, c_marca, '[marca removida]') END));
 END
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_da_conversa(bigint) IS 'O 21, o 17 e o 18 (DEC-504, DEC-506, trava 147): só para um contato da marca AVX, a conversa do site ligada mais recente, os últimos 10 turnos (a pessoa e a Maria), sem o contato no texto, e o último contexto do simulador; NULL fora disso (travas 81 e 82).';
@@ -561,6 +773,12 @@ BEGIN
     WHERE id = e.id;
     IF v_motivo = 'esquecer_recusado' THEN v_jean := v_jean + 1; ELSE v_feitos := v_feitos + 1; END IF;
   END LOOP;
+  -- O que a pessoa disse no chat do site sobre ser chamada (DEC-506): a dúvida e a preferência avisam o Jean.
+  BEGIN
+    v_avisos := v_avisos || ml.chat_site_avisos();
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'avisos do chat do site não montados: %', SQLSTATE;
+  END;
   -- As mensagens pedidas que podem sair agora vão à fila (DEC-274); um erro aqui não desfaz os eventos da rodada.
   BEGIN
     v_pedidas := ml.mensagens_pedidas_a_enfileirar();

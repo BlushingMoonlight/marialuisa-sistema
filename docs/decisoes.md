@@ -51,13 +51,20 @@ Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e
   pessoa e da Maria, sem o contato no texto, e o último contexto do simulador). O 21 a recebe na "Ler o contexto" e a
   põe no bloco `<conversa_no_site>`, à parte da conversa do WhatsApp, como texto de terceiro; a `ml.ler_conversa` (o
   18 e a leitura pela pessoa do 17) traz a parte do site à parte e se a conversa está segurada.
-- **O "não me chamem" no site:** a `ml.chat_site_pedido_de_parar`, na "Ler o histórico" do 98, reconhece, depois do
-  contato, o que é o pedido (a `ml.chat_site_pede_para_nao_chamar`: a conferência do "pare" do WhatsApp e o verbo dito
-  para a pessoa, "não me chamem", "não entrem em contato"; "não ligue a luz" não é, e a fala ao mordomo nunca conta); marca a conversa
-  e põe a marca da "Segurar a conversa" (`segurada_em`) no contato ligado, ou o motor põe ao ligar. Nada sai por
-  iniciativa dela, nem a resposta uma vez da ficha; só o "retomar" do Jean solta. Sem o bloqueio da trava 1. No site, a
-  Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA, pela conferência de saída de sempre. Com
-  o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar e segura do mesmo jeito.
+- **O que a pessoa diz sobre ser chamada:** uma leitura só, da mensagem inteira, em ordem (`ml.chat_site_ler_pedido`): 1.
+  o que fala da casa sai ("não ligue a luz"), e a fala ao mordomo nem entra; 2. o convite ou só um limite de hora ou de
+  meio; 3. o pedido. O que a conferência do "pare" do WhatsApp (`ml.conferir_entrada`) reconhece e fala da pessoa sempre
+  segura. Lida pelo 98 depois do contato, também com o limite ou a verba estourados (a `ml.chat_site_mensagem`):
+  - **o pedido claro** ("não me chamem", "não entrem em contato") põe a marca da "Segurar a conversa" (`segurada_em`) no
+    contato, ou o motor põe ao ligar; nada sai por iniciativa dela, só o "retomar" do Jean solta, sem o bloqueio da trava
+    1. A Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA;
+  - **na dúvida** ("não me mande mais mensagem, me ligue") segura do mesmo jeito e avisa o Jean (`chat_site_pedido`, pelo
+    93 e pelo 30, com o apelido e a frase, até 3 por conversa), para o contato não ficar esquecido; a fala é "Entendi. Vou
+    passar isso para a equipe da AVX.";
+  - **a preferência** ("não me ligue antes das 9h", "prefiro e-mail") não segura. A resposta uma vez da ficha, que é
+    automática e pelo WhatsApp, não sai (a vez para), e o Jean é avisado com a frase e chama na hora e pelo meio certos. A
+    frase fica na conversa e chega ao 21 e à "Ler conversa". Quem só troca a ligação pelo WhatsApp recebe a resposta
+    normal.
 - **O telefone sem o DDD** sai do texto da conversa ligada (`ml.chat_site_tirar_numero`, ao ligar e em cada mensagem
   nova), sem mexer em medida, preço, data ou faixa.
 - **Sem mudar:** nada do chat entra em `ml.mensagens`, nos lotes nem nas filas do 22; a resposta uma vez da ficha

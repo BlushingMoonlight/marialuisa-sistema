@@ -1,6 +1,6 @@
 // Teste da conversa do site com o contato nos workflows (DEC-506, trava 147): roda o código dos nós com dados inventados.
 // O 21 põe o bloco <conversa_no_site> com os turnos mais novos, mesmo quando a conversa é longa; o 98 responde ao "não me
-// chamem" sem a IA, também quando o limite ou a verba estourou. Rodar: node testes/n8n/chat_site_com_o_contato.mjs
+// chamem" sem a IA, também quando o limite ou a verba estourou; e a preferência (a hora, o meio) chega ao 21 e ao Jean. Rodar: node testes/n8n/chat_site_com_o_contato.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const ler = f => JSON.parse(fs.readFileSync(new URL('../../n8n/' + f, import.meta.url), 'utf8'));
@@ -24,12 +24,34 @@ console.log('✅ o 21 corta os turnos antigos, nunca os novos');
 const w98 = ler('98 - API - Chat do site da AVX.json');
 const p = no(w98, 'Responder (limite)').parameters;
 const expr = (e, r) => new Function('$json', '$', 'return ' + e.replace(/^=\{\{/, '').replace(/\}\}$/, ''))({ r }, () => ({ first: () => ({ json: { conversa: 'c1' } }) }));
-const parou = { resultado: 'limite', codigo: 'verba', parar: true }, comum = { resultado: 'limite', codigo: 'verba' };
-assert.equal(expr(p.options.responseCode, parou), 200);
+const comum = { resultado: 'limite', codigo: 'verba' };
+const montar = no(w98, 'Montar o pedido').parameters.jsCode;
+const rodarMontar = parar => new Function('$', '$input', montar)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'
+  ? { r: { conversa: 'c1', mensagem: '2' }, ia: null, ctx: null } : { modo: 'maria' } }) }), { first: () => ({ json: { h: [], parar } }) })[0].json;
 assert.equal(expr(p.options.responseCode, comum), 429);
 assert.deepEqual(JSON.parse(expr(p.responseBody, comum)), { codigo: 'verba', conversa: 'c1' });
-const fala = JSON.parse(expr(p.responseBody, parou)).fala;
-const montar = no(w98, 'Montar o pedido').parameters.jsCode;
-assert.ok(fala && montar.includes("fala: '" + fala + "'"), 'as duas falas do pedido não são a mesma');
+for (const parar of ['parar', 'duvida']) {
+  assert.equal(expr(p.options.responseCode, { ...comum, parar }), 200);
+  const m = rodarMontar(parar);
+  assert.ok(m.parar === true && m.tem_ia === false && m.r.fala, 'o pedido foi à IA: ' + parar);
+  assert.equal(JSON.parse(expr(p.responseBody, { ...comum, parar })).fala, m.r.fala, 'as duas falas não são a mesma: ' + parar);
+}
+assert.match(rodarMontar('parar').r.fala, /não vai chamar você/);
+assert.doesNotMatch(rodarMontar('duvida').r.fala, /não vai chamar/);
+assert.equal(rodarMontar(null).parar, undefined);
 assert.equal(w98.connections['Pediu para não ser chamada?'].main[0][0].node, 'Ver a resposta');
-console.log('✅ o 98 diz que entendeu, sem a IA, também com o limite estourado');
+console.log('✅ o 98 diz que entendeu, sem a IA, também com o limite estourado; na dúvida, não promete');
+
+// 3. A preferência chega ao 21, e a dúvida e a preferência, ao Jean (o 93 e o 30).
+assert.ok(c21.includes("Como quer ser chamada (dito no site): ' + comoQuer") && c21.includes('cs.disse_como_quer_ser_chamada'), 'o 21 sem a preferência');
+const separar = no(ler('93 - API - Trabalhar eventos.json'), 'Separar os avisos').parameters.jsCode;
+const saiu = new Function('$input', separar)({ first: () => ({ json: { r: { avisos: [{ evento: 'chat_site_pedido', detalhe: '{"a":1}' }, { evento: 'outro', detalhe: 'x' }] } } }) });
+assert.deepEqual(saiu.map(x => x.json), [{ evento: 'chat_site_pedido', detalhe: '{"a":1}' }]);
+const montarAviso = no(ler('30 - Avisos - Avisar o Jean.json'), 'Montar o aviso').parameters.jsCode;
+const aviso = d => new Function('$', '$input', montarAviso)(() => ({ isExecuted: true, first: () => ({ json: { evento: 'chat_site_pedido', missao_id: '', detalhe: JSON.stringify(d) } }) }),
+  { first: () => ({ json: { nome: '' } }) })[0].json.texto;
+const pref = aviso({ apelido: 'c-1a2b3c4d', tipo: 'preferencia', frase: 'Não me ligue antes das 9h' });
+assert.ok(pref.includes('c-1a2b3c4d') && pref.includes('"Não me ligue antes das 9h"') && /Eu não escrevo por conta própria/.test(pref) && !/Segurei/.test(pref), pref);
+const duv = aviso({ apelido: 'c-1a2b3c4d', tipo: 'duvida', frase: 'não me mande mais mensagem, me ligue' });
+assert.ok(/Segurei a conversa/.test(duv) && /retomar/.test(duv) && duv.includes('c-1a2b3c4d'), duv);
+console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');

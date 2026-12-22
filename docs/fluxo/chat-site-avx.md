@@ -187,14 +187,26 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
   "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
-- **O que é o pedido:** o verbo dito para a pessoa ("não me chamem", "não entrem em contato", "não quero ser chamada"). O
-  que ela fala da casa ("não ligue a luz da sala") não é, e a fala ao mordomo nunca conta. O pedido vale mesmo com o
-  limite ou a verba do chat estourados: a mensagem não entra e a IA não é chamada, mas a conversa fica segurada.
+- **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem a fala ao
+  mordomo; 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
+  reconhece e fala da pessoa sempre segura. Vale mesmo com o limite ou a verba do chat estourados: a mensagem não entra e
+  a IA não é chamada, mas o que ela disse fica anotado.
+
+| O que ela disse | O contato | A resposta uma vez da ficha | O Jean |
+| --- | --- | --- | --- |
+| O pedido claro ("não me chamem", "apaguem meu número") | segurado | não sai | vê a marca quando pergunta e no resumo |
+| A dúvida, ou o pedido junto com um convite ("não me mande mais mensagem, me ligue"), ou o convite depois do pedido | segurado | não sai | o aviso, com o apelido e a frase |
+| Só a hora ou outro meio ("não me ligue antes das 9h", "prefiro e-mail") | livre | não sai (é automática e pelo WhatsApp) | o aviso, com o apelido e a frase; ele chama ou pede o recado |
+| O WhatsApp no lugar da ligação | livre | sai | o aviso do lead, como sempre |
+
+- **Por onde a preferência chega:** a frase fica na conversa ligada, também quando a mensagem não entrou pelo limite: o 21 a
+  recebe numa linha própria do bloco do site, e a "Ler conversa" (o 17 e o 18) a mostra.
 - **Sem bloquear o número para sempre:** o número digitado no site não é confirmado (pode ser o de outra pessoa), e o
   bloqueio para sempre (trava 1) só vem do "pare" escrito pelo próprio número no WhatsApp ou do esquecer.
 - **Quem solta é só o Jean** (o retomar, como na seção 3.18), por exemplo quando a própria pessoa escreve pelo WhatsApp.
   Ele vê a marca quando pergunta pela pessoa (o 17 e o 18) e no resumo do dia, nas mensagens seguradas.
-- **No site,** a Maria responde só que entendeu e que a equipe não vai chamar, sem pedir mais nada.
+- **No site,** a Maria responde só que entendeu e que a equipe não vai chamar, sem pedir mais nada (na dúvida, que vai
+  passar para a equipe).
 - **Sem contato,** não há a quem segurar: nada sai, como hoje.
 
 **Só na marca AVX** (trava 82): a conversa do site nunca aparece na conversa, na IA nem na leitura de outra marca, mesmo
@@ -224,11 +236,12 @@ que a mesma pessoa seja contato da RXSync ou da secretária.
 **Sem contato** (como hoje): a conversa inteira sai 24 horas depois da última mensagem; nada é guardado e nada vai ao
 Jean.
 
-**Mensagens do Jean e avisos:** nenhuma mensagem nova e nenhum aviso novo.
+**Mensagens do Jean e avisos:** nenhuma mensagem nova, e um aviso novo (`chat_site_pedido`): a dúvida e a preferência ditas
+no chat, com o apelido e a frase, até 3 por conversa.
 
 **A construção** (saiu, DEC-506, `sql/255`): o vínculo e a limpeza no banco (`ml.chat_site_ligar`, que só o motor
 chama, e o gatilho que recusa outro caminho; a `ml.chat_site_limpar` nova), o motor gravando o vínculo e a marca de
-segurada (`ml.api_trabalhar_eventos`), o pedido no site (`ml.chat_site_pedido_de_parar`, na "Ler o histórico" do 98, que
+segurada (`ml.api_trabalhar_eventos`), o que ela diz sobre ser chamada (`ml.chat_site_ler_pedido` e `ml.chat_site_pedido_de_parar`, na "Ler o histórico" do 98, que
 responde sem a IA), o bloco `<conversa_no_site>` no 21 (`ml.chat_site_da_conversa`, na "Ler o contexto"), a leitura no 17
 e no 18 (a `ml.ler_conversa`, com a parte do site à parte e a marca de segurada), o esquecer (o gatilho no contato) e o
 teste no banco da trava 147.
@@ -259,6 +272,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | Quando | O quê | Por onde |
 | --- | --- | --- |
 | A pessoa deixa o contato | o lead novo de sempre (trava 91), com a entrada "chat do site" e a última frase dela, marcada como texto de terceiro | WhatsApp do Jean, pela Maria |
+| No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, ou algo que pode ser o pedido para não ser chamada | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |

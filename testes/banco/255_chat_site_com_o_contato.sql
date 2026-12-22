@@ -7,7 +7,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean; f text;
+  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean; f text; i int;
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chat255-' || g, 'UTF8')), 'hex') FROM generate_series(1, 12) g);
   tel1 text := '5548934' || '255' || '001';
   tel3 text := '5548934' || '255' || '003';
@@ -92,25 +92,25 @@ BEGIN
   -- 6. O "não me chamem" depois do contato: segura o contato ligado, sem o bloqueio; o resto não segura.
   r := ml.chat_site_mensagem(cv2, 'maria', 'Quero 3 luzes na sala', NULL, h[4]);
   ASSERT r->>'resultado' = 'ok', 'a mensagem comum: ' || r::text;
-  ASSERT NOT ml.chat_site_pedido_de_parar(cv2, (r->>'mensagem')::bigint), 'segurou sem o pedido';
+  ASSERT ml.chat_site_pedido_de_parar(cv2, (r->>'mensagem')::bigint) IS NULL, 'segurou sem o pedido';
   PERFORM ml.chat_site_resposta(cv2, (r->>'mensagem')::bigint, 'maria', 'Certo.', NULL, NULL, NULL, 0);
   r := ml.chat_site_mensagem(cv2, 'maria', 'Pensando bem, não me chamem', NULL, h[4]);
   ASSERT r->>'resultado' = 'ok', 'a mensagem do pedido: ' || r::text;
-  ASSERT ml.chat_site_pedido_de_parar(cv2, (r->>'mensagem')::bigint), 'o pedido não foi reconhecido';
+  ASSERT ml.chat_site_pedido_de_parar(cv2, (r->>'mensagem')::bigint) = 'parar', 'o pedido não foi reconhecido';
   ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o contato não ficou segurado';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = h[2]), 'o pedido no site bloqueou o número para sempre';
   ASSERT ml.ler_conversa(k)->>'segurada' = 'true', 'a Ler conversa não mostra a segurada';
   -- Sem contato na conversa, não há a quem segurar.
   r := ml.chat_site_mensagem(NULL, 'maria', 'pare', NULL, h[6]);
   cv4 := (r->>'conversa')::uuid;
-  ASSERT NOT ml.chat_site_pedido_de_parar(cv4, (r->>'mensagem')::bigint), 'marcou o pedido sem contato';
+  ASSERT ml.chat_site_pedido_de_parar(cv4, (r->>'mensagem')::bigint) IS NULL, 'marcou o pedido sem contato';
   -- O pedido antes do motor: o motor segura ao ligar.
   r := ml.chat_site_mensagem(NULL, 'maria', 'Meu número é ' || tel3, NULL, h[7]);
   cv3 := (r->>'conversa')::uuid;
   PERFORM ml.chat_site_resposta(cv3, (r->>'mensagem')::bigint, 'maria', 'Obrigada.', NULL, NULL, NULL, 0);
   PERFORM ml.chat_site_contato(cv3, tel3, NULL, h[8], h[10], '2026-12-v9');
   r := ml.chat_site_mensagem(cv3, 'maria', 'pare', NULL, h[7]);
-  ASSERT ml.chat_site_pedido_de_parar(cv3, (r->>'mensagem')::bigint), 'o "pare" não foi reconhecido';
+  ASSERT ml.chat_site_pedido_de_parar(cv3, (r->>'mensagem')::bigint) = 'parar', 'o "pare" não foi reconhecido';
   PERFORM ml.api_trabalhar_eventos();
   SELECT id INTO k3 FROM ml.contatos WHERE numero_hmac = h[8] AND marca = 'avx';
   ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k3), 'o motor não segurou ao ligar';
@@ -137,31 +137,143 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_conversas WHERE contato_id = k), 'a ligada passou dos 6 meses: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens), 'sobrou mensagem do chat';
 
-  -- 9. As frases (a revisão do #322): o que é o pedido e o que é só a casa.
-  FOREACH f IN ARRAY ARRAY['não entrem em contato', 'não precisam entrar em contato', 'não quero ser chamado',
-      'não quero que a equipe me chame', 'Pensando bem, não me chamem', 'pare', 'Pare, por favor', 'não me liguem mais',
-      'não me liga, por favor', 'não precisa me ligar', 'não quero que vocês me liguem', 'não quero que ninguém da AVX me procure',
-      'não quero que alguém me ligue', 'não quero ser contatada', 'prefiro não ser procurada', 'prefiro que não me chamem',
-      'não liguem pra mim', 'não ligue para o meu número', 'não falem comigo', 'ninguém me ligue', 'nunca mais me liguem',
-      'parem de me ligar', 'por favor não entre em contato comigo', 'não quero que entrem em contato', 'não é para entrar em contato',
-      'não liguem', 'não precisa ligar', 'Gostei das luzes da sala, mas não me chamem', 'não me chamem de novo', 'não me perturbe',
-      'não me liguem à noite nem de dia', 'remova meu número', 'não quero mais receber mensagens', 'não quero contato',
-      'desisti, não precisam mais me chamar', 'não quero ninguém me ligando', 'me deixa em paz', 'não quero que façam contato', 'não quero ligações',
-      'não quero falar com ninguém', 'não quero que me liguem a toda hora', 'não quero que o pessoal da AVX me ligue'] LOOP
-    ASSERT ml.chat_site_pede_para_nao_chamar(f), 'o pedido passou: ' || f;
+  -- 9. A leitura do que a pessoa disse sobre ser chamada: as frases das duas revisões do #322 e as variações.
+  -- O pedido claro.
+  FOREACH f IN ARRAY ARRAY['Agradeço, mas prefiro não receber ligações', 'já resolvi com um amigo, podem cancelar o atendimento',
+      'não quero que vocês fiquem me mandando mensagem', 'não tem necessidade de me ligar',
+      'façam o favor de não me ligar', 'deixei o número errado, não liguem',
+      'não precisa de ninguém me chamando', 'nao kero q me liguem',
+      'não entrem em contato', 'não precisam entrar em contato', 'não quero ser chamado',
+      'não quero que a equipe me chame', 'Pensando bem, não me chamem', 'pare', 'Pare, por favor',
+      'não me liguem mais', 'não me liga, por favor', 'não precisa me ligar', 'não quero que vocês me liguem',
+      'não quero que ninguém da AVX me procure', 'não quero que alguém me ligue', 'não quero ser contatada',
+      'prefiro não ser procurada', 'prefiro que não me chamem', 'não liguem pra mim',
+      'não ligue para o meu número', 'não falem comigo', 'ninguém me ligue', 'nunca mais me liguem',
+      'parem de me ligar', 'por favor não entre em contato comigo', 'não quero que entrem em contato',
+      'não é para entrar em contato', 'não liguem', 'Gostei das luzes da sala, mas não me chamem',
+      'não me chamem de novo', 'não me perturbe', 'não me liguem à noite nem de dia', 'remova meu número',
+      'não quero mais receber mensagens', 'não quero contato', 'desisti, não precisam mais me chamar',
+      'não quero ninguém me ligando', 'me deixa em paz', 'não quero que façam contato', 'não quero ligações',
+      'não quero falar com ninguém', 'não quero que o pessoal da AVX me ligue',
+      'Não me mandem mensagem no WhatsApp', 'não me mandem mensagem no zap',
+      'por favor não me mande mensagem no whats', 'não quero mensagem no meu WhatsApp', 'apaguem meu número',
+      'cancela o contato', 'dispenso o contato', 'Não mandem mensagem', 'não precisa retornar',
+      'Pode desconsiderar meu contato, por favor', 'melhor vocês não me ligarem',
+      'Oi, mudei de ideia, não quero que me procurem', 'Não quero mais nenhum contato da AVX',
+      'Podem apagar meu telefone daí?', 'tira meu número do sistema', 'eu não autorizei ninguém a me ligar',
+      'não me retornem', 'Obrigado, já fechei com outra empresa, não precisa me chamar',
+      'não quero receber ligação de vendedor', 'chega de mensagem, por favor', 'não gosto que me liguem',
+      'não encham meu saco com ligação', 'me esqueçam', 'deixa pra lá, não precisa entrar em contato',
+      'Por favor, não me contactem mais', 'não atendo ligação, não me liguem', 'esquece meu contato',
+      'Não me mande mais nada', 'não quero vendedor me ligando', 'Só estava olhando, não precisa me procurar',
+      'a sala ficou linda mas não quero que me chamem', 'suspendam o contato',
+      'não tenho interesse, não me liguem', 'Prefiro que ninguém entre em contato comigo',
+      'não precisa de retorno', 'se puder, não me chamem mais no telefone', 'Quero cancelar o contato que deixei',
+      'não quero ser procurada por ninguém', 'desculpa, foi engano, não precisam me ligar', 'deletem meu contato',
+      'parem de mandar mensagem', 'não quero que fiquem me ligando',
+      'meu marido já resolveu, dispensamos o contato', 'não é pra me ligar', 'Não quero nenhuma ligação',
+      'não precisam me retornar', 'Não quero falar com vocês', 'vocês podem parar de me chamar?',
+      'não me perturbem', 'risca meu nome da lista', 'não quero mais ser contatado, a luz da sala já resolvi',
+      'Não me ligue nunca', 'nem pensem em me ligar', 'não entre mais em contato',
+      'por gentileza, não me procurem'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) = 'parar', 'o pedido claro: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
   END LOOP;
-  FOREACH f IN ARRAY ARRAY['não ligue a luz da sala', 'Quero que o ar não ligue quando não tem ninguém em casa',
-      'não quero ligar a luz toda hora', 'não precisa ligar o ar agora', 'não quero que ligue a luz sozinha', 'não ligue o ar à noite',
-      'quero que a cortina não ligue junto', 'a luz para de ligar sozinha?', 'não quero que o som me ligue a tv',
-      'não me chame de senhora', 'não, me liga mais tarde', 'não quero automatizar o quarto, me chamem amanhã', 'podem me chamar',
-      'não vejo a hora de vocês me ligarem', 'não esqueçam de me chamar', 'quando eu quero sair, tudo apaga', 'quero sair de casa e a luz apagar',
-      'o sensor não pode entrar em contato com a água', 'o barulho não me incomoda', 'pode tirar da lista a persiana',
-      'não quero que a campainha chame atenção', 'a cortina, não quero mais', 'chega, já escolhi as luzes', 'não quero que a câmera mande aviso toda hora',
-      'a câmera para de mandar imagem quando cai a internet?', 'não procure outra cor', 'quero automatizar a sala', 'não sei meu número de cor',
-      'não quero que a casa me chame pelo nome', 'Não tenho pressa, entrem em contato quando puderem', 'não ligo para a cor', '',
-      'vocês não vão me ligar?', 'ainda não me chamaram', 'não quero mensagens na tela', 'não quero ser incomodada pelo barulho',
-      'não consigo entrar em contato com vocês', 'não precisa ligar tudo junto', 'não precisa chamar o elevador'] LOOP
-    ASSERT NOT ml.chat_site_pede_para_nao_chamar(f), 'a conversa sobre a casa virou pedido: ' || f;
+  -- A dúvida, ou o pedido com convite.
+  FOREACH f IN ARRAY ARRAY['vou pensar, não me procurem por enquanto', 'não me chamem, eu entro em contato',
+      'não me mande mensagem antes das 10',
+      'não precisa ligar', 'não quero que me liguem a toda hora', 'não me mande mais mensagem, me ligue',
+      'não quero mensagem no zap, só por e-mail', 'Não me escrevam mais, eu chamo vocês', 'não precisa chamar',
+      'não me manda mensagem de madrugada'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) IN ('parar', 'duvida'), 'a dúvida, ou o pedido com convite: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  -- A preferência de hora ou de outro meio.
+  FOREACH f IN ARRAY ARRAY['só atendo depois das 17h', 'melhor horário é à noite, pode me chamar',
+      'me ligue no fixo, não uso whatsapp', 'pode ser amanhã? hoje não consigo falar',
+      'liguem para mim às 10 da manhã',
+      'não, me liga mais tarde', 'não quero automatizar o quarto, me chamem amanhã', 'Não me ligue antes das 9h',
+      'não me liguem de manhã, só à tarde', 'não me liga agora, estou em reunião, me chama às 15h',
+      'me liguem só depois das 18h', 'Não me liguem no horário de almoço', 'podem me chamar amanhã de manhã',
+      'nao me ligue hoje, estou viajando', 'prefiro que me respondam por e-mail', 'não me mande whatsapp, me liga',
+      'só consigo falar à noite, me chamem depois das 20h', 'não me liguem no fim de semana',
+      'Me chama semana que vem, essa semana não dá', 'não liguem antes do meio-dia, por favor',
+      'por enquanto não me liguem, só em janeiro', 'Pode me ligar entre 14h e 16h',
+      'me mandem o orçamento por email, não precisa ligar', 'não me chame durante o expediente, só depois das 18',
+      'não me ligue cedo', 'só me chamem na segunda', 'Podem ligar, mas só depois do almoço',
+      'não me liguem agora', 'estou no trabalho, me liguem às 19h', 'respondam no meu e-mail, não me liguem',
+      'prefiro ligação', 'não me chamem de noite', 'me chama mês que vem',
+      'entrem em contato só na parte da tarde', 'não quero que me liguem de manhã', 'Nada de ligação, só e-mail',
+      'não me liguem aos domingos'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) = 'preferencia', 'a preferência de hora ou de outro meio: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  -- Quer o WhatsApp no lugar da ligação.
+  FOREACH f IN ARRAY ARRAY['prefiro falar por escrito, não me liguem', 'manda no zap que eu vejo',
+      'Não me liguem, me chamem no WhatsApp', 'Não precisa me ligar, pode mandar WhatsApp',
+      'não me liguem, prefiro mensagem', 'Não ligo pra telefone, me manda um zap',
+      'não atendo ligação, só WhatsApp', 'não me liga não, manda mensagem',
+      'Em vez de ligar, me escreve no WhatsApp', 'não precisa ligar, pode ser por mensagem mesmo',
+      'não gosto de ligação, prefiro WhatsApp', 'não me liguem, me escrevam no zap', 'me chama no whats',
+      'nada de ligar, só mensagem', 'não liga, chama no WhatsApp', 'WhatsApp é melhor, não precisa me ligar'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) IN ('whatsapp', 'convite'), 'quer o WhatsApp no lugar da ligação: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  -- A casa, a conversa e o convite.
+  FOREACH f IN ARRAY ARRAY['quando vão me chamar?', 'podem me procurar sim, sem problema', 'não some, me chama',
+      'não quero que as persianas chamem muita atenção', 'o ar condicionado liga sozinho às 18h?',
+      'não me vejo sem uma boa iluminação', 'quero desligar tudo pelo celular',
+      'não quero ter que chamar um técnico toda vez',
+      'a fechadura pode mandar mensagem no meu celular quando abrir?',
+      'não quero receber aviso quando o cachorro passar', 'o contato da porta não funciona',
+      'quero que a câmera não grave de manhã',
+      'não ligue a luz da sala', 'Quero que o ar não ligue quando não tem ninguém em casa',
+      'não quero ligar a luz toda hora', 'não precisa ligar o ar agora', 'não quero que ligue a luz sozinha',
+      'não ligue o ar à noite', 'quero que a cortina não ligue junto', 'a luz para de ligar sozinha?',
+      'não quero que o som me ligue a tv', 'não me chame de senhora', 'podem me chamar',
+      'não vejo a hora de vocês me ligarem', 'não esqueçam de me chamar', 'quando eu quero sair, tudo apaga',
+      'quero sair de casa e a luz apagar', 'o sensor não pode entrar em contato com a água',
+      'o barulho não me incomoda', 'pode tirar da lista a persiana', 'não quero que a campainha chame atenção',
+      'a cortina, não quero mais', 'chega, já escolhi as luzes', 'não quero que a câmera mande aviso toda hora',
+      'a câmera para de mandar imagem quando cai a internet?', 'não procure outra cor', 'quero automatizar a sala',
+      'não sei meu número de cor', 'não quero que a casa me chame pelo nome',
+      'Não tenho pressa, entrem em contato quando puderem', 'não ligo para a cor', 'vocês não vão me ligar?',
+      'ainda não me chamaram', 'não quero mensagens na tela', 'não quero ser incomodada pelo barulho',
+      'não consigo entrar em contato com vocês', 'não precisa ligar tudo junto', 'não precisa chamar o elevador',
+      'O sensor não me chama a atenção', 'não demorem para me chamar', 'me liguem quando puderem',
+      'Pode chamar sim!', 'não deixem de me ligar', 'não hesitem em me chamar', 'aguardo o contato de vocês',
+      'vocês não me ligam nunca, quero saber do orçamento', 'Não tem problema, podem me ligar',
+      'por que ninguém me ligou?', 'não quero que a tv ligue quando eu chegar',
+      'o interfone não me avisa quando toca', 'não gosto de luz branca', 'a cortina não pode ligar com o ar',
+      'dá pra não ligar todas as luzes de uma vez?', 'não quero que o alarme me ligue de madrugada',
+      'meu marido não me deixa mexer nas luzes', 'não quero receber notificação da câmera toda hora',
+      'não me interessa a persiana', 'quero que pare de tocar música quando eu sair',
+      'a luz do corredor liga sozinha, não quero isso', 'não quero mais essa cortina',
+      'cancela a persiana do quarto', 'apaga a luz da sala quando ninguém estiver', 'não precisa mexer na cozinha',
+      'não quero fio aparente nem contato com a umidade', 'o portão para de responder quando chove',
+      'não me lembro o nome do aparelho', 'remove a caixa de som da lista',
+      'o som não me incomoda, mas a claridade sim', 'meu número da casa é 120',
+      'não quero ligar para o suporte toda vez que a internet cai', 'a campainha pode me avisar no celular?',
+      'ninguém em casa liga o ar direito', 'fico esperando vocês me chamarem', 'me liga quando der', 'pode ligar',
+      'não esquece de me retornar', 'se não me ligarem hoje eu desisto', 'não vai me ligar ninguém?',
+      'não me esqueçam!', 'não ligo se a tv for pequena', 'quero que a luz não me incomode à noite',
+      'não quero que nada ligue sozinho', 'não preciso de câmera no quarto', 'não quero ligar o alarme com senha',
+      'dá para desligar tudo e não ligar mais até de manhã?', 'a alexa não me responde',
+      'não quero ficar procurando controle', 'os sensores não mandam aviso à toa?',
+      'não gosto de chamar atenção na rua com a fachada', 'quando alguém tocar a campainha não quero barulho',
+      'não quero um sistema que fique me mandando notificação', 'as cortinas podem fechar às 18h?',
+      'não entendo nada de automação', 'o ar não precisa ligar todo dia', 'Não quero que a cortina feche sozinha',
+      'a cena de cinema não chama a luz'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) IN ('nada', 'convite'), 'a casa, a conversa e o convite: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  ASSERT ml.chat_site_ler_pedido('') = 'nada' AND ml.chat_site_ler_pedido(NULL) = 'nada', 'o texto vazio';
+  -- A invariante: o que a conferência do "pare" do WhatsApp reconhece e fala da pessoa sempre segura, com o que vier em
+  -- volta (o meio, a cortesia, a casa na mesma mensagem).
+  FOR f IN SELECT a.x || b.x || d.x FROM unnest(ARRAY['', 'Gostei da sala, mas ', 'já comprei a tv e ']) a(x),
+      unnest(ARRAY['não quero receber mensagem', 'não quero mais contato', 'não quero ser contatada', 'não quero que me mandem mensagem',
+        'não quero que mandem mensagem', 'não quero que me ligue', 'parem de ligar', 'para de me ligar', 'não me mandem mais', 'não me ligue mais',
+        'não me mande nada', 'não me procurem', 'não me perturbe', 'nunca mais me chame', 'não entrem mais em contato', 'não me contate',
+        'não autorizei esse contato', 'me tira da lista', 'me descadastra', 'retire meu contato', 'não quero ser incomodado', 'apaguem meus dados',
+        'quero ser removido', 'me deixa em paz', 'não mande mais', 'apague meu número']) b(x),
+      unnest(ARRAY['', ' no WhatsApp', ', prefiro e-mail', ' por favor, já escolhi as luzes da sala']) d(x) LOOP
+    ASSERT NOT (ml.conferir_entrada(f)->>'sair')::boolean OR ml.chat_site_ler_pedido(f) IN ('parar', 'duvida'),
+      'o "pare" do WhatsApp reconhece, e o chat não segurou: ' || f;
   END LOOP;
 
   -- 10. O telefone sem o DDD sai da conversa ligada; os números comuns ficam.
@@ -188,7 +300,7 @@ BEGIN
   ASSERT k IS NOT NULL, 'a conversa da parte 11 não ligou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.chat_site_mensagens WHERE conversa_id = cv AND texto ~ '[0-9]{4}'), 'o telefone sem o DDD ficou ao ligar';
   r := ml.chat_site_mensagem(cv, 'mordomo', 'pare', '{"comodos": [{"id": "sala"}], "cenas": []}', h[5]);
-  ASSERT NOT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint), 'a fala ao mordomo contou';
+  ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) IS NULL, 'a fala ao mordomo contou';
   PERFORM ml.chat_site_falhou(cv, (r->>'mensagem')::bigint, 0);
   ASSERT ml.chat_site_da_conversa(k)->'contexto_do_simulador' = '{"ambientes": ["varanda"]}'::jsonb, 'o retrato da casa virou o contexto do simulador';
   r := ml.chat_site_mensagem(cv, 'maria', 'ou no 98765-4321', NULL, h[5]);
@@ -204,7 +316,7 @@ BEGIN
     UPDATE ml.chat_site_dia SET gasto_reais = CASE WHEN f = 'verba' THEN 1000 ELSE 0 END;
     SELECT count(*) INTO n_msg FROM ml.chat_site_mensagens;
     r := ml.chat_site_mensagem(cv, 'maria', 'não me chamem', NULL, h[5]);
-    ASSERT r->>'resultado' = 'limite' AND (r->>'parar')::boolean, 'o pedido se perdeu no limite ' || f || ': ' || r::text;
+    ASSERT r->>'resultado' = 'limite' AND r->>'parar' = 'parar', 'o pedido se perdeu no limite ' || f || ': ' || r::text;
     ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k) AND (SELECT parar_em IS NOT NULL FROM ml.chat_site_conversas WHERE id = cv),
       'o limite ' || f || ' não segurou o contato';
     ASSERT (SELECT count(*) FROM ml.chat_site_mensagens) = n_msg, 'o limite ' || f || ' gravou a mensagem';
@@ -214,6 +326,53 @@ BEGIN
   PERFORM ml.chat_site_limpar();
   ASSERT (SELECT array_agg(contexto) FROM ml.chat_site_mensagens WHERE conversa_id = cv AND contexto IS NOT NULL) = ARRAY['{"ambientes": ["varanda"]}'::jsonb],
     'o retrato da casa ficou depois das 24 horas';
+
+  -- 12. A preferência (a hora, o meio) não segura, mas a resposta automática da ficha não sai, a frase chega ao 21 e à "Ler
+  -- conversa", e o Jean é avisado com o apelido; o WhatsApp no lugar da ligação deixa a resposta sair.
+  FOREACH f IN ARRAY ARRAY['depois', 'antes', 'limite', 'zap'] LOOP
+    UPDATE ml.chat_site_dia SET conversas = 0, gasto_reais = 0;
+    tel5 := '554893425506' || CASE f WHEN 'depois' THEN 1 WHEN 'antes' THEN 2 WHEN 'limite' THEN 3 ELSE 4 END;
+    h5 := encode(sha256(convert_to('chat255-pref-' || f, 'UTF8')), 'hex');
+    r := ml.chat_site_mensagem(NULL, 'maria', CASE f WHEN 'antes' THEN 'só me chamem depois das 18h' ELSE 'Oi' END, NULL, h5);
+    cv := (r->>'conversa')::uuid;
+    PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Certo.', NULL, NULL, NULL, 0);
+    r := ml.chat_site_mensagem(cv, 'maria', 'Meu número é ' || tel5, NULL, h5);
+    PERFORM ml.chat_site_contato(cv, tel5, NULL, h5, h5, '2026-12-v9');
+    ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) IS NULL, 'o número virou pedido';
+    PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Obrigada.', NULL, NULL, NULL, 0);
+    IF f <> 'antes' THEN
+      v := ml.api_trabalhar_eventos();
+      SELECT contato_id INTO k FROM ml.chat_site_conversas WHERE id = cv;
+      ASSERT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')), 'a vez da ficha não abriu: ' || f;
+      IF f = 'limite' THEN UPDATE ml.chat_site_conversas SET mensagens = 20 WHERE id = cv; END IF;
+      r := ml.chat_site_mensagem(cv, 'maria', CASE f WHEN 'zap' THEN 'Não me liguem, me chamem no WhatsApp' ELSE 'Não me ligue antes das 9h' END, NULL, h5);
+      ASSERT NOT (r ? 'parar') AND r->>'resultado' = CASE f WHEN 'limite' THEN 'limite' ELSE 'ok' END, 'a preferência segurou: ' || r::text;
+      IF f <> 'limite' THEN ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) IS NULL, 'a preferência segurou no 98'; END IF;
+    END IF;
+    v := ml.api_trabalhar_eventos()->'avisos';
+    SELECT contato_id INTO k FROM ml.chat_site_conversas WHERE id = cv;
+    ASSERT (SELECT segurada_em IS NULL FROM ml.contatos WHERE id = k), 'a preferência segurou o contato: ' || f;
+    ASSERT ml.ler_conversa(k)->'conversa_no_site'->>'disse_como_quer_ser_chamada' = CASE f WHEN 'zap' THEN 'Não me liguem, me chamem no WhatsApp'
+      WHEN 'antes' THEN 'só me chamem depois das 18h' ELSE 'Não me ligue antes das 9h' END, 'a preferência não chegou a quem chama: ' || f;
+    IF f = 'zap' THEN
+      ASSERT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')) AND jsonb_array_length(v) = 0,
+        'o WhatsApp pedido parou a resposta da ficha: ' || v::text;
+    ELSE
+      ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')), 'a resposta da ficha sairia contra a preferência: ' || f;
+      ASSERT jsonb_array_length(v) = 1 AND v->0->>'evento' = 'chat_site_pedido' AND (v->0->>'detalhe')::jsonb->>'tipo' = 'preferencia'
+        AND (v->0->>'detalhe')::jsonb->>'apelido' = (SELECT apelido FROM ml.apelidos WHERE contato_id = k), 'o aviso da preferência: ' || f || ' ' || v::text;
+    END IF;
+  END LOOP;
+  ASSERT jsonb_array_length(ml.api_trabalhar_eventos()->'avisos') = 0, 'o aviso saiu duas vezes';
+  -- A dúvida segura e avisa; o convite depois do pedido não solta, vira dúvida e avisa; até 3 avisos por conversa.
+  FOR i IN 1..5 LOOP
+    UPDATE ml.chat_site_conversas SET vez_ate = NULL, mensagens = 1, chamadas = 1 WHERE id = cv;
+    r := ml.chat_site_mensagem(cv, 'maria', CASE WHEN i = 1 THEN 'não me mande mais mensagem, me ligue' ELSE 'podem me chamar' END, NULL, h5);
+    ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) = 'duvida', 'a dúvida não segurou: ' || i;
+    v := ml.api_trabalhar_eventos()->'avisos';
+    ASSERT jsonb_array_length(v) = CASE WHEN i <= 3 THEN 1 ELSE 0 END, 'os avisos da dúvida: ' || i || ' ' || v::text;
+  END LOOP;
+  ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a dúvida não segurou o contato';
 END
 $t$;
 ROLLBACK;
