@@ -228,7 +228,7 @@ no `aviso` do briefing ou no "mudar avisos", e o servidor lê **só estas palavr
 | pessoa real sem resposta: a pergunta que você não sabe, a resposta retida, quem pede uma pessoa, o recado, quem voltou depois da missão | a missão parada |
 | preço, desconto, exceção, dados pessoais, resposta hostil, risco de bloqueio | a escalada que nasceu só de resposta automática, e o lembrete dela |
 | cliente com problema: cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada | a conversa que começou com um lead do site já avisado |
-| alguém em teste ou configurando a RXSync que pediu ajuda ou travou (DEC-535): um aviso por pessoa por assunto, e um segundo só se piorar; você segue ajudando | |
+| alguém em teste ou configurando a RXSync que pediu ajuda ou travou (DEC-535): um aviso por pessoa por dia, e um segundo só se piorar; você segue ajudando | |
 | o que espera o "pode": lote, indicação, correção, mensagem retida, a mesma pessoa, o plano proposto | a resposta retida que já teve outra pronta no lugar |
 | a correção ou a reserva que caiu; a frente que parou ou não voltou | empresas sem a primeira mensagem ou para a próxima janela |
 | a "Proteger", o lembrete que ele pediu, a troca de modelo | parecer pronto, pergunta do CRM, plano que já vale, análise, parte da verba, frente que voltou, o "esqueci" |
