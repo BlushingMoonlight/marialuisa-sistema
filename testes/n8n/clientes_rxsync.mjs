@@ -30,7 +30,12 @@ caso('o 21: o caso de cliente, com a regra dele e não a da retomada', () => {
 caso('o 21: o check-in do 30º dia nunca fala de indicação, nem com o programa no ar; o cancelamento sem desconto', () => {
   assert.match(montar({ gatilho: 'cliente.golive', numero: 2, indicacao: false }), /Não fale de indicação\./);
   assert.match(montar({ gatilho: 'cliente.golive', numero: 2, indicacao: true }), /Não fale de indicação\./);
-  assert.match(montar({ gatilho: 'cliente.golive', numero: 1 }), /no ar há 3 dias/);
+  // O check-in pode atrasar por causa do fim de semana ou do feriado: nunca uma conta exata de dias (DEC-545).
+  for (const numero of [1, 2]) {
+    const g = montar({ gatilho: 'cliente.golive', numero });
+    assert.match(g, numero === 1 ? /no ar há poucos dias/ : /no ar há cerca de um mês/); assert.match(g, /Não diga há quantos dias ela está no ar nem que hoje faz um mês ou 30 dias/);
+    assert.doesNotMatch(g, /no ar há 3 dias|no ar há um mês/);
+  }
   const c = montar({ gatilho: 'cliente.cancelamento' });
   assert.match(c, /nunca desconto, condição nem insistência: quem quer sair, sai/);
   assert.match(montar({ gatilho: 'cliente.parou', detalhe: { dias_sem_uso: 14 } }), /sem conversas atendidas há 14 dias/);
