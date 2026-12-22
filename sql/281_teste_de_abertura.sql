@@ -1,5 +1,5 @@
 -- 281_teste_de_abertura.sql — Quem acabou de conectar o WhatsApp recebe o pedido de testar a assistente, e o Jean sabe na hora
--- se ela não respondeu (DEC-532; trava 164; seção 3.31 de docs/fluxo/negocios.md).
+-- se ela não respondeu (DEC-532; trava 164; seção 3.32 de docs/fluxo/negocios.md).
 -- Quem usa: o 93 (o go-live e a ml.textos_fixos_a_enfileirar), o 97 (a confirmação), o 21 (a ml.travou_na_abertura) e o 31
 --   (a conta no resumo do dia).
 -- Pode rodar de novo: sim.
