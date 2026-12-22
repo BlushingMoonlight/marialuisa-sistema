@@ -4,8 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-520**. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-529**. A DEC-528 é a da nota do chat e do fato da agenda (o `sql/277`); a DEC-520 a 527 são de PRs em paralelo de 22/12/2026. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-528 — A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta
+
+22/12/2026. Pedido do Jean, depois de uma nota do CRM que parecia o site afirmando uma integração que não existe. `sql/277`;
+trava 97 (a nota) e o fato da agenda da DEC-516; teste `testes/banco/277_nota_do_chat_e_agenda.sql`. **Muda em parte a DEC-513**
+(o texto da nota)**, a DEC-516** (o "pode dizer" das missões abertas) **e a DEC-245** (a API oficial).
+
+- **De onde veio a frase:** da própria visitante, no campo da dúvida do chat do site da RXSync. Era uma pergunta. Esse chat não
+  tem IA: guarda a dúvida e a entrega à Maria. A nota levava só "No chat do site: " e as 100 primeiras letras, sem aspas; o
+  fim, com o ponto de interrogação, ficou de fora, e a pergunta virou uma afirmação sem dono.
+- **A nota nova** (`ml.nota_do_chat`): "Perguntou no chat do site: “...”" quando a dúvida tem "?", e "Escreveu no chat do site:
+  “...”" nas outras, sempre entre aspas e com "…" quando foi cortada. As que já existiam ficam no mesmo formato.
+- **O fato da agenda:** o Google Agenda nunca conectou direto na RXSync; o único adaptador é o do Reservio. A frase errada
+  nasceu no manual daqui em 03/12/2026 (DEC-194), foi ao conhecimento da RXSync em 05/12/2026, saiu de lá em 10/12/2026 e
+  daqui na DEC-516, mas ficou no "pode dizer" das missões, com "conecta" no lugar de "se conecta", e era repetida nas
+  novas. Agora a missão da RXSync que nasce, ou que não acabou, sai com o fato certo; só essa frase muda (o gatilho
+  `pode_dizer_agenda_certa`). A pergunta, a negação, o resto do briefing e a missão encerrada ficam como estavam.
+- **A API oficial e o iClinic:** o Jean aprovou os dois textos em 22/12/2026, às 11h58, e eles entram no manual como estão:
+  "A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do
+  WhatsApp." e "Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou
+  marca na agenda da RXSync." **Muda em parte a DEC-245:** o fato da conexão pode ser dito a quem pergunta. Bloqueio, Meta,
+  banimento e risco do número continuam fora da conversa, também para tranquilizar.
+- **Nada é enviado, solto nem despausado** por este PR.
 
 ## DEC-519 — A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora
 
@@ -5931,7 +5954,8 @@ plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o 
 
 04/12/2026. Decisão do Jean na retomada dos cadastros que pararam no meio no site do RXSync, aplicada no manual do
 RXSync (`manuais/negocio_rxsync.md`, DEC-092):
-- **O número do WhatsApp nunca entra na conversa:** nada de bloqueio, Meta, banimento ou risco, nem para tranquilizar.
+- **O número do WhatsApp nunca entra na conversa** (mudada em parte pela DEC-528: se perguntarem, ela diz que a conexão não
+  é pela API oficial)**:** nada de bloqueio, Meta, banimento ou risco, nem para tranquilizar.
   Se perguntarem, a assistente responde quem escreve para a clínica, no tom da recepção, e o Jean acompanha tudo.
 - **A Implantação completa** (999, opcional) é cobrada junto com a primeira mensalidade e é oferecida a quem tem pouco
   tempo ou prefere receber tudo pronto; a clínica só faz o cadastro inicial e responde às perguntas.
