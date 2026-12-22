@@ -114,6 +114,8 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       const depois = ((w.connections || {})[SINAL] || {}).main || [];
       if (depois.some(o => (o || []).some(x => x.node !== 'Devolver o resultado'))) erro(f, `depois do "${SINAL}", só o "Devolver o resultado" (DEC-405)`);
       const sub = (w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
+      // O trabalho já foi feito: a falha passageira ao devolver o resultado tenta de novo, em vez de virar erro (DEC-525).
+      if ((w.nodes || []).some(n => n.name === 'Devolver o resultado' && !(n.retryOnFail === true && n.maxTries === 3))) erro(f, 'o "Devolver o resultado" tenta 3 vezes (retryOnFail e maxTries, DEC-525)');
       if (sub && !depois.some(o => (o || []).some(x => x.node === 'Devolver o resultado'))) erro(f, `quem é chamado por outro devolve o resultado de antes do sinal ("Devolver o resultado", DEC-405)`);
     }
   }
