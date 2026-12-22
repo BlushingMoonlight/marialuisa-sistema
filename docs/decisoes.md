@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-520**. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 (com o `sql/265`) e a DEC-517 (com o `sql/266`) estão reservadas para os PRs em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 ficou sem uso (era do #225, que passou para a 503); a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-520**. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 (com o `sql/266`) está reservada para o PR em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 ficou sem uso (era do #225, que passou para a 503); a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503).
 
 ## DEC-519 — A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora
@@ -45,6 +45,51 @@ pausada parava também a resposta) **e a DEC-419** (o aviso de quem ficou sem re
 - **A volta:** a abertura e o retorno voltam pela regra de antes; a abertura de quem já conversou com ela na pausa é
   descartada (`ja_em_conversa`); o segurado e a missão pausada à mão continuam parados.
 - **No Merge:** vale para a cerca já pausada, sem comando. Quem escreveu na pausa é respondido pelo 05, na rodada seguinte.
+
+## DEC-516 — A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste
+
+22/12/2026. Ordem do Jean: 47 empresas receberam a abertura por pergunta, e nenhuma se interessou. `sql/265` (travado); trava
+151; workflow 21 (a leitura do contexto e o pedido); os manuais; a L-016. **Muda em parte a DEC-214, a DEC-230, a DEC-270, a
+DEC-347 e a DEC-418**, só na prospecção fria da RXSync: a AVX e quem chega pelo site continuam como estavam. O fluxo:
+[`fluxo/empresa.md`](fluxo/empresa.md), seção 3, e [`fluxo/prospeccao.md`](fluxo/prospeccao.md), seção 6.4. Testes:
+`testes/banco/265_oferta_direta_rxsync.sql` e `testes/n8n/oferta_direta.mjs`.
+
+- **As aberturas:** a A e a B, palavra por palavra como o Jean escreveu, moram na `ml.oferta_direta_texto`. São um balão só; a
+  B é a A com o preço antes de "Quer testar?". O bom dia ou boa tarde é o da hora do envio (a `ml.saudacao_da_hora`, DEC-515).
+- **Elas citam "assistente virtual", e isso não muda o limite fixo:** ali é o produto, não a Maria. A `ml.abertura_vale`
+  recusava a palavra; agora aceita a oferta direta só inteira, com uma palavra a mais ou a menos ela volta a recusar. A
+  Maria continua sem se anunciar como IA na abertura e nunca nega ser IA (DEC-033).
+- **Valem já, sem esperar sair:** a versão nova de um roteiro espera sair numa prospecção antes de a empresa usar (trava 126).
+  Aqui o Jean aprovou o texto exato, e a versão leva a `ml.roteiros.aprovada_em`, que só um `sql/` grava. Todo outro roteiro
+  continua esperando.
+- **A versão nova dos dois roteiros** ("clínicas odontológicas" e "profissionais de saúde que atendem sozinhos") tem as
+  objeções respondidas com fato do manual (preço, agenda, secretária, robô, tempo, informação, outro sistema) e as frases por
+  momento (trava 143). Saíram a pergunta refeita e as objeções que só devolviam pergunta.
+- **A conversa:** a pessoa respondeu qualquer coisa, e a mensagem seguinte já diz o que é, o que resolve e oferece o teste. No
+  máximo uma pergunta, só a que leva ao próximo passo. O banco diz ao 21 se a conversa é da prospecção fria da RXSync
+  (`ml.oferta_direta_da_conversa`), e a regra entra só nela, fora do cache. No "quanto custa?", ela começa pelo Essencial, o
+  da abertura, e não pela ordem dos planos (DEC-132). Continuam: o pedido para parar, o número errado, o "não tenho
+  interesse" (só agradecer), o robô e a resposta automática, o preço só da tabela e a verdade sobre ser IA.
+- **O que estava aberto:** as prospecções destes nichos que não acabaram, também as pausadas, passam ao roteiro novo. As
+  aberturas antigas que ainda não saíram (na fila, retidas ou seguradas uma a uma) ficam com o texto novo, metade A e metade
+  B, no mesmo estado e com o mesmo motivo: nada é solto, nada sai e a pausa da cerca não muda. A de quem já
+  mandou alguma mensagem é descartada (`ja_em_conversa`): ela responde a pessoa, e a abertura não sai depois. Ficam como estavam a que
+  talvez já tenha saído (envio incerto) e a primeira mensagem a quem a empresa indicou.
+- **As outras IAs:** a `nao_vende_cedo` da Revisora ganha a exceção; a Analista mede só quem recebeu a abertura nova, e a
+  escolha e a análise da antiga saem; a Diretora recebe os números da nova à parte (`abertura_nova`), para não parar a frente
+  pelo resultado da que saiu; a Supervisora não orienta a voltar à pergunta. Os totais de sempre não mudam.
+- **Os fatos saem do conhecimento oficial da RXSync** (o `maria/conhecimento.md` do repositório do sistema dela). O manual
+  dizia que o Google Agenda conecta direto, e estava errado: só o Reservio conecta. Do Google Agenda, do Outlook ou do
+  Calendário do Mac dá para trazer a agenda por um arquivo, sem ligar a conta; de outro sistema com página de agendamento, ela
+  manda o link; e a agenda da RXSync vem em todos os planos. **Corrige a DEC-194 e a DEC-201 nesse ponto.** O `sql/265` troca
+  nos roteiros só o trecho antigo do manual que afirmava a conexão (`ml.corrigir_agenda_do_google`), sem tocar em pergunta, em
+  negação nem no resto. Nenhuma missão é reescrita: o manual da RXSync diz que o fato da agenda vence o briefing, o "pode
+  dizer" e o roteiro.
+- **"Falo em nome da RXSync":** a `ml.de_quem` põe o "da" também quando a missão diz só "RXSync" ou "AVX".
+- **A troca do número com a cerca pausada:** a `ml.conferir_troca` não manda o aviso do número novo às prospecções que a cerca
+  segura (DEC-518).
+- **O que fica misturado:** nas prospecções abertas antes, os números da `a` e da `b` são das aberturas antigas, embora o
+  roteiro já mostre as novas; o manual do Projeto avisa.
 
 ## DEC-515 — A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data
 
