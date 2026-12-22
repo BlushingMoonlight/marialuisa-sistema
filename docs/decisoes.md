@@ -10,12 +10,13 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-557 — A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA
 
 22/12/2026. Pedido do orquestrador (saas-standards#88, itens 258 e 255), antes de o Jean retomar as missões pausadas em 11/01. `sql/304` e
-workflows 21 e 30; travas 104 e 159; o fluxo: [`fluxo/orcamento.md`](fluxo/orcamento.md) e [`fluxo/negocios.md`](fluxo/negocios.md),
+workflow 30; travas 104 e 159; o fluxo: [`fluxo/orcamento.md`](fluxo/orcamento.md) e [`fluxo/negocios.md`](fluxo/negocios.md),
 seção 3.18. Teste: `testes/banco/304_pergunta_velha_avisa.sql`. **Muda em parte a DEC-145, a DEC-544 e a DEC-551**.
 
 - **O defeito:** ao retomar uma missão ou soltar uma conversa, a IA respondia a uma pergunta de 20 dias atrás, e a do "libera" também.
 - **A regra:** com mais de 24 horas, contadas da mensagem da pessoa ou do "libera" do Jean, o que for mais novo, ela não responde sozinha. Vale
   por qualquer caminho até o 21: a retomada, a conversa solta, a resposta velha da fila e o 05. A resposta velha que estava na fila sai dela.
+  Vale a qualquer hora: a missão retomada à noite avisa do mesmo jeito.
 - **Um aviso só:** as perguntas esperam 2 minutos sem outra, no máximo 10, e saem juntas, com quantas são, o nome de cada uma e há
   quantos dias. As missões retomadas em seguida vão no mesmo aviso. A mesma pergunta não é avisada duas vezes.
 - **Ele decide:** o recado dele e o "libera" de agora valem, também numa pergunta de 20 dias. Se a pessoa escreveu de novo, a IA responde à

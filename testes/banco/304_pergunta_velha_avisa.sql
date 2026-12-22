@@ -87,7 +87,12 @@ BEGIN
     PERFORM pg_temp.grava(e, 'Aceita sim');
   END LOOP;
 END $f$;
-CREATE FUNCTION pg_temp.passa(p interval) RETURNS void LANGUAGE sql AS $f$ SELECT pg_temp.anda(id, p) FROM ml.contatos $f$;
+CREATE FUNCTION pg_temp.passa(p interval) RETURNS void LANGUAGE sql AS $f$
+  UPDATE ml.mensagens SET criada_em = criada_em - p, enviada_em = enviada_em - p, tentou_em = tentou_em - p, enviando_em = enviando_em - p, sai_depois_de = sai_depois_de - p;
+  UPDATE ml.escaladas SET criada_em = criada_em - p, liberada_em = liberada_em - p, usada_em = usada_em - p;
+  UPDATE ml.contatos SET segurada_em = segurada_em - p WHERE segurada_em IS NOT NULL;
+  UPDATE ml.perguntas_ao_jean SET guardada_em = guardada_em - p;
+  UPDATE ml.missoes SET retomada_em = retomada_em - p WHERE retomada_em IS NOT NULL $f$;
 CREATE FUNCTION pg_temp.respondeu(k bigint, t text, p_min numeric) RETURNS bigint LANGUAGE sql AS $f$
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em, enviada_em)
   SELECT k, c.numero_hmac, 'saida', t, 'texto', 'enviada', now() - make_interval(secs => p_min * 60), now() - make_interval(secs => p_min * 60) FROM ml.contatos c WHERE c.id = k RETURNING id $f$;
@@ -135,6 +140,18 @@ BEGIN
   ASSERT (SELECT count(*) = 1 AND bool_and(acao = 'aviso') FROM saidas), '3: ' || COALESCE((SELECT string_agg(acao || ' ' || texto, ' | ') FROM saidas), '(nada)');
   PERFORM pg_temp.solta(k); INSERT INTO ml.bloqueios (numero_hmac) SELECT numero_hmac FROM ml.contatos WHERE id = k; ASSERT NOT ml.guardar_para_o_jean(e, 'velha'), '3: avisou de quem pediu para sair';
   UPDATE ml.missoes SET estado = 'encerrada' WHERE estado <> 'encerrada';
+  -- Fora da janela da missão (a que só abre daqui a 3 dias), retomada ou solta: o aviso vem do mesmo jeito, a qualquer hora em que o teste rode.
+  FOREACH c IN ARRAY ARRAY['retomada', 'solta'] LOOP
+    n := n + 1; TRUNCATE saidas; k := pg_temp.novo('4' || n); e := pg_temp.fala(k, 'Aceita cartão?', 20 * dia); UPDATE ml.mensagens SET estado = 'sem_resposta_ia' WHERE id = e;
+    UPDATE ml.missoes SET janela = jsonb_build_object('dias', jsonb_build_array(extract(isodow FROM (now() AT TIME ZONE 'America/Sao_Paulo') + interval '3 days')::int), 'inicio', '08:00', 'fim', '19:00')
+    WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
+    ASSERT NOT ml.dentro_da_janela((SELECT mi.janela FROM ml.missoes mi JOIN ml.contatos y ON y.missao_id = mi.id WHERE y.id = k), now()), '3: a janela estava aberta';
+    IF c = 'retomada' THEN PERFORM pg_temp.missao(k, 'pausar'); PERFORM pg_temp.missao(k, 'retomar'); ELSE PERFORM pg_temp.segura(k); PERFORM pg_temp.solta(k); END IF;
+    FOR i IN 1..3 LOOP PERFORM pg_temp.volta(true); PERFORM pg_temp.passa('3 minutes'); END LOOP;
+    SELECT string_agg(acao || ' ' || texto, ' | ') INTO v FROM saidas;
+    ASSERT v = 'aviso perguntas_ao_jean 1. Pergunta de mais de 24 horas, Empresa 4' || n || ' (20 dias)', format('3 (%s, fora da janela): %s', c, COALESCE(v, '(nada)'));
+    PERFORM pg_temp.missao(k, 'encerrar');
+  END LOOP;
 
   -- 4 (item 255). A missão pausada, e só uma automática depois da pergunta comum ou do "libera": na volta, um aviso, e nada sai à pessoa.
   FOREACH c IN ARRAY ARRAY['pergunta', 'libera antes', 'libera depois'] LOOP
@@ -189,7 +206,7 @@ BEGIN
   -- As 15, uma por minuto, com o 22 entre elas.
   FOR s IN 1..15 LOOP PERFORM ml.comando_pausar_missao(mi[s], 'retomar', false, '{}', NULL); PERFORM pg_temp.volta(false); PERFORM pg_temp.passa('1 minute'); END LOOP;
   -- O 05 na hora cheia, e mais de 1 hora de fila, até o 05 seguinte.
-  PERFORM pg_temp.volta(true); FOR s IN 1..40 LOOP PERFORM pg_temp.passa('2 minutes'); PERFORM pg_temp.volta(s = 30); END LOOP;
+  PERFORM pg_temp.volta(true); FOR s IN 1..15 LOOP PERFORM pg_temp.passa('5 minutes'); PERFORM pg_temp.volta(s = 12); END LOOP;
   FOR v IN SELECT format('%s | %s | conversas %s | mensagens %s | pessoas %s', x.tipo, CASE WHEN x.tipo = 'abertura' THEN '' WHEN x.idade < interval '24 hours' THEN 'menos de 24 h' ELSE 'mais de 24 h' END,
              count(DISTINCT x.contato), count(z.contato), count(DISTINCT z.contato)) FROM massa x LEFT JOIN saidas z ON z.contato = x.contato AND z.acao = 'enviar' GROUP BY x.tipo, x.idade < interval '24 hours' ORDER BY 1
   LOOP RAISE INFO '%', v; END LOOP;

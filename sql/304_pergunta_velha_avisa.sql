@@ -1,6 +1,6 @@
 -- 304_pergunta_velha_avisa.sql — A pergunta de mais de 24 horas não é respondida sozinha: o Jean é avisado, num aviso só por retomada
 -- (DEC-557; travas 104 e 159). E a pergunta, ou o "libera", com só uma automática da empresa depois também vira aviso.
--- Quem usa: o 21 (ml.contexto_da_resposta, ml.guardar_para_o_jean, ml.calar_resposta_automatica), o 22 (ml.reler_quentes,
+-- Quem usa: o 21 (ml.contexto_da_resposta, que agora também grava, e ml.calar_resposta_automatica), o 22 (ml.reler_quentes,
 --   ml.conferir_recados_do_jean), o 05 (ml.retomar_sem_resposta_ia) e o gatilho da retomada em ml.missoes.
 -- Pode rodar de novo: sim.
 -- Apaga dado: não; tira da lista o aviso dado há mais de 90 dias. Não muda dado nenhum ao ser aplicado.
@@ -138,7 +138,7 @@ CREATE TRIGGER velhas_na_retomada AFTER UPDATE OF estado ON ml.missoes FOR EACH 
 -- ---------- 3. O 21, por qualquer caminho ----------
 CREATE OR REPLACE FUNCTION ml.contexto_da_resposta(p_mensagem bigint, p_contato bigint)
 RETURNS jsonb
-LANGUAGE plpgsql STABLE
+LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
@@ -174,7 +174,11 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fora_de_missao');
   END IF;
   -- A pergunta (ou o "libera" dela) de mais de 24 horas: ela não responde sozinha, e o Jean decide (DEC-557). Vale por qualquer caminho.
-  IF p_mensagem IS NOT NULL AND ml.pergunta_velha(m.id) THEN RETURN jsonb_build_object('ok', false, 'motivo', 'pergunta_velha'); END IF;
+  -- O aviso é guardado aqui mesmo, e não num nó do 21: quem para a resposta guarda o aviso.
+  IF p_mensagem IS NOT NULL AND ml.pergunta_velha(m.id) THEN
+    PERFORM ml.guardar_para_o_jean(m.id, 'velha');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'pergunta_velha');
+  END IF;
   v_manual := ml.ler_manual(mi.papel);
   IF v_manual IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_manual'); END IF;
   -- Na prospecção, a base de vendas e o manual do negócio vão junto (DEC-128), quando existem.

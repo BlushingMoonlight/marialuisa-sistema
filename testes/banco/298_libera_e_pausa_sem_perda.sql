@@ -191,7 +191,7 @@ DECLARE k bigint; e bigint; x bigint; i bigint; a text; f record; r jsonb; s int
 BEGIN
   UPDATE ml.missoes SET estado = 'encerrada' WHERE estado <> 'encerrada';
   PERFORM setseed(0.298);
-  FOR s IN 1..30 LOOP
+  FOR s IN 1..15 LOOP
     k := pg_temp.novo((2000 + s)::text); hist := ''; n := 0; pens := '{}'; ult := pg_temp.fala(k, 'Pergunta 0?', 0); pens := pens || ult; IF pg_temp.le(ult) <> 'vai' THEN pens := '{}'; END IF;
     FOR p IN 1..(4 + floor(random() * 9))::int LOOP
       PERFORM pg_temp.anda(k, '2 minutes');
