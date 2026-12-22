@@ -3,7 +3,8 @@ name: Cópia diária do n8n
 # Todo dia, e quando o Claude pede uma cópia nova (mudando .github/backup-agora), lê todos os workflows pela API do n8n
 # e grava um arquivo por workflow em n8n/, num commit [backup] na main (DEC-059), com o caminho de cada gatilho trocado
 # pelo marcador (DEC-071). Antes, confere as publicações desde a última cópia, para não gravar uma versão velha por cima
-# de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
+# de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Com uma publicação mais nova na fila
+# ou rodando, sai verde sem copiar, e a próxima copia (DEC-536). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
 # ar) e fica vermelha; o vigia desliga o que for perigoso.
 # Por que essa frequência: uma vez por dia basta para o git ter o que está no ar, e o pedido de cópia nova cobre o resto;
 # fica como estava (ADR 0016, DEC-269).
@@ -43,17 +44,21 @@ jobs:
         with:
           node-version: 22
       - name: Conferir as publicações no n8n
+        id: publicacao
         env:
           IGNORAR: ${{ inputs.ignorar_publicacao }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/conferir_publicacao.mjs
       - name: Copiar workflows do n8n
+        if: steps.publicacao.outputs.esperar != 'true'
         run: node scripts/backup_n8n.mjs
       - name: Conferir a cópia (grava mesmo se reprovar)
         id: conferir
+        if: steps.publicacao.outputs.esperar != 'true'
         continue-on-error: true
         run: node scripts/conferir_n8n.mjs
       - name: Guardar no repositório
+        if: steps.publicacao.outputs.esperar != 'true'
         run: |
           git config user.name "ml-backup"
           git config user.email "ml-backup@users.noreply.github.com"

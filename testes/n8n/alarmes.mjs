@@ -16,7 +16,7 @@ const aviso = (evento, detalhe = '', antes = {}) => new Function('$', '$input', 
 caso('o 30: a rota vem do banco, uma vez por aviso, e a volta é lida antes de ela marcar', () => {
   const q = no(w30, 'Ver o canal').parameters.query;
   assert.equal((q.match(/ml\.rota_do_aviso\(/g) || []).length, 1);
-  assert.match(q, /FROM \(SELECT ml\.rota_do_aviso\(\$1, left\(\$3, 300\)\) AS r OFFSET 0\) r;$/);
+  assert.match(q, /FROM \(SELECT ml\.rota_do_aviso\(\$1, left\(\$3, 300\), NULLIF\(\$2::text, ''\)::bigint\) AS r OFFSET 0\) r;$/);
   assert.match(no(w30, 'Ler o nome da missão').parameters.query, /ml\.alarmes_da_volta\(\$2\) AS volta/);
   assert.deepEqual(liga(w30, 'Ver o canal', 1), ['Mandar por e-mail', 'Mandar pelo WhatsApp (banco fora)']);
   assert.equal(no(w30, 'Mandar pelo WhatsApp (banco fora)').onError, 'continueRegularOutput');
@@ -26,6 +26,16 @@ caso('o 30: o número voltou diz quando caiu e o que só foi por e-mail', () => 
   assert.equal(aviso('numero_voltou', '', { volta: { caiu: 'hoje às 10h05', guardados: [{ evento: 'ia_parada', n: 1 }, { evento: 'envio_incerto', n: 3 }, { evento: 'constructor', n: 1 }] } }),
     'O meu número voltou. Ele tinha caído hoje às 10h05. O que estava esperando sai agora, com as travas de sempre. Enquanto eu estava fora, te mandei por e-mail, a IA parou; uma mensagem pode não ter saído (3 vezes); um alarme do sistema.');
   assert.match(aviso('numero_caiu'), /te digo também pelo WhatsApp/);
+});
+caso('o 22 e o 30: as mensagens que pararam em sequência viram um aviso só, com a quantidade', () => {
+  const w22 = ler('22 - Conversas - Enviar');
+  assert.match(no(w22, 'Ver os envios presos').parameters.query, /FROM ml\.envios_presos\(\) p\nUNION ALL SELECT a\.evento, a\.missao_id, a\.detalhe FROM ml\.envios_para_avisar\(\) a;$/);
+  const v = no(w22, 'Avisar: envio incerto').parameters.workflowInputs.value, com = (k, j) => new Function('$json', 'return ' + v[k].replace(/^=\{\{/, '').replace(/\}\}$/, ''))(j);
+  assert.equal(com('evento', { evento: 'falha_no_envio' }), 'falha_no_envio'); assert.equal(com('evento', { evento: 'envio_incerto' }), 'envio_incerto');
+  assert.equal(com('detalhe', { detalhe: 'juntos 2 1' }), 'juntos 2 1');
+  assert.match(aviso('envio_incerto', 'juntos 3 1'), /^4 mensagens minhas tiveram problema no envio, em sequência\. 3 podem ter chegado ou não, .*, e uma o WhatsApp recusou três vezes\. /);
+  assert.match(aviso('falha_no_envio', 'juntos 0 2'), /^2 mensagens minhas .*\. 2 o WhatsApp recusou três vezes\. /);
+  assert.equal(aviso('envio_incerto', 'juntos 1 0'), aviso('envio_incerto', '')); assert.equal(aviso('falha_no_envio', 'juntos 0 1'), aviso('falha_no_envio', ''));
 });
 caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);
@@ -50,11 +60,16 @@ caso('o 01: o banco que caiu avisa uma vez, e uma quando volta; a falha do 30 va
   assert.match(m.text, /^Deu uma falha no 30, .* no nó Montar o aviso\. .* aqui e por e-mail\.$/);
 });
 caso('o 34: a última rodada de cada rotina e desde quando falha, sem o que é de terceiro', () => {
-  const r = (path, conclusion, h, head_branch = 'main') => ({ path: '.github/workflows/' + path, conclusion, head_branch, updated_at: `2026-12-22T${h}:00:00Z`, display_title: 'segredo', actor: { login: 'x' } });
+  const r = (path, conclusion, h, head_branch = 'main') => ({ path: '.github/workflows/' + path, conclusion, head_branch, status: 'completed', updated_at: `2026-12-22T${h}:00:00Z`, display_title: 'segredo', actor: { login: 'x' } });
   const separar = j => JSON.parse(new Function('$input', no(w34, 'Separar as quatro rotinas').parameters.jsCode)(mk(j))[0].json.acoes);
   assert.deepEqual(separar({ workflow_runs: [r('vigiar.yml', 'failure', '12'), r('vigiar.yml', 'cancelled', '13'), r('vigiar.yml', 'failure', '11'), r('vigiar.yml', 'success', '10'), r('vigiar.yml', 'failure', '09'),
     r('backup.yml@refs/heads/main', 'success', '09'), r('publicar.yml', 'failure', '12', 'outro'), r('verificar.yml', 'failure', '12')] }),
-  [{ nome: 'backup', ok: true, desde: '' }, { nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z' }]);
+  [{ nome: 'backup', ok: true, desde: '', seguidas: 0 }, { nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z', seguidas: 2 }]);
+  // A publicação que falhou só conta sem outra verde, na fila ou rodando depois.
+  const pub = resto => separar({ workflow_runs: [r('publicar.yml', 'failure', '12'), ...resto] });
+  assert.deepEqual(pub([]), [{ nome: 'publicar', ok: false, desde: '2026-12-22T12:00:00Z', seguidas: 1 }]);
+  assert.equal(pub([r('publicar.yml', 'success', '13')])[0].ok, true);
+  for (const status of ['queued', 'in_progress', 'pending', 'waiting']) assert.deepEqual(pub([{ ...r('publicar.yml', null, '13'), status }]), [], status);
   for (const j of [{ error: 'x' }, {}, { workflow_runs: 'x' }]) assert.deepEqual(separar(j), []);
 });
 caso('o 34 só lê a lista das rodadas, sem credencial; qualquer outra coisa é recusada', () => {

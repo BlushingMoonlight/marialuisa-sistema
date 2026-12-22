@@ -3,7 +3,8 @@
 // workflow ou trocou um caminho no próprio push; a que não terminou para sempre. Execuções inventadas, sem rede.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/copia.mjs
 import assert from 'node:assert/strict';
-import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde } from '../../scripts/conferir_publicacao.mjs';
+import fs from 'node:fs';
+import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde, soFaltaTerminar, ultimaCopia, PASSO_DE_COPIAR } from '../../scripts/conferir_publicacao.mjs';
 
 let n = 0;
 const caso = async (nome, f) => { await f(); n++; console.log('✅ ' + nome); };
@@ -37,6 +38,25 @@ await caso('a que ainda não terminou para a cópia, mesmo com uma verde depois'
   const l = [ex(1, 1, null, { status: 'in_progress' }), ex(2, 2, 'success')];
   assert.deepEqual(aConferir(l, DESDE), []);
   assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, semNada, lerSoValor))), [1]);
+});
+await caso('a cancelada com outra mais nova na fila ou rodando não reprova a cópia: ela espera, sem copiar (DEC-536)', async () => {
+  const falta = l => soFaltaTerminar(travas(l, DESDE));
+  for (const status of ['queued', 'in_progress', 'pending']) assert.equal(falta([ex(1, 1, 'cancelled'), ex(2, 2, 'cancelled'), ex(3, 3, null, { status })]), true, status);
+  assert.equal(falta([ex(1, 1, null, { status: 'queued' })]), true, 'só a na fila');
+  assert.equal(falta([ex(1, 1, 'cancelled')]), false, 'a cancelada sem outra depois');
+  assert.equal(falta([ex(1, 1, null, { status: 'in_progress' }), ex(2, 2, 'cancelled')]), false, 'a cancelada é a mais nova');
+  assert.equal(falta([ex(1, 1, 'failure'), ex(2, 2, null, { status: 'queued' })]), false, 'a que falhou continua vermelha');
+  assert.equal(falta([]), false);
+});
+await caso('a cópia que só esperou não conta como a última cópia (DEC-536)', async () => {
+  const passos = { 1: 'success', 2: 'skipped', 3: 'skipped' }, ler = async id => [{ name: 'Conferir', conclusion: 'success' }, { name: PASSO_DE_COPIAR, conclusion: passos[id] }];
+  const l = [ex(3, 3, 'success'), ex(2, 2, 'success'), ex(1, 1, 'success')];
+  assert.equal(await ultimaCopia(l, ler), l[2].created_at);
+  assert.equal(await ultimaCopia(l.slice(0, 2), ler), '');
+  const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8');
+  assert.ok(y.includes('- name: ' + PASSO_DE_COPIAR + '\n'), 'o nome do passo mudou');
+  for (const p of [PASSO_DE_COPIAR, 'Conferir a cópia (grava mesmo se reprovar)', 'Guardar no repositório'])
+    assert.match(y.slice(y.indexOf('- name: ' + p)).split('- name: ')[1], /if: steps\.publicacao\.outputs\.esperar != 'true'/, p);
 });
 await caso('a cancelada cujo push apagou um workflow de n8n/ continua parando a cópia', async () => {
   const l = [ex(1, 1, 'success'), ex(2, 2, 'cancelled'), ex(3, 3, 'success')];

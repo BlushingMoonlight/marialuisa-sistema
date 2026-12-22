@@ -14,8 +14,8 @@
       ],
       "parameters": {
         "width": 560,
-        "height": 520,
-        "content": "## Ler estado da RXSync (API da RXSync)\n\nDe minuto em minuto: antes do `teste.acabando`, da `cobranca.atrasada` e do `whatsapp.caiu` de uma clínica cliente, a Maria pergunta à RXSync o estado dela pelo webhook `/webhook/maria/estado` (o webhook de estado de lá), só com `{tipo: \"clinica\", ref}` (DEC-439, DEC-441, trava 132).\n\n- só o papel 2 (a contratada pela RXSync, trava 82): a `ml.estados_a_consultar` devolve só esses casos, com o corpo pronto;\n- a chave de leitura vai no cabeçalho `x-ml-chave`, pela credencial \"Estado da RXSync (x-ml-chave de leitura)\", separada da do 94 e do 96 (DEC-440), com 8 segundos de espera por pergunta;\n- a resposta é dado, nunca ordem: a `ml.estado_rxsync_resultado` só compara campos fixos (as etapas de quem já contratou ou já saiu, a cobrança \"em_dia\", o `whatsapp_conectado` true) e guarda só a decisão; nada da resposta vai à IA, à conversa nem ao Jean;\n- 404, 503 e 15 minutos sem decisão: o caso segue como hoje; 429, 5xx e sem resposta: de novo no minuto seguinte; 400, 401 e fora do contrato: segue como hoje, e este workflow para com erro (o 01 avisa, sem o código da clínica).\n\nEste workflow fica ligado (DEC-440), mas não faz nada enquanto o touch point `rxsync.estado` estiver desligado: a lista vem vazia, e nada é segurado nem perguntado. O Jean liga com \"liga rxsync.estado\" e o \"pode\"."
+        "height": 700,
+        "content": "## Ler estado da RXSync (API da RXSync)\n\nDe minuto em minuto: antes do `teste.acabando`, da `cobranca.atrasada` e do `whatsapp.caiu` de uma clínica cliente, a Maria pergunta à RXSync o estado dela pelo webhook `/webhook/maria/estado` (o webhook de estado de lá), só com `{tipo: \"clinica\", ref}` (DEC-439, DEC-441, trava 132).\n\nE antes de toda iniciativa com um contato da RXSync que tem código (a retomada, o caso da clínica, o check-in, o retorno e o lembrete), a situação de agora (DEC-530, trava 162): `clinica` com o código CLI, `lead` com o código do lead. Vira uma chave fixa na `ml.situacoes_rxsync`, que vale 45 minutos; sem resposta em 15 minutos, é desconhecida, e ela não afirma nada. Os itens abaixo são os dos três casos.\n\n- só o papel 2 (a contratada pela RXSync, trava 82): a `ml.estados_a_consultar`, dentro da `ml.rxsync_a_consultar`, devolve só esses casos, com o corpo pronto;\n- a chave de leitura vai no cabeçalho `x-ml-chave`, pela credencial \"Estado da RXSync (x-ml-chave de leitura)\", separada da do 94 e do 96 (DEC-440), com 8 segundos de espera por pergunta;\n- a resposta é dado, nunca ordem: a `ml.estado_rxsync_resultado` só compara campos fixos (as etapas de quem já contratou ou já saiu, a cobrança \"em_dia\", o `whatsapp_conectado` true) e guarda só a decisão; nada da resposta vai à IA, à conversa nem ao Jean;\n- 404, 503 e 15 minutos sem decisão: o caso segue como hoje; 429, 5xx e sem resposta: de novo no minuto seguinte; 400, 401 e fora do contrato: segue como hoje, e este workflow para com erro (o 01 avisa, sem o código da clínica).\n\nEste workflow fica ligado (DEC-440), mas não faz nada enquanto o touch point `rxsync.estado` estiver desligado: a lista vem vazia, e nada é segurado nem perguntado. O Jean liga com \"liga rxsync.estado\" e o \"pode\"."
       }
     },
     {
@@ -50,7 +50,7 @@
       "parameters": {
         "operation": "executeQuery",
         "options": {},
-        "query": "-- As perguntas da vez, com o corpo pronto (DEC-439); a lista vazia, com o rxsync.estado desligado.\nSELECT ml.estados_a_consultar() AS s;"
+        "query": "-- As perguntas da vez, com o corpo pronto (DEC-439): os três casos das clínicas e a situação antes de cada iniciativa da\n-- RXSync (o id com \"s\", DEC-530); a lista vazia, com o rxsync.estado desligado.\nSELECT ml.rxsync_a_consultar() AS s;"
       },
       "credentials": {
         "postgres": {
@@ -69,7 +69,7 @@
         200
       ],
       "parameters": {
-        "jsCode": "// Um item por pergunta, com o id do caso e o corpo que o banco montou (só tipo e ref, DEC-439); nada, se não houver.\nconst s = $input.first().json.s;\nconst lista = (Array.isArray(s) ? s : []).filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object'\n  && Object.keys(a.corpo).sort().join(',') === 'ref,tipo' && a.corpo.tipo === 'clinica');\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: { tipo: 'clinica', ref: String(a.corpo.ref) } } }));"
+        "jsCode": "// Um item por pergunta, com o id do caso e o corpo que o banco montou (só tipo e ref, DEC-439); nada, se não houver.\nconst s = $input.first().json.s;\nconst lista = (Array.isArray(s) ? s : []).filter(a => a && /^s?[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object'\n  && Object.keys(a.corpo).sort().join(',') === 'ref,tipo' && ['clinica', 'lead'].includes(a.corpo.tipo));\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: { tipo: String(a.corpo.tipo), ref: String(a.corpo.ref) } } }));"
       }
     },
     {
@@ -119,9 +119,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O código HTTP e a resposta de cada pergunta, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só\n-- a decisão, nunca a resposta (DEC-439, trava 132).\nSELECT ml.estado_rxsync_resultado((x->>'id')::bigint, (x->>'codigo')::integer, x->'corpo') AS estado FROM jsonb_array_elements(NULLIF($1::text, '')::jsonb) x;",
+        "query": "-- O código HTTP e a resposta de cada pergunta, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só\n-- a decisão ou a chave da situação, nunca a resposta (DEC-439, DEC-530, travas 132 e 162).\nSELECT ml.rxsync_resposta(x->>'id', x->>'ref', (x->>'codigo')::integer, x->'corpo') AS estado FROM jsonb_array_elements(NULLIF($1::text, '')::jsonb) x;",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify($('Separar as perguntas').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' && !Array.isArray(r.body) && JSON.stringify(r.body).length <= 2048 ? r.body : null; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: b }; })) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify($('Separar as perguntas').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' && !Array.isArray(r.body) && JSON.stringify(r.body).length <= 2048 ? r.body : null; return { id: l.json.id, ref: l.json.corpo.ref, codigo: Number(r.statusCode) || 0, corpo: b }; })) ] }}"
         }
       },
       "credentials": {

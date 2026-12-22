@@ -12,7 +12,7 @@
         -240
       ],
       "parameters": {
-        "content": "## Vigiar as rotinas do GitHub (34)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
+        "content": "## Vigiar as rotinas do GitHub (34)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos (o vigia e a conferência do ar, só com 2 falhas seguidas; a publicação, só sem outra na fila, rodando ou verde depois) vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
         "height": 360,
         "width": 520
       }
@@ -50,7 +50,7 @@
       "alwaysOutputData": true,
       "parameters": {
         "method": "GET",
-        "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&status=completed&per_page=100",
+        "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100",
         "options": {
           "timeout": 20000
         }
@@ -66,7 +66,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// De cada rotina, a última rodada que terminou e, se falhou, desde quando falha sem uma boa no meio. A cancelada e a pulada\n// não contam. Só o nome do arquivo, o resultado e a hora passam daqui (o título do commit e o autor, nunca). Sem resposta do\n// GitHub, a lista vai vazia, e o banco não avisa nada.\nconst j = $input.first().json || {};\nconst rodadas = (Array.isArray(j.workflow_runs) ? j.workflow_runs : []).filter(r => r && r.head_branch === 'main' && ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));\nconst acoes = [];\nfor (const nome of ['backup', 'publicar', 'vigiar', 'no-ar']) {\n  const suas = rodadas.filter(r => String(r.path || '').split('@')[0] === '.github/workflows/' + nome + '.yml')\n    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));\n  if (!suas.length) continue;\n  let desde = '';\n  for (const r of suas) { if (r.conclusion === 'success') break; desde = String(r.updated_at || ''); }\n  acoes.push({ nome, ok: !desde, desde });\n}\nreturn [{ json: { acoes: JSON.stringify(acoes) } }];\n"
+        "jsCode": "// De cada rotina, a última rodada que terminou e, se falhou, desde quando falha e quantas seguidas, sem uma boa no meio. A\n// cancelada e a pulada não contam. A publicação com outra na fila ou rodando espera a próxima vez: a de agora cobre a que falhou. Só o nome do arquivo, o resultado e a hora passam daqui (o título do commit e o autor, nunca). Sem resposta do\n// GitHub, a lista vai vazia, e o banco não avisa nada.\nconst j = $input.first().json || {};\nconst daMain = (Array.isArray(j.workflow_runs) ? j.workflow_runs : []).filter(r => r && r.head_branch === 'main');\nconst rodadas = daMain.filter(r => ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));\nconst acoes = [];\nfor (const nome of ['backup', 'publicar', 'vigiar', 'no-ar']) {\n  const dela = r => String(r.path || '').split('@')[0] === '.github/workflows/' + nome + '.yml';\n  if (nome === 'publicar' && daMain.some(r => dela(r) && r.status !== 'completed')) continue;\n  const suas = rodadas.filter(dela)\n    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));\n  if (!suas.length) continue;\n  let desde = '', seguidas = 0;\n  for (const r of suas) { if (r.conclusion === 'success') break; desde = String(r.updated_at || ''); seguidas++; }\n  acoes.push({ nome, ok: !desde, desde, seguidas });\n}\nreturn [{ json: { acoes: JSON.stringify(acoes) } }];\n"
       }
     },
     {

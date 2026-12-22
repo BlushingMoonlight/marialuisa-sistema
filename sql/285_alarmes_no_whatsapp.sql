@@ -7,6 +7,7 @@
 -- O que é:
 --   - ml.alarmes: cada alarme aberto, para avisar uma vez e dizer quando voltou.
 --   - ml.alarmes_guardados: o alarme que tocou com o número dela fora do ar: o e-mail vai na hora, e o WhatsApp quando voltar.
+--   - ml.envios_a_avisar: as mensagens que não saíram, ou podem não ter saído, à espera de virar um aviso só (o 22).
 --   - ml.alarme_do_aviso: a lista fechada dos alarmes, e se o aviso abre, fecha ou é de uma vez só.
 --   - ml.rota_do_aviso: por onde cada aviso vai. O que não é alarme nem coisa técnica segue como antes.
 -- Apaga dado: não no ar. Daqui em diante, o alarme que voltou há mais de 90 dias e o guardado já dito há 30 saem sozinhos.
@@ -44,6 +45,19 @@ COMMENT ON COLUMN ml.alarmes_guardados.evento IS 'O evento do 30.';
 COMMENT ON COLUMN ml.alarmes_guardados.criado_em IS 'Quando tocou.';
 COMMENT ON COLUMN ml.alarmes_guardados.dito_em IS 'Quando foi dito no WhatsApp.';
 
+CREATE TABLE IF NOT EXISTS ml.envios_a_avisar (
+  id        bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  evento    text        NOT NULL CHECK (evento IN ('envio_incerto', 'falha_no_envio')),
+  missao_id bigint,
+  criado_em timestamptz NOT NULL DEFAULT now(),
+  dito_em   timestamptz
+);
+COMMENT ON TABLE  ml.envios_a_avisar IS 'As mensagens que não saíram, ou podem não ter saído, à espera do aviso ao Jean, que junta as da sequência num só (DEC-536). Sem contato nem texto.';
+COMMENT ON COLUMN ml.envios_a_avisar.evento IS 'envio_incerto (pode ter saído) ou falha_no_envio (o WhatsApp recusou 3 vezes).';
+COMMENT ON COLUMN ml.envios_a_avisar.missao_id IS 'A missão da mensagem, só para o aviso dizer o nome dela.';
+COMMENT ON COLUMN ml.envios_a_avisar.criado_em IS 'Quando aconteceu.';
+COMMENT ON COLUMN ml.envios_a_avisar.dito_em IS 'Quando entrou num aviso; vazio, espera.';
+
 -- ---------- 2. A lista dos alarmes ----------
 CREATE OR REPLACE FUNCTION ml.alarme_do_aviso(p_evento text, p_detalhe text)
 RETURNS jsonb
@@ -77,12 +91,12 @@ $fn$;
 COMMENT ON FUNCTION ml.alarme_do_aviso(text, text) IS 'O aviso é um alarme (DEC-536, trava 167)? A chave do problema e se abre, fecha ou é de uma vez só; vazio, não é alarme.';
 
 -- ---------- 3. Por onde vai ----------
-CREATE OR REPLACE FUNCTION ml.rota_do_aviso(p_evento text, p_detalhe text)
+CREATE OR REPLACE FUNCTION ml.rota_do_aviso(p_evento text, p_detalhe text, p_missao bigint DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE a jsonb := ml.alarme_do_aviso(p_evento, p_detalhe); v_canal text := ml.canal_do_aviso(); v_det text; n integer;
+DECLARE a jsonb := ml.alarme_do_aviso(p_evento, p_detalhe); v_canal text := ml.canal_do_aviso(); v_det text; n integer; v_juntos integer := 1;
   c_registro CONSTANT jsonb := '{"canal": "email", "nos_dois": false, "so_registro": true}';
 BEGIN
   IF a IS NULL THEN
@@ -99,18 +113,25 @@ BEGIN
     END IF;
     RETURN jsonb_build_object('canal', ml.canal_do_aviso(p_evento, p_detalhe), 'nos_dois', ml.aviso_nos_dois(p_evento, p_detalhe), 'so_registro', false);
   END IF;
+  -- As mensagens que não saíram, ou podem não ter saído, em sequência: esperam 2 minutos sem outra (no máximo 10) e viram um
+  -- aviso só, com a quantidade (ml.envios_para_avisar, pelo 22).
+  IF p_evento IN ('envio_incerto', 'falha_no_envio') THEN
+    IF COALESCE(p_detalhe, '') !~ '^juntos [0-9]{1,6} [0-9]{1,6}$' THEN
+      INSERT INTO ml.envios_a_avisar (evento, missao_id) VALUES (p_evento, p_missao);
+      RETURN c_registro;
+    END IF;
+    v_juntos := split_part(p_detalhe, ' ', 2)::integer + split_part(p_detalhe, ' ', 3)::integer;
+  END IF;
+  DELETE FROM ml.envios_a_avisar WHERE dito_em < now() - interval '30 days';
   DELETE FROM ml.alarmes WHERE voltou_em < now() - interval '90 days';
   DELETE FROM ml.alarmes_guardados WHERE dito_em < now() - interval '30 days';
   IF a->>'fase' = 'abre' THEN
     INSERT INTO ml.alarmes (chave, evento) VALUES (a->>'chave', p_evento)
-    ON CONFLICT (chave) WHERE voltou_em IS NULL DO UPDATE SET vezes = ml.alarmes.vezes + 1 RETURNING vezes INTO n;
-    -- Já avisado, e ainda não voltou: não repete. Menos a falha técnica que continuava e agora pode ter deixado alguém para
-    -- trás (a ml.registrar_falha a dá como nova, DEC-525): essa avisa uma vez.
-    IF n > 1 THEN
-      IF p_evento <> 'falha' THEN RETURN c_registro; END IF;
-      UPDATE ml.alarmes SET evento = 'falha' WHERE chave = a->>'chave' AND voltou_em IS NULL AND evento = 'falha_continua';
-      IF NOT FOUND THEN RETURN c_registro; END IF;
-    END IF;
+    ON CONFLICT (chave) WHERE voltou_em IS NULL DO UPDATE SET vezes = ml.alarmes.vezes + 1, evento = EXCLUDED.evento,
+      aberto_em = CASE WHEN EXCLUDED.evento = 'numero_caiu' THEN EXCLUDED.aberto_em ELSE ml.alarmes.aberto_em END RETURNING vezes INTO n;
+    -- Já avisado, e ainda não voltou: não repete. Menos a falha nova que pode ter deixado alguém para trás (a
+    -- ml.registrar_falha só a dá como nova uma vez, DEC-525) e o número que caiu (o 04 só avisa quando muda): sempre avisam.
+    IF n > 1 AND p_evento NOT IN ('falha', 'numero_caiu') THEN RETURN c_registro; END IF;
   ELSIF a->>'fase' = 'fecha' THEN
     UPDATE ml.alarmes SET voltou_em = now() WHERE chave = a->>'chave' AND voltou_em IS NULL;
     GET DIAGNOSTICS n = ROW_COUNT;
@@ -122,12 +143,28 @@ BEGIN
     IF p_evento = 'numero_voltou' THEN UPDATE ml.alarmes_guardados SET dito_em = now() WHERE dito_em IS NULL; END IF;
   ELSIF p_evento <> 'numero_caiu' THEN
     -- O número dela fora do ar: o e-mail agora, e o WhatsApp junto do "o número voltou".
-    INSERT INTO ml.alarmes_guardados (evento) VALUES (p_evento);
+    INSERT INTO ml.alarmes_guardados (evento) SELECT p_evento FROM generate_series(1, LEAST(GREATEST(v_juntos, 1), 500));
   END IF;
   RETURN jsonb_build_object('canal', v_canal, 'nos_dois', true, 'so_registro', false);
 END
 $fn$;
-COMMENT ON FUNCTION ml.rota_do_aviso(text, text) IS 'Workflow 30: por onde o aviso vai (DEC-536, trava 167): o alarme, por e-mail e WhatsApp, uma vez, e outra quando volta; a falha técnica isolada, só no registro; o resto, como antes. Com o número fora, o e-mail na hora e o WhatsApp na volta.';
+COMMENT ON FUNCTION ml.rota_do_aviso(text, text, bigint) IS 'Workflow 30: por onde o aviso vai (DEC-536, trava 167): o alarme, por e-mail e WhatsApp, uma vez, e outra quando volta; a falha técnica isolada, só no registro; o resto, como antes. Com o número fora, o e-mail na hora e o WhatsApp na volta.';
+
+CREATE OR REPLACE FUNCTION ml.envios_para_avisar(p_agora timestamptz DEFAULT now())
+RETURNS TABLE (evento text, missao_id bigint, detalhe text)
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- A sequência acabou (2 minutos sem outra) ou já dura 10 minutos. O nome da missão só quando é uma só.
+  WITH hora AS (SELECT 1 FROM ml.envios_a_avisar x WHERE x.dito_em IS NULL
+                HAVING max(x.criado_em) <= p_agora - interval '2 minutes' OR min(x.criado_em) <= p_agora - interval '10 minutes'),
+  ditas AS (UPDATE ml.envios_a_avisar x SET dito_em = now() WHERE x.dito_em IS NULL AND EXISTS (SELECT 1 FROM hora) RETURNING x.evento, x.missao_id)
+  SELECT CASE WHEN count(*) FILTER (WHERE d.evento = 'envio_incerto') > 0 THEN 'envio_incerto' ELSE 'falha_no_envio' END,
+    CASE WHEN count(DISTINCT COALESCE(d.missao_id, 0)) = 1 THEN min(d.missao_id) END,
+    'juntos ' || count(*) FILTER (WHERE d.evento = 'envio_incerto') || ' ' || count(*) FILTER (WHERE d.evento = 'falha_no_envio')
+  FROM ditas d HAVING count(*) > 0;
+$fn$;
+COMMENT ON FUNCTION ml.envios_para_avisar(timestamptz) IS 'Workflow 22, a cada rodada (DEC-536): as mensagens que não saíram, ou podem não ter saído, em sequência, num aviso só, com a quantidade de cada tipo.';
 
 CREATE OR REPLACE FUNCTION ml.alarmes_da_volta(p_evento text)
 RETURNS jsonb
@@ -166,15 +203,17 @@ RETURNS TABLE (evento text, detalhe text)
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- Cada rotina, com a última rodada e, se falhou, desde quando falha. Não voltou sozinha: 45 minutos ou mais de falha. A
+  -- Cada rotina, com a última rodada e, se falhou, desde quando falha e quantas seguidas. Não voltou sozinha: 45 minutos ou
+  -- mais de falha e, no vigia e na conferência do ar (que rodam várias vezes por dia), 2 falhas seguidas ou mais. A
   -- volta só da que já foi avisada (o 30 abre e fecha o alarme).
   SELECT CASE WHEN x.ok = 'true' THEN 'acao_voltou' ELSE 'acao_falhou' END, x.nome
-  FROM (SELECT i->>'nome' AS nome, i->>'ok' AS ok, i->>'desde' AS desde
+  FROM (SELECT i->>'nome' AS nome, i->>'ok' AS ok, i->>'desde' AS desde, i->>'seguidas' AS seguidas
         FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_acoes) = 'array' THEN p_acoes ELSE '[]'::jsonb END) i) x
   WHERE x.nome IN ('backup', 'publicar', 'vigiar', 'no-ar')
     AND CASE WHEN x.ok = 'true' THEN EXISTS (SELECT 1 FROM ml.alarmes a WHERE a.chave = 'acao:' || x.nome AND a.voltou_em IS NULL)
              WHEN x.ok = 'false' AND x.desde ~ '^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
                THEN x.desde::timestamptz <= now() - interval '45 minutes'
+                    AND (x.nome NOT IN ('vigiar', 'no-ar') OR COALESCE(x.seguidas, '') ~ '^([2-9]|[1-9][0-9]{1,3})$')
                     AND NOT EXISTS (SELECT 1 FROM ml.alarmes a WHERE a.chave = 'acao:' || x.nome AND a.voltou_em IS NULL)
              ELSE false END;
 $fn$;
@@ -191,7 +230,8 @@ WHERE f.resolvida_em IS NULL AND f.workflow_nome NOT LIKE '30 - %'
 ON CONFLICT DO NOTHING;
 
 REVOKE ALL ON FUNCTION ml.alarme_do_aviso(text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION ml.rota_do_aviso(text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.rota_do_aviso(text, text, bigint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.envios_para_avisar(timestamptz) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.alarmes_da_volta(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.alarmes_que_voltaram(timestamptz) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.vigiar_acoes(jsonb) FROM PUBLIC;

@@ -56,7 +56,7 @@ export const CREDENCIAL_MELHORIAS = 'Token das melhorias (GitHub)';
 // arquivo. O token dele só ali.
 export const PR_RESPOSTAS = '99 - API - PR das respostas oficiais';
 export const CREDENCIAL_RESPOSTAS = 'Token das respostas oficiais (GitHub)';
-export const RODADAS_DO_34 = 'https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&status=completed&per_page=100';
+export const RODADAS_DO_34 = 'https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100';
 export const REPO_RESPOSTAS = "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}";
 const RAMO_99 = "'maria/resposta-oficial-' + $('Conferir o pedido').first().json.id + '-' + $('Conferir o pedido').first().json.acao";
 const ID_99 = "{{ $('Conferir o pedido').first().json.id }}", ARQUIVO_99 = '/contents/maria/conhecimento.md', MONTADO_99 = "$('Montar o arquivo').first().json";
@@ -288,7 +288,7 @@ export function regrasDoGit(w) {
     if (/ml\.canal_do_aviso\b/.test(txt)) out.push(`o nó "${n.name}" pergunta o canal do aviso por fora da ml.rota_do_aviso: o alarme sairia por um canal só ou repetido (trava 167)`);
     if (/ml\.rota_do_aviso\b/.test(txt) && num !== 30) out.push(`o nó "${n.name}" usa a ml.rota_do_aviso fora do 30 (trava 167)`);
   }
-  if (num === 30 && !(w.nodes || []).some(n => /ml\.rota_do_aviso\(\$1, left\(\$3, 300\)\)/.test(textoDe(n)))) out.push('o 30 não pergunta por onde o aviso vai com o evento e o detalhe (trava 167)');
+  if (num === 30 && !(w.nodes || []).some(n => /ml\.rota_do_aviso\(\$1, left\(\$3, 300\), /.test(textoDe(n)))) out.push('o 30 não pergunta por onde o aviso vai com o evento e o detalhe (trava 167)');
   return out;
 }
 

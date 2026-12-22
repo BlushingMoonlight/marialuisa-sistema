@@ -31,10 +31,13 @@ jobs:
     # Só na main: num ramo velho, o vigia compararia o n8n com outros arquivos e desligaria o que difere.
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.VIGIA_LIGADO == 'sim') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      # A conexão que falha tenta de novo por até 2 minutos antes de ficar vermelha (scripts/n8n_api.mjs, DEC-536).
+      N8N_CONEXAO_S: '30'
+      N8N_ESPERA_MAX_S: '120'
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5

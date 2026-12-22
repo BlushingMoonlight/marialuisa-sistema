@@ -185,6 +185,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   238, 239, 242, 246,
   // 22/12/2026: o sql/260 está sem uso.
   260,
+  // 22/12/2026: do sql/270 ao 280, dos PRs abertos no mesmo dia, enquanto eles não entram.
+  ...Array.from({ length: 11 }, (_, i) => 270 + i),
   // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
   249,
   // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
