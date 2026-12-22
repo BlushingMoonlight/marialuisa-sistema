@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (488)
+## Decisões (489)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
@@ -498,7 +499,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (154)
+## Travas (155)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -654,5 +655,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
 | 155 | Na hora, ao WhatsApp do Jean, só o que precisa dele, e nada do que saiu da hora some: a regra fica num lugar só, no banco; o que ela não reconhece ou não (…) | banco e n8n |
+| 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, pelo que a IA marca e pelo (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
