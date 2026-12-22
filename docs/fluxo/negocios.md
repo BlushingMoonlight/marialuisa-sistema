@@ -1835,9 +1835,9 @@ flowchart TD
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber o "respondeu" da resposta automática e passa a receber o
   aviso da mensagem retida quando um campo por preencher chegaria à fila por outro caminho.
 
-### 3.26 A abertura com resposta automática, o número errado, o "não", a hora e o recesso (DEC-514)
+### 3.26 A abertura com resposta automática, o número errado, o "não", a hora e o recesso (DEC-515)
 
-Os defeitos de 21/12/2026, corrigidos no `sql/263`. Completa as seções 3.24 e 3.25. Nada liga nem desliga.
+Os defeitos de 21/12/2026, corrigidos no `sql/264`. Completa as seções 3.24 e 3.25. Nada liga nem desliga.
 
 ```mermaid
 flowchart TD
@@ -1848,7 +1848,7 @@ flowchart TD
   D -- não --> F{"Aviso de recesso com a data da volta?"}
   F -- sim --> G["agora não até a data, sem IA e sem escalada"]
   G --> C
-  F -- não --> H{"Automática? O texto pronto ou rápida demais<br/>para uma pessoa, sem nada que responda à abertura"}
+  F -- não --> H{"Automática? O texto pronto, ou a saudação rápida demais<br/>para uma pessoa, sem nada que responda à abertura"}
   H -- sim --> I[a pergunta sai] --> J["a IA lê a conversa, uma vez"]
   J --> K{"A IA vê uma pessoa?"}
   K -- sim --> L[responde]

@@ -154,7 +154,7 @@ passo.
 ## Quem diz que não precisa mais (L-012)
 
 Agradeça, deixe a porta aberta ("se mudar alguma coisa, me chama por aqui") e pare: sem nenhuma pergunta, sem insistir,
-sem oferta e sem link (DEC-514).
+sem oferta e sem link (DEC-515).
 
 ## O que você não sabe (L-014)
 

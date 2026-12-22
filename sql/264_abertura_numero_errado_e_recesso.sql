@@ -1,5 +1,5 @@
--- 263_abertura_numero_errado_e_recesso.sql — A abertura inteira com resposta automática no meio, o número errado e o
--- "não" que encerram, a saudação na hora do envio e o recesso com data (DEC-514; travas 129, 148 e 149).
+-- 264_abertura_numero_errado_e_recesso.sql — A abertura inteira com resposta automática no meio, o número errado e o
+-- "não" que encerram, a saudação na hora do envio e o recesso com data (DEC-515; travas 129, 149 e 150).
 -- Quem usa: o 20 (a ml.receber_mensagem), o 21 (a ml.quem_responde, pela ml.baloes_saindo; a ml.entrada_automatica, no "É
 -- resposta automática?"; a ml.gravar_resposta), o 22 (a ml.fila_para_enviar e a ml.parte_pode_sair) e o 93 (a
 -- ml.respostas_para_avisar). Nenhum nó de banco muda.
@@ -16,7 +16,7 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS parados_pelo_nao_em timestamptz;
-COMMENT ON COLUMN ml.relacoes.parados_pelo_nao_em IS 'Quando os retornos pararam porque a pessoa disse que não tem interesse, mesmo já sendo lead (DEC-514, trava 148); sai se ela voltar a mostrar interesse.';
+COMMENT ON COLUMN ml.relacoes.parados_pelo_nao_em IS 'Quando os retornos pararam porque a pessoa disse que não tem interesse, mesmo já sendo lead (DEC-515, trava 150); sai se ela voltar a mostrar interesse.';
 
 -- ---------- 1. A resposta automática no meio da abertura ----------
 -- O texto sem maiúscula, sem acento e com um espaço só.
@@ -27,11 +27,40 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT regexp_replace(translate(lower(btrim(COALESCE(p_texto, ''))), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc'), '\s+', ' ', 'g');
 $fn$;
-COMMENT ON FUNCTION ml.texto_plano(text) IS 'O texto em minúsculas, sem acento e com um espaço só, para as regras de texto (DEC-514).';
+COMMENT ON FUNCTION ml.texto_plano(text) IS 'O texto em minúsculas, sem acento e com um espaço só, para as regras de texto (DEC-515).';
 REVOKE ALL ON FUNCTION ml.texto_plano(text) FROM PUBLIC;
 
--- O que só uma pessoa que leu a abertura escreve: a saída, o interesse ou o não, o número errado, a pergunta. Diferente da
--- ml.texto_de_pessoa, a primeira pessoa sozinha não conta: a saudação do consultório é escrita assim ("eu sou a psicóloga").
+-- "Número errado", "é engano", "não é daqui, errou o número". A frase inteira tem de ser isso (DEC-515, trava 150), porque o
+-- bloqueio é para sempre: uma cortesia, o número errado dito com clareza e, no máximo, o porquê ("aqui não é clínica").
+-- Qualquer sobra ("número errado não, é aqui mesmo", "número errado na conta"), pergunta ou outro número é dúvida: não é
+-- número errado, e a mensagem vai à IA, que marca a saída com o pediu_para_sair.
+CREATE OR REPLACE FUNCTION ml.numero_errado(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT length(s) <= 160 AND strpos(COALESCE(p_texto, ''), '?') = 0 AND COALESCE(p_texto, '') !~ '[0-9][0-9 .()-]{6,}[0-9]'
+     -- O "não" só no começo e seguido de pontuação ("Não, é engano"); colado, ele nega ("Não é engano").
+     AND s ~ ('^((' || cortesia || '|nao ,|acho que|acredito que|creio que|' || porque || ') )*(' || errado || ') ((' || cortesia || '|mesmo|' || porque || '|' || errado || ') )*$')
+  FROM (SELECT ltrim(btrim(regexp_replace(regexp_replace(regexp_replace(ml.texto_plano(replace(COALESCE(p_texto, ''), E'\n', ', ')),
+                 '[.,;:!()–—-]+', ' , ', 'g'), '[^a-z0-9,]+', ' ', 'g'), ' (, )+', ' , ', 'g')), ', ') || ' ' AS s,
+               ',|oi+|ola|opa|bom dia|boa tarde|boa noite|tudo bem|desculp[ae]r?|me desculp[ae]|sinto muito|lamento|moc[ao]|senhora?|amig[oa]|maria|querid[oa]|(muito )?obrigad[oa]|por favor|viu|ta|ok|infelizmente|mas|pois|e que' AS cortesia,
+               '((esse|este|aqui|esse numero|este numero|esse telefone|este telefone|esse contato|este contato|esse whatsapp|este whatsapp) )?nao ((e|eh) (mais )?(daqui|aqui|(a |uma |da |de |de uma |de nenhuma |nenhuma )?(clinica|consultorio|empresa|loja|escritorio))|tem (nenhuma |uma )?(clinica|consultorio|empresa))( (aqui|nao))?'
+               || '|((aqui|esse|este|esse numero|este numero|esse telefone|este telefone) )?(e|eh) (um |uma )?((numero|telefone|celular) )?(particular|pessoal|residencia|residencial|casa de familia)' AS porque,
+               '((e|eh|foi|deve ser|deve ter sido|isso e|isso foi|esse e|este e|aqui e) )?(o |um )?numero errado'
+               || '|((voce|voces|vc|vcs|a senhora|o senhor) )?(esta|estao|ta|tao|ligou|ligaram|chamou|chamaram|mandou|mandaram|escreveu)( mensagem)? (com|no|pro|pra|para|para o|com o|pra o) (numero|contato|telefone) errado'
+               || '|((voce|voces|vc|vcs|a senhora|o senhor) )?(errou|erraram) (o|de) (numero|contato|telefone)'
+               || '|(esse|este) (numero|contato|telefone) (esta|ta) errado'
+               || '|(esse|este) (numero|contato|telefone|whatsapp) nao (e|eh) (mais )?(da|de|do|dessa|desta|desse|deste|de uma|de nenhuma) (clinica|consultorio|empresa|loja|escritorio)'
+               || '|((e|eh|foi|deve ser|deve ter sido|isso e|isso foi) )?(um )?engano( (seu|de voces))?' AS errado) x;
+$fn$;
+COMMENT ON FUNCTION ml.numero_errado(text) IS 'A pessoa diz, com clareza, que é número errado ou engano (DEC-515, trava 150): a frase inteira é só isso, sem negação, sem pergunta, sem outro número e sem outro assunto; na dúvida, não, e a IA decide pelo pediu_para_sair.';
+REVOKE ALL ON FUNCTION ml.numero_errado(text) FROM PUBLIC;
+
+-- O que só uma pessoa que leu a abertura escreve: a saída, a queixa, o interesse ou o não, o número errado, a pergunta.
+-- Diferente da ml.texto_de_pessoa, a primeira pessoa sozinha não conta: a saudação do consultório é escrita assim ("eu sou
+-- a psicóloga"). As palavras vão pela raiz, e as que a saudação também usa ("para cancelar consultas", "não aceitamos
+-- convênio", "não envie áudio", "se já possui cadastro"), só com o que as torna de pessoa.
 CREATE OR REPLACE FUNCTION ml.pessoa_leu_a_abertura(p_texto text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
@@ -42,10 +71,35 @@ AS $fn$
       OR t ~ ('\m(interess\w*|quero|queremos|pode mandar|sair|remov\w*|descadastr\w*|pare|parar|para de|nao (quero|queremos|preciso|precisamos|tenho|temos)'
               || '|(ja|a gente|nos) (tenho|temos|tem|uso|usamos|usa)|dispens\w*|numero errado|engano|robo|inteligencia artificial'
               || '|maria,? (nao|sim|obrigad[oa]))\M')
+      -- A queixa e o pedido para sair da lista.
+      OR t ~ ('\m(propagandas?|publicidade|spam|telemarketing|procon|anatel|indesejad\w*|perturb\w*|importun\w*|incomod(ar|e|em|a|ando|ad[oa])|suspend(a|am|e|er)|enche(r|ndo) o saco|reclamac(ao|oes) contra|insist(a|am|ir|indo|encia)'
+              || '|remoc\w*|bloque\w*|denunci(ar|arei|ei|o|amos|e)|parem|para com|chega de|ja chega|em paz|medidas (legais|judiciais|cabiveis)|solicito|exijo|recuso'
+              || '|(e|eh|parece|deve ser) (um |uma )?(golpe|fraude|mentira|bot|ia|maquina)'
+              || '|me (exclu|tir|retir|risqu)(a|am|e|em|ar|ir|i)'
+              || '|(exclu(a|am|i|ir|sao)|(tir|retir|apag|delet|elimin|cancel)(a|e|em|ar|o|am)( (imediatamente|logo|ja|agora))?|apagu(e|em)|risqu(e|em)|esquec(e|a|am)|retirada)'
+              || '( (o|a|os|as|de|do|da|dos|das|meu|minha|meus|minhas|nosso|nossa|nossos|nossas|este|esse|esta|essa|estes|esses|deste|desse|desta|dessa))+'
+              || ' (numero|contato|telefone|celular|cadastro|nome|dados|lista|base|whats\w*|zap|envios?|mensage\w*|recebimento|inscricao|banco)'
+              || '|(sem|nao (dei|tinha|tem|demos)) (a )?(minha |nossa )?(autorizacao|permissao|consentimento)|nao autoriz\w*'
+              || '|nao (me|nos) (mand|envi|cham|procur|escrev|contat)\w*|nao me lig\w*'
+              || '|nao (mand|envi)(a|e|em|ar) (mais( (nada|mensage\w*|isso))?\s*([.,!]|$)|nada|isso|ofertas?|(mensage\w* )?(para|pra) (mim|meu|este numero|esse numero))'
+              || '|(numero|telefone|celular|whats\w*|zap|contato)( (e|eh))? (pessoal|particular|residencial))\M')
+      -- De onde veio o número, quem é ela, a dúvida sem o "?".
+      OR t ~ ('\m(quem (e|eh|sao|seria) (voce|voces|vc|vcs|tu|essa|esse|a senhora|o senhor|maria)|quem (fala|esta falando|ta falando)\s*[.!]*$'
+              || '|(consegui(u|ram)|peg(ou|aram)|arrum(ou|aram)|obte(ve|m)|obtiveram|ach(ou|aram)|tir(ou|aram)|pass(ou|aram)|deu|deram|dei|forneceu)'
+              || ' (o |a |esse |este )?(meu |minha |nosso |nossa )?(numero|contato|telefone|celular|whats\w*|zap)'
+              || '|quanto (custa|fica|sai|cobra\w*)|me expli(ca|que)|pode me (mandar|enviar|explicar|passar)|pode explicar)\M')
+      -- O que já tem, o não educado, quem decide.
+      OR t ~ ('\m(ja (possuo|possuimos|utiliz(o|amos)|contrat(ei|amos)|trabalho com|contamos com|sou client\w*|somos client\w*|(da|dou|damos) conta|resolv(i|emos))|a gente (ja )?(possui|utiliza|contratou)'
+              || '|(possuo|possuimos|temos|uso|usamos|utilizo|utilizamos|contratei|contratamos) (um |uma |o |a |nosso |nossa |outro |outra )*(sistema|solucao|ferramenta|chatbot|software|programa|fornecedor|agencia)'
+              || '|(estou|estamos) (muito |bem )?(satisfeit|servid)\w*|esta (muito )?bem servid\w*|obrigad[oa],? mas|nao,? (muito )?obrigad[oa]|agradeco,? mas'
+              || '|nao (desejo|desejamos|gosto|gostei|gostamos|gostaria|gostariamos|uso|usamos|utilizo|utilizamos|pedi|pedimos|solicitei|solicitamos|conheco|entendi|sou|vou|vamos (querer|precisar))'
+              || '|nao vejo (necessidade|motivo|sentido)|ninguem (responde|atende|cuida)|(esse numero |este numero )?aqui nao (e|eh) (a |uma |nenhuma )?(clinica|consultorio|empresa)|nunca (pedi|pedimos|dei|demos|solicitei|autorizei)|nao (e|eh) (comigo|daqui|aqui)|comigo nao|tem que (ver|falar) com'
+              || '|quem (responde|atende|cuida)\M.{0,40}\m(e|eh|sou|somos)|sou eu|vou (ver|pensar|perguntar|mostrar|passar|analisar|conversar|bloquear|acionar|processar))\M')
+      OR ml.numero_errado(p_texto)
       OR (ml.conferir_entrada(p_texto)->>'sair')::boolean
   FROM (SELECT ml.texto_plano(p_texto) AS t) x;
 $fn$;
-COMMENT ON FUNCTION ml.pessoa_leu_a_abertura(text) IS 'O texto responde à abertura, como só uma pessoa faz (a saída, o interesse, o não, o número errado, a pergunta): nunca é tratado como a resposta automática da abertura (DEC-514, trava 129).';
+COMMENT ON FUNCTION ml.pessoa_leu_a_abertura(text) IS 'O texto responde à abertura, como só uma pessoa faz (a saída, o interesse, o não, o número errado, a pergunta): nunca é tratado como a resposta automática da abertura (DEC-515, trava 129).';
 REVOKE ALL ON FUNCTION ml.pessoa_leu_a_abertura(text) FROM PUBLIC;
 
 -- Rápido demais para uma pessoa: um texto de 40 letras ou mais, em até 30 segundos do balão, mais comprido do que dá para
@@ -58,8 +112,26 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT p_segundos >= 0 AND p_segundos <= 30 AND length(btrim(COALESCE(p_texto, ''))) >= GREATEST(40, 5 * (p_segundos - 5));
 $fn$;
-COMMENT ON FUNCTION ml.rapido_demais(text, numeric) IS 'O texto chegou antes de uma pessoa conseguir ler e escrever (DEC-514, trava 129): 40 letras ou mais, em até 30 segundos, a mais de 5 letras por segundo.';
+COMMENT ON FUNCTION ml.rapido_demais(text, numeric) IS 'O texto chegou antes de uma pessoa conseguir ler e escrever (DEC-515, trava 129): 40 letras ou mais, em até 30 segundos, a mais de 5 letras por segundo.';
 REVOKE ALL ON FUNCTION ml.rapido_demais(text, numeric) FROM PUBLIC;
+
+-- O que a saudação pronta de empresa traz: as boas-vindas, o agradecimento pelo contato, a volta prometida, o pedido para
+-- deixar a mensagem, o menu, o horário, o atendimento, a apresentação. O texto rápido sem nada disso é de pessoa (colou,
+-- ditou), mesmo que a ml.pessoa_leu_a_abertura não conheça a frase: na dúvida, é pessoa.
+CREATE OR REPLACE FUNCTION ml.cara_de_saudacao(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT t ~ ('\m(bem ?-? ?vind[oa]s?|agradecemos|obrigad[oa]s? (por|pel[oa])|recebemos|(assim|logo) que (possivel|puder\w*|pudermos|der)|em (breve|instantes)'
+              || '|aguarde|(retornamos|retornaremos|retornarei|responderemos|responderei|te (respondo|retorno)|entraremos em contato)|respostas? automatica|mensagem automatica'
+              || '|deix(e|ar) (aqui )?(o |a |seu|sua)\w*|(informe|digite|escolha|selecione|acesse|confira|clique|escreva)|horarios?|atendimentos?|atendemos|funcionamento|expediente|plantao'
+              || '|(como|em que) (posso|podemos) (te |lhe )?(ajudar|ser)|posso (te |lhe )?ajudar|tempo de resposta|assistente virtual|agend(ar|amento|amentos|e)|consultas?|catalogo|solicitacoes|sera atendid[oa]|[0-9]{1,2}h'
+              || '|(eu )?sou (a|o) \w+|aqui (e|eh|quem fala e) (a|o|da|do)|(voce|vc) (esta falando|entrou em contato|ligou)|recesso|ferias)\M')
+  FROM (SELECT ml.texto_plano(p_texto) AS t) x;
+$fn$;
+COMMENT ON FUNCTION ml.cara_de_saudacao(text) IS 'O texto traz o que a saudação pronta de empresa traz (as boas-vindas, o agradecimento, a volta prometida, o menu, o horário, a apresentação): sem isso, o texto rápido demais é de uma pessoa que colou ou ditou (DEC-515, trava 129).';
+REVOKE ALL ON FUNCTION ml.cara_de_saudacao(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.automatica_da_abertura(p_mensagem bigint)
 RETURNS boolean
@@ -70,12 +142,12 @@ AS $fn$
     SELECT e.automatica IS NOT NULL
         OR (NOT ml.pessoa_leu_a_abertura(e.texto)
             AND (ml.resposta_automatica(e.texto) IS NOT NULL
-                 OR ml.rapido_demais(e.texto, extract(epoch FROM e.criada_em - h.enviada_em)::numeric)
+                 OR (ml.cara_de_saudacao(e.texto) AND ml.rapido_demais(e.texto, extract(epoch FROM e.criada_em - h.enviada_em)::numeric))
                  -- A segunda mensagem da mesma saudação, até 3 segundos depois da primeira.
                  OR EXISTS (SELECT 1 FROM ml.mensagens o
                             WHERE o.contato_id = e.contato_id AND o.direcao = 'entrada' AND o.id < e.id AND o.tipo = 'texto'
                               AND o.criada_em >= h.enviada_em AND o.criada_em > e.criada_em - interval '3 seconds'
-                              AND NOT ml.pessoa_leu_a_abertura(o.texto)
+                              AND NOT ml.pessoa_leu_a_abertura(o.texto) AND ml.cara_de_saudacao(o.texto)
                               AND ml.rapido_demais(o.texto, extract(epoch FROM o.criada_em - h.enviada_em)::numeric))))
     FROM ml.mensagens e
     -- O primeiro balão da abertura (ou da rodada nova) que saiu até 5 minutos antes; o recado do Jean, nunca.
@@ -86,7 +158,7 @@ AS $fn$
                         ORDER BY x.enviada_em DESC LIMIT 1) h
     WHERE e.id = p_mensagem AND e.direcao = 'entrada' AND e.tipo = 'texto'), false);
 $fn$;
-COMMENT ON FUNCTION ml.automatica_da_abertura(bigint) IS 'A mensagem é a resposta automática da empresa à abertura (DEC-514, trava 129)? Até 5 minutos depois do primeiro balão, sem nada que responda à abertura, e com o texto pronto ou rápida demais para uma pessoa; na dúvida, é pessoa.';
+COMMENT ON FUNCTION ml.automatica_da_abertura(bigint) IS 'A mensagem é a resposta automática da empresa à abertura (DEC-515, trava 129)? Até 5 minutos depois do primeiro balão, sem nada que responda à abertura, e com o texto pronto ou com cara de saudação e rápida demais para uma pessoa; na dúvida, é pessoa.';
 REVOKE ALL ON FUNCTION ml.automatica_da_abertura(bigint) FROM PUBLIC;
 
 -- A abertura em que só chegou resposta automática e que ainda espera a vez da resposta: o id do primeiro balão.
@@ -112,7 +184,7 @@ AS $fn$
     AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = p_contato AND e.direcao = 'entrada'
                       AND e.criada_em >= h.enviada_em AND NOT ml.automatica_da_abertura(e.id));
 $fn$;
-COMMENT ON FUNCTION ml.abertura_com_automatica(bigint) IS 'A abertura do contato em que só chegou resposta automática, com balões por sair ou com a automática ainda não lida pela IA (DEC-514): o primeiro balão, ou nada; enquanto isso, o 21 espera e a fila o chama uma vez depois do último.';
+COMMENT ON FUNCTION ml.abertura_com_automatica(bigint) IS 'A abertura do contato em que só chegou resposta automática, com balões por sair ou com a automática ainda não lida pela IA (DEC-515): o primeiro balão, ou nada; enquanto isso, o 21 espera e a fila o chama uma vez depois do último.';
 REVOKE ALL ON FUNCTION ml.abertura_com_automatica(bigint) FROM PUBLIC;
 
 -- A do sql/134, com a abertura em que só chegou resposta automática.
@@ -133,10 +205,10 @@ AS $fn$
                    AND NOT h.retorno AND h.estado = 'enviada' AND h.baloes_conferidos_em IS NULL
                    AND h.enviada_em > now() - interval '1 day'
                    AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = h.id))
-      -- A resposta automática no meio da abertura (DEC-514): os balões dela seguem, e a resposta espera o último.
+      -- A resposta automática no meio da abertura (DEC-515): os balões dela seguem, e a resposta espera o último.
       OR ml.abertura_com_automatica(p_contato) IS NOT NULL;
 $fn$;
-COMMENT ON FUNCTION ml.baloes_saindo(bigint) IS 'Os balões de um envio ainda saindo (DEC-271, DEC-346): o recado do Jean e, desde a DEC-514, a abertura em que só chegou resposta automática; a resposta espera o último, e a fila chama o 21 uma vez depois dele.';
+COMMENT ON FUNCTION ml.baloes_saindo(bigint) IS 'Os balões de um envio ainda saindo (DEC-271, DEC-346): o recado do Jean e, desde a DEC-515, a abertura em que só chegou resposta automática; a resposta espera o último, e a fila chama o 21 uma vez depois dele.';
 REVOKE ALL ON FUNCTION ml.baloes_saindo(bigint) FROM PUBLIC;
 
 -- A do sql/134, sem contar a resposta automática da abertura.
@@ -162,7 +234,7 @@ BEGIN
   IF m.tipo <> 'material' AND (m.retorno OR NOT EXISTS (SELECT 1 FROM ml.lotes l WHERE l.id = m.lote_id AND l.tipo = 'recado'))
      AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada'
                    AND e.criada_em >= a.enviada_em
-                   -- A resposta automática da empresa não é a pessoa (DEC-514, trava 129): a pergunta da abertura sai.
+                   -- A resposta automática da empresa não é a pessoa (DEC-515, trava 129): a pergunta da abertura sai.
                    AND NOT ml.automatica_da_abertura(e.id)) THEN
     RETURN 'respondeu_a_primeira';
   END IF;
@@ -171,7 +243,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.parte_pode_sair(bigint) IS 'A parte (o balão) pode sair agora? Nada, sim; esperar; ou o motivo para descartar. A pessoa que escreve no meio tira o resto (DEC-346); a resposta automática, nunca, na abertura (DEC-514).';
+COMMENT ON FUNCTION ml.parte_pode_sair(bigint) IS 'A parte (o balão) pode sair agora? Nada, sim; esperar; ou o motivo para descartar. A pessoa que escreve no meio tira o resto (DEC-346); a resposta automática, nunca, na abertura (DEC-515).';
 REVOKE ALL ON FUNCTION ml.parte_pode_sair(bigint) FROM PUBLIC;
 
 -- A do sql/196, com o texto rápido demais na abertura.
@@ -181,7 +253,7 @@ LANGUAGE sql
 STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- O texto pronto ou, na abertura, o que chegou antes de uma pessoa conseguir escrever (DEC-514).
+  -- O texto pronto ou, na abertura, o que chegou antes de uma pessoa conseguir escrever (DEC-515).
   SELECT COALESCE(ml.resposta_automatica(e.texto), CASE WHEN ml.automatica_da_abertura(e.id) THEN 'saudacao' END)
   FROM (SELECT x.* FROM ml.mensagens x WHERE x.contato_id = p_contato AND x.direcao = 'entrada' ORDER BY x.id DESC LIMIT 1) e
   WHERE NOT COALESCE(p_humano, false)
@@ -193,7 +265,7 @@ AS $fn$
              AND NOT EXISTS (SELECT 1 FROM ml.mensagens o
                              WHERE o.contato_id = p_contato AND o.direcao = 'entrada' AND o.id <> e.id AND o.criada_em <= e.criada_em)));
 $fn$;
-COMMENT ON FUNCTION ml.entrada_automatica(bigint, boolean) IS 'A última mensagem do contato é a resposta automática da empresa (DEC-424, trava 129)? O texto pronto, a hora e nenhum sinal de pessoa da IA; na abertura, também o texto rápido demais para uma pessoa (DEC-514).';
+COMMENT ON FUNCTION ml.entrada_automatica(bigint, boolean) IS 'A última mensagem do contato é a resposta automática da empresa (DEC-424, trava 129)? O texto pronto, a hora e nenhum sinal de pessoa da IA; na abertura, também o texto rápido demais para uma pessoa (DEC-515).';
 REVOKE ALL ON FUNCTION ml.entrada_automatica(bigint, boolean) FROM PUBLIC;
 
 -- A do sql/251, com a automática da abertura.
@@ -214,7 +286,7 @@ BEGIN
       -- texto pronto espera 3 minutos, o tempo de o 21 conferir (o silêncio e a conferência antes da IA).
       AND m.automatica IS NULL
       AND (ml.resposta_automatica(m.texto) IS NULL OR m.criada_em < now() - interval '3 minutes')
-      -- A que chegou rápido demais na abertura espera 5 (DEC-514): o 21 só a confere depois do último balão.
+      -- A que chegou rápido demais na abertura espera 5 (DEC-515): o 21 só a confere depois do último balão.
       AND (m.criada_em < now() - interval '5 minutes' OR NOT ml.automatica_da_abertura(m.id))
       AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
       -- O contato da secretária já avisa pelo recado (DEC-110, DEC-376), e o grupo não é uma pessoa: nenhum dos dois.
@@ -286,28 +358,10 @@ BEGIN
   RETURN v;
 END
 $fn$;
-COMMENT ON FUNCTION ml.respostas_para_avisar() IS 'Workflow 93, a cada minuto, ao 30 como "contato_respondeu": quem respondeu à Maria depois de pelo menos 1 hora sem escrever, uma vez por resposta, nunca pela resposta automática da empresa (DEC-500, DEC-514), e quem ficou sem resposta, com o porquê.';
+COMMENT ON FUNCTION ml.respostas_para_avisar() IS 'Workflow 93, a cada minuto, ao 30 como "contato_respondeu": quem respondeu à Maria depois de pelo menos 1 hora sem escrever, uma vez por resposta, nunca pela resposta automática da empresa (DEC-500, DEC-515), e quem ficou sem resposta, com o porquê.';
 REVOKE ALL ON FUNCTION ml.respostas_para_avisar() FROM PUBLIC;
 
 -- ---------- 2. O número errado e o "não tenho interesse" ----------
--- "Número errado", "é engano", "não é daqui, errou o número": curto, sem pergunta, sem outro número e sem outro assunto. O
--- que ficar na dúvida vai à IA, que marca a saída quando a pessoa diz, com outras palavras, que o número está errado.
-CREATE OR REPLACE FUNCTION ml.numero_errado(p_texto text)
-RETURNS boolean
-LANGUAGE sql IMMUTABLE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT length(s) <= 140 AND strpos(COALESCE(p_texto, ''), '?') = 0 AND COALESCE(p_texto, '') !~ '[0-9][0-9 .()-]{6,}[0-9]'
-     AND (s ~ ' numero errado (?!(da|de|do|na|no|nas|nos) )' OR s ~ ' (errou|erraram) (o|de) (numero|contato) ' OR s ~ ' (numero|contato) (esta|ta) errado '
-          OR s ~ '^ ((oi|ola|bom dia|boa tarde|boa noite|desculpa|desculpe|moca|nao|acho que|acredito que) )*((e|eh|foi|deve ser|deve ter sido|isso e|isso foi) )?(um )?engano( (seu|de voces|obrigad[oa]|desculpa|desculpe|moca|viu|ta))* $')
-     AND s !~ (' (nao (e|eh|foi|esta|ta|era|tem|deu) (um |o )?(engano|numero errado|errado)|(salvo|sem|se nao me) engano|meu engano|engano meu|foi mal'
-               || '|(mandei|enviei|escrevi|digitei|liguei|passei|anotei)|desconsider\w*|ignor\w*|chama|chame|fal[ae] com|falar com|ligue|liga'
-               || '|(numero|contato) (certo|correto|novo) |(o|e) (certo|correto) e|outro (numero|contato)|interess\w*|quero|queremos|agendar|marcar) ')
-  FROM (SELECT ' ' || regexp_replace(ml.texto_plano(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ' AS s) x;
-$fn$;
-COMMENT ON FUNCTION ml.numero_errado(text) IS 'A pessoa diz que é número errado ou engano (DEC-514, trava 148): curto, sem pergunta, sem outro número e sem outro assunto; na dúvida, não, e a IA decide.';
-REVOKE ALL ON FUNCTION ml.numero_errado(text) FROM PUBLIC;
-
 -- Só a quem ela escreveu numa missão (a prospecção, o orçamento): quem escreveu ao número dela por engano não é bloqueado.
 CREATE OR REPLACE FUNCTION ml.ela_escreveu_primeiro(p_hmac text)
 RETURNS boolean
@@ -319,7 +373,7 @@ AS $fn$
                    AND EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida' AND s.estado = 'enviada'
                                  AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id < s.id)));
 $fn$;
-COMMENT ON FUNCTION ml.ela_escreveu_primeiro(text) IS 'A Maria escreveu primeiro a este número numa missão de prospecção ou de orçamento (DEC-514, trava 148): só aí o "número errado" vale como a saída.';
+COMMENT ON FUNCTION ml.ela_escreveu_primeiro(text) IS 'A Maria escreveu primeiro a este número numa missão de prospecção ou de orçamento (DEC-515, trava 150): só aí o "número errado" vale como a saída.';
 REVOKE ALL ON FUNCTION ml.ela_escreveu_primeiro(text) FROM PUBLIC;
 
 -- A resposta ao "não tenho interesse" sem as frases com "?"; se sobrar nada, o agradecimento do manual.
@@ -332,7 +386,7 @@ AS $fn$
               ELSE COALESCE(NULLIF(btrim(regexp_replace(regexp_replace(p_texto, '[^.!?\n]*\?+', '', 'g'), '[ \t]*\n\s*', E'\n', 'g')), ''),
                             'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui') END;
 $fn$;
-COMMENT ON FUNCTION ml.sem_pergunta_no_nao(text) IS 'A resposta ao "não tenho interesse" sem pergunta (DEC-514, trava 148): tira as frases com "?"; vazia, fica o agradecimento.';
+COMMENT ON FUNCTION ml.sem_pergunta_no_nao(text) IS 'A resposta ao "não tenho interesse" sem pergunta (DEC-515, trava 150): tira as frases com "?"; vazia, fica o agradecimento.';
 REVOKE ALL ON FUNCTION ml.sem_pergunta_no_nao(text) FROM PUBLIC;
 
 -- O "não" para os retornos de todas as etapas (o lead continua lead no CRM: só o Jean tira); o interesse de novo devolve os
@@ -364,7 +418,7 @@ BEGIN
   END LOOP;
 END
 $fn$;
-COMMENT ON FUNCTION ml.parar_pelo_nao(bigint, text) IS 'O "não tenho interesse" para os retornos e tira da fila o retorno e a retomada, também de quem já era lead (DEC-514, trava 148); o interesse de novo devolve os que o "não" parou, nunca os que o Jean parou.';
+COMMENT ON FUNCTION ml.parar_pelo_nao(bigint, text) IS 'O "não tenho interesse" para os retornos e tira da fila o retorno e a retomada, também de quem já era lead (DEC-515, trava 150); o interesse de novo devolve os que o "não" parou, nunca os que o Jean parou.';
 REVOKE ALL ON FUNCTION ml.parar_pelo_nao(bigint, text) FROM PUBLIC;
 
 -- A mais recente, com o "não" sem pergunta e sem retorno.
@@ -387,7 +441,7 @@ DECLARE
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
-  -- Depois do "não tenho interesse" (DEC-514, trava 148): ela agradece e para, sem outra pergunta.
+  -- Depois do "não tenho interesse" (DEC-515, trava 150): ela agradece e para, sem outra pergunta.
   IF p_mensagem IS NOT NULL AND p_estado = 'sem_interesse' THEN v_texto := ml.sem_pergunta_no_nao(v_texto); END IF;
   -- Quem volta depois da missão (DEC-178): só a resposta curta e, se a pessoa trouxe algo novo, o aviso ao Jean. Nada
   -- de preço, estado, recado nem ficha: a missão acabou.
@@ -467,13 +521,13 @@ BEGIN
   END IF;
   -- O "agora não" com a data que a pessoa deu (DEC-189): ela volta na data.
   IF p_mensagem IS NOT NULL AND mi.papel = 'prospeccao' AND p_estado = 'agora_nao' THEN PERFORM ml.anotar_volta(k.id, p_prazo); END IF;
-  -- O "não" para os retornos também de quem já era lead no CRM, e o interesse de novo os devolve (DEC-514).
+  -- O "não" para os retornos também de quem já era lead no CRM, e o interesse de novo os devolve (DEC-515).
   IF p_mensagem IS NOT NULL AND mi.papel = 'prospeccao' THEN PERFORM ml.parar_pelo_nao(k.id, p_estado); END IF;
   IF v_teto AND v_aviso IS NULL AND ml.avisar_teto(k.id) THEN v_aviso := 'teto_de_respostas'; END IF;
   RETURN jsonb_build_object('ok', true, 'missao_id', mi.id, 'na_fila', v_fila, 'aviso', v_aviso);
 END
 $fn$;
-COMMENT ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, text) IS 'O 21 grava a resposta da IA: a fila, os campos claros e o estado, só o que vale (travas 9 e 10); depois do "não tenho interesse", sem pergunta e sem retorno (DEC-514, trava 148).';
+COMMENT ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, text) IS 'O 21 grava a resposta da IA: a fila, os campos claros e o estado, só o que vale (travas 9 e 10); depois do "não tenho interesse", sem pergunta e sem retorno (DEC-515, trava 150).';
 REVOKE ALL ON FUNCTION ml.gravar_resposta(bigint, bigint, text, text, text, text, text) FROM PUBLIC;
 
 -- ---------- 3. A saudação na hora do envio ----------
@@ -490,7 +544,7 @@ AS $fn$
                CASE WHEN extract(hour FROM p_quando AT TIME ZONE 'America/Sao_Paulo') < 12 THEN 'bom dia'
                     WHEN extract(hour FROM p_quando AT TIME ZONE 'America/Sao_Paulo') < 18 THEN 'boa tarde' ELSE 'boa noite' END AS certa) x;
 $fn$;
-COMMENT ON FUNCTION ml.saudacao_da_hora(text, timestamptz) IS 'O texto com a saudação do começo (bom dia, boa tarde, boa noite) na hora dada, no horário de Brasília (DEC-514); o resto fica igual.';
+COMMENT ON FUNCTION ml.saudacao_da_hora(text, timestamptz) IS 'O texto com a saudação do começo (bom dia, boa tarde, boa noite) na hora dada, no horário de Brasília (DEC-515); o resto fica igual.';
 REVOKE ALL ON FUNCTION ml.saudacao_da_hora(text, timestamptz) FROM PUBLIC;
 
 -- A mais recente, com a saudação e a abertura em que só chegou resposta automática.
@@ -529,7 +583,7 @@ BEGIN
            WHERE x.direcao = 'saida' AND x.lote_id IS NOT NULL AND x.parte_de IS NULL AND NOT x.retorno
              AND x.baloes_conferidos_em IS NULL AND x.estado = 'enviada' AND x.enviada_em > now() - interval '1 day'
              -- Só o recado do Jean segurou o 21 enquanto saía (DEC-346): os balões dela não pedem outra resposta.
-             -- A abertura em que só chegou resposta automática também o segurou (DEC-514).
+             -- A abertura em que só chegou resposta automática também o segurou (DEC-515).
              AND (EXISTS (SELECT 1 FROM ml.lotes l WHERE l.id = x.lote_id AND l.tipo = 'recado')
                   OR ml.abertura_com_automatica(x.contato_id) = x.id)
              AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = x.id)
@@ -719,9 +773,9 @@ BEGIN
     -- seguram, menos o "sou uma pessoa" (DEC-033) e o emoji (trava 6).
     v_jean := m.liberada_pelo_jean OR EXISTS (SELECT 1 FROM ml.lotes l WHERE l.id = m.lote_id AND l.tipo = 'recado'
                                                 AND NOT EXISTS (SELECT 1 FROM ml.correcoes c WHERE c.lote_id = l.id));
-    -- A saudação do começo segue a hora do envio (DEC-514): a abertura escrita de manhã que sai à tarde diz "boa tarde".
-    -- O recado do Jean e o que ele soltou saem como ele escreveu.
-    IF NOT v_jean AND m.parte_de IS NULL AND m.tipo = 'texto' THEN
+    -- A saudação do começo segue a hora do envio (DEC-515): a abertura escrita de manhã que sai à tarde diz "boa tarde".
+    -- O recado do Jean, o que ele soltou e a resposta com as palavras dele (trava 127) saem como ele escreveu.
+    IF NOT v_jean AND NOT m.palavras_do_jean AND m.parte_de IS NULL AND m.tipo = 'texto' THEN
       v_texto := ml.saudacao_da_hora(m.texto, now());
       IF v_texto IS DISTINCT FROM m.texto THEN
         UPDATE ml.mensagens SET texto = v_texto, texto_aprovado = CASE WHEN m.lote_id IS NULL THEN texto_aprovado ELSE COALESCE(texto_aprovado, m.texto) END
@@ -782,7 +836,7 @@ BEGIN
   END LOOP;
 END
 $fn$;
-COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'O 22 a cada minuto: o que sai agora, com a ordem, as travas e as conferências; a resposta automática no meio da abertura não tira os balões, e a saudação segue a hora do envio (DEC-514).';
+COMMENT ON FUNCTION ml.fila_para_enviar(integer, text[]) IS 'O 22 a cada minuto: o que sai agora, com a ordem, as travas e as conferências; a resposta automática no meio da abertura não tira os balões, e a saudação segue a hora do envio (DEC-515).';
 REVOKE ALL ON FUNCTION ml.fila_para_enviar(integer, text[]) FROM PUBLIC;
 
 -- ---------- 4. O recesso com data de volta ----------
@@ -794,7 +848,9 @@ LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE t text := ml.texto_plano(p_texto); g text[]; v_dia integer; v_mes integer; v_ano integer; v date; v_mais integer := 0;
-  c_data CONSTANT text := '(?:dia |o dia )?([0-9]{1,2}) ?(?:/|-|\.|de ) ?([0-9]{1,2}|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?: ?(?:/|-|\.|de ) ?([0-9]{4}|[0-9]{2}))?\M';
+  c_data CONSTANT text := '(?:dia |o dia )?([0-9]{1,2}) ?(?:/|-|\.|de ) ?([0-9]{1,2}|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?: ?(?:/|-|\.|de ) ?([0-9]{4}|[0-9]{2}))?\M'
+    -- "Em 1-2 dias úteis" e "em 24/48 horas" são prazo, e não data.
+    || '(?! ?(?:dias?|uteis|horas?|hs?|hrs|minutos?|min|semanas?|meses)\M)';
 BEGIN
   IF t !~ '\m(recesso|ferias|estaremos fechad[oa]s|estamos fechad[oa]s|estaremos ausentes)\M' THEN RETURN NULL; END IF;
   g := regexp_match(t, '\m(?:retorn\w*|volt\w*|reabr\w*|retom\w*)\M[^0-9]{0,60}?\m' || c_data);
@@ -815,7 +871,7 @@ BEGIN
   RETURN v + v_mais;
 END
 $fn$;
-COMMENT ON FUNCTION ml.volta_do_recesso(text, date) IS 'O dia em que a empresa em recesso ou férias volta, pelo texto dela (DEC-514, trava 149); sem o recesso ou sem a data, nada.';
+COMMENT ON FUNCTION ml.volta_do_recesso(text, date) IS 'O dia em que a empresa em recesso ou férias volta, pelo texto dela (DEC-515, trava 149); sem o recesso ou sem a data, nada.';
 REVOKE ALL ON FUNCTION ml.volta_do_recesso(text, date) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.anotar_recesso(p_mensagem bigint)
@@ -854,7 +910,7 @@ BEGIN
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.anotar_recesso(bigint) IS 'O aviso pronto de recesso com a data da volta (DEC-514, trava 149): "agora não" até a data, a entrada marcada como automática, sem IA, sem resposta e sem escalada; verdadeiro se valeu.';
+COMMENT ON FUNCTION ml.anotar_recesso(bigint) IS 'O aviso pronto de recesso com a data da volta (DEC-515, trava 149): "agora não" até a data, a entrada marcada como automática, sem IA, sem resposta e sem escalada; verdadeiro se valeu.';
 REVOKE ALL ON FUNCTION ml.anotar_recesso(bigint) FROM PUBLIC;
 
 -- A do sql/050 com as mudanças de depois, mais o número errado e o recesso.
@@ -913,7 +969,7 @@ BEGIN
     RETURN jsonb_build_object('acao', 'nada');
   END IF;
 
-  -- O número errado (DEC-514, trava 148): a quem ela escreveu numa missão e responde que é engano vale como o opt-out, com
+  -- O número errado (DEC-515, trava 150): a quem ela escreveu numa missão e responde que é engano vale como o opt-out, com
   -- a confirmação fixa de sempre: encerra a conversa, cancela os retornos e as retomadas, e nada novo abre com o número.
   IF NOT p_grupo AND ml.numero_errado(v_texto) AND ml.ela_escreveu_primeiro(p_hmac_conversa) THEN
     v_novo := NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = v_pessoa);
@@ -973,7 +1029,7 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
   VALUES (k.id, v_pessoa, 'entrada', v_texto, v_tipo, 'recebida') RETURNING id INTO v_msg;
   PERFORM ml.anotar_citados(p_citados);                                                         -- travas 9 e 24
-  -- O recesso com data de volta (DEC-514, trava 149): "agora não" até essa data, sem IA, sem resposta e sem escalada.
+  -- O recesso com data de volta (DEC-515, trava 149): "agora não" até essa data, sem IA, sem resposta e sem escalada.
   IF mi.papel = 'prospeccao' AND mi.estado = 'em_andamento' AND ml.anotar_recesso(v_msg) THEN
     RETURN jsonb_build_object('acao', 'nada', 'contato_id', k.id, 'missao_id', mi.id);
   END IF;
@@ -1002,6 +1058,6 @@ BEGIN
   RETURN jsonb_build_object('acao', 'nada', 'missao_id', mi.id);                       -- pausada ou aguardando: guardada
 END
 $fn$;
-COMMENT ON FUNCTION ml.receber_mensagem(text, text, boolean, text, text, text[]) IS 'O 20: a entrada de uma mensagem e o que fazer com ela (a lista do não, o opt-out, o número errado, DEC-514, a missão, o teto, o áudio, o recesso com data, DEC-514, as palavras fixas e a IA).';
+COMMENT ON FUNCTION ml.receber_mensagem(text, text, boolean, text, text, text[]) IS 'O 20: a entrada de uma mensagem e o que fazer com ela (a lista do não, o opt-out, o número errado, DEC-515, a missão, o teto, o áudio, o recesso com data, DEC-515, as palavras fixas e a IA).';
 REVOKE ALL ON FUNCTION ml.receber_mensagem(text, text, boolean, text, text, text[]) FROM PUBLIC;
 

@@ -1,4 +1,4 @@
--- Dados inventados. Teste: o sql/263 (DEC-514; travas 129, 148 e 149).
+-- Dados inventados. Teste: o sql/264 (DEC-515; travas 129, 149 e 150).
 --   1. A resposta automática no meio da abertura não descarta a pergunta, e a IA é chamada uma vez, depois dela; a pessoa
 --      que escreve no meio tira o resto, como na DEC-346; na dúvida, é pessoa.
 --   2. O "número errado" vale como o opt-out; o "não tenho interesse" sai sem pergunta e para o retorno também do lead.
@@ -15,13 +15,56 @@ BEGIN
   ASSERT NOT ml.rapido_demais('Oi, bom dia', 4) AND NOT ml.rapido_demais(repeat('a', 60), 20) AND NOT ml.rapido_demais(repeat('a', 400), 31)
          AND NOT ml.rapido_demais(repeat('a', 90), -1), 'o que uma pessoa consegue escrever contou como rápido demais';
   FOREACH v IN ARRAY ARRAY['Número errado', 'numero errado.', 'Oi, é engano', 'Foi engano', 'Acho que é engano, desculpe', 'Voces erraram o numero',
-      'Boa tarde, você está com o número errado, aqui não é clínica', 'Esse número está errado'] LOOP
+      'Boa tarde, você está com o número errado, aqui não é clínica', 'Esse número está errado',
+      'você errou o número', 'esse número não é da clínica', 'É engano.', 'Não, é engano', 'Oi! Não é daqui, erraram o número', E'Número errado\nobrigada',
+      'Vc mandou mensagem pro número errado', 'Desculpe, esse número não é mais do consultório, é particular', 'NÚMERO ERRADO!!'] LOOP
     ASSERT ml.numero_errado(v), 'o número errado não foi visto: ' || v;
   END LOOP;
   FOREACH v IN ARRAY ARRAY['Não é engano', 'Número errado?', 'Houve um engano no valor do frete', 'Número errado, o certo é 48 3000-' || '0000',
       'Desculpa, mandei no número errado', 'Se não me engano atendemos sim', 'Número errado, chama a recepção', 'Você colocou o número errado da nota',
-      'Não é comigo', 'Não tenho interesse', 'Ok', ''] LOOP
+      'Não é comigo', 'Não tenho interesse', 'Ok', '',
+      -- Quem nega o número errado, ou fala de outra coisa: nunca o bloqueio para sempre.
+      'Não errou o número, pode falar', 'número errado não, é aqui mesmo', 'não erraram o contato, é da clínica mesmo', 'não está com o número errado',
+      'número errado nada, sou eu mesma', 'pensei que era número errado', 'errou o número de profissionais, somos 3', 'vocês erraram o número do CNPJ',
+      'o número está errado no site', 'te dei o número errado', 'não é engano', 'número errado na conta', 'engano meu, pode falar',
+      'Número errado não', 'Não é número errado não', 'Não, número errado não', 'Acho que não é engano', 'Nao foi engano nao, obrigada', 'Achei que fosse engano',
+      'Número errado, brincadeira, pode falar', 'O número errado era o antigo', 'Engano seu, a clínica é aqui sim', 'esse número não é da clínica, é meu, mas pode falar',
+      'Se for engano me avisa', 'Vocês erraram o número da sala'] LOOP
     ASSERT NOT ml.numero_errado(v), 'contou como número errado: ' || v;
+  END LOOP;
+  -- A pessoa que colou ou ditou um texto em segundos (com e sem acento, em maiúsculas) nunca é a automática.
+  FOREACH v IN ARRAY ARRAY['Favor não enviar propaganda para este número', 'Solicito a remoção do meu contato da lista de vocês',
+      'Isso é spam, vou bloquear e denunciar no Procon', 'Exclua meu número da base', 'Não autorizo o uso do meu número', 'cancela o envio de mensagens',
+      'Não perturbe, este é um telefone pessoal', 'Quem é você e como conseguiu meu número', 'Já possuímos sistema',
+      'Por favor retirem o nosso telefone do cadastro de vocês', 'Parem de mandar mensagens, isso aqui é um número particular',
+      'Vou acionar o Procon se continuarem me procurando', 'Não desejo receber ofertas nesse aparelho, obrigada',
+      'De onde vocês tiraram esse número, nunca dei meu contato', 'Quem passou meu telefone pra você não tinha minha permissão',
+      'Obrigada, mas a clínica está bem servida com o que tem hoje', 'Apague os meus dados dessa lista imediatamente',
+      'Nós já contratamos uma empresa que cuida disso para a gente', 'Não gosto desse tipo de abordagem, por gentileza não insista',
+      'Chega de mensagem de vendedor todo santo dia no meu celular', 'Isso parece golpe, não vou responder mais nada por aqui',
+      'Quem responde à noite sou eu mesma, depois que fecho o consultório', 'A nossa recepcionista já dá conta de responder todo mundo',
+      'Utilizamos outro programa para isso e estamos satisfeitos', 'Vou passar para a minha sócia dar uma olhada e te falo',
+      'Nunca pedi esse contato, favor descadastrar o consultório', 'Denunciei o número de vocês por mensagem indesejada',
+      'Esse assunto não é comigo, tem que ver com o administrador', 'Quanto custa por mês, me explica direitinho como funciona'] LOOP
+    ASSERT ml.pessoa_leu_a_abertura(v) AND ml.pessoa_leu_a_abertura(upper(v)) AND ml.pessoa_leu_a_abertura(ml.texto_plano(v)), 'a pessoa contou como automática: ' || v;
+  END LOOP;
+  -- A saudação pronta de clínica continua sem contar como pessoa, também com as palavras parecidas.
+  FOREACH v IN ARRAY ARRAY['Olá! Seja bem-vindo à Clínica Inventada. Para agendar, remarcar ou cancelar consultas, digite 1. Para falar com a recepção, digite 2.',
+      'Oi, aqui é a psicóloga inventada. Este é meu WhatsApp profissional, deixe sua mensagem e assim que possível te respondo.',
+      'Agradecemos seu contato. Por favor, informe seu nome completo e o motivo do contato para darmos sequência ao atendimento.',
+      'Olá, no momento estamos em atendimento. Não aceitamos ligações, envie sua mensagem por escrito e aguarde.',
+      'Bem-vindo! Não aceitamos convênios. Este WhatsApp é exclusivo para contato por mensagem e com hora marcada.',
+      'Não envie mais de uma mensagem, pois isso atrasa o atendimento. Responderemos por ordem de chegada.',
+      'Olá! Se você já possui cadastro, informe seu CPF. Se é a primeira consulta, informe nome e telefone.',
+      'Para tirar dúvidas deixe seu contato que a nossa equipe retorna ainda hoje. Obrigada pela preferência!',
+      'Nós utilizamos seus dados conforme a LGPD. Como podemos ajudar?', 'Retirada de exames das 8h às 12h. Solicitações de receita, somente por e-mail.',
+      'Pedimos desculpas pelo incômodo, estamos com muitas mensagens e logo você será atendido.',
+      'Olá! Sou a assistente virtual da Clínica Inventada. Escolha uma opção: 1 Agendar, 2 Cancelar consulta, 3 Resultado de exames.',
+      'Olá, não atendemos aos sábados. Para cancelar o atendimento, avise com 24h de antecedência.',
+      'Oi! Obrigada por entrar em contato com a Clínica Inventada. Deixe seu nome, telefone e o assunto que já retornamos.',
+      'Cuidado com golpes! Nunca enviamos boletos por aqui. Em que podemos ajudar?',
+      'Olá, eu sou a psicóloga inventada, especialista em exemplos, e meu tempo de resposta é de até 30 minutos. Como posso te ajudar?'] LOOP
+    ASSERT NOT ml.pessoa_leu_a_abertura(v) AND (ml.cara_de_saudacao(v) OR ml.resposta_automatica(v) IS NOT NULL), 'a saudação pronta contou como pessoa: ' || v;
   END LOOP;
   ASSERT ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui. E só por curiosidade, o que vocês usam hoje?')
          = E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui.', 'a pergunta ficou: ' || ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui. E só por curiosidade, o que vocês usam hoje?');
@@ -41,13 +84,20 @@ BEGIN
   ASSERT ml.volta_do_recesso('Estaremos em recesso de 20/12 até 05/01.', d) = '2027-01-06', 'o fim do recesso é a véspera da volta';
   ASSERT ml.volta_do_recesso('Estamos em recesso, voltamos em breve.', d) IS NULL AND ml.volta_do_recesso('Retornamos dia 11/01/27', d) IS NULL
      AND ml.volta_do_recesso('Estamos em recesso, voltamos dia 45/19', d) IS NULL, 'sem data, sem recesso ou data que não existe';
+  -- O prazo ("em 1-2 dias úteis") não é data; a data de verdade depois dele continua valendo.
+  FOREACH v IN ARRAY ARRAY['Estamos em recesso, retornaremos em 1-2 dias úteis.', 'Estamos em recesso, retornaremos em 1 - 2 dias', 'Férias! Retornamos em 2/3 dias úteis',
+      'Estamos em recesso, voltamos a responder em 6/12 horas', 'Estaremos em recesso, respondendo até 3-5 dias úteis', 'Em recesso, retornamos em 1-2 semanas'] LOOP
+    ASSERT ml.volta_do_recesso(v, d) IS NULL, 'o prazo virou data: ' || v || ' / ' || ml.volta_do_recesso(v, d);
+  END LOOP;
+  ASSERT ml.volta_do_recesso('Estamos em recesso. Retornaremos em 1-2 dias úteis após o recesso. Voltamos dia 11/01.', d) = '2027-01-11', 'a data depois do prazo';
+  ASSERT ml.volta_do_recesso('Estamos em recesso, voltamos dia 11/01/2028', d) = '2028-01-11', 'o ano escrito';
 
   -- ---------- A prospecção ----------
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
     ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
   PERFORM ml.publicar_manual('negocio_rxsync', 'Manual de teste.', repeat('a', 40));
-  hs := ARRAY(SELECT encode(sha256(('t263-' || g)::bytea), 'hex') FROM generate_series(1, 8) g ORDER BY g);
+  hs := ARRAY(SELECT encode(sha256(('t264-' || g)::bytea), 'hex') FROM generate_series(1, 8) g ORDER BY g);
   FOR i IN 1 .. 8 LOOP
     c := c || jsonb_build_object('tipo', 'empresa', 'nome', 'Clínica Inventada ' || i, 'numero', '11 3456-' || (2630 + i)::text, 'numero_hmac', hs[i],
                                  'origem', 'pesquisa', 'origem_detalhe', 'teste', 'base_legal', 'teste');
@@ -107,6 +157,28 @@ BEGIN
   -- Também a longa e rápida (ditada) que responde à abertura: pessoa.
   UPDATE ml.mensagens SET texto = 'Olá Maria, a gente já usa um sistema aqui na clínica que responde de noite e está tudo certo com ele' WHERE id = e;
   ASSERT NOT ml.automatica_da_abertura(e), 'a pessoa que ditou contou como automática';
+  -- A resposta com as palavras do Jean (trava 127) sai com a saudação que ele escreveu; a dela, com a da hora.
+  v := CASE WHEN ml.saudacao_da_hora('Bom dia', now()) = 'Bom dia' THEN 'Boa noite' ELSE 'Bom dia' END;
+  FOR i IN 0 .. 1 LOOP
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'na_fila';
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, palavras_do_jean)
+    VALUES (k, hs[2], 'saida', v || ', pode ser na terça', 'texto', 'na_fila', i = 0) RETURNING id INTO p;
+    SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = p;
+    ASSERT f.acao = 'enviar' AND f.texto = CASE WHEN i = 0 THEN v ELSE ml.saudacao_da_hora(v, now()) END || ', pode ser na terça',
+      'a saudação da resposta (palavras do Jean: ' || (i = 0)::text || '): ' || COALESCE(f.acao || ' ' || f.texto, 'não saiu');
+  END LOOP;
+  UPDATE ml.mensagens SET estado = 'enviada', enviando_em = NULL, enviada_em = now() - interval '1 minute' WHERE id = p;
+  -- A mensagem inteira, 4 segundos depois do primeiro balão: a colada de uma pessoa não é a automática, também a que nenhuma
+  -- lista conhece (sem nada de saudação); a saudação da clínica é.
+  UPDATE ml.mensagens SET criada_em = (SELECT x.enviada_em + interval '4 seconds' FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id
+    WHERE x.contato_id = k AND x.parte_de IS NULL AND x.estado = 'enviada' ORDER BY x.id LIMIT 1) WHERE id = e;
+  FOREACH v IN ARRAY ARRAY['Favor não enviar propaganda para este número, obrigada', 'Quem é você e como conseguiu meu número de telefone',
+      'Meu marido cuida dessa parte e hoje ele viajou para a praia com as crianças'] LOOP
+    UPDATE ml.mensagens SET texto = v WHERE id = e;
+    ASSERT ml.rapido_demais(v, 4) AND NOT ml.automatica_da_abertura(e), 'a pessoa que colou o texto contou como automática: ' || v;
+  END LOOP;
+  UPDATE ml.mensagens SET texto = 'Olá! Bem-vindo à Clínica Inventada. Para agendar ou cancelar consultas, digite 1.' WHERE id = e;
+  ASSERT ml.automatica_da_abertura(e), 'a saudação da clínica deixou de contar como automática';
   -- A automática e, logo depois, uma pessoa (o contato 3): vale a pessoa.
   k := ks[3];
   UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE contato_id = k AND estado = 'enviada';

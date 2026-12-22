@@ -983,7 +983,7 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // Os casos de 21/12/2026 (DEC-514; travas 129, 148 e 149), com textos inventados.
+  // Os casos de 21/12/2026 (DEC-515; travas 129, 149 e 150), com textos inventados.
   const abrir = async (LEAD, nome, quando, texto) => {
     m.ajustar(quando);
     const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas do ensaio', publico: 'clínicas', em_nome_de: 'a RXSync',

@@ -1,5 +1,5 @@
 -- Teste: a primeira mensagem em balões e nenhum balão descartado por quem responde no meio (sql/085, DEC-271). Um balão
--- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila (DEC-514); quem
+-- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila (DEC-515); quem
 -- responde no meio dos balões dela é respondido na hora, e os balões que faltavam saem da fila, sem resposta em dobro
 -- (DEC-346); o opt-out no meio para os que faltam; o lote recusado nunca se separa; a trava 35 compara a mensagem
 -- inteira; a condição que o Jean escreveu na abertura sai (DEC-345). Dados inventados.
@@ -44,7 +44,7 @@ BEGIN
   -- Cada balão espera o anterior e o intervalo de pessoa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k AND x.acao = 'enviar'), 'o balão saiu sem o intervalo';
 
-  -- A resposta automática no meio (DEC-514, o sql/263 e o teste dele): os balões dela seguem, e a IA espera o último.
+  -- A resposta automática no meio (DEC-515, o sql/264 e o teste dele): os balões dela seguem, e a IA espera o último.
   e := (ml.receber_mensagem(h1, h1, false, 'Olá! Recebemos sua mensagem e logo retornamos.', 'texto', '{}')->>'mensagem_id')::bigint;
   ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA não esperou os balões com a resposta automática';
   DELETE FROM ml.mensagens WHERE id = e;

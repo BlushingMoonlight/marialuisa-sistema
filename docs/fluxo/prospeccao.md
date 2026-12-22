@@ -272,8 +272,8 @@ flowchart TD
   refaz a pergunta da abertura com outras palavras, sem explicar o produto ainda; a quem diz que não é com ela, pede
   numa pergunta só o nome de quem cuida disso e o melhor horário (com o número, segue a indicação abaixo); a quem já
   usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar.
-- **"Número errado" e "é engano"** (DEC-514, trava 148) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
-- **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-514); o número não volta numa
+- **"Número errado" e "é engano"** (DEC-515, trava 150) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
+- **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-515); o número não volta numa
   prospecção do mesmo negócio por 6 meses.
 - **Quem decide, indicado pela empresa** (DEC-196, trava 55): quando a empresa (quase sempre a recepção) diz que quem
   decide é outra pessoa e passa o número dela, ela agradece em uma frase, diz que vai falar com ela e não insiste com
