@@ -83,10 +83,10 @@ AS $fn$
 DECLARE
   v_texto text; f text; s text; c text; partes text[]; i integer; n integer; v_tipo text; v_achou text; v_mandar boolean;
   -- Quando: a promessa de quem manda ou conta depois, e não agora, nesta mensagem.
-  c_quando constant text := '(amanha|em breve|mais tarde|ainda hoje|hoje mesmo|hoje ainda|logo mais|daqui a pouco|ja ja|ate (amanha|segunda|terca|quarta|quinta|sexta|o fim|o final)|(na |ate |nesta |essa |esta )?(segunda|terca|quarta|quinta|sexta)(-feira)?|(na |no )?(proxima|proximo) (semana|dia)|(nesta|essa|esta) semana|assim que|logo que)';
+  c_quando constant text := '(amanha|hoje (a tarde|a noite|de tarde|de noite|cedo)|em breve|mais tarde|ainda hoje|hoje mesmo|hoje ainda|logo mais|daqui a pouco|ja ja|ate (amanha|segunda|terca|quarta|quinta|sexta|o fim|o final)|(na |ate |nesta |essa |esta )?(segunda|terca|quarta|quinta|sexta)(-feira)?|(na |no )?(proxima|proximo) (semana|dia)|(nesta|essa|esta) semana|assim que|logo que)';
   c_equipe constant text := '(?<!(sua|tua|suas|da sua|na sua|pela sua) )(a|nossa|alguem da|alguem da nossa|o pessoal da|uma pessoa da|gente da) equipe( da (rxsync|avx))?(?! (da clinica|do consultorio|de voces|medica|da recepcao|de vendas|da sua))( aqui| ja| logo| depois| entao| mesmo)*';
-  c_envio constant text := '(manda|mandar|mandam|envia|enviar|encaminha|encaminhar)';
-  c_volta constant text := '(retorna|retornar|responde|responder|confirma|confirmar|avisa|avisar|liga|ligar|chama|chamar|procura|procurar|fala|falar|conta|contar|da um retorno|dar um retorno|dar retorno|da retorno)';
+  c_envio constant text := '(manda|mandar|mandam|envia|enviar|encaminha|encaminhar|mandara|enviara|encaminhara)';
+  c_volta constant text := '(retorna|retornar|responde|responder|confirma|confirmar|avisa|avisar|liga|ligar|chama|chamar|procura|procurar|fala|falar|conta|contar|da um retorno|dar um retorno|dar retorno|da retorno|retornara|respondera|confirmara|avisara|ligara|chamara|procurara|falara)';
   c_ver constant text := '(confirmar|verificar|conferir|checar|consultar|apurar|averiguar|levantar|ver (com|aqui|isso|certinho|direitinho|e (ja )?te)|falar com a|conversar com a|perguntar (pra|para|a|com|aqui|na))';
 BEGIN
   v_texto := COALESCE(p_texto, '');
@@ -99,35 +99,47 @@ BEGIN
     -- "Assim que a equipe confirmar, te aviso" é uma ideia só, e "vou confirmar se você entra" não é uma condição.
     s := regexp_replace(s, '\m(assim que|logo que|quando a equipe|quando eu) ([^,]*), ', '\1 \2 ', 'g');
     s := regexp_replace(s, '\m(confirmar|verificar|conferir|checar|ver|saber|perguntar|consultar|confirmo|verifico|confiro|checo|vejo|pergunto)((?: [^ ,]+){0,5}) se ', '\1\2 ', 'g');
+    -- O time é a equipe; e o "se for assim" não depende da pessoa.
+    s := regexp_replace(regexp_replace(regexp_replace(s, '\m(o|nosso) time\M', 'a equipe', 'g'), '\mdo (nosso )?time\M', 'da equipe', 'g'), '\m(pro|ao) (nosso )?time\M', 'para a equipe', 'g');
+    s := regexp_replace(s, '^(entao |ah |ok |certo )?(se|caso) (for|seja) (assim|isso|esse o caso|o caso)( mesmo)?,? ', '');
+    -- O costume ("sempre que precisar") e o que já se responde na própria frase ("vou ver aqui: são três?") não são promessa.
+    CONTINUE WHEN s ~ '\m(sempre|toda vez|cada vez|todo dia|todos os dias|normalmente|geralmente|costuma)\M' OR s ~ ':.*\?$' OR s ~ '\m(ver|conferir|confirmar|checar) aqui ?:';
     -- A pergunta no fim ("tudo bem?", "qual o melhor horário?") não desfaz a promessa que veio antes da vírgula; a frase que é uma pergunta não promete.
     IF s ~ '\?$' THEN
-      CONTINUE WHEN s !~ ',[^,]*\?$' OR s !~ ', (e |mas |so |enquanto isso )?(me diz |me conta )?(qual|que|quando|como|onde|quem|quantos|quantas|voce|vc|tudo bem|ta bom|ta bem|ok|okay|combinado|beleza|certo|fechado)\M[^,]*\?$';
+      CONTINUE WHEN s !~ ',[^,]*\?$' OR s !~ ', (e |mas |so |enquanto isso )?(me diz |me conta )?(qual|que|quando|como|onde|quem|quantos|quantas|voce|vc|tudo bem|ta bom|ta bem|ok|okay|combinado|beleza|certo|fechado|ta|viu|pode ser)\M[^,]*\?$'
+        OR (s ~ ', pode ser\?$' AND s !~ '\mvou ');
       s := regexp_replace(s, ',[^,]*\?$', '');
     END IF;
     s := regexp_replace(s, '[.!?]+$', '');
     partes := regexp_split_to_array(s, ' *[,;] *');
     n := cardinality(partes);
     -- A condição no fim da frase ("te mando amanhã, se quiser") faz da frase inteira uma oferta.
-    CONTINUE WHEN n > 1 AND partes[n] ~ '^(so )?(se|caso|quando) (voce |vc |voces )?(quiser|queira|preferir|prefira|puder|topar|precisar|achar melhor|fizer sentido|for melhor|tiver interesse|me (passar|mandar|disser|confirmar))';
+    CONTINUE WHEN n > 1 AND partes[n] ~ '^(so )?(se|caso|quando) (voce |vc |voces )?(quiser|queira|preferir|prefira|puder|topar|precisar|achar melhor|fizer sentido|for melhor|tiver interesse|decidir|decida|gostar|aprovar|aprove|fechar|seguir|contratar|assinar|me (passar|mandar|disser|confirmar))';
     v_achou := NULL; v_tipo := NULL;
     FOR i IN 1..n LOOP
       c := btrim(partes[i]);
       -- A oferta e a condição da pessoa: daqui para a frente, nada na frase é promessa.
       EXIT WHEN c ~ '\m(se|caso) (voce|vc|voces|vcs|quiser|queira|preferir|prefira|precisar|precise|topar|puder|fizer|tiver|for|achar|gostar|decidir|fechar|der|surgir|ficar|sobrar|aparecer)\M'
              OR c ~ '\m(quando|assim que|logo que|depois que) (voce|vc|voces|quiser|puder|precisar|preferir|me (passar|mandar|disser|confirmar))\M'
+             OR c ~ '\mdurante o teste\M|\m(depois|apos|no fim|ao final) (do|de|o|da|a|que) (teste|contratar|contratacao|assinar|assinatura|fechar)'
              OR c ~ '\m(quer que|quer|posso|podemos|poderia|poderiamos|consigo|gostaria|prefere|e so (me )?(falar|avisar|chamar|pedir|dizer|mandar))\M';
       v_mandar := NULL;
-      IF c ~ ('\m' || c_equipe || ' (vai |pode )?(te |lhe )?(entra|entrar) em contato')
+      IF c ~ ('\m' || c_equipe || ' (vai |pode )?(te |lhe )?(entra|entrar|entrara) em contato')
          OR c ~ ('\m' || c_equipe || ' ((vai )?(te|lhe) |vai )' || c_volta || '\M')
          OR c ~ ('\m' || c_equipe || ' (confirma|fala|combina|liga|retorna|responde) (isso |o horario |a data |os detalhes )?((com|pra|para) (voce|vc)|contigo)\M')
          OR c ~ ('\m' || c_equipe || ' (vai (ver|verificar|confirmar|conferir)|(ve|verifica|confere|confirma) (isso |aqui )?e (ja )?(te|lhe))\M') THEN
         v_mandar := false;
-      ELSIF c ~ ('\m' || c_equipe || ' ((vai )?(te|lhe) |vai )?' || c_envio || '\M(?! bem)') THEN
+      ELSIF c ~ ('\m' || c_equipe || ' ((vai )?(te|lhe) |vai )?' || c_envio || '\M(?! bem)')
+            -- O que o produto faz com o paciente, na clínica.
+            AND NOT (s ~ '\mpacientes?\M' AND c !~ '\m(te|lhe|voce|vc)\M') THEN
         v_mandar := true;
       -- Ela passa o pedido para a equipe.
-      ELSIF c ~ '(?<!nao )\m(passo|passei|repasso|repassei|encaminho|avis(o|ei)(?= (aqui |ja |isso )?(a|pra|para|o) )|peco|pedi|falo|falei|(vou|ja vou) (passar|repassar|encaminhar|avisar|pedir|falar))( [^ ]+){0,6} (pra|para|a|pro|com|com a|pra a|para a|o pessoal da) (equipe|pessoal)\M'
+      ELSIF c ~ '(?<!nao )\m(passo|passei|repasso|repassei|encaminho|encaminhei|avis(o|ei)(?= (aqui |ja |isso )?(a|pra|para|o) )|peco|pedi|falo|falei|(vou|ja vou) (passar|repassar|encaminhar|avisar|pedir|falar))( [^ ]+){0,6} (pra|para|a|pro|com|com a|pra a|para a|o pessoal da) (equipe|pessoal)\M'
             AND c !~ '\m(sua|tua) equipe\M' THEN
         v_mandar := c ~ ('equipe .*\m' || c_envio || '\M') OR c ~ 'pessoal .*\m(mandar|enviar)\M';
+      -- "Vou pedir para te enviarem o orçamento."
+      ELSIF c ~ '(?<!nao )\m(vou pedir|ja pedi|pedi|peco) (aqui )?(pra|para) (alguem )?(te|lhe) (mandar|enviar|encaminhar|passar|responder|retornar|ligar|chamar|avisar|confirmar)(em)?\M' THEN
+        v_mandar := c ~ '\m(mandar|enviar|encaminhar)(em)?\M';
       -- Ela vai atrás de uma resposta.
       ELSIF c ~ ('(?<!(nao|nem) )\m(vou|deixa eu|deixe eu|deixa que eu vou|fico de|fiquei de|estou|to) (aqui |ja |so |te |lhe )?(' || c_ver || '|confirmando|verificando|conferindo|checando)')
             AND c !~ '\m(vou|deixa eu) (so )?confirmar (que )?(entendi|uma coisa|contigo|com voce|sua|seu|o seu|a sua)' THEN
@@ -135,7 +147,7 @@ BEGIN
       ELSIF c ~ '\m(confirmo|verifico|confiro|checo|consulto|vejo|pergunto|falo com a equipe)\M.*\me (ja |logo |depois |ai )?(te|lhe) (falo|aviso|conto|digo|retorno|respondo|confirmo|mando|passo|escrevo|chamo|trago)\M' THEN
         v_mandar := c ~ '\me (ja |logo |depois |ai )?(te|lhe) (mando|passo)\M';
       -- Ela volta a falar.
-      ELSIF c ~ '(?<!nao )\m(vou |fico de |ja )?(te |lhe )(retorno|retornar|respondo|responder|confirmo|confirmar|aviso|avisar|dou (um )?retorno|dar (um )?retorno|trago (a|uma) resposta|trazer (a|uma) resposta)\M(?! (que|sobre como|sim|nao|se)\M)'
+      ELSIF c ~ '(?<!nao )\m(vou |fico de |ja )?(te |lhe )(retorno|retornar|respondo|responder|confirmo|confirmar|aviso|avisar|(dou|dar) (um )?retorno|(dou|dar|trago|trazer) (a|uma) (resposta|posicao))\M(?! (que|sobre como|sim|nao|se)\M)'
             OR c ~ '(?<!nao )\m(ja (volto|retorno)|volto (a te|a falar|com (a|uma) resposta|aqui|pra te|para te)|dou (um )?retorno|vou retornar|vou dar (um )?retorno)\M'
             OR c ~ ('(^|\m(e|eu|que) )retorno (com (a|uma) resposta|pra voce|para voce|contigo|' || c_quando || ')') THEN
         v_mandar := false;
@@ -150,7 +162,8 @@ BEGIN
         END IF;
       ELSIF c ~ '(?<!nao )\ma gente (ja |vai )?(te|lhe) (retorna|retornar|responde|responder|avisa|avisar|liga|ligar|confirma|confirmar)\M' THEN
         v_mandar := false;
-      ELSIF c ~ '\mvoce (vai receber|recebe) (a|o|uma|um) (proposta|orcamento|apresentacao|material|contrato)\M' THEN
+      ELSIF c ~ ('\mvoce (vai receber|recebe) (a|o|uma|um) (proposta|orcamento|apresentacao|material|contrato)( (da equipe|(por|no seu|no) e-?mail)| ' || c_quando || ')?$')
+            AND c !~ '^(no|na|com|durante|depois|apos|quando) ' THEN
         v_mandar := true;
       END IF;
       IF v_mandar IS NOT NULL THEN
@@ -212,12 +225,16 @@ BEGIN
     WHEN NEW.tipo = 'material' THEN 'material'
     WHEN NEW.liberada_pelo_jean OR NEW.palavras_do_jean OR r.liberada_pelo_jean OR r.palavras_do_jean
       OR EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = NEW.contato_id AND e.estado = 'usada'
-                   AND e.usada_em BETWEEN r.criada_em - interval '2 seconds' AND r.criada_em + interval '2 seconds') THEN 'resposta' END;
+                   -- A frase do roteiro que saiu no lugar da resposta (sql/244) não é resposta do Jean.
+                   AND e.frase_roteiro_em IS NULL AND e.usada_em BETWEEN r.criada_em - interval '2 seconds' AND r.criada_em + interval '2 seconds') THEN 'resposta' END;
   IF v_por IS NOT NULL THEN
     UPDATE ml.promessas x SET fechada_em = v_quando, fechada_por = v_por, email = NULL
     WHERE x.contato_id = NEW.contato_id AND x.fechada_em IS NULL
-      -- O material cumpre o "te mando", nunca o "vou confirmar"; o pedido por e-mail só o recado ou o Jean fecham.
-      AND CASE v_por WHEN 'recado' THEN true WHEN 'resposta' THEN x.tipo <> 'email' ELSE x.tipo = 'mandar' END
+      -- O material cumpre o "te mando", nunca o "vou confirmar". A resposta do Jean cumpre o "vou confirmar", e o "te mando"
+      -- só se ela mesma entrega ou conta a entrega: a resposta sobre outro assunto não fecha. O pedido por e-mail só o recado
+      -- ou o Jean pelo CRM fecham.
+      AND CASE v_por WHEN 'recado' THEN true WHEN 'material' THEN x.tipo = 'mandar'
+          ELSE x.tipo = 'retorno' OR (x.tipo = 'mandar' AND 'mandar' = ANY (ml.promessas_cumpridas(NEW.texto))) END
       -- A outra parte da mesma mensagem não cumpre o que a primeira prometeu.
       AND (v_por = 'material' OR x.mensagem_id IS NULL
            OR NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.id = x.mensagem_id AND COALESCE(y.parte_de, y.id) = v_raiz));
@@ -262,19 +279,46 @@ DROP TRIGGER IF EXISTS promessa_da_mensagem ON ml.mensagens;
 CREATE TRIGGER promessa_da_mensagem AFTER INSERT OR UPDATE OF estado ON ml.mensagens FOR EACH ROW EXECUTE FUNCTION ml.promessa_da_mensagem();
 
 -- ---------- 5. O Jean fecha pelo CRM; quem saiu sai da lista ----------
--- O que o Jean conta que já foi feito ("mandei a proposta em 22/12", "a equipe ligou"); o "ainda não mandei" não fecha.
-CREATE OR REPLACE FUNCTION ml.conta_que_cumpriu(p_texto text)
-RETURNS boolean
-LANGUAGE sql IMMUTABLE
+-- O que o Jean conta que já foi feito, e que tipos isso fecha. O "te mando" e o pedido por e-mail só com o envio ou o
+-- recebimento contado; o "vou confirmar", com a resposta dada. Na dúvida, fica aberta.
+CREATE OR REPLACE FUNCTION ml.promessas_cumpridas(p_texto text)
+RETURNS text[]
+LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT s ~ '\m((mandei|enviei|respondi|resolvi|confirmei|avisei|retornei|liguei|cumpri|encaminhei|falei com)|(equipe|a gente) (ja )?(mandou|enviou|respondeu|ligou|resolveu|retornou|falou)|(ja )?(foi|foram|esta|ta) (mandad|enviad|respondid|resolvid|cumprid|entregue)[a-z]*|recebeu (a |o |as |os |nossa |nosso )?(proposta|orcamento|material|apresentacao|contrato|e-?mail|resposta|link|informac)[a-z]*|(promessa|pendencia) (cumprida|fechada|resolvida))'
-     AND s !~ '\m(nao|nunca|falta|faltou|sem ter) (te |lhe |o |a |me |se )?(mandei|enviei|respondi|resolvi|confirmei|avisei|retornei|liguei|cumpri|encaminhei|falei|mandar|enviar|responder|foi|foram|esta|recebeu)\M'
-     AND s !~ '\mequipe (ainda )?nao\M'
-  FROM (SELECT ml.simplificar(p_texto) AS s) x;
+DECLARE
+  s text := btrim(regexp_replace(ml.simplificar(p_texto), '[[:space:]]+', ' ', 'g')); v text[] := '{}';
+  c_coisa constant text := '(proposta|orcamento|material|materiais|apresentacao|contrato|e-?mail|arquivo|pdf|link|catalogo|portfolio)';
+  c_nega constant text := '(nao|nunca|nem|sem|falta|faltou|faltando|precisa|precisam|a ser|ser|sera|serao|deve ser|tem que ser|quer|queria|pediu)';
+BEGIN
+  IF s = '' OR s ~ '\?$' OR s ~ '\m(acho que|sera que|nao sei se|(ver|cobrar|conferir|confirmar|perguntar|saber|checar|verificar) se)\M' THEN RETURN v; END IF;
+  -- O Jean manda fechar.
+  IF s ~ '\m(pode|podem|pra|para) (fechar|encerrar|baixar|tirar) (a |as |essa |essas |esta |estas |minha )?(promessa|pendencia)' AND s !~ '\mnao pode'
+     OR s ~ '^(fecha|fechar|fecha ai|encerra|baixa) (a |as |essa |essas )?(promessa|pendencia)'
+     OR s ~ '(?<!nao )\m(promessa|pendencia)s? (ja )?(foi |foram |esta |ta )?(cumprida|fechada|resolvida)' THEN RETURN ARRAY['retorno', 'mandar', 'email']; END IF;
+  -- O envio ou o recebimento contado, sem falta, erro nem outro envio por fazer.
+  IF (s ~ '(?<!\m(nao|nunca|nem) (te |lhe |a |o |ainda )?)\m(mandei|enviei|encaminhei|mandamos|enviamos|encaminhamos|(equipe|a gente) (ja )?(te |lhe )?(mandou|enviou|encaminhou))\M(?! (um |uma |a |o |outra |outro )?(mensagem|recado|audio|oi|zap|pergunta|convite|resposta|whats)| (isso |a proposta |o orcamento |o material |o contrato )?(pra|para|a|ao) (a )?(equipe|contador|contabilidade|advogado|advogada|revisao|revisar|mim))'
+      OR s ~ ('(?<!\m' || c_nega || ' )\m(mandad|enviad|encaminhad|entregue|entregu)(o|a|os|as|e|es)?\M(?! (ate|amanha|na|no dia|pela concorr|pelo concorr))') AND s !~ '\m(entregador|entregue ate)\M' AND s ~ ('\m' || c_coisa || 's?\M|^(ja )?(foi|foram|esta|ta) (mandad|enviad|encaminhad|entregue)[a-z]*( (em|hoje|ontem|por)\M.*)?$')
+      OR s ~ ('(?<!\m(nao|nunca|nem) (ainda )?)\m(recebeu|receberam) (ja )?(a |o |as |os |nossa |nosso )?' || c_coisa || 's?\M')
+      OR s ~ ('\msegue (em anexo |aqui |aqui em baixo |abaixo )?(a|o|as|os) ' || c_coisa))
+     AND s !~ '\m(falta|faltou|faltando|voltou o e-?mail|e-?mail voltou|deu erro|falhou|errad[oa]|rascunho|concorrente|concorrencia|de outra empresa|do outro fornecedor|quase)\M'
+     AND s !~ '\m(nao|nunca) (chegou|recebeu|receberam|foi (mandad|enviad|entregue)|consegui|deu)' AND s !~ '\mser (mandad|enviad|entregue)'
+     AND s !~ '\m(vou|vamos|vai|preciso|tenho que|amanha eu|resolvi) (te |lhe |ter que )?(mandar|enviar|reenviar|refazer)\M' THEN
+    v := v || ARRAY['mandar', 'email'];
+  END IF;
+  -- A resposta dada à pessoa. O contato sem resposta, o que ficou para depois e o que a pessoa ainda quer não fecham.
+  IF (s ~ '(?<!\m(nao|nunca|nem) (te |lhe |a |o |ainda )?)\m(respondi|respondemos|retornei|retornamos|liguei|ligamos|avisei|avisamos|confirmei|confirmamos|resolvi|resolvemos|expliquei|cumpri|(falei|falamos|conversei) com|(equipe|a gente) (ja )?(te |lhe )?(respondeu|ligou|retornou|resolveu|falou|avisou|confirmou|explicou)|(mandei|enviei|mandamos) (a |uma )?resposta)\M'
+      OR s ~ ('(?<!\m' || c_nega || ' )\m(foi|esta|ta) (respondid|resolvid|cumprid|confirmad|avisad)[oa]s?\M') OR s ~ '(?<!\m(nao|nunca|nem) (ainda )?)\mrecebeu (a |nossa |uma )?resposta')
+     AND s !~ '\m(nao (atende|atendeu|respondeu|consegui|deu|estava|quis falar)|sem resposta|sem retorno|caixa postal|ocupado|ninguem|tentei|falta|faltou|quer|querem|queria|pediu|ficou de|ficaram de|fiquei de|precisa|preciso|vou|vamos|amanha|depois|mais tarde|semana que vem|proxima semana|ate (segunda|terca|quarta|quinta|sexta|o fim|dia))\M|\mnada$'
+     AND s !~ '\mvai (hoje|na|mandar|enviar|confirmar|responder|ligar|retornar|falar|ver|sair)\M' AND s !~ '\m(falei|conversei) com (a |o )?(equipe|time|contador|fornecedor)\M'
+     AND s !~ '\mresolvi (que|mandar|enviar|esperar|ligar|deixar|adiar)' THEN
+    v := v || 'retorno'::text;
+  END IF;
+  RETURN v;
+END
 $fn$;
-COMMENT ON FUNCTION ml.conta_que_cumpriu(text) IS 'A nota ou o próximo passo do Jean diz que o prometido já foi feito (DEC-527).';
-REVOKE ALL ON FUNCTION ml.conta_que_cumpriu(text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.promessas_cumpridas(text) IS 'Os tipos de promessa que uma nota do Jean (ou a resposta dele) conta como cumpridos: mandar e email só com o envio ou o recebimento; retorno com a resposta dada; todos quando ele manda fechar (DEC-527, trava 160).';
+REVOKE ALL ON FUNCTION ml.promessas_cumpridas(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.promessa_fechada_no_crm()
 RETURNS trigger
@@ -284,12 +328,11 @@ AS $fn$
 DECLARE v_tipos text[]; v_negocio text;
 BEGIN
   IF TG_TABLE_NAME = 'notas_pessoa' THEN
-    IF NEW.quem = 'jean' AND ml.conta_que_cumpriu(NEW.texto) THEN v_tipos := ARRAY['retorno', 'mandar', 'email']; END IF;
+    IF NEW.quem = 'jean' THEN v_tipos := ml.promessas_cumpridas(NEW.texto); END IF;
   ELSE
     SELECT t.negocio INTO v_negocio FROM ml.tipos_crm t WHERE t.chave = NEW.tipo;
-    IF NEW.proximo_passo IS DISTINCT FROM OLD.proximo_passo AND ml.conta_que_cumpriu(NEW.proximo_passo) THEN
-      v_tipos := ARRAY['retorno', 'mandar', 'email'];
-    ELSIF NEW.etapa IS DISTINCT FROM OLD.etapa AND NEW.etapa_por = 'jean' THEN
+    IF NEW.proximo_passo IS DISTINCT FROM OLD.proximo_passo THEN v_tipos := ml.promessas_cumpridas(NEW.proximo_passo); END IF;
+    IF COALESCE(cardinality(v_tipos), 0) = 0 AND NEW.etapa IS DISTINCT FROM OLD.etapa AND NEW.etapa_por = 'jean' THEN
       v_tipos := CASE NEW.etapa WHEN 'proposta_enviada' THEN ARRAY['mandar', 'email'] WHEN 'ganho' THEN ARRAY['retorno', 'mandar', 'email']
         WHEN 'perdido' THEN ARRAY['retorno', 'mandar', 'email'] WHEN 'reuniao_marcada' THEN ARRAY['retorno'] WHEN 'reuniao_feita' THEN ARRAY['retorno'] END;
     END IF;

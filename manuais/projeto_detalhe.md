@@ -230,7 +230,9 @@ retorno") vira pendência quando a mensagem sai. Na "Ler estado", em `promessas`
 completo, com a frase, o prazo de 1 dia útil e se há um endereço de e-mail (`tem_o_email`; o endereço mesmo só está na
 conversa e no aviso). A pendência fecha sozinha quando sai o recado ou a resposta do Jean, ou o material. Se ele resolveu
 por fora, ou depois de um e-mail mandado por aqui, anote pelo "atualizar o CRM": uma `nota` que diga o que foi feito e o
-dia ("mandei a proposta por e-mail em 22/12") ou a `etapa` ("proposta_enviada"). O "ainda não mandei" não fecha. Passado o
+dia ("mandei a proposta por e-mail em 22/12") ou a `etapa` ("proposta_enviada"). Contar só que ligou
+ou falou não fecha o que era de mandar, e "ainda não mandei" ou "não atendeu" não fecham nada; "pode fechar a promessa" fecha
+todas. Passado o
 prazo, ele recebe um aviso, uma vez só. Quem pede por e-mail gera um aviso com o endereço e um texto pronto: mostre o
 texto ao Jean e só mande com o "pode" dele.
 

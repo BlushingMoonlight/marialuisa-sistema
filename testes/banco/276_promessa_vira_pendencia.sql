@@ -79,6 +79,21 @@ INSERT INTO casos (texto, espera) VALUES
   ('A equipe vai confirmar a data da reunião com você.', 'retorno'),
   ('Quando sair o resultado, a gente te avisa.', 'retorno'),
   ('Avisei a equipe.', 'retorno'),
+  ('Vou confirmar com a equipe, pode ser?', 'retorno'),
+  ('Vou confirmar o preço pra você, tá?', 'retorno'),
+  ('Se for assim, vou confirmar com a equipe e te aviso.', 'retorno'),
+  ('A equipe entrará em contato.', 'retorno'),
+  ('Encaminhei para a equipe.', 'retorno'),
+  ('Alguém do time te responde.', 'retorno'),
+  ('Vou pedir para te enviarem o orçamento.', 'mandar'),
+  ('Te dou uma resposta hoje à tarde.', 'retorno'),
+  ('O time te manda a proposta.', 'mandar'),
+  ('A equipe te enviará o contrato.', 'mandar'),
+  ('Pedi pra te ligarem.', 'retorno'),
+  ('Passei pro time aqui.', 'retorno'),
+  ('Vou te dar uma posição amanhã.', 'retorno'),
+  ('A equipe te responderá em breve.', 'retorno'),
+  ('Vou ver isso com a equipe, viu?', 'retorno'),
   -- Não é promessa: a oferta, a pergunta, a condição, a negação, o que já foi, o produto e a equipe da clínica.
   ('Se quiser, eu te mostro.', NULL),
   ('Se quiser eu te mostro como funciona.', NULL),
@@ -137,6 +152,20 @@ INSERT INTO casos (texto, espera) VALUES
   ('Vou direto ao ponto: quer testar?', NULL),
   ('Vou ser sincera, a RXSync não faz isso hoje.', NULL),
   ('Caso prefira, a equipe te liga.', NULL),
+  ('A equipe manda a mensagem e o paciente responde.', NULL),
+  ('No teste você recebe o material de configuração.', NULL),
+  ('Vou ver aqui: vocês são três dentistas, certo?', NULL),
+  ('A equipe te envia o contrato só depois do teste, se você decidir seguir.', NULL),
+  ('A equipe te responde pelo suporte sempre que precisar.', NULL),
+  ('A equipe te liga depois do teste.', NULL),
+  ('A equipe do time da clínica responde.', NULL),
+  ('O seu time confirma os horários.', NULL),
+  ('Se for pra confirmar, me avisa.', NULL),
+  ('Posso confirmar com a equipe, tá?', NULL),
+  ('Toda vez que alguém marca, a equipe te avisa.', NULL),
+  ('Depois de contratar, a equipe te manda o contrato.', NULL),
+  ('Com o plano você recebe o material.', NULL),
+  ('Durante o teste, a equipe te responde por aqui.', NULL),
   ('Você pode confirmar com a sua equipe e me falar depois?', NULL),
   ('Se precisar de ajuda, a equipe te chama.', NULL),
   ('A equipe manda bem, viu?', NULL),
@@ -173,7 +202,7 @@ INSERT INTO casos (texto, espera) VALUES
   ('Aqui é a Maria, da AVX. A nossa equipe projeta e instala.', NULL),
   ('A equipe te passa os valores na reunião.', NULL);
 DO $t$
-DECLARE x record; v text;
+DECLARE x record; y record; v text;
 BEGIN
   FOR x IN SELECT * FROM casos LOOP
     SELECT string_agg(DISTINCT q.tipo, ',') INTO v FROM ml.promessas_no_texto(x.texto) q;
@@ -189,12 +218,71 @@ BEGIN
   ASSERT ml.prazo_da_promessa('2026-12-24 10:00-03') = '2026-12-28 10:00-03', 'a véspera do Natal, numa quinta';
   ASSERT ml.prazo_da_promessa('2026-12-31 10:00-03') = '2027-01-04 10:00-03', 'a véspera do Ano-Novo';
 
-  ASSERT ml.conta_que_cumpriu('recebeu a proposta por e-mail em 22/12') AND ml.conta_que_cumpriu('mandei o orçamento hoje')
-     AND ml.conta_que_cumpriu('a equipe ligou, ficou de pensar') AND ml.conta_que_cumpriu('proposta já foi enviada')
-     AND ml.conta_que_cumpriu('respondi que não tem desconto'), 'o feito não fecha';
-  ASSERT NOT ml.conta_que_cumpriu('ainda não mandei a proposta') AND NOT ml.conta_que_cumpriu('não respondi') AND NOT ml.conta_que_cumpriu('falta mandar a proposta')
-     AND NOT ml.conta_que_cumpriu('prefere falar de manhã') AND NOT ml.conta_que_cumpriu('mandar a proposta até sexta')
-     AND NOT ml.conta_que_cumpriu('a equipe ainda não mandou') AND NOT ml.conta_que_cumpriu(NULL) IS TRUE, 'o que não foi feito fecha';
+  -- O que o Jean conta ao CRM: o envio fecha o que é de mandar; a resposta dada, o "vou confirmar"; na dúvida, nada.
+  FOR y IN SELECT * FROM (VALUES
+    ('pode fechar a promessa', ARRAY['retorno', 'mandar', 'email']),
+    ('pendência resolvida', ARRAY['retorno', 'mandar', 'email']),
+    ('fecha a pendência', ARRAY['retorno', 'mandar', 'email']),
+    ('promessa cumprida em 22/12', ARRAY['retorno', 'mandar', 'email']),
+    ('já mandamos a proposta', ARRAY['mandar', 'email']),
+    ('proposta mandada', ARRAY['mandar', 'email']),
+    ('mandei a proposta e não foi aberta', ARRAY['mandar', 'email']),
+    ('recebeu a proposta por e-mail em 22/12', ARRAY['mandar', 'email']),
+    ('mandei o orçamento hoje', ARRAY['mandar', 'email']),
+    ('proposta já foi enviada', ARRAY['mandar', 'email']),
+    ('a equipe mandou o contrato', ARRAY['mandar', 'email']),
+    ('enviei o material, ficou de olhar', ARRAY['mandar', 'email']),
+    ('já recebeu a apresentação', ARRAY['mandar', 'email']),
+    ('mandei a proposta, ela quer pensar até sexta', ARRAY['mandar', 'email']),
+    ('liguei, está resolvido', ARRAY['retorno']),
+    ('respondi que não tem desconto', ARRAY['retorno']),
+    ('falei com ela sobre o horário', ARRAY['retorno']),
+    ('a equipe ligou e explicou', ARRAY['retorno']),
+    ('já foi respondido', ARRAY['retorno']),
+    ('mandei a resposta pra ela', ARRAY['retorno']),
+    ('recebeu a resposta', ARRAY['retorno']),
+    ('avisei que atende convênio', ARRAY['retorno']),
+    ('liguei e não atendeu', ARRAY[]::text[]),
+    ('falei com ele, quer a proposta até sexta', ARRAY[]::text[]),
+    ('confirmei que ele quer a proposta por e-mail', ARRAY[]::text[]),
+    ('já avisei que a proposta vai amanhã', ARRAY[]::text[]),
+    ('resolvi mandar amanhã', ARRAY[]::text[]),
+    ('a equipe ligou, ficou de pensar', ARRAY[]::text[]),
+    ('liguei, sem resposta', ARRAY[]::text[]),
+    ('ainda não mandei a proposta', ARRAY[]::text[]),
+    ('não respondi', ARRAY[]::text[]),
+    ('falta mandar a proposta', ARRAY[]::text[]),
+    ('prefere falar de manhã', ARRAY[]::text[]),
+    ('mandar a proposta até sexta', ARRAY[]::text[]),
+    ('a equipe ainda não mandou', ARRAY[]::text[]),
+    ('mandei mensagem e não respondeu', ARRAY[]::text[]),
+    ('mandei a proposta para a equipe revisar', ARRAY[]::text[]),
+    ('encaminhei para a equipe', ARRAY[]::text[]),
+    ('proposta não enviada', ARRAY[]::text[]),
+    ('a proposta precisa ser enviada', ARRAY[]::text[]),
+    ('proposta a ser enviada', ARRAY[]::text[]),
+    ('quer a proposta enviada até sexta', ARRAY[]::text[]),
+    ('mandei a proposta errada, vou reenviar', ARRAY[]::text[]),
+    ('mandei o link, falta a proposta', ARRAY[]::text[]),
+    ('mandei a proposta mas o e-mail voltou', ARRAY[]::text[]),
+    ('disse que não recebeu a proposta', ARRAY[]::text[]),
+    ('recebeu a proposta do concorrente', ARRAY[]::text[]),
+    ('não pode fechar a promessa', ARRAY[]::text[]),
+    ('a promessa não foi cumprida', ARRAY[]::text[]),
+    ('acho que mandei a proposta', ARRAY[]::text[]),
+    ('mandei a proposta?', ARRAY[]::text[]),
+    ('tentei falar com ela', ARRAY[]::text[]),
+    ('ligar amanhã', ARRAY[]::text[]),
+    ('cobrar se recebeu a proposta', ARRAY[]::text[]),
+    ('confirmar se a proposta foi enviada', ARRAY[]::text[]),
+    ('a planta foi enviada', ARRAY[]::text[]),
+    ('resolvi que a gente responde segunda', ARRAY[]::text[]),
+    ('liguei duas vezes, nada', ARRAY[]::text[]),
+    ('proposta enviada pelo concorrente', ARRAY[]::text[]),
+    ('', ARRAY[]::text[])) AS z(nota, fecha) LOOP
+    ASSERT ml.promessas_cumpridas(y.nota) = y.fecha, 'a nota "' || y.nota || '": ' || ml.promessas_cumpridas(y.nota)::text || ', e não ' || y.fecha::text;
+  END LOOP;
+  ASSERT ml.promessas_cumpridas(NULL) = '{}', 'a nota vazia';
 END
 $t$;
 
@@ -249,6 +337,18 @@ BEGIN
   PERFORM ml.marcar_enviada(m);
   ASSERT (SELECT fechada_por = 'recado' FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'retorno'), 'o recado não fechou';
   ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'mandar'), 'a promessa do próprio recado não abriu';
+  -- A resposta dele sobre outro assunto não fecha o "te mando"; a que entrega fecha. E a frase do roteiro não é resposta dele.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[2], h[2], 'saida', 'Atende convênio, sim.', 'texto', 'na_fila', true) RETURNING id INTO m;
+  PERFORM ml.marcar_enviada(m);
+  ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'mandar'), 'a resposta sobre outro assunto fechou o "te mando"';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em) VALUES (k[7], h[7], 'saida', 'Vou confirmar e te aviso.', 'texto', 'enviada', now()), (k[7], h[7], 'saida', 'Te mando a proposta amanhã.', 'texto', 'enviada', now());
+  INSERT INTO ml.escaladas (contato_id, saida, tipo, estado, liberada_em, usada_em, frase_roteiro_em) VALUES (k[7], 'perguntar', 'excecao', 'usada', now(), now(), now());
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k[7], h[7], 'saida', 'Uma frase do roteiro.', 'texto', 'na_fila') RETURNING id INTO m;
+  PERFORM ml.marcar_enviada(m);
+  ASSERT (SELECT count(*) FROM ml.promessas WHERE contato_id = k[7] AND fechada_em IS NULL) = 2, 'a frase do roteiro fechou a promessa';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[7], h[7], 'saida', 'Segue a proposta: https://exemplo.com/p', 'texto', 'na_fila', true) RETURNING id INTO m;
+  PERFORM ml.marcar_enviada(m);
+  ASSERT (SELECT count(*) FROM ml.promessas WHERE contato_id = k[7] AND fechada_por = 'resposta') = 2, 'a resposta que entrega não fechou';
   -- As partes da mesma resposta do Jean: a segunda não cumpre o que a primeira prometeu.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[3], h[3], 'saida', 'Vou confirmar a data e te aviso.', 'texto', 'na_fila', true) RETURNING id INTO m;
   PERFORM ml.marcar_enviada(m);
@@ -301,6 +401,8 @@ BEGIN
   -- ---------- O Jean fecha pelo CRM ----------
   r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'nota', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = k[4]), 'nota', 'ainda não mandei a proposta'));
   ASSERT (r->>'ok')::boolean AND (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[4]), 'o "ainda não mandei" fechou: ' || r::text;
+  r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'nota', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = k[4]), 'nota', 'liguei e não atendeu'));
+  ASSERT (r->>'ok')::boolean AND (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[4]), 'o "não atendeu" fechou: ' || r::text;
   r := ml.comando_atualizar_crm(jsonb_build_object('acao', 'nota', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = k[4]), 'nota', 'recebeu a proposta por e-mail em 22/12'));
   ASSERT (r->>'ok')::boolean AND (SELECT fechada_por = 'jean' AND email IS NULL FROM ml.promessas WHERE contato_id = k[4]), 'a nota do Jean não fechou, ou o endereço ficou: ' || r::text;
   INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, contato_id) SELECT pessoa_id, 'venda_rxsync', 'conversando', id FROM ml.contatos WHERE id = k[5]

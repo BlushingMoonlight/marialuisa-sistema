@@ -30,7 +30,13 @@ caso('o pedido por e-mail: o endereço, o texto pronto, e nada mandado', () => {
 });
 caso('o 61 traz as promessas do banco pelo caminho do aviso, sem guardar execução', () => {
   const w = ler('61 - CRM - Retornos');
-  assert.match(no(w, 'Fechar os que acabaram').parameters.query, /UNION ALL[\s\S]*FROM ml\.promessas_a_avisar\(\) a;$/);
+  assert.match(no(w, 'Quais promessas').parameters.query, /FROM ml\.promessas_a_avisar\(\) a;$/);
+  // Num caminho só dela, o último (o mais baixo na tela roda por último): uma falha aqui não para os retornos.
+  assert.ok(!/promessas/.test(no(w, 'Fechar os que acabaram').parameters.query), 'as promessas na consulta do fim dos retornos');
+  const saidas = w.connections['De meia em meia hora'].main[0].map(x => x.node);
+  assert.equal(saidas.at(-1), 'Quais promessas');
+  assert.ok(saidas.slice(0, -1).every(x => no(w, x).position[1] < no(w, 'Quais promessas').position[1]), 'as promessas não são o último caminho');
+  assert.deepEqual(w.connections['Quais promessas'].main[0].map(x => x.node), ['Avisar o Jean?']);
   for (const x of [w, ler('30 - Avisos - Avisar o Jean')]) assert.equal(x.settings.saveDataSuccessExecution + x.settings.saveDataErrorExecution, 'nonenone', 'o endereço ficaria na execução');
 });
 caso('os manuais: no WhatsApp ela não manda e-mail, a equipe manda', () => {

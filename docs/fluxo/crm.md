@@ -280,8 +280,10 @@ flowchart TD
   passar"), o "não vou", o que já foi feito, o que vai na própria mensagem ("te mando o link aqui"), o que a assistente do
   produto faz e a equipe da clínica. Na dúvida, não conta.
 - **Uma por tipo:** a de responder, a de mandar e a de mandar por e-mail. Repetir a promessa não muda a data da primeira.
-- **O que fecha:** o recado do Jean, todas; a resposta dele numa escalada, a de responder e a de mandar; o material, a de
-  mandar; a nota ou o próximo passo do Jean que conta o feito ("mandei a proposta em 22/12"), todas; a etapa que ele dá: a
+- **O que fecha:** o recado do Jean, todas; a resposta dele numa escalada, a de responder (a de mandar, só se ela
+  entrega o prometido); o material, a de mandar; a nota ou o próximo passo do Jean, as de mandar com o envio contado ("mandei a
+  proposta em 22/12") e a de responder com a resposta dada ("respondi que atende"), nunca com "não atendeu" ou "quer até
+  sexta"; "pode fechar a promessa", todas; a etapa que ele dá: a
   proposta enviada fecha as de mandar, a reunião fecha a de responder, o ganho e o perdido fecham todas. Quem pede para sair
   fecha; quem é esquecido leva a pendência junto.
 - **O e-mail:** no WhatsApp ela não manda; diz que a equipe manda. O aviso leva o endereço que a pessoa passou e um texto
