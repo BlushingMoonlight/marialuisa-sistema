@@ -192,7 +192,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Uma frente parou ou não voltou | `freio`, `frente_nao_voltou` | na hora |
 | A "Proteger" do Projeto | `protecao` | na hora (trava 116) |
 | O lembrete que o Jean pediu | `lembrete` | na hora marcada |
-| Fim dos retornos e retorno que não pôde sair | `fim_dos_retornos` | no resumo |
+| Fim dos retornos e retorno que não pôde sair | `fim_dos_retornos` | no resumo; o retorno que caiu 3 vezes pela situação na RXSync, na hora (DEC-533) |
 | Missão parada | `missao_parada` | no resumo |
 | Empresas sem a primeira mensagem ou para a próxima janela | `sem_receber`, `abertura_adiada` | no resumo |
 | Parecer pronto | `parecer_pronto` | no resumo |
@@ -2254,8 +2254,10 @@ flowchart TD
   `rxsync.estado`; para o link, de nenhum outro.
 - **Como ligar:** "liga rxsync.retornos_fixos" e o "pode". Nada sai na hora: só conta o link ou o texto que sair depois.
   *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga rxsync.retornos_fixos"; os marcados acabam, também o da fila.
-- **O retorno que a situação desmente** (seção 3.31) volta no próximo dia útil no máximo 2 vezes; na 3ª, acaba. Vale com o Merge,
-  também com tudo desligado.
+- **A data ou a ordem do Jean** depois do 7º dia vale mais que o encerramento, e nada a apaga.
+- **O retorno que a situação desmente** (seção 3.31) volta no próximo dia útil no máximo 2 vezes. Na 3ª, fica parado, sem virar
+  perdido, e o Jean é avisado pelo 61, sem esperar o resumo; uma data nova, dele ou da pessoa, recomeça a conta. A retomada que
+  cai 3 vezes acaba, e o Jean vê no resumo do dia. Vale com o Merge, também com tudo desligado.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean

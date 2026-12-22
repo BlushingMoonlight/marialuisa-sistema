@@ -52,10 +52,13 @@ DEC-532.**
 - **O que para:** a resposta, o não, a data que a pessoa combinou, a conta criada (no link), o WhatsApp conectado (na conta). O
   "ok, obrigado" logo depois do link e a resposta automática não param.
 - **O 7º dia é o último:** o retorno do CRM espera enquanto estes correm e não sai depois deles; a relação fecha sem mais
-  mensagem; a sequência não recomeça com a mesma pessoa. Só volta a falar quem escrever.
+  mensagem; a sequência não recomeça com a mesma pessoa. Só volta a falar quem escrever, ou se o Jean mandar: a data ou a ordem dele
+  depois do 7º dia vale mais, e nada a apaga.
 - **Ligar não manda nada a ninguém:** só conta o link ou o texto que sair depois de ligar.
 - **Vale com o Merge, também desligado:** o retorno do CRM ou a retomada que cai porque a situação na RXSync o desmente (DEC-530)
-  volta no máximo 2 vezes; na 3ª queda, conta como feito e não volta. Antes, o do CRM voltava todo dia útil, sem fim.
+  volta no máximo 2 vezes. Antes, o do CRM voltava todo dia útil, sem fim. Na 3ª queda, o retorno do CRM fica parado, sem virar
+  perdido nem feito, e o Jean é avisado (não espera o resumo do dia), com o contato e o motivo; uma data nova, dele ou da pessoa,
+  recomeça a conta. A retomada acaba, e vai numa linha do resumo do dia. O aviso sai pelo 61, de meia em meia hora, de segunda a sexta das 8h às 19h e no sábado até 12h.
 
 ## DEC-532 — Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu
 

@@ -1,7 +1,8 @@
 -- Teste: os retornos aprovados em 1, 3 e 7 dias (sql/282; DEC-533; trava 165). Desligado, nada muda, e ligar não manda nada a quem
 -- já recebeu o link; os textos, palavra por palavra; o que para (a resposta, a conta criada, a data combinada, o não) e o que não
 -- para (o "ok, obrigado" ao link, a resposta automática); o 7º dia é o último, também no CRM; e o retorno que cai porque a
--- situação o desmente (sql/279) volta no máximo 2 vezes. Dados inventados.
+-- situação o desmente (sql/279) volta no máximo 2 vezes e depois espera o Jean, que manda também depois do 7º dia; e a prospecção
+-- pausada não manda. Dados inventados.
 BEGIN;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
@@ -61,8 +62,17 @@ BEGIN
   RETURN ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-282', 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
 END
 $f$;
+-- O retorno marcado vence, e o 22 o tira da fila porque a situação o desmente.
+CREATE FUNCTION pg_temp.cai(k bigint, p_rel bigint) RETURNS void LANGUAGE plpgsql AS $f$
+DECLARE n bigint;
+BEGIN
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = p_rel;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo, retorno) SELECT id, numero_hmac, 'saida', 'Um retorno inventado', 'descartada', 'situacao_desmente', true FROM ml.contatos WHERE id = k RETURNING id INTO n;
+  PERFORM ml.devolver_a_vez(n);
+END
+$f$;
 DO $t$
-DECLARE k bigint; k2 bigint; rel bigint; v text; x text; sau text; i integer; n integer;
+DECLARE v_p bigint; v_em timestamptz; k bigint; k2 bigint; rel bigint; v text; x text; sau text; i integer; n integer;
   c1 text := 'Conseguiu criar a conta do teste? Se travou em alguma parte, me fala que eu te ajudo';
   c3 text := 'O teste é de 7 dias, sem cartão, e só começa a contar quando a assistente entra no ar. Quer que eu te mande o link de novo?';
   a3 text := 'Se a agenda de vocês é no papel, dá pra mandar as fotos das páginas respondendo o e-mail da conta criada e a equipe lança. O que falta pra você conectar o WhatsApp?';
@@ -173,25 +183,98 @@ BEGIN
   ASSERT pg_temp.confirma(k2, 'Em teste', true) = 'ja_voltou' AND pg_temp.fim(k2) = 'parada resolvido' AND pg_temp.minuto(k2) = '', 'quem conectou recebeu';
   ASSERT ml.resolve_o_texto('conta_7_dia', 'cliente.golive') AND ml.resolve_o_texto('link_1_dia', 'onboarding.parado') AND NOT ml.resolve_o_texto('conta_3_dia', 'onboarding.parado'), 'os avisos que resolvem';
 
-  -- 5. O retorno do CRM que cai porque a situação o desmente: volta 2 vezes, e na 3ª acaba (vale também desligado).
+  -- 5. O retorno do CRM que cai porque a situação o desmente: volta 2 vezes; na 3ª, espera o Jean, avisado na hora e uma vez só, e
+  -- nunca vira perdido nem feito (vale também desligado).
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.retornos_fixos', 'rxsync.estado');
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.resumo_dia';
+  CREATE OR REPLACE FUNCTION ml.dentro_da_janela(p_janela jsonb, p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
   k := pg_temp.pessoa('l', 'Lia Inventada', false); SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
-  FOR i IN 1..3 LOOP
-    UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
-    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo, retorno) VALUES (k, pg_temp.h('l'), 'saida', 'Um retorno inventado', 'descartada', 'situacao_desmente', true) RETURNING id INTO n;
-    PERFORM ml.devolver_a_vez(n);
-    ASSERT (SELECT retornos_feitos = CASE WHEN i = 3 THEN 1 ELSE 0 END AND retorno_em > now() FROM ml.relacoes WHERE id = rel), 'a queda ' || i;
+  UPDATE ml.relacoes SET etapa = 'agora_nao', volta_em = current_date - 1, aberta = true WHERE id = rel;
+  PERFORM pg_temp.cai(k, rel); PERFORM pg_temp.cai(k, rel);
+  ASSERT (SELECT retornos_feitos = 0 AND retorno_em > now() AND retorno_quedas = 2 FROM ml.relacoes WHERE id = rel), 'as duas primeiras quedas';
+  -- A palavra da pessoa zera a conta.
+  UPDATE ml.mensagens SET criada_em = criada_em - interval '1 day' WHERE contato_id = k; UPDATE ml.relacoes SET ultima_resposta_em = now() - interval '1 day' WHERE id = rel;
+  ASSERT (SELECT retorno_quedas = 0 FROM ml.relacoes WHERE id = rel), 'a resposta não zerou';
+  FOR i IN 1..3 LOOP PERFORM pg_temp.cai(k, rel); END LOOP;
+  ASSERT (SELECT retornos_feitos = 0 AND retorno_em IS NULL AND aberta AND etapa = 'agora_nao' AND retorno_espera_jean_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'a 3ª queda não esperou o Jean';
+  ASSERT (SELECT array_agg(a.motivo) = '{situacao_desmente}' FROM ml.retornos_presos_a_avisar() a WHERE a.contato_id = k), 'o Jean não foi avisado';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_presos_a_avisar() a WHERE a.contato_id = k), 'avisou duas vezes';
+  ASSERT NOT ml.aviso_para_o_resumo('fim_dos_retornos', NULL, jsonb_build_object('contato', k, 'preso', 'situacao_desmente')::text)
+     AND ml.aviso_para_o_resumo('fim_dos_retornos', NULL, jsonb_build_object('contato', k, 'preso', 'retomada_desmentida')::text), 'na hora ou no resumo';
+  -- Um mês parado, com a conta das datas refeita todo dia: nada sai, nada fecha.
+  FOR i IN 1..30 LOOP
+    PERFORM pg_temp.passa(k, '1 day'); PERFORM ml.ajustar_acompanhamento(rel);
+    ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel) AND NOT EXISTS (SELECT 1 FROM ml.retornos_presos_a_avisar() a WHERE a.contato_id = k), 'andou sem o Jean no dia ' || i;
+    PERFORM ml.fim_dos_retornos(rel);
   END LOOP;
+  ASSERT (SELECT aberta AND etapa = 'agora_nao' AND fim IS NULL FROM ml.relacoes WHERE id = rel), 'virou perdido sem a pessoa ter recebido nada';
+  -- O Jean dá uma data: a conta recomeça, o retorno vence nela, sai, e só então a relação chega ao fim de sempre.
+  SELECT pessoa_id INTO v_p FROM ml.contatos WHERE id = k;
+  ASSERT (ml.comando_atualizar_crm(jsonb_build_object('acao', 'etapa', 'etapa', 'agora_nao', 'data', to_char(current_date + 3, 'YYYY-MM-DD'), 'pessoa_id', v_p::text, 'negocio', 'rxsync'))->>'ok')::boolean, 'o comando do Jean';
+  ASSERT (SELECT retorno_quedas = 0 AND retorno_espera_jean_em IS NULL AND retorno_em > now() + interval '1 day' FROM ml.relacoes WHERE id = rel), 'a data do Jean não soltou';
   UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
-  ASSERT (SELECT array_agg(acao) = '{fim}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno voltou depois da 3ª queda';
+  ASSERT (SELECT array_agg(f.acao) = '{retorno}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno na data do Jean';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, retorno, enviada_em) VALUES (k, pg_temp.h('l'), 'saida', 'Um retorno inventado', 'enviada', true, now());
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = rel;
+  ASSERT (SELECT array_agg(f.acao) = '{fim}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel) AND (ml.fim_dos_retornos(rel)->>'ok')::boolean, 'o fim';
+  ASSERT (SELECT etapa = 'perdido' AND motivo_perda = 'sem_resposta' FROM ml.relacoes WHERE id = rel), 'o fim de sempre, só depois do retorno que saiu';
+  -- "Volta os retornos" também solta, sem mandar nada na hora.
+  k := pg_temp.pessoa('m', 'Malu Inventada', false); SELECT id, pessoa_id INTO rel, v_p FROM ml.relacoes WHERE contato_id = k;
+  FOR i IN 1..3 LOOP PERFORM pg_temp.cai(k, rel); END LOOP;
+  PERFORM ml.comando_atualizar_crm(jsonb_build_object('acao', 'voltar_retornos', 'pessoa_id', v_p::text, 'negocio', 'rxsync'));
+  ASSERT (SELECT retorno_quedas = 0 AND retorno_espera_jean_em IS NULL AND retorno_em > now() + interval '20 hours' FROM ml.relacoes WHERE id = rel), 'o "voltar" não soltou';
+  k := pg_temp.pessoa('n', 'Nina Inventada', false);
   -- A retomada da IA também.
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, passo, ultima_vez_em) VALUES (k, 'rxsync', 'cliente.golive', now() - interval '4 days', now(), now(), 'ativa', 1, now() - interval '1 minute');
   FOR i IN 1..3 LOOP
-    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo, iniciativa, criada_em) VALUES (k, pg_temp.h('l'), 'saida', 'Uma retomada inventada', 'descartada', 'situacao_desmente', 'retomada', now()) RETURNING id INTO n;
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, motivo, iniciativa, criada_em) VALUES (k, pg_temp.h('n'), 'saida', 'Uma retomada inventada', 'descartada', 'situacao_desmente', 'retomada', now()) RETURNING id INTO n;
     PERFORM ml.devolver_a_vez(n);
     ASSERT (SELECT passo = CASE WHEN i = 3 THEN 1 ELSE 0 END FROM ml.retomadas WHERE contato_id = k AND gatilho = 'cliente.golive'), 'a queda da retomada ' || i;
     UPDATE ml.retomadas SET passo = 1, ultima_vez_em = now() - interval '1 minute' WHERE contato_id = k AND gatilho = 'cliente.golive';
   END LOOP;
+  ASSERT (SELECT array_agg(a.motivo) = '{retomada_desmentida}' FROM ml.retornos_presos_a_avisar() a WHERE a.contato_id = k)
+     AND NOT EXISTS (SELECT 1 FROM ml.retornos_presos_a_avisar() a WHERE a.contato_id = k), 'a retomada que acabou não foi ao resumo, uma vez';
+  ASSERT ml.guardar_para_o_resumo('fim_dos_retornos', NULL, jsonb_build_object('contato', k, 'preso', 'retomada_desmentida')::text), 'não foi ao resumo';
+  ASSERT ml.novidades_do_resumo()::text LIKE '%Nina%preso retomada_desmentida%', 'a linha do resumo: ' || ml.novidades_do_resumo()::text;
+
+  -- 6. Depois do 7º dia, a data ou a ordem do Jean vale mais que o encerramento.
+  UPDATE ml.touch_points SET ligado = true, mudado_em = now() - interval '60 days' WHERE nome = 'rxsync.retornos_fixos';
+  FOR i IN 1..3 LOOP
+    k := pg_temp.pessoa(chr(ascii('o') + i), 'Olga Inventada', false); SELECT id, pessoa_id INTO rel, v_p FROM ml.relacoes WHERE contato_id = k;
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, texto_fixo, texto_fixo_em, detalhe)
+    VALUES (k, 'rxsync', 'texto.retorno', now() - interval '90 minutes', now(), 'infinity', 'ativa', 'link_7_dia', now(), jsonb_build_object('de', 'link', 'base', now() - interval '7 days'));
+    ASSERT pg_temp.minuto(k) LIKE '%' || c7, 'o 7º texto';
+    ASSERT (SELECT retornos_feitos = 1 FROM ml.relacoes WHERE id = rel), 'sem ordem do Jean, encerra';
+    PERFORM pg_temp.passa(k, '1 day');
+    PERFORM ml.comando_atualizar_crm(CASE i WHEN 1 THEN jsonb_build_object('acao', 'etapa', 'etapa', 'agora_nao', 'data', to_char(current_date + 9, 'YYYY-MM-DD'))
+      WHEN 2 THEN jsonb_build_object('acao', 'etapa', 'etapa', 'lead') ELSE jsonb_build_object('acao', 'voltar_retornos') END || jsonb_build_object('pessoa_id', v_p::text, 'negocio', 'rxsync'));
+    SELECT retorno_em INTO v_em FROM ml.relacoes WHERE id = rel;
+    PERFORM ml.textos_fixos_a_enfileirar(); PERFORM ml.textos_fixos_a_enfileirar();
+    ASSERT (SELECT aberta AND retornos_feitos = 0 AND retorno_em = v_em AND retorno_em > now() + interval '20 hours' FROM ml.relacoes WHERE id = rel), 'a ordem do Jean foi apagada: ' || i;
+    IF i = 1 THEN
+      -- A data chega e passa: o retorno combinado continua valendo.
+      UPDATE ml.relacoes SET volta_em = current_date - 1, retorno_em = now() - interval '1 minute' WHERE id = rel; PERFORM ml.textos_fixos_a_enfileirar();
+      ASSERT (SELECT array_agg(f.acao) = '{retorno}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno na data combinada não vale';
+    END IF;
+  END LOOP;
+
+  -- 7. A prospecção pausada: a vez abre de verdade, vence, e nada sai; com o prazo passado, acaba sem mandar.
+  k := pg_temp.pessoa('v', 'Vera Inventada', false);
+  INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, papel, negocio, marca, papel_negocio, janela, retornos, aprovar_antes)
+  VALUES ('em_andamento', 'Inventado', 'Inventado', 'RXSync', 'prospeccao', 'rxsync', 'rxsync', 4, '{"dias":[1,2,3,4,5,6,7]}', 1, false) RETURNING id INTO n;
+  UPDATE ml.contatos SET missao_id = n, papel_negocio = 4 WHERE id = k; PERFORM pg_temp.link(k);
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT pg_temp.aberta(k) = 'link_1_dia', 'a vez da prospecção não abriu';
+  PERFORM pg_temp.passa(k, '1 day'); UPDATE ml.missoes SET da_empresa = true, frente_id = NULL, pausada_pela = 'cerca' WHERE id = n;
+  FOR i IN 1..3 LOOP
+    ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = 'link_1_dia' AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), 'a prospecção pausada mandou, ou perdeu a vez';
+    PERFORM pg_temp.passa(k, '1 day');
+  END LOOP;
+  -- Só a frente parada, sem a pausa da missão, segura igual.
+  UPDATE ml.missoes SET pausada_pela = NULL WHERE id = n;
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = 'link_1_dia', 'com a frente parada, mandou';
+  PERFORM pg_temp.passa(k, '9 days');
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'fim prazo', 'o prazo não acabou com ela: ' || pg_temp.fim(k);
 END
 $t$;
 ROLLBACK;

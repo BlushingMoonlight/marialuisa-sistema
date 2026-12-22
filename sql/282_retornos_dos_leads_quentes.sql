@@ -8,8 +8,11 @@
 --   2. A conta sem o WhatsApp: depois do texto do sql/280, no 3º e no 7º dia, só com a RXSync confirmando.
 --   3. O 7º dia é o último: os retornos do CRM esperam enquanto estes correm e acabam junto com eles.
 --   4. Vale com o Merge, também desligado: o retorno do CRM que cai porque a situação o desmente (sql/279) volta no máximo 2 vezes.
+--      Na 3ª, fica parado esperando o Jean, que é avisado na hora; nunca vira perdido nem feito. Uma data nova recomeça a conta.
+--      A retomada que acaba assim vai ao resumo do dia.
 -- Funções recriadas a partir da última versão: touch_point_da_retomada (094); do 279, caso_desmentido,
---   conferir_situacao e devolver_a_vez; do 281, as outras.
+--   conferir_situacao e devolver_a_vez; fim_da_prospeccao_encerrada (202), retornos_presos_a_avisar (261) e
+--   aviso_para_o_resumo (271); do 281, as outras.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -26,6 +29,13 @@ ALTER TABLE ml.retomadas DROP CONSTRAINT IF EXISTS retomadas_texto_fixo_check;
 ALTER TABLE ml.retomadas ADD CONSTRAINT retomadas_texto_fixo_check
   CHECK (texto_fixo IN ('mini_teste', 'cadastro_parado', 'conta_sem_whatsapp', 'teste_acabando', 'abertura',
                         'link_1_dia', 'link_3_dia', 'link_7_dia', 'conta_3_dia', 'conta_7_dia'));
+
+ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS retorno_quedas smallint NOT NULL DEFAULT 0;
+ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS retorno_espera_jean_em timestamptz;
+ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS retorno_espera_avisado_em timestamptz;
+COMMENT ON COLUMN ml.relacoes.retorno_quedas IS 'Quantas vezes o retorno caiu porque a situação na RXSync o desmentia, desde a última palavra da pessoa ou data nova (DEC-533).';
+COMMENT ON COLUMN ml.relacoes.retorno_espera_jean_em IS 'Desde quando o retorno espera o Jean, porque caiu 3 vezes: sem data, sem virar perdido nem feito; vazio: não espera (DEC-533, trava 165).';
+COMMENT ON COLUMN ml.relacoes.retorno_espera_avisado_em IS 'Quando o Jean foi avisado de que o retorno espera por ele (DEC-533).';
 
 -- ---------- 1. O que para um retorno ----------
 CREATE OR REPLACE FUNCTION ml.respondeu_ao_texto(p_contato bigint, p_momento text, p_desde timestamptz)
@@ -84,6 +94,58 @@ AS $fn$
 $fn$;
 COMMENT ON FUNCTION ml.para_o_retorno_fixo(bigint, text) IS 'O que acaba com um retorno aprovado, fora a resposta: o não, a data que a pessoa combinou e, no link, a conta criada ou a reunião; vazio se nada (DEC-533, trava 165).';
 REVOKE ALL ON FUNCTION ml.para_o_retorno_fixo(bigint, text) FROM PUBLIC;
+
+-- O retorno que espera o Jean não tem data, venha a conta de onde vier; a palavra da pessoa e a data nova o soltam.
+CREATE OR REPLACE FUNCTION ml.retorno_espera_o_jean()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF NEW.ultima_resposta_em IS DISTINCT FROM OLD.ultima_resposta_em OR (NEW.volta_em IS NOT NULL AND NEW.volta_em IS DISTINCT FROM OLD.volta_em) THEN
+    NEW.retorno_quedas := 0; NEW.retorno_espera_jean_em := NULL; NEW.retorno_espera_avisado_em := NULL;
+  END IF;
+  IF NEW.retorno_espera_jean_em IS NOT NULL THEN NEW.retorno_em := NULL; END IF;
+  RETURN NEW;
+END
+$fn$;
+COMMENT ON FUNCTION ml.retorno_espera_o_jean() IS 'Gatilho da ml.relacoes (DEC-533, trava 165): o retorno que caiu 3 vezes fica sem data até a pessoa escrever ou haver data nova.';
+REVOKE ALL ON FUNCTION ml.retorno_espera_o_jean() FROM PUBLIC;
+DROP TRIGGER IF EXISTS zz_retorno_espera_o_jean ON ml.relacoes;
+CREATE TRIGGER zz_retorno_espera_o_jean BEFORE UPDATE ON ml.relacoes FOR EACH ROW
+  WHEN (OLD.retorno_quedas > 0 OR NEW.retorno_espera_jean_em IS NOT NULL) EXECUTE FUNCTION ml.retorno_espera_o_jean();
+
+-- O que o Jean contou ou pediu desta relação (a etapa, a data, a volta dos retornos) também solta, mesmo com a data igual à
+-- de antes; o próximo passo é dele, e não pede retorno dela.
+CREATE OR REPLACE FUNCTION ml.jean_soltou_o_retorno()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF NEW.texto LIKE 'Próximo passo do Jean%' THEN RETURN NULL; END IF;
+  IF NEW.texto LIKE '%os retornos voltam' THEN
+    -- A ordem de voltar conta de agora, para nada sair na hora (trava 53); depois do 7º dia, ela também reabre o retorno.
+    UPDATE ml.relacoes r SET retornos_feitos = 0, ultimo_retorno_em = NULL, retorno_base_em = now(), fim = CASE WHEN r.fim = 'fim_dos_retornos' THEN NULL ELSE r.fim END
+    WHERE r.id = NEW.relacao_id AND (r.retorno_espera_jean_em IS NOT NULL
+      OR EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos k ON k.id = q.contato_id
+                 WHERE k.pessoa_id = r.pessoa_id AND q.marca = 'rxsync' AND r.tipo = 'venda_rxsync' AND q.texto_fixo IN ('link_7_dia', 'conta_7_dia') AND q.passo > 0));
+    IF NOT FOUND THEN
+      UPDATE ml.relacoes SET retorno_quedas = 0 WHERE id = NEW.relacao_id AND retorno_quedas > 0;
+      RETURN NULL;
+    END IF;
+  ELSIF NOT EXISTS (SELECT 1 FROM ml.relacoes WHERE id = NEW.relacao_id AND retorno_quedas > 0) THEN RETURN NULL;
+  END IF;
+  UPDATE ml.relacoes SET retorno_quedas = 0, retorno_espera_jean_em = NULL, retorno_espera_avisado_em = NULL WHERE id = NEW.relacao_id;
+  PERFORM ml.ajustar_acompanhamento(NEW.relacao_id);
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.jean_soltou_o_retorno() IS 'Gatilho da ml.atividades (DEC-533, trava 165): a palavra do Jean sobre a relação zera as quedas do retorno e o solta.';
+REVOKE ALL ON FUNCTION ml.jean_soltou_o_retorno() FROM PUBLIC;
+DROP TRIGGER IF EXISTS jean_soltou_o_retorno ON ml.atividades;
+CREATE TRIGGER jean_soltou_o_retorno AFTER INSERT ON ml.atividades FOR EACH ROW
+  WHEN (NEW.tipo = 'jean_contou' AND NEW.relacao_id IS NOT NULL) EXECUTE FUNCTION ml.jean_soltou_o_retorno();
 
 -- ---------- 2. Abrir os retornos, e os do CRM no lugar ----------
 CREATE OR REPLACE FUNCTION ml.abrir_retornos_fixos()
@@ -155,6 +217,10 @@ BEGIN
     WHERE r.texto_fixo IN ('link_7_dia', 'conta_7_dia') AND m.estado = 'enviada' AND m.enviada_em > now() - interval '30 days'
       AND c.aberta AND NOT c.retornos_parados AND c.retornos_feitos < ml.retornos_maximos(c.id)
       AND NOT ml.respondeu_ao_texto(k.id, r.texto_fixo, m.enviada_em)
+      -- A data combinada e a ordem do Jean depois do 7º texto valem mais: ele fica com a relação.
+      AND c.volta_em IS NULL AND ml.retorno_pedido_aberto(k.id) IS NULL
+      AND NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = c.id AND a.tipo = 'jean_contou' AND a.quando >= m.enviada_em
+                        AND a.texto NOT LIKE 'Próximo passo do Jean%')
   LOOP
     UPDATE ml.relacoes SET retornos_feitos = ml.retornos_maximos(id) WHERE id = x.id;
     PERFORM ml.agendar_retorno(x.id);
@@ -363,7 +429,7 @@ RETURNS void
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE m ml.mensagens; r ml.retomadas; u record; v_n integer;
+DECLARE m ml.mensagens; r ml.retomadas; u record;
 BEGIN
   SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
   -- O texto aprovado (DEC-531) espera 1 hora e pergunta de novo, no caminho dele: a hora mora na texto_fixo_em, nunca no
@@ -379,27 +445,23 @@ BEGIN
     RETURN;
   END IF;
   IF m.retorno THEN
-    -- O retorno não conta como feito: volta no próximo dia útil. Na 3ª vez que cai sem a pessoa ter escrito, conta como feito
-    -- e não volta: a data de sempre fecha os retornos (DEC-533).
-    FOR u IN SELECT r2.id, r2.pessoa_id, r2.ultima_resposta_em, k.missao_id FROM ml.relacoes r2 JOIN ml.contatos k ON k.id = r2.contato_id
+    -- O retorno não conta como feito: volta no próximo dia útil. Na 3ª queda sem palavra da pessoa nem data nova, fica parado
+    -- esperando o Jean, que é avisado (a ml.retornos_presos_a_avisar): a pessoa não recebeu nada, e isso não é "sem resposta" (DEC-533).
+    FOR u IN SELECT r2.id, r2.pessoa_id, k.missao_id, r2.retorno_quedas + 1 AS n FROM ml.relacoes r2 JOIN ml.contatos k ON k.id = r2.contato_id
              WHERE r2.contato_id = m.contato_id AND r2.aberta AND NOT r2.retornos_parados AND r2.retorno_em <= now() FOR UPDATE OF r2 LOOP
-      v_n := (SELECT count(*) FROM ml.atividades a WHERE a.relacao_id = u.id AND a.tipo = 'retorno' AND a.texto LIKE 'O retorno não saiu, porque a situação%'
-                AND a.quando >= COALESCE(u.ultima_resposta_em, '-infinity')) + 1;
-      IF v_n < 3 THEN
-        UPDATE ml.relacoes SET retorno_em = ml.somar_dias_uteis(now(), 1) WHERE id = u.id;
-      ELSE
-        UPDATE ml.relacoes SET retornos_feitos = GREATEST(retornos_feitos + 1, ml.retornos_maximos(id)), ultimo_retorno_em = now() WHERE id = u.id;
-        PERFORM ml.agendar_retorno(u.id);
-      END IF;
+      UPDATE ml.relacoes SET retorno_quedas = u.n, retorno_em = ml.somar_dias_uteis(now(), 1),
+        retorno_espera_jean_em = CASE WHEN u.n >= 3 THEN now() END, retorno_espera_avisado_em = NULL WHERE id = u.id;
       INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
       VALUES (u.pessoa_id, u.id, u.missao_id, 'ela', 'retorno', 'O retorno não saiu, porque a situação na RXSync o desmentia; '
-              || CASE WHEN v_n < 3 THEN 'fica para o próximo dia útil' ELSE 'foi a 3ª vez, e ele não volta' END);
+              || CASE WHEN u.n < 3 THEN 'fica para o próximo dia útil' ELSE 'foi a 3ª vez, e ele espera o Jean' END);
     END LOOP;
   ELSIF m.iniciativa = 'retomada' THEN
     SELECT * INTO r FROM ml.retomadas x WHERE x.contato_id = m.contato_id AND x.passo > 0 AND x.ultima_vez_em <= m.criada_em
     ORDER BY x.ultima_vez_em DESC, x.id DESC LIMIT 1 FOR UPDATE;
-    -- Também na 3ª vez da retomada: a vez fica gasta (DEC-533).
-    IF FOUND AND r.texto_fixo IS NULL AND COALESCE((r.detalhe->>'caiu_pelo_texto')::integer, 0) < 2 AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos')) THEN
+    -- Na 3ª queda da retomada, a vez fica gasta, e o Jean sabe pelo resumo do dia (DEC-533).
+    IF FOUND AND r.texto_fixo IS NULL AND r.detalhe->>'caiu_pelo_texto' = '2' THEN
+      UPDATE ml.retomadas SET detalhe = detalhe || '{"caiu_pelo_texto": 3}' WHERE id = r.id;
+    ELSIF FOUND AND r.texto_fixo IS NULL AND COALESCE((r.detalhe->>'caiu_pelo_texto')::integer, 0) < 2 AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos')) THEN
       BEGIN
         UPDATE ml.retomadas SET passo = passo - 1, detalhe = detalhe || jsonb_build_object('caiu_pelo_texto', COALESCE((detalhe->>'caiu_pelo_texto')::integer, 0) + 1), estado = 'ativa', motivo = NULL, acabou_em = NULL,
           proximo_em = CASE WHEN gatilho = 'whatsapp.caiu' THEN now() + interval '1 hour' ELSE ml.somar_dias_uteis(now(), 1) END
@@ -411,8 +473,116 @@ BEGIN
   END IF;
 END
 $fn$;
-COMMENT ON FUNCTION ml.devolver_a_vez(bigint) IS 'A mensagem que a conferência do texto tirou da fila não conta: o retorno fica para o próximo dia útil, e a vez da retomada volta, dentro do prazo do caso (DEC-530); na 3ª queda, não volta mais (DEC-533).';
+COMMENT ON FUNCTION ml.devolver_a_vez(bigint) IS 'A mensagem que a conferência do texto tirou da fila não conta: o retorno fica para o próximo dia útil, e a vez da retomada volta, dentro do prazo do caso (DEC-530); na 3ª queda, o retorno espera o Jean, e a retomada acaba (DEC-533).';
 REVOKE ALL ON FUNCTION ml.devolver_a_vez(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.fim_da_prospeccao_encerrada(p_relacao bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ml.prospeccao_encerrada(r.id) AND r.retorno_base_em IS NOT NULL AND r.retorno_espera_jean_em IS NULL
+         AND ml.somar_dias_uteis(r.retorno_base_em, CASE WHEN r.etapa = 'contatado' THEN 5
+                                                         WHEN r.etapa = 'proposta_enviada' THEN 3 ELSE 2 END) <= now()
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.fim_da_prospeccao_encerrada(bigint) IS 'Na prospecção encerrada, a relação já pode fechar: passou a janela de silêncio de sempre desde a última mensagem (5 dias úteis no contatado, 3 na proposta, 2 nas outras), sem esperar a data de um retorno que não vem mais (DEC-437).';
+REVOKE ALL ON FUNCTION ml.fim_da_prospeccao_encerrada(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.retornos_presos_a_avisar()
+RETURNS TABLE (contato_id bigint, missao_id bigint, motivo text)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+DECLARE g ml.estado_geral;
+BEGIN
+  PERFORM ml.religar_relacoes();
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR g.retornos_pausados OR NOT g.numero_no_ar OR NOT ml.dentro_da_janela(ml.janela_padrao(), now()) THEN RETURN; END IF;
+  RETURN QUERY
+  WITH p AS (
+    SELECT q.* FROM ml.retornos_presos() q JOIN ml.relacoes r ON r.id = q.relacao_id
+    WHERE r.preso_avisado_de IS DISTINCT FROM r.retorno_em
+    ORDER BY q.vencido_em, q.relacao_id LIMIT 5
+  ), u AS (
+    UPDATE ml.relacoes r SET preso_avisado_de = r.retorno_em FROM p WHERE r.id = p.relacao_id RETURNING r.id
+  )
+  SELECT p.contato_id, p.missao_id, p.motivo FROM p JOIN u ON u.id = p.relacao_id ORDER BY p.vencido_em, p.relacao_id;
+  -- O retorno que caiu 3 vezes porque a situação na RXSync o desmentia espera o Jean (DEC-533): vai na hora.
+  RETURN QUERY
+  WITH u AS (
+    UPDATE ml.relacoes r SET retorno_espera_avisado_em = now()
+    FROM ml.contatos k WHERE k.id = r.contato_id AND r.aberta AND NOT r.retornos_parados AND r.retorno_espera_jean_em IS NOT NULL AND r.retorno_espera_avisado_em IS NULL
+      AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+    RETURNING r.contato_id AS c, k.missao_id AS mi)
+  SELECT u.c, u.mi, 'situacao_desmente'::text FROM u ORDER BY u.c;
+  -- A retomada que acabou do mesmo jeito: uma linha no resumo do dia.
+  RETURN QUERY
+  WITH u AS (
+    UPDATE ml.retomadas t SET detalhe = t.detalhe || '{"queda_avisada": true}'
+    FROM ml.contatos k WHERE k.id = t.contato_id AND t.detalhe->>'caiu_pelo_texto' = '3' AND NOT t.detalhe ? 'queda_avisada'
+      AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+    RETURNING t.contato_id AS c, k.missao_id AS mi)
+  SELECT u.c, u.mi, 'retomada_desmentida'::text FROM u ORDER BY u.c;
+END
+$fn$;
+COMMENT ON FUNCTION ml.retornos_presos_a_avisar() IS 'Workflow 61: religa a relação presa no contato antigo e devolve os retornos vencidos que não podem sair, com o motivo, para o 30 avisar o Jean uma vez por retorno, na janela padrão (DEC-512, trava 148).';
+REVOKE ALL ON FUNCTION ml.retornos_presos_a_avisar() FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.aviso_para_o_resumo(p_evento text, p_missao bigint, p_detalhe text)
+RETURNS boolean
+LANGUAGE plpgsql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_pref text; d jsonb; v_esc bigint;
+BEGIN
+  IF NOT ml.resumo_do_dia_ligado() THEN RETURN false; END IF;
+  -- O alarme do sistema e o que vai pelos dois canais têm o caminho deles (DEC-300, DEC-341, DEC-514, DEC-519).
+  IF ml.aviso_do_sistema(p_evento, p_detalhe) OR ml.aviso_nos_dois(p_evento, p_detalhe) THEN RETURN false; END IF;
+  -- A preferência da missão manda (o "mudar avisos").
+  v_pref := (SELECT ml.simplificar(p.preferencia) FROM ml.avisos_preferencias p WHERE p.missao_id = p_missao);
+  IF p_evento IN ('quer_fechar', 'precisa_do_jean', 'mensagem_depois_do_parecer', 'parecer_pronto', 'lead', 'recado') THEN
+    -- O "não me avise" segura e não vai a resumo nenhum (a ml.aviso_vai_agora); o "só no resumo" vai ao resumo.
+    IF v_pref ~ '(nao (me )?avis|nao precisa (me )?avis|sem avis)' THEN RETURN false; END IF;
+    IF v_pref ~ '(so (no |pelo |por )?resumo|apenas (no |pelo |por )?resumo)' THEN RETURN true; END IF;
+  END IF;
+  -- O "me avise na hora" da missão deixa na hora também o que iria ao resumo.
+  IF v_pref ~ '\mna hora\M' AND v_pref !~ '\m(nao|nem|nada|sem|so|apenas)\M' THEN RETURN false; END IF;
+  -- O retorno que caiu 3 vezes espera uma data do Jean (DEC-533): na hora.
+  IF p_evento = 'fim_dos_retornos' AND p_detalhe ~ '"preso": ?"situacao_desmente"' THEN RETURN false; END IF;
+  IF p_evento IN ('missao_parada', 'fim_dos_retornos', 'sem_receber', 'abertura_adiada', 'parecer_pronto', 'pergunta_crm',
+                  'esquecido', 'parte_da_verba', 'frente_voltou') THEN RETURN true; END IF;
+  -- O plano que já vale e a análise da Analista; o plano que espera o "pode" vai na hora.
+  IF p_evento = 'plano' THEN RETURN COALESCE(p_detalhe, '') ~ '^plano [0-9]{1,9} semana [0-9]{1,4} valendo( |$)'; END IF;
+  IF p_evento = 'analise' THEN RETURN COALESCE(p_detalhe, '') ~ '^analise [0-9]{1,9} frente [0-9]{1,9} '; END IF;
+  -- As escaladas: só a que nasceu de resposta automática.
+  IF p_evento IN ('escalada', 'contato_pausado') THEN
+    RETURN ml.escalada_so_automatica(substring(p_detalhe FROM '^escalada ([0-9]{1,9}) ')::bigint);
+  END IF;
+  IF p_evento NOT IN ('contato_respondeu', 'pergunta_ao_jean', 'resposta_retida', 'escaladas_esperando', 'retomada') THEN RETURN false; END IF;
+  -- Daqui em diante, o detalhe é o JSON do banco; o que não se lê vai na hora.
+  BEGIN d := p_detalhe::jsonb; EXCEPTION WHEN OTHERS THEN RETURN false; END;
+  IF jsonb_typeof(d) IS DISTINCT FROM 'object' THEN RETURN false; END IF;
+  IF p_evento = 'contato_respondeu' THEN
+    -- Só com ela seguindo a conversa; quem ficou sem resposta vai na hora.
+    RETURN COALESCE(d->>'contato', '') ~ '^[0-9]{1,18}$' AND COALESCE(d->>'parada', '') = '' AND COALESCE(d->>'sem_resposta', '') <> 'true';
+  ELSIF p_evento = 'retomada' THEN
+    -- A segunda novidade sobre um lead que já foi avisado (o lead novo é sempre na hora); o caso de cliente, na hora.
+    RETURN COALESCE(d->>'gatilho', '') IN ('ficha.iniciada', 'ficha.concluida', 'formulario.enviado', 'mini_teste.concluido', 'chat.iniciado', 'cliente.golive')
+       AND EXISTS (SELECT 1 FROM ml.touch_points t WHERE t.nome = 'geral.lead_novo' AND t.ligado AND t.construido);
+  ELSIF p_evento = 'escaladas_esperando' THEN
+    RETURN jsonb_typeof(d->'escaladas') = 'array' AND jsonb_array_length(d->'escaladas') > 0
+       AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(d->'escaladas') x
+                       WHERE NOT ml.escalada_so_automatica(CASE WHEN x->>'esc' ~ '^[0-9]{1,18}$' THEN (x->>'esc')::bigint END));
+  END IF;
+  -- A retida que já teve o texto pronto ou a frase do roteiro no lugar não espera o Jean.
+  IF p_evento = 'resposta_retida' AND (COALESCE(btrim(d->>'resposta_pronta'), '') <> '' OR COALESCE(btrim(d->>'frase_roteiro'), '') <> '') THEN RETURN true; END IF;
+  v_esc := CASE WHEN COALESCE(d->>'escalada', '') ~ '^[0-9]{1,18}$' THEN (d->>'escalada')::bigint END;
+  RETURN ml.escalada_so_automatica(v_esc);
+END
+$fn$;
+COMMENT ON FUNCTION ml.aviso_para_o_resumo(text, bigint, text) IS 'Este aviso espera o resumo do dia (DEC-522, trava 155)? A regra inteira, num lugar só; o que ela não reconhece, ou não consegue ler, vai na hora. A tabela: docs/fluxo/negocios.md, seção 1.4.';
 
 CREATE OR REPLACE FUNCTION ml.texto_fixo_da_vez()
 RETURNS trigger
