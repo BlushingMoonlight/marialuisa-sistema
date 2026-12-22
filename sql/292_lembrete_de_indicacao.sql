@@ -43,6 +43,10 @@ BEGIN
     INSERT INTO ml.lembretes_de_indicacao (contato_id, mensagem_id) VALUES (NEW.contato_id, NEW.id) ON CONFLICT DO NOTHING;
   END IF;
   RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  -- A anotação nunca impede a mensagem de ficar marcada como enviada (senão ela sairia de novo). Só o tipo do erro.
+  RAISE WARNING 'ml.anotar_lembrete_de_indicacao: %', SQLSTATE;
+  RETURN NULL;
 END
 $fn$;
 COMMENT ON FUNCTION ml.anotar_lembrete_de_indicacao() IS 'Gatilho da ml.mensagens (DEC-543, trava 168): a mensagem que saiu falando do programa de indicação conta como o lembrete, venha de onde vier.';
@@ -51,6 +55,20 @@ DROP TRIGGER IF EXISTS lembrete_de_indicacao ON ml.mensagens;
 CREATE TRIGGER lembrete_de_indicacao AFTER INSERT OR UPDATE OF estado ON ml.mensagens FOR EACH ROW
   WHEN (NEW.direcao = 'saida' AND NEW.estado = 'enviada' AND NEW.contato_id IS NOT NULL AND NEW.texto IS NOT NULL)
   EXECUTE FUNCTION ml.anotar_lembrete_de_indicacao();
+
+-- A palavra que não combina com um lembrete, mesmo que a IA leia a resposta como boa. A negação sai antes ("sem problema nenhum").
+CREATE OR REPLACE FUNCTION ml.sinal_de_problema(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(regexp_replace(regexp_replace(ml.texto_plano(p_texto),
+      '\m(sem|nenhum|nenhuma|zero|nada de|(nao|nunca) (me |nos )?(tive|tivemos|teve|tem|tenho|temos|deu|da|houve|ha|apareceu|aparece|vi|vimos|achei|encontrei|notei|percebi)) ((mais|um|uma|o|a|nem|nenhum|nenhuma|qualquer|so) )*(problemas?|erros?|reclamac\w*)\M', ' ', 'g'),
+      '\mnao (tenho|temos|ha|tem) (nada )?(do |de |o |a )?(que )?reclamar\M|\mnao (e|esta|ta|achei|acho|ficou|foi) (nada |muito |tao )?car[oa]\M', ' ', 'g')
+    ~ '\m(cancel\w*|car[oi]s?|carissim[oa]s?|problem\w*|reclam\w*|erros?|errad[oa]s?|errou|errando|erram?|mais ou menos)\M|\m(e|esta|ta|ficou|muito|bem|meio|achei|acho|mensalidade|assinatura) cara\M', false);
+$fn$;
+COMMENT ON FUNCTION ml.sinal_de_problema(text) IS 'Se a resposta fala em cancelar, caro, problema, reclamação, erro ou "mais ou menos", sem ser para negar: aí o programa de indicação não é lembrado (DEC-543, trava 168). Na dúvida, sim.';
+REVOKE ALL ON FUNCTION ml.sinal_de_problema(text) FROM PUBLIC;
 
 -- Na dúvida, não: tudo o que falta ou não se sabe fecha a porta.
 CREATE OR REPLACE FUNCTION ml.pode_lembrar_da_indicacao(p_contato bigint, p_mensagem bigint)
@@ -91,7 +109,7 @@ BEGIN
      OR EXISTS (SELECT 1 FROM ml.retomadas q WHERE q.contato_id = ANY (v_ids) AND (
           (q.gatilho IN ('whatsapp.caiu', 'cobranca.atrasada') AND q.estado IN ('esperando', 'ativa')) OR (q.gatilho IN ('cliente.cancelamento', 'cliente.parou') AND q.criada_em > now() - interval '30 days')))
      OR EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo WHERE r.pessoa_id = k.pessoa_id AND t.negocio = 'rxsync' AND r.parados_pelo_nao_em IS NOT NULL)
-     OR EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = ANY (v_ids) AND x.direcao = 'entrada' AND x.id > m.id AND (ml.sinal_de_ajuda(x.texto) <> '' OR ml.disse_sem_interesse(x.texto))) THEN RETURN false; END IF;
+     OR EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = ANY (v_ids) AND x.direcao = 'entrada' AND x.id > m.id AND (ml.sinal_de_ajuda(x.texto) <> '' OR ml.disse_sem_interesse(x.texto) OR ml.sinal_de_problema(x.texto))) THEN RETURN false; END IF;
   -- No ar, com a mensalidade paga em dia e o WhatsApp conectado, dito pela RXSync (o link só aparece a quem já pagou, R-045).
   RETURN EXISTS (SELECT 1 FROM ml.situacoes_rxsync s WHERE s.contato_id = k.id AND s.consultada_em > now() - interval '3 days'
                    AND s.situacao = 'no_ar' AND s.em_dia IS TRUE AND s.whatsapp IS TRUE);

@@ -69,11 +69,20 @@ BEGIN
   ASSERT ml.pode_lembrar_da_indicacao(k, m), 'depois de tudo resolvido';
 
   -- A resposta que não vale: com problema, automática, de antes do check-in, e o check-in que não é o do 30º dia ou é velho.
-  FOREACH x IN ARRAY ARRAY['Deu erro na agenda', 'Quero falar com uma pessoa', 'Não tenho interesse'] LOOP o := pg_temp.diz(k, x, '0'); ASSERT NOT ml.pode_lembrar_da_indicacao(k, o), 'com problema: ' || x; DELETE FROM ml.mensagens WHERE id = o; END LOOP;
+  FOREACH x IN ARRAY ARRAY['Deu erro na agenda', 'Quero falar com uma pessoa', 'Não tenho interesse', 'Tá ótimo, mas vou cancelar', 'Gostei, só achei caro', 'A mensalidade tá cara', 'Está ajudando, mas tive um problema ontem',
+      'Um paciente reclamou', 'Tenho uma reclamação', 'Ela errou o horário', 'Mais ou menos', 'Não tive problema, só um erro na segunda', 'Sem problema nenhum, mas ficou caro'] LOOP o := pg_temp.diz(k, x, '0'); ASSERT NOT ml.pode_lembrar_da_indicacao(k, o), 'com problema: ' || x; DELETE FROM ml.mensagens WHERE id = o; END LOOP;
+  FOREACH x IN ARRAY ARRAY['Sem problema nenhum', 'Nenhum erro até agora', 'Não tive nenhum problema, tá ótimo', 'Muito bom, não tenho do que reclamar', 'Zero reclamação', 'Cara, tá muito bom', 'Não achei caro, vale a pena', 'Tá ajudando demais'] LOOP o := pg_temp.diz(k, x, '0'); ASSERT ml.pode_lembrar_da_indicacao(k, o), 'barrou a resposta boa: ' || x; DELETE FROM ml.mensagens WHERE id = o; END LOOP;
   o := pg_temp.diz(k, 'No momento não estamos', '0', 'texto'); ASSERT NOT ml.pode_lembrar_da_indicacao(k, o), 'a resposta automática'; DELETE FROM ml.mensagens WHERE id = o;
   ASSERT NOT ml.pode_lembrar_da_indicacao(k, NULL) AND NOT ml.pode_lembrar_da_indicacao(NULL, m), 'sem a mensagem';
   UPDATE ml.retomadas SET passo = 1 WHERE contato_id = k; ASSERT NOT ml.pode_lembrar_da_indicacao(k, m), 'o check-in do 3º dia'; UPDATE ml.retomadas SET passo = 2 WHERE contato_id = k;
   UPDATE ml.mensagens SET enviada_em = now() - interval '4 days' WHERE contato_id = k AND direcao = 'saida'; ASSERT NOT ml.pode_lembrar_da_indicacao(k, m), 'o check-in de 4 dias atrás';
+
+  -- Um erro na anotação nunca impede a mensagem de ficar marcada como enviada, também com o lembrete desligado.
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.indicacao';
+  k := pg_temp.clinica('e'); o := pg_temp.ela(k, aprovado, 'na_fila');
+  ALTER TABLE ml.lembretes_de_indicacao ADD CONSTRAINT erro_de_teste CHECK (false) NOT VALID;
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = o;
+  ASSERT (SELECT estado = 'enviada' FROM ml.mensagens WHERE id = o) AND NOT EXISTS (SELECT 1 FROM ml.lembretes_de_indicacao WHERE contato_id = k), 'o erro da anotação segurou o envio';
 END
 $t$;
 ROLLBACK;

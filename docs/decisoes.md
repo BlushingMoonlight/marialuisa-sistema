@@ -20,8 +20,8 @@ Testes: `testes/banco/292` e `testes/n8n/lembrete_de_indicacao.mjs`.
 - **Só a clínica no ar, com a mensalidade em dia e o WhatsApp conectado,** dito pela RXSync há até 3 dias. O link só aparece no painel
   de quem já pagou.
 - **Nunca:** ao número da assistente; a quem disse não ou só pediu a resposta; com outra conversa nas 24 horas antes do check-in ou
-  que já seguiu para outro assunto; com pergunta, ajuda, promessa, queda, cobrança ou cancelamento em aberto; nos dias sem
-  iniciativa; nem mais de 3 dias depois do check-in.
+  que já seguiu para outro assunto; com pergunta, ajuda, promessa, queda, cobrança ou cancelamento em aberto; quando a
+  resposta fala em cancelar, caro, problema, reclamação, erro ou "mais ou menos" ("sem problema nenhum" não conta); nos dias sem iniciativa; nem mais de 3 dias depois do check-in.
 - **Uma vez só por cliente:** a primeira mensagem dela que fala do programa, em qualquer momento, conta.
 - **Desligado:** só com o "liga rxsync.indicacao" e o "pode". Ligar não manda mensagem a ninguém.
 
