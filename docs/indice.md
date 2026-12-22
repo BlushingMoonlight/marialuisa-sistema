@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (478)
+## Decisões (479)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
+| DEC-512 | A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez | sql/261; trava 148 |
 | DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
@@ -488,7 +489,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (149)
+## Travas (150)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -641,3 +642,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 149 | O aviso de recesso com a data da volta é "agora não" até a data, e nunca uma escalada: só o aviso pronto, com recesso, férias ou fechados e a data, de amanhã (…) | banco |
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
+| 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |

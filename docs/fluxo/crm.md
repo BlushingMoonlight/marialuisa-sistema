@@ -140,6 +140,9 @@ flowchart LR
   vira conversando quando responde. Assim os 6 meses, o "fica de fora de uma prospecção nova" (que saiu na DEC-342), os retornos e o fim
   valem para todo contato da missão. Os contatos das prospecções de antes entraram de uma vez, pela etapa do estado
   deles.
+- **O retorno segue a pessoa** (DEC-512): se ela saiu de uma missão encerrada para outra do mesmo negócio, a relação do CRM
+  passa ao contato ativo, e o retorno segue a missão de agora. Menos quando o contato antigo está segurado, pausado, saiu,
+  espera o Jean ou quer fechar: aí a relação fica nele, e a proteção continua.
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes: interessado, se já tinha sido;
   senão, conversando.
 - **O cadastro do cliente no sistema do negócio** (o RXSync, a AVX) é do Jean, à mão: ela não toca em outro sistema.
@@ -229,6 +232,8 @@ Os avisos que já vão na hora continuam: a ficha da reunião marcada (DEC-137),
 missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 - o lead e o "quer falar com o Jean" (como hoje);
 - o fim dos retornos de um lead;
+- o retorno vencido que não pode sair, uma vez por retorno, com o motivo (DEC-512, trava 148): quem é, por que não saiu
+  e o que destrava;
 - uma pergunta dela que trava um passo (DEC-185).
 - todo aviso de um contato começa por quem é a pessoa e o que já aconteceu, só com fatos do banco, e só então a
   novidade (DEC-375, desde 11/12/2026);

@@ -97,6 +97,8 @@ Os motivos:
 | `briefing_incompleto` | Faltou objetivo, público, em nome de quem ou o "aprovar antes" |
 | `tipo_invalido`, `origem_invalida`, `grupo_sem_convite_valido` | O tipo ou a origem do contato fora da lista; grupo só por convite |
 | `contato_fora_da_missao`, `tipo_lote_invalido` | Na rodada nova ou no recado: o contato não é daquela missão, ou o tipo não é `retomada` nem `recado` |
+| `so_responder` | Na retomada: a pessoa só pediu uma resposta pelo site e não aceitou ser procurada (trava 95). Diga ao Jean; não troque por um recado por conta própria: o recado só com a decisão dele (DEC-512) |
+| `contato_pausado`, `saiu` | A conversa está pausada esperando o Jean (libere a escalada); a pessoa pediu para sair. Quando só parte recebe, o comando volta feito, com `parcial` e quem ficou de fora nas `recusas`, cada um com a `explicacao` (DEC-512) |
 | `sem_contatos` | A lista veio vazia |
 | `missao_invalida`, `acao_invalida`, `decisao_invalida` | A missão não existe ou já foi encerrada; a ação ou a decisão fora da lista |
 | `missao_encerrada` | No "mudar janela": a missão já foi encerrada, e a janela dela não muda mais |
