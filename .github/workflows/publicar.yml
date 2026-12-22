@@ -3,6 +3,7 @@ name: Publicar no banco e no n8n
 # No Merge que muda n8n/, sql/, manuais/ ou testes/papeis/ (DEC-037, DEC-244): confere os arquivos, publica o 00 e o 01 (o que falta ou está
 # diferente no n8n), manda os sql/ novos ao 00, que os aplica no banco, publica os outros workflows que faltam ou estão
 # diferentes e manda os manuais mudados ao 03. O caminho de cada gatilho é o que já está no n8n (DEC-071).
+# A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   push:
     branches: [main]
@@ -38,7 +39,9 @@ jobs:
     # passo espera até 8 minutos pelas novas tentativas (DEC-444) e mais até 30 s por tentativa de conexão: 4 + 8 + 4 e a
     # folga dão os 30 minutos. O passo que esgota as tentativas falha, e os seguintes não rodam.
     timeout-minutes: 30
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
@@ -50,19 +53,25 @@ jobs:
       # o que grava.
       N8N_CONEXAO_S: '30'
       N8N_ESPERA_MAX_S: '480'
-    steps:
+    steps: &passos
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-556).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/testar_conexao.mjs
       - name: Conferir arquivos
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/conferir_n8n.mjs
       # Os workflows mudados desde a última publicação verde por push (DEC-278), e não só neste push: a fila guarda uma
       # execução esperando, e a mais nova cancela a que espera; contando da última verde, nada do push cancelado se perde.
       # Entram sempre (é o que pega um parâmetro tirado do arquivo).
       - name: Listar workflows mudados no push
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -94,20 +103,24 @@ jobs:
       # Publica os mudados no push e, além deles, o que falta, está desligado ou está diferente no n8n (DEC-108): o que
       # ficou para trás numa publicação que falhou entra na próxima. "Publicar TODOS" (Run workflow) publica todos.
       - name: 1. Publicar o 00 e o 01 (o que falta ou está diferente)
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --todos --infra --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
       - name: 2. Aplicar os SQL novos no banco
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/aplicar_sql.mjs
       - name: 3. Publicar os outros workflows (o que falta ou está diferente)
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --todos --resto --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
       # Os manuais vão todos, sempre (DEC-138): publicar de novo um manual igual só regrava a mesma cópia, e assim nenhum
       # manual fica para trás (o "Run workflow" sem o commit de antes, um push cancelado na fila).
       - name: 4. Publicar os manuais (o 03)
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_manuais.mjs --todos
       # O workflow cujo arquivo saiu da pasta n8n/ desde a última verde é desligado e arquivado no n8n (DEC-114, DEC-278): só o do arquivo
       # apagado (pelo id ou, sem id, pelo nome único), nunca o 00 nem o 01 nem um que ainda é chamado. Vem depois do
       # passo 3, quando quem o chamava já foi publicado sem ele.
       - name: 5. Arquivar no n8n os workflows que saíram do repositório
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ steps.conexao.outputs.conectou == 'sim' && github.event_name == 'push' }}
         # Desde a verde e desde cada publicação do meio que não ficou verde (o workflow que ela criou e o push seguinte
         # apagou não aparece no diff desde a verde).
         run: |
@@ -116,3 +129,30 @@ jobs:
             node scripts/despublicar_n8n.mjs "$BASE" "${{ github.sha }}" || FALHAS=1
           done
           exit $FALHAS
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada:
+  # a fila (concurrency) é uma só, nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  publicar_2:
+    needs: publicar
+    if: ${{ needs.publicar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_3:
+    needs: publicar_2
+    if: ${{ needs.publicar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  publicar_4:
+    needs: publicar_3
+    if: ${{ needs.publicar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos

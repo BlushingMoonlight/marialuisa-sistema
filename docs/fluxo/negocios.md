@@ -228,6 +228,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
 | A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
 | A cópia do n8n, a publicação, o vigia ou a conferência do ar que falhou e não voltou em 45 minutos (o vigia e a conferência, com 2 falhas seguidas; a publicação, sem outra verde, na fila ou rodando depois) | `acao_falhou` | 34 (o GitHub manda o e-mail dele também) | `acao_voltou` |
+| A mesma rotina que só não conseguiu se conectar ao n8n, em 4 máquinas do GitHub, por 2 horas (a cópia, por 26); antes disso, nada, porque o n8n está no ar e não há o que o Jean fazer (DEC-556) | `acao_falhou`, com "conexao" | 34 | `acao_voltou` |
 
 Fora da lista, no GitHub: os testes do dia e as conferências de PR não param serviço nenhum e continuam só no e-mail do GitHub.
 

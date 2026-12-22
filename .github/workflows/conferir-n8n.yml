@@ -30,6 +30,7 @@ on:
       - 'scripts/despublicar_n8n.mjs'
       - 'scripts/aplicar_sql.mjs'
       - 'scripts/n8n_api.mjs'
+      - 'scripts/testar_conexao.mjs'
       - 'scripts/n8n_00.mjs'
       - 'scripts/backup_n8n.mjs'
       - 'scripts/conferir_publicacao.mjs'
@@ -117,6 +118,8 @@ jobs:
         run: node testes/n8n/ajuda_no_teste.mjs
       - name: Os alarmes por e-mail e WhatsApp (DEC-536, trava 167)
         run: node testes/n8n/alarmes.mjs
+      - name: A conexão com o n8n e a troca de máquina (DEC-556)
+        run: node testes/n8n/conexao.mjs
       - name: A janela padrão (DEC-263)
         run: node testes/n8n/janela_padrao.mjs
       - name: As clínicas do RXSync (DEC-266)
