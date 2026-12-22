@@ -4,8 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-509**. Ela (com o `sql/258`) e a DEC-506 (com o `sql/255`, #322) já são de sessões em paralelo de 21/12/2026, reservadas enquanto os PRs delas não entram, então a sessão nova usa a DEC-510; a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-511**. A DEC-510 é a da ordem que vem junto do texto público no 17 (sem SQL); a DEC-509 (com o `sql/258`, #324) e a DEC-506 (com o `sql/255`, #322) são de sessões em paralelo de 21/12/2026, reservadas enquanto os PRs delas não entram; a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-510 — Com um texto público esperando o "pode", nenhuma outra ordem do Jean se perde
+
+22/12/2026. Ajuste antes de ligar o `geral.respostas_oficiais`. **Mudou em parte a DEC-507.** Workflow 17, sem SQL;
+trava 79; teste `testes/n8n/respostas_oficiais.mjs`.
+
+- **O problema:** com um texto público esperando o "pode", ou logo depois dele, o 17 tomava "não manda mais nada" ou
+  "cancela a missão da AVX" como mudança do texto, e a ordem de parar não chegava à IA.
+- **A regra:** só fica sem a IA a mensagem que com certeza fala só do texto, por uma forma fechada ("tira o nome da
+  Fulana", "sim, mas sem o sobrenome", "tá errado"), sem nenhuma palavra de outra coisa (missão, "mais nada", "tudo",
+  contato, lista, marca, mandar, pausar). Toda outra mensagem, e toda dúvida, faz as duas coisas: o texto não vai a
+  público, e a ordem segue o caminho de sempre.
+- **O que derruba o texto:** esperando o "pode", qualquer outra mensagem; já aprovado, só o pedido de mudar ou de parar
+  (uma pergunta comum não tira a aprovação).
+- **O Jean sabe das duas:** a resposta começa pelo que houve com o texto (não vai mais a público, ou já tinha começado a
+  ir e não parou, com como tirar) e continua com o que houve com a ordem. A IA recebe que o servidor já cuidou do texto,
+  para tratar só do resto e nunca dizer que mudou o texto.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 
@@ -32,6 +49,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - O `scripts/medir_cache.mjs` conta a leitura do cache da 5.6 como a da 5.5 (0,05 da entrada).
 
 ## DEC-507 — O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados
+
+**Mudou em parte pela DEC-510:** a mensagem que não é só sobre o texto público segue também o caminho de sempre.
 
 21/12/2026. A construção do PR automático que a DEC-259 deixou esperando o token (seção 3.4 de
 [`fluxo/negocios.md`](fluxo/negocios.md); travas 74, 79 e 87; `sql/256`, workflows 99, 17 e 73; testes
