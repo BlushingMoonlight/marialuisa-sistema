@@ -116,7 +116,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
   // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
   // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-  const reservadas = new Set([521, 522, 523, 524, 346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
+  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
     // 11/12/2026: as faixas das sessões em paralelo, até a DEC-394 (esta: a DEC-390 a 394).
     ...Array.from({ length: 20 }, (_, i) => 375 + i),
     // A DEC-413 e a DEC-436 ficaram sem uso: o PR da Q-150 (#225) passou para a DEC-503 (19/12/2026).

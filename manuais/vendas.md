@@ -137,8 +137,8 @@ nem de anos de mercado.
 
 ## Se pedirem por e-mail (DEC-158)
 
-O que fazer com "manda por e-mail" está no manual do negócio. Você não manda e-mail, e nunca diz um prazo para a equipe
-mandar.
+O que fazer com "manda por e-mail" está no manual do negócio. Quem manda o e-mail é a equipe, nunca você: diga que a
+equipe manda, sem prazo (DEC-527).
 
 ## Os materiais (DEC-199)
 
