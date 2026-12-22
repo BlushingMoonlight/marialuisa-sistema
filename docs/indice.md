@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (501)
+## Decisões (502)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
+| DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
@@ -29,7 +30,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data (mudou em parte: DEC-523) | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
-| DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-528) | sql/262; trava 97 |
+| DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-528, DEC-530) | sql/262; trava 97 |
 | DEC-512 | A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez | sql/261; trava 148 |
 | DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
 | DEC-510 | Qualquer mensagem do Jean derruba o texto que ia a público, e nenhuma ordem se perde | sql/259; trava 79; workflow 17 |
@@ -98,9 +99,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir | — |
 | DEC-443 | O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar | workflow 30 |
 | DEC-442 | Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual | sql/206; trava 126 |
-| DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo | sql/205; trava 132; workflow 30 |
+| DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo (mudou em parte: DEC-530) | sql/205; trava 132; workflow 30 |
 | DEC-440 | A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado) | sql/204; trava 132; workflow 97 |
-| DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) | sql/203; trava 132; workflow 97 |
+| DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) (mudou em parte: DEC-530) | sql/203; trava 132; workflow 97 |
 | DEC-438 | As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo | — |
 | DEC-437 | Na prospecção, a missão encerrada só responde, para tudo: também o retorno da proposta | sql/202; trava 52, 111; workflow 30, 61 |
 | DEC-435 | Os avisos que diziam só "um contato" contam quem é | sql/201; trava 111; workflow 20, 21, 30, 61 |
@@ -511,7 +512,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (163)
+## Travas (164)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -678,3 +679,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |
 | 158 | A falha depois de a Evolution aceitar o envio nunca manda a mensagem de novo nem a deixa sem registro, e o aviso ao Jean só afirma o que aconteceu: só a recusa (…) | n8n, banco |
 | 159 | A escalada só espera o Jean quando uma pessoa espera por ele: a pergunta e a resposta retida fecham quando um recado dele, ou o que ele escreveu à mão pelo (…) | banco |
+| 162 | A iniciativa dela com um contato da RXSync nunca diz o que a situação da clínica desmente: a retomada, o caso da clínica, o check-in, o retorno do CRM, o (…) | banco e n8n |
