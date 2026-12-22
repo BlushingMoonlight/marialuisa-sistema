@@ -42,6 +42,9 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
     '21 - Conversas - Responder (NodeOperationError) no nó Gravar a resposta');
   assert.equal(det({ workflow_nome: '21 - Conversas - Responder', tipo: 'NodeOperationError', no: '' }, true),
     '21 - Conversas - Responder (NodeOperationError e o banco não respondeu)');
+  // A que pode perder um lead (DEC-514) diz isso, e o começo do detalhe continua o do workflow (é por ele que o banco escolhe o canal).
+  assert.equal(det({ workflow_nome: '90 - API - Receber eventos', tipo: 'NodeOperationError', no: 'Gravar o evento' }, false),
+    '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento, e um lead pode não ter chegado');
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
   const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
   assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)').texto,
