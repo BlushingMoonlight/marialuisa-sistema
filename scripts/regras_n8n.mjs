@@ -50,13 +50,26 @@ export const RODAR_CONSULTA = { nome: 'Rodar a consulta', consulta: "SET TRANSAC
 // O token das melhorias (DEC-294): só Issues e PRs deste repositório, só no 85.
 export const CREDENCIAL_MELHORIAS = 'Token das melhorias (GitHub)';
 // O PR automático das respostas oficiais (DEC-507, trava 79): o 99 é o único que mexe nos repositórios de negócio, só
-// nos cinco endereços fixos abaixo (a main, o arquivo padrão, o ramo novo, o arquivo no ramo e o PR), com o repositório
-// escolhido por uma expressão que só dá um dos dois; nada de Merge, de apagar nem de outro arquivo. O token dele só ali.
+// com os pedidos fixos abaixo (o método, o endereço e o corpo por extenso): procurar o PR do ramo, ler a main, ler o
+// arquivo padrão, criar o ramo, ler e gravar o arquivo no ramo e abrir o PR. O repositório sai de uma expressão que só dá
+// um dos dois, e o ramo começa sempre por maria/ (nunca a main, nunca ausente); nada de Merge, de apagar nem de outro
+// arquivo. O token dele só ali.
 export const PR_RESPOSTAS = '99 - API - PR das respostas oficiais';
 export const CREDENCIAL_RESPOSTAS = 'Token das respostas oficiais (GitHub)';
 export const REPO_RESPOSTAS = "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}";
-export const ENDERECOS_99 = [['GET', '/git/ref/heads/main'], ['GET', '/contents/maria/conhecimento.md'], ['POST', '/git/refs'],
-  ['PUT', '/contents/maria/conhecimento.md'], ['POST', '/pulls']];
+const RAMO_99 = "'maria/resposta-oficial-' + $('Conferir o pedido').first().json.id + '-' + $('Conferir o pedido').first().json.acao";
+const ID_99 = "{{ $('Conferir o pedido').first().json.id }}", ARQUIVO_99 = '/contents/maria/conhecimento.md', MONTADO_99 = "$('Montar o arquivo').first().json";
+export const PEDIDOS_99 = [
+  ['GET', `/pulls?state=all&per_page=100&head=BlushingMoonlight:maria/resposta-oficial-${ID_99}-incluir`],
+  ['GET', `/pulls?state=all&per_page=100&head=BlushingMoonlight:maria/resposta-oficial-${ID_99}-tirar`],
+  ['GET', '/git/ref/heads/main'], ['GET', ARQUIVO_99],
+  ['GET', `${ARQUIVO_99}?ref=maria/resposta-oficial-${ID_99}-{{ $('Conferir o pedido').first().json.acao }}`],
+  ['POST', '/git/refs', `={{ JSON.stringify({ ref: 'refs/heads/' + ${RAMO_99}, sha: ${MONTADO_99}.sha_main }) }}`],
+  ['PUT', ARQUIVO_99, `={{ JSON.stringify({ message: ${MONTADO_99}.titulo, content: ${MONTADO_99}.conteudo, sha: $('Ler o arquivo do ramo').first().json.body.sha, branch: ${RAMO_99} }) }}`],
+  ['POST', '/pulls', `={{ JSON.stringify({ title: ${MONTADO_99}.titulo, body: ${MONTADO_99}.corpo, head: ${RAMO_99}, base: 'main' }) }}`]];
+// O pedido do 99 é um dos fixos: o mesmo método, endereço e corpo, sem consulta à parte nem outra forma de corpo.
+const pedidoDo99 = p => !p.sendQuery && PEDIDOS_99.some(([m, c, corpo]) => String(p.method || 'GET') === m && String(p.url || '') === REPO_RESPOSTAS + c
+  && (corpo ? p.sendBody === true && p.specifyBody === 'json' && (p.contentType === undefined || p.contentType === 'json') && p.jsonBody === corpo : !p.sendBody));
 // O 99 só lê o banco, confere, monta o arquivo e chama o GitHub: nunca a IA, a Evolution, o e-mail nem outro workflow.
 const TIPOS_99 = ['n8n-nodes-base.stickyNote', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.postgres', 'n8n-nodes-base.code',
   'n8n-nodes-base.if', 'n8n-nodes-base.httpRequest'];
@@ -133,8 +146,8 @@ export function perigos(w) {
     // melhorias; nada de Contents, Merge nem outro repositório. E o token só no 85.
     if (/api\.github\.com/i.test(txt) && n.type !== 'n8n-nodes-base.stickyNote' && num === 99) {
       const p = n.parameters || {};
-      if (n.type !== 'n8n-nodes-base.httpRequest' || !ENDERECOS_99.some(([m, c]) => String(p.method || 'GET') === m && String(p.url || '') === REPO_RESPOSTAS + c))
-        out.push(`o nó "${n.name}" do 99 chama o GitHub fora dos cinco endereços fixos dos repositórios de negócio (trava 79)`);
+      if (n.type !== 'n8n-nodes-base.httpRequest' || !pedidoDo99(p))
+        out.push(`o nó "${n.name}" do 99 faz ao GitHub um pedido fora dos fixos (o método, o endereço e o corpo; o ramo sempre maria/; trava 79)`);
     } else if (/api\.github\.com/i.test(txt) && n.type !== 'n8n-nodes-base.stickyNote') {
       if (num !== 85) out.push(`o nó "${n.name}" chama o GitHub fora do 85 e do 99 (travas 79 e 86)`);
       else if (n.type !== 'n8n-nodes-base.httpRequest' || !/^=?https:\/\/api\.github\.com\/repos\/BlushingMoonlight\/marialuisa-sistema\/issues(\/\{\{ \$json\.(issue|pr) \}\}\/(comments|labels))?$/.test(String((n.parameters || {}).url || ''))
@@ -150,6 +163,7 @@ export function perigos(w) {
       if (num !== 99) out.push(`o nó "${n.name}" usa o token das respostas oficiais fora do 99 (trava 79)`);
       else if (n.type !== 'n8n-nodes-base.httpRequest' || !/api\.github\.com/i.test(txt)) out.push(`o nó "${n.name}" do 99 manda o token das respostas oficiais a outro endereço (trava 79)`);
     }
+    if (num === 99 && n.type === 'n8n-nodes-base.httpRequest' && !/api\.github\.com/i.test(txt)) out.push(`o nó "${n.name}" do 99 chama outro endereço que não o GitHub (trava 79)`);
     if (num === 99 && !TIPOS_99.includes(n.type)) out.push(`o 99 só lê o banco, monta o arquivo e chama o GitHub: "${n.name}" (${n.type}) não pode (trava 79)`);
     if (num === 99) for (const c of Object.values(n.credentials || {})) if (c && ![CREDENCIAL_RESPOSTAS, 'Banco da Maria Luísa'].includes(c.name)) out.push(`o 99 usa outra credencial: "${c.name}" (trava 79)`);
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.

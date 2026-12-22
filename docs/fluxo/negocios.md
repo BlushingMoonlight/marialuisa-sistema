@@ -547,50 +547,62 @@ a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os te
 | O Jean responde pelo número | a escalada | a ordem que espera o "pode" (`ml.ordens_pendentes`) |
 | O "pode" | a ordem | a orientação, a fila sem a resposta dela, o "pra todos" (`ml.respostas_oficiais`) |
 
-**O PR automático e o "tira a resposta oficial N" (DEC-507, travas 74, 79 e 87).** Construídos e desligados: o
-`geral.respostas_oficiais` nasce desligado e não construído, e o workflow 99, desligado e sem o token, até o Jean criar
-a credencial (trava 79).
+**O PR automático, o "publica" e o "tira a resposta oficial N" (DEC-507, travas 74, 79 e 87).** Construídos e
+desligados: o `geral.respostas_oficiais` nasce desligado e não construído, e o workflow 99, desligado e sem o token, até
+o Jean criar a credencial (trava 79). O arquivo e o ramo do PR são públicos: nada sai do banco sem o "pode" do Jean ao
+texto exato.
 
 ```mermaid
 flowchart TD
-  A[(ml.respostas_oficiais: esperando o PR)] --> B{de meia em meia hora: o touch point ligado e construído, sem o parar tudo?}
-  B -- não --> Z[nada]
-  B -- sim --> C[uma por vez: o tirar antes, depois a mais antiga; até 3 tentativas]
-  C --> D{a marca}
-  D -- RXSync --> E[rxsync-sistema]
-  D -- AVX --> F[avxautomacao]
-  D -- outra --> Z
-  E --> G[lê a main e o maria/conhecimento.md]
-  F --> G
-  G --> H{incluir ou tirar?}
-  H -- incluir --> I[a entrada nova no fim de As respostas: o próximo R-NNN, site não, o texto do Jean numa linha]
-  H -- tirar --> J{a entrada R-NNN está na main?}
-  J -- não --> K[(sem_entrada: nada a abrir)]
-  J -- sim --> L[o arquivo sem o bloco da entrada]
-  I --> M[o ramo maria/..., só aquele arquivo, e o PR]
-  L --> M
-  M --> N[(o número do PR na resposta)]
-  M --> O[o orquestrador escreve o assunto e a pergunta, confere e dá o Merge]
-  O --> P[a Action Publicar na Maria manda o arquivo: ela passa a saber, ou deixa de saber]
-  Q[o Jean: respostas oficiais] --> R[as 10 mais novas, com o número, o negócio, onde estão e o começo da resposta dele]
-  S[o Jean: tira a resposta oficial N] --> T[Maria diz qual e o que acontece, e espera o pode]
-  T -- pode --> U{já tem PR?}
-  U -- não --> V[(sai do banco)]
-  U -- sim --> W[(o pedido de tirar, que o 99 pega primeiro)]
-  W --> C
+  A[a resposta pra todos foi guardada] --> B{o banco confere: tem o Jean, um repositório interno, e-mail, telefone, o nome do contato, preço?}
+  B -- sim --> C[a Maria diz ao Jean o motivo, sem repetir o dado, e pede outro texto]
+  B -- não --> D[a Maria diz: para levar ao arquivo de todos, me diz publica a resposta oficial N]
+  C --> E[o Jean: publica a resposta oficial N, o texto novo]
+  D --> F[o Jean: publica a resposta oficial N]
+  E --> B2{o banco confere de novo}
+  F --> B2
+  B2 -- não passa --> C
+  B2 -- passa --> G[a Maria mostra o texto exato que vai a público e pergunta: pode?]
+  G -- pode --> H[(aprovada, com o texto que ele leu)]
+  G -- não, ou 15 minutos --> I[(fica no banco, sem sair)]
+  H --> J{o 99, de meia em meia hora: ligado, construído, sem o parar tudo, e passa na conferência?}
+  J -- sim --> K{já existe um PR do ramo desta resposta?}
+  K -- sim --> N
+  K -- não --> L[lê a main e o arquivo, põe a entrada, usa o ramo maria/resposta-oficial-N-incluir e abre o PR]
+  L --> N[(o número do PR na resposta; se o banco não guardou, erro)]
+  N --> O[o orquestrador escreve o assunto e a pergunta, mantém a origem, confere e dá o Merge]
+  O --> P[a Action Publicar na Maria manda o arquivo: vale para todos]
+```
+
+```mermaid
+flowchart TD
+  S[o Jean: tira a resposta oficial N] --> T[a Maria diz qual, onde ela está e o que acontece, e pergunta: pode?]
+  T -- pode --> U{o 99 já tentou abrir o PR dela?}
+  U -- nunca --> V[(sai do banco)]
+  U -- sim --> W[(fica, com o pedido de tirar)]
+  W --> X{como está o PR que a inclui?}
+  X -- aberto --> Y[(espera, sem segurar a fila)]
+  Y --> X
+  X -- fechado sem o Merge, ou nunca aberto --> Z[(não há o que tirar)]
+  X -- entrou --> A1{a linha de origem desta resposta está no arquivo?}
+  A1 -- não --> A2[(não achada: o orquestrador vê)]
+  A1 -- sim --> A3[o PR que tira só essa entrada, no ramo maria/resposta-oficial-N-tirar]
 ```
 
 | Passo | Lê | Grava |
 | --- | --- | --- |
-| O 99 pega a próxima (`ml.resposta_oficial_a_abrir`) | o touch point, o "parar tudo", a resposta | a tentativa |
-| O 99 no GitHub | a `main`, o `maria/conhecimento.md` do negócio | o ramo, o arquivo no ramo, o PR (nunca a `main`) |
-| O PR aberto (`ml.resposta_oficial_aberta`) | o número do PR, o `R-NNN` | `estado`, `r_id`, `pr_numero` ou `tirar`, `pr_tirar_numero` |
+| A entrada (`ml.conferir_resposta_oficial`) e o aviso pelo 73 (`ml.resposta_oficial_da_escalada`) | o texto, o nome do contato da escalada | o motivo de segurar, só o tipo |
+| "publica a resposta oficial N" (`ml.pedir_publicar_resposta_oficial`) | a resposta, ou o texto novo | a ordem pendente, com o texto exato |
+| O "pode" (`ml.publicar_resposta_oficial`) | a ordem | o texto e a hora da aprovação |
+| O 99 pega a próxima (`ml.resposta_oficial_a_abrir`) | o touch point, o "parar tudo", a resposta, o maior `R-NNN` já dado | a tentativa; ou o motivo de segurar, e volta ao Jean |
+| O 99 no GitHub | os PRs do ramo, a `main`, o `maria/conhecimento.md` | o ramo, o arquivo no ramo, o PR (nunca a `main`) |
+| O que o 99 fez (`ml.resposta_oficial_aberta`) | o PR, o `R-NNN` | o estado, o PR, ou como ficou o tirar |
 | "respostas oficiais" (`ml.respostas_oficiais_do_jean`) | as 10 mais novas, sem a frase da pessoa | nada |
-| "tira a resposta oficial N" e o "pode" | a resposta | a ordem pendente; depois, apaga ou marca o pedido de tirar |
+| "tira a resposta oficial N" e o "pode" | a resposta | a ordem pendente; depois, apaga a nunca tentada ou marca o pedido |
 
-Duas mensagens do Jean: "respostas oficiais" (a lista) e "tira a resposta oficial N", com o "pode". A entrada vai ao
-arquivo público sem o nome do Jean, sem o nome do repositório dela e sem a frase da pessoa; o assunto em forma geral e a
-pergunta de teste são do orquestrador, antes do Merge. A resposta vale para todos só depois do Merge (trava 74).
+O nome de um terceiro que não está no cadastro o código não reconhece: é por isso que o Jean lê o texto inteiro antes do
+"pode". O assunto em forma geral e a pergunta de teste são do orquestrador, antes do Merge. A resposta vale para todos só
+depois do Merge (trava 74).
 
 ### 3.5 A mensagem que a revisora segurou
 
@@ -1830,6 +1842,7 @@ flowchart TD
 | Ver os touch points | 1 ("touch points") |
 | Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
 | Ver as respostas oficiais | 1 ("respostas oficiais"; DEC-507) |
+| Levar uma resposta oficial ao arquivo público | 2 ("publica a resposta oficial N", ou com o texto novo depois da vírgula, e o "pode" ao texto exato; DEC-507) |
 | Tirar uma resposta oficial | 2 ("tira a resposta oficial N", e o "pode"; DEC-507) |
 
 ## Questões abertas para o Jean

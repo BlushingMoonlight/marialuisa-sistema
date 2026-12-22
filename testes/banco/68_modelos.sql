@@ -1,4 +1,5 @@
--- Teste: a tabela de modelos (sql/062; DEC-205, trava 63). Os 6 papéis com o modelo de partida; o modelo sem preço,
+-- Teste: a tabela de modelos (sql/062; DEC-205, trava 63). Os 6 papéis com o modelo de partida (a geração 5.6 desde o
+-- sql/257, DEC-508); o modelo sem preço,
 -- da empresa errada ou com a reserva que não é da OpenAI não entra; a Anthropic tem reserva e a OpenAI não; o
 -- ml.modelo_do_papel devolve a linha. Dados inventados.
 BEGIN;
@@ -8,9 +9,9 @@ BEGIN
   -- Os 6 papéis da empresa e o mordomo do site da AVX (sql/226, DEC-468), fora da empresa.
   ASSERT (SELECT count(*) FROM ml.modelos WHERE papel <> 'mordomo') = 6 AND (SELECT count(*) FROM ml.modelos) = 7, 'os 6 papéis e o mordomo';
   r := ml.modelo_do_papel('maria');
-  ASSERT r->>'empresa' = 'anthropic' AND r->>'modelo' = 'claude-sonnet-5-5' AND r->>'reserva' = 'gpt-6.2-sol'
+  ASSERT r->>'empresa' = 'anthropic' AND r->>'modelo' = 'claude-sonnet-5-6' AND r->>'reserva' = 'gpt-6.2-sol'
      AND r->>'esforco' = 'low' AND NOT (r->>'batch')::boolean, 'a Maria: ' || r::text;
-  ASSERT (ml.modelo_do_papel('diretora')->>'batch')::boolean AND ml.modelo_do_papel('diretora')->>'modelo' = 'claude-opus-5-5', 'a Diretora';
+  ASSERT (ml.modelo_do_papel('diretora')->>'batch')::boolean AND ml.modelo_do_papel('diretora')->>'modelo' = 'claude-opus-5-6', 'a Diretora';
   ASSERT ml.modelo_do_papel('ninguem') IS NULL, 'papel que não existe';
   ASSERT (SELECT precos ? 'claude-opus-5-5' FROM ml.ia_config WHERE id), 'o preço do Opus';
   -- Sem preço, da empresa errada, a reserva da Anthropic: não entra.
