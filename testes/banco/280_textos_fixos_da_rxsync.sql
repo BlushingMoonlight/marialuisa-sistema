@@ -266,7 +266,11 @@ BEGIN
   UPDATE ml.contatos SET ref_clinica = 'CLI-C' WHERE id = k;
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('c') = '{}', 'saiu no meio da conversa';
-  UPDATE ml.mensagens SET criada_em = now() - interval '2 hours' WHERE contato_id = k;
+  -- A conta sem o WhatsApp espera 24 horas de silêncio (DEC-539).
+  UPDATE ml.mensagens SET criada_em = now() - interval '23 hours' WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT pg_temp.textos('c') = '{}' AND (SELECT count(*) = 0 FROM ml.retomadas WHERE contato_id = k AND estado_rxsync = 'esperando'), 'saiu antes de 24 horas de silêncio';
+  UPDATE ml.mensagens SET criada_em = now() - interval '25 hours' WHERE contato_id = k;
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.rxsync('c', 'CLI-C', 'Em implantação', false) = 'seguir', 'depois do silêncio, a pergunta';
   PERFORM ml.textos_fixos_a_enfileirar();
