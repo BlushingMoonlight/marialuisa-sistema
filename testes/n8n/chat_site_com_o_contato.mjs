@@ -54,6 +54,8 @@ const pref = aviso({ apelido: 'c-1a2b3c4d', tipo: 'preferencia', frase: 'Não me
 assert.ok(pref.includes('c-1a2b3c4d') && pref.includes('"Não me ligue antes das 9h"') && /Eu não escrevo por conta própria/.test(pref) && !/Segurei/.test(pref), pref);
 const duv = aviso({ apelido: 'c-1a2b3c4d', tipo: 'duvida', frase: 'não me mande mais mensagem, me ligue' });
 assert.ok(/Segurei a conversa/.test(duv) && /retomar/.test(duv) && duv.includes('c-1a2b3c4d'), duv);
+const amb = aviso({ apelido: 'c-1a2b3c4d', tipo: 'ambiguo', frase: 'pare de ligar' });
+assert.ok(/casa de exemplo ou para a equipe/.test(amb) && /Não segurei a conversa/.test(amb) && amb.includes('"pare de ligar"'), amb);
 console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');
 
 // 4. A segunda leitura: o campo no esquema da mesma chamada, só da lista fechada, e a fala que sai é a que o banco devolveu.
