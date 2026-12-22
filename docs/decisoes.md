@@ -40,7 +40,7 @@ Testes: `testes/banco/264_abertura_numero_errado_e_recesso.sql` e cinco casos do
 - **Depois do "não tenho interesse", ela agradece e para** (trava 150): sem pergunta. A L-012 mandava perguntar uma vez o que
   a pessoa acabou usando; o Jean tirou. O banco tira a frase com "?" que a IA escrever, também com
   reticências antes, e a pergunta sem o "?" ("só por curiosidade", "me conta"); o balão que ficar vazio não sai. Vale também quando a pessoa
-  diz o "não" com clareza e a IA marca "respondeu", e enquanto o contato estiver em "sem interesse": ela responde ao que a pessoa perguntar,
+  diz o "não" com clareza e a IA marca "respondeu" (o banco grava "sem interesse", com o mesmo efeito), e enquanto o contato estiver em "sem interesse": ela responde ao que a pessoa perguntar,
   sem perguntar de volta, e o contato não volta a "respondeu". O recado do Jean depois do "não" devolve a conversa de sempre. Os retornos param também para quem já era
   lead (`ml.relacoes.parados_pelo_nao_em`); se a pessoa mostrar interesse de novo, eles voltam, menos os que o Jean parou.
 - **A saudação segue a hora do envio** (`ml.saudacao_da_hora`): a abertura é escrita quando o lote nasce e pode sair em

@@ -255,6 +255,9 @@ BEGIN
   e := (ml.receber_mensagem(hs[3], hs[3], false, 'Obrigada', 'texto', '{}')->>'mensagem_id')::bigint;
   r := ml.gravar_resposta(e, k, E'Tudo bem, obrigada\n\nSó por curiosidade, vocês ficaram com o que...?', '', '', '', 'respondeu');
   ASSERT (r->>'ok')::boolean AND (SELECT string_agg(texto, '|') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = 'Tudo bem, obrigada', 'o não claro com a IA no respondeu: ' || r::text;
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'sem_interesse' AND EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = hs[3] AND negocio = 'rxsync')
+     AND (SELECT bool_and(retornos_parados AND retorno_em IS NULL AND parados_pelo_nao_em IS NOT NULL) FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)),
+     'o não claro não gravou o sem interesse';
   FOR f IN SELECT * FROM (VALUES (1, 'sem_interesse', 'Tudo bem, obrigada', 'sem_interesse', 'Tudo bem, obrigada'),
       (2, 'respondeu', E'É uma assistente que responde os pacientes.\n\nE o que vocês usam hoje?', 'sem_interesse', 'É uma assistente que responde os pacientes.'),
       (3, '', 'Certo. Me conta o que usam', 'sem_interesse', 'Certo.'),
@@ -275,6 +278,22 @@ BEGIN
     r := ml.gravar_resposta(e, k, f.resp, '', '', '', f.est);
     ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k) = f.fica, 'o estado no passo ' || f.n || ': ' || (SELECT estado FROM ml.contatos WHERE id = k) || ' ' || r::text;
     ASSERT (SELECT string_agg(texto, '|' ORDER BY id) FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = f.sai, 'a resposta no passo ' || f.n || ': ' || (SELECT string_agg(texto, '|') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila');
+  END LOOP;
+
+  -- O "não" claro e o que a IA marcou: só o "respondeu" (ou nada) vira "sem interesse"; com ressalva, vale a IA.
+  FOR f IN SELECT * FROM (VALUES (1, 'Não tenho interesse', 'respondeu', 'sem_interesse'), (2, 'Não tenho interesse', '', 'sem_interesse'),
+      (3, 'Não tenho interesse em site, mas no sistema sim', 'respondeu', 'respondeu'), (4, 'Não tenho interesse', 'interessado', 'interessado'),
+      (5, 'Não tenho interesse', 'agora_nao', 'agora_nao'), (6, 'Não tenho interesse', 'lead', 'lead'), (7, 'Não tenho interesse', 'precisa_do_jean', 'precisa_do_jean')) t(n, texto, est, fica) LOOP
+    UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k;
+    DELETE FROM ml.sem_interesse WHERE numero_hmac = hs[3];
+    UPDATE ml.relacoes SET etapa = 'conversando', aberta = true, fim = NULL, motivo_perda = NULL, retornos_parados = false, parados_pelo_nao_em = NULL
+    WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 minute', criada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'na_fila';
+    UPDATE ml.mensagens SET criada_em = now() - interval '2 minutes' WHERE contato_id = k AND direcao = 'entrada';
+    e := (ml.receber_mensagem(hs[3], hs[3], false, f.texto, 'texto', '{}')->>'mensagem_id')::bigint;
+    r := ml.gravar_resposta(e, k, 'Tudo bem, obrigada', '', '', '', f.est);
+    ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k) = f.fica, 'o não claro, passo ' || f.n || ': ' || (SELECT estado FROM ml.contatos WHERE id = k) || ' ' || r::text;
+    ASSERT (SELECT bool_or(parados_pelo_nao_em IS NOT NULL) FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)) = (f.fica = 'sem_interesse'), 'os retornos, passo ' || f.n;
   END LOOP;
 
   -- ---------- 4. O recesso com data (o contato 6), sem data (o 7) e a pessoa (o 8) ----------

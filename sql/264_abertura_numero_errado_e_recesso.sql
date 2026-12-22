@@ -504,6 +504,7 @@ DECLARE
   v_teto   boolean := false;
   v_acomp  jsonb;
   v_nao    boolean := false;
+  v_claro  boolean := false;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
@@ -513,16 +514,17 @@ BEGIN
   -- depois do "não" devolvem a conversa de sempre.
   IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND COALESCE(p_estado, '') NOT IN ('interessado', 'lead') THEN
     v_nao := k.estado = 'sem_interesse' AND NOT ml.recado_depois_do_nao(k.id);
-    IF v_nao OR p_estado = 'sem_interesse'
-       OR (mi.papel = 'prospeccao' AND ml.disse_sem_interesse(
+    v_claro := COALESCE(mi.papel = 'prospeccao' AND ml.disse_sem_interesse(
              -- O que a pessoa escreveu desde a última mensagem que saiu, até a que está sendo respondida.
              (SELECT string_agg(e.texto, '. ' ORDER BY e.id) FROM ml.mensagens e
               WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id <= p_mensagem
                 AND (e.id = p_mensagem OR e.criada_em > COALESCE((SELECT max(o.enviada_em) FROM ml.mensagens o
-                       WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz))))) THEN
-      v_texto := ml.sem_pergunta_no_nao(v_texto);
-    END IF;
-    IF v_nao AND p_estado = 'respondeu' THEN p_estado := NULL; END IF;
+                       WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz)))), false);
+    IF v_nao OR v_claro OR p_estado = 'sem_interesse' THEN v_texto := ml.sem_pergunta_no_nao(v_texto); END IF;
+    -- O "não" claro com a IA no "respondeu" (ou sem estado) vale como o "sem interesse" dela: o estado, os 6 meses e os
+    -- retornos parados. O que ela marcar além disso (agora não, precisa do Jean, quer fechar) continua valendo.
+    IF v_claro AND COALESCE(p_estado, '') IN ('', 'respondeu') THEN p_estado := 'sem_interesse';
+    ELSIF v_nao AND p_estado = 'respondeu' THEN p_estado := NULL; END IF;
   END IF;
   -- Quem volta depois da missão (DEC-178): só a resposta curta e, se a pessoa trouxe algo novo, o aviso ao Jean. Nada
   -- de preço, estado, recado nem ficha: a missão acabou.
