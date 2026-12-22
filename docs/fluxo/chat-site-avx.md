@@ -206,11 +206,15 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
 
 | O que ela disse | O contato | A resposta uma vez da ficha | O Jean |
 | --- | --- | --- | --- |
-| O pedido claro ("não me chamem", "apaguem meu número") | segurado | não sai | vê a marca quando pergunta e no resumo |
+| O pedido claro ("não me chamem", "me tirem da lista") | segurado | não sai | vê a marca quando pergunta e no resumo |
+| O pedido de não usar ou apagar os dados ("não usem meu número", "apaguem tudo sobre mim"; DEC-554) | segurado | não sai | o aviso de que é um pedido sobre os dados pessoais, com o apelido, a frase e o prazo de 15 dias; quem apaga é ele, pelo "esquecer alguém" |
 | A dúvida, ou o pedido junto com um convite ("não me mande mais mensagem, me ligue"), ou o convite depois do pedido | segurado | não sai | o aviso, com o apelido e a frase |
 | Só a hora ou outro meio ("não me ligue antes das 9h", "prefiro e-mail") | livre | não sai (é automática e pelo WhatsApp) | o aviso, com o apelido e a frase; ele chama ou pede o recado |
 | O WhatsApp no lugar da ligação | livre | sai | o aviso do lead, como sempre |
 
+- **O pedido sobre os dados pessoais (DEC-554):** vale igual com a Maria e com o mordomo, também no limite, e também dito antes do
+  contato, na mesma conversa. A pergunta ("vocês usam meus dados para quê?") e a ordem para a casa ("apaga os dados da câmera") não
+  contam. O primeiro sempre avisa, mesmo com o teto de avisos gasto. Sem contato nenhum, a conversa sai em 24 horas, como sempre.
 - **A segunda leitura, da IA:** na mesma resposta da fala, sem outra chamada, a IA diz o que a mensagem quer sobre ser
   chamada (nenhum, parar, preferencia, duvida). Ela só soma à regra: se achou o pedido que a regra não achou, segura e avisa
   o Jean; nunca solta. Sem a IA (o teto, a falha, o limite), vale a regra, que não depende dela.
@@ -252,8 +256,8 @@ que a mesma pessoa seja contato da RXSync ou da secretária.
 **Sem contato** (como hoje): a conversa inteira sai 24 horas depois da última mensagem; nada é guardado e nada vai ao
 Jean.
 
-**Mensagens do Jean e avisos:** nenhuma mensagem nova, e um aviso novo (`chat_site_pedido`): a dúvida e a preferência ditas
-no chat, com o apelido e a frase, até 3 por conversa (o ambíguo da demonstração, até 2, à parte).
+**Mensagens do Jean e avisos:** nenhuma mensagem nova, e um aviso novo (`chat_site_pedido`): a dúvida, a preferência e o pedido sobre os dados ditos
+no chat, com o apelido e a frase, até 3 por conversa (o primeiro pedido sobre os dados avisa sempre; o ambíguo da demonstração, até 2, à parte).
 
 **A construção** (saiu, DEC-506, `sql/255` e `sql/269`): o vínculo e a limpeza no banco (`ml.chat_site_ligar`, que só o motor
 chama, e o gatilho que recusa outro caminho; a `ml.chat_site_limpar` nova), o motor gravando o vínculo e a marca de
@@ -288,7 +292,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | Quando | O quê | Por onde |
 | --- | --- | --- |
 | A pessoa deixa o contato | o lead novo de sempre (trava 91), com a entrada "chat do site" e a última frase dela, marcada como texto de terceiro | WhatsApp do Jean, pela Maria |
-| No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, ou algo que pode ser o pedido para não ser chamada | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
+| No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, algo que pode ser o pedido para não ser chamada, ou pediu para não usarem ou apagarem os dados dela (DEC-554) | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |
