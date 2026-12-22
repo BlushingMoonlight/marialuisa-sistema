@@ -16,7 +16,7 @@ caso('o 93: o ramo do lembrete roda a cada minuto, antes do chat, e só passa um
   const saidas = w93.connections['A cada minuto'].main[0].map(x => x.node);
   assert.ok(saidas.includes('Ler as escaladas esperando'));
   assert.equal(saidas.at(-1), 'Quais chats', 'o chat por último (DEC-284)');
-  assert.equal(no(w93, 'Ler as escaladas esperando').parameters.query.split('\n').pop(), 'SELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;');
+  assert.equal(no(w93, 'Ler as escaladas esperando').parameters.query.split('\n').pop(), 'SELECT ml.escaladas_para_lembrar() AS r, ml.retidas_para_lembrar() AS retidas;');
   assert.equal(w93.connections['Ler as escaladas esperando'].main[0][0].node, 'Separar os lembretes');
   assert.equal(w93.connections['Separar os lembretes'].main[0][0].node, 'Avisar o Jean do lembrete');
   assert.equal(w93.connections['Avisar o Jean do lembrete'].main[0][0].node, 'Anotar que rodou bem');
@@ -27,6 +27,9 @@ caso('o 93: o ramo do lembrete roda a cada minuto, antes do chat, e só passa um
   assert.deepEqual(r.map(x => [x.json.evento, x.json.missao_id, x.json.detalhe]), [['escaladas_esperando', '', '{"total":1}']]);
   assert.deepEqual(rodar(js, {}, {}), []);
   assert.deepEqual(rodar(js, {}, { r: null }), []);
+  // A retida que espera o Jean há 2 horas (DEC-517): o mesmo aviso, com a missão e a frase; outro evento não passa.
+  const rt = rodar(js, {}, { r: [], retidas: [{ evento: 'resposta_retida', missao_id: 7, detalhe: '{"escalada":3}' }, { evento: 'outro' }] });
+  assert.deepEqual(rt.map(x => [x.json.evento, x.json.missao_id, x.json.detalhe]), [['resposta_retida', '7', '{"escalada":3}']]);
 });
 
 const aviso = (evento, d) => rodar(no(w30, 'Montar o aviso').parameters.jsCode,

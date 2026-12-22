@@ -513,7 +513,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, marcado no banco antes de ir ao 30; nunca o texto.\n-- E a espera curta da resposta retida na prospecção, depois de 2 horas sem o Jean, na janela (DEC-470, trava 142).\nSELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;",
+        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, marcado no banco antes de ir ao 30; nunca o texto.\n-- E a resposta retida na prospecção que espera o Jean há 2 horas, na janela: o aviso vai de novo a ele, uma vez; à pessoa,\n-- nada (DEC-517, trava 142).\nSELECT ml.escaladas_para_lembrar() AS r, ml.retidas_para_lembrar() AS retidas;",
         "options": {}
       },
       "credentials": {
@@ -533,7 +533,7 @@
         560
       ],
       "parameters": {
-        "jsCode": "// O lembrete que a ml.escaladas_para_lembrar devolveu (DEC-426): no máximo um item, com o evento fixo e o detalhe em\n// JSON que veio do banco (o total e, de cada escalada, o número, o negócio, desde quando e como destravar); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\nreturn lista.filter(a => a && a.evento === 'escaladas_esperando').slice(0, 1)\n  .map(a => ({ json: { evento: 'escaladas_esperando', missao_id: '', detalhe: String(a.detalhe || '').slice(0, 2000) } }));\n"
+        "jsCode": "// O lembrete que a ml.escaladas_para_lembrar devolveu (DEC-426): no máximo um item, com o evento fixo e o detalhe em\n// JSON que veio do banco (o total e, de cada escalada, o número, o negócio, desde quando e como destravar); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\n// E as retidas da prospecção sem resposta do Jean há 2 horas (DEC-517): um aviso por escalada, com a frase da pessoa.\nconst q = $input.first().json.retidas;\nconst retidas = (Array.isArray(q) ? q : []).filter(a => a && a.evento === 'resposta_retida').slice(0, 5)\n  .map(a => ({ json: { evento: 'resposta_retida', missao_id: /^[0-9]{1,18}$/.test(String(a.missao_id || '')) ? String(a.missao_id) : '', detalhe: String(a.detalhe || '').slice(0, 6000) } }));\nreturn lista.filter(a => a && a.evento === 'escaladas_esperando').slice(0, 1)\n  .map(a => ({ json: { evento: 'escaladas_esperando', missao_id: '', detalhe: String(a.detalhe || '').slice(0, 2000) } })).concat(retidas);\n"
       }
     },
     {
