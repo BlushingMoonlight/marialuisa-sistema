@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (500)
+## Decisões (501)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 21, 30, 84 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
@@ -638,7 +639,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | banco, n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
-| 125 | A falha de um workflow só se resolve com 3 sucessos seguidos do caminho dela depois da última vez que ela se repetiu, nunca pelo silêncio: o "voltou a (…) | banco, n8n, Git |
+| 125 | A falha de um workflow se resolve com 3 sucessos seguidos do caminho dela ou, desde a DEC-538, quando parou de se repetir, sem esconder a que continua; depois (…) | banco, n8n, Git |
 | 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem e repartidas (…) | banco |
 | 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |

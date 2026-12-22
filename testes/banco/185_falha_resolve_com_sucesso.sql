@@ -28,6 +28,8 @@ BEGIN
 
   -- 2. O que volta: 3 rodadas seguidas chegam ao fim; o "voltou" sai uma vez, só na terceira.
   -- (Só 3 ids ficam guardados: a conta é por execução, e o valor nunca cresce.)
+  -- Menos de 24 horas depois da última vez: ainda não vale o atalho da que parou de se repetir (DEC-538, teste 287).
+  UPDATE ml.falhas SET ultima_em = now() - interval '20 hours', avisada_em = now() - interval '19 hours' WHERE workflow_nome LIKE '02 - %';
   PERFORM ml.marcar_sucesso(2::smallint, 'exec-1', '["Todo dia de madrugada","Limpar o que venceu","Limpar o diário"]');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'fechou com 1 sucesso';
   -- A mesma execução passando pelo sinal por dois caminhos conta uma vez.

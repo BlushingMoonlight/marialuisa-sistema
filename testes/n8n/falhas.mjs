@@ -34,6 +34,21 @@ caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos dem
   assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /6 horas/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
 });
+caso('o 21: a resposta gravada sem nenhum aviso também anota que rodou bem, por último (DEC-538)', () => {
+  const w = ler('21 - Conversas - Responder'), y = nome => no(w, nome).position[1];
+  for (const de of ['Gravar a resposta', 'Gravar o retorno']) {
+    const filhos = w.connections[de].main[0].map(x => x.node);
+    assert.ok(filhos.includes('Anotar que rodou bem'), de);
+    // O n8n roda os ramos de cima para baixo: o sinal fica abaixo de todos, e um aviso que falha não conta como sucesso.
+    for (const f of filhos) if (f !== 'Anotar que rodou bem') assert.ok(y(f) < y('Anotar que rodou bem'), f);
+  }
+});
+caso('a volta diz o que aconteceu: o que não tem o sinal não "rodou bem", só parou de se repetir (DEC-538)', () => {
+  const js = no(w30, 'Montar o aviso').parameters.jsCode;
+  const texto = d => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento: 'falha_voltou', missao_id: '', detalhe: d }) })[nome], mk({ nome: null }))[0].json.texto;
+  assert.match(texto('84 - Empresa - Painel de TV (NodeOperationError) no nó Atender o painel'), /^A falha não se repetiu em 2 dias, então dou como resolvida \(84 - /);
+  assert.match(texto('85 - Empresa - Melhorias (NodeOperationError)'), /^O workflow rodou bem de novo/);
+});
 caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   const v = no(w01, 'Avisar o Jean').parameters.workflowInputs.value;
   const det = (f, banco_fora) => new Function('$', 'return ' + v.detalhe.slice(3, -2))(nome => ({

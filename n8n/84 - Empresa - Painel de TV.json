@@ -71,7 +71,10 @@
           "id": "2Qd6m77Bz0e2KvwO",
           "name": "Banco da Maria Luísa (painel)"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
     },
     {
       "id": "6dfd06e2-e720-5a2e-9c65-a8b0f24f7b5d",
