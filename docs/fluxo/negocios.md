@@ -161,6 +161,78 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 | | o número dela que caiu, voltou ou foi trocado (seção 3.9) |
 | | o freio pelo número dela que caiu |
 
+#### Na hora ou no resumo do dia
+
+Decisão do Jean em 22/12/2026 (DEC-522, trava 155), com o `geral.resumo_dia` ligado. O banco decide num lugar só
+(`ml.aviso_para_o_resumo`); o que ele não reconhece ou não consegue ler vai na hora. O aviso que espera não some: fica em
+`ml.avisos_do_resumo`, sem texto de conversa, e sai no próximo resumo do dia (dia útil, 17h50), agrupado por tipo, com o
+total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo dia útil.
+
+| Aviso | Evento no 30 | Vai |
+| --- | --- | --- |
+| Lead novo | `lead_novo` | na hora |
+| Quem pediu contato no chat do site da AVX, e o e-mail que chega nas caixas da AVX (seção 3.28) | `chat_site_pedido`, `email_avx` | na hora; os e-mails com cara de golpe, propaganda ou automático, juntos, uma vez por dia |
+| Quem disse sim, quer fechar ou quer reunião | `lead`, `quer_fechar`, `reuniao`, `ficha_de_passagem`, `ficha_secretaria`, `orcamento_pedido` | na hora |
+| Pergunta de pessoa real sem resposta | `pergunta_ao_jean`, `precisa_do_jean`, `revisora_reteve`, `saida_retida`, `mensagem_depois_do_parecer`, `voltou_a_escrever`, `mensagem_de_fora`, `depois_da_missao`, `teto_de_respostas`, `recado`, `recado_urgente` | na hora |
+| Resposta retida | `resposta_retida` | na hora; no resumo quando o texto pronto ou a frase do roteiro já saiu no lugar, ou quando só um robô escreveu |
+| Preço ou exceção, dados pessoais, resposta hostil, risco de bloqueio | `escalada`, `contato_pausado` | na hora; no resumo a exceção que nasceu só de resposta automática |
+| Lembrete das escaladas que esperam | `escaladas_esperando` | na hora as de gente; no resumo as que nasceram só de resposta automática (dois lembretes separados) |
+| O contato respondeu | `contato_respondeu` | no resumo quando ela segue a conversa; na hora quando a pessoa ficou sem resposta |
+| Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
+| A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
+| A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
+| O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
+| O que caiu sem resposta à pessoa | `correcao_vencida`, `reuniao_vencida` | na hora |
+| Uma frente parou ou não voltou | `freio`, `frente_nao_voltou` | na hora |
+| A "Proteger" do Projeto | `protecao` | na hora (trava 116) |
+| O lembrete que o Jean pediu | `lembrete` | na hora marcada |
+| Fim dos retornos e retorno que não pôde sair | `fim_dos_retornos` | no resumo |
+| Missão parada | `missao_parada` | no resumo |
+| Empresas sem a primeira mensagem ou para a próxima janela | `sem_receber`, `abertura_adiada` | no resumo |
+| Parecer pronto | `parecer_pronto` | no resumo |
+| Pergunta sobre o CRM | `pergunta_crm` | no resumo, com a pergunta |
+| O plano que já vale, a análise da Analista, a parte da verba que acabou, a frente que voltou | `plano`, `analise`, `parte_da_verba`, `frente_voltou` | no resumo |
+| O "esqueci" | `esquecido` | no resumo |
+| A troca de modelo que o Jean pediu | `troca_modelo` | na hora, e por e-mail (DEC-341) |
+| Falha de receber, de responder ou que perde um lead | `falha`, `falha_continua`, `falha_voltou` | na hora, e por e-mail (DEC-514, DEC-519); as outras falhas, só por e-mail |
+| O número fora do ar e a volta | `numero_caiu`, `numero_voltou`, `numero_trocado`, `troca_falhou`, `fora_do_ar` | na hora, por e-mail |
+| O resto do alarme do sistema | `ia_claude_falhou`, `ia_reserva`, `ia_voltou`, `ia_parada`, `ia_destravou`, `teto_do_dia`, `teto_do_mes`, `chat_site_teto`, `agenda_sem_ler`, `audio_sem_arquivo`, `mensagem_sem_numero`, `falha_no_envio`, `envio_incerto`, `parecer_nao_saiu`, `comandos_demais`, `protecao_sem_aviso` | por e-mail e no registro técnico, nunca no WhatsApp |
+| Os próprios resumos | `resumo`, `resumo_dia`, `resumo_semana`, `relatorio_empresa` | na hora deles |
+
+**Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto, cada mensagem pelo próprio texto: a
+já marcada, a que só tem o aviso de ausência ou a fórmula de empresa que chega em segundos. O que a Supervisora escreveu
+sobre a conversa nunca basta. Uma pergunta, um áudio ou qualquer dúvida conta como pessoa e vai na hora. Se uma pessoa
+escreve depois e fica sem resposta, o aviso é na hora.
+
+**O resumo diz como a conversa está quando ele sai.** Quem está pausado, segurado ou esperando o Jean aparece como conversa
+parada, nunca como "eu sigo as conversas"; a automática em que uma pessoa escreveu depois deixa de dizer que ninguém escreveu; a
+resposta segurada só diz que outra saiu no lugar se saiu. Cada conversa entra uma vez, e a de quem o Jean já soube na hora, até um
+dia antes ou depois, não entra de novo (`ml.avisos_na_hora`). O fim dos retornos é outra notícia, e entra.
+
+**A preferência da missão manda** ("mudar avisos"): "só no resumo" leva ao resumo do dia também o quer fechar, o precisa de
+você, o lead, o recado comum, a mensagem depois do parecer e o parecer pronto; "não me avise" segura esses e não os põe em
+resumo nenhum, como antes; "me avise na hora" deixa na hora também o que iria ao resumo.
+
+```mermaid
+flowchart TD
+  A[um evento chega ao 30] --> S{"é alarme do sistema ou falha que perde lead?"}
+  S -- sim --> S1[o caminho de sempre: e-mail, ou os dois]
+  S -- não --> R{"geral.resumo_dia ligado?"}
+  R -- não --> H[na hora]
+  R -- sim --> P{"a preferência da missão decide?"}
+  P -- "não me avise" --> N[segura, sem resumo]
+  P -- "me avise na hora" --> H
+  P -- "só no resumo" --> G
+  P -- sem preferência --> T{"está na lista do resumo?"}
+  T -- não, ou não deu para ler --> H
+  T -- sim --> G[(ml.avisos_do_resumo, só o tipo e os números)]
+  G --> D[o resumo do dia às 17h50: um por tipo, com o total]
+  D -- saiu --> F[(marcado como dito)]
+  D -- não saiu --> G
+```
+
+#### O que cada aviso diz
+
 **Todo aviso de negócio tem três coisas:** de que empresa e de quem é (o primeiro nome e o final do número); a frase da
 pessoa, marcada como texto de terceiro; e o que o Jean decide, com o jeito de responder. Aviso sem a frase e sem o que
 decidir deixa de existir (trava 76).
@@ -383,8 +455,8 @@ flowchart TD
 
 - **O chat e a implantação parada que chegam atrasados (DEC-513):** não abrem a vez de quem já conversa na marca, se o
   evento tem mais de 1 hora, nem de quem já teve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean
-  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota, e vai ao Jean
-  no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
+  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota ("Perguntou no
+  chat do site: “...”", com "…" quando foi cortada, DEC-528), e vai ao Jean no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
   e-mail) também conta.
 - **O aviso do lead de quem já está em conversa (DEC-513)** diz "Já estou em conversa com essa pessoa; não mando outra
   abertura", no lugar do "Já vou falar com a pessoa"; no resumo de muitos leads, eles contam à parte dos que ela chama.
@@ -959,7 +1031,8 @@ desligado: o Jean liga quando precisar trocar.
 | Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando, como chegaram pela boca deles (seção 3.23.5, DEC-455) e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
 | Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; como chegaram pela boca deles, quantas batem com o link e a fatia de "outra" (seção 3.23.5, DEC-455); os pedidos de melhoria e o que entrou |
 
-Até 8 linhas cada, sem conversa. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
+Até 8 linhas cada, sem conversa; no do dia entra depois, em até 9 linhas, o que saiu da hora (seção 1.4, DEC-522): o total,
+uma linha por tipo com os primeiros nomes e, passando de 7 tipos, os outros numa linha só. Os temas são agrupados pela IA, só pelo assunto. O resumo por missão de hoje (workflow
 31) para quando o resumo do dia ligar (DEC-247). O relatório do dia da empresa de agentes (workflow 78) continua como
 está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 

@@ -48,7 +48,7 @@ transição cabe num comando, por um campo dele:
 **Regras da missão:**
 
 - Ela nunca encerra fechando negócio: encerrar é sempre decisão do Jean. A missão sem movimento há 5 dias (fora a
-  secretária) faz o Jean receber "encerro?", que se repete a cada 5 dias enquanto ela continuar parada; ela não
+  secretária) aparece no resumo do dia do Jean (DEC-522), e se repete a cada 5 dias enquanto ela continuar parada; ela não
   encerra sozinha (DEC-165).
 - **Cada número fica em no máximo uma missão ativa** (uma restrição do banco); ativa é qualquer missão que não esteja
   encerrada (DEC-031).
@@ -326,7 +326,7 @@ flowchart LR
   TR -->|"sim"| N{"Número dela no ar?"}
   TR -->|"não"| PR{"O Jean disse como quer ser avisado?"}
   PR -->|"sim"| SEG["Segue a preferência: na hora, no resumo ou não avisa"]
-  PR -->|"não"| DEC["Sem preferência: avisa na hora (DEC-088)"]
+  PR -->|"não"| DEC["Sem preferência: na hora ou no resumo do dia, pela tabela do negocios.md, seção 1.4 (DEC-522)"]
   SEG --> N
   DEC --> N
   N -->|"sim"| WA["WhatsApp ao Jean, pela instância dela"]
@@ -339,8 +339,9 @@ flowchart LR
 - A preferência vem do briefing e muda a qualquer hora pelo "mudar avisos" (DEC-028). Ela é lida por palavras fixas:
   "resumo" e a hora ("resumo às 18h"; sem hora, às 18h) pedem o resumo do dia, só com a contagem por estado; "não me
   avise" e "só no resumo" seguram quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto. Os de
-  trava vão sempre. Sem preferência, ela avisa na hora (DEC-088). Com o resumo do dia ligado (DEC-262), o resumo por
-  missão para e o "só no resumo" não segura mais: só o "não me avise".
+  trava vão sempre. Sem preferência, vale a tabela da seção 1.4 do [negocios.md](negocios.md) (DEC-522). Com o
+  resumo do dia ligado (DEC-262), o resumo por missão para, o "só no resumo" leva esses avisos ao resumo do dia, e o "me
+  avise na hora" deixa na hora também o que iria a ele.
 - "Mensagem retida" e "teto de respostas" são travas, não preferência: avisam sempre (DEC-023, DEC-115).
 - "Número caiu" e "IA mudou" são alarmes do sistema: vão sempre por e-mail, nunca ao WhatsApp do Jean (DEC-300).
 - Quem manda todos esses avisos é o 30. Se a falha for do próprio 30, ela não volta a ele: o 01 manda o e-mail direto ao
