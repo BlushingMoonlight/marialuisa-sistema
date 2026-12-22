@@ -21,7 +21,7 @@ BEGIN
   -- fechada vai ao registro técnico e sai nos dois canais; a outra falha técnica, só por e-mail; a volta fecha o registro.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.avisos_de_negocio';
   FOREACH e IN ARRAY ARRAY['falha', 'falha_continua', 'falha_voltou'] LOOP
-    FOREACH w IN ARRAY ARRAY['90 - API - Receber eventos', '21 - Conversas - Responder'] LOOP
+    FOREACH w IN ARRAY ARRAY['90 - API - Receber eventos', '12 - Comandos - Pausar missão'] LOOP
       d := w || ' (NodeOperationError) no nó Um nó';
       SELECT ml.canal_do_aviso(e, d) AS canal, ml.aviso_nos_dois(e, d) AS nos_dois, ml.aviso_vai_agora(e, NULL) AS agora, ml.desviar_tecnico(e, d) AS tecnico INTO x;
       ASSERT x.agora AND x.tecnico AND x.nos_dois = (w LIKE '90%') AND x.canal = CASE WHEN w LIKE '90%' THEN 'whatsapp' ELSE 'email' END,
