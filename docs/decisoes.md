@@ -4,8 +4,42 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-506**. A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-508**. A DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99); a DEC-506 é da sessão em paralelo de 21/12/2026 (com o `sql/255`), reservada enquanto o PR dela não entra. A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-507 — O PR automático das respostas "pra todos" e o "tira a resposta oficial N", construídos e desligados
+
+21/12/2026. A construção do PR automático que a DEC-259 deixou esperando o token (seção 3.4 de
+[`fluxo/negocios.md`](fluxo/negocios.md); travas 74, 79 e 87; `sql/256`, workflows 99 e 17; teste
+`testes/banco/256_respostas_oficiais_pr.sql` e `testes/n8n/respostas_oficiais.mjs`).
+
+- **O workflow 99** ("99 - API - PR das respostas oficiais"), de meia em meia hora, pega uma resposta por vez pela
+  `ml.resposta_oficial_a_abrir()`: a do tirar antes, depois a inclusão mais antiga; só da RXSync (`rxsync-sistema`) e da
+  AVX (`avxautomacao`), pela `ml.repositorio_da_marca`; até 3 tentativas por passo, uma a cada 25 minutos no mínimo;
+  nada com o touch point desligado, não construído ou com o "parar tudo". Ele lê a `main` e o `maria/conhecimento.md`,
+  põe a entrada nova no fim de "As respostas" (o próximo `R-NNN`, "site: não", "revisar em" daqui a 180 dias, o texto
+  do Jean numa linha, sem `<!--`, `-->`, `{{` nem `}}`) ou tira o bloco da entrada pelo id, cria o ramo `maria/...`,
+  grava só aquele arquivo e abre o PR; o número vai à `ml.resposta_oficial_aberta()`. A entrada a tirar que não está na
+  `main` (o PR dela não entrou) fica como `sem_entrada`, sem PR.
+- **O arquivo é público e vai à Maria:** a entrada não leva o nome do Jean nem o nome de um repositório `-sistema` (o
+  site da AVX confere os dois), nem a frase da pessoa (texto de terceiro). O título da entrada é "Resposta oficial nº N
+  (data)"; o PR pede ao orquestrador o assunto em forma geral e a pergunta anonimizada em `maria/perguntas.json` (a CI
+  do negócio cobra, e é de propósito: nada entra sem essa revisão). **O PR nunca entra sozinho**: o Merge é do
+  orquestrador (trava 74).
+- **O token (trava 79):** a credencial "Token das respostas oficiais (GitHub)" ainda não existe; os 5 nós do GitHub
+  nascem sem credencial, o 99 nasce desligado no n8n e o `geral.respostas_oficiais` nasce desligado e **não
+  construído** (trava 87). O PR que põe a credencial em `scripts/credenciais.json` e nos nós liga o 99 e marca o
+  construído; só então o "liga geral.respostas_oficiais" vale. A regra do `scripts/regras_n8n.mjs` só deixa o 99
+  chamar os 5 endereços fixos (ler a `main`, ler o arquivo, criar o ramo, gravar o arquivo, abrir o PR), com o
+  repositório por uma expressão que só dá um dos dois; nada de Merge, de apagar nem de outro arquivo; o token, só no 99;
+  o 99 não chama a IA, a Evolution nem outro workflow.
+- **O comando do Jean, pelo 17:** "respostas oficiais" mostra as 10 mais novas, com o número, o negócio, onde estão
+  e o começo da resposta dele (`ml.respostas_oficiais_do_jean()`, sem a frase da pessoa); "tira a resposta oficial N"
+  espera o "pode" (trava 29; `ml.pedir_tirar_resposta_oficial`, o item `tirar_resposta_oficial` do catálogo das
+  ordens). Com o "pode", a que ainda não foi ao GitHub sai do banco; a que está num PR vira o pedido, e o 99 abre o PR
+  que tira a entrada (`ml.tirar_resposta_oficial`). A recusada (preço, desconto, exceção) não se tira, porque nunca foi.
+- **Fora daqui:** o "desfaz a última" (que suspende a resposta no banco dela) continua como a seção 3.4 desenha,
+  esperando a construção dele; pelo Projeto, a "Ler estado" segue com as respostas que esperam o PR.
 
 ## DEC-505 — Carnaval e Corpus Christi contam como feriado na empresa de agentes
 

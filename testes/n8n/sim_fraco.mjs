@@ -58,7 +58,7 @@ caso('o "pode" no meio da frase confirma como sim forte; a negação, a dúvida 
   assert.equal(ordem('pode esperar').acao, 'ia');
   // Com o verbo, só confirma a ordem daquele tipo: o banco confere a que espera; sem ela, vai à IA como ordem nova.
   assert.equal(ordem('claro, pode encerrar').comandos, 'encerrar_missao');
-  assert.equal(ordem('sim, pode apagar').comandos, 'esquecer,tirar_material,nao_responder');
+  assert.equal(ordem('sim, pode apagar').comandos, 'esquecer,tirar_material,nao_responder,tirar_resposta_oficial');
   assert.equal(ordem('sim, pode apagar').texto, 'sim, pode apagar');
   for (const t of ['pode sim', 'isso, pode seguir', 'ok pode mandar', 'pode continuar']) assert.equal(ordem(t).comandos, undefined, t);
   const c = no(w17, 'Conferir o pode').parameters;

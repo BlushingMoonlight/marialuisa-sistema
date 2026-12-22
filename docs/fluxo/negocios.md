@@ -87,6 +87,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | ligado em produção (DEC-259, DEC-309) |
 | `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | ligado pelo Jean em 06/12 (DEC-298): o 84 entra como o `ml_painel` |
 | `geral.painel_whatsapp` | todas | o resumo do painel pelo WhatsApp do Jean, em números, só a ele ([`painel-whatsapp.md`](painel-whatsapp.md)) | construído e desligado (DEC-499, `sql/250`); liga pelo Jean, com o "pode" |
+| `geral.respostas_oficiais` | RXSync e AVX | o PR automático das respostas "pra todos" no `maria/conhecimento.md` do negócio (seção 3.4) | desligado e não construído (DEC-507, `sql/256`): o 99 espera o token (trava 79); o PR que liga a credencial marca o construído |
 | `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
 | `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
@@ -536,8 +537,8 @@ ia à Maria como orientação, que a reescrevia e acrescentava fatos); o e-mail,
 escreveu passam como ele escreveu (DEC-473; a orientação que vai à IA e o "pra todos" continuam sem eles, trava 81), e
 o corte do tamanho nunca quebra uma palavra (DEC-457);
 a `ml.conferir_saida` do 22 vale, como no recado. O "pra
-todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, esperando o PR automático (que, com o "desfaz a última",
-espera o token); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
+todos" (com a vírgula depois) fica em `ml.respostas_oficiais`, e o PR automático a leva ao arquivo do negócio (abaixo,
+DEC-507); número, preço, desconto e exceção ficam recusados. A escalada que pausa (a LGPD, a Supervisora) tira
 a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os textos em 6 meses.
 
 | Passo | Lê | Grava |
@@ -545,6 +546,51 @@ a pergunta que espera. O esquecer leva a frase da pessoa, e a limpeza tira os te
 | A IA marca "precisa do Jean" | a última frase da pessoa, a marca, o contato | a escalada "pergunta" (`ml.escaladas`), o diário |
 | O Jean responde pelo número | a escalada | a ordem que espera o "pode" (`ml.ordens_pendentes`) |
 | O "pode" | a ordem | a orientação, a fila sem a resposta dela, o "pra todos" (`ml.respostas_oficiais`) |
+
+**O PR automático e o "tira a resposta oficial N" (DEC-507, travas 74, 79 e 87).** Construídos e desligados: o
+`geral.respostas_oficiais` nasce desligado e não construído, e o workflow 99, desligado e sem o token, até o Jean criar
+a credencial (trava 79).
+
+```mermaid
+flowchart TD
+  A[(ml.respostas_oficiais: esperando o PR)] --> B{de meia em meia hora: o touch point ligado e construído, sem o parar tudo?}
+  B -- não --> Z[nada]
+  B -- sim --> C[uma por vez: o tirar antes, depois a mais antiga; até 3 tentativas]
+  C --> D{a marca}
+  D -- RXSync --> E[rxsync-sistema]
+  D -- AVX --> F[avxautomacao]
+  D -- outra --> Z
+  E --> G[lê a main e o maria/conhecimento.md]
+  F --> G
+  G --> H{incluir ou tirar?}
+  H -- incluir --> I[a entrada nova no fim de As respostas: o próximo R-NNN, site não, o texto do Jean numa linha]
+  H -- tirar --> J{a entrada R-NNN está na main?}
+  J -- não --> K[(sem_entrada: nada a abrir)]
+  J -- sim --> L[o arquivo sem o bloco da entrada]
+  I --> M[o ramo maria/..., só aquele arquivo, e o PR]
+  L --> M
+  M --> N[(o número do PR na resposta)]
+  M --> O[o orquestrador escreve o assunto e a pergunta, confere e dá o Merge]
+  O --> P[a Action Publicar na Maria manda o arquivo: ela passa a saber, ou deixa de saber]
+  Q[o Jean: respostas oficiais] --> R[as 10 mais novas, com o número, o negócio, onde estão e o começo da resposta dele]
+  S[o Jean: tira a resposta oficial N] --> T[Maria diz qual e o que acontece, e espera o pode]
+  T -- pode --> U{já tem PR?}
+  U -- não --> V[(sai do banco)]
+  U -- sim --> W[(o pedido de tirar, que o 99 pega primeiro)]
+  W --> C
+```
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| O 99 pega a próxima (`ml.resposta_oficial_a_abrir`) | o touch point, o "parar tudo", a resposta | a tentativa |
+| O 99 no GitHub | a `main`, o `maria/conhecimento.md` do negócio | o ramo, o arquivo no ramo, o PR (nunca a `main`) |
+| O PR aberto (`ml.resposta_oficial_aberta`) | o número do PR, o `R-NNN` | `estado`, `r_id`, `pr_numero` ou `tirar`, `pr_tirar_numero` |
+| "respostas oficiais" (`ml.respostas_oficiais_do_jean`) | as 10 mais novas, sem a frase da pessoa | nada |
+| "tira a resposta oficial N" e o "pode" | a resposta | a ordem pendente; depois, apaga ou marca o pedido de tirar |
+
+Duas mensagens do Jean: "respostas oficiais" (a lista) e "tira a resposta oficial N", com o "pode". A entrada vai ao
+arquivo público sem o nome do Jean, sem o nome do repositório dela e sem a frase da pessoa; o assunto em forma geral e a
+pergunta de teste são do orquestrador, antes do Merge. A resposta vale para todos só depois do Merge (trava 74).
 
 ### 3.5 A mensagem que a revisora segurou
 
@@ -1783,6 +1829,8 @@ flowchart TD
 | Trocar o número | 1 no Projeto, mais conectar o chip |
 | Ver os touch points | 1 ("touch points") |
 | Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
+| Ver as respostas oficiais | 1 ("respostas oficiais"; DEC-507) |
+| Tirar uma resposta oficial | 2 ("tira a resposta oficial N", e o "pode"; DEC-507) |
 
 ## Questões abertas para o Jean
 

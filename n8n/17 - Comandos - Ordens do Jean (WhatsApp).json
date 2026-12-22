@@ -64,7 +64,7 @@
         400
       ],
       "parameters": {
-        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\n// A reação de joinha do Jean (a uma mensagem dela) chega do 20 como \"reacao\", com o texto \"👍\" (DEC-155).\nconst reacaoA = e.tipo === 'reacao' ? String(e.reacao_a || '') : '';\nif (e.tipo === 'reacao') { if (!reacaoA) return []; e.tipo = 'texto'; }\n// A biblioteca (DEC-199): o PDF, a imagem ou o vídeo com a legenda \"material da RXSync, a apresentação\" (ou \"material\n// da AVX, ...\") é guardado. O arquivo encaminhado não: a legenda pode não ser dele (trava 23).\nif (['documento', 'video', 'foto'].includes(e.tipo)) {\n  const leg = String(e.texto || '').trim().normalize('NFC');\n  const mat = leg.match(/^material\\s+(?:d[aoe]s?\\s+)?(avx|rxsync)(?![\\p{L}\\p{N}])[\\s,.;:-]*([\\s\\S]*)$/iu);\n  const como = 'mande o arquivo com a legenda assim, material da RXSync, a apresentação (ou material da AVX e o nome)';\n  if (mat && e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Esse arquivo chegou encaminhado, então não guardo. Para eu guardar, ' + como + ', direto daqui.' } }];\n  if (mat && !String(e.arquivo || '')) return [{ json: { acao: 'responder', texto: 'O arquivo não chegou inteiro. Eu guardo PDF e imagem até 10 MB e vídeo até 16 MB. Me manda de novo?' } }];\n  if (mat) return [{ json: { acao: 'guardar_material', negocio: mat[1].toLowerCase(), nome: mat[2].trim().slice(0, 200) } }];\n  if (e.tipo !== 'foto') return [{ json: { acao: 'responder', texto: 'Para eu guardar na biblioteca, ' + como + '.' } }];\n}\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// Tirar um material da biblioteca (DEC-199): \"tira o material 3\", pelo número da lista; espera o \"pode\" (trava 29).\nconst tira = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').match(/^(?:pode\\s+)?(?:tira|tirar|apaga|apagar|remove|remover)\\s+o\\s+material\\s+(?:(?:n|numero)[o.º°]?\\s*)?([0-9]{1,9})\\s*[.!]?$/);\nif (tira) return [{ json: { acao: 'tirar_material', material_id: tira[1] } }];\n// A resposta do Jean a uma escalada (DEC-227, DEC-241): \"libera a escalada 4, diga que eu ligo amanhã\", pelo número do\n// aviso, com a orientação depois da vírgula (ou nenhuma); espera o \"pode\" (trava 29).\n// A resposta que a Revisora reteve duas vezes (DEC-470): \"solta a retida da escalada N\" (sai a última retida, depois do\n// \"pode\" e da conferência de saída do 22) ou \"responde a retida da escalada N: o que o Jean sabe\" (a Maria escreve do\n// jeito dela, com a informação dele, e passa de novo pela Revisora). Sempre com o número; antes do \"libera\" e da\n// soltar_mensagem, que não têm \"retida\".\nconst retida = texto.match(/^\\s*(?:pode\\s+)?(solta|soltar|solte|manda|mandar|responde|responder|responda)\\s+(?:a\\s+)?(?:resposta\\s+)?retida\\s+(?:da\\s+)?escalada\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,9})\\s*(?:[,.:;-]+\\s*([\\s\\S]*))?$/i);\nif (retida) {\n  const responde = /^respond/i.test(retida[1]);\n  return [{ json: { acao: 'liberar_contato', modo: responde ? 'responder' : 'soltar', escalada_id: retida[2],\n    orientacao: responde ? String(retida[3] || '').replace(/\\s+/g, ' ').trim().slice(0, 500) : '' } }];\n}\nconst libera = texto.match(/^\\s*(?:pode\\s+)?(?:libera|liberar|libere|solta|soltar)\\s+(?:a\\s+)?escalada\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,9})\\s*(?:[,.:;-]+\\s*([\\s\\S]*))?$/i);\nif (libera) return [{ json: { acao: 'liberar_contato', escalada_id: libera[1], orientacao: String(libera[2] || '').replace(/\\s+/g, ' ').trim().slice(0, 500) } }];\n// O e-mail de um contato (DEC-474): \"o e-mail da escalada 4 é fulana@exemplo.com.br\" ou \"e-mail do contato 12, ...\",\n// pelo número do aviso ou do contato. Grava na hora, sem o \"pode\" (não manda nada a ninguém); o banco confere o e-mail e\n// o contato.\nconst em = texto.match(/^\\s*(?:pode\\s+)?(?:(?:grava|gravar|guarda|guardar|salva|salvar)\\s+)?(?:o\\s+)?e-?mail\\s+d[ao]\\s+(escalada|contato)\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,18})\\s*(?:(?:[ée]|fica)\\s+|[,:;=-]+\\s*)?([^\\s@]+@[^\\s@]+?)\\s*[.!]?\\s*$/i);\nif (em) return [{ json: { acao: 'email_do_contato', ref: em[1].toLowerCase(), id: em[2], email: em[3].slice(0, 254) } }];\n// A mesma pessoa com outro número (seção 11.4 do docs/fluxo/crm.md, DEC-452, trava 133): as frases do aviso do 30 (\"é a\n// mesma, a sugestão N\", \"não é, a sugestão N\"), a do Jean que conta (\"o número que termina em NNNN é o fulano\", com a\n// marca no fim se quiser) e o \"desfaz a junção N\". Rodam na hora, sem o \"pode\" (o fluxo pede uma mensagem do Jean); o\n// banco confere o touch point e o número do Jean.\nconst semAc = texto.normalize('NFD').replace(/[̀-ͯ]/g, '');\nconst mpResp = semAc.match(/^\\s*(e a mesma|nao e)\\s*[,.;:-]?\\s*(?:a\\s+)?sugestao\\s+(?:n(?:[º°o.]|umero)?\\s*)?([0-9]{1,9})\\s*[.!]?\\s*$/i);\nif (mpResp) return [{ json: { acao: 'mesma_pessoa', tipo: /^e a mesma$/i.test(mpResp[1]) ? 'e_a_mesma' : 'nao_e', sugestao_id: mpResp[2] } }];\nconst mpDesfaz = semAc.match(/^\\s*(?:pode\\s+)?(?:desfaz|desfazer|desfaca)\\s+a\\s+juncao\\s+(?:n(?:[º°o.]|umero)?\\s*)?([0-9]{1,9})\\s*[.!]?\\s*$/i);\nif (mpDesfaz) return [{ json: { acao: 'mesma_pessoa', tipo: 'desfazer', juncao_id: mpDesfaz[1] } }];\nconst mpConta = texto.match(/^\\s*o\\s+n[úu]mero\\s+(?:que\\s+termina\\s+em|terminado\\s+em|final)\\s+([0-9]{4})\\s+[ée]\\s+(.{2,200}?)\\s*[.!]?\\s*$/i);\nif (mpConta) {\n  const mk = mpConta[2].match(/^(.*?)\\s*,?\\s+(?:na|da|pela)\\s+(avx|rxsync)$/i);\n  return [{ json: { acao: 'mesma_pessoa', tipo: 'jean_conta', final: mpConta[1], pessoa: (mk ? mk[1] : mpConta[2]).replace(/\\s+/g, ' ').trim(), marca: mk ? mk[2].toLowerCase() : '' } }];\n}\n// Ligar ou desligar um touch point pelo WhatsApp (DEC-259, trava 29): \"liga rxsync.retomada\", pelo nome fixo do painel;\n// espera o \"pode\", como as outras ordens. O que tem comando próprio e o que não foi construído, o banco recusa.\nconst tp = texto.toLowerCase().match(/^\\s*(?:pode\\s+)?(liga|ligar|ligue|desliga|desligar|desligue)\\s+(?:o\\s+)?(?:touch\\s*point\\s+)?([a-z]{2,20}\\.[a-z_]{2,40})\\s*[.!]?\\s*$/);\nif (tp) return [{ json: { acao: 'mudar_touch_point', modo: tp[1].startsWith('des') ? 'desligar' : 'ligar', nome: tp[2] } }];\n// O resumo do painel (DEC-495, DEC-499; docs/fluxo/painel-whatsapp.md, seção 3): a mensagem inteira, em minúsculas, sem\n// acento, sem pontuação e sem espaço sobrando, é uma da lista fixa, que só muda por PR. \"resumo\" sozinho não está nela (é\n// do \"mudar avisos\" do orçamento). O banco confere a conversa pendente e o touch point (a ml.painel_whatsapp).\nconst PAINEL = ['painel', 'como ta o painel', 'como esta o painel', 'e o painel', 'manda o painel', 'resumo do painel',\n  'como ta a empresa', 'como esta a empresa', 'e a empresa', 'como tao os numeros', 'como estao os numeros'];\nconst fraseDoPainel = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\\s+/g, ' ').trim();\nif (PAINEL.includes(fraseDoPainel)) return [{ json: { acao: 'painel', pela: 'lista', texto } }];\n// O \"pode\" (DEC-097) e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá\n// vai\", \"pode mandar\", \"isso\", \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. \"Sim, mas fala\n// bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\n// O joinha (com ou sem o tom de pele) é um sim fraco, sozinho ou junto de um sim (DEC-155).\nconst JOINHA = /\\u{1F44D}[\\u{1F3FB}-\\u{1F3FF}]?\\u{FE0F}?/gu;\nconst temJoinha = new RegExp(JOINHA.source, 'u').test(texto);\nconst curto = texto.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim();\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam). O \"pode\" seguido de um verbo de fazer (\"sim, pode apagar\",\n// \"claro, pode encerrar\", \"pode apagar sim\") também vira \"pode\" (DEC-326), mas só confirma a ordem que espera daquele\n// tipo: \"pode encerrar\" não confirma um recado; sem ordem daquele tipo esperando, vai à IA como ordem nova (DEC-318).\n// \"Pode ser\", \"pode esperar\", \"pode deixar\", \"pode esquecer\" e \"pode ver\" não estão na lista, e a negação e a dúvida\n// (\"não pode\", \"acho que pode\") não são sim.\nconst FAZER = {\n  'apagar apaga apague excluir exclui remover remove tirar tira': 'esquecer,tirar_material,nao_responder',\n  'encerrar encerra encerre fechar fecha': 'encerrar_missao',\n  'enviar envia envie disparar dispara soltar solta liberar libera responder responde avisar avisa': 'criar_missao,aprovar_lote,liberar_contato',\n  'aprovar aprova': 'aprovar_lote,criar_missao',\n  'retomar retoma comecar comeca rodar roda subir sobe publicar publica': 'retomar_missao,criar_missao,aprovar_lote',\n  'ligar liga desligar desliga': 'mudar_touch_point,desligar_parar_tudo',\n  'mudar muda trocar troca': 'mudar_janela,mudar_touch_point,nao_responder',\n  'criar cria': 'criar_missao',\n  'continuar continua prosseguir executar executa confirmar': '' };\nconst DO_VERBO = {};\nfor (const [vs, c] of Object.entries(FAZER)) for (const v of vs.split(' ')) DO_VERBO[v] = c;\nconst comPode = new RegExp('\\\\bpode (' + Object.keys(DO_VERBO).join('|') + ')\\\\b', 'g');\nconst comandos = [...new Set([...curto.matchAll(comPode)].flatMap(v => DO_VERBO[v[1]] ? DO_VERBO[v[1]].split(',') : []))].join(',');\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').replace(comPode, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss', 'joinha'];\n// Sem \"ser\": \"pode ser\" é dúvida, não confirma (DEC-326). \"Tudo\", \"agora\" e \"já\" só acompanham (\"pode apagar tudo\").\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg', 'tudo', 'agora', 'ja'];\n// Os que só dizem \"pode\" de verdade (o sim forte, que vale nos 15 minutos); os outros (\"ok\", \"beleza\", \"certo\", \"show\")\n// são o sim fraco: confirmam só se o \"Pode?\" foi a última mensagem dela ao Jean, e sem ordem esperando não ganham\n// resposta (DEC-124, DEC-154). Com o joinha, é sempre fraco (DEC-155).\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst forte = l => !temJoinha && l.some(p => FORTE.includes(p));\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\n// Com o verbo, o banco confere o tipo da ordem que espera (o nó \"Conferir o pode\"); o texto vai junto para a IA.\nif (eSim(palavras)) return [{ json: Object.assign({ acao: 'confirmar', forte: forte(palavras), reacao_a: reacaoA }, comandos ? { comandos, texto } : {}) }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: forte(linha(linhas[0])), reacao_a: reacaoA } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\n// \"Pode deixar\" é o \"deixa\" (DEC-326): \"pode deixar\", \"não, pode deixar\", \"pode deixar pra lá\" recusam; \"pode deixar\n// pra depois\" é adiar, e vai à IA (\"depois\" não está na lista).\nconst recusa = curto.replace(/\\bpode deixar\\b/g, 'deixa').split(' ');\nif (recusa.length <= 5 && recusa.some(p => NAO.includes(p)) && recusa.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
+        "jsCode": "// A mensagem do Jean (só do número dele, em conversa individual; o 20 confere, DEC-061). Texto encaminhado não é ordem\n// (trava 23); áudio e foto não viram ordem; o \"pode\" é a confirmação da última ordem que espera (trava 29, DEC-097).\n// Os pedaços seguidos já chegam juntos (DEC-122): o texto de vários pedaços, um por linha, vem da \"Juntar os pedaços\".\nconst x = $input.first().json || {};\nconst e = x.j ? { texto: x.j.texto, tipo: 'texto', encaminhado: 'false' } : x;\n// A reação de joinha do Jean (a uma mensagem dela) chega do 20 como \"reacao\", com o texto \"👍\" (DEC-155).\nconst reacaoA = e.tipo === 'reacao' ? String(e.reacao_a || '') : '';\nif (e.tipo === 'reacao') { if (!reacaoA) return []; e.tipo = 'texto'; }\n// A biblioteca (DEC-199): o PDF, a imagem ou o vídeo com a legenda \"material da RXSync, a apresentação\" (ou \"material\n// da AVX, ...\") é guardado. O arquivo encaminhado não: a legenda pode não ser dele (trava 23).\nif (['documento', 'video', 'foto'].includes(e.tipo)) {\n  const leg = String(e.texto || '').trim().normalize('NFC');\n  const mat = leg.match(/^material\\s+(?:d[aoe]s?\\s+)?(avx|rxsync)(?![\\p{L}\\p{N}])[\\s,.;:-]*([\\s\\S]*)$/iu);\n  const como = 'mande o arquivo com a legenda assim, material da RXSync, a apresentação (ou material da AVX e o nome)';\n  if (mat && e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Esse arquivo chegou encaminhado, então não guardo. Para eu guardar, ' + como + ', direto daqui.' } }];\n  if (mat && !String(e.arquivo || '')) return [{ json: { acao: 'responder', texto: 'O arquivo não chegou inteiro. Eu guardo PDF e imagem até 10 MB e vídeo até 16 MB. Me manda de novo?' } }];\n  if (mat) return [{ json: { acao: 'guardar_material', negocio: mat[1].toLowerCase(), nome: mat[2].trim().slice(0, 200) } }];\n  if (e.tipo !== 'foto') return [{ json: { acao: 'responder', texto: 'Para eu guardar na biblioteca, ' + como + '.' } }];\n}\nconst texto = String(e.texto || '').trim().slice(0, 8000);\nif (e.encaminhado === 'true') return [{ json: { acao: 'responder', texto: 'Isso chegou encaminhado, então não tomo como ordem. Me escreve com as suas palavras o que quer que eu faça.' } }];\nif (e.tipo !== 'texto' || !texto) return [{ json: { acao: 'responder', texto: 'Por aqui eu só entendo texto. Me escreve o que quer que eu faça.' } }];\n// Tirar um material da biblioteca (DEC-199): \"tira o material 3\", pelo número da lista; espera o \"pode\" (trava 29).\nconst tira = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').match(/^(?:pode\\s+)?(?:tira|tirar|apaga|apagar|remove|remover)\\s+o\\s+material\\s+(?:(?:n|numero)[o.º°]?\\s*)?([0-9]{1,9})\\s*[.!]?$/);\nif (tira) return [{ json: { acao: 'tirar_material', material_id: tira[1] } }];\n// As respostas \"pra todos\" (DEC-507): \"respostas oficiais\" mostra as 10 mais novas; \"tira a resposta oficial N\", pelo\n// número da lista, espera o \"pode\" (trava 29) e, com o PR já aberto, vira o PR que tira a entrada do arquivo do negócio.\nconst semAcento = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nif (/^(?:(?:quais|ver|ve|mostra|me mostra|lista|me lista)\\s+)?(?:sao\\s+)?(?:as\\s+)?respostas oficiais\\s*[?.!]?$/.test(semAcento)) return [{ json: { acao: 'ver_respostas_oficiais' } }];\nconst tiraR = semAcento.match(/^(?:pode\\s+)?(?:tira|tirar|apaga|apagar|remove|remover)\\s+a\\s+resposta\\s+oficial\\s+(?:(?:n|numero)[o.º°]?\\s*)?([0-9]{1,9})\\s*[.!]?$/);\nif (tiraR) return [{ json: { acao: 'tirar_resposta_oficial', resposta_id: tiraR[1] } }];\n// A resposta do Jean a uma escalada (DEC-227, DEC-241): \"libera a escalada 4, diga que eu ligo amanhã\", pelo número do\n// aviso, com a orientação depois da vírgula (ou nenhuma); espera o \"pode\" (trava 29).\n// A resposta que a Revisora reteve duas vezes (DEC-470): \"solta a retida da escalada N\" (sai a última retida, depois do\n// \"pode\" e da conferência de saída do 22) ou \"responde a retida da escalada N: o que o Jean sabe\" (a Maria escreve do\n// jeito dela, com a informação dele, e passa de novo pela Revisora). Sempre com o número; antes do \"libera\" e da\n// soltar_mensagem, que não têm \"retida\".\nconst retida = texto.match(/^\\s*(?:pode\\s+)?(solta|soltar|solte|manda|mandar|responde|responder|responda)\\s+(?:a\\s+)?(?:resposta\\s+)?retida\\s+(?:da\\s+)?escalada\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,9})\\s*(?:[,.:;-]+\\s*([\\s\\S]*))?$/i);\nif (retida) {\n  const responde = /^respond/i.test(retida[1]);\n  return [{ json: { acao: 'liberar_contato', modo: responde ? 'responder' : 'soltar', escalada_id: retida[2],\n    orientacao: responde ? String(retida[3] || '').replace(/\\s+/g, ' ').trim().slice(0, 500) : '' } }];\n}\nconst libera = texto.match(/^\\s*(?:pode\\s+)?(?:libera|liberar|libere|solta|soltar)\\s+(?:a\\s+)?escalada\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,9})\\s*(?:[,.:;-]+\\s*([\\s\\S]*))?$/i);\nif (libera) return [{ json: { acao: 'liberar_contato', escalada_id: libera[1], orientacao: String(libera[2] || '').replace(/\\s+/g, ' ').trim().slice(0, 500) } }];\n// O e-mail de um contato (DEC-474): \"o e-mail da escalada 4 é fulana@exemplo.com.br\" ou \"e-mail do contato 12, ...\",\n// pelo número do aviso ou do contato. Grava na hora, sem o \"pode\" (não manda nada a ninguém); o banco confere o e-mail e\n// o contato.\nconst em = texto.match(/^\\s*(?:pode\\s+)?(?:(?:grava|gravar|guarda|guardar|salva|salvar)\\s+)?(?:o\\s+)?e-?mail\\s+d[ao]\\s+(escalada|contato)\\s+(?:n(?:[º°o.]|úmero|umero)?\\s*)?([0-9]{1,18})\\s*(?:(?:[ée]|fica)\\s+|[,:;=-]+\\s*)?([^\\s@]+@[^\\s@]+?)\\s*[.!]?\\s*$/i);\nif (em) return [{ json: { acao: 'email_do_contato', ref: em[1].toLowerCase(), id: em[2], email: em[3].slice(0, 254) } }];\n// A mesma pessoa com outro número (seção 11.4 do docs/fluxo/crm.md, DEC-452, trava 133): as frases do aviso do 30 (\"é a\n// mesma, a sugestão N\", \"não é, a sugestão N\"), a do Jean que conta (\"o número que termina em NNNN é o fulano\", com a\n// marca no fim se quiser) e o \"desfaz a junção N\". Rodam na hora, sem o \"pode\" (o fluxo pede uma mensagem do Jean); o\n// banco confere o touch point e o número do Jean.\nconst semAc = texto.normalize('NFD').replace(/[̀-ͯ]/g, '');\nconst mpResp = semAc.match(/^\\s*(e a mesma|nao e)\\s*[,.;:-]?\\s*(?:a\\s+)?sugestao\\s+(?:n(?:[º°o.]|umero)?\\s*)?([0-9]{1,9})\\s*[.!]?\\s*$/i);\nif (mpResp) return [{ json: { acao: 'mesma_pessoa', tipo: /^e a mesma$/i.test(mpResp[1]) ? 'e_a_mesma' : 'nao_e', sugestao_id: mpResp[2] } }];\nconst mpDesfaz = semAc.match(/^\\s*(?:pode\\s+)?(?:desfaz|desfazer|desfaca)\\s+a\\s+juncao\\s+(?:n(?:[º°o.]|umero)?\\s*)?([0-9]{1,9})\\s*[.!]?\\s*$/i);\nif (mpDesfaz) return [{ json: { acao: 'mesma_pessoa', tipo: 'desfazer', juncao_id: mpDesfaz[1] } }];\nconst mpConta = texto.match(/^\\s*o\\s+n[úu]mero\\s+(?:que\\s+termina\\s+em|terminado\\s+em|final)\\s+([0-9]{4})\\s+[ée]\\s+(.{2,200}?)\\s*[.!]?\\s*$/i);\nif (mpConta) {\n  const mk = mpConta[2].match(/^(.*?)\\s*,?\\s+(?:na|da|pela)\\s+(avx|rxsync)$/i);\n  return [{ json: { acao: 'mesma_pessoa', tipo: 'jean_conta', final: mpConta[1], pessoa: (mk ? mk[1] : mpConta[2]).replace(/\\s+/g, ' ').trim(), marca: mk ? mk[2].toLowerCase() : '' } }];\n}\n// Ligar ou desligar um touch point pelo WhatsApp (DEC-259, trava 29): \"liga rxsync.retomada\", pelo nome fixo do painel;\n// espera o \"pode\", como as outras ordens. O que tem comando próprio e o que não foi construído, o banco recusa.\nconst tp = texto.toLowerCase().match(/^\\s*(?:pode\\s+)?(liga|ligar|ligue|desliga|desligar|desligue)\\s+(?:o\\s+)?(?:touch\\s*point\\s+)?([a-z]{2,20}\\.[a-z_]{2,40})\\s*[.!]?\\s*$/);\nif (tp) return [{ json: { acao: 'mudar_touch_point', modo: tp[1].startsWith('des') ? 'desligar' : 'ligar', nome: tp[2] } }];\n// O resumo do painel (DEC-495, DEC-499; docs/fluxo/painel-whatsapp.md, seção 3): a mensagem inteira, em minúsculas, sem\n// acento, sem pontuação e sem espaço sobrando, é uma da lista fixa, que só muda por PR. \"resumo\" sozinho não está nela (é\n// do \"mudar avisos\" do orçamento). O banco confere a conversa pendente e o touch point (a ml.painel_whatsapp).\nconst PAINEL = ['painel', 'como ta o painel', 'como esta o painel', 'e o painel', 'manda o painel', 'resumo do painel',\n  'como ta a empresa', 'como esta a empresa', 'e a empresa', 'como tao os numeros', 'como estao os numeros'];\nconst fraseDoPainel = texto.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\\s+/g, ' ').trim();\nif (PAINEL.includes(fraseDoPainel)) return [{ json: { acao: 'painel', pela: 'lista', texto } }];\n// O \"pode\" (DEC-097) e qualquer sim claro (DEC-124): \"sim\", \"manda\", \"tá\n// vai\", \"pode mandar\", \"isso\", \"ok\" e parecidos, sozinhos ou juntos, confirmam a última ordem que espera. \"Sim, mas fala\n// bom dia antes\" é um ajuste: a mesma ordem, refeita com o ajuste, espera o \"pode\" de novo.\n// \"Não\", \"deixa\" e \"cancela\" recusam a ordem que espera.\n// O joinha (com ou sem o tom de pele) é um sim fraco, sozinho ou junto de um sim (DEC-155).\nconst JOINHA = /\\u{1F44D}[\\u{1F3FB}-\\u{1F3FF}]?\\u{FE0F}?/gu;\nconst temJoinha = new RegExp(JOINHA.source, 'u').test(texto);\nconst curto = texto.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim();\n// As combinações que são sim (\"manda ver\", \"pode ir\") viram \"pode\"; \"ver\", \"ir\", \"lá\" e \"faz\" soltos não são sim\n// (DEC-147: \"pode ver isso?\", \"vai lá ver\" não confirmam). O \"pode\" seguido de um verbo de fazer (\"sim, pode apagar\",\n// \"claro, pode encerrar\", \"pode apagar sim\") também vira \"pode\" (DEC-326), mas só confirma a ordem que espera daquele\n// tipo: \"pode encerrar\" não confirma um recado; sem ordem daquele tipo esperando, vai à IA como ordem nova (DEC-318).\n// \"Pode ser\", \"pode esperar\", \"pode deixar\", \"pode esquecer\" e \"pode ver\" não estão na lista, e a negação e a dúvida\n// (\"não pode\", \"acho que pode\") não são sim.\nconst FAZER = {\n  'apagar apaga apague excluir exclui remover remove tirar tira': 'esquecer,tirar_material,nao_responder,tirar_resposta_oficial',\n  'encerrar encerra encerre fechar fecha': 'encerrar_missao',\n  'enviar envia envie disparar dispara soltar solta liberar libera responder responde avisar avisa': 'criar_missao,aprovar_lote,liberar_contato',\n  'aprovar aprova': 'aprovar_lote,criar_missao',\n  'retomar retoma comecar comeca rodar roda subir sobe publicar publica': 'retomar_missao,criar_missao,aprovar_lote',\n  'ligar liga desligar desliga': 'mudar_touch_point,desligar_parar_tudo',\n  'mudar muda trocar troca': 'mudar_janela,mudar_touch_point,nao_responder',\n  'criar cria': 'criar_missao',\n  'continuar continua prosseguir executar executa confirmar': '' };\nconst DO_VERBO = {};\nfor (const [vs, c] of Object.entries(FAZER)) for (const v of vs.split(' ')) DO_VERBO[v] = c;\nconst comPode = new RegExp('\\\\bpode (' + Object.keys(DO_VERBO).join('|') + ')\\\\b', 'g');\nconst comandos = [...new Set([...curto.matchAll(comPode)].flatMap(v => DO_VERBO[v[1]] ? DO_VERBO[v[1]].split(',') : []))].join(',');\nconst palavras = curto.replace(/\\b(manda ver|pode ir|vai la|pode fazer|faz isso|vai fundo)\\b/g, 'pode').replace(comPode, 'pode').split(' ');\n// Uma pergunta nunca confirma (\"sim?\", \"tá certo isso?\"): vai à IA como ajuste, e a ordem continua esperando (DEC-147).\nconst pergunta = texto.includes('?');\nconst SIM = ['pode', 'sim', 'manda', 'mandar', 'ta', 'vai', 'isso', 'ok', 'okay', 'beleza', 'blz', 'bora', 'claro', 'certo', 'perfeito',\n  'fechado', 'fechou', 'positivo', 'confirmo', 'confirma', 'confirmado', 'segue', 'show', 'otimo', 'combinado', 'exato', 'aham', 'uhum', 's', 'ss', 'joinha'];\n// Sem \"ser\": \"pode ser\" é dúvida, não confirma (DEC-326). \"Tudo\", \"agora\" e \"já\" só acompanham (\"pode apagar tudo\").\nconst LIGA = ['mesmo', 'por', 'favor', 'pfv', 'pf', 'ai', 'entao', 'seguir', 'sim', 'bom', 'crer', 'de', 'bola',\n  'obrigado', 'obrigada', 'valeu', 'vlw', 'obg', 'tudo', 'agora', 'ja'];\n// Os que só dizem \"pode\" de verdade (o sim forte, que vale nos 15 minutos); os outros (\"ok\", \"beleza\", \"certo\", \"show\")\n// são o sim fraco: confirmam só se o \"Pode?\" foi a última mensagem dela ao Jean, e sem ordem esperando não ganham\n// resposta (DEC-124, DEC-154). Com o joinha, é sempre fraco (DEC-155).\nconst FORTE = ['pode', 'sim', 'manda', 'mandar', 'vai', 'confirmo', 'confirma', 'bora', 'segue'];\nconst forte = l => !temJoinha && l.some(p => FORTE.includes(p));\nconst eSim = l => l.length > 0 && l.length <= 6 && l.some(p => SIM.includes(p)) && l.every(p => SIM.includes(p) || LIGA.includes(p));\nif (eSim(palavras) && pergunta) return [{ json: { acao: 'ajustar', texto } }];\n// Com o verbo, o banco confere o tipo da ordem que espera (o nó \"Conferir o pode\"); o texto vai junto para a IA.\nif (eSim(palavras)) return [{ json: Object.assign({ acao: 'confirmar', forte: forte(palavras), reacao_a: reacaoA }, comandos ? { comandos, texto } : {}) }];\n// Os pedaços juntados (DEC-122): o sim seguido só de agradecimento ou de outro sim continua sendo o sim.\nconst linha = l => l.replace(JOINHA, ' joinha ').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[.!,;?]+/g, ' ').replace(/\\s+/g, ' ').trim().split(' ');\nconst OBRIGADO = ['valeu', 'vlw', 'obrigado', 'obrigada', 'obg', 'brigado', 'brigada', 'tks', 'thanks'];\nconst linhas = texto.split('\\n').map(l => l.trim()).filter(Boolean);\nif (!pergunta && linhas.length > 1 && eSim(linha(linhas[0])) && linhas.slice(1).every(l => eSim(linha(l)) || linha(l).every(p => OBRIGADO.includes(p))))\n  return [{ json: { acao: 'confirmar', forte: forte(linha(linhas[0])), reacao_a: reacaoA } }];\nconst NAO = ['nao', 'n', 'deixa', 'cancela', 'cancelar', 'cancelado', 'esquece', 'negativo', 'nem'];\n// Sem \"mais\" e \"nada\": \"não manda mais nada\" é pedido de parar, e vai à IA (pausar ou o \"parar tudo\").\nconst NAO_LIGA = ['pra', 'la', 'manda', 'faz', 'precisa', 'melhor', 'agora', 'obrigado', 'obrigada', 'valeu', 'isso', 'entao', 'essa', 'esse', 'mesmo'];\n// \"Pode deixar\" é o \"deixa\" (DEC-326): \"pode deixar\", \"não, pode deixar\", \"pode deixar pra lá\" recusam; \"pode deixar\n// pra depois\" é adiar, e vai à IA (\"depois\" não está na lista).\nconst recusa = curto.replace(/\\bpode deixar\\b/g, 'deixa').split(' ');\nif (recusa.length <= 5 && recusa.some(p => NAO.includes(p)) && recusa.every(p => NAO.includes(p) || NAO_LIGA.includes(p))) return [{ json: { acao: 'recusar' } }];\n// O ajuste: um sim seguido de \"mas\", \"só que\" ou \"porém\" e do que mudar; ou a mensagem que começa por \"mas\".\nconst m = curto.match(/^((?:[a-z]+ ){0,3}?)(mas|so que|porem|so muda|so troca|so tira|so poe|so coloca|so acrescenta)\\b(.*)$/);\nif (m && m[3].trim() && (!m[1].trim() || eSim(m[1].trim().split(' ')))) return [{ json: { acao: 'ajustar', texto } }];\nreturn [{ json: { acao: 'ia', texto } }];\n"
       }
     },
     {
@@ -236,7 +236,7 @@
         360
       ],
       "parameters": {
-        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }],\n  // A resposta do Jean a uma escalada (DEC-227): o 73 libera só aquele contato, com a orientação dele.\n  liberar_contato: ['73', { acao: c.modo === 'soltar' ? 'soltar_retida' : c.modo === 'responder' ? 'responder_retida' : 'liberar', escalada_id: c.escalada_id, orientacao: c.orientacao }],\n  // Ligar ou desligar um touch point (DEC-259): sem workflow à parte, o 17 muda pelo banco, pela função do 81.\n  mudar_touch_point: ['touch_point', { acao: c.acao, nome: c.nome }],\n  // O \"pode\" ao aviso da mensagem retida (DEC-346): o 12 solta a mensagem, que sai como está.\n  soltar_mensagem: ['12', { missao_id: c.missao_id, acao: 'soltar_mensagem', escolhidos: [c.mensagem_id] }],\n  // A 21ª ordem direta da hora, que esperou o \"pode\" (trava 119), e a ordem direta que saiu na hora (DEC-406).\n  pausar_missao: ['12', { ...c, acao: 'pausar' }], parar_tudo: ['13', { ligado: true }], mudar_avisos: ['15', c], pedir_parecer: ['14', c],\n  lembrete: ['50', c], atualizar_crm: ['60', c] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]), ...(o.direta === true ? { direta: true, desfazivel: o.desfazivel === true, ordem_id: String(o.id || '') } : {}) } }];\n"
+        "jsCode": "// A ordem confirmada com o \"pode\" (trava 29) vira o pedido do comando; a ação vem do tipo da ordem, não dos campos.\nconst o = $input.first().json.o || {};\nconst c = o.campos || {};\nconst MAPA = { criar_missao: ['10', c], aprovar_lote: ['11', c], nao_responder: ['16', c],\n  retomar_missao: ['12', { ...c, acao: 'retomar' }], encerrar_missao: ['12', { ...c, acao: 'encerrar' }], desligar_parar_tudo: ['13', { ligado: false }], mudar_janela: ['19', c],\n  // O \"esquecer\" apaga com os campos da ordem confirmada; o 54 confere de novo (DEC-142, DEC-170, trava 43).\n  esquecer: ['54', { ...c, acao: 'apagar' }],\n  // Tirar um material da biblioteca (DEC-199): sem workflow à parte, o 17 tira pelo banco.\n  tirar_material: ['material', { material_id: c.material_id }],\n  // Tirar uma resposta \"pra todos\" (DEC-507): sem workflow à parte, o 17 marca pelo banco, e o 99 abre o PR de tirar.\n  tirar_resposta_oficial: ['resposta_oficial', { resposta_id: c.resposta_id }],\n  // A resposta do Jean a uma escalada (DEC-227): o 73 libera só aquele contato, com a orientação dele.\n  liberar_contato: ['73', { acao: c.modo === 'soltar' ? 'soltar_retida' : c.modo === 'responder' ? 'responder_retida' : 'liberar', escalada_id: c.escalada_id, orientacao: c.orientacao }],\n  // Ligar ou desligar um touch point (DEC-259): sem workflow à parte, o 17 muda pelo banco, pela função do 81.\n  mudar_touch_point: ['touch_point', { acao: c.acao, nome: c.nome }],\n  // O \"pode\" ao aviso da mensagem retida (DEC-346): o 12 solta a mensagem, que sai como está.\n  soltar_mensagem: ['12', { missao_id: c.missao_id, acao: 'soltar_mensagem', escolhidos: [c.mensagem_id] }],\n  // A 21ª ordem direta da hora, que esperou o \"pode\" (trava 119), e a ordem direta que saiu na hora (DEC-406).\n  pausar_missao: ['12', { ...c, acao: 'pausar' }], parar_tudo: ['13', { ligado: true }], mudar_avisos: ['15', c], pedir_parecer: ['14', c],\n  lembrete: ['50', c], atualizar_crm: ['60', c] };\nconst m = MAPA[o.comando];\nif (!m) throw new Error('ordem_desconhecida');\nreturn [{ json: { comando: m[0], pedido: JSON.stringify(m[1]), ...(o.direta === true ? { direta: true, desfazivel: o.desfazivel === true, ordem_id: String(o.id || '') } : {}) } }];\n"
       }
     },
     {
@@ -3026,7 +3026,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(17::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber a ordem\",\"Ler a ordem\",\"Só responder?\",\"É o pode?\",\"Pela IA?\",\"Conferir o pode\",\"O pode valeu?\",\"Preparar a ordem confirmada\",\"O pode vai à IA?\",\"Explicar o pode\",\"Ler as instruções\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"Entender a ordem\",\"Esperar o pode?\",\"Guardar a ordem\",\"Pedir o pode\",\"Rodar já?\",\"Responder só?\",\"É o 10?\",\"Rodar o 10 (Criar missão)\",\"É o 11?\",\"Rodar o 11 (Aprovar lote)\",\"É o 12?\",\"Rodar o 12 (Pausar missão)\",\"É o 13?\",\"Rodar o 13 (Parar tudo)\",\"É o 15?\",\"Rodar o 15 (Mudar avisos)\",\"É o 16?\",\"Rodar o 16 (Números que ela não responde)\",\"Marcar o ponto\",\"Ver o resultado\",\"Contar ao Jean\",\"Mandar ao Jean (25)\",\"É o 14?\",\"Rodar o 14 (Pedir parecer)\",\"É o 19?\",\"Rodar o 19 (Mudar janela)\",\"Ler a conversa?\",\"Ler a conversa e o estado\",\"Montar a leitura\",\"Perguntar à IA (06), a leitura\",\"Escrever a leitura\",\"Ver o que saiu\",\"Tirar os sinais\",\"Buscar?\",\"Buscar (07)\",\"Guardar a busca\",\"Contar a busca\",\"Preparar a prospecção?\",\"Preparar a prospecção\",\"Montar a prospecção\",\"É o 50?\",\"Rodar o 50 (Lembrete)\",\"Pedaço de texto?\",\"Guardar o pedaço\",\"Esperar o silêncio\",\"Juntar os pedaços\",\"É o último pedaço?\",\"É o não?\",\"Recusar a ordem\",\"Contar a recusa\",\"Pesquisar?\",\"Pesquisar (08)\",\"Montar a pesquisa\",\"Perguntar à IA (06), a pesquisa\",\"Escrever a pesquisa\",\"É o 54?\",\"Rodar o 54 (Esquecer alguém)\",\"É o 60?\",\"Rodar o 60 (Atualizar o CRM)\",\"Anotar a mensagem ao Jean\",\"Ler o CRM?\",\"Ler o CRM\",\"Montar a leitura do CRM\",\"Guardar o material?\",\"Guardar o material\",\"Tirar o material?\",\"Pedir para tirar o material\",\"É o material?\",\"Tirar o material\",\"Contar o material\",\"Liberar o contato?\",\"Pedir para liberar o contato\",\"Contar a liberação\",\"É o 73?\",\"Rodar o 73 (Liberar contato)\",\"Mudar o touch point?\",\"Pedir para mudar o touch point\",\"Contar o pedido do touch point\",\"É o touch point?\",\"Mudar o touch point\",\"Contar o touch point\",\"Saiu ao Jean?\",\"Consultar?\",\"Pedir o dicionário (56)\",\"Montar a consulta\",\"Pedir a consulta à IA?\",\"Perguntar à IA (06), a consulta\",\"Ler a consulta da IA\",\"Rodar a consulta?\",\"Consultar os dados (56)\",\"Ver a tentativa\",\"Tentar de novo?\",\"Perguntar à IA (06), a segunda consulta\",\"Ler a segunda consulta\",\"Rodar a segunda?\",\"Consultar de novo (56)\",\"Montar a resposta da consulta\",\"Pedir a resposta à IA?\",\"Perguntar à IA (06), a resposta da consulta\",\"Escrever a consulta\",\"Saiu direto?\",\"Mesma pessoa?\",\"Normalizar o número do Jean\",\"Preparar a mesma pessoa\",\"Decidir a mesma pessoa\",\"Contar a mesma pessoa\",\"E-mail do contato?\",\"Gravar o e-mail do contato\",\"Contar o e-mail do contato\",\"Resumo do painel?\",\"Ler o painel\",\"Conferir a leitura do painel\",\"Painel lido?\",\"Escrever o painel\",\"Painel sem leitura?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Parar: não saiu ao Jean\",\"Devolver o resultado\",\"Painel falhou\",\"Anotar a falha do painel\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber a ordem\",\"Ler a ordem\",\"Só responder?\",\"É o pode?\",\"Pela IA?\",\"Conferir o pode\",\"O pode valeu?\",\"Preparar a ordem confirmada\",\"O pode vai à IA?\",\"Explicar o pode\",\"Ler as instruções\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"Entender a ordem\",\"Esperar o pode?\",\"Guardar a ordem\",\"Pedir o pode\",\"Rodar já?\",\"Responder só?\",\"É o 10?\",\"Rodar o 10 (Criar missão)\",\"É o 11?\",\"Rodar o 11 (Aprovar lote)\",\"É o 12?\",\"Rodar o 12 (Pausar missão)\",\"É o 13?\",\"Rodar o 13 (Parar tudo)\",\"É o 15?\",\"Rodar o 15 (Mudar avisos)\",\"É o 16?\",\"Rodar o 16 (Números que ela não responde)\",\"Marcar o ponto\",\"Ver o resultado\",\"Contar ao Jean\",\"Mandar ao Jean (25)\",\"É o 14?\",\"Rodar o 14 (Pedir parecer)\",\"É o 19?\",\"Rodar o 19 (Mudar janela)\",\"Ler a conversa?\",\"Ler a conversa e o estado\",\"Montar a leitura\",\"Perguntar à IA (06), a leitura\",\"Escrever a leitura\",\"Ver o que saiu\",\"Tirar os sinais\",\"Buscar?\",\"Buscar (07)\",\"Guardar a busca\",\"Contar a busca\",\"Preparar a prospecção?\",\"Preparar a prospecção\",\"Montar a prospecção\",\"É o 50?\",\"Rodar o 50 (Lembrete)\",\"Pedaço de texto?\",\"Guardar o pedaço\",\"Esperar o silêncio\",\"Juntar os pedaços\",\"É o último pedaço?\",\"É o não?\",\"Recusar a ordem\",\"Contar a recusa\",\"Pesquisar?\",\"Pesquisar (08)\",\"Montar a pesquisa\",\"Perguntar à IA (06), a pesquisa\",\"Escrever a pesquisa\",\"É o 54?\",\"Rodar o 54 (Esquecer alguém)\",\"É o 60?\",\"Rodar o 60 (Atualizar o CRM)\",\"Anotar a mensagem ao Jean\",\"Ler o CRM?\",\"Ler o CRM\",\"Montar a leitura do CRM\",\"Guardar o material?\",\"Guardar o material\",\"Tirar o material?\",\"Pedir para tirar o material\",\"É o material?\",\"Tirar o material\",\"Contar o material\",\"Liberar o contato?\",\"Pedir para liberar o contato\",\"Contar a liberação\",\"É o 73?\",\"Rodar o 73 (Liberar contato)\",\"Mudar o touch point?\",\"Pedir para mudar o touch point\",\"Contar o pedido do touch point\",\"É o touch point?\",\"Mudar o touch point\",\"Contar o touch point\",\"Saiu ao Jean?\",\"Consultar?\",\"Pedir o dicionário (56)\",\"Montar a consulta\",\"Pedir a consulta à IA?\",\"Perguntar à IA (06), a consulta\",\"Ler a consulta da IA\",\"Rodar a consulta?\",\"Consultar os dados (56)\",\"Ver a tentativa\",\"Tentar de novo?\",\"Perguntar à IA (06), a segunda consulta\",\"Ler a segunda consulta\",\"Rodar a segunda?\",\"Consultar de novo (56)\",\"Montar a resposta da consulta\",\"Pedir a resposta à IA?\",\"Perguntar à IA (06), a resposta da consulta\",\"Escrever a consulta\",\"Saiu direto?\",\"Mesma pessoa?\",\"Normalizar o número do Jean\",\"Preparar a mesma pessoa\",\"Decidir a mesma pessoa\",\"Contar a mesma pessoa\",\"E-mail do contato?\",\"Gravar o e-mail do contato\",\"Contar o e-mail do contato\",\"Resumo do painel?\",\"Ler o painel\",\"Conferir a leitura do painel\",\"Painel lido?\",\"Escrever o painel\",\"Painel sem leitura?\",\"Ver as respostas oficiais?\",\"Ler as respostas oficiais\",\"Tirar a resposta oficial?\",\"Pedir para tirar a resposta oficial\",\"Contar as respostas oficiais\",\"É a resposta oficial?\",\"Tirar a resposta oficial\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Parar: não saiu ao Jean\",\"Devolver o resultado\",\"Painel falhou\",\"Anotar a falha do painel\"] }) ] }}"
         }
       },
       "credentials": {
@@ -4280,6 +4280,188 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "70c1242e-f7c9-4d18-9053-61879af8c373",
+              "leftValue": "={{ $json.acao === 'ver_respostas_oficiais' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b8c7fa45-b735-41fa-9916-55eed9988111",
+      "name": "Ver as respostas oficiais?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -600
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As 10 respostas \"pra todos\" mais novas, sem a frase da pessoa (DEC-507).\nSELECT ml.respostas_oficiais_do_jean() AS l;",
+        "options": {}
+      },
+      "id": "5edf62fc-c0a4-4766-b39a-d285857d308a",
+      "name": "Ler as respostas oficiais",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -600
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3bd65ff5-2465-4934-9fe5-ed5f1bd16ff9",
+              "leftValue": "={{ $json.acao === 'tirar_resposta_oficial' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3432e175-a926-402d-959f-b6ce35844aa2",
+      "name": "Tirar a resposta oficial?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O \"tira a resposta oficial N\" espera o \"pode\" (trava 29, DEC-507).\nSELECT ml.pedir_tirar_resposta_oficial(NULLIF($1, '')::bigint) AS o;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.resposta_id) ] }}"
+        }
+      },
+      "id": "b3126731-53d6-40cc-8bd3-5a839f7add9e",
+      "name": "Pedir para tirar a resposta oficial",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -800
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// As respostas \"pra todos\" (DEC-507), ditas como uma pessoa: a lista, o \"pode\" para tirar e o que tirou. O texto é o\n// do Jean, encurtado; a frase da pessoa (texto de terceiro) não vem do banco.\nconst j = $input.first().json || {};\nconst NEG = { avx: 'da AVX', rxsync: 'da RXSync' };\nconst curto = s => { const t = String(s || '').replace(/[\\r\\n]+/g, ' ').replace(/\\s+/g, ' ').trim(); return t.length > 100 ? t.slice(0, 100).replace(/\\s+\\S*$/, '') + ' (continua)' : t; };\nconst MOTIVO = { preco: 'preço', desconto: 'desconto', excecao: 'exceção' };\nconst onde = x => {\n  if (x.estado === 'recusada') return 'ficou de fora porque fala de ' + (MOTIVO[x.motivo] || 'preço, desconto ou exceção');\n  if (x.estado === 'esperando_pr') return x.parou ? 'parou depois de 3 tentativas de abrir o PR, e o orquestrador vê' : 'esperando o PR';\n  if (x.tirar === 'esperando_pr') return 'esperando o PR que a tira';\n  if (x.tirar === 'pr_aberto') return 'no PR ' + x.pr_tirar + ', que a tira';\n  if (x.tirar === 'sem_entrada') return 'tirada, e ela não chegou ao arquivo';\n  return 'no PR ' + x.pr + ', como a ' + x.r_id;\n};\nconst NAO = id => ({ nao_achei: 'Não achei a resposta oficial ' + id + '. Me pede respostas oficiais para ver a lista.',\n  recusada: 'Essa já ficou de fora, porque falava de preço, desconto ou exceção.', ja_pedida: 'Essa eu já estou tirando.', repetida: 'Essa eu já vou tirar.' });\nif (j.l) {\n  const l = j.l, lista = Array.isArray(l.lista) ? l.lista : [];\n  if (!lista.length) return [{ json: { texto: 'Ainda não tenho nenhuma resposta oficial. Quando você responder a uma pergunta com pra todos no começo, ela entra aqui.' } }];\n  const linhas = lista.map(x => 'A ' + x.id + ' ' + (NEG[x.marca] || '') + ', de ' + x.data + ', ' + onde(x) + '. \"' + curto(x.texto) + '\"');\n  return [{ json: { texto: 'As respostas oficiais mais novas' + (Number(l.total) > lista.length ? ' (são ' + l.total + ' ao todo)' : '') + '.\\n' + linhas.join('\\n')\n    + '\\n' + (l.ligado === true ? '' : 'O PR automático ainda está desligado, então nada foi ao GitHub. ') + 'Para tirar uma, me diz tira a resposta oficial e o número.' } }];\n}\nif (j.o) {\n  const o = j.o;\n  if (o.ok === true) return [{ json: { texto: 'Tiro a resposta oficial ' + o.id + ' ' + (NEG[o.marca] || '') + ', \"' + curto(o.texto) + '\". '\n    + (o.estado === 'pr_aberto' ? 'Ela já está no PR ' + o.pr + ' como a ' + o.r_id + ', então eu abro o PR que a tira do arquivo do negócio.' : 'Ela ainda não foi ao GitHub, então só sai daqui.') + ' Pode?' } }];\n  return [{ json: { texto: NAO(o.id)[o.motivo] || 'Não consegui guardar o seu pedido agora. Me pede de novo?' } }];\n}\nconst t = j.t || {};\nif (t.ok === true && t.como === 'apagada') return [{ json: { texto: 'Tirei a resposta oficial ' + t.id + '. Ela não tinha ido ao GitHub.' } }];\nif (t.ok === true) return [{ json: { texto: 'Combinado. Abro o PR que tira a ' + t.r_id + ' do arquivo ' + (NEG[t.marca] || 'do negócio')\n  + (t.ligado === true ? ' na próxima meia hora.' : ' assim que o PR automático for ligado.') + ' O orquestrador revisa antes de entrar.' } }];\nreturn [{ json: { texto: NAO(t.id)[t.motivo] || 'Essa resposta oficial já não estava aqui.' } }];\n"
+      },
+      "id": "b35ac38e-3d9f-4021-a870-9849ccac39da",
+      "name": "Contar as respostas oficiais",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -700
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1c1cef19-aead-4cf4-9340-d48459da8d7f",
+              "leftValue": "={{ $json.comando === 'resposta_oficial' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74a3bd01-84de-4ed7-ba1f-805743fc43a0",
+      "name": "É a resposta oficial?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        2700
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Depois do \"pode\": antes do PR, a resposta sai do banco; com o PR, o 99 abre o PR que a tira (DEC-507).\nSELECT ml.tirar_resposta_oficial((NULLIF($1, '')::jsonb->>'resposta_id')::bigint) AS t;",
+        "options": {
+          "queryReplacement": "={{ [ $('Marcar o ponto').first().json.pedido ] }}"
+        }
+      },
+      "id": "e535dfb9-11bf-4374-8722-a6069c527eac",
+      "name": "Tirar a resposta oficial",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3520,
+        2700
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
     }
   ],
   "connections": {
@@ -4622,6 +4804,16 @@
           },
           {
             "node": "Resumo do painel?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ver as respostas oficiais?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tirar a resposta oficial?",
             "type": "main",
             "index": 0
           }
@@ -5363,7 +5555,7 @@
         ],
         [
           {
-            "node": "É o 73?",
+            "node": "É a resposta oficial?",
             "type": "main",
             "index": 0
           }
@@ -6009,6 +6201,92 @@
         [
           {
             "node": "Anotar a falha do painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver as respostas oficiais?": {
+      "main": [
+        [
+          {
+            "node": "Ler as respostas oficiais",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ler as respostas oficiais": {
+      "main": [
+        [
+          {
+            "node": "Contar as respostas oficiais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tirar a resposta oficial?": {
+      "main": [
+        [
+          {
+            "node": "Pedir para tirar a resposta oficial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pedir para tirar a resposta oficial": {
+      "main": [
+        [
+          {
+            "node": "Contar as respostas oficiais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar as respostas oficiais": {
+      "main": [
+        [
+          {
+            "node": "Tirar os sinais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É a resposta oficial?": {
+      "main": [
+        [
+          {
+            "node": "Tirar a resposta oficial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É o 73?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tirar a resposta oficial": {
+      "main": [
+        [
+          {
+            "node": "Contar as respostas oficiais",
             "type": "main",
             "index": 0
           }
