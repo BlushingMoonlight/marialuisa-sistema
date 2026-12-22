@@ -23,14 +23,45 @@ caso('o 30: o aviso técnico vai ao registro; o alarme do sistema sai por e-mail
   assert.match(vc.parameters.options.queryReplacement, /\$\('Receber o aviso'\)\.first\(\)\.json\.detalhe/);
   const cond = no(w30, 'Vai agora?').parameters.conditions.conditions[0].leftValue;
   const vai = j => new Function('$json', 'return (' + cond.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(j);
-  // O técnico que não é alarme (canal do WhatsApp) fica só no registro.
+  // O técnico que não é alarme (canal do WhatsApp) fica só no registro, menos a falha que pode perder um lead (nos_dois, DEC-514).
   assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp' }), false);
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp', nos_dois: false }), false);
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp', nos_dois: true }), true);
+  assert.equal(vai({ agora: false, tecnico: true, canal: 'whatsapp', nos_dois: true }), false);
   // O alarme do sistema (canal do e-mail) sai, com o registro ligado ou não (DEC-300, DEC-309).
   assert.equal(vai({ agora: true, tecnico: true, canal: 'email' }), true);
   assert.equal(vai({ agora: true, tecnico: false, canal: 'email' }), true);
   assert.equal(vai({ agora: true, tecnico: false, canal: 'whatsapp' }), true);
   assert.equal(vai({ agora: false, tecnico: false, canal: 'whatsapp' }), false);
   assert.deepEqual(liga(w30, 'Vai agora?', 1), []);
+});
+caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro técnico ligado (DEC-514, trava 83)', () => {
+  // Anda pelas ligações do 30, do canal ao fim, com o que o banco responde (conferido no teste de banco 263).
+  const andar = (canal, { whatsappFalha = false, bancoFora = false } = {}) => {
+    const saiu = [], nos = { 'Ver o canal': mk(canal) };
+    const expr = (e, j) => new Function('$json', '$', 'return (' + e.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(j, n => nos[n] || nada);
+    const passo = (nome, j, saida = 0) => { for (const prox of liga(w30, nome, saida)) entrar(prox, j); };
+    const entrar = (nome, j) => {
+      const x = no(w30, nome);
+      if (x.type === 'n8n-nodes-base.if') return passo(nome, j, expr(x.parameters.conditions.conditions[0].leftValue, j) === true ? 0 : 1);
+      if (nome === 'Mandar pelo WhatsApp (25)') { saiu.push(whatsappFalha ? 'whatsapp falhou' : 'whatsapp'); return passo(nome, whatsappFalha ? { evolucao_falhou: true } : { key: {} }); }
+      if (nome === 'Mandar por e-mail') saiu.push('email');
+      else assert.ok(/^Anotar \((WhatsApp|e-mail)\)$/.test(nome), 'um nó novo no caminho do aviso: ' + nome);
+      passo(nome, {});
+    };
+    passo('Ver o canal', bancoFora ? { error: 'x' } : canal, bancoFora ? 1 : 0);
+    return saiu;
+  };
+  const lead = { canal: 'whatsapp', nos_dois: true, agora: true, tecnico: true };
+  assert.deepEqual(andar(lead), ['whatsapp', 'email']);
+  // O touch point desligado: igual.
+  assert.deepEqual(andar({ ...lead, tecnico: false }), ['whatsapp', 'email']);
+  // O número fora do ar, o WhatsApp que recusa e o banco fora: o e-mail, uma vez.
+  assert.deepEqual(andar({ ...lead, canal: 'email' }), ['email']);
+  assert.deepEqual(andar(lead, { whatsappFalha: true }), ['whatsapp falhou', 'email']);
+  assert.deepEqual(andar(lead, { bancoFora: true }), ['email']);
+  // A outra falha técnica: só o e-mail.
+  assert.deepEqual(andar({ canal: 'email', nos_dois: false, agora: true, tecnico: true }), ['email']);
 });
 caso('o 22: a falha no envio é alarme do sistema, com texto próprio, e não "a conferência segurou" (DEC-310)', () => {
   const w22 = ler('22 - Conversas - Enviar');
