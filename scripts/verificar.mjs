@@ -130,6 +130,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
     // 482, a 484, a 485, a 487 a 492).
     483, 486,
+    // 22/12/2026: a DEC-510 e a 511 são de sessões em paralelo; a 512 é a do descarte com motivo.
+    510, 511,
     // 21/12/2026: a DEC-503 é do #225, a DEC-506, do #322 e a DEC-509, de outra sessão em paralelo, abertos, enquanto
     // eles não entram (a DEC-507 é a do PR automático das respostas oficiais e a DEC-508, a da geração 5.6).
     503, 506, 509]);
