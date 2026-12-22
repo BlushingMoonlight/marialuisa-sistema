@@ -67,7 +67,7 @@ caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 3
   assert.equal(em.parameters.url, 'https://api.resend.com/emails');
   assert.deepEqual(em.credentials, no(w30, 'Mandar por e-mail').credentials);
   assert.equal(em.onError, 'continueRegularOutput');
-  // O e-mail diz só o tipo e o nó, nunca a mensagem do erro (DEC-039), e vai ao e-mail do Jean, nunca ao WhatsApp.
+  // O e-mail diz só o tipo e o nó, nunca a mensagem do erro (DEC-039), e vai ao e-mail do Jean; o WhatsApp sai por outro nó (DEC-536).
   const corpo = em.parameters.jsonBody;
   assert.match(corpo, /\$env\.ML_JEAN_EMAIL/); assert.doesNotMatch(corpo, /WHATSAPP|message/i);
   const texto = (f, banco_fora) => JSON.parse(new Function('$', '$env', 'return ' + corpo.slice(3, -2))(nome => ({
@@ -76,7 +76,7 @@ caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 3
   assert.deepEqual(e.to, ['jean@exemplo.com']);
   assert.match(e.subject, /falha no workflow dos avisos/);
   assert.match(e.text, /^Deu uma falha no 30, o workflow que avisa você \(NodeApiError:500\) no nó Mandar pelo WhatsApp \(25\)\./);
-  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Aviso de novo/);
+  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto ele falhar/);
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });

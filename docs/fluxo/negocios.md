@@ -181,6 +181,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
 | Alguém em teste ou configurando a RXSync pediu ajuda ou travou (seção 3.7, DEC-535) | `ajuda_no_teste` | na hora, um por pessoa por assunto; um segundo só se piorar |
 | A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
+| A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
 | O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
 | O que caiu sem resposta à pessoa | `correcao_vencida`, `reuniao_vencida` | na hora |
 | Uma frente parou ou não voltou | `freio`, `frente_nao_voltou` | na hora |
@@ -225,10 +226,15 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 
 Fora da lista, no GitHub: os testes do dia e as conferências de PR não param serviço nenhum e continuam só no e-mail do GitHub.
 
-**Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto: a mensagem já marcada, o
-aviso de ausência, a saudação longa que chega em segundos ou, na exceção, o que a Supervisora disse ser automático. Uma
-pergunta, um áudio ou qualquer dúvida conta como pessoa e vai na hora. Se uma pessoa escreve depois e fica sem resposta,
-o aviso é na hora.
+**Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto, cada mensagem pelo próprio texto: a
+já marcada, a que só tem o aviso de ausência ou a fórmula de empresa que chega em segundos. O que a Supervisora escreveu
+sobre a conversa nunca basta. Uma pergunta, um áudio ou qualquer dúvida conta como pessoa e vai na hora. Se uma pessoa
+escreve depois e fica sem resposta, o aviso é na hora.
+
+**O resumo diz como a conversa está quando ele sai.** Quem está pausado, segurado ou esperando o Jean aparece como conversa
+parada, nunca como "eu sigo as conversas"; a automática em que uma pessoa escreveu depois deixa de dizer que ninguém escreveu; a
+resposta segurada só diz que outra saiu no lugar se saiu. Cada conversa entra uma vez, e a de quem o Jean já soube na hora, até um
+dia antes ou depois, não entra de novo (`ml.avisos_na_hora`). O fim dos retornos é outra notícia, e entra.
 
 **A preferência da missão manda** ("mudar avisos"): "só no resumo" leva ao resumo do dia também o quer fechar, o precisa de
 você, o lead, o recado comum, a mensagem depois do parecer e o parecer pronto; "não me avise" segura esses e não os põe em
@@ -475,8 +481,8 @@ flowchart TD
 
 - **O chat e a implantação parada que chegam atrasados (DEC-513):** não abrem a vez de quem já conversa na marca, se o
   evento tem mais de 1 hora, nem de quem já teve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean
-  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota, e vai ao Jean
-  no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
+  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota ("Perguntou no
+  chat do site: “...”", com "…" quando foi cortada, DEC-528), e vai ao Jean no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
   e-mail) também conta.
 - **O aviso do lead de quem já está em conversa (DEC-513)** diz "Já estou em conversa com essa pessoa; não mando outra
   abertura", no lugar do "Já vou falar com a pessoa"; no resumo de muitos leads, eles contam à parte dos que ela chama.
