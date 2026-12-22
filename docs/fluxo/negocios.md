@@ -93,7 +93,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-503), desligado até o "pode" do Jean |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, construído e desligado (`sql/292`, DEC-543), com os fatos do conhecimento da RXSync (DEC-503); liga pelo Jean, com o "pode" |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
@@ -388,7 +388,7 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-503) | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | construído e desligado até o "pode" do Jean (DEC-503, DEC-543) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
@@ -1326,6 +1326,26 @@ A decisão do Jean:
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
 | O registro | a Central | quem indicou quem, os meses ganhos e os já usados |
 | O aviso | a RXSync | a clínica que indicou fica sabendo do mês ganho; não é da Maria (DEC-397) |
+
+**O lembrete, passo a passo** (DEC-543, trava 168):
+
+```mermaid
+flowchart TD
+  A["o check-in do 30º dia sai, sem falar de indicação"] --> B[a clínica responde]
+  B --> C{"rxsync.indicacao ligado, no ar e em dia, sem problema nem outra conversa aberta, e nunca dito?"}
+  C -- não --> D[a conversa segue, sem o programa]
+  C -- sim --> E{"a resposta é claramente boa?"}
+  E -- não --> D
+  E -- sim --> F["ela responde e lembra do programa, uma vez"]
+  F --> G[fica anotado, e não se repete]
+```
+
+- **O que lê e grava:** lê o check-in, a conversa, o que está em aberto e a situação que a RXSync deu; grava em
+  `ml.lembretes_de_indicacao` só que já foi dito, nunca o texto.
+- **Precisa também** do `rxsync.checkin`, do `rxsync.conhecimento` e do `rxsync.estado`, ligados.
+- **Como ligar:** "liga rxsync.indicacao" e o "pode". Nada sai na hora. *Confere:* a "Ler estado" mostra ligado. *Para voltar:*
+  "desliga rxsync.indicacao".
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 **Regras a confirmar com o Jean no PR 17c** (sugestões):
 - sem autoindicação: o mesmo CNPJ, CPF ou telefone não vale;

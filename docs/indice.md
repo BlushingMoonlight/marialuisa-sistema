@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (506)
+## Decisões (507)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
 | DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta | sql/285; trava 167; workflow 01, 30, 34 |
@@ -516,7 +517,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (167)
+## Travas (168)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -677,6 +678,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
 | 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, e a marca da IA nunca (…) | banco e n8n |
 | 167 | O alarme chega ao Jean por e-mail e WhatsApp, uma vez, e outra quando volta, e nunca por um canal só por engano: a lista dos alarmes é fechada, no banco; o (…) | n8n, banco e Git |
+| 168 | O programa de indicação da RXSync é lembrado uma vez só, e só a quem está bem: na resposta ao check-in do 30º dia que saiu há até 3 dias, à clínica que a (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

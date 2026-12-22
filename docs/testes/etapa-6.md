@@ -761,7 +761,7 @@ e o 2 esperam por ele.
   geral.resumo_dia." Depois, "desliga geral.resumo_dia" e "pode": desliga (o teste 60 liga de novo).
 - **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** "Esse fica sempre ligado.", e nada muda
   (trava 91).
-- **Do seu WhatsApp:** "liga geral.painel" e "liga rxsync.indicacao". **Deve acontecer:** ela recusa os dois, porque
+- **Do seu WhatsApp:** "liga geral.painel" e "liga avx.saida". **Deve acontecer:** ela recusa os dois, porque
   ainda não foram construídos ("Esse ainda não foi construído, então não liga.").
 - **No Projeto:** "mostra o painel dos touch points" (o "ver" do 81) e "mostra a troca do número" (o "ver" do 82).
   **Deve acontecer:** o mesmo painel do WhatsApp; a troca mostra o número no ar e a última troca. Pedir para trocar
