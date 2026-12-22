@@ -36,6 +36,8 @@ BEGIN
   PERFORM ml.marcar_sucesso(22::smallint, 's-5', '["A cada minuto","Mandar a mídia"]');
   PERFORM ml.marcar_sucesso(22::smallint, 's-6', '["Enviar agora","Mandar a mídia"]');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '22 - %'), 'fechou com 2 depois da falha';
+  -- A que pode ter deixado alguém para trás espera 1 hora sem se repetir (DEC-538, teste 287).
+  UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE resolvida_em IS NULL;
   PERFORM ml.marcar_sucesso(22::smallint, 's-7', '["Enviar agora","Mandar a mídia"]');
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.detalhe LIKE '22 - %' AND v.evento = 'falha_voltou') = 1, 'não fechou com 3 da mídia';
 
@@ -46,6 +48,7 @@ BEGIN
   FOR i IN 1..5 LOOP
     PERFORM ml.marcar_sucesso(20::smallint, 'w-' || i, '["Receber da Evolution","Gravar a mensagem","Chamar o 21"]');
   END LOOP;
+  UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE resolvida_em IS NULL;
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe LIKE '20 - %Gravar a mensagem') = 1, 'a do texto não fechou';
   ASSERT EXISTS (SELECT 1 FROM ml.falhas WHERE workflow_nome LIKE '20 - %' AND no = 'Transcrever o áudio' AND resolvida_em IS NULL), 'o texto fechou a do áudio';
   -- A mesma execução que passa pelo sinal por dois caminhos (o primeiro sem o nó, o segundo com) conta uma vez.
@@ -80,6 +83,7 @@ BEGIN
     PERFORM ml.marcar_sucesso(25::smallint, 'e-' || i, '{"rodaram":["Receber o pedido","Mandar"],"fora":["Devolver o resultado"]}');
   END LOOP;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe ~ '^(95|25) - '), 'fechou com 2';
+  UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE resolvida_em IS NULL;
   PERFORM ml.marcar_sucesso(95::smallint, 'f-3', '{"rodaram":["Receber a ficha"],"fora":["Parar com alerta (ficha sem contato)"]}');
   PERFORM ml.marcar_sucesso(25::smallint, 'e-3', '{"rodaram":["Receber o pedido"],"fora":["Devolver o resultado"]}');
   ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND (v.detalhe LIKE '95 - %Parar com alerta (ficha sem contato)' OR v.detalhe LIKE '25 - %Devolver o resultado')) = 2, 'o fora do caminho não fechou com 3 do workflow';

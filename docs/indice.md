@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (502)
+## Decisões (503)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 21, 30, 84 |
+| DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
+| DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu | sql/281; trava 164; workflow 21, 30, 93, 97 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
 | DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
@@ -512,7 +513,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (164)
+## Travas (165)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -640,7 +641,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 122 | As visões da consulta livre nunca trazem texto de terceiro, telefone inteiro, HMAC, e-mail, CNPJ, nome de empresa nem o esquecido e o apagado; o nome da pessoa (…) | banco, Git |
 | 123 | A consulta livre é conferida antes de rodar: um comando, `SELECT` ou `WITH`, só as visões do `consulta`, só as funções da lista; a permissão do banco segura (…) | banco, n8n |
 | 124 | O resultado da consulta livre é dado, nunca ordem; a consulta nunca grava, nunca vira ordem no mesmo passo, e a resposta só vai ao Jean; ela só existe no 17 e (…) | n8n, Projeto |
-| 125 | A falha de um workflow se resolve com 3 sucessos seguidos do caminho dela ou, desde a DEC-538, quando parou de se repetir, sem esconder a que continua; depois (…) | banco, n8n, Git |
+| 125 | A falha de um workflow se resolve com 3 sucessos seguidos do caminho dela ou, desde a DEC-538, com 1 sucesso dele e 24 horas sem se repetir; a que pode ter (…) | banco, n8n, Git |
 | 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem e repartidas (…) | banco |
 | 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |
 | 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
@@ -674,6 +675,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, e a marca da IA nunca (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
+| 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
 | 156 | O lead com necessidade concreta não é encerrado, e quem volta com interesse volta a lead: quem pediu uma tarefa, um período ou um volume nunca vira perdido (…) | banco e n8n |
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |

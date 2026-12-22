@@ -98,6 +98,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
+| `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.32, DEC-532) | construído e desligado (`sql/281`); liga pelo Jean, com o "pode" |
 
 | `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10, DEC-534) | construído e desligado (`sql/283`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
@@ -2190,6 +2191,38 @@ flowchart TD
   os momentos voltam à IA.
 - **Quem configura no teste** é a clínica, com a ajuda dela passo a passo. Se a pessoa travar ou pedir que a equipe faça, ela diz
   que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
+
+### 3.32 O teste de abertura (DEC-532)
+
+Com o `rxsync.teste_abertura` ligado, quem acabou de conectar o WhatsApp recebe o texto aprovado que pede para testar a assistente
+de outro celular. Segue as regras da seção 3.30 (o horário, a confirmação da RXSync, o que para e o que espera). Trava 164.
+
+```mermaid
+flowchart TD
+  A["cliente.golive, da RXSync"] --> B{"rxsync.teste_abertura ligado?"}
+  B -- não --> Z[só o check-in, como antes]
+  B -- sim --> C{"o aviso veio com telefone?"}
+  C -- sim --> E["espera 15 minutos de conectado"]
+  C -- não --> D{"a pessoa já conversa por outro número?"}
+  D -- sim --> E
+  D -- não --> R[conta no resumo do dia]
+  E --> F{"a RXSync confirma o WhatsApp conectado?"}
+  F -- não --> Y[acaba; a queda tem o aviso dela]
+  F -- sim --> G[o texto aprovado sai, uma vez]
+  G --> H{"a pessoa diz que ela não respondeu?"}
+  H -- não --> I[a conversa segue]
+  H -- sim --> J["o Jean é avisado na hora (DEC-535)"]
+  H -- sim --> K["a Maria pergunta de qual celular foi"]
+```
+
+- **O que lê e grava:** lê o evento, o contato, a conversa e a resposta da RXSync; grava em `ml.retomadas` (o gatilho
+  `teste.abertura`), `ml.mensagens` e `ml.ajudas_avisadas`.
+- **Precisa também** do `rxsync.checkin` (é ele que recebe o go-live), do `rxsync.conhecimento` e do `rxsync.estado`, ligados, e do
+  `cliente.golive` ligado na RXSync.
+- **A confirmação e a hora:** quem conecta à noite ou no fim de semana recebe no próximo dia útil, às 8h, até 5 dias depois.
+- **Como ligar:** "liga rxsync.teste_abertura" e o "pode". *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga
+  rxsync.teste_abertura"; o que estava na fila sai dela.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean

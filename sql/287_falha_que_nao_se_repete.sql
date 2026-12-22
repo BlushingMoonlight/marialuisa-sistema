@@ -1,12 +1,16 @@
 -- 287_falha_que_nao_se_repete.sql — A falha aberta que não se repete fecha sozinha, sem esconder a que continua (DEC-538, trava
 -- 125).
 --
--- O que é: além dos 3 sucessos seguidos do caminho dela (DEC-405, DEC-412), a falha fecha (a ml.falha_que_parou): (a) com um
---   sucesso do caminho dela e 24 horas sem se repetir; (b) com o workflow rodando bem por outro caminho e 8 dias sem se repetir,
---   ou o dobro do intervalo entre as repetições, o que for maior; (c) nos workflows sem o sinal (07, 08, 18 e 84), com 48 horas sem
---   se repetir, ou esse mesmo dobro. A que nunca mais roda fica aberta e calada, como antes.
+-- O que é: a regra inteira fica na ml.regra_que_fecha. A falha fecha:
+--   (a) pelo caminho dela: 3 sucessos seguidos (DEC-405, DEC-412), ou 1 sucesso e 24 horas sem se repetir. A que pode ter deixado
+--       alguém para trás (ml.efeito_da_falha, DEC-525) só fecha assim, e os 3 sucessos valem com 1 hora sem se repetir, ou 24
+--       horas se ela já fechou e voltou no último dia;
+--   (b) a técnica, com o workflow rodando bem por outro caminho e 8 dias sem se repetir;
+--   (c) a dos workflows sem o sinal (07, 08, 18 e 84), com 48 horas sem se repetir.
+--   Em (b) e (c), nunca menos que o dobro do intervalo entre as repetições. A que nunca mais roda fica aberta e calada, como antes.
+--   A regra que fechou fica em ml.falhas.fechada_por, e o 30 a lê (ml.como_fechou) para dizer só o que aconteceu.
 -- Quem usa: o "Anotar que rodou bem" de todos (ml.marcar_sucesso), o 01 (ml.registrar_falha e, de hora em hora,
---   ml.vigiar_falhas_e_comandos).
+--   ml.vigiar_falhas_e_comandos) e o 30 (ml.como_fechou).
 -- Pode rodar de novo: sim (ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE).
 -- Apaga dado: não. Muda dado de produção: não no Merge; daí em diante, o 01 fecha as falhas pela regra.
 
@@ -16,21 +20,44 @@ SET LOCAL statement_timeout = '60s';
 ALTER TABLE ml.falhas ADD COLUMN IF NOT EXISTS sucesso_workflow_em timestamptz;
 COMMENT ON COLUMN ml.falhas.sucesso_workflow_em IS 'O último sucesso do workflow depois da falha, por qualquer caminho (DEC-538); volta a vazio quando ela se repete.';
 
-CREATE OR REPLACE FUNCTION ml.falha_que_parou(f ml.falhas)
-RETURNS boolean
+ALTER TABLE ml.falhas ADD COLUMN IF NOT EXISTS fechada_por text CHECK (fechada_por IN ('caminho', 'outro_caminho', 'sem_sinal'));
+COMMENT ON COLUMN ml.falhas.fechada_por IS 'A regra que fechou a falha (DEC-538): caminho (o dela rodou bem), outro_caminho (só o workflow, e ela não se repetiu) ou sem_sinal (só não se repetiu); vazio nas de antes e na do 30.';
+
+CREATE OR REPLACE FUNCTION ml.regra_que_fecha(f ml.falhas)
+RETURNS text
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- O dobro do intervalo médio entre as repetições: a que falha toda semana não fecha entre uma falha e outra.
   SELECT CASE
-    WHEN f.sucessos_seguidos >= 1 AND f.ultima_em <= now() - interval '24 hours' THEN true
-    WHEN f.sucesso_workflow_em > f.ultima_em THEN f.ultima_em <= now() - GREATEST(interval '8 days', x.dobro)
-    WHEN f.workflow_nome ~ '^(07|08|18|84) - ' THEN f.ultima_em <= now() - GREATEST(interval '48 hours', x.dobro)
-    ELSE false END
-  FROM (SELECT CASE WHEN f.vezes > 1 THEN (f.ultima_em - f.primeira_em) * 2 / (f.vezes - 1) ELSE interval '0' END AS dobro) x;
+    WHEN f.sucessos_seguidos >= 1 AND f.ultima_em <= now() - interval '24 hours' THEN 'caminho'
+    -- A que pode ter deixado alguém para trás: só pelo caminho dela, e sem abrir e fechar várias vezes no mesmo dia.
+    WHEN x.efeito THEN
+      CASE WHEN f.sucessos_seguidos >= 3 AND f.ultima_em <= now() - CASE
+             WHEN EXISTS (SELECT 1 FROM ml.falhas a WHERE a.workflow_nome = f.workflow_nome AND a.tipo = f.tipo AND a.id <> f.id
+                            AND a.resolvida_em > now() - interval '24 hours') THEN interval '24 hours' ELSE interval '1 hour' END THEN 'caminho' END
+    WHEN f.sucessos_seguidos >= 3 THEN 'caminho'
+    WHEN f.sucesso_workflow_em > f.ultima_em THEN CASE WHEN f.ultima_em <= now() - GREATEST(interval '8 days', x.dobro) THEN 'outro_caminho' END
+    WHEN f.workflow_nome ~ '^(07|08|18|84) - ' THEN CASE WHEN f.ultima_em <= now() - GREATEST(interval '48 hours', x.dobro) THEN 'sem_sinal' END
+  END
+  -- O dobro do intervalo médio entre as repetições: a que falha toda semana não fecha entre uma falha e outra.
+  FROM (SELECT CASE WHEN f.vezes > 1 THEN (f.ultima_em - f.primeira_em) * 2 / (f.vezes - 1) ELSE interval '0' END AS dobro,
+               ml.efeito_da_falha(f.workflow_nome || ' (x) no nó ' || f.no) IS NOT NULL AS efeito) x;
 $fn$;
-COMMENT ON FUNCTION ml.falha_que_parou(ml.falhas) IS 'A falha aberta parou de se repetir (DEC-538, trava 125)? Um sucesso do caminho dela e 24 horas; o workflow rodando bem por outro caminho e 8 dias; ou, sem o sinal (07, 08, 18 e 84), 48 horas; nos dois últimos, nunca menos que o dobro do intervalo entre as repetições.';
-REVOKE ALL ON FUNCTION ml.falha_que_parou(ml.falhas) FROM PUBLIC;
+COMMENT ON FUNCTION ml.regra_que_fecha(ml.falhas) IS 'Por qual regra a falha aberta fecha agora (DEC-538, trava 125), ou vazio: caminho, outro_caminho (só a técnica) ou sem_sinal (07, 08, 18 e 84).';
+REVOKE ALL ON FUNCTION ml.regra_que_fecha(ml.falhas) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.como_fechou(p_evento text, p_detalhe text)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN p_evento = 'falha_voltou' THEN (
+    SELECT f.fechada_por FROM ml.falhas f
+    WHERE f.resolvida_em > now() - interval '1 hour' AND ml.chave_da_falha(f.workflow_nome || ' (' || f.tipo || ')') = ml.chave_da_falha(p_detalhe)
+    ORDER BY f.resolvida_em DESC, f.id DESC LIMIT 1) END;
+$fn$;
+COMMENT ON FUNCTION ml.como_fechou(text, text) IS 'Workflow 30, no "voltou": por qual regra a ml.vigiar_falhas_e_comandos fechou a falha, para o texto dizer só o que aconteceu (DEC-538).';
+REVOKE ALL ON FUNCTION ml.como_fechou(text, text) FROM PUBLIC;
 
 -- A do sql/186, que anota também o sucesso por outro caminho.
 CREATE OR REPLACE FUNCTION ml.marcar_sucesso(p_workflow smallint, p_execucao text, p_nos text)
@@ -58,7 +85,7 @@ BEGIN
   EXCEPTION WHEN others THEN
     v_nos := '{}'; v_fora := '{}';
   END;
-  -- Qualquer sucesso do workflow, mesmo por outro caminho (DEC-538): sozinho, só fecha a falha parada há 8 dias.
+  -- Qualquer sucesso do workflow, mesmo por outro caminho (DEC-538): sozinho, só fecha a técnica parada há 8 dias.
   UPDATE ml.falhas fa SET sucesso_workflow_em = now()
   WHERE fa.resolvida_em IS NULL AND fa.workflow_nome ~ '^[0-9]{2} - ' AND substring(fa.workflow_nome FROM 1 FOR 2)::smallint = p_workflow;
   UPDATE ml.falhas fa SET
@@ -120,11 +147,11 @@ DECLARE
   f       record;
   v_qtos  integer;
 BEGIN
-  -- Desde a DEC-538, também a que parou de se repetir (ml.falha_que_parou), com uma vez só do mesmo aviso.
-  -- Voltou a funcionar só quando o caminho da falha rodou bem 3 vezes seguidas depois dela, sem ela no meio (DEC-405,
+  -- Desde a DEC-538, a regra inteira está na ml.regra_que_fecha, e a que fechou fica no fechada_por, para o 30.
+  -- Antes: só quando o caminho da falha rodou bem 3 vezes seguidas depois dela, sem ela no meio (DEC-405,
   -- DEC-412): a conta é da própria falha, e só o sucesso em que o nó dela rodou soma. Uma vez só: fecha no UPDATE.
-  FOR f IN UPDATE ml.falhas fa SET resolvida_em = now()
-           WHERE fa.resolvida_em IS NULL AND fa.workflow_nome ~ '^[0-9]{2} - ' AND (fa.sucessos_seguidos >= 3 OR ml.falha_que_parou(fa))
+  FOR f IN UPDATE ml.falhas fa SET resolvida_em = now(), fechada_por = ml.regra_que_fecha(fa)
+           WHERE fa.resolvida_em IS NULL AND fa.workflow_nome ~ '^[0-9]{2} - ' AND ml.regra_que_fecha(fa) IS NOT NULL
            RETURNING fa.workflow_nome, fa.tipo, fa.no LOOP
     IF f.workflow_nome NOT LIKE '30 - %' THEN
       evento := 'falha_voltou';

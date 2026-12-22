@@ -62,15 +62,15 @@ const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
 const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], [30, 39, 'Avisos'], [40, 49, 'Parecer'],
   [50, 59, 'Secretária'], [60, 69, 'CRM'], [70, 89, 'Empresa'], [90, 99, 'API']];
 // O sinal "rodou bem" (DEC-405, trava 125): todo workflow termina o caminho de sucesso no "Anotar que rodou bem", que
-// chama a ml.marcar_sucesso com o número dele, o id da execução e os nós que rodaram (DEC-412); só 3 sucessos seguidos
-// do caminho da falha fecham a falha aberta. Sem
-// o sinal, a falha dele nunca fecha. As exceções, cada uma com o porquê:
+// chama a ml.marcar_sucesso com o número dele, o id da execução e os nós que rodaram (DEC-412); os sucessos
+// do caminho da falha fecham a falha aberta (a ml.regra_que_fecha, DEC-538). Sem
+// o sinal, a falha dele só fecha por não se repetir em 48 horas (DEC-538). As exceções, cada uma com o porquê:
 const SEM_SINAL = {
   '01': 'é o próprio workflow de erro: a falha dele não vai a ele mesmo (sem errorWorkflow) e nunca abre em ml.falhas',
-  '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fica aberta até o Jean ver, e se repete calada',
-  '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fica aberta e se repete calada, como a do 07',
-  '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal',
-  '84': 'o painel de TV entra no banco só com o usuário do painel, que só lê (trava 70)',
+  '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fecha com 48 horas sem se repetir (DEC-538)',
+  '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fecha como a do 07 (DEC-538)',
+  '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal; a falha dele fecha como a do 07 (DEC-538)',
+  '84': 'o painel de TV entra no banco só com o usuário do painel, pela porta dele (trava 70); a falha dele fecha como a do 07 (DEC-538)',
   '30': 'a falha do 30 nunca dá o "voltou" (DEC-038, DEC-402): fecha em silêncio depois de 6 horas sem se repetir',
 };
 const SINAL = 'Anotar que rodou bem';
