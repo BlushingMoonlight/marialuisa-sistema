@@ -24,10 +24,11 @@ BEGIN
   FOREACH f IN ARRAY ARRAY['pare de ligar','para de ligar','Pare de ligar!','não precisa ligar','não precisa mais ligar','não precisa ligar, obrigada','apaga a luz, não precisa ligar',
       'não mande nada','não mande mais nada','não envie nada','pare de chamar','para de mandar','pare de insistir','não precisa chamar','não ligue mais','Não ligue mais, por favor',
       -- A rede: o que saiu como da casa, mas lido inteiro seria um pedido.
-      'não me responda mais','me tirem da demonstração','quero sair, me ajuda','me deixem em paz com essa música','não me perturbe com essa música','não me mande nada na TV','quero sair, me ajuda, liga o ar','quero sair agora, não ligue o celular','quero sair, me avisa quando a cortina fechar'] LOOP
+      'não me responda mais','me tirem da demonstração','quero sair, me ajuda','me deixem em paz com essa música','não me perturbe com essa música','não me mande nada na TV','quero sair, me ajuda, liga o ar','quero sair agora, não ligue o celular','quero sair, me avisa quando a cortina fechar',
+      'quero sair, apaga tudo sobre mim','quero sair, apaga tudo que tem sobre mim','quero sair, apaga tudo o que tem sobre mim','quero sair, apaga tudo de mim'] LOOP
     v := ml.chat_site_ler_na_demonstracao(f); ASSERT v = 'ambiguo', 'não ficou ambíguo: ' || f || ' -> ' || v;
   END LOOP;
-  FOREACH f IN ARRAY ARRAY['quero sair, apaga o número que deixei','quero sair agora, vocês podem me remover?','não ligue para mim as cortinas já comprei'] LOOP
+  FOREACH f IN ARRAY ARRAY['quero sair, apaga o número que deixei','quero sair agora, vocês podem me remover?','não ligue para mim as cortinas já comprei','quero sair, apaga a luz e não fala mais comigo','quero sair, desliga tudo e não fala mais comigo'] LOOP
     v := ml.chat_site_ler_na_demonstracao(f); ASSERT v NOT IN ('nada', 'convite', 'whatsapp'), 'sumiu calado: ' || f || ' -> ' || v;
   END LOOP;
 
