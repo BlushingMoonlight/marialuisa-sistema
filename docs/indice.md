@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (473)
+## Decisões (474)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
+| DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-502 | O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence | sql/253; trava 103, 145; workflow 30 |
@@ -565,7 +566,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 76 | O aviso de negócio leva sempre a frase da pessoa e o que decidir; a pessoa recebe uma espera curta, nunca silêncio | n8n, banco |
 | 77 | Corrigir uma vez só por assunto por conversa; a correção do Jean cancela a dela que estiver na fila | banco |
 | 78 | A troca do número conecta o número novo na instância de sempre, com o token dela; nunca outra instância nem a chave geral | n8n, Evolution |
-| 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio | GitHub |
+| 79 | O PR automático só toca no arquivo padrão do negócio, com um token que só abre branch e PR nos repositórios de negócio; e nada vai ao repositório, que é (…) | GitHub, banco, n8n |
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n |
 | 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |

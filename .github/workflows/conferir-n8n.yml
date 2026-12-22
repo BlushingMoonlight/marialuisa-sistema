@@ -177,6 +177,8 @@ jobs:
         run: node testes/n8n/conversas.mjs
       - name: Testar as ordens do Jean (DEC-147)
         run: node testes/n8n/ordens.mjs
+      - name: Testar o PR automático das respostas oficiais (DEC-507)
+        run: node testes/n8n/respostas_oficiais.mjs
       - name: Testar os textos de terceiro (DEC-148)
         run: node testes/n8n/injecao.mjs
       - name: Testar o sim fraco e o joinha (DEC-154, DEC-155)
