@@ -6,12 +6,16 @@
 -- O que é:
 --   1. ml.chat_site_ler_na_demonstracao: tira da mensagem o que é ordem para a casa de exemplo, trecho a trecho, e lê o resto com a
 --      mesma ml.chat_site_ler_pedido do chat. O que serve às duas ("pare de ligar", "não precisa ligar") volta "ambiguo".
---   2. O ambíguo fica anotado e avisa o Jean, sem segurar: a resposta automática não sai, como na preferência.
+--   2. O ambíguo fica anotado e avisa o Jean, sem segurar: a resposta automática não sai, como na preferência. A coluna
+--      pedido_ambiguo guarda, ao anotar, que a frase veio da demonstração; a mesma frase não avisa de novo.
 --   3. ml.chat_site_fala_de_contato (do sql/295) ganha "parem", "mandem", "enviem", "insistam" e "descadastr...".
 -- Funções recriadas a partir da última versão: do sql/255, chat_site_anotar_pedido (o corpo vai para a chat_site_anotar_leitura,
 --   igual) e chat_site_avisos; do sql/295, chat_site_fala_de_contato, chat_site_ligar, chat_site_pedido_de_parar e chat_site_mensagem.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_ambiguo boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN ml.chat_site_conversas.pedido_ambiguo IS 'A preferência anotada é só a frase da demonstração que serve à casa de exemplo e à equipe ("pare de ligar"); gravada ao anotar, nunca na conversa com a Maria (DEC-549, trava 147).';
 
 CREATE OR REPLACE FUNCTION ml.chat_site_fala_de_contato(p_texto text)
 RETURNS boolean
@@ -35,20 +39,23 @@ AS $fn$
 DECLARE
   c_casa constant text := '(luz|luzes|lampadas?|iluminacao|ar|ar condicionado|tvs?|televis(ao|or|oes)|som|musicas?|volume|cortinas?|persianas?|cameras?|alarmes?|aquecedor|ventilador|piscina|banheira|lareira|portao|portas?|janelas?|aparelhos?|cenas?|cenario|cinema|modo|casa|quarto|suite|sala|cozinha|varanda|sacada|lounge|living|demonstracao)';
   -- O que é da pessoa e da equipe: com isto, o trecho fica, mesmo falando da casa ("não me liguem para falar da casa").
-  c_contato constant text := '(me (lig|cham|procur|contat|telefon|escrev)[a-z]*|(lig|cham|procur|contat|telefon|retorn|incomod|perturb|importun)[a-z]*em|escrevam|entrem|contatos?|numero|e ?mails?|whats|whatsapp|wpp|zap|zapzap|sms|mensage(m|ns)|ligac(ao|oes)|telefonemas?|lista|cadastro|descadastr[a-z]*|equipe|vendedor[a-z]*)';
+  c_contato constant text := '((me|mim) (lig|ch?am|xam|procur|contac?t|telefon|escrev|retorn)[a-z]*|(chamad|contatad|contactad|procurad)[oa]s?|(lig|cham|procur|contat|contact|telefon|retorn|incomod|perturb|importun)[a-z]*em|falem|voces|vcs|dados|escrevam|entrem|contatos?|numero|e ?mails?|whats|whatsapp|wpp|zap|zapzap|sms|mensage(m|ns)|ligac(ao|oes)|telefonemas?|lista|cadastro|descadastr[a-z]*|equipe|vendedor[a-z]*)';
   r text[]; s text; v_resto text := ''; v_ambiguo boolean := false; v text;
 BEGIN
   FOR r IN SELECT regexp_matches(ml.simplificar(COALESCE(p_texto, '')), '([^.!?,;:\n]+)([.!?,;:\n]*)', 'g') LOOP
     s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' ';
     -- Sair de casa não é sair da lista.
     s := regexp_replace(s, ' (eu )?(quero|queria|vou|preciso|estou|to) (sair|saindo)(?= )(?! (da|do|de|dessa|desta|desse) (lista|cadastro|grupo|base|sistema|contatos) )', '', 'g');
+    -- "Sobre a casa" é o assunto, não uma ordem.
+    s := regexp_replace(s, ' (sobre|a respeito d[aeo]s?) ((a|o|as|os|essa|esse|esta|este|minha|meu) )?' || c_casa || '(?= )', '', 'g');
     CONTINUE WHEN btrim(s) = '';
     -- As ordens para a casa de exemplo, e a conversa com o mordomo, saem.
     CONTINUE WHEN s ~ (' ' || c_casa || ' ') AND s !~ (' ' || c_contato || ' ');
+    CONTINUE WHEN s ~ (' me (tir|avis)[a-z]* ((voces|vcs) )?(d[aeo]s?|dess[ae]|dest[ae]|quando) ' || c_casa || ' ') AND s !~ ' (lista|cadastro|contatos?|numero|dados) ';
     CONTINUE WHEN s ~ ' lig(a|ar|ue) (o|a|esse|este|essa|esta) (celular|telefone) ';
     CONTINUE WHEN s ~ ' (par(a|e) de|nao) me respond(a|e|er) ';
-    -- Pode ser "não ligue os aparelhos" ou "não ligue para mim".
-    IF s ~ '^ ((por favor|entao|ok|ja|mas|e|pode|agora) )*(par(a|e|ar) de (ficar )?ligar|nao precisa (mais )?(ficar )?ligar)( (mais|nao|agora|por favor|ta|ok|obrigad[oa]))* $' THEN v_ambiguo := true; CONTINUE; END IF;
+    -- Pode ser "não ligue os aparelhos" ou "não ligue para mim"; "não ligue" e "não chame" sozinhos são da casa.
+    IF s ~ '^ ((por favor|entao|ok|ja|mas|e|pode|agora) )*(par(a|e|ar) de (ficar )?(ligar|chamar|mandar|enviar|insistir)|nao precisa (mais )?(ficar )?(ligar|chamar)|nao (mand|envi)(a|e) (mais )?nada|nao (ligue|liga|chame|chama) mais)( (mais|nao|agora|por favor|ta|ok|obrigad[oa]))* $' THEN v_ambiguo := true; CONTINUE; END IF;
     v_resto := v_resto || s || COALESCE(NULLIF(left(r[2], 1), ''), ',');
   END LOOP;
   v := CASE WHEN ml.chat_site_fala_de_contato(v_resto) THEN ml.chat_site_ler_pedido(v_resto) ELSE 'nada' END;
@@ -63,8 +70,10 @@ RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE c ml.chat_site_conversas; v text := p_leitura; v_frase text;
+DECLARE c ml.chat_site_conversas; v text := p_leitura; v_frase text; v_ambiguo boolean := p_leitura = 'ambiguo'; v_repetida boolean := false;
 BEGIN
+  -- O ambíguo, que só a demonstração lê, é anotado como a preferência: avisa o Jean e não segura.
+  IF v_ambiguo THEN v := 'preferencia'; END IF;
   IF v IS NULL OR v = 'nada' THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
   IF NOT FOUND OR c.contato_em IS NULL THEN RETURN NULL; END IF;
@@ -72,17 +81,23 @@ BEGIN
   IF v = 'convite' THEN RETURN NULL; END IF;
   IF v = 'whatsapp' AND c.pedido = 'preferencia' THEN v := 'preferencia'; END IF;
   v_frase := ml.chat_site_frase(p_texto);
+  IF v_ambiguo THEN
+    SELECT COALESCE(bool_or(btrim(regexp_replace(ml.simplificar(x), '[^a-z0-9]+', ' ', 'g')) = btrim(regexp_replace(ml.simplificar(v_frase), '[^a-z0-9]+', ' ', 'g'))), false)
+    INTO v_repetida FROM string_to_table(c.pedido_frase, ' / ') x;
+  END IF;
   UPDATE ml.chat_site_conversas SET pedido = v, pedido_em = now(),
     pedido_frase = CASE WHEN c.pedido IN ('preferencia', 'whatsapp', 'duvida') THEN ml.chat_site_juntar_frase(c.pedido_frase, v_frase) ELSE v_frase END,
     parar_em = CASE WHEN v IN ('parar', 'duvida') THEN COALESCE(parar_em, now()) END,
+    -- Com uma preferência clara antes, ou uma depois, o aviso é o dela, com as frases juntas.
+    pedido_ambiguo = v = 'preferencia' AND v_ambiguo AND (c.pedido IS DISTINCT FROM 'preferencia' OR c.pedido_ambiguo),
     -- Até 3 avisos por conversa: a mensagem repetida no limite não enche o WhatsApp do Jean. O que já espera, sai.
-    avisar_pedido = avisar_pedido OR (v IN ('duvida', 'preferencia') AND pedido_avisos < 3)
+    avisar_pedido = avisar_pedido OR (v IN ('duvida', 'preferencia') AND pedido_avisos < 3 AND NOT v_repetida)
   WHERE id = c.id;
   PERFORM ml.chat_site_aplicar_pedido(c.id);
   RETURN CASE WHEN v IN ('parar', 'duvida') THEN v END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_anotar_leitura(uuid, text, text) IS 'O chat do site da AVX (DEC-506, DEC-549, trava 147): o que a ml.chat_site_anotar_pedido fazia, com a leitura já pronta: anota na conversa que já tem o contato, com a frase, e aplica no contato ligado; devolve parar ou duvida quando segura.';
+COMMENT ON FUNCTION ml.chat_site_anotar_leitura(uuid, text, text) IS 'O chat do site da AVX (DEC-506, DEC-549, trava 147): o que a ml.chat_site_anotar_pedido fazia, com a leitura já pronta (o ambiguo, só da demonstração, entra como preferência marcada e não repete o aviso da mesma frase): anota na conversa que já tem o contato, com a frase, e aplica no contato ligado; devolve parar ou duvida quando segura.';
 REVOKE ALL ON FUNCTION ml.chat_site_anotar_leitura(uuid, text, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_anotar_pedido(p_conversa uuid, p_texto text, p_ia text DEFAULT NULL)
@@ -95,14 +110,12 @@ $fn$;
 COMMENT ON FUNCTION ml.chat_site_anotar_pedido(uuid, text, text) IS 'O chat do site da AVX (DEC-506, trava 147): anota na conversa que já tem o contato o que a pessoa disse sobre ser chamada (a regra e a leitura da IA), com a frase, e aplica no contato ligado; o whatsapp não tira a preferência de antes nem o aviso que espera; devolve parar ou duvida quando segura.';
 REVOKE ALL ON FUNCTION ml.chat_site_anotar_pedido(uuid, text, text) FROM PUBLIC;
 
--- O ambíguo é anotado como a preferência: avisa o Jean e não segura.
 CREATE OR REPLACE FUNCTION ml.chat_site_anotar_na_demonstracao(p_conversa uuid, p_texto text)
 RETURNS text
 LANGUAGE sql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.chat_site_anotar_leitura(p_conversa, p_texto, CASE x.v WHEN 'ambiguo' THEN 'preferencia' ELSE x.v END)
-  FROM (SELECT ml.chat_site_ler_na_demonstracao(p_texto) AS v OFFSET 0) x;
+  SELECT ml.chat_site_anotar_leitura(p_conversa, p_texto, ml.chat_site_ler_na_demonstracao(p_texto));
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_anotar_na_demonstracao(uuid, text) IS 'A demonstração do site da AVX (DEC-549, trava 147): anota o que a pessoa disse ao mordomo sobre ser chamada; parar ou duvida quando segura; o ambíguo avisa o Jean, sem segurar.';
 REVOKE ALL ON FUNCTION ml.chat_site_anotar_na_demonstracao(uuid, text) FROM PUBLIC;
@@ -130,10 +143,10 @@ BEGIN
   -- O que já estava gravado passa pelo gatilho ml.chat_site_texto_ligado (o telefone sem o DDD sai).
   UPDATE ml.chat_site_mensagens SET texto = texto WHERE conversa_id = c.id;
   -- O que ela disse antes de deixar o contato também vale, junto com o de depois; e a preferência dita noutra conversa do
-  -- mesmo contato, nos últimos 30 dias. O "não me chamem" de antes, não: ela deixou o contato depois.
+  -- mesmo contato, nos últimos 30 dias. O "não me chamem" e o ambíguo de antes, não: ela deixou o contato depois.
   IF c.parar_em IS NULL THEN
     SELECT o.pedido_frase INTO v_antes FROM ml.chat_site_conversas o
-    WHERE o.contato_id = v_contato AND o.id <> c.id AND o.pedido = 'preferencia' AND o.pedido_em > now() - interval '30 days'
+    WHERE o.contato_id = v_contato AND o.id <> c.id AND o.pedido = 'preferencia' AND NOT o.pedido_ambiguo AND o.pedido_em > now() - interval '30 days'
     ORDER BY o.pedido_em DESC LIMIT 1;
     v_pref := FOUND;
     FOR m IN SELECT x.texto, x.leitura_ia, x.modo FROM ml.chat_site_mensagens x
@@ -146,7 +159,7 @@ BEGIN
       END IF;
     END LOOP;
     IF v_antes IS NOT NULL THEN
-      UPDATE ml.chat_site_conversas SET pedido = CASE WHEN v_pref THEN 'preferencia' ELSE c.pedido END, pedido_em = now(),
+      UPDATE ml.chat_site_conversas SET pedido = CASE WHEN v_pref THEN 'preferencia' ELSE c.pedido END, pedido_em = now(), pedido_ambiguo = pedido_ambiguo AND NOT v_pref,
         pedido_frase = ml.chat_site_juntar_frase(v_antes, c.pedido_frase), avisar_pedido = avisar_pedido OR (v_pref AND pedido_avisos < 3)
       WHERE id = c.id;
     END IF;
@@ -263,7 +276,7 @@ BEGIN
     UPDATE ml.chat_site_conversas SET avisar_pedido = false, pedido_avisos = pedido_avisos + 1 WHERE id = c.id;
     CONTINUE WHEN v_apelido IS NULL;
     v := v || jsonb_build_array(jsonb_build_object('evento', 'chat_site_pedido', 'detalhe', jsonb_strip_nulls(jsonb_build_object(
-      'apelido', v_apelido, 'tipo', CASE WHEN c.pedido = 'preferencia' AND ml.chat_site_ler_na_demonstracao(c.pedido_frase) = 'ambiguo' THEN 'ambiguo' ELSE c.pedido END, 'frase', c.pedido_frase,
+      'apelido', v_apelido, 'tipo', CASE WHEN c.pedido = 'preferencia' AND c.pedido_ambiguo THEN 'ambiguo' ELSE c.pedido END, 'frase', c.pedido_frase,
       'ja_escrevi', CASE WHEN EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = c.contato_id AND m.direcao = 'saida' AND m.estado = 'enviada') THEN true END))::text));
   END LOOP;
   RETURN v;

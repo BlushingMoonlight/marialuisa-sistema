@@ -200,7 +200,7 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
 - **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem, na demonstração, a ordem para a casa
   de exemplo ("pare", "não ligue"): ali, as ordens para a casa saem da leitura, e só
-  é lido o que fala de contato; o que serve às duas coisas ("pare de ligar") avisa o Jean, sem segurar (DEC-548, DEC-549); 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
+  é lido o que fala de contato; o que serve às duas coisas ("pare de ligar", "não mande nada") avisa o Jean, uma vez por frase, sem segurar (DEC-548, DEC-549); 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
   reconhece e fala da pessoa sempre segura. Vale mesmo com o limite ou a verba do chat estourados: a mensagem não entra e
   a IA não é chamada, mas o que ela disse fica anotado.
 

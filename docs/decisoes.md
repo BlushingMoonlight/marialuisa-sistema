@@ -10,15 +10,21 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-549 — Na demonstração do site da AVX, a ordem para a casa sai da leitura, e o que serve às duas coisas avisa o Jean
 
 22/12/2026. Achado do revisor do #364, antes de ligar o chat. `sql/296`, workflow 30; trava 147; o fluxo:
-[`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1. Teste: `testes/banco/296`. **Completa a DEC-548.**
+[`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md), seção 4.1. Testes: `testes/banco/296` e `255`. **Completa a DEC-548.**
 
 - **Escapavam:** "parem", "parem de ligar", "não mandem nada", "não enviem nada" e "descadastrar". Agora seguram.
 - **Seguravam por engano:** "quero sair, fecha tudo pra mim", "me tira dessa cena", "não liga pra mim o ar", "me deixa em paz com essa
   música", "não me avise da cortina", "para de me responder assim" e "não ligue o celular". Agora são da casa.
 - **Como:** a `ml.chat_site_ler_na_demonstracao` tira as ordens para a casa de exemplo, trecho a trecho, e lê o resto com a mesma regra
   do chat. Na mesma mensagem, "apaga a luz e não me chamem mais" segura.
-- **O que serve às duas** ("pare de ligar", "não precisa ligar") fica anotado e avisa o Jean, sem segurar. A resposta automática não sai.
-- **Na conversa com a Maria nada muda.** Nada liga.
+- **O pedido que cita a casa também segura:** "não quero que falem comigo sobre a casa", "não quero mais conversar com vocês sobre a casa"
+  e "apaguem meus dados da demonstração". "Sobre a casa" é o assunto, não uma ordem. "Não quero que vocês liguem a luz da sala" é da casa.
+- **O que serve às duas** ("pare de ligar", "não precisa chamar", "não mande nada", "pare de insistir", "não ligue mais") fica anotado e
+  avisa o Jean, sem segurar. A resposta automática não sai. "Não ligue" e "não chame", sozinhos, são da casa.
+- **O aviso:** a mesma frase ambígua não avisa de novo. Com uma preferência clara antes ou depois, o aviso é o da preferência. O contato
+  deixado numa conversa nova vale, e o ambíguo da anterior não passa para ela.
+- **Na conversa com a Maria nada muda:** a coluna `pedido_ambiguo` é gravada ao anotar, só na demonstração, e o aviso não relê a frase.
+  "Não precisa ligar, pode ser à noite", dito à Maria, continua como preferência de hora (`testes/banco/255`). Nada liga.
 
 ## DEC-548 — O "não me chamem" escrito na demonstração do site da AVX vale como no chat
 
