@@ -10,11 +10,13 @@
 // Desde a DEC-278, a publicação conta o que mudou desde a última verde por push (scripts/antes_da_publicacao.mjs):
 // a primeira verde por push depois da ruim refaz também o diff do push dela, e cobre tudo. A conferência pelo diff
 // fica para a verde que ainda não tinha essa regra (o publicar.yml do commit dela não chama o script).
-// Quando só falta uma publicação mais nova terminar (na fila ou rodando; a cancelada antes dela, ela cobre), a cópia não
-// reprova: sai verde sem copiar (a saída esperar=true, e os outros passos não rodam), e a próxima copia (DEC-536). Por isso a
-// "última cópia" é a última rodada verde em que o passo de copiar rodou, e não a última verde.
-// "Copiar mesmo assim" (Run workflow, à mão) pula esta conferência.
-import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
+// A cópia tem a fila dela (o grupo "copia"), porque a do "publicar" guarda um só na espera, e a cópia que entrava nela derrubava
+// a publicação que esperava (22/12/2026, DEC-536). Por isso ela espera aqui: enquanto houver publicação na fila ou rodando, até
+// 12 minutos; só depois confere, atualiza a main e copia. Se não terminarem, sai com o código 75: não copia e não reprova.
+// Com "--entrou <hora>", depois de copiar e antes de gravar: a publicação que entrou ou mexeu desde a hora descarta a cópia.
+// A "última cópia" é a última rodada verde que copiou de verdade (o passo de copiar rodou), e não a última verde.
+// "Copiar mesmo assim" (Run workflow, à mão) pula o julgamento das que falharam, nunca a espera.
+import { pathToFileURL } from 'node:url';
 
 const OK = ['success', 'skipped', 'neutral'];
 const verde = r => r.status === 'completed' && OK.includes(r.conclusion);
@@ -119,11 +121,27 @@ export function soFaltaTerminar(ruins) {
 
 // Quando foi a última cópia de verdade: a rodada verde, da mais nova para a mais velha, em que o passo de copiar rodou. A que
 // só esperou não conta: a publicação de antes dela sairia da conta. Nenhuma: vazio, e todas contam.
-export const PASSO_DE_COPIAR = 'Copiar workflows do n8n';
+export const PASSO_DE_COPIAR = 'A cópia foi feita';
+const PASSO_ANTIGO = 'Copiar workflows do n8n';   // o nome até 22/12/2026
 export async function ultimaCopia(rodadas, passos) {
   for (const r of [...rodadas].sort((a, b) => quando(b) - quando(a)))
-    if ((await passos(r.id)).some(p => p.name === PASSO_DE_COPIAR && p.conclusion === 'success')) return r.created_at;
+    if ((await passos(r.id)).some(p => [PASSO_DE_COPIAR, PASSO_ANTIGO].includes(p.name) && p.conclusion === 'success')) return r.created_at;
   return '';
+}
+
+// Espera as publicações na fila ou rodando terminarem. Devolve a última lista lida, terminadas ou não.
+export async function esperarPublicacoes(listar, esperar, vezes = 24) {
+  for (let i = 0; ; i++) {
+    const l = await listar();
+    if (i >= vezes || l.every(r => r.status === 'completed')) return l;
+    await esperar();
+  }
+}
+
+// Alguma publicação entrou, ou mexeu, desde a hora em que a cópia começou a ler o n8n? Na dúvida, sim.
+export function entrou(execucoes, inicio) {
+  const lim = new Date(inicio).getTime();
+  return !(lim > 0) || execucoes.some(r => r.status !== 'completed' || !(new Date(r.updated_at).getTime() < lim));
 }
 
 // O vigia (vigiar_n8n.mjs) pergunta se a última publicação da main terminou verde. Sem o GITHUB_TOKEN ou sem resposta,
@@ -140,7 +158,6 @@ export async function ultimaPublicacaoVerde() {
 }
 
 async function principal() {
-  if (process.env.IGNORAR === 'true') { console.log('"Copiar mesmo assim" marcado: conferência das publicações pulada.'); return; }
   const repo = process.env.GITHUB_REPOSITORY;
   const gh = async caminho => {
     const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${caminho}`, {
@@ -149,8 +166,15 @@ async function principal() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return (await r.json()).workflow_runs || [];
   };
+  const publicacoes = () => gh('publicar.yml/runs?branch=main&per_page=50');
+  if (process.argv[2] === '--entrou') {
+    let sim = true;
+    try { sim = entrou(await publicacoes(), process.argv[3]); } catch (e) { console.log(`Não consegui ver as publicações (${e.message}).`); }
+    process.exit(sim ? 75 : 0);
+  }
   let execucoes, desde;
   try {
+    execucoes = await esperarPublicacoes(publicacoes, () => { console.log('Há publicação na fila ou rodando; espero.'); return new Promise(r => setTimeout(r, 30000)); });
     desde = await ultimaCopia(await gh('backup.yml/runs?status=success&per_page=20'), async id => {
       const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${id}/jobs`, {
         headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
@@ -158,7 +182,6 @@ async function principal() {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return ((await r.json()).jobs || []).flatMap(j => j.steps || []);
     });
-    execucoes = await gh('publicar.yml/runs?branch=main&per_page=50');
   } catch (e) {
     console.log(`::error title=Cópia parada::Não consegui conferir as publicações no GitHub (${e.message}). Por segurança, a cópia não gravou nada; ela tenta de novo na próxima vez.`);
     process.exit(1);
@@ -187,15 +210,15 @@ async function principal() {
     });
     return r.ok && (await r.text()).includes('node scripts/antes_da_publicacao.mjs');
   };
+  if (process.env.IGNORAR === 'true') {
+    console.log('"Copiar mesmo assim" marcado: não julgo as publicações que falharam.');
+    process.exit(execucoes.some(r => r.status !== 'completed') ? 75 : 0);
+  }
   const cobertas = await cobertasPorVerde(execucoes, desde, comparar, ler, contaDaVerde);
   const ruins = travas(execucoes, desde, cobertas);
   console.log(`Publicações desde a última cópia (${desde || 'nenhuma cópia achada'}): ${depois(execucoes, desde).length}; cobertas por uma verde depois: ${cobertas.size}; com problema: ${ruins.length}.`);
   if (!ruins.length) return;
-  if (soFaltaTerminar(ruins)) {
-    console.log('::warning title=Cópia adiada::Uma publicação mais nova está na fila ou rodando. Não copiei nada, para não gravar a versão de antes dela; a próxima cópia leva tudo. Se precisar já, peça uma cópia nova quando ela terminar.');
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'esperar=true\n');
-    return;
-  }
+  if (soFaltaTerminar(ruins)) process.exit(75);
   const conferidas = new Set(aConferir(execucoes, desde).map(c => c.id));
   for (const r of ruins) console.log(`::error title=Cópia parada::"${String(r.display_title || '').slice(0, 90)}" ${r.status !== 'completed' ? 'ainda não terminou' : r.conclusion === 'cancelled' ? 'foi cancelada' : 'falhou'}${r.status === 'completed' && conferidas.has(r.id) ? ' e o push dela arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow (ou não deu para conferir), o que a verde de depois não refaz' : ''}: ${r.html_url}`);
   console.log('A cópia não gravou nada na main, para não desfazer o que não chegou ao n8n. Se a publicação mais nova ficar verde (Re-run jobs), a próxima cópia volta a funcionar, menos quando a parada arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow. Numa publicação antiga, NÃO use Re-run: peça ao Claude para conferir e depois rode a cópia com "Copiar mesmo assim".');

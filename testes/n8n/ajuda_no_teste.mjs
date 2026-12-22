@@ -29,7 +29,7 @@ caso('o 21: um ramo próprio depois de gravar a resposta, que com erro não segu
   assert.ok(w21.connections['Gravar a resposta'].main[0].some(c => c.node === 'Ver se precisa de ajuda'));
   const v = no(w21, 'Ver se precisa de ajuda');
   assert.equal(v.onError, 'continueRegularOutput');
-  assert.match(v.parameters.query, /SELECT ml\.ajuda_na_rxsync\(NULLIF\(\$2::text, ''\)::bigint, NULLIF\(\$1::text, ''\)::bigint, \$3, \$4, \$5, \$6\) AS ajuda;$/);
+  assert.match(v.parameters.query, /SELECT ml\.ajuda_na_rxsync\(NULLIF\(\$2::text, ''\)::bigint, NULLIF\(\$1::text, ''\)::bigint,\s+CASE WHEN a\.travou AND \$3 IS DISTINCT FROM 'quer_pessoa' THEN 'travou' ELSE \$3 END, CASE WHEN a\.travou THEN 'teste' ELSE \$4 END, \$5, \$6\) AS ajuda\s+FROM \(SELECT ml\.travou_na_abertura\(NULLIF\(\$2::text, ''\)::bigint, NULLIF\(\$1::text, ''\)::bigint\) AS travou\) a;$/);
   const params = (g, q) => new Function('$json', '$', 'return (' + v.parameters.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')({ g }, nome => ({
     'Montar o pedido': mk({ mensagem_id: '7', contato_id: '3' }), 'Embaralhar o número indicado': mk({ r: { ajuda: 'travou', ajuda_passo: 'whatsapp' } }),
     'Registrar a retida': q === undefined ? nada : mk({ q }) })[nome]);

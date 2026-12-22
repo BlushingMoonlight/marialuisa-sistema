@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/copia.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde, soFaltaTerminar, ultimaCopia, PASSO_DE_COPIAR } from '../../scripts/conferir_publicacao.mjs';
+import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde, soFaltaTerminar, ultimaCopia, esperarPublicacoes, entrou, PASSO_DE_COPIAR } from '../../scripts/conferir_publicacao.mjs';
 
 let n = 0;
 const caso = async (nome, f) => { await f(); n++; console.log('✅ ' + nome); };
@@ -39,7 +39,7 @@ await caso('a que ainda não terminou para a cópia, mesmo com uma verde depois'
   assert.deepEqual(aConferir(l, DESDE), []);
   assert.deepEqual(ids(travas(l, DESDE, await cobertasPorVerde(l, DESDE, semNada, lerSoValor))), [1]);
 });
-await caso('a cancelada com outra mais nova na fila ou rodando não reprova a cópia: ela espera, sem copiar (DEC-536)', async () => {
+await caso('a cancelada com outra mais nova na fila ou rodando não reprova a cópia (DEC-536)', async () => {
   const falta = l => soFaltaTerminar(travas(l, DESDE));
   for (const status of ['queued', 'in_progress', 'pending']) assert.equal(falta([ex(1, 1, 'cancelled'), ex(2, 2, 'cancelled'), ex(3, 3, null, { status })]), true, status);
   assert.equal(falta([ex(1, 1, null, { status: 'queued' })]), true, 'só a na fila');
@@ -53,10 +53,26 @@ await caso('a cópia que só esperou não conta como a última cópia (DEC-536)'
   const l = [ex(3, 3, 'success'), ex(2, 2, 'success'), ex(1, 1, 'success')];
   assert.equal(await ultimaCopia(l, ler), l[2].created_at);
   assert.equal(await ultimaCopia(l.slice(0, 2), ler), '');
-  const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8');
-  assert.ok(y.includes('- name: ' + PASSO_DE_COPIAR + '\n'), 'o nome do passo mudou');
-  for (const p of [PASSO_DE_COPIAR, 'Conferir a cópia (grava mesmo se reprovar)', 'Guardar no repositório'])
-    assert.match(y.slice(y.indexOf('- name: ' + p)).split('- name: ')[1], /if: steps\.publicacao\.outputs\.esperar != 'true'/, p);
+  assert.equal(await ultimaCopia([ex(9, 9, 'success')], async () => [{ name: 'Copiar workflows do n8n', conclusion: 'success' }]), ex(9, 9, 'success').created_at, 'as cópias de antes contam');
+});
+await caso('a cópia espera as publicações terminarem, e descarta se outra entrar no meio (DEC-536)', async () => {
+  const roda = ex(1, 1, null, { status: 'in_progress' }), fila = ex(2, 2, null, { status: 'pending' }), feita = ex(1, 1, 'success');
+  const leituras = [[roda, fila], [feita, fila], [feita, ex(2, 2, 'success')]]; let k = 0, esperas = 0;
+  const l = await esperarPublicacoes(async () => leituras[k++], async () => { esperas++; });
+  assert.equal(esperas, 2); assert.ok(l.every(r => r.status === 'completed'));
+  esperas = 0; assert.deepEqual(await esperarPublicacoes(async () => [fila], async () => { esperas++; }, 3), [fila]); assert.equal(esperas, 3, 'espera para sempre');
+  const u = (r, min) => ({ ...r, updated_at: new Date(Date.UTC(2026, 11, 4, 12, min)).toISOString() }), h = new Date(Date.UTC(2026, 11, 4, 12, 10)).toISOString();
+  assert.equal(entrou([u(feita, 5)], h), false); assert.equal(entrou([], h), false);
+  assert.equal(entrou([u(feita, 11)], h), true, 'entrou e terminou no meio'); assert.equal(entrou([u(fila, 5)], h), true, 'na fila');
+  assert.equal(entrou([u(feita, 5)], ''), true, 'sem a hora'); assert.equal(entrou([feita], h), true, 'sem a hora dela');
+});
+await caso('a cópia tem fila própria e a ordem certa: esperar, atualizar a main, copiar, conferir de novo, gravar (DEC-536)', () => {
+  const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8'), grupo = a => /^  group: (.*)$/m.exec(fs.readFileSync(`.github/workflows/${a}.yml`, 'utf8'))[1];
+  assert.notEqual(grupo('backup'), grupo('publicar'));
+  const ordem = ['node scripts/conferir_publicacao.mjs ||', 'inicio=$(date', 'git reset -q --hard origin/main', 'node scripts/backup_n8n.mjs', 'conferir_publicacao.mjs --entrou "$inicio"', 'git push -q origin HEAD:main', 'copiou=sim'].map(x => y.indexOf(x));
+  assert.ok(ordem.every((x, i) => x > 0 && (!i || x > ordem[i - 1])), ordem.join());
+  assert.match(y, new RegExp('- name: ' + PASSO_DE_COPIAR + "\\n\\s+if: steps\\.copia\\.outputs\\.copiou == 'sim'"));
+  assert.doesNotMatch(y, /--force|push -f/);
 });
 await caso('a cancelada cujo push apagou um workflow de n8n/ continua parando a cópia', async () => {
   const l = [ex(1, 1, 'success'), ex(2, 2, 'cancelled'), ex(3, 3, 'success')];
