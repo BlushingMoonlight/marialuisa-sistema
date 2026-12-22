@@ -64,6 +64,9 @@ resposta a conversa segurada, o contato pausado, a frente freada e a cerca que o
 casos vira aviso a ele. O `retomar` traz de volta as aberturas e os retornos, não solta quem foi segurado e não manda a
 abertura a quem já conversou comigo durante a pausa.
 
+**Em 24, 25 e 31/12 e 1º/01 (DEC-521),** em todos os anos, não mando nada por iniciativa minha: a abertura, o retorno, o
+lembrete e a retomada passam ao próximo dia útil sozinhos, sem o Jean pedir. Quem me escreve é atendido, e o recado dele sai.
+
 ## 4.2 Quem decide, indicado pela empresa
 
 **Quem decide, indicado pela empresa** (DEC-196): na prospecção, quando a empresa indica quem decide e passa o
