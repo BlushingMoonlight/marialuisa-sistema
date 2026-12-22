@@ -27,7 +27,7 @@ BEGIN
   END LOOP;
 
   -- 2. A falha que pode ter perdido um lead: uma vez, sem o lembrete de 6 em 6 horas, e a volta.
-  -- Desde a DEC-540, a falha e a volta entram na fila que junta as da sequência; o aviso junto sai pelos dois.
+  -- Desde a DEC-540, a falha e a volta (e a que continua, desde a DEC-550) entram na fila que junta as da sequência; o aviso junto sai pelos dois.
   DELETE FROM ml.falhas_a_avisar;
   ASSERT ml.rota_do_aviso('falha', '90 - API - Receber eventos (NodeOperationError)') = c_reg, 'a falha de lead';
   ASSERT ml.rota_do_aviso('falha', 'juntas [{"w":"x"}]') = c_dois, 'o aviso junto';
@@ -37,14 +37,14 @@ BEGIN
   det := '85 - Empresa - Melhorias (NodeOperationError)';
   ASSERT ml.rota_do_aviso('falha', det) = c_reg, 'a falha técnica isolada';
   ASSERT ml.rota_do_aviso('falha_voltou', det) = c_reg, 'a volta do que o Jean nunca soube';
-  ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Abrir') = c_dois, 'a que não se resolveu sozinha';
+  ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Abrir') = c_reg, 'a que não se resolveu sozinha';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 15 vezes, no nó Abrir') = c_reg, 'a que continua repetiu';
   ASSERT ml.rota_do_aviso('falha_voltou', det) = c_reg, 'a volta dela';
-  ASSERT (SELECT array_agg(evento ORDER BY id) = '{falha,falha_voltou,falha_voltou}' FROM ml.falhas_a_avisar), 'a fila das falhas';
+  ASSERT (SELECT array_agg(evento ORDER BY id) = '{falha,falha_voltou,falha_continua,falha_voltou}' FROM ml.falhas_a_avisar), 'a fila das falhas';
   -- A técnica que continua e passa a um nó que pode ter deixado alguém para trás (DEC-525): avisa uma vez mais.
   det := '98 - Site - Chat (NodeOperationError)';
   ASSERT ml.rota_do_aviso('falha', det || ' no nó Avisar o teto') = c_reg, 'a técnica do chat';
-  ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Avisar o teto') = c_dois, 'a do chat que continua';
+  ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Avisar o teto') = c_reg, 'a do chat que continua';
   ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_reg, 'a que passou a perder lead';
   ASSERT EXISTS (SELECT 1 FROM ml.falhas_a_avisar x WHERE x.detalhe = det || ' no nó Gravar o contato'), 'a que passou a perder lead ficou calada';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 12 vezes, no nó Gravar o contato') = c_reg, 'a que perde lead repetiu';

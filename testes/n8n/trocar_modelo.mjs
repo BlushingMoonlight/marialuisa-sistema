@@ -189,7 +189,7 @@ caso('o 30: o resultado da troca vai pelo WhatsApp e também por e-mail (DEC-341
   assert.deepEqual(liga(w30, 'Também por e-mail?', 1), []);
   assert.match(JSON.stringify(no(w30, 'Também por e-mail?').parameters), /\$\('Ver o canal'\)\.first\(\)\.json\.nos_dois === true/);
   // O WhatsApp que falha e o número fora do ar continuam mandando só o e-mail, uma vez.
-  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Mandar por e-mail']);
+  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Anotar a recusa']); assert.deepEqual(liga(w30, 'Anotar a recusa'), ['Mandar por e-mail']);
   assert.deepEqual(liga(w30, 'Pelo WhatsApp?', 1), ['Mandar por e-mail']);
   assert.deepEqual(liga(w30, 'Mandar por e-mail'), ['Anotar (e-mail)']);
 });

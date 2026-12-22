@@ -278,11 +278,28 @@ ficar 2 minutos sem outra, 10 no máximo; o 01 olha de 20 em 20 segundos e o 30 
 trás. A sozinha chega em até 2 minutos, com o texto de sempre. As que voltaram se juntam igual, em aviso separado. Com o banco fora na hora
 da falha, o aviso vai direto, sem esperar.
 
+**A falha só conta como avisada com o envio confirmado (DEC-550, trava 167):** o 01 pega um aviso por vez, sem marcar. O 30 marca quando um
+canal aceita, e o 01, quando o 30 volta bem. Sem confirmação, o aviso volta: 1, 2, 5, 10 e 20 minutos, e depois 30, até 48 vezes; no fim, fica
+no registro técnico. Enquanto ele espera, as falhas novas se juntam no aviso seguinte. A que continua e a que voltou entram na mesma fila, na
+mesma gravação que as marca; a que continua sai sozinha, com o texto dela.
+
+| O que aconteceu | A nova tentativa |
+| --- | --- |
+| Um canal aceitou | Nenhuma |
+| O 30 falhou antes de mandar, ou o WhatsApp recusou e o e-mail falhou | Pelos mesmos canais |
+| O WhatsApp pode ter saído (o tempo acabou) e o e-mail falhou | Só por e-mail, com a chave que não deixa repetir |
+| A execução caiu no meio (10 minutos sem resposta) | Só por e-mail, com a mesma chave |
+| O número dela está fora do ar | Por e-mail, e o WhatsApp junto do "o número voltou" |
+
 ```mermaid
 flowchart TD
   F["Uma falha: o workflow, o nó e o tipo"] --> E{"O que ela pode ter deixado para trás?"}
   E -->|"lead, mensagem, resposta, envio ou aviso"| J["Junta as da sequência: 2 minutos sem outra, 10 no máximo"]
   J --> W["Um aviso só, no WhatsApp do Jean e no e-mail, com essa frase"]
+  W --> C{"Um canal aceitou?"}
+  C -->|"sim"| M1["As falhas contam como avisadas"]
+  C -->|"não, ou sem resposta"| J2["Espera e tenta de novo, até 48 vezes"]
+  J2 --> W
   F -->|"o banco fora"| W
   E -->|"nada"| T["Só o e-mail e o registro técnico"]
   M["O 22 mandou uma mensagem"] --> R{"O que voltou?"}

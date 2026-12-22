@@ -66,7 +66,7 @@ caso('os seis passam pelo 25, e a falha segue o caminho de antes', () => {
   chamada('30 - Avisos - Avisar o Jean', 'Mandar pelo WhatsApp (25)', 'enviar_texto');
   assert.deepEqual(liga(w04, 'A Evolution respondeu?', 1), ['Sem resposta da Evolution']);
   const w30 = ler('30 - Avisos - Avisar o Jean');
-  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Mandar por e-mail']);
+  assert.deepEqual(liga(w30, 'Saiu pelo WhatsApp?', 1), ['Anotar a recusa']); assert.deepEqual(liga(w30, 'Anotar a recusa'), ['Mandar por e-mail']);
   const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)');
   assert.equal(no(w17, liga(w17, 'Saiu ao Jean?', 1)[0]).type, 'n8n-nodes-base.stopAndError');
 });

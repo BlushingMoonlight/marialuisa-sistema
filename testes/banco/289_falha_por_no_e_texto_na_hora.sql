@@ -36,7 +36,13 @@ END
 $t$;
 
 -- 3b. As falhas em sequência viram um aviso só, com os workflows e o que ficou para trás (DEC-540, trava 167).
-CREATE FUNCTION pg_temp.avisos(p_em interval) RETURNS jsonb LANGUAGE sql AS $f$ SELECT COALESCE(jsonb_agg(jsonb_build_object('evento', a.evento, 'itens', substring(a.detalhe FROM 8)::jsonb)), '[]') FROM ml.falhas_para_avisar(now() + p_em) a $f$;
+-- Desde a DEC-550, um aviso por rodada, que só conta com a confirmação: aqui, cada um é confirmado na hora.
+CREATE FUNCTION pg_temp.avisos(p_em interval) RETURNS jsonb LANGUAGE plpgsql AS $f$
+DECLARE r jsonb := '[]'; a record;
+BEGIN
+  LOOP SELECT * INTO a FROM ml.falhas_da_rodada(now() + p_em); IF a.evento IS NULL THEN RETURN r; END IF;
+    r := r || jsonb_build_object('evento', a.evento, 'itens', substring(a.detalhe FROM 8)::jsonb - 0); PERFORM ml.falhas_avisadas(a.detalhe); END LOOP;
+END $f$;
 DO $t$
 DECLARE r jsonb; i int := 0; x record; e text := 'NodeOperationError';
 BEGIN
