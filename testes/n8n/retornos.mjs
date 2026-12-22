@@ -30,7 +30,7 @@ caso('o 61: de meia em meia hora, o fim dos retornos e os retornos, sem guardar 
 caso('o 21 recebe a relação e lê o contexto do retorno', () => {
   assert.ok(no(w21, 'Receber o pedido').parameters.workflowInputs.values.some(v => v.name === 'relacao_id'));
   const l = no(w21, 'Ler o contexto').parameters;
-  assert.match(l.query, /WHEN \$3 = 'retorno' THEN ml\.contexto_do_retorno\(NULLIF\(\$4, ''\)::bigint\)/);
+  assert.match(l.query, /WHEN \$3 = 'retorno' THEN ml\.contexto_do_retorno\(NULLIF\(\$4::text, ''\)::bigint\)/);
   const r = new Function('$json', 'return ' + l.options.queryReplacement.slice(3, -2))({ modo: 'retorno', relacao_id: 5, mensagem_id: 'x', contato_id: 'y' });
   assert.deepEqual(r, ['', '', 'retorno', '5']);
 });
@@ -53,7 +53,7 @@ caso('o retorno da proposta pergunta se viu, sem negociar; o do "agora não", na
 });
 caso('o 21 grava o retorno pela ml.gravar_retorno, e com compromisso nada sai', () => {
   const g = no(w21, 'Gravar o retorno').parameters;
-  assert.match(g.query, /ml\.gravar_retorno\(NULLIF\(\$1, ''\)::bigint, CASE WHEN \$3 = 'true' THEN '' ELSE \$2 END\)/);
+  assert.match(g.query, /ml\.gravar_retorno\(NULLIF\(\$1::text, ''\)::bigint, CASE WHEN \$3 = 'true' THEN '' ELSE \$2 END\)/);
   assert.deepEqual(no(w21, 'Gravar o retorno').credentials, no(w21, 'Gravar a resposta').credentials);
   assert.match(no(w21, 'É retorno?').parameters.conditions.conditions[0].leftValue, /\['retorno', 'retomada'\]\.includes\(\$\('Montar o pedido'\)\.first\(\)\.json\.modo\)/);
 });

@@ -180,7 +180,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O sim forte ou fraco (DEC-154) e, na reação, a mensagem a que ela foi (DEC-155). O \"pode\" com o verbo (\"pode\n-- encerrar\") só confirma a ordem que espera daquele tipo; sem ela, vai à IA como ordem nova (DEC-326, DEC-318).\nSELECT CASE WHEN $3 = '' OR (ml.ordem_esperando()->>'comando') = ANY (string_to_array($3, ','))\n            THEN ml.confirmar_ultima_ordem(NULLIF($1, '')::boolean, NULLIF($2, ''))\n            ELSE jsonb_build_object('ok', false, 'motivo', 'pela_ia') END AS o;",
+        "query": "-- O sim forte ou fraco (DEC-154) e, na reação, a mensagem a que ela foi (DEC-155). O \"pode\" com o verbo (\"pode\n-- encerrar\") só confirma a ordem que espera daquele tipo; sem ela, vai à IA como ordem nova (DEC-326, DEC-318).\nSELECT CASE WHEN $3 = '' OR (ml.ordem_esperando()->>'comando') = ANY (string_to_array($3, ','))\n            THEN ml.confirmar_ultima_ordem(NULLIF($1::text, '')::boolean, NULLIF($2::text, ''))\n            ELSE jsonb_build_object('ok', false, 'motivo', 'pela_ia') END AS o;",
         "options": {
           "queryReplacement": "={{ [ String($('Ler a ordem').first().json.forte === true), String($('Ler a ordem').first().json.reacao_a || ''), String($('Ler a ordem').first().json.comandos || '') ] }}"
         }
@@ -483,7 +483,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A ml.guardar_ordem (sql/190) decide pelo catálogo e pelo banco se a ordem sai direta ou espera o \"pode\" (DEC-406,\n-- trava 116); desligadas as ordens diretas, é a ordem pendente de sempre (o \"esquecer\" pela ml.pedir_esquecer, DEC-142).\nSELECT ml.guardar_ordem($1, NULLIF($2, '')::jsonb, $3) AS o, $1 AS comando, $2 AS campos;",
+        "query": "-- A ml.guardar_ordem (sql/190) decide pelo catálogo e pelo banco se a ordem sai direta ou espera o \"pode\" (DEC-406,\n-- trava 116); desligadas as ordens diretas, é a ordem pendente de sempre (o \"esquecer\" pela ml.pedir_esquecer, DEC-142).\nSELECT ml.guardar_ordem($1, NULLIF($2::text, '')::jsonb, $3) AS o, $1 AS comando, $2 AS campos;",
         "options": {
           "queryReplacement": "={{ [ $json.comando, $json.campos, String($('Ler a ordem').first().json.texto || '').slice(0, 2000) ] }}"
         }
@@ -1079,7 +1079,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A ordem direta que falhou ou não mudou nada fica sem efeito e não se desfaz (ml.anotar_ordem_direta, trava 119); o\n-- workflow chamado que deu erro antes de chegar aqui conta como não feito (S1 do #243).\nSELECT s.r, CASE WHEN $3 <> '' THEN ml.anotar_ordem_direta($3, CASE WHEN $4 = 'true' THEN '{\"feito\": false}'::jsonb ELSE s.r END) ELSE false END AS desfazivel\nFROM (SELECT ml.resultado_do_comando(NULLIF($1, '')::bigint, $2) AS r) s;",
+        "query": "-- A ordem direta que falhou ou não mudou nada fica sem efeito e não se desfaz (ml.anotar_ordem_direta, trava 119); o\n-- workflow chamado que deu erro antes de chegar aqui conta como não feito (S1 do #243).\nSELECT s.r, CASE WHEN $3 <> '' THEN ml.anotar_ordem_direta($3, CASE WHEN $4 = 'true' THEN '{\"feito\": false}'::jsonb ELSE s.r END) ELSE false END AS desfazivel\nFROM (SELECT ml.resultado_do_comando(NULLIF($1::text, '')::bigint, $2) AS r) s;",
         "options": {
           "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto), (() => {\n  // O 12 anota o ajuste com o nome da ação (o soltar, o tirar a marca, o trocar o briefing, o soltar a conversa;\n  // DEC-371): o resultado se busca por ele; as outras ordens do 12 (retomar, encerrar), como pausar_missao.\n  const p = $('Marcar o ponto').first().json; let a = '';\n  try { a = String(JSON.parse(p.pedido || '{}').acao || ''); } catch (x) { a = ''; }\n  if (String(p.comando) === '12' && ['soltar_mensagem', 'tirar_marca', 'trocar_briefing', 'soltar_conversa'].includes(a)) return a;\n  return ({ '10': 'criar_missao', '11': 'aprovar_lote', '12': 'pausar_missao', '13': 'parar_tudo', '15': 'mudar_avisos', '16': 'nao_responder', '14': 'pedir_parecer', '19': 'mudar_janela', '50': 'lembrete', '54': 'esquecer', '60': 'atualizar_crm', '73': 'liberar_contato' })[$('Marcar o ponto').first().json.comando];\n})(), String($('Marcar o ponto').first().json.ordem_id || ''), String(!!$json.error) ] }}"
         }
@@ -1367,7 +1367,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT a AS achado, CASE WHEN (a->>'ok')::boolean THEN ml.ler_conversa((a->>'contato_id')::bigint) END AS conversa, ml.ler_estado() AS estado, ml.conversa_com_jean(true) AS memoria FROM ml.contato_da_leitura(NULLIF($1, '')::bigint, NULLIF($2, '')) AS a;",
+        "query": "SELECT a AS achado, CASE WHEN (a->>'ok')::boolean THEN ml.ler_conversa((a->>'contato_id')::bigint) END AS conversa, ml.ler_estado() AS estado, ml.conversa_com_jean(true) AS memoria FROM ml.contato_da_leitura(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')) AS a;",
         "options": {
           "queryReplacement": "={{ [ $json.contato_id || '', $json.pessoa || '' ] }}"
         }
@@ -1520,7 +1520,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.envios_da_ordem(NULLIF($1, '')::bigint) AS e;",
+        "query": "SELECT ml.envios_da_ordem(NULLIF($1::text, '')::bigint) AS e;",
         "options": {
           "queryReplacement": "={{ [ String($('Marcar o ponto').first().json.ponto) ] }}"
         }
@@ -1654,7 +1654,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.guardar_busca($1, $2, NULLIF($3, '')::jsonb) AS b;",
+        "query": "SELECT ml.guardar_busca($1, $2, NULLIF($3::text, '')::jsonb) AS b;",
         "options": {
           "queryReplacement": "={{ [ $('Buscar?').first().json.termo, $('Buscar?').first().json.cidade, JSON.stringify(Array.isArray($json.itens) ? $json.itens : []) ] }}"
         }
@@ -1724,7 +1724,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.preparar_prospeccao(NULLIF($1, '')::int, $2, $3, NULLIF($4, '')::boolean) AS p;",
+        "query": "SELECT ml.preparar_prospeccao(NULLIF($1::text, '')::int, $2, $3, NULLIF($4::text, '')::boolean) AS p;",
         "options": {
           "queryReplacement": "={{ (c => [ String(parseInt(c.quantos, 10) || 30), String(c.negocio || ''), String(c.nicho || ''), String(c.proximas === true || c.proximas === 'true') ])(JSON.parse($json.campos || '{}')) }}"
         }
@@ -1910,7 +1910,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.juntar_pedacos(NULLIF($1, '')::bigint) AS j;",
+        "query": "SELECT ml.juntar_pedacos(NULLIF($1::text, '')::bigint) AS j;",
         "options": {
           "queryReplacement": "={{ [ String($('Guardar o pedaço').first().json.pedaco) ] }}"
         }
@@ -2409,7 +2409,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A última mensagem ao Jean, sem o texto: se era um \"Pode?\" de uma ordem guardada de verdade (as recusas do \"Pedir o pode\"\n-- não contam) e o id dela na Evolution, para a reação valer só nela (DEC-154, DEC-155).\n-- E a mensagem na conversa recente com o Jean, com o tipo (DEC-318, trava 100).\n-- E a pergunta com opções, só os itens, para a resposta valer só para ela e por 15 minutos (trava 117, DEC-415).\nSELECT ml.anotar_ao_jean(NULLIF($1, '')::boolean, NULLIF($2, '')), ml.anotar_conversa_jean('maria', $3, $4, NULLIF($5, '')::bigint),\n  ml.guardar_pergunta_de_ordem(NULLIF($6, '')::jsonb);",
+        "query": "-- A última mensagem ao Jean, sem o texto: se era um \"Pode?\" de uma ordem guardada de verdade (as recusas do \"Pedir o pode\"\n-- não contam) e o id dela na Evolution, para a reação valer só nela (DEC-154, DEC-155).\n-- E a mensagem na conversa recente com o Jean, com o tipo (DEC-318, trava 100).\n-- E a pergunta com opções, só os itens, para a resposta valer só para ela e por 15 minutos (trava 117, DEC-415).\nSELECT ml.anotar_ao_jean(NULLIF($1::text, '')::boolean, NULLIF($2::text, '')), ml.anotar_conversa_jean('maria', $3, $4, NULLIF($5::text, '')::bigint),\n  ml.guardar_pergunta_de_ordem(NULLIF($6::text, '')::jsonb);",
         "options": {
           "queryReplacement": "={{ [ String(($('Pedir o pode').isExecuted && (($('Guardar a ordem').first().json.o || {}).ok === true)) || ($('Conferir o pode').isExecuted && ['perguntar_de_novo', 'so_sim_forte'].includes(($('Conferir o pode').first().json.o || {}).motivo)) || ($('Pedir para tirar o material').isExecuted && (($('Pedir para tirar o material').first().json.o || {}).ok === true)) || ($('Pedir o pode da resposta oficial').isExecuted && (($('Pedir o pode da resposta oficial').first().json.o || {}).ok === true))), String((($json.key || {}).id) || '').slice(0, 100), String($('Tirar os sinais').first().json.tipo || 'outra'), String($('Tirar os sinais').first().json.texto || ''), String($('Tirar os sinais').first().json.contato_id || ''), ($('Entender a ordem').isExecuted && Array.isArray($('Entender a ordem').first().json.pergunta_opcoes)) ? JSON.stringify($('Entender a ordem').first().json.pergunta_opcoes) : '' ] }}"
         }
@@ -2466,7 +2466,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.ler_crm(NULLIF($1, ''), NULLIF($2, '')) AS crm;",
+        "query": "SELECT ml.ler_crm(NULLIF($1::text, ''), NULLIF($2::text, '')) AS crm;",
         "options": {
           "queryReplacement": "={{ [ String($json.negocio || ''), String($json.pessoa || '') ] }}"
         }
@@ -2593,7 +2593,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O \"tira o material N\" espera o \"pode\" (trava 29, DEC-199).\nSELECT ml.pedir_tirar_material(NULLIF($1, '')::bigint) AS o;",
+        "query": "-- O \"tira o material N\" espera o \"pode\" (trava 29, DEC-199).\nSELECT ml.pedir_tirar_material(NULLIF($1::text, '')::bigint) AS o;",
         "options": {
           "queryReplacement": "={{ [ String($json.material_id) ] }}"
         }
@@ -2650,7 +2650,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do \"pode\": o material sai da biblioteca e da fila (DEC-199).\nSELECT ml.tirar_material((NULLIF($1, '')::jsonb->>'material_id')::bigint) AS t;",
+        "query": "-- Depois do \"pode\": o material sai da biblioteca e da fila (DEC-199).\nSELECT ml.tirar_material((NULLIF($1::text, '')::jsonb->>'material_id')::bigint) AS t;",
         "options": {
           "queryReplacement": "={{ [ $('Marcar o ponto').first().json.pedido ] }}"
         }
@@ -2720,7 +2720,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A resposta do Jean a uma escalada espera o \"pode\" (trava 29, DEC-227): libera só aquele contato.\n-- Com o modo (DEC-470): soltar ou responder a retida; vazio, o \"libera\" de sempre.\nSELECT ml.pedir_liberar_contato(NULLIF($1, '')::bigint, $2, $3) AS o;",
+        "query": "-- A resposta do Jean a uma escalada espera o \"pode\" (trava 29, DEC-227): libera só aquele contato.\n-- Com o modo (DEC-470): soltar ou responder a retida; vazio, o \"libera\" de sempre.\nSELECT ml.pedir_liberar_contato(NULLIF($1::text, '')::bigint, $2, $3) AS o;",
         "options": {
           "queryReplacement": "={{ [ String($json.escalada_id), String($json.orientacao || ''), ['soltar', 'responder'].includes($json.modo) ? $json.modo : '' ] }}"
         }
@@ -2938,7 +2938,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do \"pode\" (trava 29): a mesma função do comando 81, que confere tudo de novo (DEC-256, DEC-259).\n-- A ordem direta que não mudou nada fica sem efeito (S1 do #243): o desfazer não a pega.\nSELECT s.t, CASE WHEN $2 <> '' AND NOT COALESCE((s.t->>'ok')::boolean, false) THEN ml.anotar_ordem_direta($2, '{\"feito\": false}'::jsonb) END AS anotada\nFROM (SELECT ml.mudar_touch_point(NULLIF($1, '')::jsonb) AS t) s;",
+        "query": "-- Depois do \"pode\" (trava 29): a mesma função do comando 81, que confere tudo de novo (DEC-256, DEC-259).\n-- A ordem direta que não mudou nada fica sem efeito (S1 do #243): o desfazer não a pega.\nSELECT s.t, CASE WHEN $2 <> '' AND NOT COALESCE((s.t->>'ok')::boolean, false) THEN ml.anotar_ordem_direta($2, '{\"feito\": false}'::jsonb) END AS anotada\nFROM (SELECT ml.mudar_touch_point(NULLIF($1::text, '')::jsonb) AS t) s;",
         "options": {
           "queryReplacement": "={{ [ $json.pedido, $('Marcar o ponto').isExecuted ? String($('Marcar o ponto').first().json.ordem_id || '') : '' ] }}"
         }
@@ -3977,7 +3977,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A frase do Jean sobre a mesma pessoa (DEC-452, trava 133): o banco confere o touch point e o número do Jean, e só\n-- junta, recusa ou desfaz pelo que ele disse.\nSELECT CASE $1\n  WHEN 'e_a_mesma' THEN ml.mesma_pessoa_responder($2, NULLIF($3, '')::bigint, 'e_a_mesma')\n  WHEN 'nao_e' THEN ml.mesma_pessoa_responder($2, NULLIF($3, '')::bigint, 'nao_e')\n  WHEN 'desfazer' THEN ml.mesma_pessoa_desfazer($2, NULLIF($4, '')::bigint)\n  WHEN 'jean_conta' THEN ml.mesma_pessoa_jean_conta_frase($2, $5, $6, $7)\nEND AS o, $1 AS tipo;",
+        "query": "-- A frase do Jean sobre a mesma pessoa (DEC-452, trava 133): o banco confere o touch point e o número do Jean, e só\n-- junta, recusa ou desfaz pelo que ele disse.\nSELECT CASE $1\n  WHEN 'e_a_mesma' THEN ml.mesma_pessoa_responder($2, NULLIF($3::text, '')::bigint, 'e_a_mesma')\n  WHEN 'nao_e' THEN ml.mesma_pessoa_responder($2, NULLIF($3::text, '')::bigint, 'nao_e')\n  WHEN 'desfazer' THEN ml.mesma_pessoa_desfazer($2, NULLIF($4::text, '')::bigint)\n  WHEN 'jean_conta' THEN ml.mesma_pessoa_jean_conta_frase($2, $5, $6, $7)\nEND AS o, $1 AS tipo;",
         "options": {
           "queryReplacement": "={{ [ $json.tipo, $json.quem, $json.sugestao_id, $json.juncao_id, $json.final, $json.pessoa, $json.marca ] }}"
         }
@@ -4118,7 +4118,7 @@
       "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O resumo do painel (DEC-495, DEC-499; trava 70): a mesma porta da TV, numa leitura só, que não grava nada. Pela lista\n-- fixa, a conversa pendente vem antes; desligado, nada sai. Até 10 segundos (seção 7 do fluxo).\nSET LOCAL statement_timeout = '10s';\nSELECT ml.painel_whatsapp(NULLIF($1, '')::boolean) AS p;",
+        "query": "-- O resumo do painel (DEC-495, DEC-499; trava 70): a mesma porta da TV, numa leitura só, que não grava nada. Pela lista\n-- fixa, a conversa pendente vem antes; desligado, nada sai. Até 10 segundos (seção 7 do fluxo).\nSET LOCAL statement_timeout = '10s';\nSELECT ml.painel_whatsapp(NULLIF($1::text, '')::boolean) AS p;",
         "options": {
           "queryBatching": "transaction",
           "queryReplacement": "={{ [ $json.pela === 'lista' ? 'true' : 'false' ] }}"
@@ -4373,7 +4373,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Tirar ou publicar uma resposta \"pra todos\" espera o \"pode\" (trava 29, DEC-507); o publicar confere o texto e o\n-- devolve como vai ao arquivo público.\nSELECT CASE WHEN $1 = 'publicar_resposta_oficial' THEN ml.pedir_publicar_resposta_oficial(NULLIF($2, '')::bigint, NULLIF($3, ''))\n            ELSE ml.pedir_tirar_resposta_oficial(NULLIF($2, '')::bigint) END AS o;",
+        "query": "-- Tirar ou publicar uma resposta \"pra todos\" espera o \"pode\" (trava 29, DEC-507); o publicar confere o texto e o\n-- devolve como vai ao arquivo público.\nSELECT CASE WHEN $1 = 'publicar_resposta_oficial' THEN ml.pedir_publicar_resposta_oficial(NULLIF($2::text, '')::bigint, NULLIF($3::text, ''))\n            ELSE ml.pedir_tirar_resposta_oficial(NULLIF($2::text, '')::bigint) END AS o;",
         "options": {
           "queryReplacement": "={{ [ $json.acao, String($json.resposta_id), String($json.texto_novo || '') ] }}"
         }
@@ -4443,7 +4443,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Depois do \"pode\" (DEC-507): publicar grava o texto exato que o Jean leu; tirar apaga a que nunca foi tentada ou\n-- marca o pedido, que o 99 resolve.\nSELECT CASE WHEN x.j->>'acao' = 'publicar' THEN ml.publicar_resposta_oficial((x.j->>'resposta_id')::bigint, x.j->>'texto')\n            WHEN x.j->>'acao' = 'tirar' THEN ml.tirar_resposta_oficial((x.j->>'resposta_id')::bigint) END AS t\nFROM (SELECT NULLIF($1, '')::jsonb AS j) x;",
+        "query": "-- Depois do \"pode\" (DEC-507): publicar grava o texto exato que o Jean leu; tirar apaga a que nunca foi tentada ou\n-- marca o pedido, que o 99 resolve.\nSELECT CASE WHEN x.j->>'acao' = 'publicar' THEN ml.publicar_resposta_oficial((x.j->>'resposta_id')::bigint, x.j->>'texto')\n            WHEN x.j->>'acao' = 'tirar' THEN ml.tirar_resposta_oficial((x.j->>'resposta_id')::bigint) END AS t\nFROM (SELECT NULLIF($1::text, '')::jsonb AS j) x;",
         "options": {
           "queryReplacement": "={{ [ $('Marcar o ponto').first().json.pedido ] }}"
         }
