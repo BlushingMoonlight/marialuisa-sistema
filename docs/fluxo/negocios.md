@@ -93,7 +93,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir, com os fatos do conhecimento da RXSync (DEC-503), desligado até o "pode" do Jean |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
@@ -284,7 +284,7 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | quando houver o texto (Q-150) | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | a construir, desligado até o "pode" do Jean (DEC-503) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
@@ -1148,7 +1148,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, só com o texto do conhecimento da RXSync; o texto ainda não existe (Q-150) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
@@ -1920,8 +1920,6 @@ flowchart TD
 
 ## Questões abertas para o Jean
 
-- **Q-150:** o texto do lembrete de indicação no check-in do 30º dia (seção 3.14, DEC-397), que não existe no manual
-  nem no conhecimento da RXSync; a sugestão está na Q-150 de [`questoes-abertas.md`](../questoes-abertas.md).
 - A AVX prospecta só empresas, só pelo `avx.prospeccao` e só nos nichos dela (DEC-462, que substitui a DEC-336), e o
   ramo da AVX saiu do 94 (DEC-337).
 
