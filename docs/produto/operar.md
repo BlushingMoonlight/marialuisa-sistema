@@ -122,7 +122,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 
 ## 5. O que chega para você e o que fazer
 
-Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309.
+Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309, DEC-536.
 
 **WhatsApp (negócio).** Todo aviso diz de que empresa e de quem é, a frase da pessoa (texto de terceiro) e o que decidir
 (trava 76).
@@ -141,7 +141,8 @@ Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309.
 
 **Técnico: registro técnico.** Uma Issue por problema no GitHub do `marialuisa-sistema`, com a etiqueta "registro
 técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entra aqui, e só aqui, a falha
-técnica isolada, que se resolve sozinha. O que é alarme (a lista abaixo) também fica guardado no registro, mas chega a você.
+técnica isolada, que se resolve sozinha; se ainda se repete 6 horas depois, vira alarme. Parte do que é alarme (a lista abaixo)
+também fica guardada no registro, mas chega a você.
 
 **Alarmes por e-mail e WhatsApp, uma vez, e outra quando volta** (DEC-536): o número dela caiu, voltou ou foi trocado; o teto
 de verba; a IA parada; o banco fora; a mensagem que não saiu; a falha que pode ter deixado alguém para trás. A tabela inteira:
