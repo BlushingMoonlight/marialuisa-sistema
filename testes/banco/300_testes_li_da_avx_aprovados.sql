@@ -36,13 +36,16 @@ BEGIN
   ASSERT (r->>'ok')::boolean, 'a missão de teste não abriu: ' || r::text;
   m := (r->>'missao_id')::bigint;
   UPDATE ml.lotes SET liberado = true WHERE missao_id = m;
-  UPDATE ml.relacoes SET retorno_em = '2027-01-11 09:00-03' WHERE contato_id IN (SELECT id FROM ml.contatos WHERE missao_id = m);
+  WITH p AS (INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal)
+    VALUES (encode(sha256('p300b'::bytea), 'hex'), 'Construtora Inventada', 'empresa', 'pesquisa', 'teste', 'teste') RETURNING id)
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, retorno_em) SELECT id, 'venda_avx', 'contatado', '2027-01-11 09:00-03' FROM p;
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = m;
   UPDATE ml.cerca SET estado = 'pausada', pausada_por = 'jean' WHERE id;
   PERFORM set_config('teste.missao', m::text, true);
   PERFORM set_config('teste.msg', (SELECT x.id::text FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
     WHERE k.missao_id = m AND x.direcao = 'saida' AND x.estado = 'na_fila' LIMIT 1), true);
   ASSERT current_setting('teste.msg') <> '', 'o teste precisa da abertura na fila';
+  ASSERT EXISTS (SELECT 1 FROM ml.relacoes WHERE retorno_em = '2027-01-11 09:00-03'), 'o teste precisa do retorno marcado';
   ASSERT EXISTS (SELECT 1 FROM ml.cerca WHERE estado = 'pausada' AND pausada_por = 'jean'), 'o teste precisa da cerca pausada';
 END
 $t$;
