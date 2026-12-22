@@ -22,7 +22,7 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 **Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
 (a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026; saiu na DEC-382 e na DEC-394) e o 22 (este fechamento). O
 que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
-11, 13, 14, 16, 17c e 19. Um touch point continua a construir: o `rxsync.indicacao` (o PR 17c); o `jean.tudo` foi
+11, 13, 14, 16, 17c e 19. O `rxsync.indicacao` ficou construído e desligado em 22/12/2026 (DEC-543); o `jean.tudo` foi
 construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
 o Jean faz à mão fica nos documentos; a lista é a saas-standards#88.
 
@@ -250,7 +250,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat construído e desligado (`sql/094`, DEC-284) |
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 7.7) | construído e desligado (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, a construir |
+| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o link de indicação só liga com o PR 17c (seção 7.14) | o check-in construído e desligado (DEC-266); a indicação, construída e desligada (DEC-543) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.ficha` · `avx.retomada` | AVX | a ficha de concierge e a retomada | construído e desligado (DEC-267) |
