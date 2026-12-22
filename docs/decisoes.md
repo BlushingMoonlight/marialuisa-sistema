@@ -9,15 +9,18 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-514 — A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora
 
-22/12/2026. Pedido do Jean: em 21/12 o workflow 90 falhou 30 vezes, e o aviso foi só por e-mail. `sql/263`, workflow 01;
-a exceção da trava 83 (muda, só nisto, a DEC-300); teste `testes/banco/263_falha_que_perde_lead_no_whatsapp.sql`.
+22/12/2026. Pedido do Jean: em 21/12 o workflow 90 falhou 30 vezes, e o aviso foi só por e-mail. `sql/263`, workflow 30;
+a exceção da trava 83 (muda, só nisto, a DEC-300 e a DEC-309); testes `testes/banco/263_falha_que_perde_lead_no_whatsapp.sql` e
+`testes/n8n/avisos_de_negocio.mjs`.
 
 - **Quais:** a falha do 90, do 92, do 93, do 95 e do 98 (por onde o lead entra), do 94 (a saída ao negócio) e do 22 (o
   envio da fila) vai ao WhatsApp do Jean e também por e-mail, pelo caminho do 30 que já existe. As outras falhas e os
   outros alarmes continuam só por e-mail.
 - **Quantas:** uma vez por falha aberta, o lembrete de 6 em 6 horas se ela se repetir e o aviso de que voltou. Com o
   número dela fora do ar, só o e-mail.
-- **O que diz:** o workflow, o tipo do erro, o nó e que um lead pode não ter chegado; nunca dado de contato.
+- **O que diz:** o workflow, o tipo do erro, o nó e, na falha nova, que um lead pode não ter chegado; nunca dado de contato.
+- **No 30:** com o `geral.avisos_de_negocio` ligado, o "Vai agora?" deixa passar também o aviso técnico com `nos_dois`
+  (só o desta lista fechada); o registro técnico guarda a mesma linha, e o resto do técnico continua só nele e no e-mail.
 
 ## DEC-513 — O evento que chega atrasado não abre outra conversa com quem já foi procurado
 
