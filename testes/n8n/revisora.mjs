@@ -84,7 +84,7 @@ caso('o 24: as ligações, o juiz e a reescrita pelo 06, e ele chama a si mesmo'
   assert.equal(no(w24, 'Perguntar ao juiz (06)').parameters.workflowInputs.value.papel, 'revisora');
   assert.equal(no(w24, 'Pedir a reescrita (06)').parameters.workflowInputs.value.papel, 'maria');
   assert.equal(no(w24, 'Revisar de novo (24)').parameters.workflowId.value, 'nome:24 - Conversas - Revisar a resposta');
-  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.revisar_codigo\(/);
+  assert.match(no(w24, 'Conferir as regras fixas').parameters.query, /ml\.revisar_resposta\(/);
   const reg = no(w24, 'Registrar o veredito');
   assert.match(reg.parameters.query, /ml\.registrar_revisao\(/);
   assert.ok(!reg.onError || reg.onError === 'stopWorkflow', 'a gravação do veredito não pode seguir com o erro (trava 65)');

@@ -290,6 +290,11 @@ BEGIN
   v_t := regexp_replace(regexp_replace(v_t, '\mmim (?=(cham|lig|procur|mand|deix)[a-z]+)', 'me ', 'g'), '\m(vcs|cês|ces)\M', 'voces', 'g');
   -- "Não esqueçam meu contato" é o contrário do pedido.
   v_t := regexp_replace(v_t, '\m(nao|nem) (vao |podem? )?(se )?(esquec|apag|remov|delet|exclu|tir|cancel|perc|perd|descart|risc)[a-z]*( d[eo])?(?=( (o|a|os|as))? (meus?|minhas?) )', 'guardem', 'g');
+  -- "Não tenho interesse em receber ligações", "sem interesse em contato", "não me interessa ser contatado": o mesmo que
+  -- "não quero", só quando o que vem depois é ser chamada ("não tenho interesse em cortina" fica como está).
+  v_t := regexp_replace(v_t, '\m((nao|nem|nunca) (tenho|temos|ha|tem|vejo) ((mais|nenhum|o|menor|qualquer|muito) ){0,3}interesse|sem ((mais|nenhum|o|menor|qualquer|muito) ){0,2}interesse|(nao|nem) (me|nos) interessa( mais)?|(nao|nem) (estou|to|tou|estamos|fiquei) (mais )?interessad[oa]s?) ((em|de|por|no|na|nos|nas) )?(mais )?(?=((que )?((' || c_quem || ') )?me ' || c_v
+    || '|que ((' || c_quem || ') )?entr(e|em) em contato|(ser|sermos) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s?(?! (de|pel[oa]s?)\M)|(receber|ter) ((mais|nenhuma?|qualquer|o|a|os|as|um|uma|seu|sua|suas|tipo|de|novos?|novas?|outros?|outras?) ){0,3}('
+    || c_canal || '|contatos?|retornos?|chamadas?|propagandas?|ofertas?|nada)|(falar|conversar) (mais )?com (ninguem|voces|a equipe|vendedor[a-z]*)|((mais|nenhuma?|qualquer|seu|sua|tipo|de) ){0,3}(contatos?|ligacao|ligacoes|telefonemas?|retornos?)(?! (com|eletric|sec|visual|magnetic|na|no|de|da|do)))\M)', 'nao quero ', 'g');
   v_orig := btrim(regexp_replace(v_t, '[^a-z0-9]+', ' ', 'g'));
   IF v_orig = '' THEN RETURN 'nada'; END IF;
   -- A palavra sozinha ("pare", "chega", "sair"): só vale quando é a mensagem inteira (o "x" na frente a desfaz).
@@ -327,6 +332,10 @@ BEGIN
       s := regexp_replace(s, ' nao me (incomoda|perturba)(?=m? )', ' tudo bem', 'g');
     END IF;
     s := regexp_replace(s, ' (incomodad|perturbad|procurad|chamad)[oa]s?(?= (pel[oa]s?|com|por) ((o|a|os|as|um|uma|esse|essa|tanto|tanta|muito|muita) )*(barulhos?|ruidos?|claridade|sol|calor|vizinh[oa]s?|poeira|cachorros?|mosquitos?|vento|gente na rua|' || c_casa || ') )', ' cansada', 'g');
+    -- "Não quero ser incomodado enquanto durmo, dá pra silenciar a campainha?": é do aparelho, só com ele e o silenciar na mensagem.
+    IF ' ' || v_orig || ' ' ~ (' ' || c_casa || ' ') AND ' ' || v_orig ~ ' (silenci|mut(a|e|o)|desativ|deslig|bloquei|abaix|cal(a|e|ar)\M|sem (som|barulho|tocar)|nao toc|modo )' THEN
+      s := regexp_replace(s, ' (incomodad|perturbad|importunad|acordad)[oa]s?(?= (enquanto|quando|na hora|durante|dormindo|de noite|a noite|de madrugada) )', ' cansada', 'g');
+    END IF;
     -- O jeito de falar: "me chame de senhora", "me chama a atenção", "me tira uma dúvida".
     s := regexp_replace(s, ' me cham[a-z]+(?= de (?!(novo|volta|jeito|forma|maneira|madrugada|manha|tarde|noite|dia|graca|segunda|terca|quarta|quinta|sexta|sabado|domingo)\M))', ' tratar', 'g');
     s := regexp_replace(s, ' (me )?cham[a-z]+(?= ((a|muito|muita|tanto|tanta|mais) ){0,2}atencao )', ' destaca', 'g');
@@ -378,8 +387,6 @@ BEGIN
   v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo) (mais )?(falar|conversar) (mais )?com (ninguem|voces|vcs|a equipe|vendedor[a-z]*)(?= )', ' pedido', 'g');
   -- "Não quero ser chamada", "prefiro não ser contatada".
   v_resto := regexp_replace(v_resto, ' ' || c_nao || ' ' || c_meio || '(ser|serem|seja|fosse) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s?(?! de)(?= )', ' pedido', 'g');
-  -- "Não tenho interesse em ser contatada", "sem interesse em ser procurado".
-  v_resto := regexp_replace(v_resto, ' (' || c_nao || ' (tenho|temos|ha|tem|vejo)|sem) ((mais|nenhum|o|menor|qualquer|muito) ){0,3}interesse (em|de) (mais )?(ser|sermos) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s?(?! de)(?= )', ' pedido', 'g');
   -- "Não entrem em contato", "não precisa retornar", "não precisa dar retorno".
   v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(me )?((entr(ar|e|em|ando)|entra|fa(z|zer|ca|cam)|ter|manter|mantenham) (mais )?(em )?contato|(dar|deem|dando) (mais )?(um )?retorno|retorn(ar|em|e)( (o|a|meu|minha) (contato|ligacao))?)(?= )', ' pedido', 'g');
   -- "Apaguem meu número", "cancela o contato", "dispenso o contato".
@@ -434,7 +441,7 @@ BEGIN
   END LOOP;
   -- O que torna o pedido firme: "nunca", "nem de dia", "desisti", "já fechei com outra", "a toda hora".
   v_firme := v_todo ~ ' (nunca|jamais|de jeito nenhum|de forma alguma|em hipotese alguma|em hipotese nenhuma|desisti|perdi o interesse|nem (hoje|amanha|nunca|(de|a|por|no|na) [a-z]+)) '
-    OR v_todo ~ ' (nao tenho|sem|nao ha|perdi|acabou) (mais )?(o )?interesse (?!em (mais )?(ser|sermos) )| ja (fechei|contratei|comprei|resolvi) | nao quero mais (nada|saber|o projeto|o orcamento) ';
+    OR v_todo ~ ' (nao tenho|sem|nao ha|perdi|acabou) (mais )?(o )?interesse | ja (fechei|contratei|comprei|resolvi) | nao quero mais (nada|saber|o projeto|o orcamento) ';
 
   -- A DECISÃO.
   IF v_pare THEN RETURN CASE WHEN v_convite OR (v_hora AND NOT v_firme) THEN 'duvida' ELSE 'parar' END; END IF;

@@ -183,11 +183,18 @@ BEGIN
       'não tenho interesse em ser contatado', 'Não tenho interesse em ser contatada por vocês',
       'não tenho mais interesse em ser procurada', 'sem interesse em ser contatada, obrigada',
       'não tenho nenhum interesse em ser contactado', 'não perturbe', 'Não perturbe, por favor', 'não perturbem mais',
-      'Oi, favor não perturbar', 'não incomodem'] LOOP
+      'Oi, favor não perturbar', 'não incomodem',
+      'não tenho interesse em receber ligações', 'não tenho interesse em receber contato', 'Não tenho interesse em que me liguem',
+      'sem interesse em contato', 'não me interessa ser contatado', 'Sem interesse em receber contato, obrigado',
+      'não tenho o menor interesse em receber mensagens de vocês', 'não temos interesse em que a equipe me ligue',
+      'não estou interessada em receber ligação', 'não me interessa receber ligações', 'não tenho interesse em falar com vocês',
+      'não tenho mais interesse em contato', 'não tenho interesse em ligações', 'gostei da sala, mas não tenho interesse em que me procurem'] LOOP
     ASSERT ml.chat_site_ler_pedido(f) = 'parar', 'o pedido claro: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
   END LOOP;
   -- A dúvida, ou o pedido com convite.
-  FOREACH f IN ARRAY ARRAY['vou pensar, não me procurem por enquanto', 'não me chamem, eu entro em contato',
+  FOREACH f IN ARRAY ARRAY['a sala ficou linda, mas não quero ser incomodada enquanto trabalho', 'não quero ser incomodado enquanto durmo',
+      'não tenho interesse em receber ligação, só por e-mail', 'não quero ser incomodada por vocês, e dá pra silenciar a campainha?',
+      'vou pensar, não me procurem por enquanto', 'não me chamem, eu entro em contato',
       'não me mande mensagem antes das 10',
       'não precisa ligar', 'não quero que me liguem a toda hora', 'não me mande mais mensagem, me ligue',
       'não quero mensagem no zap, só por e-mail', 'Não me escrevam mais, eu chamo vocês', 'não precisa chamar',
@@ -270,7 +277,12 @@ BEGIN
       'a cena de cinema não chama a luz',
       'o interfone tem modo não perturbe?', 'quero um botão de não perturbe no quarto', 'tem o modo: não perturbe',
       'a claridade não perturba', 'não tenho interesse em cortina', 'não tenho interesse na sauna, só na sala',
-      'não tenho interesse em ser dono de alexa'] LOOP
+      'não tenho interesse em ser dono de alexa',
+      'não quero ser incomodado enquanto durmo, dá pra silenciar a campainha?',
+      'Dá para desligar o interfone? Não quero ser incomodada quando estou dormindo',
+      'não tenho interesse em contato com fio aparente', 'não me interessa receber visita com a casa bagunçada',
+      'não tenho interesse em sensor de contato', 'não me interessa som na cozinha', 'sem interesse em piscina',
+      'não tenho interesse em receber aviso da câmera', 'tenho interesse em receber contato', 'me interessa receber ligações'] LOOP
     ASSERT ml.chat_site_ler_pedido(f) IN ('nada', 'convite'), 'a casa, a conversa e o convite: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
   END LOOP;
   ASSERT ml.chat_site_ler_pedido('') = 'nada' AND ml.chat_site_ler_pedido(NULL) = 'nada', 'o texto vazio';
