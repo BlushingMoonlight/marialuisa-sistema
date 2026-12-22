@@ -1787,7 +1787,7 @@ flowchart TD
   DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
   "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
   (DEC-372).
-- **A frase de espera nunca sai para mensagem automática:** a `ml.esperas_das_retidas` pula a escalada retida cuja
+- **A frase de espera nunca sai para mensagem automática:** a `ml.retidas_para_lembrar` (DEC-517) pula a escalada retida cuja
   mensagem é automática (marcada ou com o texto pronto) e a do contato marcado como robô; a escalada fica decidida,
   sem mensagem. Vale também para as escaladas abertas antes do conserto.
 - **Mensagens do Jean:** nenhuma nova; ele deixa de receber o aviso e a escalada dessas mensagens.

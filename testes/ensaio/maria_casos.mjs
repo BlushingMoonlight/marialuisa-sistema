@@ -1065,4 +1065,52 @@ export async function casos(c) {
     exigir(!m.sql('SELECT 1 AS x FROM ml.escaladas WHERE contato_id = $1', [kc]).length, 'abriu escalada');
     semFalha(k);
   });
+
+  // O caso de 22/12/2026 (DEC-517, trava 152): a abertura falou do nosso site, a pessoa perguntou "Que site?" e a Revisora
+  // segurou a resposta certa. Sai na hora o fato do manual, nunca "vou confirmar"; e a apresentação errada sai consertada.
+  await caso('que site?: a resposta retida dá lugar ao fato do manual, e a apresentação sai certa (DEC-517)', async k => {
+    m.ajustar('2027-01-15T13:00:00Z');   // sexta, 10h
+    const LEAD = num('5548984', '550051');
+    m.sql('UPDATE ml.revisora SET fracao_juiz = 1, reescritas_max = 0');
+    try {
+      const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas que atendem pelo WhatsApp', publico: 'clínicas', em_nome_de: 'a RXSync',
+        aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas de teste do site', quando_chamar: 'Quando pedir uma conversa.' },
+        ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+      const r = m.sql(`SELECT ml.criar_missao_pelo_comando($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+        JSON.stringify([{ tipo: 'empresa', nome: 'Clínica Inventada do Site', numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
+        'Oi, tudo bem? Aqui é a Maria, assistente virtual da RXSync. Vi que vocês fizeram o teste no nosso site, ficou alguma dúvida?'])[0].r;
+      exigir(r.ok && r.ajustes, 'a missão não foi criada com o ajuste: ' + JSON.stringify(r));
+      await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+      await fila(10);
+      const abertura = para(LEAD).map(x => x.texto).join(' / ');
+      exigir(/Maria, da RXSync/.test(abertura) && !/assistente virtual/i.test(abertura), 'a abertura não saiu consertada: ' + abertura);
+      let ja = para(LEAD).length;
+      responder({ resposta: 'É o da RXSync, rxsync.com.br, onde vocês fizeram o teste', estado: 'respondeu' });
+      julgar({ nao_inventa: false, motivos: [{ regra: 'nao_inventa', motivo: 'a origem não está escrita' }] });
+      await chega(LEAD, 'Que site?');
+      await fila(10);
+      const dito = para(LEAD).slice(ja).map(x => x.texto).join(' / ');
+      exigir(/rxsync\.com\.br/.test(dito) && !/confirmar|te respondo|volto a falar/i.test(dito), 'a pergunta simples ficou sem a resposta: ' + dito);
+      const juiz = desde(k, 'ia').find(p => /Você é a Revisora/.test(JSON.stringify(p)));
+      exigir(juiz && /Fatos oficiais/.test(JSON.stringify(juiz)) && /De onde este contato veio/.test(JSON.stringify(juiz)), 'o juiz sem os fatos e a origem');
+      // A resposta que se apresenta como a assistente sai consertada.
+      ja = para(LEAD).length;
+      responder({ resposta: 'Oi! Aqui é a Maria, da RXSync, a assistente virtual que atende o WhatsApp da clínica e marca consulta', estado: 'respondeu' });
+      await chega(LEAD, 'Referente ao que seria isso aí?');
+      await fila(10);
+      const outra = para(LEAD).slice(ja).map(x => x.texto).join(' / ');
+      exigir(/Maria, da RXSync\. A RXSync é a assistente virtual que atende/.test(outra), 'a apresentação não foi consertada: ' + outra);
+      // O que não é pergunta simples continua retido, com o Jean avisado na hora com a frase da pessoa.
+      ja = para(LEAD).length; const avisosAntes = para(JEAN).length;
+      responder({ resposta: 'Temos sim, em 3 dias tá tudo integrado', estado: 'respondeu' });
+      julgar({ sem_promessa: false, motivos: [{ regra: 'sem_promessa', motivo: 'promete prazo' }] });
+      await chega(LEAD, 'vocês integram com o sistema que a gente já usa aqui?');
+      await fila(10);
+      exigir(para(LEAD).length === ja, 'a promessa ou uma espera saiu: ' + JSON.stringify(para(LEAD).slice(ja).map(x => x.texto)));
+      exigir(para(JEAN).slice(avisosAntes).some(x => /vocês integram com o sistema.*esperando você/.test(x.texto)), 'o Jean não foi avisado na hora: ' + JSON.stringify(para(JEAN).slice(avisosAntes).map(x => x.texto)));
+    } finally {
+      m.sql('UPDATE ml.revisora SET fracao_juiz = 0.40, reescritas_max = 2');
+    }
+    semFalha(k);
+  });
 }
