@@ -37,6 +37,8 @@ caso('o 21: um ramo próprio depois de gravar a resposta, que com erro não segu
   assert.deepEqual(params({ aviso: 'pergunta_ao_jean', detalhe: '{"escalada":4}' }), ['7', '3', 'travou', 'whatsapp', 'pergunta_ao_jean', '{"escalada":4}']);
   assert.deepEqual(params({ ok: true }, { evento: 'resposta_retida', detalhe: '{"escalada":5}' }).slice(4), ['resposta_retida', '{"escalada":5}']);
   assert.deepEqual(params({ ok: true }, null).slice(4), ['revisora_reteve', '']);
+  // A retida que não avisa ninguém (a que já tinha resposta, DEC-526) não conta como o aviso da mensagem.
+  assert.deepEqual(params({ ok: true }, { calar: true }).slice(4), ['', '']);
   const cond = no(w21, 'Avisar a ajuda?').parameters.conditions.conditions[0].leftValue.replace(/^=\{\{/, '').replace(/\}\}$/, '');
   const vai = j => new Function('$json', 'return (' + cond + ')')(j);
   assert.equal(vai({ ajuda: { avisar: true } }), true);

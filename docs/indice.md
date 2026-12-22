@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (502)
+## Decisões (503)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta | sql/285; trava 167; workflow 01, 30, 34 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu | sql/281; trava 164; workflow 21, 30, 93, 97 |
@@ -24,12 +25,12 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
 | DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154; workflow 30 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
-| DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
+| DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
 | DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data (mudou em parte: DEC-523) | sql/264; trava 129, 149, 150; workflow 21 |
-| DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
+| DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-528, DEC-530) | sql/262; trava 97 |
 | DEC-512 | A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez | sql/261; trava 148 |
 | DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
@@ -217,7 +218,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-312 | O chat do site do RXSync é pedido do titular: ela responde, e não procura a pessoa | — |
 | DEC-311 | A busca de empresas (o 07) devolve o endereço, que a sondagem confere | — |
 | DEC-310 | A mensagem que o WhatsApp recusou três vezes é alarme do sistema | — |
-| DEC-309 | O alarme do sistema sai por e-mail também com o registro técnico ligado | — |
+| DEC-309 | O alarme do sistema sai por e-mail também com o registro técnico ligado (mudou em parte: DEC-536) | — |
 | DEC-308 | O `jean.tudo`: parar ou soltar tudo da parte pessoal, sem mexer nos negócios | — |
 | DEC-307 | A troca do número sem reserva: o número novo na instância de sempre | sql/108; trava 12, 17, 78; workflow 04, 20, 25, 30, 82 |
 | DEC-305 | O plano da Diretora vale na hora, desde a primeira semana, e o Jean só veta | sql/107; trava 67; trava 60 |
@@ -225,7 +226,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-303 | O "só testar": o conjunto de testes de um papel no modelo que ele já usa, sem trocar | trava 67 |
 | DEC-302 | O fim da janela não entra, e os testes usam a janela de todos os dias, sem hora | — |
 | DEC-301 | O resumo, o plano, a proposta, o lote, o freio por dano e a mensagem retida continuam no WhatsApp | — |
-| DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309, DEC-341) | — |
+| DEC-300 | O alarme do sistema nunca vai ao WhatsApp do Jean: vai por e-mail (mudou em parte: DEC-309, DEC-341, DEC-536) | — |
 | DEC-298 | As credenciais do painel e das saídas: o painel, a AVX e o RXSync construídos e desligados | — |
 | DEC-297 | As saídas da AVX e do RXSync prontas, e os avisos das clínicas como o RXSync manda | — |
 | DEC-296 | O protótipo 5 aprovado e a página do painel de TV no `marialuisa-painel` (mudou em parte: DEC-447) | — |
@@ -512,7 +513,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (165)
+## Travas (166)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -598,7 +599,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 80 | Nome, preço, link, data e hora saem do dado, nunca da IA: a conferência de saída compara com o arquivo e a tabela de preços | n8n, banco |
 | 81 | À IA vão só o primeiro nome, a empresa, a marca e a conversa; o e-mail, o telefone e o resto do envelope ficam no banco | n8n |
 | 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |
-| 83 | Aviso técnico nunca vai ao WhatsApp do Jean: o alarme do sistema vai por e-mail, menos o resultado da troca de modelo, que vai também ao WhatsApp, e menos a (…) | n8n, banco |
+| 83 | A falha técnica isolada nunca vai ao Jean, e o alarme do sistema vai por e-mail e WhatsApp: com o touch point ligado, o técnico vai ao registro técnico | n8n, banco |
 | 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
 | 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
 | 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue | n8n, GitHub |
@@ -672,6 +673,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 157 | Quem disse não, disse que está satisfeito com o que já usa ou que é número errado não tem retorno marcado, em nenhum caminho: o "sem interesse", o "não atende" (…) | banco, n8n |
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
 | 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, e a marca da IA nunca (…) | banco e n8n |
+| 167 | O alarme chega ao Jean por e-mail e WhatsApp, uma vez, e outra quando volta, e nunca por um canal só por engano: a lista dos alarmes é fechada, no banco; o (…) | n8n, banco e Git |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

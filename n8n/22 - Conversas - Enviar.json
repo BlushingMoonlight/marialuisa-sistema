@@ -638,7 +638,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM ml.envios_presos();",
+        "query": "-- Os envios presos entram na conta, e os que já não têm outro em sequência saem num aviso só, com a quantidade (DEC-536).\nSELECT 'envio_incerto'::text AS evento, p.missao_id, ''::text AS detalhe FROM ml.envios_presos() p\nUNION ALL SELECT a.evento, a.missao_id, a.detalhe FROM ml.envios_para_avisar() a;",
         "options": {}
       },
       "credentials": {
@@ -669,9 +669,9 @@
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "evento": "={{ 'envio_incerto' }}",
+            "evento": "={{ $json.evento === 'falha_no_envio' ? 'falha_no_envio' : 'envio_incerto' }}",
             "missao_id": "={{ String($json.missao_id || '') }}",
-            "detalhe": "={{ '' }}"
+            "detalhe": "={{ String($json.detalhe || '') }}"
           },
           "matchingColumns": [],
           "schema": [
