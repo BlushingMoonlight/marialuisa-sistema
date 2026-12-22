@@ -9,10 +9,10 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165; workflow 01, 98 |
+| DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
-| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta | sql/285; trava 167; workflow 01, 30, 34 |
+| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540) | sql/285; trava 167; workflow 01, 30, 34 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540) | sql/282; trava 165; trava 75 |

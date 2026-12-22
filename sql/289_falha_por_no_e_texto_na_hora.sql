@@ -1,15 +1,16 @@
 -- 289_falha_por_no_e_texto_na_hora.sql — A falha que pode ter deixado alguém para trás tem uma linha por nó, e o texto aprovado que
--- já está na fila é conferido de novo na hora de sair (DEC-540; travas 125, 158, 163 e 165).
--- Quem usa: o 01 (ml.registrar_falha, ml.regra_que_fecha), o 30 (ml.como_fechou, ml.chave_da_falha) e o 22 (ml.reservar_envio).
+-- já está na fila é conferido de novo na hora de sair (DEC-540; travas 125, 158, 163, 165 e 167).
+-- Quem usa: o 01 (ml.registrar_falha, ml.regra_que_fecha, ml.falhas_para_avisar), o 30 (ml.rota_do_aviso, ml.desviar_tecnico, ml.como_fechou) e o 22 (ml.reservar_envio).
 -- Pode rodar de novo: sim.
 -- Apaga dado: não. Muda dado de produção: só a chave das falhas, dos alarmes e do registro técnico abertos, sem aviso nenhum.
 -- O que é:
 --   1. A falha com efeito (ml.efeito_da_falha) se separa pelo nó (ml.falhas.chave_no), também no alarme e no registro técnico: um
 --      contato perdido no 98 com a falha da IA aberta avisa, e a volta de uma não fecha a outra. A técnica segue uma por workflow e tipo.
+--      O aviso delas, e o da volta, junta as que vêm em sequência (ml.falhas_a_avisar), como o dos envios (sql/285).
 --   2. O texto aprovado (sql/280, 281, 282 e 288) na fila: se a pessoa, ou alguém daqui, escreveu depois de ele entrar, não sai, e a
 --      vez volta à ml.textos_fixos_a_enfileirar, que espera ou encerra pela regra de cada texto. A resposta a quem escreve não muda.
--- Funções recriadas a partir da última versão: chave_da_falha (268), registrar_falha, regra_que_fecha e como_fechou (287),
---   reservar_envio (270).
+-- Funções recriadas a partir da última versão: chave_da_falha e desviar_tecnico (268), registrar_falha, regra_que_fecha e
+--   como_fechou (287), rota_do_aviso (285) e reservar_envio (270).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -91,6 +92,151 @@ $fn$;
 COMMENT ON FUNCTION ml.como_fechou(text, text) IS 'Workflow 30, no "voltou": por qual regra a ml.vigiar_falhas_e_comandos fechou a falha, para o texto dizer só o que aconteceu (DEC-538).';
 REVOKE ALL ON FUNCTION ml.como_fechou(text, text) FROM PUBLIC;
 
+-- ---------- 1b. As falhas em sequência, num aviso só ----------
+CREATE TABLE IF NOT EXISTS ml.falhas_a_avisar (
+  id        bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  evento    text        NOT NULL CHECK (evento IN ('falha', 'falha_voltou')),
+  detalhe   text        NOT NULL CHECK (length(detalhe) <= 300),
+  fechou    text,
+  criado_em timestamptz NOT NULL DEFAULT now(),
+  dito_em   timestamptz
+);
+COMMENT ON TABLE  ml.falhas_a_avisar IS 'As falhas que podem ter deixado alguém para trás, e as que voltaram, à espera do aviso ao Jean, que junta as da sequência num só (DEC-540, trava 167). Sem dado de terceiro.';
+COMMENT ON COLUMN ml.falhas_a_avisar.id IS 'O número da linha.';
+COMMENT ON COLUMN ml.falhas_a_avisar.evento IS 'falha (a nova) ou falha_voltou (a que se resolveu).';
+COMMENT ON COLUMN ml.falhas_a_avisar.detalhe IS 'O workflow, o tipo do erro e o nó, como no aviso; nunca a mensagem do erro.';
+COMMENT ON COLUMN ml.falhas_a_avisar.fechou IS 'Na que voltou, por qual regra fechou (ml.falhas.fechada_por).';
+COMMENT ON COLUMN ml.falhas_a_avisar.criado_em IS 'Quando aconteceu.';
+COMMENT ON COLUMN ml.falhas_a_avisar.dito_em IS 'Quando entrou num aviso; vazio, espera.';
+
+CREATE OR REPLACE FUNCTION ml.rota_do_aviso(p_evento text, p_detalhe text, p_missao bigint DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE a jsonb := ml.alarme_do_aviso(p_evento, p_detalhe); v_canal text := ml.canal_do_aviso(); v_det text; n integer; v_juntos integer := 1;
+  c_registro CONSTANT jsonb := '{"canal": "email", "nos_dois": false, "so_registro": true}';
+BEGIN
+  -- O aviso já junto (ml.falhas_para_avisar) e o da falha com o banco fora, que o 01 manda direto: saem agora, sem esperar outra.
+  IF (p_evento IN ('falha', 'falha_voltou') AND p_detalhe LIKE 'juntas [%') OR (p_evento = 'falha' AND p_detalhe LIKE '% e o banco não respondeu)%') THEN
+    IF v_canal <> 'whatsapp' THEN INSERT INTO ml.alarmes_guardados (evento) VALUES (p_evento); END IF;
+    RETURN jsonb_build_object('canal', v_canal, 'nos_dois', true, 'so_registro', false);
+  END IF;
+  IF a IS NULL THEN
+    -- A coisa técnica que não é alarme: só o registro técnico; com ele desligado, o e-mail, como antes, para nada se perder.
+    IF p_evento <> 'troca_modelo' AND (ml.aviso_e_tecnico(p_evento) OR ml.aviso_do_sistema(p_evento, p_detalhe)) THEN
+      IF NOT ml.touch_point_ligado('geral.avisos_de_negocio') THEN RETURN '{"canal": "email", "nos_dois": false, "so_registro": false}'; END IF;
+      -- As da lista técnica a ml.desviar_tecnico já grava; as outras (o plano e a análise que falharam) entram aqui.
+      IF NOT ml.aviso_e_tecnico(p_evento) THEN
+        v_det := left(btrim(regexp_replace(COALESCE(p_detalhe, ''), '[[:cntrl:]]+', ' ', 'g')), 300);
+        INSERT INTO ml.registro_tecnico (chave, evento, detalhe) VALUES (left(p_evento || ':' || v_det, 160), p_evento, v_det)
+        ON CONFLICT (chave) WHERE resolvido_em IS NULL DO UPDATE SET vezes = ml.registro_tecnico.vezes + 1, ultima_em = now();
+      END IF;
+      RETURN c_registro;
+    END IF;
+    RETURN jsonb_build_object('canal', ml.canal_do_aviso(p_evento, p_detalhe), 'nos_dois', ml.aviso_nos_dois(p_evento, p_detalhe), 'so_registro', false);
+  END IF;
+  -- As mensagens que não saíram, ou podem não ter saído, em sequência: esperam 2 minutos sem outra (no máximo 10) e viram um
+  -- aviso só, com a quantidade (ml.envios_para_avisar, pelo 22).
+  IF p_evento IN ('envio_incerto', 'falha_no_envio') THEN
+    IF COALESCE(p_detalhe, '') !~ '^juntos [0-9]{1,6} [0-9]{1,6}$' THEN
+      INSERT INTO ml.envios_a_avisar (evento, missao_id) VALUES (p_evento, p_missao);
+      RETURN c_registro;
+    END IF;
+    v_juntos := split_part(p_detalhe, ' ', 2)::integer + split_part(p_detalhe, ' ', 3)::integer;
+  END IF;
+  DELETE FROM ml.envios_a_avisar WHERE dito_em < now() - interval '30 days';
+  DELETE FROM ml.alarmes WHERE voltou_em < now() - interval '90 days';
+  DELETE FROM ml.alarmes_guardados WHERE dito_em < now() - interval '30 days';
+  IF a->>'fase' = 'abre' THEN
+    INSERT INTO ml.alarmes (chave, evento) VALUES (a->>'chave', p_evento)
+    ON CONFLICT (chave) WHERE voltou_em IS NULL DO UPDATE SET vezes = ml.alarmes.vezes + 1, evento = EXCLUDED.evento,
+      aberto_em = CASE WHEN EXCLUDED.evento = 'numero_caiu' THEN EXCLUDED.aberto_em ELSE ml.alarmes.aberto_em END RETURNING vezes INTO n;
+    -- Já avisado, e ainda não voltou: não repete. Menos a falha nova que pode ter deixado alguém para trás (a
+    -- ml.registrar_falha só a dá como nova uma vez, DEC-525) e o número que caiu (o 04 só avisa quando muda): sempre avisam.
+    IF n > 1 AND p_evento NOT IN ('falha', 'numero_caiu') THEN RETURN c_registro; END IF;
+  ELSIF a->>'fase' = 'fecha' THEN
+    UPDATE ml.alarmes SET voltou_em = now() WHERE chave = a->>'chave' AND voltou_em IS NULL;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF p_evento = 'agenda_voltou' THEN UPDATE ml.registro_tecnico SET resolvido_em = now() WHERE chave = 'agenda_sem_ler' AND resolvido_em IS NULL; END IF;
+    -- A volta do que o Jean nunca soube não vira aviso; o número e a IA avisam sempre (só mudam de verdade).
+    IF n = 0 AND p_evento NOT IN ('numero_voltou', 'ia_destravou', 'ia_voltou') THEN RETURN c_registro; END IF;
+  END IF;
+  -- A falha e a volta esperam as outras da sequência e saem num aviso só, pelo 01 (ml.falhas_para_avisar, DEC-540).
+  IF p_evento IN ('falha', 'falha_voltou') THEN
+    INSERT INTO ml.falhas_a_avisar (evento, detalhe, fechou) VALUES (p_evento, left(COALESCE(p_detalhe, ''), 300), ml.como_fechou(p_evento, p_detalhe));
+    DELETE FROM ml.falhas_a_avisar WHERE dito_em < now() - interval '30 days';
+    RETURN c_registro;
+  END IF;
+  IF v_canal = 'whatsapp' THEN
+    IF p_evento = 'numero_voltou' THEN UPDATE ml.alarmes_guardados SET dito_em = now() WHERE dito_em IS NULL; END IF;
+  ELSIF p_evento <> 'numero_caiu' THEN
+    -- O número dela fora do ar: o e-mail agora, e o WhatsApp junto do "o número voltou".
+    INSERT INTO ml.alarmes_guardados (evento) SELECT p_evento FROM generate_series(1, LEAST(GREATEST(v_juntos, 1), 500));
+  END IF;
+  RETURN jsonb_build_object('canal', v_canal, 'nos_dois', true, 'so_registro', false);
+END
+$fn$;
+COMMENT ON FUNCTION ml.rota_do_aviso(text, text, bigint) IS 'Workflow 30 e ml.registrar_falha: por onde o aviso vai (DEC-536, trava 167): o alarme, por e-mail e WhatsApp, uma vez, e outra quando volta; a falha técnica isolada, só no registro; a que pode ter deixado alguém para trás, e a volta, esperam as outras da sequência (DEC-540); o resto, como antes. Com o número fora, o e-mail na hora e o WhatsApp na volta.';
+REVOKE ALL ON FUNCTION ml.rota_do_aviso(text, text, bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.desviar_tecnico(p_evento text, p_detalhe text)
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_det text := left(btrim(regexp_replace(COALESCE(p_detalhe, ''), '[[:cntrl:]]+', ' ', 'g')), 300); v_chave text;
+BEGIN
+  -- O aviso que junta várias falhas: cada uma já entrou no registro (DEC-540).
+  IF p_detalhe LIKE 'juntas [%' THEN RETURN false; END IF;
+  IF NOT ml.aviso_e_tecnico(p_evento) OR NOT ml.touch_point_ligado('geral.avisos_de_negocio') THEN RETURN false; END IF;
+  v_chave := CASE WHEN p_evento IN ('falha', 'falha_continua', 'falha_voltou') THEN ml.chave_da_falha(v_det)
+                  WHEN p_evento IN ('ia_claude_falhou', 'ia_reserva', 'ia_voltou') THEN 'ia'
+                  ELSE p_evento END;
+  -- O que não tem aviso de volta (o erro do Claude, a agenda sem ler, o vigia dos comandos, o áudio sem o arquivo, o
+  -- teto do dia do chat do site) se dá por resolvido depois de 7 dias sem repetir.
+  UPDATE ml.registro_tecnico SET resolvido_em = now()
+  WHERE resolvido_em IS NULL AND ultima_em < now() - interval '7 days'
+    AND evento IN ('ia_claude_falhou', 'agenda_sem_ler', 'comandos_demais', 'audio_sem_arquivo', 'chat_site_teto');
+  IF p_evento IN ('falha_voltou', 'ia_voltou') THEN
+    UPDATE ml.registro_tecnico SET resolvido_em = now(), ultima_em = now() WHERE chave = v_chave AND resolvido_em IS NULL;
+  ELSE
+    INSERT INTO ml.registro_tecnico (chave, evento, detalhe) VALUES (v_chave, p_evento, v_det)
+    ON CONFLICT (chave) WHERE resolvido_em IS NULL
+    DO UPDATE SET evento = EXCLUDED.evento, detalhe = EXCLUDED.detalhe, vezes = ml.registro_tecnico.vezes + 1, ultima_em = now();
+  END IF;
+  DELETE FROM ml.registro_tecnico WHERE resolvido_em < now() - interval '90 days';
+  RETURN true;
+END
+$fn$;
+COMMENT ON FUNCTION ml.desviar_tecnico(text, text) IS 'Workflow 30 e ml.registrar_falha: grava o aviso técnico no ml.registro_tecnico (soma o problema aberto, e a volta resolve), com o geral.avisos_de_negocio ligado (DEC-259, DEC-519, trava 83); o que junta várias falhas não grava de novo (DEC-540).';
+REVOKE ALL ON FUNCTION ml.desviar_tecnico(text, text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.falhas_para_avisar(p_agora timestamptz DEFAULT now())
+RETURNS TABLE (evento text, detalhe text)
+LANGUAGE sql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- A sequência acabou (2 minutos sem outra) ou já dura 10 minutos. São 100 segundos, e não 120, porque o 01 olha de 20 em 20: a falha
+  -- sozinha chega em até 2 minutos. As novas e as que voltaram vão em avisos separados. O aviso leva tudo no detalhe, para o 30 não
+  -- precisar do banco para escrever: o workflow, quantas falhas, o que pode ter ficado para trás e por qual regra fecharam.
+  WITH hora AS (SELECT x.evento FROM ml.falhas_a_avisar x WHERE x.dito_em IS NULL GROUP BY x.evento
+                HAVING max(x.criado_em) <= p_agora - interval '100 seconds' OR min(x.criado_em) <= p_agora - interval '10 minutes'),
+  ditas AS (UPDATE ml.falhas_a_avisar x SET dito_em = now() WHERE x.dito_em IS NULL AND x.evento IN (SELECT h.evento FROM hora h)
+            RETURNING x.id, x.evento, x.detalhe, x.fechou),
+  uma AS (SELECT d.evento, d.detalhe, min(d.id) AS id, max(d.fechou) AS fechou FROM ditas d GROUP BY d.evento, d.detalhe),
+  por AS (SELECT u.evento, w.nome, min(u.id) AS id, count(*) AS n, min(u.detalhe) AS um,
+                 array_agg(DISTINCT ml.efeito_da_falha(u.detalhe)) FILTER (WHERE ml.efeito_da_falha(u.detalhe) IS NOT NULL) AS efeitos,
+                 array_agg(DISTINCT COALESCE(u.fechou, '')) AS regras
+          FROM uma u CROSS JOIN LATERAL (SELECT COALESCE(substring(u.detalhe FROM '^([0-9]{2} - [^()]+?(?: \([^()]+\))?) \([^()]+\)(?: [0-9]+ vezes)?(?:,? no nó .*)?$'), left(u.detalhe, 60)) AS nome) w
+          GROUP BY u.evento, w.nome)
+  SELECT p.evento, 'juntas ' || jsonb_agg(jsonb_strip_nulls(jsonb_build_object('w', p.nome, 'n', p.n, 'e', p.efeitos, 'f', p.regras,
+           'd', CASE WHEN (SELECT count(*) FROM uma u WHERE u.evento = p.evento) = 1 THEN p.um END)) ORDER BY p.id)::text
+  FROM por p GROUP BY p.evento ORDER BY p.evento;
+$fn$;
+COMMENT ON FUNCTION ml.falhas_para_avisar(timestamptz) IS 'Workflow 01, de 20 em 20 segundos (DEC-540, trava 167): as falhas que podem ter deixado alguém para trás, e as que voltaram, em sequência, num aviso só, com os workflows e o que ficou para trás.';
+REVOKE ALL ON FUNCTION ml.falhas_para_avisar(timestamptz) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.registrar_falha(p_workflow_nome text, p_no text, p_tipo text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -104,6 +250,8 @@ DECLARE
   v_nova boolean;
   -- O nó separa a falha que pode ter deixado alguém para trás (DEC-540); a técnica é uma linha por workflow e tipo.
   v_chave text := ml.chave_do_no(v_nome, v_no);
+  v_det  text;
+  v_tratada boolean := false;
 BEGIN
   INSERT INTO ml.falhas (workflow_nome, no, tipo, chave_no)
   VALUES (v_nome, v_no, v_tipo, v_chave)
@@ -112,7 +260,19 @@ BEGIN
                 no = CASE WHEN EXCLUDED.no <> '' THEN EXCLUDED.no ELSE ml.falhas.no END,
                 sucessos_seguidos = 0, sucessos_execucoes = '', sucesso_workflow_em = NULL
   RETURNING id, (xmax = 0) INTO v_id, v_nova;
-  RETURN jsonb_build_object('id', v_id, 'nova', v_nova);
+  -- O aviso já se resolve aqui, na mesma gravação (DEC-540): a que pode ter deixado alguém para trás entra na fila que junta as da
+  -- sequência, e a técnica, no registro. Com o banco instável, o 01 não depende de outra leitura. A do 30 segue direta pelo 01.
+  IF v_nova AND v_nome NOT LIKE '30 - %' THEN
+    BEGIN
+      v_det := left(v_nome || ' (' || v_tipo || ')' || CASE WHEN v_no <> '' THEN ' no nó ' || v_no ELSE '' END, 300);
+      v_tratada := COALESCE((ml.rota_do_aviso('falha', v_det)->>'so_registro')::boolean, false);
+      IF v_tratada THEN PERFORM ml.desviar_tecnico('falha', v_det); END IF;
+    EXCEPTION WHEN others THEN
+      RAISE WARNING 'o aviso da falha segue pelo 30: %', SQLSTATE;
+      v_tratada := false;
+    END;
+  END IF;
+  RETURN jsonb_build_object('id', v_id, 'nova', v_nova, 'tratada', v_tratada);
 END
 $fn$;
 
@@ -126,10 +286,12 @@ DECLARE m ml.mensagens; r ml.retomadas; v_raiz bigint;
 BEGIN
   SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
   v_raiz := COALESCE(m.parte_de, m.id);
-  SELECT * INTO r FROM ml.retomadas x WHERE x.texto_fixo_mensagem = v_raiz FOR UPDATE;
   -- Só o texto aprovado que ainda não começou a sair; a resposta a quem escreve e o resto da fila passam.
-  IF NOT FOUND OR ml.continua_parte(p_mensagem) THEN RETURN true; END IF;
-  PERFORM 1 FROM ml.mensagens WHERE id = v_raiz AND estado = 'na_fila' AND tentou_em IS DISTINCT FROM 'infinity'::timestamptz FOR UPDATE;
+  IF NOT EXISTS (SELECT 1 FROM ml.retomadas x WHERE x.texto_fixo_mensagem = v_raiz) OR ml.continua_parte(p_mensagem) THEN RETURN true; END IF;
+  -- Primeiro a mensagem, e só depois a vez: a mesma ordem da ml.anotar_a_clinica e da ml.liberar_envio, para uma não esperar a outra.
+  PERFORM 1 FROM ml.mensagens WHERE id = v_raiz OR parte_de = v_raiz ORDER BY id FOR UPDATE;
+  IF NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE id = v_raiz AND estado = 'na_fila' AND tentou_em IS DISTINCT FROM 'infinity'::timestamptz) THEN RETURN true; END IF;
+  SELECT * INTO r FROM ml.retomadas x WHERE x.texto_fixo_mensagem = v_raiz FOR UPDATE;
   IF NOT FOUND THEN RETURN true; END IF;
   -- Alguém escreveu depois de ele entrar na fila: a pessoa, por qualquer número dela na marca ou no chat do site, ou alguém daqui.
   IF NOT EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.contatos c ON c.numero_hmac = k.numero_hmac OR c.pessoa_id = k.pessoa_id

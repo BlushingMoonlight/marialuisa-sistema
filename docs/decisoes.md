@@ -9,20 +9,27 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-540 — A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair
 
-22/12/2026. Pedido do orquestrador, da revisão dos leads quentes e do chat do site. `sql/289`; workflows 01 e 98; travas 125, 158, 163 e
-165; o fluxo: [`fluxo/mecanismos.md`](fluxo/mecanismos.md), seção 5, e [`fluxo/negocios.md`](fluxo/negocios.md), seções 3.30 e 3.33.
-Teste: `testes/banco/289`. **Muda em parte a DEC-519 e a DEC-525** (a chave da falha) e **completa a DEC-531, a DEC-533 e a DEC-539**.
+22/12/2026. Pedido do orquestrador, da revisão dos leads quentes e do chat do site. `sql/289`; workflows 01, 30 e 98; travas 125, 158, 163,
+165 e 167; o fluxo: [`fluxo/mecanismos.md`](fluxo/mecanismos.md), seção 5, e [`fluxo/negocios.md`](fluxo/negocios.md), seções 3.30 e 3.33.
+Testes: `testes/banco/289` e `testes/n8n/alarmes.mjs`. **Muda em parte a DEC-519 e a DEC-525** (a chave da falha), **a DEC-536** (o aviso junto) e **completa a DEC-531, a DEC-533 e a DEC-539**.
 
 - **Uma linha por nó:** antes, as falhas do mesmo workflow e tipo dividiam uma linha. Com a da IA do 98 aberta, um contato perdido
   só somava, e o Jean não sabia. Agora a que pode ter deixado alguém para trás (a `ml.efeito_da_falha`) se separa pelo nó, também no
-  alarme e no registro técnico, e a volta de uma não fecha a outra. A técnica segue uma por workflow e tipo. O custo: um problema que
-  derruba vários passos com efeito do mesmo workflow dá um aviso por passo, uma vez cada.
+  alarme e no registro técnico, e a volta de uma não fecha a outra. A técnica segue uma por workflow e tipo.
+- **As que vêm em sequência, num aviso só:** sem isso, 10 minutos de banco instável dariam de 7 a 12 avisos do mesmo problema. A falha
+  que pode ter deixado alguém para trás espera na `ml.falhas_a_avisar` até ficar 2 minutos sem outra, 10 no máximo, e o 01, de 20 em 20
+  segundos (`ml.falhas_para_avisar`), manda uma mensagem só, por WhatsApp e e-mail, com os workflows e o que pode ter ficado para trás. É o
+  caminho dos envios da DEC-536. As linhas, os alarmes e o registro por nó continuam. A sozinha avisa em até 2 minutos, com o texto de
+  sempre. O "voltou" se junta igual, em aviso separado, com a regra que fechou cada uma.
+- **Sem depender do banco:** a `ml.registrar_falha` já põe a falha na fila na mesma gravação, e o aviso leva tudo no detalhe. Com o banco
+  fora na hora da falha, o 01 avisa direto, sem fila (DEC-536), e a do próprio 30 também segue direta.
 - **O contato primeiro:** no 98, se o contato e a IA falham na mesma mensagem, a falha que abre é a do contato. A da IA, que se
   repete, abre na mensagem seguinte.
 - **O texto na fila:** entre entrar na fila e sair passam segundos, ou mais com a fila parada. Se a pessoa (por qualquer número dela, ou
   no chat do site) ou alguém daqui escreveu nesse meio, a `ml.reservar_envio` não manda, e a vez volta à
   `ml.textos_fixos_a_enfileirar`, que decide pela regra de cada texto: a resposta encerra; na conta sem o WhatsApp, espera 24 horas de
   silêncio; nos outros, 1 hora (15 minutos na abertura). O prazo de cada um não muda, e a RXSync é perguntada de novo.
+  A conferência trava primeiro a mensagem e depois a vez, como a `ml.anotar_a_clinica`, para uma não prender a outra.
 - **O que não muda:** a resposta a quem escreve e o resto da fila não passam por essa conferência.
 
 ## DEC-539 — Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp

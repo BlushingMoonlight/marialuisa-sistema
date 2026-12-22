@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De 20 em 20 segundos,** a `ml.falhas_para_avisar` junta as falhas que podem ter deixado alguém para trás, e as que voltaram, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo. A `ml.registrar_falha` já as põe nessa fila, sem passar pelo 30.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).",
         "height": 260,
         "width": 420
       }
@@ -173,7 +173,7 @@
         360
       ],
       "parameters": {
-        "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo; na que pode ter deixado alguém para trás, também daquele nó, DEC-540). A do próprio 30 nunca chama o 30 (DEC-038, para não dar\n// laço): ela vai direto por e-mail ao Jean (`por_email`, DEC-402), como a falha do 02 na RXSync (DEC-184 de lá), porque\n// com o 30 quebrado nenhum outro alarme chega. Com o banco fora, o \"Gravar a falha\" não responde: o aviso vai mesmo\n// assim (o 30 cai no e-mail de reserva, DEC-120; a do 30, direto por e-mail), uma vez, e outra quando o banco voltar (o\n// \"Ver se o banco voltou\", DEC-536); se ficar fora mais de um dia, de novo.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nconst doTrinta = String(f.workflow_nome).startsWith('30 - ');\nconst sim = banco_fora => [{ json: doTrinta ? { avisar: false, por_email: true, banco_fora } : { avisar: true, banco_fora } }];\nif (g.r && g.r.nova === true) return sim(false);\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 86400000) { s.banco_fora_em = agora; return sim(true); }\n}\nreturn [{ json: { avisar: false } }];\n"
+        "jsCode": "// Avisa a falha nova (a primeira vez daquele workflow e tipo; na que pode ter deixado alguém para trás, também daquele nó, DEC-540). A do próprio 30 nunca chama o 30 (DEC-038, para não dar\n// laço): ela vai direto por e-mail ao Jean (`por_email`, DEC-402), como a falha do 02 na RXSync (DEC-184 de lá), porque\n// com o 30 quebrado nenhum outro alarme chega. Com o banco fora, o \"Gravar a falha\" não responde: o aviso vai mesmo\n// assim (o 30 cai no e-mail de reserva, DEC-120; a do 30, direto por e-mail), uma vez, e outra quando o banco voltar (o\n// \"Ver se o banco voltou\", DEC-536); se ficar fora mais de um dia, de novo.\nconst g = $input.first().json || {};\nconst f = $('Montar a falha').first().json;\nconst doTrinta = String(f.workflow_nome).startsWith('30 - ');\nconst sim = banco_fora => [{ json: doTrinta ? { avisar: false, por_email: true, banco_fora } : { avisar: true, banco_fora } }];\n// A que o banco já pôs na fila das que saem juntas, ou só no registro técnico (`tratada`, DEC-540), não passa pelo 30 aqui.\nif (g.r && g.r.nova === true) return g.r.tratada === true ? [{ json: { avisar: false } }] : sim(false);\nif (g.error || !g.r) {\n  const s = $getWorkflowStaticData('global');\n  const agora = Date.now();\n  if (!s.banco_fora_em || agora - s.banco_fora_em > 86400000) { s.banco_fora_em = agora; return sim(true); }\n}\nreturn [{ json: { avisar: false } }];\n"
       }
     },
     {
@@ -464,6 +464,110 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "85e13701-e5b2-56a4-8299-37240401ebc4",
+      "name": "De 20 em 20 segundos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1140
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "81669ee0-8b7b-590e-a64f-f8c6e6754af0",
+      "name": "Juntar as falhas em sequência",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1140
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- As falhas que podem ter deixado alguém para trás, e as que voltaram, em sequência, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo.\nSELECT evento, detalhe FROM ml.falhas_para_avisar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "484a5985-f21f-54e2-b1a6-70169e89db15",
+      "name": "Avisar o Jean (falhas juntas)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        1140
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
     }
   ],
   "connections": {
@@ -593,6 +697,28 @@
         [
           {
             "node": "Avisar o Jean (de hora em hora)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De 20 em 20 segundos": {
+      "main": [
+        [
+          {
+            "node": "Juntar as falhas em sequência",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar as falhas em sequência": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (falhas juntas)",
             "type": "main",
             "index": 0
           }

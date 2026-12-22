@@ -271,10 +271,17 @@ que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou
 e-mail, e o texto diz só isso; a outra (o "Devolver o resultado", o sinal, os totais, tudo o que roda depois de o trabalho
 estar feito) fica no e-mail e no registro técnico. A que pode ter deixado alguém para trás tem uma linha por nó, com o alarme dela, e avisa como nova mesmo com outra falha do workflow aberta (DEC-540).
 
+**As falhas em sequência, num aviso só (DEC-540, trava 167):** a que pode ter deixado alguém para trás espera na `ml.falhas_a_avisar` até
+ficar 2 minutos sem outra, 10 no máximo; o 01 olha de 20 em 20 segundos e o 30 manda uma mensagem só, com os workflows e o que ficou para
+trás. A sozinha chega em até 2 minutos, com o texto de sempre. As que voltaram se juntam igual, em aviso separado. Com o banco fora na hora
+da falha, o aviso vai direto, sem esperar.
+
 ```mermaid
 flowchart TD
   F["Uma falha: o workflow, o nó e o tipo"] --> E{"O que ela pode ter deixado para trás?"}
-  E -->|"lead, mensagem, resposta, envio ou aviso"| W["WhatsApp do Jean e e-mail, com essa frase"]
+  E -->|"lead, mensagem, resposta, envio ou aviso"| J["Junta as da sequência: 2 minutos sem outra, 10 no máximo"]
+  J --> W["Um aviso só, no WhatsApp do Jean e no e-mail, com essa frase"]
+  F -->|"o banco fora"| W
   E -->|"nada"| T["Só o e-mail e o registro técnico"]
   M["O 22 mandou uma mensagem"] --> R{"O que voltou?"}
   R -->|"a Evolution aceitou"| A["Enviada, também sem o id, se a leitura dele falhar"]

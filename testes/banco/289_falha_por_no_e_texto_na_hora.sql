@@ -7,16 +7,14 @@ DECLARE w text := '98 - API - Chat do site da AVX'; e text := 'NodeOperationErro
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.avisos_de_negocio';
-  DELETE FROM ml.falhas; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.comandos;
+  DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.comandos;
   -- 1. O contato perdido com a falha da IA já aberta é uma falha nova, com o alarme dela; repetida, não.
   ASSERT (ml.registrar_falha(w, 'Parar com alerta (IA)', e)->>'nova')::boolean AND NOT (ml.registrar_falha(w, 'Parar com alerta (IA)', e)->>'nova')::boolean, 'a da IA';
   ASSERT (ml.registrar_falha(w, 'Parar com alerta (contato)', e)->>'nova')::boolean, 'o contato perdido ficou calado atrás da falha da IA';
   ASSERT NOT (ml.registrar_falha(w, 'Parar com alerta (contato)', e)->>'nova')::boolean, 'o contato avisou duas vezes';
   ASSERT (SELECT count(*) = 2 AND bool_and(vezes = 2) FROM ml.falhas WHERE resolvida_em IS NULL), 'as linhas';
   ASSERT ml.chave_da_falha(ia) <> ml.chave_da_falha(ct) AND ml.chave_da_falha(replace(ct, ') no nó', ') 3 vezes, no nó')) = ml.chave_da_falha(ct), 'a chave';
-  FOREACH x IN ARRAY ARRAY[ia, ct] LOOP
-    ASSERT (ml.rota_do_aviso('falha', x)->>'canal') = 'whatsapp' AND ml.desviar_tecnico('falha', x), 'o canal: ' || x;
-  END LOOP;
+  ASSERT (SELECT array_agg(detalhe ORDER BY id) = ARRAY[ia, ct] FROM ml.falhas_a_avisar), 'a fila do aviso';
   ASSERT (SELECT count(*) = 2 FROM ml.alarmes WHERE voltou_em IS NULL) AND (SELECT count(*) = 2 FROM ml.registro_tecnico WHERE resolvido_em IS NULL), 'os dois alarmes';
   -- A que continua, já avisada, não repete, e cada uma pela dela.
   ASSERT (ml.rota_do_aviso('falha_continua', replace(ct, ') no nó', ') 3 vezes, no nó'))->>'so_registro')::boolean, 'a que continua repetiu';
@@ -25,7 +23,8 @@ BEGIN
   FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(98::smallint, 'n-' || i, '["Registrar a mensagem","Perguntar à IA (06)","Gravar a resposta"]'); END LOOP;
   ASSERT (SELECT array_agg(v.detalhe) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou') = ARRAY[ia], 'a volta da IA';
   ASSERT ml.como_fechou('falha_voltou', ia) = 'caminho' AND ml.como_fechou('falha_voltou', ct) IS NULL, 'a regra da outra';
-  ASSERT NOT (ml.rota_do_aviso('falha_voltou', ia)->>'so_registro')::boolean AND ml.desviar_tecnico('falha_voltou', ia), 'a volta calada';
+  PERFORM ml.rota_do_aviso('falha_voltou', ia); PERFORM ml.desviar_tecnico('falha_voltou', ia);
+  ASSERT (SELECT fechou = 'caminho' FROM ml.falhas_a_avisar WHERE evento = 'falha_voltou' AND detalhe = ia), 'a volta calada';
   ASSERT (SELECT array_agg(chave) FROM ml.alarmes WHERE voltou_em IS NULL) = ARRAY[ml.chave_da_falha(ct)] AND (SELECT array_agg(chave) FROM ml.registro_tecnico WHERE resolvido_em IS NULL) = ARRAY[ml.chave_da_falha(ct)], 'a volta da IA fechou a do contato';
   -- O contato que volta no mesmo dia não espera pela falha da IA que fechou: a conta é do nó.
   FOR i IN 4..6 LOOP PERFORM ml.marcar_sucesso(98::smallint, 'n-' || i, '["Registrar a mensagem","Gravar o contato"]'); END LOOP;
@@ -33,6 +32,63 @@ BEGIN
   -- 3. A técnica segue uma por workflow e tipo, e a com efeito sem nó tem a linha dela.
   ASSERT (ml.registrar_falha('95 - API - Ficha do site da AVX', 'Recusar', e)->>'nova')::boolean AND NOT (ml.registrar_falha('95 - API - Ficha do site da AVX', 'Parar com alerta (e-mail)', e)->>'nova')::boolean, 'a técnica se separou';
   ASSERT (ml.registrar_falha('95 - API - Ficha do site da AVX', '', e)->>'nova')::boolean AND NOT (ml.registrar_falha('95 - API - Ficha do site da AVX', '', e)->>'nova')::boolean, 'a sem nó';
+END
+$t$;
+
+-- 3b. As falhas em sequência viram um aviso só, com os workflows e o que ficou para trás (DEC-540, trava 167).
+CREATE FUNCTION pg_temp.avisos(p_em interval) RETURNS jsonb LANGUAGE sql AS $f$ SELECT COALESCE(jsonb_agg(jsonb_build_object('evento', a.evento, 'itens', substring(a.detalhe FROM 8)::jsonb)), '[]') FROM ml.falhas_para_avisar(now() + p_em) a $f$;
+DO $t$
+DECLARE r jsonb; i int := 0; x record; e text := 'NodeOperationError';
+BEGIN
+  DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico;
+  -- Dez minutos de banco instável, uma falha por minuto, em 4 workflows; as técnicas no meio só entram no registro.
+  FOR x IN SELECT * FROM (VALUES ('21 - Conversas - Responder', 'Ler o contexto'), ('21 - Conversas - Responder', 'Gravar a resposta'), ('20 - Conversas - Receber mensagem', 'Decidir'),
+      ('22 - Conversas - Enviar', 'Pegar a fila'), ('21 - Conversas - Responder', 'Avisar o Jean'), ('98 - API - Chat do site da AVX', 'Parar com alerta (contato)'), ('98 - API - Chat do site da AVX', 'Parar com alerta (IA)'),
+      ('20 - Conversas - Receber mensagem', 'Responder (21)'), ('22 - Conversas - Enviar', 'Conferir antes de mandar')) v(w, no) LOOP
+    r := ml.registrar_falha(x.w, x.no, e); ASSERT (r->>'nova')::boolean AND (r->>'tratada')::boolean, 'fora da fila: ' || x.no;
+    UPDATE ml.falhas_a_avisar SET criado_em = now() + make_interval(mins => i) WHERE id = (SELECT max(id) FROM ml.falhas_a_avisar);
+    IF i < 8 THEN ASSERT pg_temp.avisos(make_interval(mins => i, secs => 59)) = '[]', 'avisou no meio da sequência, no minuto ' || i; END IF;
+    i := i + 1;
+  END LOOP;
+  ASSERT (ml.registrar_falha('85 - Empresa - Melhorias', 'O nó', e)->>'tratada')::boolean AND (SELECT count(*) = 9 FROM ml.falhas_a_avisar), 'a técnica entrou no aviso';
+  r := pg_temp.avisos('9 minutes 40 seconds');
+  ASSERT jsonb_array_length(r) = 1 AND r->0->>'evento' = 'falha' AND (SELECT sum((q->>'n')::int) = 9 AND count(*) = 4 FROM jsonb_array_elements(r->0->'itens') q), 'não foi um aviso só: ' || r::text;
+  ASSERT r->0->'itens'->0 = '{"e": ["aviso", "resposta"], "f": [""], "n": 3, "w": "21 - Conversas - Responder"}'::jsonb AND r->0->'itens'->3->'e' = '["lead", "resposta"]'::jsonb, 'os workflows e o que ficou: ' || r::text;
+  ASSERT pg_temp.avisos('1 day') = '[]', 'avisou de novo';
+  -- Cada uma continua com a linha, o alarme e o registro dela; repetida, não avisa.
+  ASSERT (SELECT count(*) = 10 FROM ml.falhas WHERE resolvida_em IS NULL) AND (SELECT count(*) = 9 FROM ml.alarmes) AND (SELECT count(*) = 10 FROM ml.registro_tecnico), 'as linhas por nó';
+  ASSERT NOT (ml.registrar_falha('22 - Conversas - Enviar', 'Pegar a fila', e)->>'nova')::boolean AND pg_temp.avisos('1 day') = '[]', 'a repetida avisou';
+  -- A sequência que não para sai aos 10 minutos.
+  INSERT INTO ml.falhas_a_avisar (evento, detalhe, criado_em) SELECT 'falha', '21 - Conversas - Responder (E' || g || ') no nó Decidir', now() + make_interval(mins => g) FROM generate_series(0, 10) g;
+  ASSERT pg_temp.avisos('9 minutes 59 seconds') = '[]', 'antes dos 10 minutos';
+  ASSERT jsonb_array_length(pg_temp.avisos('10 minutes')) = 1, 'não saiu aos 10 minutos';
+  -- Uma sozinha: um aviso, em até 2 minutos, com o detalhe inteiro; a mesma posta duas vezes na fila conta uma.
+  DELETE FROM ml.falhas_a_avisar; r := ml.registrar_falha('17 - Comandos - Ordens do Jean (WhatsApp)', '', e); ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar), 'a técnica do 17';
+  PERFORM ml.registrar_falha('90 - API - Receber eventos', 'Gravar o evento', e); PERFORM ml.rota_do_aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento');
+  ASSERT pg_temp.avisos('99 seconds') = '[]'; r := pg_temp.avisos('100 seconds');
+  ASSERT r = '[{"evento": "falha", "itens": [{"d": "90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento", "e": ["lead"], "f": [""], "n": 1, "w": "90 - API - Receber eventos"}]}]'::jsonb, 'a sozinha: ' || r::text;
+  -- As que voltam também se juntam, com a regra de cada uma, separadas das novas.
+  UPDATE ml.falhas SET ultima_em = now() - interval '25 hours', sucessos_seguidos = 1, avisada_em = now() WHERE workflow_nome ~ '^(21|22) ';
+  i := 0;
+  FOR x IN SELECT * FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' LOOP PERFORM ml.rota_do_aviso(x.evento, x.detalhe); i := i + 1; END LOOP;
+  r := pg_temp.avisos('2 minutes');
+  ASSERT i = 5 AND jsonb_array_length(r) = 1 AND r->0->>'evento' = 'falha_voltou' AND (SELECT sum((q->>'n')::int) = 5 AND bool_and(q->'f' = '["caminho"]') FROM jsonb_array_elements(r->0->'itens') q), 'as que voltaram: ' || r::text;
+  ASSERT (SELECT count(*) = 5 FROM ml.alarmes WHERE voltou_em IS NULL), 'a volta fechou outros alarmes';
+  -- Com o banco fora na hora da falha, o 01 manda direto: não espera na fila.
+  DELETE FROM ml.falhas_a_avisar;
+  ASSERT ml.rota_do_aviso('falha', '21 - Conversas - Responder (Erro e o banco não respondeu) no nó Decidir') = '{"canal": "whatsapp", "nos_dois": true, "so_registro": false}'::jsonb, 'a do banco fora';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar), 'a do banco fora esperou';
+  -- Com o número dela fora, o aviso junto vai por e-mail na hora e é contado na volta.
+  UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; DELETE FROM ml.alarmes_guardados;
+  ASSERT ml.rota_do_aviso('falha', 'juntas [{"w": "x"}]')->>'canal' = 'email', 'o número fora, o e-mail';
+  ASSERT (SELECT count(*) = 1 FROM ml.alarmes_guardados) AND NOT ml.desviar_tecnico('falha', 'juntas [{"w": "x"}]'), 'o número fora';
+  UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
+  -- O detalhe comprido entra cortado, e nada fica preso na fila.
+  PERFORM ml.rota_do_aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó ' || repeat('x', 400));
+  ASSERT EXISTS (SELECT 1 FROM ml.falhas_a_avisar WHERE dito_em IS NULL), 'o comprido não entrou';
+  PERFORM pg_temp.avisos('1 day'); ASSERT NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar WHERE dito_em IS NULL), 'ficou preso na fila';
+  -- A do próprio 30 segue direta pelo 01.
+  ASSERT NOT (ml.registrar_falha('30 - Avisos - Avisar o Jean', 'Montar o aviso', e)->>'tratada')::boolean, 'a do 30';
 END
 $t$;
 

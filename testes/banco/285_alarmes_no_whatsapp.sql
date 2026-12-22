@@ -27,28 +27,35 @@ BEGIN
   END LOOP;
 
   -- 2. A falha que pode ter perdido um lead: uma vez, sem o lembrete de 6 em 6 horas, e a volta.
-  ASSERT ml.rota_do_aviso('falha', '90 - API - Receber eventos (NodeOperationError)') = c_dois, 'a falha de lead';
+  -- Desde a DEC-540, a falha e a volta entram na fila que junta as da sequência; o aviso junto sai pelos dois.
+  DELETE FROM ml.falhas_a_avisar;
+  ASSERT ml.rota_do_aviso('falha', '90 - API - Receber eventos (NodeOperationError)') = c_reg, 'a falha de lead';
+  ASSERT ml.rota_do_aviso('falha', 'juntas [{"w":"x"}]') = c_dois, 'o aviso junto';
   ASSERT ml.rota_do_aviso('falha_continua', '90 - API - Receber eventos (NodeOperationError) 4 vezes') = c_reg, 'a falha de lead repetiu';
-  ASSERT ml.rota_do_aviso('falha_voltou', '90 - API - Receber eventos (NodeOperationError)') = c_dois, 'a volta da falha de lead';
+  ASSERT ml.rota_do_aviso('falha_voltou', '90 - API - Receber eventos (NodeOperationError)') = c_reg, 'a volta da falha de lead';
   -- A técnica isolada: só o registro, na falha e na volta. A que continua 6 horas depois, um alarme, e a volta.
   det := '85 - Empresa - Melhorias (NodeOperationError)';
   ASSERT ml.rota_do_aviso('falha', det) = c_reg, 'a falha técnica isolada';
   ASSERT ml.rota_do_aviso('falha_voltou', det) = c_reg, 'a volta do que o Jean nunca soube';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Abrir') = c_dois, 'a que não se resolveu sozinha';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 15 vezes, no nó Abrir') = c_reg, 'a que continua repetiu';
-  ASSERT ml.rota_do_aviso('falha_voltou', det) = c_dois, 'a volta dela';
+  ASSERT ml.rota_do_aviso('falha_voltou', det) = c_reg, 'a volta dela';
+  ASSERT (SELECT array_agg(evento ORDER BY id) = '{falha,falha_voltou,falha_voltou}' FROM ml.falhas_a_avisar), 'a fila das falhas';
   -- A técnica que continua e passa a um nó que pode ter deixado alguém para trás (DEC-525): avisa uma vez mais.
   det := '98 - Site - Chat (NodeOperationError)';
   ASSERT ml.rota_do_aviso('falha', det || ' no nó Avisar o teto') = c_reg, 'a técnica do chat';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Avisar o teto') = c_dois, 'a do chat que continua';
-  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_dois, 'a que passou a perder lead ficou calada';
+  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_reg, 'a que passou a perder lead';
+  ASSERT EXISTS (SELECT 1 FROM ml.falhas_a_avisar x WHERE x.detalhe = det || ' no nó Gravar o contato'), 'a que passou a perder lead ficou calada';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 12 vezes, no nó Gravar o contato') = c_reg, 'a que perde lead repetiu';
   -- Com o alarme aberto, a falha nova que pode ter perdido um lead avisa sempre: quem não repete é a ml.registrar_falha.
-  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_dois, 'a falha nova de lead se calou com o alarme aberto';
+  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_reg, 'a falha nova de lead com o alarme aberto';
+  ASSERT (SELECT count(*) = 2 FROM ml.falhas_a_avisar x WHERE x.detalhe = det || ' no nó Gravar o contato'), 'a falha nova de lead se calou com o alarme aberto';
   -- Desde a DEC-540, a que perde lead tem o alarme do nó dela, e a volta de uma não fecha a outra.
-  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Gravar o contato') = c_dois, 'a volta da do chat';
+  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Gravar o contato') = c_reg, 'a volta da do chat';
   ASSERT EXISTS (SELECT 1 FROM ml.alarmes WHERE chave = ml.chave_da_falha(det || ' no nó Avisar o teto') AND voltou_em IS NULL), 'a volta fechou a técnica';
-  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Avisar o teto') = c_dois, 'a volta da técnica do chat';
+  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Avisar o teto') = c_reg, 'a volta da técnica do chat, no registro';
+  ASSERT (SELECT count(*) = 2 FROM ml.falhas_a_avisar x WHERE x.evento = 'falha_voltou' AND x.detalhe LIKE det || '%'), 'a volta da técnica do chat';
   ASSERT ml.rota_do_aviso('ia_claude_falhou', '') = c_reg, 'o erro isolado do Claude';
   -- O plano e a análise que falharam: só o registro, e gravados.
   ASSERT ml.rota_do_aviso('plano', 'plano 3 semana 5 falhou (sem_resposta)') = c_reg, 'o plano que falhou';
