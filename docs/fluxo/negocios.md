@@ -99,6 +99,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
 | `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.31, DEC-532) | construído e desligado (`sql/281`); liga pelo Jean, com o "pode" |
+
+| `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10, DEC-534) | construído e desligado (`sql/283`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
@@ -149,7 +151,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode perder um lead (22, 90, 92, 93, 94, 95 e 98) e a de receber ou responder uma mensagem (20 e 21), que vão aos dois (DEC-514, DEC-519): vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean, pelo nó (DEC-514, DEC-519, DEC-525), que vai aos dois: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -289,7 +291,7 @@ esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
-DEC-309): o registro guarda junto, não no lugar. A falha que pode perder um lead e a do 20 e do 21 saem também pelo WhatsApp (DEC-514, DEC-519). Até o token da Issue (trava 86), o orquestrador lê o registro pela
+DEC-309): o registro guarda junto, não no lugar. A falha que pode ter deixado alguém para trás sai também pelo WhatsApp (DEC-514, DEC-519), pelo nó em que aconteceu (DEC-525). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
 
 ```mermaid
@@ -619,7 +621,7 @@ resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre 
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
 **Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
-"pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+"pergunta", sem pausar o contato (o aviso diz o texto que a Maria pôs na fila para a pessoa, ou que nada saiu, DEC-525). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
@@ -855,7 +857,8 @@ o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre
 - **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
   noutro lugar e o teste de outro sistema não contam.
 - **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
-  Maria responder. Nunca um terceiro no dia. Nos dias seguintes, por 7 dias, o mesmo assunto (o passo) só volta se piorar.
+  Maria responder. Nunca um terceiro no dia. Num dia novo, quem trava ou pede uma pessoa avisa, mesmo com o assunto já avisado;
+  só o pedido de ajuda no mesmo passo não volta por 7 dias.
 - **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
 
 | Entra | Lê | Grava | Mensagens do Jean |
@@ -1083,6 +1086,31 @@ está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 da semana são agrupados pela IA, e só o assunto curto chega ao Jean. Os pedidos de melhoria entraram no resumo do dia, com
 o `geral.melhorias` ligado (DEC-291); as clínicas acompanhadas e o "hoje eu pedi isto e entrou isto" entram quando
 existirem.
+
+**Os leads do site da RXSync, na sexta (DEC-534),** com o `rxsync.funil` ligado: seis linhas, só números, de quem deixou o contato
+na semana e em 30 dias. Vão no resumo da semana ou, com ele desligado, no do dia da sexta.
+
+| Passo | O que lê | O que grava |
+| --- | --- | --- |
+| Deixou o contato | `ml.origens_do_contato` (o cadastro, o formulário, o mini teste e o chat) | nada |
+| Respondeu | `ml.mensagens`, sem a resposta automática | nada |
+| Criou a conta, conectou, pagou | o `ficha.concluida`, o `cliente.golive` e o `cliente.pagou` da RXSync | `ml.passos_do_lead`: o passo e a data |
+
+```mermaid
+flowchart TD
+  A[o evento da RXSync chega] --> B[(o passo do contato: conta, conectou, pagou)]
+  C["sexta, 17h40"] --> D{"rxsync.funil ligado?"}
+  D -- não --> Z[nada]
+  D -- sim --> E{"o resumo da semana está ligado?"}
+  E -- sim --> F[os números vão no da semana]
+  E -- não --> G["os números vão no do dia, às 17h50"]
+```
+
+A semana vai de sexta 17h40 a sexta 17h40. O teste nosso fica fora pela nota do Jean no CRM ("não conta, é teste nosso"; "volta a
+contar" desfaz), que marca `ml.contatos.nao_conta_em`, e quem está nos "Números que ela não responde" também.
+
+Para ligar, o Jean manda "liga rxsync.funil" e o "pode"; nada sai a ninguém além dele. O passo que a RXSync ainda não contou
+aparece como "a RXSync ainda não me contou".
 
 ### 3.11 Quem quer reunião
 

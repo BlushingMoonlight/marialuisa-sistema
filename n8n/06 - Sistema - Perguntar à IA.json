@@ -1055,7 +1055,10 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a resposta\", \"Devolver: a IA parou\", \"Devolver: o teto de verba\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {

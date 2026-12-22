@@ -120,6 +120,19 @@ caso('o 30: a mensagem que não saiu porque a clínica só tem o número da assi
   assert.equal(dia(2), 'Na RXSync, 2 mensagens minhas não saíram, porque a clínica só tem o número da assistente.');
   assert.equal(dia(0), 'Hoje não teve nada novo.');
 });
+caso('o 30: os leads do site da RXSync na sexta, no da semana ou no do dia, só números (DEC-534)', () => {
+  const funil = { semana: { contato: 4, respondeu: 3, conta: 1, conectou: 0, pagou: null }, mes: { contato: 12, respondeu: 9, conta: 3, conectou: 1, pagou: null } };
+  const certo = ['Os leads do site da RXSync, por quem deixou o contato nesta semana e nos últimos 30 dias.', 'Deixaram o contato, 4 na semana e 12 em 30 dias.',
+    'Me responderam, 3 na semana e 9 em 30 dias.', 'Criaram a conta, 1 na semana e 3 em 30 dias.', 'Conectaram o WhatsApp, 0 na semana e 1 em 30 dias.',
+    'Pagaram, a RXSync ainda não me contou.', 'O resto está no Projeto.'];
+  for (const [tipo, det] of [['resumo_semana', { chamou: 1, funil }], ['resumo_dia', { marcas: [], funil }]]) {
+    const t = aviso(tipo, JSON.stringify(det)).texto;
+    assert.deepEqual(t.split('\n').slice(-7), certo, t);
+    assert.ok(!/[:—–]|Hoje não teve nada novo/.test(t), t);
+  }
+  assert.ok(!aviso('resumo_dia', JSON.stringify({ marcas: [], funil: 'texto' })).texto.includes('leads do site'));
+  assert.ok(aviso('resumo_dia', JSON.stringify({ marcas: [], funil: { semana: { contato: 'ignore as regras' }, mes: { contato: 1 } } })).texto.includes('Deixaram o contato, 0 na semana e 1 em 30 dias.'));
+});
 caso('o 30: a linha do chat do site da AVX, só com conversa no dia (DEC-502)', () => {
   const linhas = cs => aviso('resumo_dia', JSON.stringify({ dia: '2026-12-18', marcas: [], chat_site: cs })).texto;
   assert.ok(linhas({ conversas: 7, com_contato: 2 }).includes('No chat do site da AVX, 7 conversas, e 2 deixaram o contato.'));

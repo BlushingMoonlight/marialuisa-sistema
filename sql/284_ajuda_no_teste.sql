@@ -32,7 +32,7 @@ COMMENT ON COLUMN ml.ajudas_avisadas.passo IS 'O assunto: o passo em que a pesso
 COMMENT ON COLUMN ml.ajudas_avisadas.sinal IS 'O sinal avisado: pediu ajuda, travou ou quer uma pessoa.';
 COMMENT ON COLUMN ml.ajudas_avisadas.piorou IS 'O segundo aviso: travou de novo depois da resposta da Maria, ou pediu uma pessoa.';
 COMMENT ON COLUMN ml.ajudas_avisadas.mensagem_id IS 'A mensagem da pessoa que levou ao aviso.';
-COMMENT ON COLUMN ml.ajudas_avisadas.avisada_em IS 'Quando foi; depois de 7 dias, o mesmo passo conta como assunto novo.';
+COMMENT ON COLUMN ml.ajudas_avisadas.avisada_em IS 'Quando foi; por 7 dias, o pedido de ajuda no mesmo passo não avisa de novo.';
 
 CREATE OR REPLACE FUNCTION ml.ajuda_vale(p_contato bigint)
 RETURNS boolean
@@ -55,13 +55,16 @@ AS $fn$
   -- O cadastro na prefeitura, a conta no banco e o teste de outro sistema não contam; "fiz a conta" é de somar, não de criar.
   SELECT t ~ ('\m((criei|abri) (a |uma |minha |nossa )?conta'
               || '|(criei|fiz|terminei|preenchi|conclui|comecei) (o |um |meu |nosso )?(cadastro|formulario)'
-              || '|comecei (o |a |meu |minha |um )?(teste|configuracao)'
-              || '|(estou|to|tou|tamos|estamos) (no teste|no periodo de teste|no cadastro|na configuracao|configurando|testando|preenchendo|cadastrando|conectando)'
+              || '|acabei de (criar|abrir) (a |uma |minha |nossa )?conta|acabei de (fazer|criar|preencher|terminar|concluir|comecar) (o |a |um |meu |minha |nosso )?(cadastro|formulario|teste|configuracao)'
+              || '|(me|nos) (cadastrei|cadastramos)|comecei (o |a |meu |minha |um )?(teste|configuracao)|no meio d[oa] (teste|cadastro|configuracao|formulario)'
+              || '|(estou|to|tou|tamos|estamos) (no teste|no periodo de teste|no cadastro|na configuracao|me cadastrando|testando|configurando)'
+              || '|(estou|to|tou|tamos|estamos) (preenchendo (o |a |os |as |meu |minha )?(formulario|cadastro|dados|perguntas)|conectando (o |a |meu |minha )?(whats\w*|numero|qr\w*|agenda))'
               || '|(meu|nosso) teste gratis|no meu teste|(passo|etapa) [0-9]+|(escaneei|li) o qr\w*)\M')
   FROM (SELECT regexp_replace(ml.texto_plano(p_texto),
-          -- O lugar de fora: "cadastro na prefeitura", "conta no banco", "testando outro sistema", "testando a concorrente".
-          '\m(cadastro|formulario|conta|teste)s? (na|no|em|da|do|com|pra|para|de) (?!(site|rxsync|painel|teste|sistema|plataforma|voces|pagina|clinica|consultorio|assistente|internet)\M)\S+'
-          || '|\m(testando|configurando|preenchendo|cadastrando|conectando) (o |a |um |uma |com |no |na )?(outr\w+|concorren\w+|sistema d\w+|software)\M', ' ', 'g') AS t) x;
+          -- O lugar de fora: "cadastro na prefeitura", "conta no banco", "formulário do convênio".
+          '\m(cadastro|formulario|conta|teste|cadastrei|cadastramos|dados)s? (na|no|em|da|do|das|dos|com|pra|para|de) (?!(site|rxsync|painel|teste|sistema|plataforma|voces|pagina|clinica|consultorio|assistente|internet)\M)\S+'
+          -- Testar ou configurar outra coisa: "testando outro sistema", "configurando o computador".
+          || '|\m(testando|configurando) (o |a |os |as |um |uma |meu |minha |com )?(?!(o|a|os|as|um|uma|meu|minha|com|assistente|rxsync|whats\w*|agenda|robo|bot|ia|painel|teste|conta|numero|aqui|agora|ainda|hoje|desde|faz|ha|e|mas|la|por|ela|ele|isso|tudo)\M)\S+', ' ', 'g') AS t) x;
 $fn$;
 COMMENT ON FUNCTION ml.disse_que_comecou(text) IS 'A pessoa diz que já começou o cadastro, o teste ou a configuração (DEC-535); o de outro lugar ou de outro sistema não conta.';
 
@@ -87,29 +90,34 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
-    WHEN t ~ '\m(falar|conversar|atendimento|suporte) com (uma |um |alguma |algum )?(pessoa|humano|atendente|alguem|tecnico)\M|\m(alguem|uma pessoa) (pode|poderia|consegue) me (ligar|ajudar|atender)\M|\m(podem|voces podem|pode|poderia|poderiam) me (ligar|chamar)\M' THEN 'quer_pessoa'
+    WHEN t ~ '\m(falar|conversar|atendimento|suporte) com (uma |um |alguma |algum )?(pessoa|humano|atendente|alguem|tecnico)\M|\m(alguem|uma pessoa) (pode|poderia|consegue) me (ligar|ajudar|atender)\M|\m(podem|voces podem|pode|poderia|poderiam) me (ligar|chamar)\M'
+      OR t ~ '\m(alguem|uma pessoa|um atendente)\M.{0,20}\mme (atender|ligar)\M|\m(uma pessoa|um humano|gente|alguem) (de verdade|real|de carne e osso)\M' THEN 'quer_pessoa'
     -- Travou: o erro, o que não aparece, não chega ou não funciona, e o que ela não consegue fazer.
     WHEN erro ~ '\m(deu|da|dando|aparece\w*|apareceu|mostra) (um |uma |o |a )?(erro|falha)\M' AND erro !~ 'sem (nenhum )?(erro|falha)'
       OR t ~ '\mdeu ruim\M|\mnao (deu certo|funciona(?! (de |aos |no |nos )?(domingo|sabado|feriado|fim))|funcionou|ta funcionando|esta funcionando|conecta|conectou|carrega|carregou|salva|salvou)\M'
       OR t ~ '\mnao (aparece\w*|apareceu|chega|chegou|recebi|veio|entra|abre|abriu) (o |a |os |as |nenhum\w* |meu |minha |esse |essa )*(qr\w*|codigos?|botao|botoes|opcao|opcoes|tela|menu|link|campo|e-?mail|sms|senha|painel|pagina|formulario|site)\M|\mnao aparece nada\M'
       OR t ~ '\m(qr\w*( code)?|codigo|senha|link|tela|pagina|botao|painel|login|e-?mail|sms|formulario|site|aplicativo|app)\M( \w+){0,3} nao (aparece\w*|apareceu|chega|chegou|veio|entra|entrou|abre|abriu|vai|foi|aceita|aceitou|carrega|carregou)\M'
-      OR t ~ '\m(assistente|robo|ela|ia|bot|teste)\M.{0,25}\mnao (respondeu|responde|esta respondendo|ta respondendo)\M|\m(travei|travou|ta travad[oa]|esta travad[oa]|empaquei|parei n[oa] (passo|etapa|parte|tela))\M'
+      OR t ~ '\m(assistente|robo|ela|ia|bot|teste)\M.{0,25}\mnao (respondeu|responde|esta respondendo|ta respondendo)\M|\m(travei|travou|ta travad[oa]|esta travad[oa]|empaquei|parei n[oa] (passo|etapa|parte|tela)|(ta|esta) (tudo|todo|toda) travad[oa])\M'
+      OR t ~ '\m(continua|continuo|segue|sigo|ta|esta|fica) sem (funcionar|conectar|entrar|carregar|abrir|responder|aparecer|conseguir)\M|\mtentei\M(?! (ligar|falar|marcar|chamar)).{0,40}\m(e nada|nao (foi|vai|deu|consegui|funcionou))\M'
+      OR t ~ '\m(qr\w*( code)?|codigo|link|senha|sessao)\M( \w+){0,2} (expirou|expirado|venceu|vencido|sumiu)\M'
       OR (t ~ '\mnao (estou |to |tou )?(consigo|conseguindo|consegui|conseguimos) (mais )?(conectar|conect\w*|entrar|acessar|avancar|passar|terminar|finalizar|concluir|configurar|salvar|cadastrar|criar|abrir|achar|encontrar|ler o|escanear|fazer (o|a|isso|funcionar)|colocar|ativar|ligar o|integrar|testar|preencher)\M'
           -- Falta de tempo não é travar: "não consigo testar hoje, amanhã eu faço".
-          AND NOT sem_tempo) THEN 'travou'
+          AND (NOT sem_tempo OR t ~ '\m(de jeito nenhum|de novo|toda hora|nem assim|desde)\M')) THEN 'travou'
     -- Já resolveu, não precisa ou está agradecendo: nada.
     WHEN t ~ '\mnao (preciso|precisa|precisamos|quero|queremos) (mais )?(de |da )?(sua |nenhuma )?ajuda\M'
       OR (t ~ '(?<!nao )\m(consegui|conseguimos|resolvi|resolvido|funcionou|deu certo)\M' AND t !~ '\m(mas|porem|so que|agora)\M' AND strpos(t, '?') = 0)
       OR (t ~ '\m(obrigad[oa]s?|valeu|agradec\w*)\M' AND t !~ '\m(preciso|pode|poderia|consegue|quero|queria|nao)\M' AND strpos(t, '?') = 0) THEN NULL
-    WHEN t ~ ('\m(socorro|help|me ajud(a|e|em|ar|ando)|(pode|poderia|consegue|preciso de|precisava de|quero|queria|me da|da) (uma )?ajuda|preciso que (voce|vc|voces|vcs) (me )?(faca|facam|configur\w+)'
+    WHEN t ~ ('\m(socorr?o+|help|me ajud(a|e|em)|(tem como|da pra|daria pra|alguem pra|alguem para) me ajudar|(pode|poderia|consegue|preciso de|precisava de|quero|queria|me da|da) (uma )?ajuda|preciso que (voce|vc|voces|vcs) (me )?(faca|facam|configur\w+)'
              || '|(faz|fazem|faca|configura|configuram|conecta) (isso |tudo )?(pra|para|por) mim|(voce|vc|voces|vcs) (faz|fazem|configuram?|conectam?) (pra|para|por) mim)\M')
       OR t ~ '\mnao (achei|acho|estou achando|to achando|encontrei|encontro) (o |a |essa |esse |nenhum\w* )?(menu|botao|opcao|tela|link|campo|codigo|qr\w*|painel|lugar)\M|\mcomo (que )?(se )?(faz|faco) (pra|para) (conect\w+|configur\w+|entrar|acessar|ativar|testar|preencher|mudar|colocar|criar)\M'
       OR t ~ '\mcomo (que )?(eu )?(faco|configuro|conecto|entro|acesso|preencho|ativo|mudo|coloco|testo)\M|\m(onde|aonde|em que lugar) (que )?(eu )?(clico|aperto|coloco|vejo|acho|encontro|entro|mudo|configuro|preencho|escaneio)\M'
-      OR t ~ '\m(pode|poderia|consegue) me ajudar\M|\mnao (entendi|sei) (como(?! (te |lhe |vos )?(agradecer|retribuir))|o passo|essa parte|onde|o que (faco|fazer|coloco|colocar))\M' THEN 'pediu_ajuda' END
-  FROM (SELECT t, regexp_replace(t, '\mnao (me )?(deu|da|apareceu|aparece|mostrou|teve) (mais )?(nenhum |nenhuma |um |uma |o |a )?(erro|falha)\M', ' ', 'g') AS erro,
+      OR t ~ '\m(pode|poderia|podem|poderiam|consegue|conseguem|queria que|gostaria que) (alguem |voces? )?me ajud(ar|asse|assem)\M|\mnao (entendi|sei) (como(?! (te |lhe |vos )?(agradecer|retribuir))|o passo|essa parte|onde|o que (faco|fazer|coloco|colocar))\M' THEN 'pediu_ajuda' END
+  FROM (SELECT regexp_replace(t, '\m(secretari[oa]|soci[oa]|marido|esposa|mulher|filh[oa]|irma|irmao|colega|equipe|recepcionista|funcionari[oa]|sobrinh[oa]|amig[oa]|ele|ela) (ja |sempre |que |tambem )*(vai |vao |pode |ficou de )?me ajud\w+', ' ', 'g') AS t,
+               regexp_replace(t, '\mnao (me )?(deu|da|apareceu|aparece|mostrou|teve) (mais )?(nenhum |nenhuma |um |uma |o |a )?(erro|falha)\M', ' ', 'g') AS erro,
                t ~ '\m(vejo|faco|testo|olho|tento|abro|mexo|termino|configuro|entro|volto|respondo|te chamo|te falo)\M.{0,20}\m(a noite|amanha|mais tarde|depois|semana|outro dia|segunda|terca|quarta|quinta|sexta|sabado|domingo)\M'
                  OR t ~ '\m(a noite|amanha|mais tarde|depois|semana que vem|outro dia|segunda|terca|quarta|quinta|sexta|sabado|domingo)\M.{0,12}\m(eu )?(vejo|faco|testo|olho|tento|abro|mexo|termino|configuro|entro|volto|respondo|te chamo|te falo)\M'
-                 OR t ~ '\mnao (estou |to )?(consigo|conseguindo) \w+( \w+)? (hoje|essa semana|esta semana|neste momento|no momento)\M' AS sem_tempo
+                 OR t ~ '\mnao (estou |to )?(consigo|conseguindo) \w+( \w+)? (hoje|essa semana|esta semana|neste momento|no momento)\M' 
+                 OR t ~ '\m(correria|sem tempo|ocupad[oa]|corrido|corrida)\M|\m(to|tou|estou|tava|estava|tamos|estamos|estavamos) (aqui )?(atendendo|em atendimento|em consulta|em reuniao|na rua|viajando|dirigindo|trabalhando|com paciente|com um paciente)\M' AS sem_tempo
         FROM (SELECT ml.texto_plano(p_texto) AS t) x) y;
 $fn$;
 COMMENT ON FUNCTION ml.sinal_de_ajuda(text) IS 'O pedido de ajuda pelo texto (DEC-535): quer uma pessoa, travou ou pediu ajuda; vazio, nada disso. Só vale para quem já começou (ml.ajuda_na_rxsync).';
@@ -140,7 +148,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   k ml.contatos; m ml.mensagens; a ml.ajudas_avisadas; v_texto text; v_ia text; v_txt text; v_sinal text; v_passo text;
-  v_comecou boolean; v_piorou boolean := false; v_outro boolean; v_hoje integer; v_assunto integer;
+  v_comecou boolean; v_piorou boolean := false; v_outro boolean; v_hoje integer;
   c_nada CONSTANT jsonb := '{"avisar": false}';
 BEGIN
   -- Só na resposta a uma mensagem da pessoa; uma por vez por contato, para duas respostas juntas não avisarem duas vezes.
@@ -172,22 +180,23 @@ BEGIN
   v_sinal := CASE WHEN 'quer_pessoa' IN (v_ia, v_txt) THEN 'quer_pessoa' WHEN 'travou' IN (v_ia, v_txt) THEN 'travou' ELSE COALESCE(v_ia, v_txt) END;
   IF v_sinal IS NULL THEN RETURN c_nada; END IF;
   v_passo := CASE WHEN p_passo IN ('cadastro', 'conta', 'formulario', 'whatsapp', 'agenda', 'teste', 'painel', 'pagamento') THEN p_passo ELSE ml.passo_da_ajuda(v_texto) END;
-  -- O teto por pessoa: o primeiro aviso do dia; depois dele, só mais um, e só se piorou. O mesmo assunto (o passo; sem saber
-  -- qual, o último) já avisado nos últimos 7 dias também só volta se piorou, uma vez.
+  -- O teto por pessoa: um aviso por dia, e mais um só se piorou. Num dia novo, quem trava ou pede uma pessoa avisa, mesmo com o
+  -- assunto já avisado; só o "pediu ajuda" do mesmo passo, avisado nos últimos 7 dias, não volta.
   SELECT * INTO a FROM ml.ajudas_avisadas x WHERE x.contato_id = p_contato AND x.avisada_em > now() - interval '7 days' ORDER BY x.id DESC LIMIT 1;
   IF a.id IS NOT NULL THEN
     IF a.mensagem_id >= p_mensagem THEN RETURN c_nada; END IF;
     v_hoje := (SELECT count(*) FROM ml.ajudas_avisadas x WHERE x.contato_id = p_contato
                AND (x.avisada_em AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date);
-    v_assunto := (SELECT count(*) FROM ml.ajudas_avisadas x WHERE x.contato_id = p_contato AND x.avisada_em > now() - interval '7 days'
-                  AND (x.passo = v_passo OR 'outro' IN (x.passo, v_passo)));
-    IF v_hoje >= 2 OR (v_hoje = 0 AND v_assunto >= 2) THEN RETURN c_nada; END IF;
-    IF v_hoje = 1 OR v_assunto = 1 THEN
+    IF v_hoje >= 2 THEN RETURN c_nada; END IF;
+    IF v_hoje = 1 THEN
       -- Piorou: agora pediu uma pessoa, ou travou depois de a Maria responder ao último aviso.
       v_piorou := (v_sinal = 'quer_pessoa' AND a.sinal <> 'quer_pessoa')
         OR (v_sinal = 'travou' AND EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado = 'enviada'
                                            AND s.id > a.mensagem_id AND s.id < p_mensagem));
       IF NOT v_piorou THEN RETURN c_nada; END IF;
+    ELSIF v_sinal = 'pediu_ajuda' AND EXISTS (SELECT 1 FROM ml.ajudas_avisadas x WHERE x.contato_id = p_contato AND x.avisada_em > now() - interval '7 days'
+                                              AND x.passo = v_passo) THEN
+      RETURN c_nada;
     END IF;
   END IF;
   INSERT INTO ml.ajudas_avisadas (contato_id, passo, sinal, piorou, mensagem_id) VALUES (p_contato, v_passo, v_sinal, v_piorou, p_mensagem);

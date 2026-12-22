@@ -191,6 +191,8 @@ jobs:
         run: node testes/n8n/ia_reserva.mjs
       - name: Testar a falha que continua, a que voltou e os comandos demais (DEC-162, DEC-163)
         run: node testes/n8n/falhas.mjs
+      - name: Testar a falha depois do envio (nunca manda de novo nem fica sem registro)
+        run: node testes/n8n/falha_depois_do_envio.mjs
       - name: Testar a prospecção sem manual e a missão parada (DEC-164, DEC-165)
         run: node testes/n8n/missoes.mjs
       - name: Testar as próximas da busca (DEC-167)

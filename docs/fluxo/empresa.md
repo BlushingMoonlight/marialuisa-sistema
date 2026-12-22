@@ -352,9 +352,13 @@ Vale para toda escalada (a da empresa, a pergunta e a retida das conversas de ne
 
 ```mermaid
 flowchart TD
+  Z{alguma pessoa escreveu?} -- "não, só resposta automática" --> Y[a escalada não nasce, e a conversa fica marcada como robô]
+  Z -- sim --> A
   A[a escalada abre] --> B[o aviso da hora ao WhatsApp do Jean]
   B --> C{o Jean respondeu?}
-  C -- sim --> D[a escalada é liberada, como hoje]
+  C -- "sim, com o libera" --> D[a escalada é liberada, como hoje]
+  C -- "sim, por recado ou à mão pelo WhatsApp dela" --> R[(a pergunta ou a retida fecha: fechada_por jean_respondeu)]
+  R --> I
   C -- "não, e virou o dia" --> E[o 93, a cada minuto, entre 9h e 18h de Brasília]
   E --> F[um lembrete só por dia, com todas as que esperam desde um dia anterior]
   F --> C
@@ -375,6 +379,15 @@ flowchart TD
   estado vira "fechada", com o motivo `missao_encerrada` e a hora, e o contato sai da pausa, porque a missão encerrada
   só responde (DEC-432). A escalada fechada não lembra, não conta no "Esperam você" do painel e não aparece na "Ler
   estado".
+- **A que o Jean já respondeu (DEC-526, trava 159):** a pergunta e a resposta retida fecham quando sai um recado dele, ou o que ele
+  escreveu à mão pelo WhatsApp dela, para o mesmo número e a mesma marca, escrito depois da pergunta (motivo
+  `jean_respondeu`). O recado que ainda está na fila, o de antes da pergunta (também o segundo balão dele), a
+  confirmação ou a recusa do horário de uma reunião e a resposta da própria Maria não fecham. A que
+  pausa o contato (a LGPD, o desconto, a exceção) só sai com o "libera".
+- **A que só tem resposta automática (DEC-526, trava 159):** sem nenhuma pessoa na conversa, a escalada não nasce, menos a de preço, desconto,
+  LGPD, hostil e risco de bloqueio. As
+  que já existiam fecharam no Merge pela mesma regra (motivo `so_automatica`), sem a pausa e sem mandar mensagem; a pausada em
+  que uma pessoa escreveu depois continua esperando.
 - **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê
   (o motivo gravado), que não libera mais, e o que acontece com a pessoa: sem a pausa (a missão encerrada a tira ao
   fechar, DEC-432), ela responde uma vez e avisa o que for novo (DEC-178); só se outra escalada pausou o contato depois,
@@ -384,6 +397,7 @@ flowchart TD
 | Passo | Lê | Grava |
 | --- | --- | --- |
 | O 93, a cada minuto (`ml.escaladas_para_lembrar`) | `escaladas` (esperando, de outro dia), `contatos` (a marca; o esquecido e o apagado ficam fora) | `escaladas.lembrada_em`; o aviso "escaladas_esperando" ao 30, sem o texto |
+| O recado do Jean que sai (o gatilho `ml.jean_respondeu_o_contato`) | `mensagens` e `lotes` (o recado), `contatos` (o número e a marca) | `escaladas.estado`, `fechada_em` e `fechada_por` |
 | A missão encerrada (o gatilho `ml.fechar_escaladas_da_missao`) | `missoes` (o estado), `contatos` (a missão) | `escaladas.estado`, `fechada_em` e `fechada_por`; `contatos.pausado_em` e `pausa` (DEC-432) |
 
 ## 7. O freio por dano (DEC-211)

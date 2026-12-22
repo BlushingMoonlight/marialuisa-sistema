@@ -75,11 +75,11 @@ BEGIN
 
   -- 3. A resposta: o "não" sozinho e o "não respondeu" travam; "não testei", o "sim" e a frase comum, não. Um aviso só.
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now(), tentou_em = NULL WHERE contato_id = k AND direcao = 'saida';
-  FOREACH x IN ARRAY ARRAY['sim, respondeu', 'respondeu rapidinho', 'ainda não testei', 'não consegui testar ainda', 'não tive tempo', 'quanto custa?', 'não é minha a clínica'] LOOP
+  FOREACH x IN ARRAY ARRAY['sim, respondeu', 'respondeu rapidinho', 'ainda não testei', 'não consegui testar ainda', 'não tive tempo', 'quanto custa?', 'não é minha a clínica', 'A paciente não respondeu a mensagem que eu mandei ontem', 'minha sócia ainda não me respondeu', 'num instante eu testo', 'você não respondeu minha pergunta'] LOOP
     ASSERT NOT (pg_temp.responde(k, x, '1 minute')->>'travou')::boolean, 'não travou: ' || x;
   END LOOP;
   DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'; DELETE FROM ml.ajudas_avisadas;
-  FOREACH x IN ARRAY ARRAY['não', 'Não...', 'ainda não', 'nada', 'não respondeu', 'mandei e ela não respondeu', 'ficou sem resposta', 'ninguém respondeu'] LOOP
+  FOREACH x IN ARRAY ARRAY['não', 'Não...', 'ainda não', 'nada', 'não respondeu', 'mandei e ela não respondeu', 'ficou sem resposta', 'naum', 'n', 'nn', 'não obtive resposta', 'ela tá muda', 'num respondeu', 'a assistente não respondeu', 'mandei como paciente e a assistente não respondeu', 'ninguém respondeu'] LOOP
     v := pg_temp.responde(k, x, '2 minutes');
     ASSERT (v->>'travou')::boolean AND (v->>'avisar')::boolean AND (v->>'detalhe')::jsonb->>'passo' = 'teste' AND (v->>'detalhe')::jsonb->>'sinal' = 'travou', 'devia avisar: ' || x || ' ' || v::text;
     IF x <> 'ninguém respondeu' THEN DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'; DELETE FROM ml.ajudas_avisadas; END IF;
@@ -117,6 +117,16 @@ BEGIN
   ASSERT (SELECT array_agg(gatilho) = '{teste.abertura}' AND max(texto_fixo_ref) = 'CLI-6' FROM ml.retomadas WHERE contato_id = o), 'o outro número da pessoa';
   UPDATE ml.retomadas SET texto_fixo_em = now() WHERE contato_id = o;
   ASSERT pg_temp.rxsync('c3', 'CLI-6', 'No ar', true) = 'seguir', 'a pergunta pelo código da clínica';
+  -- O outro número que é contato da prospecção: vira cliente e recebe; com a frente parada, conta no resumo, sem esperar à toa.
+  DELETE FROM ml.retomadas WHERE contato_id = o; UPDATE ml.contatos SET papel_negocio = 4 WHERE id = o;
+  PERFORM pg_temp.evento(11, 'cliente.golive', '6', NULL, 'CLI-6', d, '0', true);
+  ASSERT (SELECT papel_negocio = 2 FROM ml.contatos WHERE id = o) AND EXISTS (SELECT 1 FROM ml.passagens_de_papel WHERE contato_id = o AND de = 4 AND para = 2), 'continuou como prospecção';
+  UPDATE ml.retomadas SET texto_fixo_em = now() WHERE contato_id = o;
+  ASSERT pg_temp.rxsync('c3', 'CLI-6', 'No ar', true) = 'seguir', 'a RXSync não foi perguntada pelo contato da prospecção';
+  UPDATE ml.missoes SET da_empresa = true, frente_id = NULL WHERE id = ml.missao_permanente('rxsync');
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT pg_temp.textos('c3') = '{}' AND ml.outro_numero_da_pessoa('CLI-6') IS NULL, 'a frente parada';
+  UPDATE ml.missoes SET da_empresa = false WHERE id = ml.missao_permanente('rxsync');
   -- 6. Desligado com a vez aberta: não sai.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.teste_abertura';
   PERFORM ml.textos_fixos_a_enfileirar();

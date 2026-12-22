@@ -12,7 +12,7 @@
 --   4. O resumo do dia diz quantas mensagens não saíram porque a clínica só tem o número da assistente.
 -- Funções recriadas a partir da última versão: caso_de_cliente (081), prazo_do_caso (094), resumo_do_dia (205) e, do 280,
 --   texto_aprovado_do_momento, resolve_o_texto, api_touch_point, estado_rxsync_resultado, api_evento_do_cliente,
---   texto_fixo_da_vez e textos_fixos_a_enfileirar.
+--   texto_fixo_da_vez, textos_fixos_a_enfileirar e outro_numero_da_pessoa.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -76,10 +76,14 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE((
     SELECT t !~ '\m(ainda )?nao (testei|testamos|mandei|mandamos|fiz|fizemos|tentei|vi|olhei|tive tempo|deu tempo|consegui (testar|mandar|ver)|pude|posso agora|to podendo)\M'
-       AND (t ~ '^((ainda|infelizmente|oi|ola|entao) )*(nao|nada|negativo|nadinha)( (ainda|nao|infelizmente))?$'
-            OR t ~ ('\m(nao (me )?(respondeu|responde|respondia|retornou|falou nada|disse nada|chegou (nada|resposta)|veio (nada|resposta)|teve resposta|apareceu nada|(ta|esta) respondendo|aconteceu nada)'
-                 || '|(sem|nenhuma) resposta|ninguem respondeu|nada de resposta|ficou (muda|mudo|quieta|em silencio))\M'))
-    FROM (SELECT btrim(regexp_replace(ml.texto_plano(e.texto), '[^a-z0-9]+', ' ', 'g')) AS t FROM ml.mensagens e
+       -- Quem não respondeu foi outra pessoa ("a paciente não respondeu"), e não a assistente.
+       AND NOT (t ~ '\m(pacientes?|clientes?|medic[oa]s?|dentistas?|doutora?|dra?|soci[oa]s?|secretari[oa]s?|recepcionistas?|recepcao|marido|esposa|filh[oa]|fornecedor\w*|convenio|laboratorio|voce|vc|voces|vcs)\M( \w+){0,5} (nao|sem|ta|esta|ficou|continua)\M'
+                AND t !~ '\m(assistente|robo|bot|ia)\M')
+       AND (t ~ '^((ainda|infelizmente|oi|ola|entao|ih|poxa|e|ela) )*(nao|nada|negativo|nadinha|necas)( (ainda|nao|infelizmente|viu|ela))*$'
+            OR t ~ ('\m(nao (me |nos )?(respondeu|responde|respondia|retornou|falou nada|disse nada|chegou (nada|resposta)|veio (nada|resposta)|apareceu nada|(ta|esta) respondendo|aconteceu nada|(obtive|tive|recebi|houve|teve|deu|tivemos|recebemos) (nenhuma |uma )?(resposta|retorno))'
+                 || '|(sem|nenhuma|zero) (resposta|retorno)|ninguem respondeu|nada de resposta|(ficou|ta|esta|continua|segue) (muda|mudo|quieta|quieto|calada|calado|em silencio))\M'))
+    -- Sem acento nem pontuação, com o "não" de quem digita rápido.
+    FROM (SELECT regexp_replace(btrim(regexp_replace(ml.texto_plano(e.texto), '[^a-z0-9]+', ' ', 'g')), '\m(naum|nn|num|naao|nao+|n)\M', 'nao', 'g') AS t FROM ml.mensagens e
           WHERE e.id = p_mensagem AND e.contato_id = p_contato AND e.direcao = 'entrada' AND e.automatica IS NULL AND e.texto IS NOT NULL
             AND EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.mensagens m ON m.id = r.texto_fixo_mensagem
                         WHERE r.contato_id = p_contato AND r.texto_fixo = 'abertura' AND m.estado = 'enviada' AND m.enviada_em <= e.criada_em
@@ -87,12 +91,40 @@ AS $fn$
             -- O "não" sozinho responde ao texto só enquanto ela não perguntou outra coisa depois.
             AND (length(btrim(e.texto)) > 25 OR NOT EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.mensagens m ON m.id = r.texto_fixo_mensagem
                    JOIN ml.mensagens o ON o.contato_id = p_contato AND o.direcao = 'saida' AND o.estado = 'enviada' AND o.id > m.id AND o.id < e.id
-                   WHERE r.contato_id = p_contato AND r.texto_fixo = 'abertura') OR ml.texto_plano(e.texto) ~ '\mrespond')) x), false);
+                   WHERE r.contato_id = p_contato AND r.texto_fixo = 'abertura') OR ml.texto_plano(e.texto) ~ '\m(respond|resposta|retorno|mud[ao]\M|quiet)')) x), false);
 $fn$;
 COMMENT ON FUNCTION ml.travou_na_abertura(bigint, bigint) IS 'Workflow 21 (DEC-532, trava 164): a pessoa disse que a assistente não respondeu ao teste de abertura? Até 3 dias depois do texto; "não testei ainda" não conta.';
 REVOKE ALL ON FUNCTION ml.travou_na_abertura(bigint, bigint) FROM PUBLIC;
 
 -- ---------- As funções de antes, com o teste de abertura ----------
+CREATE OR REPLACE FUNCTION ml.outro_numero_da_pessoa(p_ref text)
+RETURNS bigint
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT x.id FROM ml.contatos x JOIN ml.missoes mi ON mi.id = x.missao_id
+  WHERE x.marca = 'rxsync' AND x.numero IS NOT NULL AND x.numero_da_assistente_em IS NULL AND x.estado <> 'saiu' AND x.ativo
+    AND x.esquecido_em IS NULL AND x.apagado_em IS NULL AND mi.estado = 'em_andamento'
+    AND EXISTS (SELECT 1 FROM ml.contatos k WHERE k.marca = 'rxsync' AND p_ref IN (k.ref_clinica, k.ref_externa) AND k.numero_hmac <> x.numero_hmac
+                  AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND (k.pessoa_id = x.pessoa_id OR lower(k.email) = lower(x.email)))
+    AND NOT EXISTS (SELECT 1 FROM ml.contatos n WHERE n.marca = 'rxsync' AND n.numero_hmac = x.numero_hmac AND n.numero_da_assistente_em IS NOT NULL)
+    AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = x.id AND m.direcao = 'entrada' AND m.automatica IS NULL)
+    -- Numa prospecção com a frente parada, nada por iniciativa dela sairia por esse número: é como não ter outro.
+    AND NOT (mi.da_empresa AND NOT ml.frente_trabalha(mi.frente_id))
+    -- O que um contato da conta pediu vale para todos: o "pare", o "não responde", a conversa segurada ou pausada, o esquecido
+    -- e quem só pediu a resposta (trava 95), por qualquer número dela.
+    AND NOT EXISTS (
+      SELECT 1 FROM ml.contatos k
+      WHERE (p_ref IN (k.ref_clinica, k.ref_externa) OR k.numero_hmac = x.numero_hmac OR k.pessoa_id = x.pessoa_id OR lower(k.email) = lower(x.email)
+             OR k.pessoa_id IN (SELECT y.pessoa_id FROM ml.contatos y WHERE y.marca = 'rxsync' AND p_ref IN (y.ref_clinica, y.ref_externa)))
+        AND (k.estado = 'saiu' OR k.segurada_em IS NOT NULL OR k.pausado_em IS NOT NULL OR k.so_responder OR k.esquecido_em IS NOT NULL
+             OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+             OR EXISTS (SELECT 1 FROM ml.nao_responder b WHERE b.numero_hmac = k.numero_hmac)))
+  ORDER BY x.id DESC LIMIT 1;
+$fn$;
+COMMENT ON FUNCTION ml.outro_numero_da_pessoa(text) IS 'O contato por onde a pessoa da conta já conversa com ela, fora do número da assistente da clínica; vazio se não há (DEC-531, trava 163).';
+REVOKE ALL ON FUNCTION ml.outro_numero_da_pessoa(text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.caso_de_cliente(p_gatilho text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
@@ -264,6 +296,10 @@ BEGIN
   -- O teste de abertura (DEC-532) de quem conectou o único número da conta: só pelo outro número em que a pessoa já conversa.
   IF COALESCE(v_tel, '') = '' AND v_tipo = 'cliente.golive' AND ml.touch_point_ligado('rxsync.teste_abertura') THEN
     IF ml.outro_numero_da_pessoa(e.ref_externa) IS NULL THEN RETURN 'so_numero_da_assistente'; END IF;
+    -- Quem chegou pela prospecção agora é cliente: sem o papel 2, a RXSync nunca seria perguntada, e o texto esperaria à toa.
+    INSERT INTO ml.passagens_de_papel (contato_id, marca, de, para)
+    SELECT x.id, e.marca, 4, 2 FROM ml.contatos x WHERE x.id = ml.outro_numero_da_pessoa(e.ref_externa) AND x.papel_negocio = 4;
+    UPDATE ml.contatos SET papel_negocio = 2 WHERE id = ml.outro_numero_da_pessoa(e.ref_externa) AND papel_negocio IS DISTINCT FROM 2;
     RETURN ml.abrir_teste_de_abertura(ml.outro_numero_da_pessoa(e.ref_externa), e);
   END IF;
   IF e.telefone_hmac IS NULL OR COALESCE(v_tel, '') = '' THEN RETURN 'sem_telefone'; END IF;
@@ -467,6 +503,8 @@ BEGIN
       OR NOT k.ativo OR k.pausado_em IS NOT NULL OR k.segurada_em IS NOT NULL OR mi.estado <> 'em_andamento' OR mi.pausada_pela IS NOT NULL
       OR NOT ml.dentro_da_janela(mi.janela, now()) OR NOT ml.dentro_da_janela(k.horario_atendimento, now())
       OR ml.numero_tem_fila(k.id)
+      -- A conversa da empresa com a frente parada: a mensagem ficaria presa na fila; aqui, o prazo da vez acaba com ela.
+      OR (mi.da_empresa AND NOT ml.frente_trabalha(mi.frente_id))
       -- O Jean parou os retornos desta pessoa, ou ela espera uma resposta dele.
       OR EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo WHERE r.pessoa_id = k.pessoa_id AND t.negocio = x.marca
                    AND r.retornos_parados AND (r.parados_pela_assistente_em IS NULL OR r.parados_pelo_jean_em IS NOT NULL
