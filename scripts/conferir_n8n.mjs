@@ -231,7 +231,9 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
   // 258, da DEC-509.
   // 22/12/2026: os números dos PRs abertos no mesmo dia, enquanto eles não entram.
-  270, 271, 272, 273, 274, 275, 277, 279, 280, 281, 282, 283, 284, 285]);
+  270, 271, 272, 273, 274, 275, 277, 279, 280, 281, 282, 283, 284, 285,
+  // 22/12/2026: o sql/290 é do #361, enquanto ele não entra.
+  290]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

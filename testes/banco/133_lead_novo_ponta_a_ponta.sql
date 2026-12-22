@@ -161,6 +161,8 @@ BEGIN
   UPDATE ml.ordens_pendentes SET descartada = true WHERE comando = 'soltar_mensagem' AND usada_em IS NULL;
 
   -- 8. A resposta no meio dos balões: o resto sai da fila, e nada sai em dobro.
+  -- A pessoa escreve de novo: a mensagem de antes, o recado do Jean já respondeu (DEC-544).
+  e := (ml.receber_mensagem(h, h, false, 'Combinado, e agora?', 'texto', '{}')->>'mensagem_id')::bigint;
   r := ml.gravar_resposta(e, k, E'Combinado então.\nQuer que eu te mande o passo a passo do teste?', '', NULL, NULL, 'respondeu');
   s := (r->>'na_fila')::bigint;
   UPDATE ml.mensagens SET tentou_em = NULL, sai_depois_de = NULL WHERE contato_id = k AND estado = 'na_fila';

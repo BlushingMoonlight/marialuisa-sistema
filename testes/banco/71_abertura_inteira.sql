@@ -58,6 +58,8 @@ BEGIN
   -- Só a do próprio contato.
   ASSERT ml.pergunta_da_abertura_que_ficou((SELECT id FROM ml.contatos WHERE missao_id = m AND numero_hmac = h2)) IS NULL, 'a pergunta foi a outro contato';
   -- A resposta na fila ainda não conta: a pergunta só sai quando ela sair.
+  -- (A resposta de antes, à mesma mensagem, sai da conta: a IA nunca grava duas, DEC-544.)
+  UPDATE ml.mensagens SET estado = 'descartada' WHERE id = s;
   s := (ml.gravar_resposta(e, k, 'Consegue me passar para quem cuida do WhatsApp do consultório?', '', NULL, NULL, 'respondeu')->>'na_fila')::bigint;
   ASSERT s IS NOT NULL, 'a resposta não foi para a fila';
   ASSERT ml.pergunta_da_abertura_que_ficou(k) IS NOT NULL, 'a pergunta sumiu antes de a resposta sair';

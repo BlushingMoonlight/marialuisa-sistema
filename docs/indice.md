@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (514)
+## Decisões (515)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
 | DEC-545 | O check-in que cai no fim de semana, no feriado ou no recesso sai no primeiro horário útil, uma vez só | sql/293; trava 169; workflow 21 |
+| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima | sql/291; trava 159; workflow 10 |
 | DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
@@ -264,7 +265,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
-| DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515) | — |
+| DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515, DEC-544) | — |
 | DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
