@@ -47,7 +47,7 @@ Desligado, o 98 responde só `desligado`, sem chamar a IA nem gravar; o site esc
 **Antes de mostrar a entrada da conversa, o site pergunta se a conversa está no ar (DEC-541):** uma vez por visita, só com
 `{ modo: "estado" }` e o cabeçalho de origem, sem nada da pessoa. O 98 responde `ligado`, `desligado` ou `limite`, com as
 mesmas condições de uma conversa nova (o `avx.chat_site`, o `avx.conhecimento`, o manual, o limite por endereço, o do dia e
-a verba), e só lê: nada grava, nada conta, nada chama a IA. A entrada só aparece com o `ligado`; com outra resposta ou
+a verba), e se o mordomo da demonstração responde (o `avx.mordomo_demo`); só lê: nada grava, nada conta, nada chama a IA. A entrada só aparece com o `ligado`; com outra resposta ou
 sem resposta, a pessoa vê o site com o formulário, como sempre.
 
 ```mermaid
@@ -108,7 +108,8 @@ ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração 
 
 **Quem fala com quem:** o modo vem do lugar onde a pessoa está (na demonstração do app, o mordomo; no resto, a Maria),
 na mesma conversa e no mesmo histórico. Pergunta de preço, projeto ou visita feita ao mordomo recebe uma fala curta de
-que é a demonstração e que a Maria, no mesmo chat, ajuda com isso.
+que é a demonstração e que a Maria, no mesmo chat, ajuda com isso. O mordomo não pede contato; se a pessoa escrever um ali, ele
+entra como no chat (seção 3), e o mordomo agradece e diz que a equipe da AVX vai falar com ela (DEC-541).
 
 **O que vai à IA** (trava 81 e 82): o manual da AVX e o conhecimento da AVX, nunca de outra marca; o histórico como
 texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA: o 98 o tira do

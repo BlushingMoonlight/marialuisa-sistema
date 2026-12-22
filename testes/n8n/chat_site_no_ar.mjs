@@ -18,9 +18,20 @@ assert.deepEqual(para('Qual caminho?', i), ['Ver se está no ar']);
 assert.deepEqual([para('Ver se está no ar', 0), para('Ver se está no ar', 1)], [['Responder (estado)'], ['Responder (estado)']]);
 assert.ok(!w.connections['Responder (estado)'], 'a resposta do estado segue para outro nó');
 const corpo = j => JSON.parse(new Function('$json', 'return ' + no('Responder (estado)').responseBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(j));
-for (const e of ['ligado', 'desligado', 'limite']) assert.deepEqual(corpo({ estado: e }), { codigo: e });
-assert.deepEqual(corpo({ error: 'sem conexão' }), { codigo: 'indisponivel' });
+for (const e of ['ligado', 'desligado', 'limite']) assert.deepEqual(corpo({ estado: e, mordomo: false }), { codigo: e, mordomo: false });
+// O mordomo só com o avx.mordomo_demo, e nunca com a conversa fora do ar.
+assert.deepEqual(corpo({ estado: 'ligado', mordomo: true }), { codigo: 'ligado', mordomo: true });
+for (const e of ['desligado', 'limite']) assert.equal(corpo({ estado: e, mordomo: true }).mordomo, false);
+assert.deepEqual(corpo({ error: 'sem conexão' }), { codigo: 'indisponivel', mordomo: false });
+assert.match(no('Ver se está no ar').query, /ml\.chat_site_ligado\('mordomo'\) AS mordomo/);
 console.log('✅ o 98 diz se a conversa está no ar, sem gravar e sem a IA');
+
+// O contato deixado na demonstração: o mesmo caminho do chat (a "Montar o contato" não olha o modo), e o mordomo confirma.
+const pedido = new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'
+  ? { r: { conversa: 'c1', mensagem: '2' }, ia: { conhecimento: 'c' }, ctx: null } : { modo: 'mordomo' } }) }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto: 'Falem comigo: [contato recebido]' }], parar: null } }) })[0].json;
+assert.match(pedido.regras, /\[contato recebido\].*a equipe da AVX vai falar com ela/); assert.match(pedido.regras, /Nunca peça contato/);
+assert.ok(!/modo/.test(no('Montar o contato').jsCode), 'o contato passou a depender do modo');
+console.log('✅ o contato deixado na demonstração segue o caminho do chat, e o mordomo confirma');
 
 const acoes = Array.from({ length: 14 }, (_, k) => ({ tipo: 'luz', comodo: 'sala', valor: k }));
 const resposta = new Function('$', '$input', no('Ver a resposta').jsCode)(() => ({ first: () => ({ json: { conversa: 'c1', mensagem: '2', modo: 'mordomo', comodos: ['sala'], cenas: [] } }) }),
