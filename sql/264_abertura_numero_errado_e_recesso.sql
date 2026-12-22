@@ -82,6 +82,8 @@ AS $fn$
               || '|(sem|nao (dei|tinha|tem|demos)) (a )?(minha |nossa )?(autorizacao|permissao|consentimento)|nao autoriz\w*'
               || '|nao (me|nos) (mand|envi|cham|procur|escrev|contat)\w*|nao me lig\w*'
               || '|nao (mand|envi)(a|e|em|ar) (mais( (nada|mensage\w*|isso))?\s*([.,!]|$)|nada|isso|ofertas?|(mensage\w* )?(para|pra) (mim|meu|este numero|esse numero))'
+              || '|nao (fac|escrev|mand|envi|entr|cham|procur|lig|contat)\w* mais(?! (de|do|da|que)\M)|(?<!nao )deix(e|em|a|ar) de (me |nos )?(enviar|mandar|escrever|ligar|chamar|procurar|insistir|fazer contato)'
+              || '|(prefiro|preferimos|prefeririamos|gostaria|gostariamos) que ((voce|voces|vc|vcs) )?nao'
               || '|(numero|telefone|celular|whats\w*|zap|contato)( (e|eh))? (pessoal|particular|residencial))\M')
       -- De onde veio o número, quem é ela, a dúvida sem o "?".
       OR t ~ ('\m(quem (e|eh|sao|seria) (voce|voces|vc|vcs|tu|essa|esse|a senhora|o senhor|maria)|quem (fala|esta falando|ta falando)\s*[.!]*$'
@@ -91,10 +93,13 @@ AS $fn$
       -- O que já tem, o não educado, quem decide.
       OR t ~ ('\m(ja (possuo|possuimos|utiliz(o|amos)|contrat(ei|amos)|trabalho com|contamos com|sou client\w*|somos client\w*|(da|dou|damos) conta|resolv(i|emos))|a gente (ja )?(possui|utiliza|contratou)'
               || '|(possuo|possuimos|temos|uso|usamos|utilizo|utilizamos|contratei|contratamos) (um |uma |o |a |nosso |nossa |outro |outra )*(sistema|solucao|ferramenta|chatbot|software|programa|fornecedor|agencia)'
-              || '|(estou|estamos) (muito |bem )?(satisfeit|servid)\w*|esta (muito )?bem servid\w*|obrigad[oa],? mas|nao,? (muito )?obrigad[oa]|agradeco,? mas'
+              || '|(estou|estamos) (muito |bem )?(satisfeit|servid)\w*|esta (muito )?bem servid\w*|nao,? (muito )?obrigad[oa]'
               || '|nao (desejo|desejamos|gosto|gostei|gostamos|gostaria|gostariamos|uso|usamos|utilizo|utilizamos|pedi|pedimos|solicitei|solicitamos|conheco|entendi|sou|vou|vamos (querer|precisar))'
               || '|nao vejo (necessidade|motivo|sentido)|ninguem (responde|atende|cuida)|(esse numero |este numero )?aqui nao (e|eh) (a |uma |nenhuma )?(clinica|consultorio|empresa)|nunca (pedi|pedimos|dei|demos|solicitei|autorizei)|nao (e|eh) (comigo|daqui|aqui)|comigo nao|tem que (ver|falar) com'
               || '|quem (responde|atende|cuida)\M.{0,40}\m(e|eh|sou|somos)|sou eu|vou (ver|pensar|perguntar|mostrar|passar|analisar|conversar|bloquear|acionar|processar))\M')
+      -- O agradecimento seguido de "mas" ou "porém"; menos o da saudação ("agradecemos o contato, mas estamos em recesso").
+      OR t ~ ('\m(obrigad[oa]s?|agradeco|agradecemos)\M[^.!?]{0,60}\m(mas|porem|so que|no entanto|contudo|entretanto)\M'
+              || '(?!.{0,80}(estamos (fora|em |ausent|fechad|com )|no momento|horario|expediente|recesso|ferias|plantao|retorn|respond|volta(mos|remos)|atend|aguard))')
       OR ml.numero_errado(p_texto)
       OR (ml.conferir_entrada(p_texto)->>'sair')::boolean
   FROM (SELECT ml.texto_plano(p_texto) AS t) x;
@@ -376,18 +381,78 @@ $fn$;
 COMMENT ON FUNCTION ml.ela_escreveu_primeiro(text) IS 'A Maria escreveu primeiro a este número numa missão de prospecção ou de orçamento (DEC-515, trava 150): só aí o "número errado" vale como a saída.';
 REVOKE ALL ON FUNCTION ml.ela_escreveu_primeiro(text) FROM PUBLIC;
 
--- A resposta ao "não tenho interesse" sem as frases com "?"; se sobrar nada, o agradecimento do manual.
+-- A resposta ao "não tenho interesse" sem pergunta: sai a frase inteira com "?" (as reticências não separam a frase) e a
+-- pergunta sem o "?" ("só por curiosidade", "me conta", "o que vocês usam hoje"). O "se mudar alguma coisa, me conta por
+-- aqui" e a resposta a quem perguntou ficam. O balão que ficar vazio não sai; se todos ficarem, sai o agradecimento de sempre.
 CREATE OR REPLACE FUNCTION ml.sem_pergunta_no_nao(p_texto text)
 RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_balao text; v_linha text; v_frase text; t text; v_l text; v_b text; v_tudo text[] := '{}'; v_tirou boolean := false;
+BEGIN
+  IF COALESCE(btrim(p_texto), '') = '' THEN RETURN p_texto; END IF;
+  FOR v_balao IN SELECT x FROM regexp_split_to_table(p_texto, '\n[ \t]*\n[ \t\n]*') WITH ORDINALITY q(x, o) ORDER BY o LOOP
+    v_b := NULL;
+    FOR v_linha IN SELECT x FROM regexp_split_to_table(v_balao, '\n') WITH ORDINALITY q(x, o) ORDER BY o LOOP
+      v_l := NULL;
+      -- Uma frase acaba num "!" ou "?" (com as reticências junto) ou num ponto só, seguido de espaço; "Dra." não acaba.
+      FOR v_frase IN SELECT btrim(x) FROM regexp_split_to_table(regexp_replace(v_linha,
+                       '([.!?…]*[!?][.!?…]*|(?<![.…]|\m[Dd]r|\m[Dd]ra|\m[Ss]r|\m[Ss]ra)\.)\s+', '\1' || chr(2), 'g'), chr(2)) WITH ORDINALITY q(x, o) ORDER BY o LOOP
+        t := btrim(regexp_replace(ml.texto_plano(v_frase), '[^a-z0-9,]+', ' ', 'g'));
+        CONTINUE WHEN t = '';
+        -- O "?" de dentro de um link não é pergunta.
+        IF strpos(regexp_replace(v_frase, '(https?://|www\.)\S*[^[:space:]?.!,]', '', 'gi'), '?') > 0
+           OR t ~ '\m(por|de) curiosidade\M'
+           OR (t ~ '\m(me (conta|conte|diz|diga)|pode me (contar|dizer))\M' AND t !~ '\m(se|quando|caso|qualquer|quiser|precisar)\M.*\mme (conta|conte|diz|diga)\M')
+           OR t ~ ('(^|, ?)((e|mas|entao|hoje|agora|ai|so|ah) )*(com )?o que (e que )?((voces|vcs|voce|vc|a clinica|ai|hoje) )*(usa\w*|utiliza\w*|ficaram|ficou|acabaram|acabou|estao usando|esta usando)\M')
+           OR t ~ '\m(voces|vcs|voce|vc|a clinica) (hoje )?(acabaram|acabou|ficaram|ficou|usam|usa|estao usando|esta usando)\M.{0,20}\mo que( hoje| (pra|para)\M.*)?$' THEN
+          v_tirou := true;
+        ELSE
+          v_l := concat_ws(' ', v_l, v_frase);
+        END IF;
+      END LOOP;
+      v_b := concat_ws(E'\n', v_b, v_l);
+    END LOOP;
+    IF COALESCE(v_b, '') <> '' THEN v_tudo := v_tudo || v_b; END IF;
+  END LOOP;
+  IF NOT v_tirou THEN RETURN p_texto; END IF;
+  RETURN COALESCE(NULLIF(array_to_string(v_tudo, E'\n\n'), ''), 'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui');
+END
+$fn$;
+COMMENT ON FUNCTION ml.sem_pergunta_no_nao(text) IS 'A resposta ao "não tenho interesse" sem pergunta (DEC-515, trava 150): tira a frase com "?", também depois de reticências, e a pergunta sem o "?"; o balão vazio não sai, e, sem nenhum, fica o agradecimento.';
+REVOKE ALL ON FUNCTION ml.sem_pergunta_no_nao(text) FROM PUBLIC;
+
+-- A pessoa disse com clareza que não tem interesse: sem ressalva ("mas", "só em"), sem negar o que disse.
+CREATE OR REPLACE FUNCTION ml.disse_sem_interesse(p_texto text)
+RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT CASE WHEN strpos(COALESCE(p_texto, ''), '?') = 0 THEN p_texto
-              ELSE COALESCE(NULLIF(btrim(regexp_replace(regexp_replace(p_texto, '[^.!?\n]*\?+', '', 'g'), '[ \t]*\n\s*', E'\n', 'g')), ''),
-                            'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui') END;
+  SELECT s ~ ' ((nao (tenho|temos|ha|tem|estou com|estamos com)|sem) (mais )?(nenhum )?interesse|nao (estou|estamos|to|fiquei|ficamos) (mais )?interessad[oa]s?|nao (me |nos )?interessa) '
+     AND s !~ ' (mas|porem|so (em|no|na|nao)|(nao|nunca) (e que|disse|falei|quis dizer)|quem disse|(acha|achou|pensa|pensou) que|tenho sim|temos sim|mudei de ideia|nao que) '
+  FROM (SELECT ' ' || btrim(regexp_replace(ml.texto_plano(p_texto), '[^a-z0-9]+', ' ', 'g')) || ' ' AS s) x;
 $fn$;
-COMMENT ON FUNCTION ml.sem_pergunta_no_nao(text) IS 'A resposta ao "não tenho interesse" sem pergunta (DEC-515, trava 150): tira as frases com "?"; vazia, fica o agradecimento.';
-REVOKE ALL ON FUNCTION ml.sem_pergunta_no_nao(text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.disse_sem_interesse(text) IS 'A pessoa diz com clareza que não tem interesse (DEC-515, trava 150): sem ressalva e sem negar; na dúvida, não, e vale o estado que a IA marcar.';
+REVOKE ALL ON FUNCTION ml.disse_sem_interesse(text) FROM PUBLIC;
+
+-- O Jean escreveu à pessoa (o recado) depois do "não" dela: a conversa é a que ele reabriu, e segue como sempre.
+CREATE OR REPLACE FUNCTION ml.recado_depois_do_nao(p_contato bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+      JOIN ml.mensagens m ON m.contato_id = k.id AND m.direcao = 'saida' AND m.estado = 'enviada'
+      JOIN ml.lotes l ON l.id = m.lote_id AND l.tipo = 'recado'
+    WHERE k.id = p_contato AND m.enviada_em >= COALESCE(
+      (SELECT max(r.parados_pelo_nao_em) FROM ml.relacoes r WHERE r.contato_id = k.id OR (k.pessoa_id IS NOT NULL AND r.pessoa_id = k.pessoa_id)),
+      (SELECT max(n.ate) - interval '6 months' FROM ml.sem_interesse n WHERE n.numero_hmac = k.numero_hmac AND n.negocio = COALESCE(mi.negocio, k.marca)),
+      '-infinity'::timestamptz));
+$fn$;
+COMMENT ON FUNCTION ml.recado_depois_do_nao(bigint) IS 'O recado do Jean saiu depois do "não tenho interesse" da pessoa (DEC-515): a resposta a ele segue como sempre, sem a limpeza das perguntas.';
+REVOKE ALL ON FUNCTION ml.recado_depois_do_nao(bigint) FROM PUBLIC;
 
 -- O "não" para os retornos de todas as etapas (o lead continua lead no CRM: só o Jean tira); o interesse de novo devolve os
 -- que o "não" parou, nunca os que o Jean ou o robô pararam.
@@ -438,14 +503,30 @@ DECLARE
   v_fila   bigint;
   v_teto   boolean := false;
   v_acomp  jsonb;
+  v_nao    boolean := false;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
-  -- Depois do "não tenho interesse" (DEC-515, trava 150): ela agradece e para, sem outra pergunta.
-  IF p_mensagem IS NOT NULL AND p_estado = 'sem_interesse' THEN v_texto := ml.sem_pergunta_no_nao(v_texto); END IF;
+  -- Depois do "não tenho interesse" (DEC-515, trava 150): ela agradece e para, sem outra pergunta. Vale quando a IA marca,
+  -- quando a pessoa acabou de dizer com clareza e enquanto o contato estiver em "sem interesse": aí ela responde ao que a
+  -- pessoa perguntar, sem perguntar de volta, e o contato não volta a "respondeu". O interesse de novo e o recado do Jean
+  -- depois do "não" devolvem a conversa de sempre.
+  IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND COALESCE(p_estado, '') NOT IN ('interessado', 'lead') THEN
+    v_nao := k.estado = 'sem_interesse' AND NOT ml.recado_depois_do_nao(k.id);
+    IF v_nao OR p_estado = 'sem_interesse'
+       OR (mi.papel = 'prospeccao' AND ml.disse_sem_interesse(
+             -- O que a pessoa escreveu desde a última mensagem que saiu, até a que está sendo respondida.
+             (SELECT string_agg(e.texto, '. ' ORDER BY e.id) FROM ml.mensagens e
+              WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id <= p_mensagem
+                AND (e.id = p_mensagem OR e.criada_em > COALESCE((SELECT max(o.enviada_em) FROM ml.mensagens o
+                       WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz))))) THEN
+      v_texto := ml.sem_pergunta_no_nao(v_texto);
+    END IF;
+    IF v_nao AND p_estado = 'respondeu' THEN p_estado := NULL; END IF;
+  END IF;
   -- Quem volta depois da missão (DEC-178): só a resposta curta e, se a pessoa trouxe algo novo, o aviso ao Jean. Nada
   -- de preço, estado, recado nem ficha: a missão acabou.
-  IF FOUND AND p_mensagem IS NOT NULL AND k.estado <> 'saiu'
+  IF mi.id IS NOT NULL AND p_mensagem IS NOT NULL AND k.estado <> 'saiu'
      AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.id = p_mensagem AND e.contato_id = k.id AND e.direcao = 'entrada' AND e.depois_da_missao) THEN
     -- O acompanhamento aberto, ou quem volta mostrando interesse num negócio, segue como na missão (DEC-184).
     IF ml.acompanhamento_aberto(k.id) IS NOT NULL
@@ -456,7 +537,7 @@ BEGIN
     END IF;
     RETURN ml.gravar_depois_da_missao(p_mensagem, k.id, v_texto, p_estado);
   END IF;
-  IF NOT FOUND OR NOT k.ativo OR k.estado = 'saiu' OR mi.estado <> 'em_andamento' THEN
+  IF mi.id IS NULL OR NOT k.ativo OR k.estado = 'saiu' OR mi.estado <> 'em_andamento' THEN
     RETURN jsonb_build_object('ok', false, 'motivo', 'fora_de_missao');
   END IF;
   -- O lembrete (sem a mensagem) só vale para quem nunca escreveu: se o contato escreveu enquanto a IA pensava, o

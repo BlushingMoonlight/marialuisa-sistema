@@ -45,6 +45,9 @@ BEGIN
       'Quem responde à noite sou eu mesma, depois que fecho o consultório', 'A nossa recepcionista já dá conta de responder todo mundo',
       'Utilizamos outro programa para isso e estamos satisfeitos', 'Vou passar para a minha sócia dar uma olhada e te falo',
       'Nunca pedi esse contato, favor descadastrar o consultório', 'Denunciei o número de vocês por mensagem indesejada',
+      'Não faça mais contato comigo, estou de férias com a família', 'Deixem de enviar essas coisas no horário de atendimento',
+      'Prefiro que não escrevam mais neste horário', 'Obrigada pelo contato mas a clínica encerrou as atividades', 'Agradecemos o contato, porém não será necessário',
+      'Não escrevam mais aqui no horário de atendimento, por favor', 'Deixe de mandar mensagem no expediente',
       'Esse assunto não é comigo, tem que ver com o administrador', 'Quanto custa por mês, me explica direitinho como funciona'] LOOP
     ASSERT ml.pessoa_leu_a_abertura(v) AND ml.pessoa_leu_a_abertura(upper(v)) AND ml.pessoa_leu_a_abertura(ml.texto_plano(v)), 'a pessoa contou como automática: ' || v;
   END LOOP;
@@ -62,6 +65,8 @@ BEGIN
       'Olá! Sou a assistente virtual da Clínica Inventada. Escolha uma opção: 1 Agendar, 2 Cancelar consulta, 3 Resultado de exames.',
       'Olá, não atendemos aos sábados. Para cancelar o atendimento, avise com 24h de antecedência.',
       'Oi! Obrigada por entrar em contato com a Clínica Inventada. Deixe seu nome, telefone e o assunto que já retornamos.',
+      'Agradecemos o seu contato, mas no momento estamos fora do horário de atendimento.', 'Obrigada pelo contato, porém estamos em recesso e retornamos em janeiro.',
+      'Não deixe de enviar seu nome completo, em breve retornaremos o seu contato.',
       'Cuidado com golpes! Nunca enviamos boletos por aqui. Em que podemos ajudar?',
       'Olá, eu sou a psicóloga inventada, especialista em exemplos, e meu tempo de resposta é de até 30 minutos. Como posso te ajudar?'] LOOP
     ASSERT NOT ml.pessoa_leu_a_abertura(v) AND (ml.cara_de_saudacao(v) OR ml.resposta_automatica(v) IS NOT NULL), 'a saudação pronta contou como pessoa: ' || v;
@@ -70,6 +75,27 @@ BEGIN
          = E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui.', 'a pergunta ficou: ' || ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui. E só por curiosidade, o que vocês usam hoje?');
   ASSERT ml.sem_pergunta_no_nao('Tudo bem, e o que vocês usam?') !~ '\?' AND length(ml.sem_pergunta_no_nao('Tudo bem, e o que vocês usam?')) > 10, 'só a pergunta';
   ASSERT ml.sem_pergunta_no_nao('Tudo bem, obrigada') = 'Tudo bem, obrigada' AND ml.sem_pergunta_no_nao(NULL) IS NULL, 'sem pergunta, igual';
+  -- As reticências antes do "?", a pergunta sem o "?", o balão vazio e o que fica.
+  ASSERT ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui\n\nSó por curiosidade, hoje vocês acabaram ficando com o que pra responder os pacientes no WhatsApp?')
+         = 'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui', 'o caso de 22/12/2026';
+  FOREACH v IN ARRAY ARRAY['Vocês acabaram ficando com o que...?', 'Vocês acabaram ficando com o que…?', 'Hoje vocês ficaram com o que... pra responder os pacientes?', 'Hoje vocês ficaram com o que… pra responder?!',
+      'Só por curiosidade, qual sistema ficou', 'Me conta o que vocês usam hoje', 'Me diz uma coisa, já têm sistema', 'E o que vocês usam hoje', 'O que vocês acabaram usando', 'com o que ficaram',
+      'Vocês acabaram ficando com o que pra responder os pacientes'] LOOP
+    ASSERT ml.sem_pergunta_no_nao('Tudo bem, obrigada. ' || v) = 'Tudo bem, obrigada.', 'a pergunta ficou: ' || ml.sem_pergunta_no_nao('Tudo bem, obrigada. ' || v);
+    ASSERT ml.sem_pergunta_no_nao(E'Tudo bem, obrigada\n\n' || v || E'\n\nBom trabalho') = E'Tudo bem, obrigada\n\nBom trabalho', 'o balão vazio: ' || ml.sem_pergunta_no_nao(E'Tudo bem, obrigada\n\n' || v || E'\n\nBom trabalho');
+    ASSERT ml.sem_pergunta_no_nao(v || E'\n\n' || v) = 'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui', 'tudo vazio: ' || v;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Tudo bem... obrigada por responder', 'Se mudar alguma coisa, me conta por aqui', 'Qualquer coisa me diz por aqui', 'Ele funciona junto com o que vocês usam hoje',
+      'O link é https://www.exemplo.invalid/teste?origem=maria e é grátis', E'Entendi\ntudo bem\n\nbom trabalho'] LOOP
+    ASSERT ml.sem_pergunta_no_nao(v) = v, 'mudou o que não é pergunta: ' || ml.sem_pergunta_no_nao(v);
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Não tenho interesse', 'NAO TENHO INTERESSE, obrigada', 'Não temos interesse no momento', 'Não estou interessada', 'Sem interesse', 'Isso não me interessa', 'Não tenho mais interesse'] LOOP
+    ASSERT ml.disse_sem_interesse(v), 'o não claro não foi visto: ' || v;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Tenho interesse', 'Não é que não tenho interesse', 'Não disse que não tenho interesse', 'Não tenho interesse em site, mas no sistema sim', 'Não tenho interesse no básico, só no completo',
+      'Quem disse que não tenho interesse?', 'Não tenho tempo hoje', ''] LOOP
+    ASSERT NOT ml.disse_sem_interesse(v), 'contou como o não claro: ' || v;
+  END LOOP;
   -- A saudação: 8h16, 12h, 18h (Brasília).
   ASSERT ml.saudacao_da_hora('Oi, boa tarde. Maria aqui', '2026-12-21 08:16-03') = 'Oi, bom dia. Maria aqui', 'a tarde às 8h16';
   ASSERT ml.saudacao_da_hora('Bom dia! Sou a Maria', '2026-12-21 12:00-03') = 'Boa tarde! Sou a Maria', 'o bom dia ao meio-dia';
@@ -221,6 +247,35 @@ BEGIN
   UPDATE ml.relacoes SET parados_pelo_jean_em = now(), retornos_parados = true WHERE id = rel;
   PERFORM ml.parar_pelo_nao(k, 'sem_interesse'); PERFORM ml.parar_pelo_nao(k, 'lead');
   ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'soltou o que o Jean parou';
+
+  -- O "não" que a IA marca como "respondeu" (o contato 3), o contato que já disse não e o recado do Jean.
+  k := ks[3];
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '10 minutes' WHERE contato_id = k AND direcao = 'saida';
+  e := (ml.receber_mensagem(hs[3], hs[3], false, 'Não tenho interesse', 'texto', '{}')->>'mensagem_id')::bigint;
+  e := (ml.receber_mensagem(hs[3], hs[3], false, 'Obrigada', 'texto', '{}')->>'mensagem_id')::bigint;
+  r := ml.gravar_resposta(e, k, E'Tudo bem, obrigada\n\nSó por curiosidade, vocês ficaram com o que...?', '', '', '', 'respondeu');
+  ASSERT (r->>'ok')::boolean AND (SELECT string_agg(texto, '|') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = 'Tudo bem, obrigada', 'o não claro com a IA no respondeu: ' || r::text;
+  FOR f IN SELECT * FROM (VALUES (1, 'sem_interesse', 'Tudo bem, obrigada', 'sem_interesse', 'Tudo bem, obrigada'),
+      (2, 'respondeu', E'É uma assistente que responde os pacientes.\n\nE o que vocês usam hoje?', 'sem_interesse', 'É uma assistente que responde os pacientes.'),
+      (3, '', 'Certo. Me conta o que usam', 'sem_interesse', 'Certo.'),
+      -- O recado do Jean depois do "não": a resposta segue como sempre.
+      (4, 'respondeu', 'Que bom. Quer ver como funciona?', 'respondeu', 'Que bom. Quer ver como funciona?'),
+      (5, 'sem_interesse', 'Tudo bem, obrigada', 'sem_interesse', 'Tudo bem, obrigada'),
+      (6, 'interessado', 'Que bom. Quantos atendem aí?', 'interessado', 'Que bom. Quantos atendem aí?')) t(n, est, resp, fica, sai) LOOP
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'na_fila';
+    IF f.n = 4 THEN
+      b := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Um recado inventado, posso te mostrar uma coisa?');
+      ASSERT (b->>'ok')::boolean, 'o recado: ' || b::text;
+      UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND estado = 'na_fila';
+    ELSIF f.n = 5 THEN
+      -- O teste roda numa transação só (o now() não anda): o recado fica antes do "não" novo.
+      UPDATE ml.mensagens x SET enviada_em = now() - interval '1 hour' FROM ml.lotes l WHERE l.id = x.lote_id AND l.tipo = 'recado' AND x.contato_id = k;
+    END IF;
+    e := (ml.receber_mensagem(hs[3], hs[3], false, 'Mensagem inventada ' || f.n, 'texto', '{}')->>'mensagem_id')::bigint;
+    r := ml.gravar_resposta(e, k, f.resp, '', '', '', f.est);
+    ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k) = f.fica, 'o estado no passo ' || f.n || ': ' || (SELECT estado FROM ml.contatos WHERE id = k) || ' ' || r::text;
+    ASSERT (SELECT string_agg(texto, '|' ORDER BY id) FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = f.sai, 'a resposta no passo ' || f.n || ': ' || (SELECT string_agg(texto, '|') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila');
+  END LOOP;
 
   -- ---------- 4. O recesso com data (o contato 6), sem data (o 7) e a pessoa (o 8) ----------
   d := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 20;
