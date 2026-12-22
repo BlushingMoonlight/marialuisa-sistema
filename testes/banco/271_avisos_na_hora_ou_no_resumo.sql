@@ -179,6 +179,7 @@ BEGIN
   -- 8. O esquecido leva a linha dele; o dito sai em 30 dias, o que espera, nunca.
   SELECT count(*) INTO n FROM ml.avisos_do_resumo WHERE contato_id = k[5];
   ASSERT n = 1, 'a linha do contato';
+  DELETE FROM ml.mensagens WHERE contato_id = k[5];
   DELETE FROM ml.contatos WHERE id = k[5];
   ASSERT NOT EXISTS (SELECT 1 FROM ml.avisos_do_resumo WHERE contato_id = k[5]), 'o esquecido ficou';
   UPDATE ml.avisos_do_resumo SET criado_em = now() - interval '60 days', dito_em = dito_em - interval '31 days';
