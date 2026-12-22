@@ -125,6 +125,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX, com o sql/222 a 224 e as travas 138 a 141), enquanto
     // os PRs delas não entram; a DEC-465 (a indicação pelo Jean, sql/221) e a 466 (o conserto do 21) entraram antes.
     461, 462, 463, 464,
+    // 22/12/2026: a DEC-510, a 511 e a 512 são de PRs abertos (o #325, o #326 e o da mensagem que não sai).
+    510, 511, 512,
     // 17/12/2026: a DEC-471 ficou sem uso (a sessão em paralelo da fila da saas-standards#88 usou só a 468 a 470).
     471,
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
