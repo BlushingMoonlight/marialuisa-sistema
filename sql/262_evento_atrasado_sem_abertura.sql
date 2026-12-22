@@ -1,6 +1,8 @@
 -- 262_evento_atrasado_sem_abertura.sql — O evento que chega atrasado não abre outra conversa com quem a Maria já
 -- procurou depois dele, e quem já concluiu o cadastro não recebe o aviso do cadastro parado por outro número (DEC-513,
 -- trava 97).
+--
+-- O que é: dois gatilhos (na ml.retomadas e na ml.api_eventos), a conferência deles e a ml.lead_do_site_no_crm.
 -- Quem usa: o 93 (a ml.api_trabalhar_eventos, pela ml.abrir_retomada e pela ml.api_evento_do_cliente), sem mudar
 --   nenhuma das duas: a conferência é um gatilho da ml.retomadas, na hora em que a vez nasceria.
 -- Pode rodar de novo: sim (CREATE OR REPLACE e DROP TRIGGER IF EXISTS).
@@ -9,6 +11,9 @@
 -- O porquê: a RXSync guarda o evento e reenvia por até 7 dias. Com o workflow 90 parado, o chat de um lead ficou na fila
 -- enquanto o Jean abria a conversa com ele à mão; o chat pulava a conferência da conversa (é a resposta a um pedido) e
 -- mandaria uma segunda abertura quando o 90 voltasse. O onboarding.parado também não olhava a conversa.
+
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
 
 -- A marca já falou com a pessoa do contato (ou ela já escreveu) da hora do evento em diante: uma mensagem na fila,
 -- enviada ou recebida, ou uma missão do Jean criada depois do evento, mesmo que já encerrada. A mensagem
