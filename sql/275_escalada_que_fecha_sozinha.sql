@@ -229,9 +229,9 @@ DECLARE v_id bigint; v_missao bigint; v_apelido text;
 BEGIN
   -- Uma escalada por vez por contato, mesmo com duas respostas ao mesmo tempo: a linha do contato fica presa até o fim.
   PERFORM 1 FROM ml.contatos WHERE id = p_contato FOR UPDATE;
-  -- Só resposta automática até aqui, e nenhuma pessoa (DEC-526, trava 159): nada responde ao robô, e nada espera o Jean. O pedido
-  -- de LGPD escala sempre.
-  IF p_tipo IS DISTINCT FROM 'lgpd' AND ml.so_automatica(p_contato, p_mensagem) THEN
+  -- Só resposta automática até aqui, e nenhuma pessoa (DEC-526, trava 159): nada responde ao robô, e nada espera o Jean. O preço,
+  -- o desconto, a LGPD, a hostil e o risco de bloqueio escalam sempre, como na DEC-522.
+  IF p_tipo IN ('excecao', 'interessado_quente') AND ml.so_automatica(p_contato, p_mensagem) THEN
     PERFORM ml.anotar_so_automatica(p_contato);
     RETURN jsonb_build_object('caminho', 'parar', 'avisar', false, 'motivo', 'so_automatica',
                               'missao_id', (SELECT missao_id FROM ml.contatos WHERE id = p_contato));
@@ -259,13 +259,19 @@ BEGIN
 END
 $fn$;
 
+-- A do sql/272.
 CREATE OR REPLACE FUNCTION ml.aviso_de_negocio(p_g jsonb, p_contato bigint, p_mensagem bigint)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE r jsonb;
+DECLARE r jsonb; v_precisa text;
 BEGIN
+  -- Quem voltou com interesse (DEC-523): o aviso de lead diz que voltou, e se o perdido é do Jean e fica como ele deixou.
+  IF p_g->>'aviso' = 'lead' AND ml.voltou_agora(p_contato) IS NOT NULL THEN
+    RETURN p_g || jsonb_build_object('detalhe', (COALESCE(ml.quem_do_aviso(p_contato, p_mensagem), '{}'::jsonb)
+                                                 || jsonb_build_object('voltou', ml.voltou_agora(p_contato)))::text);
+  END IF;
   IF p_g IS NULL OR p_g->>'aviso' IS DISTINCT FROM 'precisa_do_jean' OR NOT ml.touch_point_ligado('geral.avisos_de_negocio') THEN
     RETURN ml.com_quem_do_aviso(p_g, p_contato, p_mensagem);
   END IF;
@@ -276,7 +282,11 @@ BEGIN
     RETURN p_g || jsonb_build_object('aviso', NULL);
   END IF;
   IF r IS NULL THEN RETURN ml.com_quem_do_aviso(p_g, p_contato, p_mensagem); END IF;
-  RETURN p_g || jsonb_build_object('aviso', r->>'evento', 'missao_id', r->'missao_id', 'detalhe', r->>'detalhe');
+  -- A necessidade resumida (DEC-523): o período, o volume, a tarefa, tirados do que a pessoa escreveu.
+  v_precisa := ml.necessidade_aberta(p_contato, p_mensagem);
+  RETURN p_g || jsonb_build_object('aviso', r->>'evento', 'missao_id', r->'missao_id', 'detalhe',
+    CASE WHEN v_precisa IS NULL OR NOT ml.e_contato_de_venda(p_contato) THEN r->>'detalhe'
+         ELSE ((r->>'detalhe')::jsonb || jsonb_build_object('precisa', v_precisa))::text END);
 END
 $fn$;
 
@@ -339,7 +349,7 @@ DO $do$
 DECLARE v_auto bigint[]; v_jean bigint[]; v_contatos bigint[]; c bigint;
 BEGIN
   SELECT array_agg(e.id), array_agg(DISTINCT e.contato_id) INTO v_auto, v_contatos FROM ml.escaladas e
-  WHERE e.estado = 'esperando' AND e.tipo <> 'lgpd' AND e.mensagem_id IS NOT NULL
+  WHERE e.estado = 'esperando' AND e.tipo IN ('excecao', 'interessado_quente', 'pergunta', 'retida') AND e.mensagem_id IS NOT NULL
     AND ml.so_automatica(e.contato_id, CASE WHEN e.saida = 'perguntar' THEN e.mensagem_id END);
   PERFORM ml.fechar_escaladas(v_auto, 'so_automatica');
   FOREACH c IN ARRAY COALESCE(v_contatos, '{}') LOOP PERFORM ml.anotar_so_automatica(c); END LOOP;

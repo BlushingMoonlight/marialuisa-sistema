@@ -113,8 +113,11 @@ BEGIN
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}'::jsonb, k, m);
   ASSERT r->>'aviso' IS NULL AND (r->>'ok')::boolean, 'o robô virou aviso: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id = k) AND (SELECT pausado_em IS NULL AND so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o robô deixou rastro';
-  -- A LGPD escala sempre.
-  ASSERT (ml.escalar_contato(k, m, 'escalar', 'lgpd', 'x')->>'escalada_id') IS NOT NULL, 'a LGPD não escalou';
+  -- O preço, o desconto, a LGPD, a hostil e o risco de bloqueio escalam sempre.
+  FOR r IN SELECT to_jsonb(x) FROM unnest(ARRAY['preco', 'desconto_ou_pagamento', 'lgpd', 'hostil', 'risco_de_bloqueio']) x LOOP
+    DELETE FROM ml.escaladas WHERE contato_id = k;
+    ASSERT (ml.escalar_contato(k, m, 'escalar', r #>> '{}', 'x')->>'escalada_id') IS NOT NULL, 'não escalou: ' || r::text;
+  END LOOP;
   -- A pessoa que escreve depois é pessoa: a pergunta dela nasce.
   k := pg_temp.novo('005'); PERFORM pg_temp.fala(k, auto1, 4); m := pg_temp.fala(k, 'Oi, sou a recepção. Vocês atendem aos sábados?', 900);
   ASSERT NOT ml.so_automatica(k) AND ml.perguntar_ao_jean(k, m, 'pergunta', NULL, NULL) IS NOT NULL, 'a pergunta da pessoa não nasceu';

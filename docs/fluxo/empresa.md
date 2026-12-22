@@ -384,7 +384,8 @@ flowchart TD
   `jean_respondeu`). O recado que ainda está na fila, o de antes da pergunta (também o segundo balão dele), a
   confirmação ou a recusa do horário de uma reunião e a resposta da própria Maria não fecham. A que
   pausa o contato (a LGPD, o desconto, a exceção) só sai com o "libera".
-- **A que só tem resposta automática (DEC-526, trava 159):** sem nenhuma pessoa na conversa, a escalada não nasce, menos a LGPD. As
+- **A que só tem resposta automática (DEC-526, trava 159):** sem nenhuma pessoa na conversa, a escalada não nasce, menos a de preço, desconto,
+  LGPD, hostil e risco de bloqueio. As
   que já existiam fecharam no Merge pela mesma regra (motivo `so_automatica`), sem a pausa e sem mandar mensagem; a pausada em
   que uma pessoa escreveu depois continua esperando.
 - **O "libera" da escalada fechada (DEC-430):** o 17 responde que ela foi fechada, quando (a data e a hora) e por quê

@@ -92,7 +92,7 @@ DEC-430). O fluxo: [`fluxo/empresa.md`](fluxo/empresa.md), seção 6.1. Teste: `
 - **O que não fecha assim:** a que pausa o contato (a LGPD, o desconto, a exceção). Um recado não quer dizer que o Jean decidiu
   o pedido; ela sai só com o "libera".
 - **Só resposta automática:** sem nenhuma pessoa na conversa, a escalada não nasce, a resposta retida não vira aviso, e a conversa fica marcada como robô, sem
-  resposta. A LGPD escala sempre. Na dúvida (o áudio, a foto, a fala curta, a que mostra que leu), é pessoa.
+  resposta. O preço, o desconto, a LGPD, a hostil e o risco de bloqueio escalam sempre, como na DEC-522. Na dúvida (o áudio, a foto, a fala curta, a que mostra que leu), é pessoa.
 - **As que já esperavam:** fecharam no Merge pela mesma regra, sem número escrito no `sql/`, e nenhuma mensagem foi à fila.
   A pausada em que uma pessoa escreveu depois continua esperando.
 - **O "libera" da fechada:** diz por que ela fechou, no WhatsApp e no Projeto, e que a conversa segue.
