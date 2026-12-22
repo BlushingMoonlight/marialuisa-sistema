@@ -79,7 +79,8 @@ BEGIN
     ASSERT NOT (pg_temp.responde(k, x, '1 minute')->>'travou')::boolean, 'não travou: ' || x;
   END LOOP;
   DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'; DELETE FROM ml.ajudas_avisadas;
-  FOREACH x IN ARRAY ARRAY['não', 'Não...', 'ainda não', 'nada', 'não respondeu', 'mandei e ela não respondeu', 'ficou sem resposta', 'naum', 'n', 'nn', 'não obtive resposta', 'ela tá muda', 'num respondeu', 'a assistente não respondeu', 'mandei como paciente e a assistente não respondeu', 'ninguém respondeu'] LOOP
+  FOREACH x IN ARRAY ARRAY['não', 'Não...', 'ainda não', 'nada', 'não respondeu', 'mandei e ela não respondeu', 'ficou sem resposta', 'naum', 'n', 'nn', 'não obtive resposta', 'ela tá muda', 'num respondeu', 'a assistente não respondeu', 'mandei como paciente e a assistente não respondeu',
+      'mandei do celular da minha esposa e não respondeu', 'pedi pra uma paciente mandar e não respondeu', 'a secretária mandou do dela, sem resposta', 'usei o número da minha sócia, ela não respondeu', 'ninguém respondeu'] LOOP
     v := pg_temp.responde(k, x, '2 minutes');
     ASSERT (v->>'travou')::boolean AND (v->>'avisar')::boolean AND (v->>'detalhe')::jsonb->>'passo' = 'teste' AND (v->>'detalhe')::jsonb->>'sinal' = 'travou', 'devia avisar: ' || x || ' ' || v::text;
     IF x <> 'ninguém respondeu' THEN DELETE FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada'; DELETE FROM ml.ajudas_avisadas; END IF;

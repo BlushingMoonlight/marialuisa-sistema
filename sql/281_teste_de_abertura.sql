@@ -76,9 +76,10 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE((
     SELECT t !~ '\m(ainda )?nao (testei|testamos|mandei|mandamos|fiz|fizemos|tentei|vi|olhei|tive tempo|deu tempo|consegui (testar|mandar|ver)|pude|posso agora|to podendo)\M'
-       -- Quem não respondeu foi outra pessoa ("a paciente não respondeu"), e não a assistente.
-       AND NOT (t ~ '\m(pacientes?|clientes?|medic[oa]s?|dentistas?|doutora?|dra?|soci[oa]s?|secretari[oa]s?|recepcionistas?|recepcao|marido|esposa|filh[oa]|fornecedor\w*|convenio|laboratorio|voce|vc|voces|vcs)\M( \w+){0,5} (nao|sem|ta|esta|ficou|continua)\M'
-                AND t !~ '\m(assistente|robo|bot|ia)\M')
+       -- Quem não respondeu foi outra pessoa, e não a assistente: só quando ela é o sujeito colado ao "não" ("a paciente não
+       -- respondeu"). Se antes a pessoa conta como testou ("mandei do celular da minha esposa e não respondeu"), avisa.
+       AND NOT (t ~ '\m(pacientes?|clientes?|medic[oa]s?|dentistas?|doutora?|dra?|soci[oa]s?|secretari[oa]s?|recepcionistas?|recepcao|marido|esposa|filh[oa]|fornecedor\w*|convenio|laboratorio|voce|vc|voces|vcs)( (ainda|tambem|hoje|ontem|ja|so))* nao\M'
+                AND split_part(regexp_replace(t, '\m(nao|sem (resposta|retorno))\M', '|'), '|', 1) !~ '\m(mandei|mandou|mandamos|mandaram|mandar|pedi|pediu|pedimos|usei|usou|usamos|testei|testou|testamos|celular|numero|assistente|robo|bot|ia)\M')
        AND (t ~ '^((ainda|infelizmente|oi|ola|entao|ih|poxa|e|ela) )*(nao|nada|negativo|nadinha|necas)( (ainda|nao|infelizmente|viu|ela))*$'
             OR t ~ ('\m(nao (me |nos )?(respondeu|responde|respondia|retornou|falou nada|disse nada|chegou (nada|resposta)|veio (nada|resposta)|apareceu nada|(ta|esta) respondendo|aconteceu nada|(obtive|tive|recebi|houve|teve|deu|tivemos|recebemos) (nenhuma |uma )?(resposta|retorno))'
                  || '|(sem|nenhuma|zero) (resposta|retorno)|ninguem respondeu|nada de resposta|(ficou|ta|esta|continua|segue) (muda|mudo|quieta|quieto|calada|calado|em silencio))\M'))

@@ -2193,8 +2193,6 @@ flowchart TD
   que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
-
-
 ### 3.32 O teste de abertura (DEC-532)
 
 Com o `rxsync.teste_abertura` ligado, quem acabou de conectar o WhatsApp recebe o texto aprovado que pede para testar a assistente
@@ -2226,33 +2224,6 @@ flowchart TD
 - **Como ligar:** "liga rxsync.teste_abertura" e o "pode". *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga
   rxsync.teste_abertura"; o que estava na fila sai dela.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
-
-## Mensagens do Jean
-
-| Ação | Mensagens do Jean |
-| --- | --- |
-| Ligar ou desligar uma função | 2 (o pedido e o "pode") |
-| Responder à pergunta que ela não sabe | 2 ("libera a escalada N, e a resposta", e o "pode"; DEC-259) |
-| Responder à mensagem retida | 2 ("libera a escalada N, e o que dizer", e o "pode"); para deixar, nenhuma |
-| Desfazer a última resposta oficial | 2 ("desfaz a última" citando o aviso, e o "pode") |
-| Deixar sair a correção que ela segurou | 1 (o "pode" no próprio aviso, DEC-346); para não sair, nada (DEC-322) |
-| Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
-| Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
-| Trocar o número | 1 no Projeto, mais conectar o chip |
-| Mandar um e-mail | 2 no Projeto (o pedido e o "pode"), mais a aprovação do app (DEC-520) |
-| Ver os touch points | 1 ("touch points") |
-| Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
-| Ver as respostas oficiais | 1 ("respostas oficiais"; DEC-507) |
-| Levar uma resposta oficial ao arquivo público | 2 ("publica a resposta oficial N", ou com o texto novo depois da vírgula, e o "pode" ao texto exato; DEC-507) |
-| Tirar uma resposta oficial | 2 ("tira a resposta oficial N", e o "pode"; DEC-507) |
-
-## Questões abertas para o Jean
-
-- A AVX prospecta só empresas, só pelo `avx.prospeccao` e só nos nichos dela (DEC-462, que substitui a DEC-336), e o
-  ramo da AVX saiu do 94 (DEC-337).
-
-As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
-programa de indicação são confirmadas com o Jean no PR 17c.
 
 ## Mensagens do Jean
 
