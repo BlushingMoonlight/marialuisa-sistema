@@ -26,9 +26,12 @@ cadastro parado recebe um texto só, sem o de 24 horas depois).
   mandar (o `rxsync.estado`, que precisa estar ligado); sem resposta, esperam e acabam no prazo.
 - **Nunca no número da assistente:** o aviso da RXSync sem telefone quer dizer que o número da conta é o da assistente. O que
   esperava para ele para, e nada por iniciativa dela abre mais, com ou sem o touch point. O fim do teste só vai à pessoa que já
-  conversa com ela por outro número; os outros ficam contados no evento (`so_numero_da_assistente`).
-- **O `cliente.pagou`** passa a ser aceito: para o texto do fim do teste.
-- **Ligar não manda nada:** só a vez que abre depois de ligado recebe o texto. Quem já estava parado segue como estava.
+  conversa com ela por outro número, com o código da clínica guardado na vez, nunca no contato dela; os outros ficam contados no
+  evento (`so_numero_da_assistente`).
+- **O `cliente.pagou`** passa a ser aceito. Quem conectou, pagou ou cancelou não recebe o texto, nem o que já estava na fila.
+- **O fim do teste** vale até o último dia do teste, e não pelas 48 horas do caso.
+- **Ligar não manda nada:** só a vez que abre depois de ligado recebe o texto. Quem já estava parado segue como estava, e
+  quem concluiu o cadastro pouco antes fica só com as boas-vindas.
 - **Quem configura no teste:** a própria clínica, com a ajuda da Maria passo a passo. A equipe fazer por ela é exceção, que o
   Jean decide caso a caso: quem trava ou pede isso ouve que ela vai ver com a equipe, sem promessa e sem "de graça", e o Jean
   recebe a pergunta (os manuais `negocio_rxsync` e `clientes_rxsync`; vale no Merge).

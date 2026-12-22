@@ -16,6 +16,17 @@ BEGIN
   ASSERT NOT ml.hora_do_texto_fixo('2027-04-21 10:00-03') AND ml.hora_do_texto_fixo('2026-12-28 10:00-03'), 'feriado e a volta';
 END
 $h$;
+DO $n$
+DECLARE x text;
+BEGIN
+  FOREACH x IN ARRAY ARRAY['Dr', 'Dr.', 'Doutor', 'Dra', 'Policlínica Inventada', 'Uniodonto', 'Podologia Inventada', 'Veterinária', 'Barbearia do Zé', 'Salão da Bia',
+      'Não quero', 'Bom dia', 'Clínica Sorriso', 'OdontoVida', 'Sofia assistente virtual', 'Atendimento', '', 'Quem deixou o telefone no site da RXSync', 'A. Silva', 'João123'] LOOP
+    ASSERT ml.nome_no_texto_fixo(x, NULL) = '', 'não é nome de gente: ' || x;
+  END LOOP;
+  ASSERT ml.nome_no_texto_fixo('Dr. José Inventado', NULL) = 'José' AND ml.nome_no_texto_fixo('DRA. ÉRICA', NULL) = 'Érica' AND ml.nome_no_texto_fixo('admilson', NULL) = 'Admilson'
+     AND ml.nome_no_texto_fixo('Ana Inventada', 'outra empresa') = 'Ana' AND ml.nome_no_texto_fixo('Bela Forma', 'bela forma') = '', 'o nome de gente';
+END
+$n$;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 
@@ -137,6 +148,18 @@ BEGIN
   PERFORM ml.textos_fixos_a_enfileirar();
   ASSERT pg_temp.textos('a') = '{}' AND pg_temp.textos('b') = '{}' AND pg_temp.textos('9e') = '{}', 'saiu fora do ar, cancelado ou pago';
 
+  -- 7a. As 48 horas do caso não acabam com o texto do fim do teste antes do último dia; e um outro caso continua acabando.
+  PERFORM pg_temp.evento(18, 'teste.acabando', '9f', 'Otto Inventado', 'CLI-O', jsonb_build_object('termina_em', to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD')));
+  UPDATE ml.retomadas SET evento_em = now() - interval '50 hours' WHERE texto_fixo_ref = 'CLI-O';
+  PERFORM ml.retomadas_a_fazer(5);
+  ASSERT (SELECT estado IN ('esperando', 'ativa') FROM ml.retomadas WHERE texto_fixo_ref = 'CLI-O'), 'acabou antes do fim do teste';
+  UPDATE ml.retomadas SET detalhe = jsonb_build_object('termina_em', '2020-01-01') WHERE texto_fixo_ref = 'CLI-O';
+  PERFORM ml.retomadas_a_fazer(5);
+  ASSERT (SELECT motivo = 'prazo' FROM ml.retomadas WHERE texto_fixo_ref = 'CLI-O'), 'não acabou depois do fim do teste';
+  -- Quem concluiu antes de ligar (o caso 2) tem as boas-vindas: o texto da conta não sai em dobro.
+  PERFORM pg_temp.evento(19, 'onboarding.parado', '2', 'Bia Inventada', 'CLI-2', '{"etapa": "conectar_whatsapp", "dias_parado": 0}');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.numero_hmac = repeat('2', 64) AND q.gatilho = 'onboarding.parado'), 'boas-vindas e texto da conta em dobro';
+
   -- 7b. O número da assistente: o aviso sem telefone para o que esperava, e nada mais abre para esse número.
   PERFORM pg_temp.evento(30, 'onboarding.parado', '0', 'Nina Inventada', 'CLI-N', '{"etapa": "conectar_whatsapp"}');
   INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id, aberta)
@@ -155,12 +178,31 @@ BEGIN
   SELECT missao_id, tipo, 'Nina Inventada', '5511934' || '572' || '999', repeat('c1', 32), origem, origem_detalhe, base_legal, 'respondeu', true, marca, papel_negocio, pessoa_id FROM ml.contatos WHERE ref_clinica = 'CLI-N' RETURNING id INTO k;
   UPDATE ml.contatos SET pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE ref_clinica = 'CLI-N') WHERE id = k;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, repeat('c1', 32), 'entrada', 'oi', 'recebida', now() - interval '3 days');
+  -- Ela tinha chegado antes por outra entrada: o código dela é outro, e a pergunta vai pelo da clínica.
+  UPDATE ml.contatos SET ref_externa = 'mt-99' WHERE id = k;
+  -- O Jean parou os retornos: o texto espera; a parada pelo número da assistente não conta como dele.
+  UPDATE ml.relacoes SET parados_pela_assistente_em = NULL WHERE retornos_parados AND pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
   PERFORM pg_temp.evento(34, 'teste.acabando', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('termina_em', dia), '0', true);
-  ASSERT (SELECT contato_id = k AND texto_fixo = 'teste_acabando' FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'o outro número da pessoa';
+  ASSERT (SELECT contato_id = k AND texto_fixo = 'teste_acabando' AND texto_fixo_ref = 'CLI-N' FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'o outro número da pessoa';
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT (SELECT estado_rxsync IS NULL FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'passou por cima da parada do Jean';
+  UPDATE ml.relacoes SET parados_pela_assistente_em = now() WHERE retornos_parados AND pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
+  ASSERT pg_temp.rxsync('c1', 'CLI-N', 'Em teste', true) = 'seguir', 'a pergunta pelo outro número';
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT cardinality(pg_temp.textos('c1')) = 1, 'o texto não saiu pelo outro número';
+  -- O pagamento, também sem telefone: tira o texto da fila, e o número da pessoa continua dela, com os retornos.
+  UPDATE ml.contatos SET ref_externa = NULL WHERE id = k;
+  PERFORM pg_temp.evento(36, 'teste.acabando', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('termina_em', dia), '0', true);
+  UPDATE ml.relacoes SET contato_id = k, aberta = true, retornos_parados = false, parados_pela_assistente_em = NULL WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
+  PERFORM pg_temp.evento(37, 'cliente.pagou', '0', 'Nina Inventada', 'CLI-N', '{}', '0', true);
+  ASSERT pg_temp.textos('c1') = '{}', 'pagou, e o texto ficou na fila';
+  ASSERT (SELECT ref_externa IS NULL AND ref_clinica IS NULL AND numero_da_assistente_em IS NULL FROM ml.contatos WHERE id = k), 'o número da pessoa virou o da assistente';
+  ASSERT (SELECT bool_and(NOT retornos_parados) FROM ml.relacoes WHERE contato_id = k), 'os retornos da pessoa pararam';
   DELETE FROM ml.retomadas WHERE contato_id = k;
   -- O aviso seguinte com o telefone diz que o número é da pessoa de novo.
   PERFORM pg_temp.evento(35, 'cliente.pagou', '0', 'Nina Inventada', 'CLI-N', '{}');
   ASSERT (SELECT bool_and(numero_da_assistente_em IS NULL) FROM ml.contatos WHERE numero_hmac = repeat('0', 64)), 'o número não voltou a ser da pessoa';
+  ASSERT (SELECT count(*) = 0 FROM ml.relacoes WHERE parados_pela_assistente_em IS NOT NULL), 'a marca da parada ficou';
 
   -- 8. O que segura: a resposta para; a conversa segurada, os retornos parados, a escalada aberta e a conversa de agora
   --    esperam; o "pare", o "não responde" e quem só pediu a resposta param.
