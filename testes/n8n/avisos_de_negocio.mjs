@@ -256,14 +256,18 @@ caso('o 17: o "libera" de uma escalada fechada diz quando e por quê, nunca "já
     /Se a pessoa voltar a escrever, eu respondo uma vez e te aviso se for algo novo\./);
   assert.match(contar({ ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'hoje', hora: '09h05' }), /fechada hoje às 09h05, porque/);
   assert.equal(contar({ ok: false, motivo: 'ja_liberada', escalada_id: 7 }), 'Essa escalada já foi liberada.');
+  // A que fechou sozinha (DEC-526): a conversa segue, e o texto não fala em missão encerrada.
+  const f = { ok: false, motivo: 'fechada', escalada_id: 7, quando: 'hoje', hora: '09h05', pausado: false };
+  assert.match(contar({ ...f, fechada_por: 'jean_respondeu' }), /^A escalada 7 foi fechada hoje às 09h05, porque você já respondeu a essa pessoa por recado ou pelo meu WhatsApp, e não libero mais\. Se a pessoa escrever, eu respondo\. Se quiser dizer mais, peça um recado a ela\.$/);
+  assert.match(contar({ ...f, fechada_por: 'so_automatica' }), /porque só a resposta automática da empresa tinha chegado, e nenhuma pessoa, e não libero mais\. Se a pessoa escrever/);
 });
 caso('o 73: o "liberar" pelo Projeto numa escalada fechada diz o mesmo que o WhatsApp, nunca "já liberada" (DEC-431)', () => {
   const w73 = ler('73 - Empresa - Liberar contato');
   const contar = o => rodar(no(w17, 'Contar a liberação').parameters.jsCode, {}, { o })[0].json.texto;
   const devolver = (r, acao = 'liberar') => rodar(no(w73, 'Devolver só o resultado').parameters.jsCode,
     { 'Ver ou liberar': mk({ r }), 'Preparar o pedido': mk({ acao, escalada_id: String(r.escalada_id || '') }) }, {})[0].json;
-  for (const pausado of [true, false]) {
-    const r = { ok: false, motivo: 'fechada', escalada_id: 7, fechada_por: 'missao_encerrada', quando: 'em 13/12', hora: '14h30', pausado };
+  for (const pausado of [true, false]) for (const fechada_por of ['missao_encerrada', 'jean_respondeu', 'so_automatica']) {
+    const r = { ok: false, motivo: 'fechada', escalada_id: 7, fechada_por, quando: 'em 13/12', hora: '14h30', pausado };
     const o = devolver(r);
     assert.equal(o.ok, false); assert.equal(o.motivo, 'fechada'); assert.equal(o.pausado, pausado);
     assert.equal(o.texto, contar(r));
