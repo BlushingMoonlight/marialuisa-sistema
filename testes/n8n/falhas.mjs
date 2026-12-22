@@ -47,7 +47,11 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   // A que pode perder um lead (DEC-514) diz isso no texto do 30; o detalhe não muda, para a volta fechar a linha do registro técnico.
   assert.match(aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento').texto,
     /\(90 - API - Receber eventos \(NodeOperationError\) no nó Gravar o evento\)\. Um lead pode não ter chegado\. Enquanto/);
-  assert.doesNotMatch(aviso('falha', '21 - Conversas - Responder (NodeOperationError)').texto, /lead/);
+  assert.doesNotMatch(aviso('falha', '12 - Comandos - Pausar missão (NodeOperationError) no nó 20 - x').texto, /lead|sem resposta|chegado/);
+  // A de receber e a de responder (DEC-519), cada uma com o seu texto; só na falha nova.
+  const t20 = aviso('falha', '20 - Conversas - Receber mensagem (NodeApiError:500) no nó Gravar').texto, t21 = aviso('falha', '21 - Conversas - Responder (NodeOperationError)').texto;
+  assert.match(t20, /\. Uma mensagem pode não ter chegado a mim\. Enquanto ela se repetir/); assert.doesNotMatch(t20, /lead|sem resposta/);
+  assert.match(t21, /\(NodeOperationError\)\)\. Alguém pode estar sem resposta\. Enquanto ela se repetir/); assert.doesNotMatch(t21, /lead|chegado/);
   assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)').texto,
     /^Deu uma falha nova num workflow \(21 - Conversas - Responder \(NodeOperationError\) no nó Perguntar à IA \(06\)\)\./);
   assert.match(aviso('falha_continua', '21 - Conversas - Responder (NodeOperationError) 3 vezes, no nó Usar a revisada').texto,

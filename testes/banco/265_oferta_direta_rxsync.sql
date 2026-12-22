@@ -11,23 +11,28 @@ BEGIN
   PERFORM ml.publicar_manual('prospeccao', 'Manual de teste.', repeat('a', 40));
   FOREACH nome IN ARRAY ARRAY['clínicas odontológicas', 'profissionais de saúde que atendem sozinhos'] LOOP
     INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b, objecoes) VALUES ('rxsync', nome, 1,
-      'Oi! Pergunta velha A de ' || nome || '?', 'Olá! Pergunta velha B de ' || nome || '?', 'Repetir a pergunta de outro jeito. Se perguntarem da agenda, ela conecta no Google Agenda e no Reservio. Preço só o da tabela.') RETURNING id INTO ro;
+      'Oi! Pergunta velha A de ' || nome || '?', 'Olá! Pergunta velha B de ' || nome || '?', 'Repetir a pergunta de outro jeito. Com Google Agenda ou Reservio, a assistente se conecta direto. Preço só o da tabela.') RETURNING id INTO ro;
     INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel, papel_negocio, negocio, roteiro_id, pode_dizer)
     VALUES (CASE WHEN nome LIKE 'cl%' THEN 'em_andamento' ELSE 'pausada' END, 'Teste 265', nome, 'RXSync', false, 'rxsync', 'prospeccao', 4, 'rxsync', ro, ARRAY['7 dias grátis', 'integra com Google Agenda'])
     RETURNING id INTO mt;
     INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (mt, 'primeiro', true) RETURNING id INTO lt;
-    -- 1 já recebeu; 2 e 3 na fila; 4 e 5 seguradas uma a uma; 6 retida; 7 envio incerto; 8 indicada pela empresa; 9 do site.
-    FOR i IN 1..9 LOOP
+    -- 1 já recebeu; 2 e 3 na fila; 4 e 5 seguradas uma a uma; 6 retida; 7 envio incerto; 8 indicada pela empresa; 9 do site; 10 na
+    -- fila e 11 segurada, de quem já escreveu.
+    FOR i IN 1..11 LOOP
       ori := CASE i WHEN 8 THEN 'indicacao_empresa' WHEN 9 THEN 'site' ELSE 'pesquisa' END;
-      est := CASE WHEN i = 1 THEN 'enviada' WHEN i IN (2, 3, 8, 9) THEN 'na_fila' ELSE 'retida' END;
+      est := CASE WHEN i = 1 THEN 'enviada' WHEN i IN (2, 3, 8, 9, 10) THEN 'na_fila' ELSE 'retida' END;
       INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, versao, segurada_em)
       VALUES (mt, 'empresa', 'Teste265 ' || i || left(md5(nome), 4), '5548' || (900000000 + i + CASE WHEN nome LIKE 'cl%' THEN 0 ELSE 100 END),
-        encode(sha256(('t265' || nome || i)::bytea), 'hex'), ori, 'teste', 'teste', 'a', CASE WHEN i IN (4, 5) THEN now() END) RETURNING id INTO k;
+        encode(sha256(('t265' || nome || i)::bytea), 'hex'), ori, 'teste', 'teste', 'a', CASE WHEN i IN (4, 5, 11) THEN now() END) RETURNING id INTO k;
       INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, motivo, enviada_em)
       VALUES (k, encode(sha256(('t265' || nome || i)::bytea), 'hex'), lt, 'saida', 'Oi! Pergunta velha A de ' || nome || '?', est,
-        CASE WHEN i IN (4, 5) THEN 'segurada' WHEN i = 6 THEN 'preco_fora_da_tabela' WHEN i = 7 THEN 'envio_incerto' END,
+        CASE WHEN i IN (4, 5, 11) THEN 'segurada' WHEN i = 6 THEN 'preco_fora_da_tabela' WHEN i = 7 THEN 'envio_incerto' END,
         CASE WHEN i = 1 THEN now() - interval '5 days' END) RETURNING id INTO h;
-      IF i = 3 THEN
+      IF i >= 10 THEN
+        INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
+        VALUES (k, encode(sha256(('t265' || nome || i)::bytea), 'hex'), 'entrada', 'texto inventado', 'recebida');
+      END IF;
+      IF i IN (3, 10) THEN
         INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, parte_de)
         VALUES (k, encode(sha256(('t265' || nome || i)::bytea), 'hex'), lt, 'saida', 'A pergunta velha, no segundo balão?', 'na_fila', h);
       END IF;
@@ -39,10 +44,10 @@ $t$;
 INSERT INTO ml.frentes (negocio, nicho, cidade, abertura_escolhida) VALUES ('rxsync', 'dentistas', 'Cidade Exemplo', 'Oi! Pergunta velha A?');
 UPDATE ml.missoes SET frente_id = (SELECT id FROM ml.frentes WHERE nicho = 'dentistas') WHERE objetivo = 'Teste 265' AND publico LIKE 'cl%';
 INSERT INTO ml.analises (frente_id, sinal, numeros) SELECT id, 'respostas_cairam', '{}' FROM ml.frentes WHERE nicho = 'dentistas';
-CREATE TEMP TABLE antes AS SELECT m.id, m.estado, m.motivo, m.texto, m.contato_id, k.segurada_em, k.origem FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id WHERE k.nome LIKE 'Teste265%';
+CREATE TEMP TABLE antes AS SELECT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada') AS escreveu, m.id, m.estado, m.motivo, m.texto, m.contato_id, k.segurada_em, k.origem FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id WHERE k.nome LIKE 'Teste265%' AND m.direcao = 'saida';
 \i sql/265_oferta_direta_rxsync.sql
 DO $t$
-DECLARE r jsonb; f bigint; a text := ml.oferta_direta_texto('a'); b text := ml.oferta_direta_texto('b'); v bigint;
+DECLARE r jsonb; f bigint; fr text; a text := ml.oferta_direta_texto('a'); b text := ml.oferta_direta_texto('b'); v bigint;
 BEGIN
   -- O texto aprovado, exato, num balão só.
   ASSERT a = 'Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?', 'a A mudou';
@@ -70,16 +75,19 @@ BEGIN
 
   -- A fila: o mesmo estado, o mesmo motivo e a conversa segurada como estava; só o texto mudou, metade A e metade B.
   ASSERT NOT EXISTS (SELECT 1 FROM antes x JOIN ml.mensagens m ON m.id = x.id JOIN ml.contatos k ON k.id = x.contato_id
-    WHERE m.parte_de IS NULL AND (m.estado <> x.estado OR m.motivo IS DISTINCT FROM x.motivo OR k.segurada_em IS DISTINCT FROM x.segurada_em)), 'algo mudou de estado';
+    WHERE m.parte_de IS NULL AND NOT x.escreveu AND (m.estado <> x.estado OR m.motivo IS DISTINCT FROM x.motivo OR k.segurada_em IS DISTINCT FROM x.segurada_em)), 'algo mudou de estado';
   ASSERT (SELECT count(*) FROM antes x JOIN ml.mensagens m ON m.id = x.id WHERE m.texto = a) = 6
      AND (SELECT count(*) FROM antes x JOIN ml.mensagens m ON m.id = x.id WHERE m.texto = b) = 4, 'a divisão da fila';
-  ASSERT (SELECT count(*) FROM antes x JOIN ml.mensagens m ON m.id = x.id WHERE x.motivo = 'segurada' AND m.estado = 'retida' AND ml.oferta_direta(m.texto) IS NOT NULL) = 4, 'a segurada ficou com o texto velho ou saiu';
+  ASSERT (SELECT count(*) FROM antes x JOIN ml.mensagens m ON m.id = x.id WHERE x.motivo = 'segurada' AND NOT x.escreveu AND m.estado = 'retida' AND ml.oferta_direta(m.texto) IS NOT NULL) = 4, 'a segurada ficou com o texto velho ou saiu';
   ASSERT NOT EXISTS (SELECT 1 FROM antes x JOIN ml.mensagens m ON m.id = x.id JOIN ml.contatos k ON k.id = m.contato_id
     WHERE ml.oferta_direta(m.texto) IS DISTINCT FROM k.versao AND ml.oferta_direta(m.texto) IS NOT NULL), 'a versão do contato';
   -- Ficam como estavam: a enviada, a do envio incerto, a da pessoa indicada e a de quem veio do site.
   ASSERT NOT EXISTS (SELECT 1 FROM antes x JOIN ml.mensagens m ON m.id = x.id
     WHERE (x.estado = 'enviada' OR x.motivo = 'envio_incerto' OR x.origem IN ('indicacao_empresa', 'site')) AND m.texto <> x.texto), 'mudou o que não devia';
   ASSERT (SELECT count(*) FROM ml.mensagens m JOIN antes x ON x.id = m.id WHERE m.parte_de IS NOT NULL AND m.estado = 'descartada' AND m.motivo = 'substituida') = 2, 'o balão velho ficou';
+  -- Quem já escreveu: a abertura e o balão dela descartados, com o texto de antes, e a conversa segurada como estava.
+  ASSERT (SELECT count(*) = 6 AND bool_and(m.estado = 'descartada' AND m.motivo = 'ja_em_conversa' AND m.texto = x.texto AND k.segurada_em IS NOT DISTINCT FROM x.segurada_em)
+          FROM antes x JOIN ml.mensagens m ON m.id = x.id JOIN ml.contatos k ON k.id = x.contato_id WHERE x.escreveu), 'a abertura de quem já escreveu ainda pode sair';
   -- As prospecções abertas (também a pausada) respondem pela versão nova e continuam no mesmo estado.
   ASSERT (SELECT count(*) FROM ml.missoes mi JOIN ml.roteiros ro ON ro.id = mi.roteiro_id WHERE mi.objetivo = 'Teste 265' AND ro.versao = 2) = 2, 'a missão com o roteiro velho';
   ASSERT (SELECT count(*) FROM ml.missoes WHERE objetivo = 'Teste 265' AND estado = 'pausada') = 1, 'a pausa mudou';
@@ -98,12 +106,21 @@ BEGIN
   SELECT x INTO r FROM jsonb_array_elements(ml.totais_das_frentes()) x WHERE (x->>'frente')::bigint = f;
   ASSERT (r->>'contatos')::int = 1 AND (r->'abertura_nova'->>'contatos')::int = 0, 'os totais: ' || r::text;
 
-  -- O fato da agenda: nenhum roteiro nem missão aberta da RXSync diz que o Google conecta; o resto do texto fica.
-  ASSERT (SELECT bool_and(objecoes LIKE '%Só o Reservio conecta direto com a assistente. Do Google Agenda%' AND objecoes !~* '(conecta|integra) (n?o|com o) google')
-          FROM ml.roteiros WHERE negocio = 'rxsync' AND nicho IN ('clínicas odontológicas', 'profissionais de saúde que atendem sozinhos')), 'um roteiro com o Google conectado';
-  ASSERT (SELECT bool_and(objecoes LIKE 'Repetir a pergunta de outro jeito. Só o Reservio%por um arquivo, sem ligar a conta. Preço só o da tabela.') FROM ml.roteiros WHERE versao = 1 AND nicho LIKE 'cl%'), 'a frase velha no lugar errado';
-  ASSERT (SELECT bool_and(pode_dizer[1] = '7 dias grátis' AND pode_dizer[2] LIKE 'Só o Reservio conecta direto%') FROM ml.missoes WHERE objetivo = 'Teste 265'), 'o pode dizer';
-  ASSERT ml.corrigir_agenda_do_google('O Google Agenda não se conecta. Traga por arquivo .ics do Outlook') = 'O Google Agenda não se conecta. Traga por arquivo .ics do Outlook', 'mexeu na frase certa';
+  -- O fato da agenda: no roteiro sai só o trecho antigo que afirma a conexão; nenhuma missão é reescrita.
+  ASSERT (SELECT objecoes = 'Repetir a pergunta de outro jeito. só com o Reservio a assistente se conecta direto (do Google Agenda, dá para trazer a agenda por um arquivo, sem ligar a conta). Preço só o da tabela.'
+          FROM ml.roteiros WHERE versao = 1 AND nicho LIKE 'cl%'), 'o trecho antigo: ' || (SELECT objecoes FROM ml.roteiros WHERE versao = 1 AND nicho LIKE 'cl%');
+  ASSERT (SELECT bool_and(objecoes LIKE '%Só o Reservio conecta direto com a assistente. Do Google Agenda%') FROM ml.roteiros WHERE aprovada_em IS NOT NULL), 'a versão nova sem o fato';
+  ASSERT (SELECT bool_and(pode_dizer = ARRAY['7 dias grátis', 'integra com Google Agenda'] AND objetivo = 'Teste 265') FROM ml.missoes WHERE objetivo LIKE 'Teste 265%')
+     AND (SELECT count(*) FROM ml.missoes WHERE objetivo = 'Teste 265') = 2, 'a missão foi reescrita';
+  FOREACH fr IN ARRAY ARRAY['Planos a partir de R$ 299 por mês, 7 dias grátis, sem cartão, e integra com Google Agenda',
+      'Avisar a clínica que a reunião está marcada no Google Agenda para quinta às 15h', 'Perguntar qual agenda usam, Google Agenda ou papel',
+      'Não prometer integração com o Google Agenda', 'Funciona com Google Agenda (R$ 1.299,00)',
+      'Não diga que com Google Agenda ou Reservio, a assistente se conecta direto', 'Com Google Agenda ou Reservio, a assistente se conecta direto?',
+      'O Google Agenda não se conecta. Traga por arquivo .ics do Outlook'] LOOP
+    ASSERT ml.corrigir_agenda_do_google(fr) = fr, 'mexeu em: ' || fr;
+  END LOOP;
+  ASSERT ml.corrigir_agenda_do_google('Preço R$ 299. Se a clínica usa Google Agenda ou Reservio, a assistente se conecta direto; o resto fica')
+    = 'Preço R$ 299. só com o Reservio a assistente se conecta direto (do Google Agenda, dá para trazer a agenda por um arquivo, sem ligar a conta); o resto fica', 'o resto da frase mudou';
   -- "Da RXSync" e "da AVX", com e sem o artigo na missão.
   ASSERT ml.de_quem('RXSync') = 'da RXSync' AND ml.de_quem('a RXSync') = 'da RXSync' AND ml.de_quem('AVX') = 'da AVX'
      AND ml.de_quem('o Jean') = 'do Jean' AND ml.de_quem('Padaria Exemplo') = 'de Padaria Exemplo', 'o artigo da marca';

@@ -4,8 +4,24 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-519**. A DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 (com o `sql/266`) está reservada para o PR em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322), a DEC-509 (com o `sql/258`, #324) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-520**. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 (com o `sql/266`) está reservada para o PR em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-519 — A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora
+
+22/12/2026. Decisão do Jean, a pergunta que a DEC-514 deixou. `sql/268`, workflow 30; a exceção da trava 83 (completa a
+DEC-514); testes `testes/banco/268_falha_de_receber_e_responder.sql`, `testes/n8n/falhas.mjs` e `testes/n8n/avisos_de_negocio.mjs`.
+
+- **Quais:** a falha do 20 (receber a mensagem) e a do 21 (responder) entram na lista da DEC-514: WhatsApp do Jean e e-mail.
+- **Quantas:** as mesmas regras: uma vez por falha aberta, o lembrete de 6 em 6 horas se ela se repetir, e o aviso de que
+  voltou. Com o número dela fora do ar, só o e-mail.
+- **O que diz:** além do workflow, do tipo do erro e do nó, a falha nova do 20 diz "Uma mensagem pode não ter chegado a
+  mim", e a do 21, "Alguém pode estar sem resposta". Nunca dado de contato.
+- **Sem laço:** o aviso sai pelo 30 e pelo 25, sem passar pelo 21. Se o 20 falhar também com o próprio aviso, ou com a
+  mensagem do Jean, é a mesma falha aberta: soma, e não avisa de novo.
+- **O conserto no registro técnico:** a chave da falha só reconhecia o tipo do erro em minúsculas. Com `NodeOperationError`
+  ou `NodeApiError:500`, o lembrete abria outra linha, que a volta não fechava. Agora vale qualquer tipo
+  (`ml.chave_da_falha`), e as linhas que ficaram abertas por isso se acertam no Merge, sem apagar nada.
 
 ## DEC-518 — A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve
 
@@ -56,7 +72,8 @@ DEC-347 e a DEC-418**, só na prospecção fria da RXSync: a AVX e quem chega pe
   interesse" (só agradecer), o robô e a resposta automática, o preço só da tabela e a verdade sobre ser IA.
 - **O que estava aberto:** as prospecções destes nichos que não acabaram, também as pausadas, passam ao roteiro novo. As
   aberturas antigas que ainda não saíram (na fila, retidas ou seguradas uma a uma) ficam com o texto novo, metade A e metade
-  B, no mesmo estado e com o mesmo motivo: nada é solto, nada sai e a pausa da cerca não muda. Ficam como estavam a que
+  B, no mesmo estado e com o mesmo motivo: nada é solto, nada sai e a pausa da cerca não muda. A de quem já
+  mandou alguma mensagem é descartada (`ja_em_conversa`): ela responde a pessoa, e a abertura não sai depois. Ficam como estavam a que
   talvez já tenha saído (envio incerto) e a primeira mensagem a quem a empresa indicou.
 - **As outras IAs:** a `nao_vende_cedo` da Revisora ganha a exceção; a Analista mede só quem recebeu a abertura nova, e a
   escolha e a análise da antiga saem; a Diretora recebe os números da nova à parte (`abertura_nova`), para não parar a frente
@@ -64,8 +81,10 @@ DEC-347 e a DEC-418**, só na prospecção fria da RXSync: a AVX e quem chega pe
 - **Os fatos saem do conhecimento oficial da RXSync** (o `maria/conhecimento.md` do repositório do sistema dela). O manual
   dizia que o Google Agenda conecta direto, e estava errado: só o Reservio conecta. Do Google Agenda, do Outlook ou do
   Calendário do Mac dá para trazer a agenda por um arquivo, sem ligar a conta; de outro sistema com página de agendamento, ela
-  manda o link; e a agenda da RXSync vem em todos os planos. **Corrige a DEC-194 e a DEC-201 nesse ponto.** O `sql/265` troca a
-  frase nos roteiros e no "pode dizer" das missões da RXSync que não acabaram (`ml.corrigir_agenda_do_google`).
+  manda o link; e a agenda da RXSync vem em todos os planos. **Corrige a DEC-194 e a DEC-201 nesse ponto.** O `sql/265` troca
+  nos roteiros só o trecho antigo do manual que afirmava a conexão (`ml.corrigir_agenda_do_google`), sem tocar em pergunta, em
+  negação nem no resto. Nenhuma missão é reescrita: o manual da RXSync diz que o fato da agenda vence o briefing, o "pode
+  dizer" e o roteiro.
 - **"Falo em nome da RXSync":** a `ml.de_quem` põe o "da" também quando a missão diz só "RXSync" ou "AVX".
 - **A troca do número com a cerca pausada:** a `ml.conferir_troca` não manda o aviso do número novo às prospecções que a cerca
   segura (DEC-518).
@@ -196,6 +215,26 @@ trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `t
   vazio e o nulo.
 - **O teste:** a regra no texto das consultas e, com o Postgres de teste, cada consulta planejada com o vazio, com um
   número sem aspas e com `true` sem aspas. O teste da DEC-498 só usava o vazio, e por isso não viu o defeito.
+
+## DEC-509 — Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo
+
+21/12/2026. Decisão do Jean (usar sempre os últimos modelos da Anthropic e da OpenAI), a parte da OpenAI. `sql/258`
+(travado); trava 62; workflows 06 e 20; testes `testes/banco/258_precos_do_cache_openai.sql`, `conversas.mjs` e
+`ia_reserva.mjs`. **Mudou em parte a DEC-330** (a escrita no cache da OpenAI também vai à parte).
+
+- **Nenhum modelo mudou.** A transcrição já usava o `gpt-transcribe`, o recomendado pela OpenAI (o que sai do ar em
+  26/02/2027 é o `whisper-1`, o `gpt-4o-transcribe` e o `gpt-4o-mini-transcribe`, que não estão em nenhum workflow), e a
+  reserva já era o `gpt-6.2-sol` (os papéis do Sonnet e do Opus) e o `gpt-6-luna` (os do Haiku e a chamada mínima do 05).
+- **O idioma do áudio** (o 20) vai em `languages[]` (`pt`), a forma do `gpt-transcribe`, no lugar do `language`, que é
+  dos modelos antigos; nunca os dois. O texto continua no campo `text` da resposta.
+- **O custo do áudio** continua por minuto (US$ 0,0045), pelos segundos do áudio (DEC-239). Os exemplos da OpenAI trazem
+  o `usage` do `gpt-transcribe` em tokens, mas o preço publicado é por minuto; o `usage` não entra na conta.
+- **O preço da leitura do cache** estava igual ao da entrada: passa a US$ 0,10 o milhão no `gpt-6.2-sol` (era US$ 2) e a
+  US$ 0,01 no `gpt-6-luna` (era US$ 0,10). A entrada e a saída não mudaram.
+- **A escrita no cache** da OpenAI custa 1,25x a entrada e contava a 1,0x: o 06 lê o `cache_write_tokens` da resposta e
+  manda à parte, como já fazia com o Claude. Sem esse campo na resposta, os tokens contam como entrada.
+- O que a OpenAI cobra não muda; muda só a conta do teto de R$ 40 por dia e R$ 600 por mês (DEC-343), que fica igual à
+  tabela de preços dela.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 

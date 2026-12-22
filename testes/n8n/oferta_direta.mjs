@@ -41,5 +41,15 @@ caso('os manuais não se contradizem: a exceção está em cada um, e só para a
   assert.match(fs.readFileSync('manuais/papeis/diretora.md', 'utf8'), /abertura_nova/);
   assert.doesNotMatch(fs.readFileSync('manuais/negocio_avx.md', 'utf8'), /DEC-516/);
 });
+caso('o fato da agenda vem do manual, acima de um briefing antigo que diga que o Google conecta', () => {
+  const manual = fs.readFileSync('manuais/negocio_rxsync.md', 'utf8');
+  const p = pedido(true, { manual, briefing: { pode_dizer: ['7 dias grátis', 'integra com Google Agenda'] } });
+  const m = p.manual.replace(/\s+/g, ' ');
+  assert.match(m, /se a clínica usa o Reservio, a assistente se conecta direto; é o único sistema de fora que conecta/);
+  assert.match(m, /se usa o Google Agenda, o Outlook ou o Calendário do Mac, não conecta: dá para trazer a agenda por um arquivo/);
+  assert.match(m, /Este fato da agenda vale acima do briefing, do "pode dizer" e do roteiro/);
+  assert.match(p.contexto, /integra com Google Agenda/, 'o briefing é do Jean e chega como ele escreveu');
+  for (const f of fs.readdirSync('manuais').filter(x => x.endsWith('.md'))) assert.doesNotMatch(fs.readFileSync('manuais/' + f, 'utf8'), /Google Agenda ou (o )?Reservio, a assistente se conecta/, f);
+});
 caso('o 21 continua sem perigo', () => { assert.deepEqual(perigos(w21), []); assert.deepEqual(regrasDoGit(w21), []); });
 console.log(`${n} casos certos.`);

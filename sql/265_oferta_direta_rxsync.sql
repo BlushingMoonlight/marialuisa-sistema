@@ -5,7 +5,7 @@
 --   ml.oferta_direta_da_conversa) e o 24 (a regra nao_vende_cedo).
 -- Pode rodar de novo: sim (ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE, UPDATE pelo nome da regra; a versão nova do
 --   roteiro e a troca da fila só na primeira vez). Apaga dado: não. Nada sai, nada é solto e nada liga: a mensagem que
---   estava na fila, retida ou segurada continua no mesmo estado, só com o texto novo.
+--   estava na fila, retida ou segurada continua no mesmo estado, só com o texto novo, ou é descartada (o item 4).
 -- O que é: a ordem do Jean de 22/12/2026 (47 receberam a abertura por pergunta, e nenhum se interessou).
 --   1. a ml.roteiros ganha a aprovada_em: o Jean aprovou o texto exato daquela versão, e a ml.abertura_do_nicho não espera
 --      ela sair numa prospecção. Só um sql/ grava essa coluna; todo outro roteiro continua esperando (trava 126);
@@ -13,11 +13,12 @@
 --      cita "assistente virtual" (o produto, não a Maria); o resto continua recusado;
 --   3. a versão nova dos roteiros "clínicas odontológicas" e "profissionais de saúde que atendem sozinhos", com as
 --      objeções respondidas com fato e as frases por momento; as prospecções abertas passam a responder por ela;
---   4. as aberturas antigas dos dois nichos que ainda não saíram ficam com o texto novo, metade A e metade B;
+--   4. as aberturas antigas dos dois nichos que ainda não saíram ficam com o texto novo, metade A e metade B; a de quem já
+--      mandou alguma mensagem é descartada, e não sai depois;
 --   5. a regra nao_vende_cedo da Revisora não vale na prospecção fria da RXSync;
 --   6. a conta da Analista e os totais da Diretora separam quem recebeu a abertura nova;
---   7. o fato da agenda: só o Reservio conecta direto. A frase que dizia que o Google Agenda conecta é trocada nos roteiros
---      e nas missões da RXSync que não acabaram;
+--   7. o fato da agenda: só o Reservio conecta direto. Nos roteiros da RXSync, sai só o trecho antigo do manual que dizia que
+--      o Google Agenda conecta; nenhuma missão é reescrita (o manual vence o briefing nesse fato);
 --   8. a resposta fixa diz "da RXSync" e "da AVX", também quando a missão traz só o nome;
 --   9. a troca do número não avisa a prospecção que a cerca pausada segura (DEC-518).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -260,6 +261,11 @@ Não tenho interesse. Agradecer, deixar a porta aberta e parar, sem nenhuma perg
       AND x.parte_de IS NULL AND NOT x.retorno AND x.texto IS NOT NULL AND x.estado IN ('na_fila', 'retida')
       AND COALESCE(x.motivo, '') <> 'envio_incerto'
       AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes');
+    -- Quem já mandou alguma mensagem está em conversa: a abertura dele, com os balões, é descartada e nunca sai depois.
+    UPDATE ml.mensagens x SET estado = 'descartada', motivo = 'ja_em_conversa'
+    WHERE (x.id = ANY (v_msgs) OR x.parte_de = ANY (v_msgs)) AND x.estado IN ('na_fila', 'retida')
+      AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = x.contato_id AND e.direcao = 'entrada');
+    SELECT array_agg(x.id) INTO v_msgs FROM ml.mensagens x WHERE x.id = ANY (v_msgs) AND x.estado IN ('na_fila', 'retida');
     WITH lista AS (SELECT x.id, x.contato_id, CASE WHEN row_number() OVER (ORDER BY x.contato_id, x.id) % 2 = 1 THEN 'a' ELSE 'b' END AS v
                    FROM ml.mensagens x WHERE x.id = ANY (v_msgs)),
     versao AS (UPDATE ml.contatos k SET versao = lista.v FROM lista WHERE k.id = lista.contato_id RETURNING k.id)
@@ -281,36 +287,23 @@ END
 $do$;
 
 -- ---------- 7. O fato da agenda: só o Reservio conecta direto ----------
--- A frase que diz ou sugere que o Google Agenda, o Outlook ou o Calendário do Mac se conectam vira o fato certo. A que já
--- fala do arquivo ou diz que não conecta fica.
+-- Só o trecho antigo do manual, "com Google Agenda ou Reservio, a assistente se conecta direto", numa afirmação. A
+-- negação, a pergunta e qualquer outra frase que cite o Google ficam como estão: na dúvida, não mexe. O que sobrar num
+-- briefing não vale contra o manual (manuais/negocio_rxsync.md).
 CREATE OR REPLACE FUNCTION ml.corrigir_agenda_do_google(p_texto text)
 RETURNS text
-LANGUAGE plpgsql IMMUTABLE
+LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE t text := p_texto; f text; v_ja boolean := false;
-  CERTA constant text := 'Só o Reservio conecta direto com a assistente. Do Google Agenda, do Outlook ou do Calendário do Mac dá para trazer a agenda por um arquivo, sem ligar a conta';
-BEGIN
-  IF t IS NULL OR t !~* '(google agenda|agenda d[ao] google|google calendar|outlook|calend[aá]rio do (mac|iphone))' THEN RETURN t; END IF;
-  FOR f IN SELECT btrim(x[1], E' \t,;') FROM regexp_matches(t, '[^.!?;\n]+', 'g') x LOOP
-    CONTINUE WHEN f !~* '(google agenda|agenda d[ao] google|google calendar|outlook|calend[aá]rio do (mac|iphone))'
-               OR f ~* '(arquivo|\mics\M|import|export|n[aã]o (se )?(conecta|integra|liga))';
-    t := replace(t, f, CASE WHEN v_ja THEN 'A agenda da RXSync vem em todos os planos' ELSE CERTA END);
-    v_ja := true;
-  END LOOP;
-  RETURN t;
-END
+  SELECT regexp_replace(p_texto,
+    '(?<!\m(n[aã]o|nunca|nem|jamais)\M[^.!?;\n]*)\m(se a cl[ií]nica usa|se usa|com)\s+(o\s+)?google agenda ou (o\s+)?reservio, (a assistente|ela) se conecta direto\M(?![^.!;\n]*\?)',
+    'só com o Reservio a assistente se conecta direto (do Google Agenda, dá para trazer a agenda por um arquivo, sem ligar a conta)', 'gi');
 $fn$;
-COMMENT ON FUNCTION ml.corrigir_agenda_do_google(text) IS 'Troca a frase que diz que o Google Agenda, o Outlook ou o Calendário do Mac se conectam pelo fato certo: só o Reservio conecta direto; os outros entram por arquivo (DEC-516).';
+COMMENT ON FUNCTION ml.corrigir_agenda_do_google(text) IS 'Troca só o trecho antigo do manual que afirmava a conexão com o Google Agenda pelo fato certo: só o Reservio conecta direto (DEC-516). Pergunta, negação e o resto do texto ficam iguais.';
 REVOKE ALL ON FUNCTION ml.corrigir_agenda_do_google(text) FROM PUBLIC;
 
 UPDATE ml.roteiros SET objecoes = ml.corrigir_agenda_do_google(objecoes)
 WHERE negocio = 'rxsync' AND objecoes IS DISTINCT FROM ml.corrigir_agenda_do_google(objecoes);
-UPDATE ml.missoes mi SET objetivo = left(ml.corrigir_agenda_do_google(mi.objetivo), 2000),
-  pode_dizer = ARRAY(SELECT ml.corrigir_agenda_do_google(x) FROM unnest(mi.pode_dizer) WITH ORDINALITY u(x, o) ORDER BY o)
-WHERE mi.estado <> 'encerrada' AND (mi.negocio = 'rxsync' OR mi.marca = 'rxsync')
-  AND (mi.objetivo IS DISTINCT FROM ml.corrigir_agenda_do_google(mi.objetivo)
-       OR EXISTS (SELECT 1 FROM unnest(mi.pode_dizer) x WHERE x IS DISTINCT FROM ml.corrigir_agenda_do_google(x)));
 
 -- ---------- 8. "Da RXSync" e "da AVX" ----------
 -- A do sql/031, com as duas marcas no feminino também sem o artigo na missão.

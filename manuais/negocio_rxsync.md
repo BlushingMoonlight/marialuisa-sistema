@@ -20,7 +20,9 @@ Serve para qualquer clínica ou consultório com hora marcada, dentista incluíd
   (DEC-201).
 
 Não prometa integração com nenhum outro sistema além do Reservio, nem que o Google Agenda conecta: é só o arquivo; com o
-resto, é o link da própria clínica.
+resto, é o link da própria clínica. **Este fato da agenda vale acima do briefing, do "pode dizer" e do roteiro** (DEC-516): se
+um deles disser que a RXSync integra, conecta ou funciona com o Google Agenda ou o Outlook, está desatualizado; diga o que
+está aqui.
 
 ## A conversa
 
