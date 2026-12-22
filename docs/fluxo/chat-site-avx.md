@@ -199,6 +199,10 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
 | Só a hora ou outro meio ("não me ligue antes das 9h", "prefiro e-mail") | livre | não sai (é automática e pelo WhatsApp) | o aviso, com o apelido e a frase; ele chama ou pede o recado |
 | O WhatsApp no lugar da ligação | livre | sai | o aviso do lead, como sempre |
 
+- **A segunda leitura, da IA:** na mesma resposta da fala, sem outra chamada, a IA diz o que a mensagem quer sobre ser
+  chamada (nenhum, parar, preferencia, duvida). Ela só soma à regra: se achou o pedido que a regra não achou, segura e avisa
+  o Jean; nunca solta. Sem a IA (o teto, a falha, o limite), vale a regra, que não depende dela.
+- **A resposta da ficha que já estava sendo escrita** quando a pessoa falou é recusada na hora de gravar.
 - **Por onde a preferência chega:** a frase fica na conversa ligada, também quando a mensagem não entrou pelo limite: o 21 a
   recebe numa linha própria do bloco do site, e a "Ler conversa" (o 17 e o 18) a mostra.
 - **Sem bloquear o número para sempre:** o número digitado no site não é confirmado (pode ser o de outra pessoa), e o

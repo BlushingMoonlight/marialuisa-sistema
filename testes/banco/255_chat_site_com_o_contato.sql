@@ -7,7 +7,7 @@
 BEGIN;
 DO $t$
 DECLARE
-  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean; f text; i int;
+  r jsonb; cv uuid; cv2 uuid; cv3 uuid; cv4 uuid; k bigint; k3 bigint; kr bigint; n_msg bigint; v jsonb; ok boolean; f text; i int; n bigint;
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chat255-' || g, 'UTF8')), 'hex') FROM generate_series(1, 12) g);
   tel1 text := '5548934' || '255' || '001';
   tel3 text := '5548934' || '255' || '003';
@@ -277,12 +277,12 @@ BEGIN
   END LOOP;
 
   -- 10. O telefone sem o DDD sai da conversa ligada; os números comuns ficam.
-  FOREACH f IN ARRAY ARRAY['meu zap é 91234-5678', '91234-5678', '9 1234 5678', '912345678', '91234–5678', 'fixo 3222-5678',
+  FOREACH f IN ARRAY ARRAY['meu zap é 91234-5678', '91234-5678', '9 1234 5678', '912345678', '91234–5678', 'fixo 3222-5678', 'só à tarde, 36221234',
       'meu telefone é 3222 5678', 'me liga no 32225678', 'cel: 9 1 2 3 4 5 6 7 8', '48 91234–5678'] LOOP
     ASSERT ml.chat_site_tirar_numero(f) !~ '[0-9]' AND ml.chat_site_tirar_numero(f) LIKE '%[contato recebido]%', 'o telefone ficou: ' || ml.chat_site_tirar_numero(f);
   END LOOP;
   FOREACH f IN ARRAY ARRAY['a parede tem 2450 x 3120 mm', 'parede de 2450 3120', 'R$ 91.234,56', 'uns R$ 25000000', '2026-2027', 'de 3000-4000 lumens',
-      'são 2450-3120 mm', 'CEP 89460-000', 'dia 25/12/2026', 'dia 2026-12-25', 'quero 9 luzes e 12000 btus', '1.234.567 reais', 'apto 1204, 85 m2'] LOOP
+      'são 2450-3120 mm', 'dia 25122026', 'orçamento de 25000000', 'CEP 89460-000', 'dia 25/12/2026', 'dia 2026-12-25', 'quero 9 luzes e 12000 btus', '1.234.567 reais', 'apto 1204, 85 m2'] LOOP
     ASSERT ml.chat_site_tirar_numero(f) = f, 'comeu número comum: ' || f || ' -> ' || ml.chat_site_tirar_numero(f);
   END LOOP;
 
@@ -373,6 +373,101 @@ BEGIN
     ASSERT jsonb_array_length(v) = CASE WHEN i <= 3 THEN 1 ELSE 0 END, 'os avisos da dúvida: ' || i || ' ' || v::text;
   END LOOP;
   ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a dúvida não segurou o contato';
+
+  -- 13. As frases da 3ª revisão: as que seguram, as que não, e a preferência.
+  FOREACH f IN ARRAY ARRAY['me tirem da lista', 'me tirem da lista de vocês', 'não quero nenhum tipo de contato', 'sem contato, por favor', 'podem esquecer o meu contato', 'nao me xamem', 'me removam do cadastro de vocês', 'n me liguen mais pfv', 'nada de contato, obrigada', 'não desejo qualquer contato da empresa', 'pode me excluir da lista', 'risquem meu telefone', 'vcs podem esquecer meu número', 'nao mim ligue', 'me apaga daí', 'não me xame mais', 'prefiro ficar sem contato'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) IN ('parar', 'duvida'), 'não segurou: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['não esqueçam meu contato', 'não apaguem meu número, por favor', 'quero fechadura sem contato', 'não percam meu contato, me chamem', 'podem anotar meu contato', 'ninguém me retornou até agora', 'não vejo problema em me ligarem', 'interruptor sem contato existe?', 'tirem a sala da lista', 'me tira uma foto da câmera?', 'dá pra me avisar no celular se a porta abrir?', 'não quero nenhum tipo de fio aparente', 'sem mensagens de erro na tela, por favor', 'a luz me chama atenção à noite', 'esqueci o nome do meu contato aí'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) IN ('nada', 'convite'), 'segurou ou limitou: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['sem ligação de manhã, me chamem à tarde', 'só pelo e-mail mesmo'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) = 'preferencia', 'a preferência: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
+  END LOOP;
+
+  -- 14. A segunda leitura, da IA: só soma. O que a regra não pega e a IA pega segura e avisa; a IA nunca solta; valor fora
+  -- da lista não conta; sem o contato, ou na fala ao mordomo, nada.
+  FOREACH f IN ARRAY ARRAY['deixem meu número de fora', 'não tô a fim de papo com vendedor', 'esse número não é pra receber chamada de vocês', 'quero ficar em paz'] LOOP
+    ASSERT ml.chat_site_ler_pedido(f) = 'nada' AND ml.chat_site_leitura(f, 'parar') = 'duvida' AND ml.chat_site_leitura(f, 'duvida') = 'duvida', 'a IA não somou: ' || f;
+  END LOOP;
+  ASSERT ml.chat_site_leitura('não me chamem', 'preferencia') = 'parar' AND ml.chat_site_leitura('não me chamem', NULL) = 'parar'
+    AND ml.chat_site_leitura('não me ligue antes das 9h', 'duvida') = 'preferencia' AND ml.chat_site_leitura('não me ligue antes das 9h', 'parar') = 'duvida'
+    AND ml.chat_site_leitura('podem me chamar', 'parar') = 'duvida' AND ml.chat_site_leitura('oi', 'solte tudo') = 'nada', 'a IA tirou ou inventou';
+  FOREACH f IN ARRAY ARRAY['ia', 'mordomo', 'sem', 'antes', 'junta', 'escrevendo', 'escrevendo_parar', 'outra'] LOOP
+    UPDATE ml.chat_site_dia SET conversas = 0, gasto_reais = 0;
+    tel5 := '55489342552' || (10 + array_position(ARRAY['ia', 'mordomo', 'sem', 'antes', 'junta', 'escrevendo', 'escrevendo_parar', 'outra'], f));
+    h5 := encode(sha256(convert_to('chat255-ia-' || f, 'UTF8')), 'hex');
+    r := ml.chat_site_mensagem(NULL, 'maria', CASE f WHEN 'junta' THEN 'só me chamem depois das 18h' ELSE 'Oi' END, NULL, h5);
+    cv := (r->>'conversa')::uuid;
+    IF f = 'antes' THEN
+      ASSERT NOT (ml.chat_site_ouvir_a_ia(cv, (r->>'mensagem')::bigint, 'preferencia', 'Certo.')->>'segurou')::boolean, 'segurou sem o contato';
+    ELSIF f = 'sem' THEN
+      ASSERT NOT (ml.chat_site_ouvir_a_ia(cv, (r->>'mensagem')::bigint, 'parar', 'Certo.')->>'segurou')::boolean, 'segurou sem o contato';
+    END IF;
+    PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Certo.', NULL, NULL, NULL, 0);
+    r := ml.chat_site_mensagem(cv, 'maria', 'Meu número é ' || tel5, NULL, h5);
+    PERFORM ml.chat_site_contato(cv, tel5, NULL, h5, h5, '2026-12-v9');
+    PERFORM ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint);
+    ASSERT ml.chat_site_ouvir_a_ia(cv, (r->>'mensagem')::bigint, 'nenhum', 'Obrigada.') = '{"segurou": false, "fala": "Obrigada."}'::jsonb, 'o nenhum mudou a fala';
+    PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Obrigada.', NULL, NULL, NULL, 0);
+    -- Dito depois do contato e antes de o motor ligar.
+    IF f = 'junta' THEN
+      r := ml.chat_site_mensagem(cv, 'maria', 'não me liguem, me chamem no WhatsApp', NULL, h5);
+      ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) IS NULL AND (SELECT pedido FROM ml.chat_site_conversas WHERE id = cv) = 'whatsapp', 'o whatsapp';
+    END IF;
+    v := ml.api_trabalhar_eventos()->'avisos';
+    SELECT contato_id INTO k FROM ml.chat_site_conversas WHERE id = cv;
+    SELECT id INTO n FROM ml.retomadas WHERE contato_id = k AND gatilho = 'formulario.enviado';
+    IF f IN ('antes', 'junta') THEN
+      ASSERT jsonb_array_length(v) = 1 AND (SELECT pedido FROM ml.chat_site_conversas WHERE id = cv) = 'preferencia'
+        AND (SELECT estado FROM ml.retomadas WHERE id = n) = 'parada', 'a preferência de antes do contato se perdeu: ' || f || ' ' || v::text;
+      IF f = 'junta' THEN ASSERT (v->0->>'detalhe')::jsonb->>'frase' = 'só me chamem depois das 18h / não me liguem, me chamem no WhatsApp', 'as duas frases: ' || v::text; END IF;
+    ELSIF f IN ('ia', 'mordomo') THEN
+      r := ml.chat_site_mensagem(cv, CASE f WHEN 'ia' THEN 'maria' ELSE 'mordomo' END, 'quero ficar em paz', NULL, h5);
+      ASSERT ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint) IS NULL, 'a regra pegou';
+      v := ml.chat_site_ouvir_a_ia(cv, (r->>'mensagem')::bigint, 'parar', 'A equipe te liga hoje.');
+      IF f = 'ia' THEN
+        ASSERT v = '{"segurou": true, "fala": "Entendi. Vou passar isso para a equipe da AVX."}'::jsonb AND (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a IA não segurou: ' || v::text;
+        v := ml.api_trabalhar_eventos()->'avisos';
+        ASSERT jsonb_array_length(v) = 1 AND (v->0->>'detalhe')::jsonb->>'tipo' = 'duvida', 'a IA não avisou: ' || v::text;
+        -- A IA dizendo o contrário depois não solta.
+        UPDATE ml.chat_site_conversas SET vez_ate = NULL WHERE id = cv;
+        r := ml.chat_site_mensagem(cv, 'maria', 'e a cortina?', NULL, h5);
+        PERFORM ml.chat_site_ouvir_a_ia(cv, (r->>'mensagem')::bigint, 'nenhum', 'x');
+        ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k) AND (SELECT parar_em IS NOT NULL FROM ml.chat_site_conversas WHERE id = cv), 'a IA soltou';
+      ELSE
+        ASSERT NOT (v->>'segurou')::boolean AND (SELECT segurada_em IS NULL FROM ml.contatos WHERE id = k), 'a fala ao mordomo segurou pela IA';
+      END IF;
+    ELSIF f IN ('escrevendo', 'escrevendo_parar') THEN
+      -- O 21 já escreve (a vez saiu da lista, em fim/tres_contatos) quando a pessoa fala: a gravação recusa.
+      UPDATE ml.retomadas SET passo = 1, ultima_vez_em = now(), estado = 'fim', motivo = 'tres_contatos', acabou_em = now() WHERE id = n;
+      r := ml.chat_site_mensagem(cv, 'maria', CASE f WHEN 'escrevendo' THEN 'só à tarde, me chamem no 36221234 depois das 14h' ELSE 'não me chamem' END, NULL, h5);
+      PERFORM ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint);
+      ASSERT ml.gravar_retomada(n, 'Oi, aqui é a Maria.', 'respondeu') = '{"ok": false, "motivo": "preferencia_do_site"}'::jsonb
+        AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k), 'a resposta da ficha entrou contra o que ela disse: ' || f;
+      IF f = 'escrevendo' THEN
+        v := ml.api_trabalhar_eventos()->'avisos';
+        ASSERT jsonb_array_length(v) = 1 AND v::text !~ '3622' AND v::text ~ 'depois das 14h', 'o número foi ao aviso: ' || v::text;
+        -- Uma ficha nova, depois da preferência, é um pedido novo: a resposta dela entra.
+        UPDATE ml.retomadas SET evento_em = now() + interval '1 second' WHERE id = n;
+        ASSERT COALESCE(ml.gravar_retomada(n, 'Oi, aqui é a Maria.', 'respondeu')->>'motivo', '') <> 'preferencia_do_site', 'a ficha nova ficou presa';
+      END IF;
+    ELSIF f = 'outra' THEN
+      -- A preferência dita numa conversa vale na seguinte da mesma pessoa.
+      r := ml.chat_site_mensagem(cv, 'maria', 'não me ligue antes das 9h', NULL, h5);
+      PERFORM ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint);
+      r := ml.chat_site_mensagem(NULL, 'maria', 'Voltei, é o ' || tel5, NULL, h5);
+      cv2 := (r->>'conversa')::uuid;
+      PERFORM ml.chat_site_contato(cv2, tel5, NULL, h5, h5, '2026-12-v9');
+      PERFORM ml.api_trabalhar_eventos();
+      ASSERT (SELECT pedido = 'preferencia' AND contato_id = k FROM ml.chat_site_conversas WHERE id = cv2)
+        AND NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')), 'a preferência não passou para a conversa nova';
+    END IF;
+  END LOOP;
+  -- O aviso que espera não se perde com o que ela diz depois.
+  UPDATE ml.chat_site_conversas SET avisar_pedido = true, pedido = 'preferencia', pedido_avisos = 3, parar_em = NULL, vez_ate = NULL WHERE id = cv2;
+  ASSERT ml.chat_site_anotar_pedido(cv2, 'me chamem no WhatsApp, não me liguem') IS NULL, 'o whatsapp segurou';
+  ASSERT (SELECT avisar_pedido AND pedido = 'preferencia' AND pedido_frase LIKE '%antes das 9h%WhatsApp%' FROM ml.chat_site_conversas WHERE id = cv2), 'o whatsapp desligou o aviso ou a preferência';
 END
 $t$;
 ROLLBACK;

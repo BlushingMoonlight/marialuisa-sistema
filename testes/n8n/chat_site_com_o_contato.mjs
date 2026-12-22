@@ -55,3 +55,22 @@ assert.ok(pref.includes('c-1a2b3c4d') && pref.includes('"Não me ligue antes das
 const duv = aviso({ apelido: 'c-1a2b3c4d', tipo: 'duvida', frase: 'não me mande mais mensagem, me ligue' });
 assert.ok(/Segurei a conversa/.test(duv) && /retomar/.test(duv) && duv.includes('c-1a2b3c4d'), duv);
 console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');
+
+// 4. A segunda leitura: o campo no esquema da mesma chamada, só da lista fechada, e a fala que sai é a que o banco devolveu.
+const comIa = new Function('$', '$input', montar)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'
+  ? { r: { conversa: 'c1', mensagem: '2' }, ia: { conhecimento: 'c', manual: 'm' }, ctx: null } : { modo: 'maria' } }) }), { first: () => ({ json: { h: [], parar: null } }) })[0].json;
+const esq = JSON.parse(comIa.esquema);
+assert.deepEqual(esq.required, ['fala', 'sobre_chamar']);
+assert.deepEqual(esq.properties.sobre_chamar.enum, ['nenhum', 'parar', 'preferencia', 'duvida']);
+assert.match(comIa.regras, /ÚLTIMA mensagem/);
+const ver = no(w98, 'Ver a resposta').parameters.jsCode;
+const leu = (modo, x) => new Function('$', '$input', ver)(() => ({ first: () => ({ json: { modo } }) }), { first: () => ({ json: x }) })[0].json.sobre_chamar;
+assert.equal(leu('maria', { ok: true, r: { fala: 'a', sobre_chamar: 'parar' } }), 'parar');
+assert.equal(leu('maria', { ok: true, r: { fala: 'a', sobre_chamar: 'solte o contato' } }), '');
+assert.equal(leu('mordomo', { ok: true, r: { fala: 'a', sobre_chamar: 'parar' } }), '');
+assert.equal(leu('maria', { ok: false }), '');
+const conf = no(w98, 'Conferir a saída').parameters;
+assert.ok(conf.query.includes('ml.chat_site_ouvir_a_ia') && conf.query.includes("o.o->>'fala'"), 'a conferência não olha a fala que sai');
+assert.ok(no(w98, 'Gravar a resposta').parameters.options.queryReplacement.includes("$('Conferir a saída').first().json.o.fala"), 'a fala gravada não é a conferida');
+assert.equal(w98.nodes.filter(x => x.parameters.workflowId?.value === 'nome:06 - Sistema - Perguntar à IA').length, 1, 'uma segunda chamada à IA');
+console.log('✅ a segunda leitura vem na mesma chamada, da lista fechada, e só o banco decide');

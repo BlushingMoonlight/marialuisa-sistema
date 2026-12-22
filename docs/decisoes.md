@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-509**. A DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`); a DEC-506 é a da construção da conversa do site ligada ao contato (o `sql/255`, a trava 147); a DEC-507 (com o `sql/256`, #323) e a DEC-509 (com o `sql/258`) são de sessões em paralelo de 21/12/2026, reservadas enquanto os PRs delas não entram. A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-509**. Ela (com o `sql/258`) e a DEC-510 já são de sessões em paralelo, reservadas enquanto os PRs delas não entram; a DEC-506 é a da construção da conversa do site ligada ao contato (o `sql/255`, a trava 147); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
@@ -30,6 +30,53 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   "trocar modelo" volta à 5.5, que continua com preço. Uma troca que estivesse aberta no Merge (pedida ou testando)
   segue com o modelo que pediu.
 - O `scripts/medir_cache.mjs` conta a leitura do cache da 5.6 como a da 5.5 (0,05 da entrada).
+
+## DEC-507 — O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados
+
+21/12/2026. A construção do PR automático que a DEC-259 deixou esperando o token (seção 3.4 de
+[`fluxo/negocios.md`](fluxo/negocios.md); travas 74, 79 e 87; `sql/256`, workflows 99, 17 e 73; testes
+`testes/banco/256_respostas_oficiais_pr.sql` e `testes/n8n/respostas_oficiais.mjs`).
+
+- **Nada vai a público sem o Jean ler:** os repositórios dos negócios são públicos, e o ramo já é público antes da
+  revisão. Por isso, com o `geral.respostas_oficiais` ligado, a resposta "pra todos" fica no banco até o Jean pedir
+  "publica a resposta oficial N": a Maria mostra o texto exato, letra por letra, e espera o "pode" (trava 29;
+  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número (com vírgula,
+  ponto, dois-pontos ou quebra de linha), ele reescreve.
+- **O que vai a público é exatamente o último texto mostrado ao Jean e aprovado por ele.** Todo pedido novo, também o
+  recusado, descarta a ordem que esperava; o pedido com outro texto tira a aprovação do anterior, se o 99 ainda não
+  tentou. O "pode" só vale se o texto foi a última mensagem dela: depois de outra, a ordem cai, e ela mostra de novo. O
+  "sim, mas tira o nome", o "tira o nome" e o "não", com o texto esperando ou logo depois do "pode", derrubam a ordem ou
+  a aprovação e pedem o texto novo inteiro, sem a IA (`ml.mudar_resposta_oficial`).
+- **O que o banco segura** (`ml.segurar_resposta_oficial`, na entrada, no pedido, no "pode" e na hora de abrir): o nome
+  do Jean, um repositório `-sistema`, e-mail, telefone, o nome do contato da escalada (e o da pessoa e o da empresa dele
+  no CRM), os sinais que ele não veria igual no WhatsApp ou que o arquivo não aceita, e preço, desconto ou exceção. O Jean ouve o motivo pelo tipo, sem o dado.
+  Dos sinais, só passa uma lista fechada (as letras do português e da Europa ocidental, os algarismos, a pontuação):
+  emoji, ®, ™, os invisíveis, outros alfabetos e a formatação do WhatsApp ficam de fora, e nada é tirado calado.
+  **O limite:** o nome de quem não está no cadastro o código não reconhece; quem garante é o Jean, no "pode".
+- **O workflow 99**, de meia em meia hora, leva uma por vez (`ml.resposta_oficial_a_abrir`), só da RXSync
+  (`rxsync-sistema`) e da AVX (`avxautomacao`), até 3 tentativas por passo; nada com o touch point desligado, não
+  construído ou com o "parar tudo". A entrada vai ao fim de "As respostas" (o próximo `R-NNN`, "site: não", "revisar em"
+  daqui a 180 dias, o texto aprovado sem mudar nada), sem o nome do Jean, sem `-sistema` e sem a frase da pessoa.
+- **Sem PR em dobro:** o ramo é fixo por resposta e ação (`maria/resposta-oficial-N-incluir` ou `-tirar`). O 99 procura
+  o PR dele antes de criar, em qualquer estado, e só guarda o que já existe; o ramo que sobrou de uma tentativa é usado.
+  O banco que responde ok falso para o 99 com erro. O ramo é anotado antes de ser criado: se ele pode ter sobrado sem PR,
+  a lista do Jean diz o nome dele, para o orquestrador apagar (o token não apaga).
+- **O `R-NNN`:** o próximo conta também os ids já dados a PRs que não entraram, e uma inclusão aprovada e no meio segura as
+  outras da mesma marca (a segurada, não). Mesmo assim, o tirar acha a entrada só pela linha de origem "(a resposta oficial nº N)", que o PR
+  pede ao orquestrador para manter; achar duas é erro.
+- **O "tira a resposta oficial N"** espera o "pode" (trava 29). A que o 99 nunca tentou sai do banco. A tentada nunca é
+  apagada: o 99 vê o PR que a inclui. Aberto, espera (`esperando_inclusao`), sem segurar a fila; fechado sem o Merge, ou
+  nunca aberto, não há o que tirar (`sem_entrada`); se entrou, abre o PR que tira; se entrou e a origem sumiu do
+  arquivo, `nao_achada`, e o orquestrador vê. A que parou nas 3 tentativas o Jean pode pedir de novo.
+- **"respostas oficiais"** mostra as 10 mais novas, cada uma com o estado de verdade (`ml.respostas_oficiais_do_jean`).
+- **O PR nunca entra sozinho** (trava 74): o orquestrador escreve o assunto em forma geral e a pergunta anonimizada em
+  `maria/perguntas.json` (a CI do negócio cobra) e dá o Merge.
+- **O token (trava 79):** a credencial "Token das respostas oficiais (GitHub)" ainda não existe; os nós do GitHub nascem
+  sem ela, o 99 nasce desligado no n8n e o `geral.respostas_oficiais`, desligado e **não construído** (trava 87). O PR
+  que põe a credencial liga o 99 e marca o construído; só então o "liga geral.respostas_oficiais" vale. O
+  `scripts/regras_n8n.mjs` só deixa os 8 pedidos fixos do 99, com o método, o endereço e o corpo por extenso: o
+  repositório é um dos dois, e o ramo começa sempre por `maria/`; nada de Merge, de apagar nem de outro arquivo.
+- **Fora daqui:** o "desfaz a última" (que suspende a resposta no banco dela) continua só desenhado na seção 3.4.
 
 ## DEC-506 — Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp
 
@@ -64,11 +111,17 @@ Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e
   - **a preferência** ("não me ligue antes das 9h", "prefiro e-mail") não segura. A resposta uma vez da ficha, que é
     automática e pelo WhatsApp, não sai (a vez para), e o Jean é avisado com a frase e chama na hora e pelo meio certos. A
     frase fica na conversa e chega ao 21 e à "Ler conversa". Quem só troca a ligação pelo WhatsApp recebe a resposta
-    normal.
+    normal, sem perder a hora que tenha dito antes (as duas frases ficam juntas);
+  - **a segunda leitura:** regra de texto sozinha não fecha. A IA do 98, na mesma resposta da fala, diz em `sobre_chamar`
+    (nenhum, parar, preferencia, duvida) o que a pessoa quer; a `ml.chat_site_ouvir_a_ia` só soma: se a regra não achou e a
+    IA achou o pedido, segura e avisa; a IA nunca solta. Sem a IA (teto, falha, limite), vale a regra;
+  - **a resposta que já estava sendo escrita:** a `ml.gravar_retomada` confere o pedido e a preferência na hora de gravar,
+    na mesma transação e com a mesma trava por contato, e recusa (`preferencia_do_site`).
 - **O telefone sem o DDD** sai do texto da conversa ligada (`ml.chat_site_tirar_numero`, ao ligar e em cada mensagem
   nova), sem mexer em medida, preço, data ou faixa.
 - **Sem mudar:** nada do chat entra em `ml.mensagens`, nos lotes nem nas filas do 22; a resposta uma vez da ficha
   (DEC-331, trava 108), o funil e as contagens do resumo continuam como estão.
+
 
 ## DEC-505 — Carnaval e Corpus Christi contam como feriado na empresa de agentes
 

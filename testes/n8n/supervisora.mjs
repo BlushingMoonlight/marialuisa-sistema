@@ -95,7 +95,8 @@ caso('o 17: "libera a escalada N, o que fazer" espera o "pode" e vira o 73', () 
   assert.match(c.texto, /escalada 4.*Pode\?$/);
   const m = rodar(w17, 'Preparar a ordem confirmada', {}, mk({ o: { comando: 'liberar_contato', campos: { escalada_id: 4, orientacao: 'x' } } }))[0].json;
   assert.equal(m.comando, '73'); assert.deepEqual(JSON.parse(m.pedido), { acao: 'liberar', escalada_id: 4, orientacao: 'x' });
-  assert.deepEqual(liga(w17, 'É o material?', 1), ['É o 73?']);
+  assert.deepEqual(liga(w17, 'É o material?', 1), ['É a resposta oficial?']);
+  assert.deepEqual(liga(w17, 'É a resposta oficial?', 1), ['É o 73?']);
   assert.deepEqual(liga(w17, 'Rodar o 73 (Liberar contato)'), ['Ver o resultado']);
   assert.match(no(w17, 'Ver o resultado').parameters.options.queryReplacement, /'73': 'liberar_contato'/);
 });

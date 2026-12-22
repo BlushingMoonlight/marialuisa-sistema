@@ -1,7 +1,8 @@
 -- 255_chat_site_com_o_contato.sql — A conversa do site da AVX ligada ao contato da pessoa na marca AVX (DEC-504, DEC-506;
 -- trava 147; seção 4.1 de docs/fluxo/chat-site-avx.md, aprovada pelo Jean em 21/12/2026).
 -- Quem usa: o motor (o 93, pela ml.api_trabalhar_eventos, que chama a ml.chat_site_ligar); o 98 (a
---   ml.chat_site_mensagem, na "Registrar a mensagem", e a ml.chat_site_pedido_de_parar, na "Ler o histórico"); o 21 (a ml.chat_site_da_conversa, na "Ler o contexto"); o 17
+--   ml.chat_site_mensagem, na "Registrar a mensagem", a ml.chat_site_pedido_de_parar, na "Ler o histórico", e a
+--   ml.chat_site_ouvir_a_ia, na "Conferir a saída"); o 21 (a ml.chat_site_da_conversa, na "Ler o contexto"); o 17
 --   e o 18 (a ml.ler_conversa, com a parte do site à parte); o 02 (a ml.chat_site_limpar).
 -- Nada liga: o avx.chat_site continua desligado (trava 87); sem ele, nenhuma conversa do site nasce, e nada aqui age.
 -- Apaga dado: sim, como antes e mais cedo onde dá. A conversa sem vínculo sai 24 horas depois da última mensagem (até 3
@@ -17,6 +18,8 @@
 -- - ml.chat_site_pedido_de_parar e ml.chat_site_segurar_contato: o "não me chamem" escrito no chat depois do contato
 --   põe a marca da "Segurar a conversa" (segurada_em) no contato ligado, sem o bloqueio para sempre da trava 1;
 -- - ml.chat_site_ler_pedido: a leitura única do que a pessoa disse sobre ser chamada (a casa, o convite ou o limite, o pedido);
+-- - ml.chat_site_leitura e ml.chat_site_ouvir_a_ia: a segunda leitura, da IA do 98 na mesma chamada da fala, que só soma;
+-- - ml.gravar_retomada: a do sql/183, que confere na hora de gravar se a resposta da ficha iria contra o que a pessoa disse;
 -- - ml.chat_site_anotar_pedido, ml.chat_site_aplicar_pedido e ml.chat_site_avisos: o que fica anotado, o que segura ou para a
 --   resposta automática da ficha, e o aviso ao Jean;
 -- - ml.chat_site_mensagem: a do sql/218, que grava o modo de cada mensagem da pessoa e lê o pedido antes dos limites;
@@ -41,15 +44,19 @@ ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS ligada_em timestampt
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS parar_em timestamptz;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS enxuta_em timestamptz;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido text CHECK (pedido IN ('parar', 'duvida', 'preferencia', 'whatsapp'));
-ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_frase text CHECK (length(pedido_frase) <= 200);
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_frase text CHECK (length(pedido_frase) <= 400);
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_em timestamptz;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS avisar_pedido boolean NOT NULL DEFAULT false;
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS pedido_avisos smallint NOT NULL DEFAULT 0;
 COMMENT ON COLUMN ml.chat_site_conversas.pedido IS 'O que a pessoa disse por último sobre ser chamada, depois do contato: parar e duvida seguram; preferencia (a hora ou outro meio) para a resposta automática da ficha; whatsapp, só anotado (trava 147).';
-COMMENT ON COLUMN ml.chat_site_conversas.pedido_frase IS 'A frase dela (texto de terceiro, sem o contato, até 200 letras), que o 21 e o Jean leem; sai com a conversa.';
+COMMENT ON COLUMN ml.chat_site_conversas.pedido_frase IS 'A frase dela (texto de terceiro, sem número nenhum de 7 dígitos ou mais), que o 21 e o Jean leem; a preferência nova se junta à de antes, até 400 letras; sai com a conversa.';
+COMMENT ON COLUMN ml.chat_site_conversas.pedido_em IS 'Quando ela disse por último: a resposta da ficha pedida antes disso não sai contra a preferência (trava 147).';
 COMMENT ON COLUMN ml.chat_site_conversas.avisar_pedido IS 'A dúvida ou a preferência espera o aviso ao Jean (o motor manda com a conversa já ligada).';
 COMMENT ON COLUMN ml.chat_site_conversas.pedido_avisos IS 'Quantos avisos desta conversa já foram ao Jean (até 3).';
 ALTER TABLE ml.chat_site_mensagens ADD COLUMN IF NOT EXISTS modo text CHECK (modo IN ('maria', 'mordomo'));
 COMMENT ON COLUMN ml.chat_site_mensagens.modo IS 'Na mensagem da pessoa: com quem ela falava (a Maria ou o mordomo da demonstração). Diz se o contexto é o do simulador ou o retrato da casa, mesmo quando a resposta falhou (trava 147).';
+ALTER TABLE ml.chat_site_mensagens ADD COLUMN IF NOT EXISTS leitura_ia text CHECK (leitura_ia IN ('parar', 'preferencia', 'duvida'));
+COMMENT ON COLUMN ml.chat_site_mensagens.leitura_ia IS 'Na mensagem da pessoa: o que a IA do 98, na mesma chamada da fala, leu sobre ser chamada; só soma à regra, nunca solta (trava 147).';
 COMMENT ON COLUMN ml.chat_site_conversas.contato_id IS 'O contato da pessoa na marca AVX, gravado só pelo motor a partir do evento que a própria conversa gerou (DEC-504, DEC-506, trava 147); sai com o contato.';
 COMMENT ON COLUMN ml.chat_site_conversas.ligada_em IS 'Quando o motor ligou a conversa ao contato.';
 COMMENT ON COLUMN ml.chat_site_conversas.parar_em IS 'Quando a pessoa, depois de deixar o contato, escreveu no chat que não quer ser chamada: o contato ligado fica segurado (trava 147).';
@@ -155,6 +162,8 @@ BEGIN
   v_t := regexp_replace(v_t, c_antes || '9[ .]?[0-9]{4} ?[ .-]? ?[0-9]{4}' || c_depois, c_marca, 'gi');
   -- O fixo (ou o celular antigo) com o traço: 4 e 4, menos os anos e a faixa redonda.
   v_t := regexp_replace(v_t, c_antes || '(?!(19|20)[0-9]{2}-(19|20)[0-9]{2})(?![0-9]{2}00-[0-9]{2}00)[2-9][0-9]{3}-[0-9]{4}' || c_depois, c_marca, 'gi');
+  -- Os 8 dígitos soltos do fixo ("36221234"), menos a data, o preço e o número redondo.
+  v_t := regexp_replace(v_t, c_antes || '(?!(0[1-9]|[12][0-9]|3[01])(0[1-9]|1[0-2])(19|20)[0-9]{2})(?!(19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01]))(?![0-9]{5}000)[2-5][0-9]{7}' || c_depois, c_marca, 'gi');
   -- Depois de uma palavra de contato, 8 ou 9 dígitos com qualquer separador.
   v_t := regexp_replace(v_t, '(\m(?:tel|telefone|fone|celular|cel|whats|whatsapp|wpp|zap|me liguem?|me liga|me chamem?|me chama|meu n[uú]mero|meu contato)\M[^0-9$]{0,25})(?:9[ .-]*[0-9]|[2-9])(?:[ .-]*[0-9]){7}' || c_depois, '\1' || c_marca, 'gi');
   RETURN CASE WHEN position(c_marca IN v_t) > 0 THEN v_t ELSE COALESCE(p_texto, '') END;
@@ -191,7 +200,7 @@ RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE c ml.chat_site_conversas; v_contato bigint; m record; v text;
+DECLARE c ml.chat_site_conversas; v_contato bigint; m record; v text; v_antes text; v_pref boolean := false;
 BEGIN
   IF e.marca IS DISTINCT FROM 'avx' OR e.tipo IS DISTINCT FROM 'formulario.enviado' OR e.evento_id IS NULL THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.chat_site_conversas x WHERE x.evento_id = e.evento_id AND x.contato_em IS NOT NULL FOR UPDATE;
@@ -208,16 +217,27 @@ BEGIN
   PERFORM set_config('ml.chat_site_ligando', '', true);
   -- O que já estava gravado passa pelo gatilho ml.chat_site_texto_ligado (o telefone sem o DDD sai).
   UPDATE ml.chat_site_mensagens SET texto = texto WHERE conversa_id = c.id;
-  -- A preferência dita antes de deixar o contato também vale (a última); o "não me chamem" de antes, não: ela deixou o
-  -- contato depois.
-  IF c.pedido IS NULL THEN
-    FOR m IN SELECT x.id, x.texto FROM ml.chat_site_mensagens x WHERE x.conversa_id = c.id AND x.quem = 'pessoa' AND x.modo = 'maria' ORDER BY x.id DESC LOOP
-      v := ml.chat_site_ler_pedido(m.texto);
+  -- O que ela disse antes de deixar o contato também vale, junto com o de depois; e a preferência dita noutra conversa do
+  -- mesmo contato, nos últimos 30 dias. O "não me chamem" de antes, não: ela deixou o contato depois.
+  IF c.parar_em IS NULL THEN
+    SELECT o.pedido_frase INTO v_antes FROM ml.chat_site_conversas o
+    WHERE o.contato_id = v_contato AND o.id <> c.id AND o.pedido = 'preferencia' AND o.pedido_em > now() - interval '30 days'
+    ORDER BY o.pedido_em DESC LIMIT 1;
+    v_pref := FOUND;
+    FOR m IN SELECT x.texto, x.leitura_ia FROM ml.chat_site_mensagens x
+             WHERE x.conversa_id = c.id AND x.quem = 'pessoa' AND x.modo = 'maria' AND x.em <= c.contato_em ORDER BY x.id LOOP
+      v := ml.chat_site_leitura(m.texto, NULLIF(m.leitura_ia, 'parar'));
       IF v IN ('preferencia', 'whatsapp') THEN
-        UPDATE ml.chat_site_conversas SET pedido = v, pedido_frase = ml.frase_limpa(m.texto, 200), avisar_pedido = (v = 'preferencia') WHERE id = c.id;
-        EXIT;
+        v_pref := v_pref OR v = 'preferencia';
+        v_antes := ml.chat_site_juntar_frase(v_antes, ml.chat_site_frase(m.texto));
+        IF c.pedido IS NULL THEN c.pedido := 'whatsapp'; END IF;
       END IF;
     END LOOP;
+    IF v_antes IS NOT NULL THEN
+      UPDATE ml.chat_site_conversas SET pedido = CASE WHEN v_pref THEN 'preferencia' ELSE c.pedido END, pedido_em = now(),
+        pedido_frase = ml.chat_site_juntar_frase(v_antes, c.pedido_frase), avisar_pedido = avisar_pedido OR (v_pref AND pedido_avisos < 3)
+      WHERE id = c.id;
+    END IF;
   END IF;
   PERFORM ml.chat_site_aplicar_pedido(c.id);
   IF c.parar_em IS NOT NULL THEN RETURN 'ligada_segurada'; END IF;
@@ -265,13 +285,17 @@ DECLARE
   v_pare boolean := false; v_pedido boolean := false; v_solto boolean := false; v_convite boolean := false;
   v_hora boolean := false; v_firme boolean := false; v_pergunta boolean; v_casa boolean := false; v_so boolean := false; v_rede boolean := false;
 BEGIN
-  v_orig := btrim(regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g'));
+  -- O jeito de escrever no celular ("nao kero q me xamem").
+  v_t := regexp_replace(regexp_replace(regexp_replace(ml.simplificar(p_texto), '\m(q|qe)\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
+  v_t := regexp_replace(regexp_replace(regexp_replace(v_t, '\mx(am[a-z]+)\M', 'ch\1', 'g'), '\mlig(e|em|en|uen)\M', 'liguem', 'g'), '\m(cham|procur|mand)en\M', '\1em', 'g');
+  v_t := regexp_replace(regexp_replace(v_t, '\mmim (?=(cham|lig|procur|mand|deix)[a-z]+)', 'me ', 'g'), '\m(vcs|cês|ces)\M', 'voces', 'g');
+  -- "Não esqueçam meu contato" é o contrário do pedido.
+  v_t := regexp_replace(v_t, '\m(nao|nem) (vao |podem? )?(se )?(esquec|apag|remov|delet|exclu|tir|cancel|perc|perd|descart|risc)[a-z]*( d[eo])?(?=( (o|a|os|as))? (meus?|minhas?) )', 'guardem', 'g');
+  v_orig := btrim(regexp_replace(v_t, '[^a-z0-9]+', ' ', 'g'));
   IF v_orig = '' THEN RETURN 'nada'; END IF;
   -- A palavra sozinha ("pare", "chega", "sair"): só vale quando é a mensagem inteira (o "x" na frente a desfaz).
   IF (ml.conferir_entrada(v_orig)->>'sair')::boolean AND NOT (ml.conferir_entrada('x ' || v_orig)->>'sair')::boolean THEN RETURN 'parar'; END IF;
 
-  -- O jeito de escrever no celular.
-  v_t := regexp_replace(regexp_replace(regexp_replace(ml.simplificar(p_texto), '\mq\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|naum)\M', 'nao', 'g');
   v_t := regexp_replace(v_t, '\m(nao|nem)\s*[,;.!]+', ' ', 'g');
   FOR r IN SELECT regexp_matches(v_t, '([^.!?,;:\n()]+)([.!?,;:\n()]*)', 'g') LOOP
     s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' '; v_fim := r[2];
@@ -347,15 +371,18 @@ BEGIN
   v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(' || c_v || '|fal(e|em|ar)|mand(e|em|ar)|envi(e|em|ar))( mensage(m|ns)| nada| msg)? (mais )?((pra|para|p) (mim|(o )?meu (numero|telefone|celular|zap|whats|whatsapp|email|e mail))|(pro|no|ao) meu (numero|telefone|celular|zap|whats|whatsapp|email|e mail)|comigo)(?= )', ' pedido', 'g');
   -- "Não mandem mensagem", "não me mande WhatsApp", "não quero ligação", "sem ligações, por favor".
   v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(me )?(mand(e|em|a|ar|ando)|envi(e|em|ar)|receber) ((mais|nenhuma?|por|no|um|uma) ){0,2}(' || c_canal || '|nada|propagandas?|ofertas?|promoc[a-z]*)(?= )', ' pedido', 'g');
-  v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo|preciso|precisa|gosto|aceito|atendo) ((mais|de|nenhuma?|por|receber|sua|suas) ){0,3}(ligacao|ligacoes|telefonemas?|mensage(m|ns)|contatos?|retorno|whats|whatsapp|zap)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo|preciso|precisa|gosto|aceito|atendo) ((mais|de|nenhuma?|nenhum|qualquer|tipo|forma|por|receber|ter|sua|suas|outro|outra) ){0,5}(ligacao|ligacoes|telefonemas?|mensage(m|ns)|contatos?|retorno|whats|whatsapp|zap)(?= )', ' pedido', 'g');
   v_resto := regexp_replace(v_resto, ' (nao|nem) (quero|desejo) (mais )?(falar|conversar) (mais )?com (ninguem|voces|vcs|a equipe|vendedor[a-z]*)(?= )', ' pedido', 'g');
   -- "Não quero ser chamada", "prefiro não ser contatada".
   v_resto := regexp_replace(v_resto, ' ' || c_nao || ' ' || c_meio || '(ser|serem|seja|fosse) (mais )?(chamad|contatad|contactad|procurad|incomodad|perturbad|importunad)[oa]s?(?! de)(?= )', ' pedido', 'g');
   -- "Não entrem em contato", "não precisa retornar", "não precisa dar retorno".
   v_resto := regexp_replace(v_resto, ' (' || c_nao || '|parem? de|para de) ' || c_meio || '(me )?((entr(ar|e|em|ando)|entra|fa(z|zer|ca|cam)|ter|manter|mantenham) (mais )?(em )?contato|(dar|deem|dando) (mais )?(um )?retorno|retorn(ar|em|e)( (o|a|meu|minha) (contato|ligacao))?)(?= )', ' pedido', 'g');
   -- "Apaguem meu número", "cancela o contato", "dispenso o contato".
-  v_resto := regexp_replace(v_resto, ' (apag(a|ar|ue|uem)|remov(a|am|e|er)|tir(a|ar|e|em)|exclu(a|am|i|ir)|delet(a|ar|e|em)|esquec(a|am|e)|retir(a|ar|e|em)|risc(a|ar|quem|que)|descart(a|ar|e|em)|jog(a|ue|uem) fora|desconsider(a|ar|e|em)) ((o|os|a|as|esse|este) )?(meus?|minhas?) (numero|contato|telefone|celular|cadastro|dados|zap|whats|whatsapp|nome|email|e mail)(?= )', ' pedido', 'g');
-  v_resto := regexp_replace(v_resto, ' (cancel(a|ar|e|em|o|ado)|dispens(o|ar|a|e|em|amos)|desconsider(a|ar|e|em)|suspend(a|am|er)|esquec(a|am|e)|nao aceito|nao autorizo|abro mao d[oe]) ((o|a|os|as|esse|essa|este|esta|qualquer|meu|minha|todo|futuro|futuros|pedido de) ){0,3}(contatos?|ligacao|ligacoes|telefonemas?|retornos?|atendimento|mensage(m|ns)|chamada|cadastro)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (apag(a|ar|ue|uem)|remov(a|am|e|er)|tir(a|ar|e|em)|exclu(a|am|i|ir)|delet(a|ar|e|em)|esquec(a|am|e|er)|retir(a|ar|e|em)|risc(a|ar)|risqu(e|em)|descart(a|ar|e|em)|jog(a|ue|uem) fora|desconsider(a|ar|e|em)) ((o|os|a|as|esse|este) )?(meus?|minhas?) (numero|contato|telefone|celular|cadastro|dados|zap|whats|whatsapp|nome|email|e mail)(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, ' (cancel(a|ar|e|em|o|ado)|dispens(o|ar|a|e|em|amos)|desconsider(a|ar|e|em)|suspend(a|am|er)|esquec(a|am|e|er)|nao aceito|nao autorizo|abro mao d[oe]) ((o|a|os|as|esse|essa|este|esta|qualquer|meu|minha|todo|futuro|futuros|pedido de) ){0,3}(contatos?|ligacao|ligacoes|telefonemas?|retornos?|atendimento|mensage(m|ns)|chamada|cadastro)(?= )', ' pedido', 'g');
+  -- "Me tirem da lista de vocês", "sem contato, por favor".
+  v_resto := regexp_replace(v_resto, ' (me (tir|remov|exclu|retir|descadastr|risc|delet|apag)[a-z]+|(tir|remov|exclu|retir|descadastr|risc|delet|apag)[a-z]+ me) (da|do|dessa|desta|desse|deste|daqui|dai|de) ?(lista|cadastro|sistema|base|grupo|contatos|voces|agenda|mailing)?(?= )', ' pedido', 'g');
+  v_resto := regexp_replace(v_resto, '(^|\|)( (por favor|entao|mas|e|quero|prefiro|melhor|fico|ficar))* (sem|zero|nada de) ((mais|nenhuma?|qualquer|tipo|de) ){0,3}(contatos?|ligacao|ligacoes|telefonemas?|mensage(m|ns)|retorno)( (por favor|pf|ok|comigo|de voces|obrigad[oa]|por enquanto|agora|ta))* (?=\|)', '\1 pedido ', 'g');
   v_resto := regexp_replace(v_resto, ' chega de (tanta |tanto |mais )?(mensage(m|ns)|ligacao|ligacoes|contato|telefonemas?|whats|whatsapp|zap)(?= )', ' pedido', 'g');
   v_resto := regexp_replace(v_resto, '(?<! nao) me esquec(a|am|e|em)(?= (\||por favor|de vez|ai|pf))| nao (me )?ench(a|am|e|em) (o |meu |mais )*(saco|paciencia)(?= )', ' pedido', 'g');
   -- "Não liguem antes do meio-dia": sem o "me", com a hora logo depois, e nada da casa na mensagem.
@@ -441,6 +468,8 @@ DECLARE c ml.chat_site_conversas;
 BEGIN
   SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa;
   IF c.contato_id IS NULL THEN RETURN; END IF;
+  -- Uma coisa por vez com a ml.gravar_retomada: ou ela já vê o que a pessoa disse, ou o que ela pôs na fila sai aqui.
+  PERFORM pg_advisory_xact_lock(hashtextextended('chat_site_ficha:' || c.contato_id, 0));
   IF c.parar_em IS NOT NULL THEN PERFORM ml.chat_site_segurar_contato(c.contato_id); RETURN; END IF;
   IF c.pedido IS DISTINCT FROM 'preferencia' THEN RETURN; END IF;
   -- Sem motivo novo na vez (o painel não ganha chave): o 'respondeu' aqui é "a própria pessoa disse como quer".
@@ -456,32 +485,100 @@ $fn$;
 COMMENT ON FUNCTION ml.chat_site_aplicar_pedido(uuid) IS 'O chat do site da AVX (DEC-506, trava 147): no contato ligado, o pedido e a dúvida seguram a conversa; a preferência de hora ou de outro meio para só a resposta automática da ficha.';
 REVOKE ALL ON FUNCTION ml.chat_site_aplicar_pedido(uuid) FROM PUBLIC;
 
+-- A frase que fica e que vai ao aviso: numa linha, sem o contato, e sem nenhuma sequência de 7 dígitos ou mais.
+CREATE OR REPLACE FUNCTION ml.chat_site_frase(p_texto text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT ml.frase_limpa(regexp_replace(ml.chat_site_tirar_numero(p_texto), '[0-9]([ .()-]*[0-9]){6,}', '[número]', 'g'), 200);
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_frase(text) IS 'A frase da pessoa sobre ser chamada, para a conversa e o aviso ao Jean (DEC-506, trava 147): até 200 letras, sem e-mail nem número de 7 dígitos ou mais.';
+REVOKE ALL ON FUNCTION ml.chat_site_frase(text) FROM PUBLIC;
+
+-- Junta a frase nova à de antes, sem repetir, até 400 letras: "só depois das 18h" não se perde com "me chamem no WhatsApp".
+CREATE OR REPLACE FUNCTION ml.chat_site_juntar_frase(p_antes text, p_nova text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN COALESCE(p_antes, '') = '' THEN p_nova WHEN COALESCE(p_nova, '') = '' OR position(p_nova IN p_antes) > 0 THEN p_antes
+              ELSE left(p_antes, 397 - length(p_nova)) || ' / ' || p_nova END;
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_juntar_frase(text, text) IS 'O que a pessoa disse sobre ser chamada, a frase de antes e a nova, sem repetir, até 400 letras; a nova sempre inteira (DEC-506).';
+REVOKE ALL ON FUNCTION ml.chat_site_juntar_frase(text, text) FROM PUBLIC;
+
+-- O que vale de uma mensagem: a regra e, só para somar, a leitura da IA. A IA dizendo "parar" segura sempre; dizendo
+-- "duvida" ou "preferencia", quando a regra não achou nada ou achou só o convite. O que vem só da IA nunca é o pedido
+-- claro: é dúvida, que segura e avisa. A IA nunca tira o que a regra achou.
+CREATE OR REPLACE FUNCTION ml.chat_site_leitura(p_texto text, p_ia text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN r.v IN ('parar', 'duvida') THEN r.v
+              WHEN p_ia = 'parar' THEN 'duvida'
+              WHEN r.v IN ('nada', 'convite') AND p_ia IN ('duvida', 'preferencia') THEN p_ia
+              ELSE r.v END
+  FROM (SELECT ml.chat_site_ler_pedido(p_texto) AS v OFFSET 0) r;
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_leitura(text, text) IS 'O chat do site da AVX (DEC-506, trava 147): a leitura da regra (ml.chat_site_ler_pedido) somada à da IA, que só acrescenta: parar vira duvida (segura e avisa); duvida e preferencia, só onde a regra não achou nada ou só o convite.';
+REVOKE ALL ON FUNCTION ml.chat_site_leitura(text, text) FROM PUBLIC;
+
 -- Anota na conversa o que a pessoa disse (só com o contato já deixado), com a frase, que o 21 e o Jean leem mesmo quando a
 -- mensagem não entrou por causa do limite. Já segurada, o que ela disser depois a favor de ser chamada não solta: vira
--- dúvida, e o Jean é avisado. Devolve o que ficou (parar ou duvida, o 98 responde sem a IA) ou nulo.
-CREATE OR REPLACE FUNCTION ml.chat_site_anotar_pedido(p_conversa uuid, p_texto text)
+-- dúvida, e o Jean é avisado. O "me chamem no WhatsApp" não tira a preferência dita antes, e o aviso que espera continua
+-- esperando. Devolve o que ficou (parar ou duvida, o 98 responde a frase fixa) ou nulo.
+CREATE OR REPLACE FUNCTION ml.chat_site_anotar_pedido(p_conversa uuid, p_texto text, p_ia text DEFAULT NULL)
 RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE c ml.chat_site_conversas; v text := ml.chat_site_ler_pedido(p_texto);
+DECLARE c ml.chat_site_conversas; v text := ml.chat_site_leitura(p_texto, p_ia); v_frase text;
 BEGIN
   IF v = 'nada' THEN RETURN NULL; END IF;
   SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
   IF NOT FOUND OR c.contato_em IS NULL THEN RETURN NULL; END IF;
   IF c.parar_em IS NOT NULL AND v IN ('convite', 'whatsapp', 'preferencia') THEN v := 'duvida'; END IF;
   IF v = 'convite' THEN RETURN NULL; END IF;
-  UPDATE ml.chat_site_conversas SET pedido = v, pedido_frase = ml.frase_limpa(ml.chat_site_tirar_numero(p_texto), 200),
+  IF v = 'whatsapp' AND c.pedido = 'preferencia' THEN v := 'preferencia'; END IF;
+  v_frase := ml.chat_site_frase(p_texto);
+  UPDATE ml.chat_site_conversas SET pedido = v, pedido_em = now(),
+    pedido_frase = CASE WHEN c.pedido IN ('preferencia', 'whatsapp', 'duvida') THEN ml.chat_site_juntar_frase(c.pedido_frase, v_frase) ELSE v_frase END,
     parar_em = CASE WHEN v IN ('parar', 'duvida') THEN COALESCE(parar_em, now()) END,
-    -- Até 3 avisos por conversa: a mensagem repetida no limite não enche o WhatsApp do Jean.
-    avisar_pedido = v IN ('duvida', 'preferencia') AND pedido_avisos < 3
+    -- Até 3 avisos por conversa: a mensagem repetida no limite não enche o WhatsApp do Jean. O que já espera, sai.
+    avisar_pedido = avisar_pedido OR (v IN ('duvida', 'preferencia') AND pedido_avisos < 3)
   WHERE id = c.id;
   PERFORM ml.chat_site_aplicar_pedido(c.id);
   RETURN CASE WHEN v IN ('parar', 'duvida') THEN v END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_anotar_pedido(uuid, text) IS 'O chat do site da AVX (DEC-506, trava 147): anota na conversa que já tem o contato o que a pessoa disse sobre ser chamada (parar, duvida, preferencia, whatsapp), com a frase, e aplica no contato ligado; devolve parar ou duvida quando segura.';
-REVOKE ALL ON FUNCTION ml.chat_site_anotar_pedido(uuid, text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_anotar_pedido(uuid, text, text) IS 'O chat do site da AVX (DEC-506, trava 147): anota na conversa que já tem o contato o que a pessoa disse sobre ser chamada (a regra e a leitura da IA), com a frase, e aplica no contato ligado; o whatsapp não tira a preferência de antes nem o aviso que espera; devolve parar ou duvida quando segura.';
+REVOKE ALL ON FUNCTION ml.chat_site_anotar_pedido(uuid, text, text) FROM PUBLIC;
+
+-- A segunda leitura (o 98, na "Conferir a saída", sem outra chamada à IA): a IA que escreveu a fala diz também o que a
+-- mensagem quer. É dado, da lista fechada: outro valor não conta. Guarda na mensagem (a preferência dita antes do contato
+-- vale ao ligar) e, se só ela achou o pedido, segura e avisa. Devolve a fala que sai: a da IA ou, se segurou, a fixa.
+CREATE OR REPLACE FUNCTION ml.chat_site_ouvir_a_ia(p_conversa uuid, p_mensagem bigint, p_leitura text, p_fala text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_texto text; v text;
+BEGIN
+  IF p_leitura IN ('parar', 'preferencia', 'duvida') THEN
+    UPDATE ml.chat_site_mensagens SET leitura_ia = p_leitura
+    WHERE id = p_mensagem AND conversa_id = p_conversa AND quem = 'pessoa' AND modo = 'maria' RETURNING texto INTO v_texto;
+    -- A regra já leu esta mensagem antes da IA: aqui só entra o que a IA acrescenta.
+    IF v_texto IS NOT NULL AND ml.chat_site_leitura(v_texto, p_leitura) IS DISTINCT FROM ml.chat_site_ler_pedido(v_texto) THEN
+      v := ml.chat_site_anotar_pedido(p_conversa, v_texto, p_leitura);
+    END IF;
+  END IF;
+  RETURN jsonb_build_object('segurou', v IS NOT NULL, 'fala', CASE WHEN v IS NOT NULL THEN 'Entendi. Vou passar isso para a equipe da AVX.' ELSE COALESCE(p_fala, '') END);
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_ouvir_a_ia(uuid, bigint, text, text) IS 'Workflow 98 (DEC-506, trava 147): a segunda leitura, na mesma chamada da fala; o que a IA diz sobre ser chamada (parar, preferencia, duvida) só soma à regra, nunca solta; segurou, a fala que sai é a fixa.';
+REVOKE ALL ON FUNCTION ml.chat_site_ouvir_a_ia(uuid, bigint, text, text) FROM PUBLIC;
 
 -- Na "Ler o histórico" do 98, depois de o contato entrar: parar ou duvida quando a conversa ficou segurada, e a Maria
 -- responde uma frase fixa, sem a IA. Só no que a pessoa disse à Maria: a fala ao mordomo nunca conta.
@@ -796,3 +893,72 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.api_trabalhar_eventos() IS 'Workflow 93: trabalha os eventos guardados (a pessoa, o cliente, o orçamento, a mensagem pedida, o esquecer); depois do formulario.enviado da AVX, liga a conversa do site que o gerou ao contato da AVX, na mesma transação (DEC-506, trava 147).';
 REVOKE ALL ON FUNCTION ml.api_trabalhar_eventos() FROM PUBLIC;
+
+-- ---------- 7. A resposta da ficha, na hora de gravar (a do sql/183, com a conferência do chat do site) ----------
+CREATE OR REPLACE FUNCTION ml.gravar_retomada(p_retomada bigint, p_texto text, p_estado text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE r ml.retomadas; v_texto text := NULLIF(btrim(COALESCE(p_texto, '')), ''); v_fila bigint; v_chat boolean; v_jean boolean;
+        v_pedido boolean; v_suporte boolean; v_p jsonb; v_contato bigint;
+BEGIN
+  -- Uma coisa por vez com o que a pessoa diz no chat do site da AVX (a ml.chat_site_aplicar_pedido), por contato: o contato
+  -- primeiro, na mesma ordem do motor, e depois a trava do chat.
+  SELECT k.id INTO v_contato FROM ml.contatos k WHERE k.marca = 'avx'
+    AND k.id = (SELECT r2.contato_id FROM ml.retomadas r2 WHERE r2.id = p_retomada AND r2.gatilho = 'formulario.enviado') FOR NO KEY UPDATE;
+  IF FOUND THEN PERFORM pg_advisory_xact_lock(hashtextextended('chat_site_ficha:' || v_contato, 0)); END IF;
+  SELECT * INTO r FROM ml.retomadas WHERE id = p_retomada FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale'); END IF;
+  v_chat := r.gatilho = 'chat.iniciado';
+  v_suporte := v_chat AND ml.chat_de_suporte(r.contato_id);
+  -- A resposta à ficha do site da AVX (DEC-331, trava 108): a pessoa pediu; sai uma vez, como a resposta do chat.
+  v_pedido := v_chat OR (r.marca = 'avx' AND r.gatilho = 'formulario.enviado' AND COALESCE(r.detalhe->>'pedido', '') = 'true');
+  -- A resposta deste chat já entrou (um 21 atrasado e a volta, ao mesmo tempo): nada entra de novo (DEC-287).
+  IF v_pedido AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = r.contato_id AND m.direcao = 'saida' AND m.chamada_em = r.evento_em) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'ja_saiu');
+  END IF;
+  -- A resposta da ficha contra o que a pessoa disse no chat do site enquanto ela era escrita (DEC-506, trava 147): a vez já
+  -- tinha saído da lista, e só aqui dá para parar. O pedido segura sempre; a preferência, na ficha que veio antes dela.
+  IF v_contato IS NOT NULL AND EXISTS (SELECT 1 FROM ml.chat_site_conversas c WHERE c.contato_id = v_contato
+       AND (c.parar_em IS NOT NULL AND (SELECT k.segurada_em IS NOT NULL FROM ml.contatos k WHERE k.id = v_contato)
+            OR c.pedido = 'preferencia' AND c.pedido_em >= r.evento_em)) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'preferencia_do_site');
+  END IF;
+  -- A vez do chat do suporte que o Jean respondeu vale de novo, uma vez (DEC-400).
+  IF NOT ml.retomada_vale(p_retomada) AND NOT (v_suporte AND ml.vez_do_suporte_respondida(p_retomada)) THEN
+    -- A vez já não vale: a dúvida sai.
+    IF v_chat AND r.detalhe ? 'duvida' THEN UPDATE ml.retomadas SET detalhe = detalhe - 'duvida' WHERE id = r.id; END IF;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale');
+  END IF;
+  -- Ela responde sozinha, pelo conhecimento (DEC-346). Quando ela marca que depende da equipe, a dúvida fica até 7 dias,
+  -- para a conversa seguir (DEC-287).
+  v_jean := v_chat AND lower(btrim(COALESCE(p_estado, ''))) = 'precisa_do_jean';
+  -- O chat do suporte (DEC-400): o que ela não sabe vai ao Jean na hora, e nada sai à clínica (nem o texto que a IA
+  -- tenha escrito). A resposta do Jean que não bastou sai (usada), e a pergunta nova vale. A vez não volta sozinha
+  -- (a chat_tentativas no máximo): quem a chama de novo é o 73, com a resposta do Jean. A dúvida fica, para essa vez.
+  IF v_suporte AND v_jean THEN
+    UPDATE ml.escaladas SET estado = 'usada', usada_em = now()
+    WHERE contato_id = r.contato_id AND estado = 'liberada' AND tipo IN ('pergunta', 'retida');
+    UPDATE ml.retomadas SET chat_tentativas = 2 WHERE id = r.id;
+    v_p := ml.perguntar_do_suporte(r.id);
+    RETURN jsonb_build_object('ok', true, 'na_fila', NULL, 'pergunta', v_p IS NOT NULL, 'aviso', v_p->>'evento',
+                              'missao_id', v_p->'missao_id', 'detalhe', v_p->>'detalhe');
+  END IF;
+  -- Longa demais: nada entra e a dúvida fica, para a vez voltar (DEC-287).
+  IF length(v_texto) > 1500 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'resposta_longa'); END IF;
+  -- Ela respondeu (ou não valia escrever): a dúvida sai, e fica só o que ela respondeu na conversa. Quando ela não
+  -- sabe, a dúvida fica até 7 dias (DEC-287).
+  IF v_chat AND NOT v_jean AND r.detalhe ? 'duvida' THEN UPDATE ml.retomadas SET detalhe = detalhe - 'duvida' WHERE id = r.id; END IF;
+  IF v_texto IS NULL THEN RETURN jsonb_build_object('ok', true, 'na_fila', NULL); END IF;
+  v_fila := ml.enfileirar_resposta(r.contato_id, v_texto, 'texto');
+  IF v_pedido THEN
+    PERFORM ml.marcar_chamada(v_fila, r.evento_em);
+  ELSE
+    PERFORM ml.marcar_iniciativa(v_fila, 'retomada');
+  END IF;
+  RETURN jsonb_build_object('ok', true, 'na_fila', v_fila, 'missao_id', (SELECT k.missao_id FROM ml.contatos k WHERE k.id = r.contato_id));
+END
+$fn$;
+COMMENT ON FUNCTION ml.gravar_retomada(bigint, text, text) IS 'Workflow 21, no modo "retomada": grava a vez escrita pela IA; o chat do site e a ficha do site da AVX são resposta a um pedido (DEC-284, DEC-331), e ela responde sozinha, sem a apresentação fixa do "vou confirmar" (DEC-346); no chat do suporte, o que ela não sabe vira a pergunta ao Jean, com o aviso, e nada sai à clínica até a resposta dele (DEC-400); a resposta da ficha da AVX não é gravada contra o que a pessoa disse no chat do site, mesmo com a vez já em andamento (DEC-506, trava 147).';
+REVOKE ALL ON FUNCTION ml.gravar_retomada(bigint, text, text) FROM PUBLIC;
