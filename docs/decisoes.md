@@ -36,6 +36,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   conversa nova: por endereço, por dia e a verba.
 - **Só lê:** nada grava, nada conta, nada chama a IA, e nada da pessoa vai no pedido.
 - **Sem resposta** (o banco fora), volta `indisponivel`, sem alarme: o botão não aparece, e ninguém escreveu nada ainda.
+  A falha nesses dois nós é técnica (`ml.efeito_da_falha`): não avisa que alguém ficou sem resposta.
 - **O `avx.chat_site` e o `avx.mordomo_demo` passam a construídos,** e continuam desligados. Antes, o "ligar" do Jean era recusado.
 - **As 10 ações do mordomo** já tinham teto (DEC-468: a regra, o corte no 98 e o banco); agora o corte tem teste no 98 e no banco. O
   esquema continua sem `maxItems`, que o Claude recusa.
