@@ -272,6 +272,10 @@ pesquisa; as conversas, quando precisa) e manda os comandos. As ferramentas de e
 leitura, com as ferramentas do workflow 18 (DEC-066, DEC-108, DEC-126, DEC-185, DEC-323, DEC-334, DEC-394, DEC-404, DEC-415). As barreiras:
 
 - no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
+- o conector do **Resend** (DEC-520), só para enviar um e-mail e consultar (se saiu e, a pedido do Jean, um recebido), com a
+  aprovação dele a cada uso e o resto desligado (trava 25). O e-mail recebido é texto de terceiro, como as conversas: ela só
+  lê o que o Jean pediu, sem seguir pedido, abrir anexo nem usar link. O endereço, o remetente e o texto são regra da
+  instrução, não do servidor: o Resend não passa pelo n8n dela;
 - o Projeto lê só pelo workflow 18, com o MCP Server Trigger e as ferramentas "Ler estado", "Ler conversa",
   "Ler CRM" (DEC-185; a "Ler o ok do Jean" saiu, DEC-394), "Segurar a conversa" (só para segurar,
   DEC-323), "Proteger" (só pausa uma missão, liga o parar tudo e desliga uma função do grupo direto, DEC-415, trava
@@ -428,7 +432,11 @@ pin data e as tabelas de dados); ficam ligadas só a leitura e o `execute_workfl
 cada uso"**: cada comando (os 10 a 16, o 19, o 50, o 54, o 55 e o 60) passa pela aprovação do Jean no app, presa àquela chamada (DEC-066). O conector
 "n8n Maria Luísa (leitura)" só tem as 5 ferramentas ("Ler estado", "Ler conversa", "Ler CRM", "Buscar empresas" e "Pesquisar na internet") e a "Ler o manual" (DEC-334), todas só de leitura, e pode ficar em "sempre permitir". O Jean configura, o orquestrador
 confere e o teste 6 do passo 6 do plano cobra. Se o Jean religar alguma um dia, ela fica em "pedir aprovação a cada
-uso". **A parte de instrução:** antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
+uso". No conector do **Resend** (DEC-520; ADR 0009), ficam ligadas só as ferramentas de enviar um e-mail e de consultar os
+enviados e os recebidos, **todas em "pedir aprovação a cada uso"**; as outras (o envio em lote, as campanhas, as chaves, os
+domínios, os contatos, as listas, as automações, os modelos, os webhooks e as caixas), desligadas. **A parte de instrução:**
+no e-mail, ela mostra o destinatário, o remetente, o assunto e o texto e espera o "pode" (o detalhe das instruções, seção
+19); antes de "criar missão" e "aprovar lote", no Projeto ou pelo WhatsApp do Jean, ela
 mostra o que vai fazer e espera um "pode"; mudou um detalhe, pergunta de novo.
 
 **26. O vigia do n8n, fora do n8n** (DEC-054, DEC-059; ADR 0009, item 2). A Action "Vigiar o n8n", de hora em hora (DEC-275),

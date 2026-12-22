@@ -231,7 +231,8 @@ for (const a of todos) {
     const g = new RegExp(re.source, 'g');
     for (const m of t.matchAll(g)) {
       // O remetente do e-mail de reserva dela não é dado de pessoa (DEC-078): só este endereço exato passa.
-      if (nome === 'e-mail' && m[0] === 'maria-luisa@duartecavalheiro.com') continue;
+      // Os dois endereços públicos das marcas, que estão no site delas (DEC-520), também.
+      if (nome === 'e-mail' && ['maria-luisa@duartecavalheiro.com', 'contato@rxsync.com.br', 'sac@avxautomacao.com.br'].includes(m[0])) continue;
       erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);
     }
   }
