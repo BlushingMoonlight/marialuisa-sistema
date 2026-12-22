@@ -304,7 +304,8 @@ O que a construção decidiu nesta seção (DEC-083):
 - O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
   Ele espera a janela, mas não sai se o contato escrever antes nem depois de 7 dias (DEC-145).
 - A mensagem que fica sem a resposta da IA (a IA que falhou, a missão pausada) é retomada pelo 05 de hora em hora,
-  até 3 vezes, com a missão em andamento (DEC-145).
+  até 3 vezes, com a missão em andamento (DEC-145). A que a pausa pegou com a resposta no meio, e a do "libera" dado na
+  pausa, também (DEC-551).
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`, `nao_atende`.

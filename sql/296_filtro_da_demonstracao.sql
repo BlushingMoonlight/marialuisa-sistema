@@ -58,8 +58,8 @@ DECLARE
   r text[]; s text; x text; p text; v_resto text := ''; v_rede text := ''; v_ambiguo boolean := false; v text;
   -- "Quero sair" só é sair de casa com "de casa" ou com a ordem para a casa logo depois, e nunca se a mensagem falar da equipe ou dos dados.
   v_msg constant text := ' ' || btrim(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9]+', ' ', 'g')) || ' ';
-  v_saindo constant boolean := v_msg ~ (' (sair|saindo) (de casa|((agora|hoje|ja|mesmo|logo|e) )*(apag|fech|deslig)(a|e|ue) (tudo|' || c_art || '?' || c_casa || ')) ')
-    AND v_msg !~ ' (cadastr|list|contat|numer|telefon|celular|mensag|msg|dado|voces|vcs|equipe|remov|descadastr)';
+  v_saindo constant boolean := v_msg ~ (' (sair|saindo) (de casa|((agora|hoje|ja|mesmo|logo|e) )*(apag|fech|deslig)(a|e|ue) (tudo(?! (sobre|de|do|da|que|o que|meu|quanto) )|' || c_art || '?' || c_casa || ')) ')
+    AND v_msg !~ ' (cadastr|list|contat|numer|telefon|celular|mensag|msg|dado|voces|vcs|equipe|remov|descadastr|fal[a-z]* (mais )?comigo)';
 BEGIN
   FOR r IN SELECT regexp_matches(ml.simplificar(COALESCE(p_texto, '')), '([^.!?,;:\n]+)([.!?,;:\n]*)', 'g') LOOP
     s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' ';
