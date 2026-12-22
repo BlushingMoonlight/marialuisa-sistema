@@ -16,7 +16,7 @@
 --      aviso dela tem menos de 2 horas). Sem código, sem resposta ou velha: nenhuma afirmação sai.
 --   A resposta a quem escreveu, o recado do Jean e a mensagem que ele soltou não passam por aqui.
 -- Muda dado: nada na aplicação. Nada é apagado.
--- Funções recriadas a partir da última versão: retomadas_a_fazer, retornos_a_fazer e liberar_envio (267), separar_abertura
+-- Funções recriadas a partir da última versão: retomadas_a_fazer, retornos_a_fazer e liberar_envio (270), separar_abertura
 --   (135) e aviso_da_retida (134).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
@@ -487,6 +487,8 @@ BEGIN
      AND NOT ml.continua_parte(m.id) AND NOT ml.touch_point_ligado('avx.prospeccao') THEN
     RETURN jsonb_build_object('liberar', false, 'motivo', 'avx_prospeccao_desligada');
   END IF;
+  -- Os dias em que ela não toma a iniciativa (DEC-521, trava 154): fica na fila até o próximo dia.
+  IF ml.espera_o_dia(m.id) THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'dia_sem_iniciativa'); END IF;
   -- A janela e o horário limitam só a iniciativa dela; a resposta a quem escreveu e a ordem do Jean (o recado, o
   -- agradecimento) saem na hora (DEC-093, DEC-097).
   -- A parte 2 ou 3 de uma mensagem cuja primeira já saiu (a abertura em duas, a resposta separada) continua o que
@@ -649,7 +651,7 @@ BEGIN
             AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.criada_em >= r2.evento_em) THEN 'respondeu'
           WHEN NOT ml.caso_de_cliente(r2.gatilho)
             AND EXISTS (SELECT 1 FROM ml.reservas v WHERE v.contato_id = k.id AND (v.estado = 'confirmada' OR (v.estado = 'esperando' AND v.vence_em > now()))) THEN 'reuniao'
-          WHEN now() > r2.evento_em + ml.prazo_do_caso(r2.gatilho) THEN 'prazo'
+          WHEN now() > ml.prazo_sem_os_dias_parados(r2.evento_em, ml.prazo_do_caso(r2.gatilho)) THEN 'prazo'
           -- A vez que já escreveu o que pode (o <marca>.retomada desligado depois da 1ª) acaba aqui (DEC-276).
           WHEN r2.passo >= ml.vezes_do_caso(r2.marca, r2.gatilho) THEN 'tres_contatos'
           WHEN NOT ml.retomada_ligada(r2.marca, r2.gatilho) THEN 'desligada'
@@ -710,6 +712,8 @@ BEGIN
         AND ml.retomada_ligada(r.marca, r.gatilho)
         -- O chat do site tem a vez dele, de minuto em minuto e fora da janela (ml.chats_a_fazer, o 93, DEC-284).
         AND r.gatilho <> 'chat.iniciado'
+        -- Os dias sem iniciativa (DEC-521, trava 154): só a primeira vez de quem pediu o contato pelo formulário.
+        AND (NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR (r.gatilho = 'formulario.enviado' AND r.passo = 0))
         AND k.ativo AND k.pausado_em IS NULL AND mi.estado = 'em_andamento' AND mi.pausada_pela IS NULL
         AND (r.marca <> 'rxsync' OR ml.situacao_pronta(k.id))
         AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
@@ -816,6 +820,8 @@ BEGIN
   (SELECT c.id, 'fim'::text, c.kid, c.mid FROM c WHERE c.acabou ORDER BY c.id)
   UNION ALL
   (SELECT c.id, 'retorno'::text, c.kid, c.mid FROM c WHERE NOT c.acabou AND c.na_janela AND c.pode AND ml.situacao_pronta(c.kid)
+     -- Os dias sem iniciativa (DEC-521, trava 154): o que venceu espera o próximo dia, com o mesmo limite de 10.
+     AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)
    ORDER BY ml.ordem_da_etapa(c.etapa) DESC, c.ultima_resposta_em DESC NULLS LAST, c.id
    LIMIT v_resta);
 END
