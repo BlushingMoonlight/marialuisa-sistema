@@ -97,6 +97,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
+| `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
@@ -1878,6 +1879,55 @@ flowchart TD
   minutos depois de uma mensagem dela ou como a primeira mensagem do contato.
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
+
+### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
+
+Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
+seções 3.1, 3.2, 3.6 e 3.7. Trava 163.
+
+```mermaid
+flowchart TD
+  A[o evento da RXSync abre a vez] --> B{"o rxsync.textos_fixos está ligado?"}
+  B -- não --> C[a vez de sempre, escrita pela IA]
+  B -- sim --> D{qual momento?}
+  D -- "mini teste" --> E1[na hora em que o evento chega]
+  D -- "cadastro parado" --> E2[30 minutos depois]
+  D -- "conta pronta, sem o WhatsApp" --> E3["na hora em que o evento chega: a RXSync conta 1 hora depois"]
+  D -- "teste acabando" --> E4["depois de a RXSync responder como a clínica está"]
+  D -- "cadastro concluído" --> X[não abre as boas-vindas]
+  E1 --> F{"respondeu, saiu, já fez o passo ou desligou?"}
+  E2 --> F
+  E3 --> F
+  E4 --> F
+  F -- sim --> G[acaba, sem mensagem]
+  F -- não --> H{"dia útil, das 8h às 18h, e nada segura a conversa?"}
+  H -- não --> I[espera o próximo minuto que vale] --> F
+  H -- sim --> J["o texto aprovado, com a saudação, o nome e a data"]
+  J --> K[a fila do 22, com as conferências de sempre]
+  K --> L[se a pessoa responder, a IA segue a conversa]
+```
+
+| Momento | O que entra | O que também para | O texto no lugar de |
+| --- | --- | --- | --- |
+| Mini teste | `mini_teste.concluido` | já criou a conta; já conversa com ela na marca | a mensagem da IA e a retomada dela |
+| Cadastro parado | `ficha.iniciada` | terminou o cadastro; já conversa com ela na marca | as duas mensagens da IA (DEC-433) |
+| Conta sem o WhatsApp | `onboarding.parado`, etapa `conectar_whatsapp` | a clínica entrou no ar (`cliente.golive`) | as boas-vindas e o aviso do 3º dia |
+| Teste acabando | `teste.acabando`, com `termina_em` | já contratou, já cancelou, o WhatsApp fora do ar, passou o dia | a mensagem da IA |
+
+- **O que lê e grava:** lê o contato, a conversa, as escaladas, a relação do CRM e o caso; grava em `ml.retomadas` (o momento, a
+  hora e a mensagem) e em `ml.mensagens` (a fila). Um por vez aberta, até 5 por minuto.
+- **Cada momento precisa também do touch point dele** (o `rxsync.mini_teste`, o `rxsync.ficha`, o `rxsync.onboarding` com o
+  `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
+- **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
+  demonstração e o chat.
+- **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a
+  data já não seria verdade.
+- **Como ligar:** o Jean manda "liga rxsync.textos_fixos" e o "pode". Nada sai na hora: só para quem fizer o passo depois.
+  *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga rxsync.textos_fixos"; o texto que estava na fila sai dela, e
+  os momentos voltam à IA.
+- **Quem configura no teste** é a clínica, com a ajuda dela passo a passo. Se a pessoa travar ou pedir que a equipe faça, ela diz
+  que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean
 

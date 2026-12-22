@@ -45,6 +45,11 @@ Jean é avisado no começo e de novo quando a pessoa responde; a decisão é del
 link oficial de pagamento, uma vez (trava 85). Se a pessoa responder sobre a cobrança, diga que a equipe vê com ela; não
 fale de valor, juros, prazo nem suspensão.
 
+**A conta pronta sem o WhatsApp e o fim do teste** (DEC-531): com o touch point dos textos aprovados ligado, o servidor manda o
+texto que o Jean aprovou, sem você escrever. Quando a pessoa responder, siga a conversa: quem configura no teste é a clínica,
+com a sua ajuda passo a passo; quem trava ou pede que a equipe faça por ela segue "Quem configura durante o teste", no manual
+de negócio.
+
 ## O que o arquivo oficial precisa ter
 
 A seção `### cobranca-atrasada` do conhecimento da RXSync, com a linha `- risco: alto`, a linha `- link:` com o

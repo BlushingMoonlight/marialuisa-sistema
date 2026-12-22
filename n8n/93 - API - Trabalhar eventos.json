@@ -49,7 +49,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Os eventos guardados, e depois a ficha do site que virou contato novo com o mesmo e-mail (ou o mesmo nome com a mesma\n-- empresa) de uma pessoa da marca, que vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133;\n-- desligado o geral.mesma_pessoa, a lista vem vazia). O OFFSET 0 faz os eventos rodarem antes.\nSELECT t.r, ml.mesma_pessoa_do_site() AS mp FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;",
+        "query": "-- Os eventos guardados, e depois a ficha do site que virou contato novo com o mesmo e-mail (ou o mesmo nome com a mesma\n-- empresa) de uma pessoa da marca, que vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133;\n-- desligado o geral.mesma_pessoa, a lista vem vazia). O OFFSET 0 faz os eventos rodarem antes.\nSELECT t.r, ml.mesma_pessoa_do_site() AS mp,\n-- Os textos aprovados pelo Jean que podem sair agora (DEC-531, trava 163); com o rxsync.textos_fixos desligado, nada.\n  ml.textos_fixos_a_enfileirar() AS textos\nFROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;",
         "options": {}
       },
       "credentials": {
