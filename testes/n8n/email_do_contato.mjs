@@ -22,7 +22,7 @@ caso('o 17: as frases do e-mail viram a ordem, sem a IA', () => {
 });
 caso('o 17: direto ao banco e de volta ao Jean', () => {
   const c = w17.connections;
-  assert.ok(c['Ler a ordem'].main[0].some(x => x.node === 'E-mail do contato?'));
+  assert.ok(c['Seguir com a ordem'].main[0].some(x => x.node === 'E-mail do contato?'));
   assert.equal(no('E-mail do contato?').parameters.conditions.conditions[0].leftValue, "={{ $json.acao === 'email_do_contato' }}");
   assert.deepEqual(c['E-mail do contato?'].main.map(x => x.map(y => y.node)), [['Gravar o e-mail do contato'], []]);
   assert.match(no('Gravar o e-mail do contato').parameters.query, /SELECT ml\.email_do_contato_pelo_jean\(\$1, \$2, \$3\) AS o;$/);
