@@ -259,6 +259,22 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
    fecha em silêncio depois de 6 horas sem se repetir, como antes, para a próxima voltar a mandar o e-mail. Ela nunca
    dá o "voltou".
 
+**O canal da falha, pelo que ela deixou para trás (DEC-525, trava 158):** a `ml.efeito_da_falha` olha o workflow e o nó. A falha
+que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean vai ao WhatsApp dele e ao
+e-mail, e o texto diz só isso; a outra (o "Devolver o resultado", o sinal, os totais, tudo o que roda depois de o trabalho
+estar feito) fica no e-mail e no registro técnico. A falha técnica aberta que se repete num nó com efeito avisa como nova.
+
+```mermaid
+flowchart TD
+  F["Uma falha: o workflow, o nó e o tipo"] --> E{"O que ela pode ter deixado para trás?"}
+  E -->|"lead, mensagem, resposta, envio ou aviso"| W["WhatsApp do Jean e e-mail, com essa frase"]
+  E -->|"nada"| T["Só o e-mail e o registro técnico"]
+  M["O 22 mandou uma mensagem"] --> R{"O que voltou?"}
+  R -->|"a Evolution aceitou"| A["Enviada, também sem o id, se a leitura dele falhar"]
+  R -->|"a Evolution recusou"| Q["Volta à fila; na terceira, retida"]
+  R -->|"nada certo: o tempo acabou ou o 25 parou"| I["Envio incerto: não sai de novo, e o Jean é avisado"]
+```
+
 **Onde está o sinal:** em todos os workflows, menos nas exceções (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`,
 que acusa todo workflow novo sem o sinal, e o sinal com a lista dos nós velha; a lista é gerada pelo
 `node scripts/sinal_caminho.mjs --gravar`, e o `--listar` mostra os workflows com mais de um gatilho ou mais de um

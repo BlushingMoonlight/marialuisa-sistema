@@ -148,7 +148,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode perder um lead (22, 90, 92, 93, 94, 95 e 98) e a de receber ou responder uma mensagem (20 e 21), que vão aos dois (DEC-514, DEC-519): vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean, pelo nó (DEC-514, DEC-519, DEC-525), que vai aos dois: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -287,7 +287,7 @@ esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
-DEC-309): o registro guarda junto, não no lugar. A falha que pode perder um lead e a do 20 e do 21 saem também pelo WhatsApp (DEC-514, DEC-519). Até o token da Issue (trava 86), o orquestrador lê o registro pela
+DEC-309): o registro guarda junto, não no lugar. A falha que pode ter deixado alguém para trás sai também pelo WhatsApp (DEC-514, DEC-519), pelo nó em que aconteceu (DEC-525). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
 
 ```mermaid
@@ -617,7 +617,7 @@ resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre 
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
 **Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
-"pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+"pergunta", sem pausar o contato (o aviso diz o texto que a Maria pôs na fila para a pessoa, ou que nada saiu, DEC-525). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
