@@ -137,8 +137,6 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     540, 541, 542,
     // 22/12/2026: a DEC-544 é de um PR aberto no mesmo dia, enquanto ele não entra.
     544,
-    // 22/12/2026: a DEC-546 é do #365, enquanto ele não entra.
-    546,
     // 22/12/2026: a DEC-520 a 530 são dos PRs abertos no mesmo dia, enquanto eles não entram.
     520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530,
     // 22/12/2026: a DEC-531 a 534 são das quatro partes dos leads quentes da RXSync (o sql/280 a 283).
