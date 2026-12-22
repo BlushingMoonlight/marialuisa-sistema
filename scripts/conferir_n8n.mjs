@@ -18,7 +18,7 @@
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
 import { perigos, regrasDoGit } from './regras_n8n.mjs';
-import { conferir as conferirSinal } from './sinal_caminho.mjs';
+import { conferir as conferirSinal, antesDoSinal, foraDoCaminho, limpar } from './sinal_caminho.mjs';
 import { MARCADOR, ehGatilhoComCaminho, caminhoFixo, chamadosDaPasta } from './n8n_api.mjs';
 import { mesmoConteudo } from './conteudo_json.mjs';
 // As credenciais conhecidas: o nome, o tipo e o id (DEC-079).
@@ -62,18 +62,45 @@ const CHAMADOS = fs.existsSync(PASTA) ? chamadosDaPasta(PASTA) : new Set();
 const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], [30, 39, 'Avisos'], [40, 49, 'Parecer'],
   [50, 59, 'Secretária'], [60, 69, 'CRM'], [70, 89, 'Empresa'], [90, 99, 'API']];
 // O sinal "rodou bem" (DEC-405, trava 125): todo workflow termina o caminho de sucesso no "Anotar que rodou bem", que
-// chama a ml.marcar_sucesso com o número dele, o id da execução e os nós que rodaram (DEC-412); só 3 sucessos seguidos
-// do caminho da falha fecham a falha aberta. Sem
-// o sinal, a falha dele nunca fecha. As exceções, cada uma com o porquê:
+// chama a ml.marcar_sucesso com o número dele, o id da execução e os nós que rodaram (DEC-412); os sucessos
+// do caminho da falha fecham a falha aberta (a ml.regra_que_fecha, DEC-538). Sem
+// o sinal, a falha dele só fecha por não se repetir em 48 horas (DEC-538). As exceções, cada uma com o porquê:
 const SEM_SINAL = {
   '01': 'é o próprio workflow de erro: a falha dele não vai a ele mesmo (sem errorWorkflow) e nunca abre em ml.falhas',
-  '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fica aberta até o Jean ver, e se repete calada',
-  '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fica aberta e se repete calada, como a do 07',
-  '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal',
-  '84': 'o painel de TV entra no banco só com o usuário do painel, que só lê (trava 70)',
+  '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fecha com 48 horas sem se repetir (DEC-538)',
+  '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fecha como a do 07 (DEC-538)',
+  '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal; a falha dele fecha como a do 07 (DEC-538)',
+  '84': 'o painel de TV entra no banco só com o usuário do painel, pela porta dele (trava 70); a falha dele fecha como a do 07 (DEC-538)',
   '30': 'a falha do 30 nunca dá o "voltou" (DEC-038, DEC-402): fecha em silêncio depois de 6 horas sem se repetir',
 };
 const SINAL = 'Anotar que rodou bem';
+// A falha que pode ter deixado alguém para trás (a ml.efeito_da_falha) num nó fora do caminho até o sinal, como o "Parar com
+// alerta", só fecha com o nó de prova da ml.prova_da_falha (DEC-538, trava 125), lida daqui da última versão nos sql/. Os
+// dispensados são os sem efeito (o testes/banco/287 confere que são mesmo):
+const SEM_EFEITO_FORA = {
+  '95': ['Responder (recebido sem e-mail)', 'Parar com alerta (e-mail)', 'Responder (desligado nada saiu)', 'Responder (recebido sem gravar)', 'Responder (nada saiu)'],
+};
+const ultimaFuncao = nome => {
+  const re = new RegExp('CREATE OR REPLACE FUNCTION ml\\.' + nome + '\\([\\s\\S]*?AS \\$fn\\$([\\s\\S]*?)\\$fn\\$');
+  return fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort().reverse()
+    .map(x => (fs.readFileSync(path.join('sql', x), 'utf8').match(re) || [])[1]).find(Boolean) || '';
+};
+const COM_EFEITO = new Set([...ultimaFuncao('efeito_da_falha').matchAll(/\bw = '(\d{2})'/g)].map(m => m[1]));
+const PROVAS = [...ultimaFuncao('prova_da_falha').matchAll(/\('(\d{2})', '([^']*)', ARRAY\[([^\]]+)\]\)/g)]
+  .map(m => ({ w: m[1], no: m[2], provas: [...m[3].matchAll(/'([^']+)'/g)].map(x => x[1]) }));
+function semProva(w) {
+  const num = String(w.name || '').slice(0, 2);
+  if (!COM_EFEITO.has(num)) return [];
+  const dele = PROVAS.filter(p => p.w === num), fora = foraDoCaminho(w), antes = antesDoSinal(w).map(limpar), erros = [];
+  for (const no of ['', ...fora])
+    if (no !== 'Devolver o resultado' && !(SEM_EFEITO_FORA[num] || []).includes(no) && !dele.some(p => p.no === no))
+      erros.push(`a falha ${no ? `no nó "${no}", fora do caminho até o "${SINAL}",` : 'sem nó'} precisa do nó de prova na ml.prova_da_falha (DEC-538, trava 125), ou da SEM_EFEITO_FORA se não deixa ninguém para trás`);
+  for (const p of dele) {
+    if (p.no && !fora.includes(p.no)) erros.push(`a ml.prova_da_falha cita "${p.no}", que não é um nó fora do caminho até o "${SINAL}"`);
+    for (const prova of p.provas) if (!antes.includes(prova)) erros.push(`o nó de prova "${prova}" não está no caminho até o "${SINAL}"`);
+  }
+  return erros;
+}
 const areaDaFaixa = num => (FAIXAS.find(([de, ate]) => num >= de && num <= ate) || [])[2];
 for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsWith('.json')).sort() : []) {
   let w; try { w = JSON.parse(fs.readFileSync(path.join(PASTA, f), 'utf8')); } catch (e) { erro(f, 'JSON inválido'); continue; }
@@ -100,6 +127,7 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       // A consulta e a lista dos nós de antes dele, gerados pelo scripts/sinal_caminho.mjs (DEC-412): o sucesso conta só
       // para a falha cujo nó rodou nessa execução.
       for (const e of conferirSinal(w)) erro(f, e);
+      for (const e of semProva(w)) erro(f, e);
       if (sinal.executeOnce !== true) erro(f, `o "${SINAL}" roda uma vez por passagem (executeOnce, DEC-405)`);
       // A exceção explícita ao "não engolir erro": o sinal é só a anotação do sucesso, depois de o trabalho já ter sido
       // feito. Se o banco piscar nele, o workflow não pode virar falha (o 25 devolveria erro ao 22 com a mensagem já

@@ -252,6 +252,13 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 3. **De hora em hora, o 01** (`ml.vigiar_falhas_e_comandos`), para cada falha aberta:
    - a falha tem **3 sucessos seguidos do caminho dela depois da última vez que se repetiu** (como o "recovery
      threshold" do Sentry, contra a falha intermitente): fecha a falha e manda o "voltou a funcionar", uma vez;
+   - ou o caminho dela rodou bem 1 vez e ela está há 24 horas sem se repetir (DEC-538);
+   - ou, só na **técnica**, ela **parou de se repetir**: o workflow roda bem por outro caminho e já são 8 dias; ou, nos que não têm
+     o sinal (07, 08, 18 e 84), 48 horas. Nunca menos que o dobro do intervalo entre as repetições, para a que falha toda semana
+     não fechar no meio. O aviso diz isso, e não que rodou bem;
+   - a que pode ter deixado alguém para trás (um lead, uma resposta) só fecha pelo caminho dela, e com pelo menos 1 hora sem se
+     repetir; se já fechou e voltou no último dia, 24 horas. Se ela parou num "Parar com alerta" ou veio sem nó, só conta o sucesso
+     em que rodou o nó de prova dela (`ml.prova_da_falha`), nunca o de um pedido recusado ou de robô;
    - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes (o Jean só recebe a primeira, e só se ainda não sabia dela; DEC-536);
    - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado): sem lembrete
      sem fim e sem "voltou".
