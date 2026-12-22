@@ -1,5 +1,5 @@
 // Teste: os casos das clínicas clientes do RXSync no n8n (DEC-266; travas 84, 85 e 87). O 21, no modo "retomada", segue a
-// regra do caso de cliente (o dono, sem dado de paciente, sem desconto; a indicação só com o programa no ar); o 30 avisa
+// regra do caso de cliente (o dono, sem dado de paciente, sem desconto; o check-in nunca fala de indicação, DEC-543); o 30 avisa
 // o cancelamento, o "parou de usar", a cobrança que saiu ou não saiu e o WhatsApp que não voltou, sem o número inteiro;
 // a retomada do site continua igual. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/clientes_rxsync.mjs
@@ -27,9 +27,9 @@ caso('o 21: o caso de cliente, com a regra dele e não a da retomada', () => {
   assert.doesNotMatch(t, /UMA RETOMADA \(DEC-260\)/);
   assert.match(montar({ gatilho: 'whatsapp.caiu', numero: 2 }), /Ainda não voltou/);
 });
-caso('o 21: o check-in do 30º dia só fala de indicação com o programa no ar; o cancelamento sem desconto', () => {
+caso('o 21: o check-in do 30º dia nunca fala de indicação, nem com o programa no ar; o cancelamento sem desconto', () => {
   assert.match(montar({ gatilho: 'cliente.golive', numero: 2, indicacao: false }), /Não fale de indicação\./);
-  assert.match(montar({ gatilho: 'cliente.golive', numero: 2, indicacao: true }), /programa de indicação, só como está no conhecimento/);
+  assert.match(montar({ gatilho: 'cliente.golive', numero: 2, indicacao: true }), /Não fale de indicação\./);
   assert.match(montar({ gatilho: 'cliente.golive', numero: 1 }), /no ar há 3 dias/);
   const c = montar({ gatilho: 'cliente.cancelamento' });
   assert.match(c, /nunca desconto, condição nem insistência: quem quer sair, sai/);
