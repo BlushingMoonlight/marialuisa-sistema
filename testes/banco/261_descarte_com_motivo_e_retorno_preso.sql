@@ -11,7 +11,7 @@ DECLARE
   hc text := encode(sha256('descarte261c'::bytea), 'hex'); hv text := encode(sha256('descarte261v'::bytea), 'hex');
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false, retornos_pausados = false WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync';
+  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos';
   mp := ml.missao_permanente('rxsync');
   UPDATE ml.missoes SET janela = todo WHERE id = mp;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, marca, papel_negocio, so_responder)
