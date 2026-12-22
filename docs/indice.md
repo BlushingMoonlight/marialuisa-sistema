@@ -5,11 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (521)
+## Decisões (523)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
+| DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
+| DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
 | DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean | sql/301; trava 59, 147; workflow 30, 98 |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
 | DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada (mudou em parte: DEC-557) | sql/298; trava 104, 159; workflow 21 |
@@ -26,7 +28,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair (mudou em parte: DEC-550) | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
-| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540, DEC-550) | sql/285; trava 167; workflow 01, 30, 34 |
+| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540, DEC-550, DEC-556) | sql/285; trava 167; workflow 01, 30, 34 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540) | sql/282; trava 165; trava 75 |
@@ -115,7 +117,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-447 | O painel de TV diz o que está acontecendo agora e mostra o nicho e a cidade de cada frente | sql/208 |
 | DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 | — |
 | DEC-445 | As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela | sql/207; trava 132; workflow 30 |
-| DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir | — |
+| DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir (mudou em parte: DEC-556) | — |
 | DEC-443 | O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar | workflow 30 |
 | DEC-442 | Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual | sql/206; trava 126 |
 | DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo (mudou em parte: DEC-530) | sql/205; trava 132; workflow 30 |
@@ -276,7 +278,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
-| DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545) | sql/081; workflow 61 |
+| DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545, DEC-555) | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522) | sql/079; workflow 17, 21, 24, 30, 31 |
@@ -619,7 +621,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |
 | 83 | A falha técnica isolada nunca vai ao Jean, e o alarme do sistema vai por e-mail e WhatsApp: com o touch point ligado, o técnico vai ao registro técnico | n8n, banco |
 | 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
-| 85 | Cobrança só com o texto aprovado e o link oficial; retenção sem desconto; o desconto é do Jean | n8n, Git |
+| 85 | Cobrança só com o texto que o Jean aprovou, o link da fatura e a RXSync confirmando o atraso, uma vez por cobrança, só em dia útil e nunca no dia do e-mail de (…) | banco, n8n, Git |
 | 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue | n8n, GitHub |
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco |
 | 88 | Nada entra sozinho no código: os pedidos de melhoria da Maria são só Issue ou comentário, e o orquestrador decide o que vai ao próximo PR | Git, n8n |

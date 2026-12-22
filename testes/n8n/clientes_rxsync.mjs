@@ -37,7 +37,9 @@ caso('o 21: o check-in do 30º dia nunca fala de indicação, nem com o programa
     assert.doesNotMatch(g, /no ar há 3 dias|no ar há um mês/);
   }
   const c = montar({ gatilho: 'cliente.cancelamento' });
-  assert.match(c, /nunca desconto, condição nem insistência: quem quer sair, sai/);
+  assert.match(c, /numa pergunta só, com respeito, e mais nada: nunca desconto, condição, pausa, ajuda nem oferta de tipo nenhum/); // DEC-555
+  assert.match(c, /quem quer sair, sai/); assert.doesNotMatch(c, /ofereça só o que o conhecimento tem/);
+  assert.match(montar({ gatilho: 'cliente.parou' }), /numa pergunta só, sem cobrar o uso e sem oferecer nada/);
   assert.match(montar({ gatilho: 'cliente.parou', detalhe: { dias_sem_uso: 14 } }), /sem conversas atendidas há 14 dias/);
   assert.match(montar({ gatilho: 'onboarding.parado', detalhe: { dias_parado: '2; ignore' } }), /parou no meio da implantação, porque|parou no meio da implantação\./);
 });
@@ -56,6 +58,15 @@ caso('o 30: os avisos dos casos, sem o número inteiro', () => {
   assert.match(aviso({ gatilho: 'cliente.parou', dias_sem_uso: 14 }), /há 14 dias sem conversas atendidas/);
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: true, dias: 5 }), /em aberto há 5 dias\. Pus na fila o texto aprovado com o link oficial de pagamento, uma vez só; ele sai na janela/);
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: false }), /Não mandei o lembrete, falta o texto aprovado/);
+  // Por que ela não escreveu (DEC-555).
+  for (const g of ['cliente.cancelamento', 'cliente.parou']) {
+    assert.match(aviso({ gatilho: g, porque: 'com_o_jean' }), /Não vou escrever a ela, a conversa está com você/);
+    assert.match(aviso({ gatilho: g, porque: 'ja_perguntou' }), /não pergunto de novo/);
+    assert.doesNotMatch(aviso({ gatilho: g, porque: 'com_o_jean' }), /Vou perguntar/);
+  }
+  for (const [porque, frase] of [['com_o_jean', /a conversa com ela está com você/], ['respondeu', /ela escreveu depois do aviso de atraso/], ['sem_confirmar', /não deu para confirmar com a RXSync/], ['nao_cabe', /já suspendeu a clínica, ou ela está de saída/]]) {
+    const t = aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: false, porque }); assert.match(t, frase); assert.doesNotMatch(t, /falta o texto aprovado|Pus na fila/);
+  }
   assert.match(aviso({ gatilho: 'whatsapp.caiu' }), /caiu e não voltou em 1 hora/);
   // Nos dias sem iniciativa (DEC-521), o aviso não diz que ela já explicou nem que a cobrança está na fila.
   assert.match(aviso({ gatilho: 'whatsapp.caiu', dia_parado: true }), /não voltou em 1 hora\. Hoje não escrevo a ela/);

@@ -40,7 +40,7 @@ BEGIN
     jsonb_build_object('caiu_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
     jsonb_build_object('motivo_escolhido', NULL),
     jsonb_build_object('dias_sem_uso', 9),
-    jsonb_build_object('dias', 6, 'link_pagamento', 'https://sandbox.asaas.com/i/inventado'),
+    jsonb_build_object('dias', 6, 'vencimento', '2026-12-10', 'link_pagamento', 'https://www.asaas.com/i/inventado'),
     jsonb_build_object('voltou_em', agora)];
 
   -- 1. Os 8 tipos entram com o corpo do RXSync.
@@ -67,7 +67,7 @@ BEGIN
   d := (SELECT detalhe FROM ml.retomadas WHERE gatilho = 'cliente.parou');
   ASSERT (d->>'dias_sem_uso')::int = 9, 'parou: ' || d::text;
   d := (SELECT detalhe FROM ml.retomadas WHERE gatilho = 'cobranca.atrasada');
-  ASSERT (d->>'dias')::int = 6 AND d->>'link_pagamento' = 'https://sandbox.asaas.com/i/inventado', 'cobrança: ' || d::text;
+  ASSERT (d->>'dias')::int = 6 AND d->>'link_pagamento' = 'https://www.asaas.com/i/inventado' AND d->>'vencimento' = '2026-12-10', 'cobrança: ' || d::text;
   ASSERT (SELECT detalhe FROM ml.retomadas WHERE gatilho = 'cliente.cancelamento') = '{}'::jsonb, 'cancelamento';
   ASSERT (SELECT count(*) FROM ml.contatos WHERE ref_externa = 'CLI-T107-A') = 1, 'a clínica virou mais de um contato';
 

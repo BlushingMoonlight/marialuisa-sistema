@@ -3,7 +3,7 @@
 // que o banco caiu e uma que voltou; o 34 lê as rodadas do GitHub sem token e só passa quatro rotinas. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/alarmes.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-import { perigos, regrasDoGit, RODADAS_DO_34 } from '../../scripts/regras_n8n.mjs';
+import { perigos, regrasDoGit, RODADAS_DO_34, PASSOS_DO_34 } from '../../scripts/regras_n8n.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
 const liga = (w, de, saida = 0) => ((w.connections[de] || {}).main || [])[saida]?.map(c => c.node) || [];
@@ -84,7 +84,11 @@ caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);
   assert.match(aviso('teto_voltou', 'teto_do_mes'), /^O teto de verba do mês não segura mais a IA\./);
   assert.match(aviso('agenda_voltou'), /^Voltei a ler a sua agenda\./);
-  assert.equal(aviso('acao_falhou', 'no-ar'), 'A conferência de que o n8n está no ar falhou e não voltou sozinha. Peça ao orquestrador para ver. Aviso de novo só quando voltar.');
+  assert.equal(aviso('acao_falhou', 'no-ar'), 'A conferência de que o n8n está no ar falhou e ainda não voltou a funcionar. Peça ao orquestrador para ver. Eu aviso quando voltar.');
+  // Só a conexão (DEC-556): diz que o n8n está no ar, e desde quando.
+  assert.equal(aviso('acao_falhou', 'vigiar conexao'), 'O vigia do n8n não consegue se conectar ao n8n há mais de 2 horas. O n8n está no ar, porque este aviso saiu dele. O problema é na rede entre o GitHub e o servidor. Peça ao orquestrador para ver. Eu aviso quando voltar.');
+  assert.match(aviso('acao_falhou', 'backup conexao'), /^A cópia de segurança do n8n não consegue se conectar ao n8n há mais de um dia\./);
+  assert.match(aviso('acao_falhou', 'vigiar outra coisa'), /^O vigia do n8n falhou e ainda não voltou a funcionar\./);
   assert.equal(aviso('acao_voltou', 'backup'), 'A cópia de segurança do n8n voltou a rodar bem.');
 });
 caso('o 01: o banco que caiu avisa uma vez, e uma quando volta; a falha do 30 vai pelos dois', () => {
@@ -103,20 +107,42 @@ caso('o 01: o banco que caiu avisa uma vez, e uma quando volta; a falha do 30 va
   assert.match(m.text, /^Deu uma falha no 30, .* no nó Montar o aviso\. .* aqui e por e-mail\.$/);
 });
 caso('o 34: a última rodada de cada rotina e desde quando falha, sem o que é de terceiro', () => {
-  const r = (path, conclusion, h, head_branch = 'main') => ({ path: '.github/workflows/' + path, conclusion, head_branch, status: 'completed', updated_at: `2026-12-22T${h}:00:00Z`, display_title: 'segredo', actor: { login: 'x' } });
+  let id = 0;
+  const r = (path, conclusion, h, head_branch = 'main') => ({ id: ++id, path: '.github/workflows/' + path, conclusion, head_branch, status: 'completed', updated_at: `2026-12-22T${h}:00:00Z`, display_title: 'segredo', actor: { login: 'x' } });
   const separar = j => JSON.parse(new Function('$input', no(w34, 'Separar as quatro rotinas').parameters.jsCode)(mk(j))[0].json.acoes);
   assert.deepEqual(separar({ workflow_runs: [r('vigiar.yml', 'failure', '12'), r('vigiar.yml', 'cancelled', '13'), r('vigiar.yml', 'failure', '11'), r('vigiar.yml', 'success', '10'), r('vigiar.yml', 'failure', '09'),
     r('backup.yml@refs/heads/main', 'success', '09'), r('publicar.yml', 'failure', '12', 'outro'), r('verificar.yml', 'failure', '12')] }),
-  [{ nome: 'backup', ok: true, desde: '', seguidas: 0 }, { nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z', seguidas: 2 }]);
+  [{ nome: 'backup', ok: true, desde: '', seguidas: 0 }, { nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z', seguidas: 2, ruins: [1, 3] }]);
   // A publicação que falhou só conta sem outra verde, na fila ou rodando depois.
   const pub = resto => separar({ workflow_runs: [r('publicar.yml', 'failure', '12'), ...resto] });
-  assert.deepEqual(pub([]), [{ nome: 'publicar', ok: false, desde: '2026-12-22T12:00:00Z', seguidas: 1 }]);
+  assert.deepEqual(pub([]).map(({ ruins, ...a }) => a), [{ nome: 'publicar', ok: false, desde: '2026-12-22T12:00:00Z', seguidas: 1 }]);
   assert.equal(pub([r('publicar.yml', 'success', '13')])[0].ok, true);
   for (const status of ['queued', 'in_progress', 'pending', 'waiting']) assert.deepEqual(pub([{ ...r('publicar.yml', null, '13'), status }]), [], status);
   for (const j of [{ error: 'x' }, {}, { workflow_runs: 'x' }]) assert.deepEqual(separar(j), []);
 });
-caso('o 34 só lê a lista das rodadas, sem credencial; qualquer outra coisa é recusada', () => {
+caso('o 34: a falha só de conexão, pelos passos de todas as falhas seguidas (DEC-556)', () => {
+  const run = (id, conclusion, h) => ({ id, path: '.github/workflows/vigiar.yml', conclusion, head_branch: 'main', status: 'completed', updated_at: `2026-12-22T${h}:00:00Z` });
+  const separar = l => new Function('$input', no(w34, 'Separar as quatro rotinas').parameters.jsCode)(mk({ workflow_runs: l }));
+  const passos = (run_id, passo, conclusion = 'failure') => ({ json: { jobs: [{ run_id, conclusion: 'success', steps: [] }, { run_id, conclusion: 'skipped', steps: [] },
+    { run_id, conclusion, steps: [{ name: 'Testar a conexão com o n8n', conclusion: passo ? 'failure' : 'success' }, { name: 'Vigiar', conclusion: passo ? 'skipped' : 'failure' }] }] } });
+  const marcar = (itens, resp) => JSON.parse(new Function('$', '$input', no(w34, 'Marcar as só de conexão').parameters.jsCode)(() => ({ first: () => itens[0] }), { all: () => resp })[0].json.acoes);
+  const duas = separar([run(7, 'failure', '12'), run(5, 'failure', '11'), run(4, 'success', '10')]);
+  assert.deepEqual(duas.map(x => x.json.id), [7, 5]);
+  assert.deepEqual(marcar(duas, [passos(7, true), passos(5, true)]), [{ nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z', seguidas: 2, conexao: true }]);
+  // Uma falha de outro tipo no meio, o tempo esgotado, a resposta que não veio: o critério comum.
+  for (const resp of [[passos(7, true), passos(5, false)], [passos(7, true), passos(5, true, 'timed_out')], [passos(7, true), { json: { error: 'x' } }], [{ json: {} }]])
+    assert.equal(marcar(duas, resp)[0].conexao, false);
+  // Nenhuma falhou: um item sem o id, que não faz pedido nenhum. Mais de 8 seguidas: não pergunta, e vale o critério comum.
+  const boa = separar([run(4, 'success', '10')]);
+  assert.deepEqual(boa.map(x => x.json.id), ['']); assert.deepEqual(marcar(boa, boa), [{ nome: 'vigiar', ok: true, desde: '', seguidas: 0 }]);
+  const nove = separar(Array.from({ length: 9 }, (_, i) => run(i + 1, 'failure', String(10 + i))));
+  assert.deepEqual(nove.map(x => x.json.id), ['']); assert.equal(marcar(nove, nove)[0].conexao, false);
+  assert.deepEqual(liga(w34, 'Alguma falhou?'), ['Ler os passos das que falharam']); assert.deepEqual(liga(w34, 'Alguma falhou?', 1), ['Marcar as só de conexão']);
+  assert.equal(no(w34, 'Ler os passos das que falharam').onError, 'continueRegularOutput');
+});
+caso('o 34 só lê a lista das rodadas e os passos delas, sem credencial; qualquer outra coisa é recusada', () => {
   assert.deepEqual(perigos(w34), []);
+  assert.equal(no(w34, 'Ler os passos das que falharam').parameters.url, PASSOS_DO_34);
   assert.equal(no(w34, 'Ler as rodadas').parameters.url, RODADAS_DO_34);
   const com = f => { const w = structuredClone(w34); f(no(w, 'Ler as rodadas')); return perigos(w).some(p => /trava 167/.test(p)); };
   assert.ok(com(x => { x.parameters.method = 'POST'; }));

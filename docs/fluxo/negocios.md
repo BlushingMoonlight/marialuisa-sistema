@@ -94,7 +94,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
 | `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, construído e desligado (`sql/292`, DEC-543), com os fatos do conhecimento da RXSync (DEC-503); liga pelo Jean, com o "pode" |
-| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
+| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266, DEC-555) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
@@ -228,6 +228,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
 | A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
 | A cópia do n8n, a publicação, o vigia ou a conferência do ar que falhou e não voltou em 45 minutos (o vigia e a conferência, com 2 falhas seguidas; a publicação, sem outra verde, na fila ou rodando depois) | `acao_falhou` | 34 (o GitHub manda o e-mail dele também) | `acao_voltou` |
+| A mesma rotina que só não conseguiu se conectar ao n8n, em 4 máquinas do GitHub, por 2 horas (a cópia, por 26); antes disso, nada, porque o n8n está no ar e não há o que o Jean fazer (DEC-556) | `acao_falhou`, com "conexao" | 34 | `acao_voltou` |
 
 Fora da lista, no GitHub: os testes do dia e as conferências de PR não param serviço nenhum e continuam só no e-mail do GitHub.
 
@@ -840,12 +841,49 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 | Teste grátis acabando | o 25 avisa 2 dias antes | `teste.acabando` | conversa sobre como foi o teste e o que falta para continuar; preço só da tabela | uma vez, no aviso; a resposta segue o jeito do RXSync |
 | WhatsApp da clínica caiu | o 23 (a vigia da conexão) | `whatsapp.caiu` | explica como reconectar com um toque, pelo caminho que existe no painel | na queda; de novo em 1 hora se não voltou; depois, aviso ao Jean |
 | Check-in depois do go-live | o 23 marca o go-live | `cliente.golive` | no 3º dia, "tá tudo certo?"; no 30º, como está indo; o programa de indicação, só na resposta dela (seção 3.14). O que cai no sábado à tarde, no domingo, no feriado ou no recesso sai no primeiro horário útil, uma vez só; com o WhatsApp da clínica fora do ar, espera a volta, no máximo até o 40º dia; também o que já estava na fila; e o do 3º dia que não saiu até o 10º é pulado (DEC-545, DEC-546) | 3º e 30º dia; a indicação só com resposta boa |
-| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas há 14 dias (DEC-249) | `cliente.cancelamento` · `cliente.parou` | pergunta o motivo, uma vez, e oferece só o que o arquivo oficial tem (ajuda, configuração); avisa o Jean com a frase; sem desconto | na hora; nunca segura quem quer sair |
-| Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete amigável, com o texto aprovado pelo Jean e o link de pagamento oficial; nada fora do texto | uma vez aos 5 dias; se não resolver, aviso ao Jean |
+| Quer cancelar ou parou de usar | o cancelamento confirmado no painel e a clínica contratada que chega a 14 dias sem mensagens (DEC-249) | `cliente.cancelamento` · `cliente.parou` | uma pergunta só, sem oferta e sem pedir para ficar; avisa o Jean no começo e quando ela responde (DEC-555) | na hora, dentro da janela; uma vez em 30 dias; nunca segura quem quer sair |
+| Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete, só o texto aprovado pelo Jean, com o vencimento e o link da fatura; nada fora do texto | uma vez por cobrança, no dia útil seguinte ao do e-mail de atraso (DEC-555) |
 
 **A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
 do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85). A cobrança de mais de 24 horas na fila
 sai sem ser enviada nem reescrita, e o Jean é avisado (DEC-277).
+
+**O pós-venda: a cobrança e a retenção (DEC-555, trava 85; construído e desligado)**
+
+```mermaid
+flowchart TD
+  A[o 31 da RXSync, às 8h10, aos 5 dias de atraso] --> M[o e-mail de atraso à clínica]
+  A --> E[cobranca.atrasada: o vencimento e o link da fatura]
+  E --> D[espera o dia útil seguinte, 8h]
+  C[a clínica confirma o cancelamento no painel, ou chega a 14 dias sem mensagens] --> T{apagou a conta no teste grátis?}
+  T -- sim --> N[nada]
+  T -- não --> J[aviso ao Jean]
+  J --> H
+  D --> R{a RXSync confirma agora o atraso?}
+  R -- paga, ou por fora do Asaas --> N
+  R -- sem resposta --> D2[espera; no fim do prazo, aviso ao Jean]
+  R -- sim --> H{o Jean está na conversa, a clínica escreveu depois ou pediu para parar?}
+  H -- sim --> S[nada sai à clínica; o aviso diz por quê]
+  H -- não --> F[na fila: o texto aprovado da cobrança, ou uma pergunta da IA]
+  F --> V{na hora de sair, tudo continua igual?}
+  V -- não --> S
+  V -- sim --> O[sai, uma vez]
+```
+
+| Quem | Recebe | Quando |
+| --- | --- | --- |
+| A clínica com a mensalidade em aberto | o e-mail da RXSync; o WhatsApp da Maria; o e-mail da suspensão | o e-mail aos 5 dias de atraso; o WhatsApp no dia útil seguinte, só em dia útil e no máximo até o 4º dia depois do e-mail; a suspensão, do 5º dia dele em diante |
+| A que pagou, a que paga por fora do Asaas, a suspensa e a de saída | nada da Maria | |
+| A que confirmou o cancelamento | uma pergunta sobre o motivo | na janela, até 2 dias depois do pedido |
+| A que chegou a 14 dias sem mensagens | uma pergunta, se está tudo bem | na janela, até 2 dias depois do aviso |
+| A que apagou a conta no teste grátis | nada | |
+| A que está com o Jean (a conversa segurada, o "precisa do Jean", a pergunta que espera por ele, o recado dele das últimas 24 horas) | nada da Maria; o aviso vai só ao Jean | |
+| A clínica cujo único WhatsApp é o da assistente | nada: não há número da pessoa (trava 84) | |
+
+- **O que lê e grava:** lê o evento, o conhecimento da RXSync, a conversa e a situação da seção 3.31; grava o caso (o vencimento, os dias, o
+  link e o código da clínica) e a mensagem na fila. Desligado, ficam só o id e o tipo do evento.
+- **O que não sai no prazo não sai depois.** No recesso do fim do ano, o 4º dia pode passar sem dia útil: o Jean é avisado.
+- **Para ligar:** a ordem está na DEC-555. **Mensagens do Jean:** 2 para cada um ("liga rxsync.cobranca" e o "pode").
 
 Do lado da Maria (DEC-266, DEC-297): cada caso entra pela API com o canal `cliente` (ou `contato: "dono"`), com a etapa e
 o plano pela lista fixa, e vira um caso na tabela da retomada; o 61
@@ -1750,7 +1788,8 @@ flowchart TD
 - **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
   pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
   o nome da clínica.
-- **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta.
+- **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta. A cobrança, não: desde a
+  DEC-555, ela só sai com a RXSync confirmando o atraso (seção 3.7).
 - **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
   construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
   de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta

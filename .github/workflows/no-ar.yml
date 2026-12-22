@@ -12,6 +12,7 @@ name: Conferir se o n8n está no ar
 # 10 segundos, e o GitHub cobra 1 minuto: são uns 840 minutos por mês (com a DEC-269, uns 310). À noite, das 20h40 às
 # 7h10, uma queda só é vista na primeira rodada da manhã; quem escrever com o n8n fora pode não ter a mensagem
 # recebida, e o 22 avisa o Jean da queda, com o começo e o fim, só quando volta (DEC-172).
+# A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
     # Aos 10 e aos 40 minutos, das 7h10 às 20h40 de Brasília (10h a 23h UTC), todos os dias.
@@ -30,16 +31,50 @@ jobs:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
       # A conexão que falha tenta de novo por até 2 minutos antes de ficar vermelha (scripts/n8n_api.mjs, DEC-536).
       N8N_CONEXAO_S: '30'
       N8N_ESPERA_MAX_S: '120'
-    steps:
+    steps: &passos
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-556).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/testar_conexao.mjs
       - name: Conferir
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/conferir_no_ar.mjs
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada:
+  # a fila (concurrency) é uma só, nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  conferir_2:
+    needs: conferir
+    if: ${{ needs.conferir.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  conferir_3:
+    needs: conferir_2
+    if: ${{ needs.conferir_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  conferir_4:
+    needs: conferir_3
+    if: ${{ needs.conferir_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
