@@ -184,27 +184,32 @@ BEGIN
   ASSERT (ml.jean_escreveu_do_aparelho((SELECT numero_hmac FROM ml.contatos WHERE id = k), '', 'APARELHO291', 'Aceita sim')->>'ok')::boolean, '11: o aparelho não gravou';
   ASSERT pg_temp.ctx(e2) = 'jean_respondeu' AND pg_temp.rodada(k) = '(nada)', '11: a IA respondeu por cima do que ele escreveu à mão';
 
-  -- 12. O recado preso há 2 horas não segura mais a pessoa, e a fila devolve a mensagem uma vez; antes disso, ele segura.
+  -- 12. O recado preso há 2 horas é retido, com o aviso ao Jean, e a mensagem volta à IA uma vez; antes disso, ele segura.
   k := pg_temp.novo('020'); e := pg_temp.fala(k, 'Qual o valor?', 100); o := pg_temp.recado(k, 'Fica 200 reais', 90);
   ASSERT pg_temp.ctx(e) = 'jean_respondeu', '12: soltou antes das 2 horas';
   k := pg_temp.novo('021'); e := pg_temp.fala(k, 'Qual o valor?', 140); o := pg_temp.recado(k, 'Fica 200 reais', 130);
   UPDATE ml.mensagens SET tentou_em = now() - interval '1 minute' WHERE id = o;
-  ASSERT pg_temp.ctx(e) = 'true', '12: o recado preso ainda segura a pessoa';
-  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '12: o recado preso não devolveu a mensagem: ' || v;
-  ASSERT pg_temp.rodada(k) = '(nada)', '12: devolveu duas vezes';
+  SELECT string_agg(x.acao || ':' || COALESCE(x.motivo, ''), ' | ' ORDER BY x.acao DESC) INTO v FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
+  ASSERT v LIKE 'retida:para Empresa 021, porque o seu recado ficou 2 horas%Fica 200 reais%| reescrever:%', '12: o recado preso não avisou, ou não devolveu a mensagem: ' || COALESCE(v, '(nada)');
+  ASSERT (SELECT estado = 'retida' AND motivo = 'recado_preso' FROM ml.mensagens WHERE id = o), '12: o recado preso ainda pode sair por cima da IA';
+  ASSERT pg_temp.ctx(e) = 'true' AND pg_temp.rodada(k) = '(nada)', '12: a IA não pode responder, ou foi chamada duas vezes';
+  -- Com a resposta da IA na fila: nada do recado saiu, e ela sai, sem outra.
+  k := pg_temp.novo('028'); e := pg_temp.fala(k, 'Qual o valor?', 140); i := pg_temp.ia(k, 'Já te falo', 135); o := pg_temp.recado(k, 'Fica 200 reais', 130);
+  UPDATE ml.mensagens SET tentou_em = now() - interval '1 minute' WHERE id = o;
+  v := pg_temp.rodada(k); ASSERT v = 'enviar:' || i || ',retida:' || o, '12: a resposta que esperava o recado preso não saiu: ' || v;
   -- Com tudo parado por horas, a fila que volta manda o recado, e não chama a IA antes dele.
   k := pg_temp.novo('022'); e := pg_temp.fala(k, 'Qual o valor?', 200); o := pg_temp.recado(k, 'Fica 200 reais', 190);
   v := pg_temp.rodada(k); ASSERT v = 'enviar:' || o, '12: a volta da fila chamou a IA antes do recado: ' || v;
 
-  -- 13. O recado que falha depois de 1 dia devolve a mensagem que ninguém respondeu, até 7 dias depois dela.
-  k := pg_temp.novo('023'); e := pg_temp.fala(k, 'Qual o valor?', 1800); o := pg_temp.recado(k, 'Fica 200 reais', 1700);
+  -- 13. O recado que falha tarde devolve a mensagem de até 24 horas; a mais velha vira aviso ao Jean, e a já respondida, nada.
+  k := pg_temp.novo('023'); e := pg_temp.fala(k, 'Qual o valor?', 1380); o := pg_temp.recado(k, 'Fica 200 reais', 1370);
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
-  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '13: depois de 1 dia, a pessoa ficou sem resposta: ' || v;
-  k := pg_temp.novo('024'); e := pg_temp.fala(k, 'Qual o valor?', 11520); o := pg_temp.recado(k, 'Fica 200 reais', 1700);
+  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '13: a mensagem de 23 horas ficou sem resposta: ' || v;
+  k := pg_temp.novo('024'); e := pg_temp.fala(k, 'Qual o valor?', 1500); o := pg_temp.recado(k, 'Fica 200 reais', 1490);
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
-  ASSERT pg_temp.rodada(k) = '(nada)', '13: respondeu a uma mensagem de 8 dias';
-  k := pg_temp.novo('025'); e := pg_temp.fala(k, 'Qual o valor?', 1800); o := pg_temp.recado(k, 'Fica 200 reais', 1700);
-  i := pg_temp.ia(k, 'Fica 200', 1600); UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = i;
+  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o AND pg_temp.rodada(k) = '(nada)', '13: a de mais de 24 horas ficou calada, ou foi respondida sozinha: ' || v;
+  k := pg_temp.novo('025'); e := pg_temp.fala(k, 'Qual o valor?', 1380); o := pg_temp.recado(k, 'Fica 200 reais', 1370);
+  i := pg_temp.ia(k, 'Fica 200', 1360); UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = i;
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
   ASSERT pg_temp.rodada(k) = '(nada)', '13: respondeu de novo a quem já teve resposta';
 
@@ -217,6 +222,105 @@ BEGIN
   i := ml.enfileirar_resposta(k, 'Fica 200 reais', 'texto');
   ASSERT (SELECT estado = 'usada' FROM ml.escaladas WHERE contato_id = k), '14: a orientação não foi gasta';
   v := pg_temp.rodada(k); ASSERT v = 'enviar:' || i, '14: a resposta pedida pelo Jean saiu da fila: ' || v;
+END
+$t$;
+
+-- Os casos de vários recados e do que segura a IA (a tabela da DEC-544). O pg_temp.saiu marca o recado como enviado.
+CREATE FUNCTION pg_temp.saiu(p_recado bigint) RETURNS void LANGUAGE sql AS $f$
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now(), enviando_em = NULL, tentou_em = NULL WHERE id = p_recado $f$;
+DO $t$
+DECLARE k bigint; e bigint; e2 bigint; o bigint; o2 bigint; o3 bigint; i bigint; v text; c text; f boolean; n int := 100;
+BEGIN
+  -- 16. Dois recados seguidos, e nenhum viu a pergunta: os dois do Projeto, ou um de cada caminho; com e sem a resposta na fila. O último
+  -- conferido devolve a pergunta, uma vez, e troca a resposta velha.
+  FOREACH c IN ARRAY ARRAY['projeto, projeto', 'whatsapp, projeto', 'projeto, whatsapp'] LOOP
+    FOREACH f IN ARRAY ARRAY[false, true] LOOP
+      n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', 5);
+      i := CASE WHEN f THEN pg_temp.ia(k, 'O valor eu confirmo, e aceita sim', 4.8) END;
+      o := pg_temp.recado(k, 'Fica 200 reais', 4.5); o2 := pg_temp.recado(k, 'E o prazo é 3 dias', 4);
+      IF c LIKE 'whatsapp,%' THEN PERFORM pg_temp.ordem(o, 8); END IF;
+      IF c LIKE '%, whatsapp' THEN PERFORM pg_temp.ordem(o2, 7); END IF;
+      PERFORM pg_temp.saiu(o);
+      v := pg_temp.rodada(k); ASSERT v = 'enviar:' || o2, format('16 (%s, %s): o primeiro recado chamou a IA antes do segundo: %s', c, f, v);
+      PERFORM pg_temp.saiu(o2);
+      v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, format('16 (%s, %s): os dois recados calaram a pessoa: %s', c, f, v);
+      ASSERT i IS NULL OR (SELECT estado = 'descartada' FROM ml.mensagens WHERE id = i), format('16 (%s): a resposta velha ficou', c);
+      ASSERT pg_temp.ctx(e) = 'true' AND pg_temp.rodada(k) = '(nada)', format('16 (%s, %s): duas vezes, ou o 21 calado', c, f);
+      -- Os dois já enviados quando a fila olha: também uma vez.
+      n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', 5); IF f THEN i := pg_temp.ia(k, 'Aceita sim', 4.8); END IF;
+      o := pg_temp.recado(k, 'Fica 200 reais', 4.5); o2 := pg_temp.recado(k, 'E o prazo é 3 dias', 4); PERFORM pg_temp.saiu(o); PERFORM pg_temp.saiu(o2);
+      v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, format('16 (%s, %s): juntos, os dois recados calaram a pessoa, ou chamaram duas vezes: %s', c, f, v);
+    END LOOP;
+  END LOOP;
+  -- Três seguidos, também com o último falhando: o que saiu troca a resposta velha.
+  FOREACH f IN ARRAY ARRAY[false, true] LOOP
+    n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', 5); i := pg_temp.ia(k, 'O valor eu confirmo', 4.8);
+    o := pg_temp.recado(k, 'Fica 200 reais', 4.5); o2 := pg_temp.recado(k, 'E o prazo é 3 dias', 4.2); o3 := pg_temp.recado(k, 'Qualquer coisa me chama', 4);
+    PERFORM pg_temp.saiu(o); PERFORM pg_temp.saiu(o2);
+    IF f THEN UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o3; ELSE PERFORM pg_temp.saiu(o3); END IF;
+    v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, format('16 (três, falhou %s): %s', f, v);
+    ASSERT (SELECT estado = 'descartada' FROM ml.mensagens WHERE id = i) AND pg_temp.rodada(k) = '(nada)', '16 (três): a resposta velha ficou, ou foi duas vezes';
+  END LOOP;
+  -- O segundo já viu a pergunta: respondida.
+  k := pg_temp.novo('150'); e := pg_temp.fala(k, 'Aceita cartão?', 9); o := pg_temp.recado(k, 'Fica 200 reais', 8); o2 := pg_temp.recado(k, 'Aceita sim', 4);
+  PERFORM pg_temp.saiu(o); PERFORM pg_temp.saiu(o2);
+  ASSERT pg_temp.rodada(k) = '(nada)' AND pg_temp.ctx(e) = 'jean_respondeu', '16: a IA respondeu ao que o segundo recado respondeu';
+
+  -- Dois recados em balões, e a pessoa escreve depois dos dois: uma chamada só.
+  k := pg_temp.novo('149'); PERFORM pg_temp.fala(k, 'Qual o valor?', 9); o := pg_temp.recado(k, E'Fica 200 reais\nsem fidelidade', 5); o2 := pg_temp.recado(k, E'O prazo é 3 dias\nme chama', 4);
+  PERFORM pg_temp.sai(o); PERFORM pg_temp.sai(o2); e := pg_temp.fala(k, 'Aceita cartão?', 2);
+  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e AND pg_temp.rodada(k) = '(nada)', '16: dois recados em balões chamaram a IA duas vezes: ' || v;
+
+  -- 17. Uma rodada ou outro lote que saiu depois não responde à pergunta; a correção da Maria, sim.
+  k := pg_temp.novo('151'); e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  o2 := pg_temp.recado(k, 'Novidade da semana', 3); UPDATE ml.lotes SET tipo = 'retomada' WHERE id = (SELECT lote_id FROM ml.mensagens WHERE id = o2); PERFORM pg_temp.saiu(o2);
+  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '17: a rodada calou a pessoa: ' || v;
+  k := pg_temp.novo('152'); e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  o2 := pg_temp.recado(k, 'Aceita cartão sim', 3); INSERT INTO ml.correcoes (contato_id, lote_id) SELECT k, lote_id FROM ml.mensagens WHERE id = o2; PERFORM pg_temp.saiu(o2);
+  ASSERT pg_temp.rodada(k) = '(nada)', '17: respondeu duas vezes depois da correção';
+
+  -- 18. Enquanto a IA não pode escrever, nada se perde: a missão pausada, a conversa segurada e o contato pausado esperam, com a resposta
+  -- na fila, e a pergunta volta quando liberar.
+  FOREACH c IN ARRAY ARRAY['missao', 'segurada', 'pausado'] LOOP
+    k := pg_temp.novo('16' || length(c)); e := pg_temp.fala(k, 'Aceita cartão?', 5); i := pg_temp.ia(k, 'Aceita sim', 4.8);
+    o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+    IF c = 'missao' THEN UPDATE ml.missoes SET estado = 'pausada' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
+    ELSIF c = 'segurada' THEN UPDATE ml.contatos SET segurada_em = now() WHERE id = k;
+    ELSE UPDATE ml.contatos SET pausado_em = now() WHERE id = k; END IF;
+    v := pg_temp.rodada(k);
+    ASSERT v = '(nada)' AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = i) AND (SELECT baloes_conferidos_em IS NULL FROM ml.mensagens WHERE id = o),
+      format('18 (%s): a conferência gastou a vez com a IA parada: %s', c, v);
+    UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
+    UPDATE ml.contatos SET segurada_em = NULL, pausado_em = NULL WHERE id = k;
+    v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, format('18 (%s): na volta, a pessoa ficou calada: %s', c, v);
+  END LOOP;
+  -- Quem saiu não é chamado.
+  k := pg_temp.novo('153'); e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  UPDATE ml.contatos SET estado = 'saiu' WHERE id = k;
+  ASSERT pg_temp.rodada(k) = '(nada)', '18: chamou a IA para quem saiu';
+
+  -- 19. Tudo parado por mais de 1 dia depois de o recado sair: na volta, a pergunta nova dos balões é respondida, e a velha vira aviso.
+  k := pg_temp.novo('154'); o := pg_temp.recado(k, E'Fica 200 reais\nqualquer dúvida me chama', 1700); PERFORM pg_temp.sai(o);
+  UPDATE ml.mensagens SET enviada_em = now() - interval '28 hours' WHERE id = o OR parte_de = o;
+  e := pg_temp.fala(k, 'Aceita cartão?', 300);
+  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '19: depois de 1 dia parado, a pessoa ficou calada: ' || v;
+  k := pg_temp.novo('155'); e := pg_temp.fala(k, 'Aceita cartão?', 1701); o := pg_temp.recado(k, 'Fica 200 reais', 1700); PERFORM pg_temp.saiu(o);
+  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o, '19: a pergunta de mais de 1 dia ficou calada sem aviso: ' || v;
+
+  -- 20. Uma automática depois da pergunta: o 21 não escreveria, e o Jean é avisado.
+  k := pg_temp.novo('156'); e := pg_temp.fala(k, 'Aceita cartão?', 5); e2 := pg_temp.fala(k, 'Olá! Estamos fora do horário', 4.9); UPDATE ml.mensagens SET automatica = 'ausencia' WHERE id = e2;
+  o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o, '20: a automática calou a pergunta: ' || v;
+
+  -- 21. A resposta dela já tinha saído antes do recado: nada em dobro.
+  k := pg_temp.novo('157'); e := pg_temp.fala(k, 'Aceita cartão?', 5); i := pg_temp.ia(k, 'Aceita sim', 4.8); PERFORM pg_temp.saiu(i);
+  o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  ASSERT pg_temp.rodada(k) = '(nada)', '21: respondeu duas vezes';
+  -- A que a IA não conseguiu responder antes: a fila a devolve, e o 05 não a chama também.
+  k := pg_temp.novo('158'); e := pg_temp.fala(k, 'Aceita cartão?', 5); UPDATE ml.mensagens SET estado = 'sem_resposta_ia' WHERE id = e;
+  o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
+  v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '21: a que a IA não respondeu ficou calada: ' || v;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomar_sem_resposta_ia() x WHERE x.contato_id = k), '21: o 05 chamou a IA também';
 END
 $t$;
 

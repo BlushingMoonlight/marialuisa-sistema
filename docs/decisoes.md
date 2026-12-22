@@ -20,17 +20,35 @@ workflow 10 (só passa a hora da ordem). O fluxo: [`fluxo/prospeccao.md`](fluxo/
   não começou a sair espera o recado e sai da fila quando ele sai, e o 05 não volta a ela.
 - **Até onde o Jean tinha visto:** no WhatsApp, a hora da ordem, e não a do "pode", que pode vir 15 minutos depois. No Projeto, não há
   essa hora: conta o que chegou até 2 minutos antes do recado. À mão pelo aparelho dela, tudo o que chegou antes: ele está na conversa.
-- **O que chegou no meio** (entre a ordem e o recado, ou nesses 2 minutos) vai à IA uma vez, 1 minuto ou mais depois de o recado ser
-  escrito e com ele já enviado: ela lê o recado como combinado (DEC-321) e completa o que faltou. A resposta que ela já tinha na fila,
-  escrita sem ler o recado, dá lugar a essa. O que chega depois do recado segue o caminho de sempre.
-- **O recado que não saiu, saiu só em parte ou ficou preso 2 horas na fila** devolve à IA a última mensagem da pessoa, se ninguém a
-  respondeu, também depois de 1 dia. Vale até 7 dias depois da mensagem, o prazo do lembrete (DEC-145): responder mais tarde seria
-  estranho. Com tudo parado (o número fora, o "parar tudo"), o recado só espera, como a IA, e sai na volta.
-- **O envio incerto não devolve:** o recado pode ter saído, e o Jean já é avisado para conferir (DEC-525).
-- **A ordem do Jean para a IA responder** (o "libera", com ou sem orientação) passa, mesmo com um recado dele no meio.
+- **A conferência** (`ml.conferir_recados_do_jean`): cada recado é olhado uma vez, quando termina (saiu, falhou ou ficou preso), 1 minuto
+  ou mais depois de escrito. Se nenhum recado do Jean respondeu à última mensagem da pessoa, a IA é chamada, com o recado já na conversa
+  como combinado (DEC-321). Com vários recados, quem decide é o último conferido.
+- **A tabela de casos,** que é o teste (`testes/banco/291`; o número é o do caso):
+
+| Caso | O que a pessoa escreveu, e quando | O que houve com o recado do Jean | O que acontece |
+| --- | --- | --- | --- |
+| 1, 3 | Antes de até onde ele tinha visto | Saiu, em balões ou num só | Respondida; a IA não escreve |
+| 4 | O mesmo, com uma resposta da IA já na fila | Está saindo, e depois saiu | A resposta da IA espera e sai da fila |
+| 2, 10, 11 | Entre o que ele tinha visto e o recado | Saiu | A IA responde uma vez, com o recado lido; a resposta velha da fila dá lugar à nova |
+| 1, 3 | Depois do recado | Saiu | O caminho de sempre, uma resposta |
+| 16 | Uma pergunta que nenhum de 2 ou 3 recados seguidos viu, do Projeto, do WhatsApp ou dos dois | Saíram | O último conferido a devolve, uma vez, e troca a resposta velha |
+| 16 | Uma pergunta que o segundo recado já tinha visto | Saíram | Respondida |
+| 5, 6 | Qualquer uma antes do recado | Falhou, ou saiu só em parte | Volta à IA; se nada saiu, a resposta que esperava na fila vale |
+| 12 | Qualquer uma antes do recado | Preso 2 horas na fila | O recado fica retido, o Jean é avisado e pode soltá-lo com o "pode"; a mensagem volta à IA |
+| 12, 19 | Qualquer uma, com tudo parado | Espera, ou já tinha saído | Na volta, o recado sai primeiro, e a conferência vem depois, também passado 1 dia |
+| 7 | O que ele já tinha visto | Envio incerto | Conta como respondida: pode ter saído, e o Jean já é avisado (DEC-525) |
+| 13, 19 | Há mais de 24 horas, sem resposta | Terminou sem responder a ela | A IA não escreve sozinha (o prazo da resposta velha, DEC-145); o Jean é avisado |
+| 20 | Uma pergunta, e depois a automática da empresa | Terminou sem responder a ela | O Jean é avisado: o 21 só responde à mais nova |
+| 18 | Qualquer uma, com a conversa segurada ou pausada ou a missão pausada | Saiu | A conferência espera; a resposta da fila fica, e a pergunta volta quando a IA puder escrever |
+| 18 | De quem saiu, ou de missão encerrada | Qualquer | Nada: a IA não escreve para essa pessoa |
+| 14 | O que ele já tinha visto | Saiu, e depois ele mandou a IA responder (o "libera") | A ordem dele vale |
+| 8, 17 | Qualquer uma | O lote era uma correção da Maria, ou uma rodada | A correção que saiu responde; a rodada, não |
+| 9, 21 | A que a IA não tinha conseguido responder | Saiu, falhou ou está saindo | Uma chamada só: a fila ou o 05, nunca os dois |
+
 - **O que não conta como recado do Jean:** a correção que a Maria escreveu e a confirmação ou a recusa de um horário, a mesma regra da DEC-526.
 - **O que não muda:** a abertura com resposta automática (DEC-515), a mensagem que o Jean soltou e a resposta com as palavras dele.
-- **O custo aceito:** se a pessoa fez duas perguntas que o Jean já tinha visto e o recado respondeu só uma, a IA não completa a outra.
+- **Os custos aceitos:** se a pessoa fez duas perguntas que o Jean já tinha visto e o recado respondeu só uma, a IA não completa a outra; e,
+  se a IA levar mais de 1 minuto para escrever uma resposta que começou antes do recado, ainda podem sair duas.
 
 ## DEC-543 — O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado
 

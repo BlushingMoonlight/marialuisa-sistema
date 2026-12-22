@@ -215,7 +215,8 @@ flowchart TD
   a fila chama a IA uma vez, que lê a conversa inteira (também o que a pessoa escreveu pouco antes do primeiro balão;
   só a fila responde, nunca duas respostas). No recado do Jean, com um balão ou vários, o que ele já tinha visto (até a
   hora da ordem no WhatsApp; até 2 minutos antes do recado no Projeto) está respondido, e a IA, com o recado lido, só responde ao que
-  veio depois; se o recado não saiu, saiu só em parte ou ficou preso 2 horas, a mensagem volta à IA (DEC-544). Os balões saem a cerca de 1 por minuto. O opt-out no meio para os que faltam; o lote recusado nunca se
+  veio depois; se o recado não saiu, saiu só em parte ou ficou preso 2 horas, a mensagem volta à IA
+  (a tabela de casos está na DEC-544). Os balões saem a cerca de 1 por minuto. O opt-out no meio para os que faltam; o lote recusado nunca se
   separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
 - **A primeira mensagem não cita a IA** (DEC-347, que tirou o aviso de IA da DEC-273, DEC-306 e DEC-314): ela sai como
   a abertura aprovada, com um nome só, a Maria, e a marca no feminino (a RXSync, a AVX). A quem perguntar a sério,
