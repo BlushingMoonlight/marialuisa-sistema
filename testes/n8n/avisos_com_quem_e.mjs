@@ -75,6 +75,8 @@ caso('o retorno vencido que não pode sair (DEC-512): quem é e o motivo, só da
   assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .*venceu e não saiu, porque ela só pediu uma resposta pelo site e não aceitou ser procurada\./);
   assert.match(aviso('fim_dos_retornos', '{"preso": "cerca_pausada", "contato": 5}', cx).texto, /o bora trabalhar está pausado por você/);
   assert.match(aviso('fim_dos_retornos', '{"preso": "contato_pausado", "contato": 5}', cx).texto, /a conversa está pausada, esperando você/);
+  // O que caiu 3 vezes porque a situação na RXSync o desmentia espera uma data do Jean (DEC-533).
+  assert.match(aviso('fim_dos_retornos', '{"preso": "situacao_desmente", "contato": 5}', cx).texto, /Clínica Inventada, .*porque nas 3 vezes em que tentei, o que eu ia dizer não batia com a situação dela na RXSync\. Parei, e nada saiu\. Para eu tentar de novo, me diga uma data nova/);
   // Um motivo de fora da lista não passa.
   assert.match(aviso('fim_dos_retornos', '{"preso": "inventado", "contato": 5}', cx).texto, /parou de responder/);
   const q = no(ler('61 - CRM - Retornos'), 'Fechar os que acabaram').parameters.query;

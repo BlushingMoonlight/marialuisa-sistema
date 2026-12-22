@@ -43,6 +43,10 @@ caso('o resumo do dia: uma linha por tipo, com o total e os primeiros nomes', ()
     '2 escaladas nasceram só de resposta automática (a 7, Clínica Exemplo na RXSync; a 8, Bia na RXSync). Nenhuma pessoa escreveu ainda; se escrever e ficar sem resposta, te aviso na hora.',
     'O resto está no Projeto.']);
 });
+caso('o resumo do dia: a retomada que acabou porque a situação a desmentia (DEC-533)', () => {
+  const t = resumo({ marcas: [], novidades: { total: 1, grupos: [{ grupo: 'preso', n: 1, itens: [{ nome: 'Davi', marca: 'RXSync', detalhe: 'preso retomada_desmentida' }] }] } });
+  assert.match(t, /\(Davi na RXSync, a retomada acabou, não batia com a situação na RXSync\)\./);
+});
 caso('o resumo do dia: muitos tipos não viram um textão, e nenhum some', () => {
   const tipos = ['quer_fechar', 'lead', 'precisa_do_jean', 'mensagem_depois_do_parecer', 'recado', 'parecer_pronto', 'respondeu', 'conversa_parada', 'retida', 'preso', 'fim', 'fim_encerrada',
     'missao_parada', 'pergunta_crm', 'automatica', 'retomada', 'resolvida', 'sem_receber', 'abertura_adiada', 'plano', 'analise', 'parte_da_verba', 'frente_voltou', 'esquecido', 'tipo_novo'];
