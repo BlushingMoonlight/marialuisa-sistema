@@ -1888,7 +1888,7 @@
       "onError": "continueRegularOutput",
       "position": [
         2880,
-        -42
+        1240
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -1911,7 +1911,7 @@
       "typeVersion": 2,
       "position": [
         3100,
-        -42
+        1240
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar a correção\", \"Avisar a ficha\", \"Avisar a indicação\", \"Avisar a reserva\", \"Avisar o Jean\", \"Avisar o recado\", \"Guardar a foto\", \"Guardar para depois\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
@@ -2223,6 +2223,11 @@
           },
           {
             "node": "Ver se precisa de ajuda",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }
@@ -2719,6 +2724,11 @@
         [
           {
             "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

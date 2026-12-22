@@ -15,7 +15,7 @@
       "parameters": {
         "width": 640,
         "height": 760,
-        "content": "## Chat do site da AVX (98)\n\nA Maria conversando no site da AVX e o mordomo da demonstração (docs/fluxo/chat-site-avx.md, DEC-456, DEC-458, DEC-459; travas 136 e 137). A segunda exceção ao ADR 0014: o navegador fala direto com ela, como no 95. O caminho do Webhook é o marcador no git; o \"Publicar\" gera o caminho no primeiro Merge, e o orquestrador o leva ao PR do site.\n\n- **A porta:** o cabeçalho `x-avx-origem`, só o site da AVX como origem, só os campos conhecidos (`conversa`, `mensagem`, `modo`, `contexto`, `politica_versao`), a mensagem até 500 letras e o contexto até 4 KB; o IP do último salto vira HMAC com a chave do servidor. A execução não fica guardada.\n- **O banco decide** (sql/218): a `ml.chat_site_mensagem` confere o touch point do modo (`avx.chat_site`; no mordomo, também o `avx.mordomo_demo`), os limites com trava (20 mensagens e 23 chamadas por conversa, 6 horas, 8 conversas por endereço, 300 no dia, a parte do chat na verba), abre a conversa com o id sorteado pelo banco e grava a mensagem já sem o telefone e o e-mail (\"[contato recebido]\"). Desligado: nada grava, nada chama a IA, e o site ouve `desligado`.\n- **O contato** achado por regra fixa vira o `formulario.enviado` da AVX (entrada \"chat do site\", pedido do titular, com a versão da Política) pela `ml.chat_site_contato`, uma vez por conversa; o caminho de sempre manda o aviso do lead novo.\n- **A IA** pelo 06, no modo maria com o papel maria (o Sonnet) e no mordomo com o papel mordomo (o Haiku e o teto de saída de uma fala curta, DEC-468): o histórico lido do banco (os últimos 10 turnos, texto de terceiro), o manual e o conhecimento da AVX (`ml.chat_site_ia`, nunca outra marca), com o cache de prompt do 06. O mordomo devolve `{fala, acoes}` da lista fechada.\n- **O pedido para não ser chamada** (DEC-506, trava 147): depois do contato, o \"pare\", o \"não me chamem\" ou parecido (`ml.chat_site_pedido_de_parar`, na \"Ler o histórico\") marca a conversa e segura o contato ligado (o motor segura ao ligar); a Maria responde só que entendeu, sem a IA, pela conferência de saída de sempre. Com o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar, segura o contato do mesmo jeito, e a \"Responder (limite)\" diz a mesma fala. A fala ao mordomo nunca conta. Na dúvida, segura e avisa o Jean (a fala é \"Vou passar isso para a equipe\"); quem só diz a hora ou o meio (\"não me ligue antes das 9h\") não é segurado: a IA responde, a frase fica na conversa, a resposta automática da ficha não sai e o Jean é avisado (o 93 e o 30). Sem o bloqueio para sempre: o número digitado no site não é confirmado.\n- **A segunda leitura** (DEC-506, trava 147): na mesma resposta da fala, a IA diz em `sobre_chamar` (nenhum, parar, preferencia, duvida) o que a pessoa quer sobre ser chamada; a `ml.chat_site_ouvir_a_ia`, na \"Conferir a saída\", só soma isso à regra: segura e avisa o Jean, nunca solta. Sem a IA (teto, falha, limite), vale a regra.\n- **A saída:** a `ml.chat_site_conferir_saida` (a conferência de sempre) e, no mordomo, a lista fechada de novo no banco (`ml.chat_site_resposta`). O que falha não sai: a vez volta (`ml.chat_site_falhou`) e o site recebe só o código.\n- **As respostas ao site:** `200 {conversa, fala, acoes}`; `200 {codigo: \"desligado\"}`; `429 {codigo}` (conversa, ocupada, pessoa, dia ou verba); `422 {codigo: \"segurou\"}`; `400 {codigo: \"pedido\"}`; `503 {codigo: \"indisponivel\"}`.\n- **Os avisos:** o teto do dia do chat (ou a parte da verba) vai ao 30 como `chat_site_teto`, técnico, uma vez por dia; a falha vai ao 01, só o tipo, depois da resposta à pessoa.\n"
+        "content": "## Chat do site da AVX (98)\n\nA Maria conversando no site da AVX e o mordomo da demonstração (docs/fluxo/chat-site-avx.md, DEC-456, DEC-458, DEC-459; travas 136 e 137). A segunda exceção ao ADR 0014: o navegador fala direto com ela, como no 95. O caminho do Webhook é o marcador no git; o \"Publicar\" gera o caminho no primeiro Merge, e o orquestrador o leva ao PR do site.\n\n- **A porta:** o cabeçalho `x-avx-origem`, só o site da AVX como origem, só os campos conhecidos (`conversa`, `mensagem`, `modo`, `contexto`, `politica_versao`), a mensagem até 500 letras e o contexto até 4 KB; o IP do último salto vira HMAC com a chave do servidor. A execução não fica guardada.\n- **O banco decide** (sql/218): a `ml.chat_site_mensagem` confere o touch point do modo (`avx.chat_site`; no mordomo, também o `avx.mordomo_demo`), os limites com trava (20 mensagens e 23 chamadas por conversa, 6 horas, 8 conversas por endereço, 300 no dia, a parte do chat na verba), abre a conversa com o id sorteado pelo banco e grava a mensagem já sem o telefone e o e-mail (\"[contato recebido]\"). Desligado: nada grava, nada chama a IA, e o site ouve `desligado`.\n- **O contato** achado por regra fixa vira o `formulario.enviado` da AVX (entrada \"chat do site\", pedido do titular, com a versão da Política) pela `ml.chat_site_contato`, uma vez por conversa; sem contato, a \"Gravar o contato\" nem roda; se montar ou gravar falha (com 3 tentativas), a pessoa recebe a resposta de sempre, e a falha abre no \"Parar com alerta (contato)\", como lead (DEC-538); o caminho de sempre manda o aviso do lead novo.\n- **A IA** pelo 06, no modo maria com o papel maria (o Sonnet) e no mordomo com o papel mordomo (o Haiku e o teto de saída de uma fala curta, DEC-468): o histórico lido do banco (os últimos 10 turnos, texto de terceiro), o manual e o conhecimento da AVX (`ml.chat_site_ia`, nunca outra marca), com o cache de prompt do 06. O mordomo devolve `{fala, acoes}` da lista fechada.\n- **O pedido para não ser chamada** (DEC-506, trava 147): depois do contato, o \"pare\", o \"não me chamem\" ou parecido (`ml.chat_site_pedido_de_parar`, na \"Ler o histórico\") marca a conversa e segura o contato ligado (o motor segura ao ligar); a Maria responde só que entendeu, sem a IA, pela conferência de saída de sempre. Com o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar, segura o contato do mesmo jeito, e a \"Responder (limite)\" diz a mesma fala. A fala ao mordomo nunca conta. Na dúvida, segura e avisa o Jean (a fala é \"Vou passar isso para a equipe\"); quem só diz a hora ou o meio (\"não me ligue antes das 9h\") não é segurado: a IA responde, a frase fica na conversa, a resposta automática da ficha não sai e o Jean é avisado (o 93 e o 30). Sem o bloqueio para sempre: o número digitado no site não é confirmado.\n- **A segunda leitura** (DEC-506, trava 147): na mesma resposta da fala, a IA diz em `sobre_chamar` (nenhum, parar, preferencia, duvida) o que a pessoa quer sobre ser chamada; a `ml.chat_site_ouvir_a_ia`, na \"Conferir a saída\", só soma isso à regra: segura e avisa o Jean, nunca solta. Sem a IA (teto, falha, limite), vale a regra.\n- **A saída:** a `ml.chat_site_conferir_saida` (a conferência de sempre) e, no mordomo, a lista fechada de novo no banco (`ml.chat_site_resposta`). O que falha não sai: a vez volta (`ml.chat_site_falhou`) e o site recebe só o código.\n- **As respostas ao site:** `200 {conversa, fala, acoes}`; `200 {codigo: \"desligado\"}`; `429 {codigo}` (conversa, ocupada, pessoa, dia ou verba); `422 {codigo: \"segurou\"}`; `400 {codigo: \"pedido\"}`; `503 {codigo: \"indisponivel\"}`.\n- **Os avisos:** o teto do dia do chat (ou a parte da verba) vai ao 30 como `chat_site_teto`, técnico, uma vez por dia; a falha vai ao 01, só o tipo, depois da resposta à pessoa.\n"
       }
     },
     {
@@ -462,7 +462,44 @@
       ],
       "parameters": {
         "jsCode": "// O contato que o banco achou por regra fixa na mensagem (nunca o que a IA escreveu; trava 136): o HMAC do telefone na\n// forma única (como no 95, para a porta dos eventos) e o HMAC do contato (o telefone, ou o e-mail) para o limite de 3\n// conversas por contato em 24 horas. Sem contato, ou sem a versão da Política que o chat mostrou, nada vai ao banco.\nconst crypto = require('crypto');\nconst r = $input.first().json.r || {};\nconst p = $('Conferir o pedido').first().json;\nconst k = r.contato || null;\nconst vazio = [{ json: { conversa: '', telefone: '', email: '', telefone_hmac: '', contato_hash: '', politica_versao: '' } }];\nif (!k || !p.politica_versao) return vazio;\nconst segredo = $env.ML_HMAC_CHAVE;\nif (!segredo) throw new Error('sem_chave_hmac');\nconst telefone = String(k.telefone || ''), email = String(k.email || '');\nconst hmac = s => crypto.createHmac('sha256', segredo).update(s).digest('hex');\nreturn [{ json: { conversa: String(r.conversa), telefone, email,\n  telefone_hmac: telefone ? hmac(telefone) : '',\n  contato_hash: hmac('chat-site-contato:' + (telefone || email)),\n  politica_versao: p.politica_versao } }];\n"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "09d7bd30-bf13-586b-a84f-57f0d8ac0f87",
+              "leftValue": "={{ $json.conversa !== '' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "61ca44cf-36ac-5ac5-97d4-a61fb1f2239c",
+      "name": "Tem contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1960,
+        300
+      ]
     },
     {
       "id": "219e74f4-f7b4-56a3-9f76-ae150cf816ab",
@@ -472,8 +509,8 @@
       "retryOnFail": true,
       "onError": "continueErrorOutput",
       "position": [
-        2020,
-        300
+        2130,
+        160
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -488,6 +525,17 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "parameters": {},
+      "id": "627731d2-c232-5985-9149-c81f97fbfaa4",
+      "name": "Marcar que o contato falhou",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2130,
+        560
+      ]
     },
     {
       "id": "8ccf8ace-ca18-5a6a-b7a5-02a4dd20a02c",
@@ -1029,7 +1077,7 @@
         560
       ],
       "parameters": {
-        "jsCode": "// O código que o site recebe quando não há fala: a conferência segurou (segurou), a verba cortou (verba) ou a IA não\n// respondeu (fora do ar). O que é falha do sistema (o 06 caiu, a resposta veio vazia, sem o conhecimento) vai ao 01 depois\n// da resposta à pessoa; o teto de verba e a IA parada já foram avisados pelo 06.\nconst conversa = String($('Registrar a mensagem').first().json.r.conversa);\n// O banco caiu no meio (o histórico, a conferência de saída ou a gravação): a vez já voltou; a pessoa vê o erro e a\n// falha vai ao 01.\nconst caiu = ['Ler o histórico', 'Conferir a saída', 'Gravar a resposta'].find(n => $(n).isExecuted && $(n).first().json.error !== undefined);\nif (caiu) return [{ json: { caminho: 'fora', conversa, falha: true, motivo: 'banco' } }];\nconst v = $('Ver a resposta').isExecuted ? $('Ver a resposta').first().json : null;\nconst s = $('Conferir a saída').isExecuted ? ($('Conferir a saída').first().json.s || {}) : null;\nif (v && v.ok && s && s.ok === false) return [{ json: { caminho: 'segurou', conversa } }];\nif (v && v.motivo === 'teto_de_verba') return [{ json: { caminho: 'verba', conversa } }];\nconst motivo = !$('Montar o pedido').first().json.tem_ia ? 'sem_conhecimento' : (!v ? 'subworkflow' : (v.motivo || 'desconhecido'));\nreturn [{ json: { caminho: 'fora', conversa, falha: motivo !== 'ia_parada', motivo: motivo.replace(/[^a-z_]/g, '').slice(0, 40) } }];\n"
+        "jsCode": "// O código que o site recebe quando não há fala: a conferência segurou (segurou), a verba cortou (verba) ou a IA não\n// respondeu (fora do ar). O que é falha do sistema (o 06 caiu, a resposta veio vazia, sem o conhecimento) vai ao 01 depois\n// da resposta à pessoa; o teto de verba e a IA parada já foram avisados pelo 06.\nconst conversa = String($('Registrar a mensagem').first().json.r.conversa);\n// O banco caiu no meio (o histórico, a conferência de saída ou a gravação): a vez já voltou; a pessoa vê o erro e a\n// falha vai ao 01. Sempre com o número da saída: sem ele, o first() daqui olha a saída de erro, vazia quando o nó deu certo\n// (DEC-538). A saída 0 vazia é o nó que caiu.\nconst caiu = ['Ler o histórico', 'Conferir a saída', 'Gravar a resposta'].find(n => $(n).isExecuted && !$(n).first(0));\nif (caiu) return [{ json: { caminho: 'fora', conversa, falha: true, motivo: 'banco' } }];\nconst v = $('Ver a resposta').isExecuted ? $('Ver a resposta').first().json : null;\nconst s = $('Conferir a saída').isExecuted ? ($('Conferir a saída').first(0).json.s || {}) : null;\nif (v && v.ok && s && s.ok === false) return [{ json: { caminho: 'segurou', conversa } }];\nif (v && v.motivo === 'teto_de_verba') return [{ json: { caminho: 'verba', conversa } }];\nconst motivo = !$('Montar o pedido').first().json.tem_ia ? 'sem_conhecimento' : (!v ? 'subworkflow' : (v.motivo || 'desconhecido'));\nreturn [{ json: { caminho: 'fora', conversa, falha: motivo !== 'ia_parada', motivo: motivo.replace(/[^a-z_]/g, '').slice(0, 40) } }];\n"
       }
     },
     {
@@ -1242,7 +1290,7 @@
           "conditions": [
             {
               "id": "dafa14ad-e049-5098-ba3a-f1ea0a40b559",
-              "leftValue": "={{ $('Gravar o contato').isExecuted && ($('Gravar o contato').first().json.error !== undefined || (($('Gravar o contato').first().json.k || {}).resultado === 'erro')) }}",
+              "leftValue": "={{ ($('Marcar que o contato falhou').isExecuted && !!$('Registrar a mensagem').first(0).json.r.contato && !!$('Conferir o pedido').first().json.politica_versao) || ($('Gravar o contato').isExecuted && !$('Marcar que o contato falhou').isExecuted && ($('Gravar o contato').first(0).json.k || {}).resultado === 'erro') }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -1266,7 +1314,7 @@
         220
       ],
       "parameters": {
-        "errorMessage": "={{ 'chat_site_contato_' + String((($('Gravar o contato').first().json.k || {}).campo) || 'banco') }}"
+        "errorMessage": "={{ 'chat_site_contato_' + (!$('Gravar o contato').isExecuted ? 'montar' : ($('Marcar que o contato falhou').isExecuted ? 'banco' : String(($('Gravar o contato').first(0).json.k || {}).campo || 'banco'))) }}"
       }
     },
     {
@@ -1285,7 +1333,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(98::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (chat do site)\",\"Conferir o pedido\",\"Qual caminho?\",\"Recusar\",\"Registrar a mensagem\",\"Como foi a mensagem?\",\"Responder (desligado)\",\"Responder (limite)\",\"Avisar o teto?\",\"Avisar o teto do dia (30)\",\"Recusar (campo)\",\"Montar o contato\",\"Gravar o contato\",\"Ler o histórico\",\"Montar o pedido\",\"Pediu para não ser chamada?\",\"Tem o conhecimento?\",\"Perguntar à IA (06)\",\"Ver a resposta\",\"Conferir a saída\",\"A fala passou?\",\"Gravar a resposta\",\"Gravou?\",\"Responder (fala)\",\"Responder (sem a vez)\",\"Responder (desligou no meio)\",\"Devolver a vez\",\"Escolher o motivo\",\"Qual motivo?\",\"Responder (segurou)\",\"Responder (verba)\",\"Responder (IA fora do ar)\",\"Foi falha?\",\"O contato falhou?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (fora do ar)\",\"Parar com alerta (banco)\",\"Parar com alerta (IA)\",\"Parar com alerta (contato)\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (chat do site)\",\"Conferir o pedido\",\"Qual caminho?\",\"Recusar\",\"Registrar a mensagem\",\"Como foi a mensagem?\",\"Responder (desligado)\",\"Responder (limite)\",\"Avisar o teto?\",\"Avisar o teto do dia (30)\",\"Recusar (campo)\",\"Montar o contato\",\"Tem contato?\",\"Gravar o contato\",\"Marcar que o contato falhou\",\"Ler o histórico\",\"Montar o pedido\",\"Pediu para não ser chamada?\",\"Tem o conhecimento?\",\"Perguntar à IA (06)\",\"Ver a resposta\",\"Conferir a saída\",\"A fala passou?\",\"Gravar a resposta\",\"Gravou?\",\"Responder (fala)\",\"Responder (sem a vez)\",\"Responder (desligou no meio)\",\"Devolver a vez\",\"Escolher o motivo\",\"Qual motivo?\",\"Responder (segurou)\",\"Responder (verba)\",\"Responder (IA fora do ar)\",\"Foi falha?\",\"O contato falhou?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (fora do ar)\",\"Parar com alerta (banco)\",\"Parar com alerta (IA)\",\"Parar com alerta (contato)\"] }) ] }}"
         }
       },
       "credentials": {
@@ -1475,6 +1523,24 @@
       "main": [
         [
           {
+            "node": "Tem contato?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar que o contato falhou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem contato?": {
+      "main": [
+        [
+          {
             "node": "Gravar o contato",
             "type": "main",
             "index": 0
@@ -1498,6 +1564,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Marcar que o contato falhou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar que o contato falhou": {
+      "main": [
         [
           {
             "node": "Ler o histórico",

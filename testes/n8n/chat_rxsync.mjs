@@ -132,6 +132,6 @@ caso('o 21: no chat do suporte, sem "não faz" nem "passo à equipe": a resposta
   assert.match(c.regras, /O que não está lá, não diga nada à pessoa sobre isso: resposta vazia e precisa_do_jean \(DEC-400\)/);
   assert.doesNotMatch(c.regras, /diga com clareza o que o produto não faz|diga com clareza que não faz/);
   // O "Gravar o retorno" leva o aviso da pergunta ao "Avisar o Jean?".
-  assert.deepEqual(w21.connections['Gravar o retorno'].main[0].map(x => x.node), ['Avisar o Jean?']);
+  assert.deepEqual(w21.connections['Gravar o retorno'].main[0].map(x => x.node), ['Avisar o Jean?', 'Anotar que rodou bem']);
 });
 console.log(`O chat do RXSync: ${n} casos certos.`);

@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { conferir as conferirSinal, antesDoSinal, ehGatilho, limpar } from '../../scripts/sinal_caminho.mjs';
+import { conferir as conferirSinal, antesDoSinal, aplicar, ehGatilho, limpar } from '../../scripts/sinal_caminho.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }) });
@@ -26,13 +26,33 @@ caso('o 01 roda de hora em hora e manda ao 30 cada aviso que o banco devolve', (
 });
 caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos demais', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
-  const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
-  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Aviso de novo só quando o workflow rodar bem/);
-  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^Uma falha não se resolveu sozinha \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo só quando o workflow rodar bem/);
-  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').assunto, /Voltou a funcionar/);
-  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /^O workflow rodou bem de novo depois da falha, então dou como resolvida \(12 - Comandos - Pausar missão/);
-  assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)').texto, /6 horas/);
+  const aviso = (evento, detalhe, fechou) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null, fechou }))[0].json;
+  assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Aviso de novo só quando ela se resolver/);
+  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^Uma falha não se resolveu sozinha \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo só quando ela se resolver/);
+  assert.match(no(w30, 'Ler o nome da missão').parameters.query, /ml\.como_fechou\(\$2, \$3\) AS fechou/);
+  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').assunto, /Voltou a funcionar/);
+  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').texto, /^O workflow rodou bem de novo depois da falha, então dou como resolvida \(12 - Comandos - Pausar missão/);
+  assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').texto, /6 horas/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
+});
+caso('o 21: a resposta gravada sem nenhum aviso também anota que rodou bem, por último (DEC-538)', () => {
+  const w = ler('21 - Conversas - Responder'), y = nome => no(w, nome).position[1];
+  for (const de of ['Gravar a resposta', 'Gravar o retorno']) {
+    const filhos = w.connections[de].main[0].map(x => x.node);
+    assert.ok(filhos.includes('Anotar que rodou bem'), de);
+    // O n8n roda os ramos de cima para baixo: o sinal fica abaixo de todos, e um aviso que falha não conta como sucesso.
+    for (const f of filhos) if (f !== 'Anotar que rodou bem') assert.ok(y(f) < y('Anotar que rodou bem'), f);
+  }
+});
+caso('a volta só diz que rodou bem quando o caminho da falha rodou (DEC-538)', () => {
+  const js = no(w30, 'Montar o aviso').parameters.jsCode, d = '31 - Avisos - Resumo (NodeOperationError) no nó Um nó';
+  const texto = banco => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento: 'falha_voltou', missao_id: '', detalhe: d }) })[nome], mk(banco))[0].json;
+  assert.match(texto({ fechou: 'caminho' }).texto, /^O workflow rodou bem de novo depois da falha/);
+  assert.match(texto({ fechou: 'outro_caminho' }).texto, /^A falha não se repetiu em 8 dias; o caminho dela não rodou de novo\. .*\(31 - /);
+  assert.match(texto({ fechou: 'sem_sinal' }).texto, /^A falha não se repetiu em 2 dias; esse workflow não diz quando roda bem\./);
+  // Sem a regra (o banco fora), não afirma.
+  for (const b of [{ error: 'x', fechou: 'caminho' }, {}]) assert.match(texto(b).texto, /^Uma falha saiu das abertas \(31 - /);
+  for (const f of ['outro_caminho', 'sem_sinal']) assert.doesNotMatch(texto({ fechou: f }).texto + texto({ fechou: f }).assunto, /rodou bem de novo|Voltou a funcionar/);
 });
 caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   const v = no(w01, 'Avisar o Jean').parameters.workflowInputs.value;
@@ -104,7 +124,7 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por exec
   assert.equal(no(w23, 'Quem lembrar').alwaysOutputData, true);
   assert.deepEqual(w23.connections['Tem quem lembrar?'].main.map(s => s.map(c => c.node)), [['Perguntar à IA (21)'], ['Anotar que rodou bem']]);
   assert.deepEqual(w23.connections['Perguntar à IA (21)'].main[0].map(c => c.node), ['Anotar que rodou bem']);
-  assert.match(no(w01, 'Leia-me').parameters.content, /nunca pelo silêncio/);
+  assert.match(no(w01, 'Leia-me').parameters.content, /só sai das abertas pela `ml\.regra_que_fecha`[\s\S]*só fecha pelo caminho dela/);
 });
 caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado devolve o mesmo resultado de antes', () => {
   const EXCECOES = ['01', '07', '08', '18', '30', '84'];
@@ -218,6 +238,22 @@ caso('os nós fora de qualquer caminho até o sinal vão na lista fixa "fora": a
     if (no(w, 'Devolver o resultado')) { assert.ok(fora.includes('Devolver o resultado'), w.name); devolver++; }
   }
   assert.ok(devolver >= 20, 'poucos "Devolver o resultado": ' + devolver);
+});
+caso('o conferir_n8n.mjs acusa o "Parar com alerta" novo sem nó de prova, no workflow com efeito (DEC-538)', () => {
+  const conferir = muda => {
+    const w = ler('95 - API - Ficha do site da AVX'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-prova-'));
+    muda(w); aplicar(w);
+    fs.writeFileSync(path.join(d, w.name + '.json'), JSON.stringify(w));
+    const r = spawnSync('node', ['scripts/conferir_n8n.mjs', '--pasta', d], { encoding: 'utf8' });
+    fs.rmSync(d, { recursive: true });
+    return r.stdout + r.stderr;
+  };
+  assert.doesNotMatch(conferir(() => {}), /nó de prova/);
+  assert.match(conferir(w => w.nodes.push({ ...no(w, 'Parar com alerta (gravar)'), id: 'novo', name: 'Parar com alerta (novo)' })),
+    /a falha no nó "Parar com alerta \(novo\)", fora do caminho até o "Anotar que rodou bem", precisa do nó de prova/);
+  // A prova que deixou de levar ao sinal também.
+  assert.match(conferir(w => { w.connections = JSON.parse(JSON.stringify(w.connections).replaceAll('"Gravar a ficha"', '"Outro nome"')); no(w, 'Gravar a ficha').name = 'Outro nome'; }),
+    /o nó de prova "Gravar a ficha" não está no caminho/);
 });
 caso('o conferir_n8n.mjs recusa o sinal com a lista velha (DEC-412)', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));
