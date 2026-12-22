@@ -109,6 +109,8 @@ jobs:
         run: node testes/n8n/troca_do_numero.mjs
       - name: Os resumos do dia e da semana (DEC-262)
         run: node testes/n8n/resumos.mjs
+      - name: Na hora ou no resumo do dia (DEC-522, trava 155)
+        run: node testes/n8n/avisos_na_hora.mjs
       - name: A janela padrão (DEC-263)
         run: node testes/n8n/janela_padrao.mjs
       - name: As clínicas do RXSync (DEC-266)
