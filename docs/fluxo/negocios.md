@@ -1412,6 +1412,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
+| O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando, ou que há um prazo a confirmar com a equipe | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
 | A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
 | O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
 | A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`) e o sinal `desdiz`; a reescrita e a primeira depois do recado do Jean seguem sozinhas (DEC-345) | o aviso `correcao`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
@@ -1952,6 +1953,30 @@ flowchart TD
   minutos depois de uma mensagem dela ou como a primeira mensagem do contato.
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
+
+**O pedido concreto e quem volta (DEC-523, trava 156; a etapa, no [`crm.md`](crm.md), seção 2):**
+
+```mermaid
+flowchart TD
+  A["Mensagem da pessoa"] --> B{"Estava perdida, e a mensagem mostra interesse,<br/>pergunta o preço ou faz um pedido?"}
+  B -- "sim, perdida por ela" --> C["lead de novo, na chegada,<br/>também com a conversa segurada"]
+  B -- "sim, perdida pelo Jean" --> D["fica como está"]
+  C --> L{"A IA lê e marca sem interesse?"}
+  L -- sim --> M["a volta se desfaz inteira, sem aviso"]
+  L -- não --> J["aviso ao Jean, uma vez"]
+  D --> J
+  B -- não --> E{"Tarefa, período ou volume, sem um não claro?"}
+  C --> E
+  E -- não --> F["a conversa de sempre"]
+  E -- sim --> G["a verdade do que não há<br/>e o mais próximo que existe"]
+  G --> H{"A IA se despede ou marca sem interesse?"}
+  H -- "se despede" --> G
+  H -- "marca sem interesse" --> I["pergunta ao Jean, resumida; a etapa é lead"]
+```
+
+- **O que lê e grava:** as mensagens ainda sem resposta; `ml.relacoes`, `ml.atividades`, `ml.contatos`, `ml.sem_interesse` e
+  `ml.escaladas` (a pergunta). Nada sai por causa da volta: a conversa segurada continua segurada.
+- **Mensagens do Jean:** 2 para responder à pergunta, como hoje; no aviso da volta, nenhuma.
 
 ### 3.27 O e-mail pelo Projeto (DEC-520)
 
