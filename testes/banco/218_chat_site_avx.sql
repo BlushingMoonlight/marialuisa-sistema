@@ -1,5 +1,5 @@
 -- Dados inventados. Teste: o chat do site da AVX e o mordomo da demonstração (sql/218, DEC-456, DEC-458; travas 136 e
--- 137): os touch points nascem desligados e não construídos, e desligado nada grava; o limite de 20 mensagens por
+-- 137): os touch points nascem desligados, e desligado nada grava; o limite de 20 mensagens por
 -- conversa (a Maria e o mordomo somados), uma por vez, a chamada que falhou devolve a mensagem; 8 conversas por endereço;
 -- o contato sai do texto, fica "[contato recebido]" e vai à parte, e vira o formulario.enviado da AVX uma vez; a ação
 -- fora da lista fechada é recusada; o corte por valor na metade do teto do dia, com o aviso uma vez por dia; a limpeza
@@ -11,8 +11,8 @@ DECLARE
   h text[] := ARRAY(SELECT encode(sha256(convert_to('chat218-' || g, 'UTF8')), 'hex') FROM generate_series(1, 12) g);
 BEGIN
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('avx.chat_site', 'avx.mordomo_demo') AND NOT ligado AND NOT construido) = 2,
-    'os touch points não nasceram desligados e não construídos';
+  ASSERT (SELECT count(*) FROM ml.touch_points WHERE nome IN ('avx.chat_site', 'avx.mordomo_demo') AND NOT ligado) = 2,
+    'os touch points não nasceram desligados';
 
   -- 1. Desligado: nada grava, nada chama a IA.
   r := ml.chat_site_mensagem(NULL, 'maria', 'Oi, quero automatizar a sala', NULL, h[1]);

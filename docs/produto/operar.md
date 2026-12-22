@@ -117,6 +117,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `avx.orcamento_fornecedores` | orçamento a fornecedores | desligado (DEC-267) | "liga avx.orcamento_fornecedores" |
 | `avx.retomada`, `avx.prospeccao`, `avx.saida` | saíram com o n8n e a prospecção da AVX | fora do ar (DEC-331, DEC-337) | não ligam |
 | `rxsync.aviso_ia`, `avx.aviso_ia` | aviso de IA na 1ª mensagem | saiu (DEC-347) | não ligam |
+| `avx.chat_site`, `avx.mordomo_demo` | a Maria conversando no site da AVX e o mordomo da demonstração | construídos e desligados (DEC-541); ligam depois do `avx.conhecimento` e do endereço no site | "liga avx.chat_site" |
 | `rxsync.conhecimento`, `avx.conhecimento` | usar o arquivo oficial publicado | desligados (DEC-258); liga depois do arquivo publicado | "liga rxsync.conhecimento" |
 | `rxsync.mensagem_pedido`, `avx.mensagem_pedido` | mensagem que o negócio pede, de modelo do arquivo oficial | desligados (DEC-274) | "liga rxsync.mensagem_pedido" |
 

@@ -6,6 +6,8 @@
 -- O que é:
 --   1. O prazo do check-in do 30º dia, que era o 31º dia corrido, passa a ir até o fim do segundo dia útil a partir do dia dele.
 --   2. Nem o do 3º nem o do 30º dia sai em feriado nacional; o do 3º já esperava sem se perder.
+--   3. Com o WhatsApp da clínica fora do ar, o check-in espera, e o prazo conta de quando ele volta, no máximo até o 40º dia.
+--   4. Chegou o 30º dia sem o do 3º ter saído: o do 3º é pulado, para não saírem os dois juntos.
 -- Função recriada a partir da última versão: retomadas_a_fazer (279).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -34,22 +36,95 @@ $fn$;
 COMMENT ON FUNCTION ml.horario_util_do_checkin(bigint, timestamptz) IS 'A primeira hora, a partir de uma data, em que o check-in pode sair: a janela da missão e a da clínica, fora do feriado nacional e dos dias sem iniciativa; vazio se não houver em 20 dias (DEC-545, trava 169).';
 REVOKE ALL ON FUNCTION ml.horario_util_do_checkin(bigint, timestamptz) FROM PUBLIC;
 
+-- ---------- A queda do WhatsApp da clínica ----------
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS whatsapp_caiu_em timestamptz;
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS whatsapp_voltou_em timestamptz;
+COMMENT ON COLUMN ml.contatos.whatsapp_caiu_em IS 'A última queda do WhatsApp da clínica que a RXSync avisou (whatsapp.caiu); vazio: nenhuma (DEC-545).';
+COMMENT ON COLUMN ml.contatos.whatsapp_voltou_em IS 'A última volta do WhatsApp da clínica que a RXSync avisou (whatsapp.voltou); vazio: nenhuma (DEC-545).';
+
+CREATE OR REPLACE FUNCTION ml.anotar_a_queda()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_em timestamptz := OLD.recebido_em;
+BEGIN
+  BEGIN v_em := LEAST(COALESCE((OLD.corpo->>'ocorrido_em')::timestamptz, OLD.recebido_em), OLD.recebido_em); EXCEPTION WHEN OTHERS THEN NULL; END;
+  UPDATE ml.contatos SET whatsapp_caiu_em = CASE WHEN OLD.tipo = 'whatsapp.caiu' THEN GREATEST(whatsapp_caiu_em, v_em) ELSE whatsapp_caiu_em END,
+    whatsapp_voltou_em = CASE WHEN OLD.tipo = 'whatsapp.voltou' THEN GREATEST(whatsapp_voltou_em, v_em) ELSE whatsapp_voltou_em END
+  WHERE marca = 'rxsync' AND (numero_hmac = OLD.telefone_hmac OR OLD.ref_externa IN (ref_clinica, ref_externa));
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  -- Um erro aqui nunca segura os eventos. Só o tipo do erro.
+  RAISE WARNING 'ml.anotar_a_queda: %', SQLSTATE;
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.anotar_a_queda() IS 'Gatilho da ml.api_eventos (DEC-545, trava 169): guarda no contato quando o WhatsApp da clínica caiu e quando voltou.';
+REVOKE ALL ON FUNCTION ml.anotar_a_queda() FROM PUBLIC;
+DROP TRIGGER IF EXISTS zz_anotar_a_queda ON ml.api_eventos;
+CREATE TRIGGER zz_anotar_a_queda AFTER UPDATE OF estado ON ml.api_eventos FOR EACH ROW
+  WHEN (OLD.estado = 'a_trabalhar' AND NEW.estado = 'trabalhado' AND OLD.marca = 'rxsync' AND OLD.tipo IN ('whatsapp.caiu', 'whatsapp.voltou'))
+  EXECUTE FUNCTION ml.anotar_a_queda();
+
+CREATE OR REPLACE FUNCTION ml.whatsapp_da_clinica_fora(p_contato bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  WITH c AS (SELECT x.* FROM ml.contatos k JOIN ml.contatos x ON x.id = k.id OR (x.marca = k.marca AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica)) WHERE k.id = p_contato)
+  SELECT COALESCE(
+    -- A situação de agora manda.
+    (SELECT NOT s.whatsapp FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato AND s.whatsapp IS NOT NULL AND ml.situacao_vale(s.contato_id, s.consultada_em)),
+    -- Sem ela, a última queda avisada que não tem a volta: o aviso dela, o caso resolvido ou a situação conectada, depois da queda.
+    GREATEST((SELECT max(c.whatsapp_caiu_em) FROM c),
+             (SELECT max(r.evento_em) FROM ml.retomadas r JOIN c ON c.id = r.contato_id WHERE r.gatilho = 'whatsapp.caiu' AND r.motivo IS DISTINCT FROM 'resolvido'))
+    > COALESCE(GREATEST((SELECT max(c.whatsapp_voltou_em) FROM c),
+             (SELECT max(r.acabou_em) FROM ml.retomadas r JOIN c ON c.id = r.contato_id WHERE r.gatilho = 'whatsapp.caiu' AND r.motivo = 'resolvido'),
+             (SELECT max(s.consultada_em) FROM ml.situacoes_rxsync s JOIN c ON c.id = s.contato_id WHERE s.whatsapp)), '-infinity'), false);
+$fn$;
+COMMENT ON FUNCTION ml.whatsapp_da_clinica_fora(bigint) IS 'Se o WhatsApp da clínica está fora do ar: pela situação de agora ou, sem ela, pela queda avisada que ainda não tem a volta (DEC-545, trava 169).';
+REVOKE ALL ON FUNCTION ml.whatsapp_da_clinica_fora(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.preparar_os_checkins()
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  -- O 30º dia já chegou e o do 3º não saiu: fica só o do 30º.
+  UPDATE ml.retomadas SET passo = 1, proximo_em = evento_em + interval '30 days'
+  WHERE gatilho = 'cliente.golive' AND estado IN ('esperando', 'ativa') AND passo = 0
+    AND (now() AT TIME ZONE 'America/Sao_Paulo')::date >= ((evento_em + interval '30 days') AT TIME ZONE 'America/Sao_Paulo')::date;
+  -- A última vez que a clínica foi vista fora do ar com o check-in do 30º dia na vez: o prazo conta dali.
+  UPDATE ml.retomadas SET detalhe = detalhe || jsonb_build_object('fora_do_ar_ate', now())
+  WHERE gatilho = 'cliente.golive' AND estado IN ('esperando', 'ativa') AND passo = 1 AND evento_em + interval '30 days' <= now() AND ml.whatsapp_da_clinica_fora(contato_id);
+END
+$fn$;
+COMMENT ON FUNCTION ml.preparar_os_checkins() IS 'O começo da rodada do 61 (DEC-545, trava 169): pula o check-in do 3º dia que o 30º alcançou e anota até quando a clínica ficou fora do ar.';
+REVOKE ALL ON FUNCTION ml.preparar_os_checkins() FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.prazo_do_checkin(p_retomada bigint)
 RETURNS timestamptz
 LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE r ml.retomadas; v timestamptz;
+DECLARE r ml.retomadas; v timestamptz; v_dia timestamptz; v_fora timestamptz;
 BEGIN
   SELECT * INTO r FROM ml.retomadas WHERE id = p_retomada AND gatilho = 'cliente.golive';
   IF NOT FOUND THEN RETURN NULL; END IF;
-  v := ml.horario_util_do_checkin(r.contato_id, ml.depois_do_dia_sem_iniciativa(r.evento_em + interval '30 days'));
+  v_dia := ml.depois_do_dia_sem_iniciativa(r.evento_em + interval '30 days');
+  v_fora := (r.detalhe->>'fora_do_ar_ate')::timestamptz;
+  -- Com a clínica fora do ar, conta de quando ela voltou.
+  v := ml.horario_util_do_checkin(r.contato_id, GREATEST(v_dia, v_fora));
   -- E mais um dia útil inteiro, para o que o 61 não conseguiu no primeiro (a fila, a pergunta à RXSync, o texto que caiu).
   v := ml.horario_util_do_checkin(r.contato_id, ((v AT TIME ZONE 'America/Sao_Paulo')::date + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo');
-  RETURN ((v AT TIME ZONE 'America/Sao_Paulo')::date + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo';
+  v := ((v AT TIME ZONE 'America/Sao_Paulo')::date + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo';
+  -- O teto da espera pela volta: o 40º dia. Quem já passou dele não recebe mais a pergunta do primeiro mês.
+  RETURN CASE WHEN v_fora > v_dia THEN LEAST(v, r.evento_em + interval '40 days') ELSE v END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.prazo_do_checkin(bigint) IS 'Até quando o check-in do 30º dia pode sair: o fim do segundo dia útil a partir do dia dele (DEC-545, trava 169).';
+COMMENT ON FUNCTION ml.prazo_do_checkin(bigint) IS 'Até quando o check-in do 30º dia pode sair: o fim do segundo dia útil a partir do dia dele ou da volta do WhatsApp da clínica, no máximo até o 40º dia na espera pela volta (DEC-545, trava 169).';
 REVOKE ALL ON FUNCTION ml.prazo_do_checkin(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.retomadas_a_fazer(p_limite integer)
@@ -63,6 +138,7 @@ BEGIN
   -- A situação da clínica antes de cada vez (DEC-530, trava 162): pergunta, e para o caso que ela desmente.
   PERFORM ml.pedir_situacoes();
   PERFORM ml.parar_pela_situacao();
+  PERFORM ml.preparar_os_checkins();
   -- O que para: quem saiu (o "pare" vale para todas as marcas, trava 1), foi esquecido, respondeu depois do evento (menos
   -- o check-in, que continua até o 30º dia), tem reunião (a retomada), passou do prazo, ou o touch point desligou.
   -- A clínica que quer cancelar ou parou de usar e respondeu: o Jean é avisado (a conversa fica na "Ler conversa").
@@ -163,8 +239,8 @@ BEGIN
         AND r.gatilho <> 'chat.iniciado'
         -- Os dias sem iniciativa (DEC-521, trava 154): só a primeira vez de quem pediu o contato pelo formulário.
         AND (NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR (r.gatilho = 'formulario.enviado' AND r.passo = 0))
-        -- O check-in não sai em feriado nacional (DEC-545); os outros casos, como antes.
-        AND NOT (r.gatilho = 'cliente.golive' AND ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date))
+        -- O check-in não sai em feriado nacional nem com o WhatsApp da clínica fora do ar (DEC-545); os outros casos, como antes.
+        AND NOT (r.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k.id)))
         AND k.ativo AND k.pausado_em IS NULL AND mi.estado = 'em_andamento' AND mi.pausada_pela IS NULL
         AND (r.marca <> 'rxsync' OR ml.situacao_pronta(k.id))
         AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
@@ -179,8 +255,8 @@ BEGIN
                           AND r3.proximo_em <= now() AND (r3.proximo_em, r3.id) < (r.proximo_em, r.id)
                           AND r3.passo < ml.vezes_do_caso(r3.marca, r3.gatilho) AND ml.retomada_ligada(r3.marca, r3.gatilho)
                           AND r3.gatilho <> 'chat.iniciado'
-                          -- O check-in que espera o feriado passar não segura a vez de outro caso (DEC-545).
-                          AND NOT (r3.gatilho = 'cliente.golive' AND ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date)))
+                          -- O check-in que espera o feriado passar ou o WhatsApp voltar não segura a vez de outro caso (DEC-545).
+                          AND NOT (r3.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k3.id))))
       ORDER BY r.proximo_em, r.id LIMIT GREATEST(COALESCE(p_limite, 5), 0) FOR UPDATE OF r SKIP LOCKED
     ), u AS (
       UPDATE ml.retomadas r SET passo = r.passo + 1, ultima_vez_em = now(),
