@@ -70,7 +70,9 @@ BEGIN
   ASSERT (ml.registrar_falha('22 - Conversas - Enviar', 'Pegar a fila', 'Erro')->>'nova')::boolean, 'a que tem efeito ficou calada';
   ASSERT NOT (ml.registrar_falha('22 - Conversas - Enviar', 'Pegar a fila', 'Erro')->>'nova')::boolean, 'a que tem efeito avisou duas vezes';
   ASSERT NOT (ml.registrar_falha('22 - Conversas - Enviar', 'Devolver o resultado', 'Erro')->>'nova')::boolean, 'a técnica de depois avisou';
-  ASSERT (SELECT count(*) = 1 AND bool_and(no = 'Pegar a fila' AND vezes = 5) FROM ml.falhas WHERE resolvida_em IS NULL), 'o nó com efeito se perdeu';
+  -- Desde a DEC-540, a que tem efeito tem a linha dela.
+  ASSERT (SELECT count(*) = 2 AND count(*) FILTER (WHERE no = 'Pegar a fila' AND vezes = 2) = 1 AND count(*) FILTER (WHERE no = 'Devolver o resultado' AND vezes = 3) = 1
+          FROM ml.falhas WHERE resolvida_em IS NULL), 'o nó com efeito se perdeu';
 
   -- ---------- 4. O aviso da pergunta: só o que saiu ----------
   UPDATE ml.contatos SET marca = 'avx' WHERE id = k;
