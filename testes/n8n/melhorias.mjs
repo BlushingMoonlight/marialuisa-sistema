@@ -64,7 +64,7 @@ caso('a regra: o GitHub e o token só no 85, só nas Issues deste repositório',
   const d = structuredClone(w85); no(d, 'Comentar na Issue').parameters.method = 'DELETE';
   assert.ok(perigos(d).some(p => /fora das Issues deste repositório/.test(p)));
   const o = structuredClone(w85); o.name = '83 - Empresa - Analista';
-  assert.ok(perigos(o).some(p => /GitHub fora do 85/.test(p)));
+  assert.ok(perigos(o).some(p => /GitHub fora do 34, do 85/.test(p)));
   assert.ok(perigos(o).some(p => /token das melhorias fora do 85/.test(p)));
   // No 85, o token só vai ao GitHub: um nó com ele chamando outro endereço da lista é reprovado.
   const s = structuredClone(w85); no(s, 'Criar a Issue').parameters.url = 'https://serpapi.com/search';
