@@ -229,6 +229,8 @@ jobs:
         run: node testes/n8n/retida_duas_vezes.mjs
       - name: A apresentação e a pergunta simples (DEC-517)
         run: node testes/n8n/apresentacao.mjs
+      - name: O pedido concreto, o preço aprovado e quem volta com interesse
+        run: node testes/n8n/pedido_concreto.mjs
       - name: Testar a abertura cortada (DEC-234)
         run: node testes/n8n/abertura_cortada.mjs
       - name: Testar o "Gravar a resposta" e a saída da Revisora (DEC-235)

@@ -127,6 +127,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     461, 462, 463, 464,
     // 22/12/2026: a DEC-510, a 511 e a 512 são de PRs abertos (o #325, o #326 e o da mensagem que não sai).
     510, 511, 512,
+    // 22/12/2026: a DEC-520 a 522 são das sessões em paralelo (a DEC-523 é a do lead com necessidade concreta).
+    520, 521, 522,
     // 17/12/2026: a DEC-471 ficou sem uso (a sessão em paralelo da fila da saas-standards#88 usou só a 468 a 470).
     471,
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a

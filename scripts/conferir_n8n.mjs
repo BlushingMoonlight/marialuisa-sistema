@@ -183,6 +183,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   238, 239, 242, 246,
   // 22/12/2026: o sql/259 (#325) e o 261 são de PRs abertos; o 260 está sem uso.
   259, 260, 261,
+  // 22/12/2026: o sql/269 a 271 são das sessões em paralelo (o 272 é o da DEC-523).
+  269, 270, 271,
   // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
   249,
   // 21/12/2026: o sql/255 (a DEC-506, #322) e o 258 (a DEC-509) são de sessões em paralelo, enquanto os PRs delas não

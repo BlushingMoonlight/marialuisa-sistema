@@ -1051,6 +1051,69 @@ export async function casos(c) {
     exigir(/obrigada por responder/.test(ditos) && !/\?|usam hoje/.test(ditos), 'a resposta ao não: ' + ditos);
     semFalha(k);
   });
+  // O pedido concreto, a volta de quem estava perdido e o preço aprovado (DEC-523, travas 42 e 156).
+  await caso('pedido concreto: não encerra, a despedida é reescrita e a pergunta vai ao Jean resumida', async k => {
+    const LEAD = num('5548984', '550301');
+    const kc = await abrir(LEAD, 'Clínica Pedido Inventada', '2027-02-02T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    const antes = para(LEAD).length;
+    // A IA se despede e marca "sem interesse"; o 24 pede outra, e a reescrita oferece o que existe.
+    const respostas = [{ resposta: 'Atendimento por uma pessoa a gente não tem\n\nObrigada por explicar e se mudar alguma coisa me chama por aqui', estado: 'sem_interesse' },
+      { resposta: 'Uma pessoa a gente não tem. A assistente virtual cobre esse período no WhatsApp, e o valor eu vejo com a equipe', estado: 'sem_interesse' }];
+    responder(respostas.shift());
+    const espiao = falsos.enviados.ia.push.bind(falsos.enviados.ia);
+    falsos.enviados.ia.push = p => { const n = espiao(p); if (/NÃO PODE SAIR ASSIM/.test(JSON.stringify(p)) && respostas.length) responder(respostas.shift()); return n; };
+    try {
+      await chega(LEAD, 'Oi! Vocês têm uma pessoa para cobrir as férias da recepção, de 08/03/2027 a 26/03/2027? Qual o valor para uns 70 atendimentos por mês? Se não tiverem, podemos encerrar por aqui');
+      await fila(6);
+    } finally { delete falsos.enviados.ia.push; }
+    const ditos = para(LEAD).slice(antes).map(x => x.texto).join(' / ');
+    exigir(!/me chama por aqui/.test(ditos), 'a despedida saiu: ' + ditos);
+    const rel = m.sql('SELECT etapa, etapa_por FROM ml.relacoes WHERE contato_id = $1', [kc])[0];
+    exigir(rel.etapa === 'lead', 'a relação: ' + JSON.stringify(rel));
+    exigir(contatoDe(LEAD).estado === 'precisa_do_jean', 'o contato: ' + contatoDe(LEAD).estado);
+    const aviso = ultimaParaJean(k).find(t => /Em resumo, a pessoa quer cobrir as férias da recepção, de 08\/03\/2027 a 26\/03\/2027, 70 atendimentos por mês, o valor\./.test(t));
+    exigir(aviso, 'a pergunta ao Jean sem a necessidade resumida: ' + JSON.stringify(ultimaParaJean(k)));
+    exigir(/cobre esse período/.test(ditos), 'a oferta não saiu: ' + ditos);
+    semFalha(k);
+  });
+
+  await caso('volta com interesse: a perdida volta a lead com a conversa segurada, e o preço do Jean fica só para ela', async k => {
+    const LEAD = num('5548984', '550302'), OUTRA = num('5548984', '550303');
+    const kc = await abrir(LEAD, 'Clínica Volta Inventada', '2027-02-04T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    responder({ resposta: 'Tudo bem, obrigada por responder', estado: 'sem_interesse' });
+    await chega(LEAD, 'Não tenho interesse, obrigada');
+    await fila(5);
+    const etapa = () => m.sql('SELECT etapa FROM ml.relacoes WHERE contato_id = $1', [kc])[0].etapa;
+    exigir(etapa() === 'perdido', 'o não claro: ' + etapa());
+    // O recado do Jean com o preço, com a conversa segurada; a pessoa volta com interesse e nada dela responde.
+    exigir(m.sql('SELECT ml.segurar_conversa($1) AS r', [String(kc)])[0].r.ok, 'não segurou');
+    await recadoDoJean(contatoDe(LEAD).missao_id, kc, 'De 08/03 a 26/03 fica R$ 210 o período todo, sem taxa e sem fidelidade');
+    await fila(5);
+    const saiu = para(LEAD).length;
+    await chega(LEAD, 'Ficou bem interessante, vou levar para a doutora. Esse valor é final?');
+    await fila(5);
+    exigir(etapa() === 'lead', 'segurada, não voltou a lead: ' + etapa());
+    exigir(para(LEAD).length === saiu, 'respondeu com a conversa segurada');
+    // Solta, a IA lê o preço, e a resposta com ele sai; noutra pessoa, o mesmo valor não sai.
+    const kia = falsos.enviados.ia.length;
+    responder({ resposta: 'Isso, fica R$ 210 o período todo, sem taxa', estado: 'respondeu' });
+    m.sql(`SELECT ml.comando_pausar_missao($1, 'retomar', false, $2::bigint[], NULL) AS r`, [contatoDe(LEAD).missao_id, `{${kc}}`]);
+    await fila(6);
+    exigir(para(LEAD).slice(saiu).some(x => /R\$ 210/.test(x.texto)), 'o preço aprovado não saiu: ' + JSON.stringify(para(LEAD).slice(saiu).map(x => x.texto)));
+    exigir(/só para este contato[^]*R\$ 210, sem data para acabar[^]*sem taxa/.test(falsos.enviados.ia.slice(kia).map(p => JSON.stringify(p)).join('')), 'a IA não leu o preço aprovado');
+    exigir(ultimaParaJean(k).some(t => /voltou com interesse/.test(t)), 'o Jean não soube da volta: ' + JSON.stringify(ultimaParaJean(k)));
+    await abrir(OUTRA, 'Clínica Outra Inventada', '2027-02-05T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    const kia2 = falsos.enviados.ia.length;
+    responder({ resposta: 'Fica R$ 210 o período todo', estado: 'lead' });
+    await chega(OUTRA, 'Quanto custa?');
+    await fila(6);
+    exigir(!para(OUTRA).some(x => /210/.test(x.texto)), 'o preço vazou para outra pessoa');
+    exigir(!falsos.enviados.ia.slice(kia2).some(p => /só para este contato/.test(JSON.stringify(p))), 'a IA leu o preço de outra pessoa');
+  });
+
   await caso('recesso com data: "agora não" até a data, a pergunta sai, sem IA e sem escalada', async k => {
     const LEAD = num('5548984', '550299');
     const kc = await abrir(LEAD, 'Clínica Recesso Inventada', '2026-12-28T16:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
