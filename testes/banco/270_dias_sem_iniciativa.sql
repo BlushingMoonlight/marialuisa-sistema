@@ -114,6 +114,19 @@ BEGIN
   UPDATE ml.retomadas SET passo = 2 WHERE id = rf;
   ASSERT ml.espera_o_dia(form), 'a segunda vez do formulário é iniciativa dela';
 
+  -- O aviso ao Jean não espera: o WhatsApp da clínica que caiu há mais de 1 hora e a mensalidade em aberto, uma vez por caso.
+  UPDATE ml.touch_points SET ligado = true WHERE nome IN (ml.touch_point_da_retomada('rxsync', 'whatsapp.caiu'), ml.touch_point_da_retomada('rxsync', 'cobranca.atrasada'));
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, estado, passo, proximo_em, detalhe)
+  VALUES (k[4], 'rxsync', 'whatsapp.caiu', now() - interval '2 hours', now() - interval '2 hours', 'ativa', 0, now(), '{}'),
+         (k[5], 'rxsync', 'cobranca.atrasada', now() - interval '2 hours', now() - interval '2 hours', 'ativa', 0, now(), '{"dias": 5}'),
+         (k[1], 'rxsync', 'whatsapp.caiu', now() - interval '20 minutes', now() - interval '20 minutes', 'ativa', 0, now(), '{}');
+  UPDATE ml.retomadas SET estado_rxsync = 'seguir' WHERE contato_id IN (k[1], k[4], k[5]);
+  CREATE TEMP TABLE dia ON COMMIT DROP AS SELECT * FROM ml.retomadas_a_fazer(10);
+  ASSERT (SELECT count(*) = 2 AND bool_and(acao = 'aviso' AND (detalhe::jsonb->>'dia_parado')::boolean) AND bool_and(contato_id IN (k[4], k[5])) FROM dia),
+    'os avisos do dia parado: ' || (SELECT COALESCE(string_agg(d::text, ' '), 'nenhum') FROM dia d);
+  ASSERT (SELECT bool_and(passo = 0 AND proximo_em > now()) FROM ml.retomadas WHERE contato_id IN (k[4], k[5])), 'a vez da clínica contou no dia parado';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(10)), 'o aviso do dia parado se repetiu';
+
   -- O lembrete do orçamento: hoje não.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em, enviada_em)
   VALUES (k[8], h[8], 'saida', 'Um pedido inventado.', 'enviada', now() - interval '60 hours', now() - interval '60 hours');
@@ -127,6 +140,12 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = now() - interval '6 days' WHERE contato_id = k[8];
   ASSERT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar() q WHERE q.contato_id = k[8]), 'o lembrete que venceu no dia parado se perdeu';
   ASSERT ml.liberar_envio(ab)->>'motivo' IS DISTINCT FROM 'dia_sem_iniciativa' AND NOT ml.espera_o_dia(ret), 'o dia comum continua parado';
+
+  -- A 2ª vez do WhatsApp sai à clínica, e o Jean, que já soube no dia parado, não recebe o aviso de novo.
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE estado = 'na_fila';
+  UPDATE ml.retomadas SET passo = 1, proximo_em = now() WHERE contato_id = k[4];
+  CREATE TEMP TABLE volta ON COMMIT DROP AS SELECT * FROM ml.retomadas_a_fazer(10) q WHERE q.contato_id = k[4];
+  ASSERT (SELECT count(*) = 1 AND bool_and(acao = 'contato') FROM volta), 'a volta do WhatsApp caído: ' || (SELECT COALESCE(string_agg(d::text, ' '), 'nada') FROM volta d);
 
   -- ---------- A abertura segurada sai com a saudação da hora ----------
   UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE estado = 'na_fila';

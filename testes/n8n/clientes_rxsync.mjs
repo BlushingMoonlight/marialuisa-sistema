@@ -52,6 +52,9 @@ caso('o 30: os avisos dos casos, sem o número inteiro', () => {
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: true, dias: 5 }), /em aberto há 5 dias\. Pus na fila o texto aprovado com o link oficial de pagamento, uma vez só; ele sai na janela/);
   assert.match(aviso({ gatilho: 'cobranca.atrasada', cobranca_saiu: false }), /Não mandei o lembrete, falta o texto aprovado/);
   assert.match(aviso({ gatilho: 'whatsapp.caiu' }), /caiu e não voltou em 1 hora/);
+  // Nos dias sem iniciativa (DEC-521), o aviso não diz que ela já explicou nem que a cobrança está na fila.
+  assert.match(aviso({ gatilho: 'whatsapp.caiu', dia_parado: true }), /não voltou em 1 hora\. Hoje não escrevo a ela/);
+  assert.match(aviso({ gatilho: 'cobranca.atrasada', dia_parado: true, dias: 5 }), /há 5 dias.*próximo dia útil/s);
   assert.match(aviso({ gatilho: 'ficha.iniciada', espera: false }), /começou o cadastro no site e não terminou/);
   assert.doesNotMatch(aviso({ gatilho: 'cliente.cancelamento', motivo_escolhido: 'Fulano ' + '1199999' + '0000' }), /0000|Fulano/);
 });

@@ -702,6 +702,27 @@ BEGIN
                 || jsonb_build_object('vezes', ml.vezes_do_caso(x.marca, x.gatilho)))::text;
     RETURN NEXT;
   END LOOP;
+  -- Nos dias sem iniciativa (DEC-521), só a mensagem à clínica espera: o Jean sabe no dia, uma vez por caso, do WhatsApp
+  -- que caiu e não voltou em 1 hora e da mensalidade em aberto. O 97 já tem de ter dito que o caso continua (DEC-439).
+  IF ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+    FOR x IN
+      WITH u AS (
+        UPDATE ml.retomadas r SET detalhe = r.detalhe || '{"avisado_no_dia_parado": true}'
+        FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+        WHERE k.id = r.contato_id AND r.estado = 'ativa' AND r.passo < ml.vezes_do_caso(r.marca, r.gatilho)
+          AND (r.gatilho = 'cobranca.atrasada' OR (r.gatilho = 'whatsapp.caiu' AND r.evento_em <= now() - interval '1 hour'))
+          AND NOT r.detalhe ? 'avisado_no_dia_parado' AND r.estado_rxsync IS DISTINCT FROM 'esperando'
+          AND ml.retomada_ligada(r.marca, r.gatilho) AND mi.estado = 'em_andamento'
+          AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
+        RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe
+      )
+      SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id ORDER BY u.id
+    LOOP
+      retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+      detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, NULL) || '{"dia_parado": true}')::text;
+      RETURN NEXT;
+    END LOOP;
+  END IF;
   -- As vezes: na janela da missão e do contato, com o contato ativo (o número que conversa noutra marca espera), sem nada
   -- da pessoa na fila nem pausa; a vez conta no momento em que sai daqui. A cobrança vai à fila aqui, sem a IA.
   FOR x IN
@@ -755,6 +776,8 @@ BEGIN
         v_fila := ml.enfileirar_resposta(x.contato_id, v_txt, 'texto');
         PERFORM ml.marcar_iniciativa(v_fila, 'cobranca');
       END IF;
+      -- O Jean já soube no dia parado: de novo, só se a cobrança não saiu (DEC-521).
+      CONTINUE WHEN v_txt IS NOT NULL AND x.detalhe ? 'avisado_no_dia_parado';
       acao := 'aviso';
       detalhe := ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, v_txt IS NOT NULL)::text;
       RETURN NEXT;
@@ -763,7 +786,7 @@ BEGIN
     acao := 'contato'; detalhe := NULL;
     RETURN NEXT;
     -- O WhatsApp que não voltou depois da 2ª vez: o aviso ao Jean, junto.
-    IF x.gatilho = 'whatsapp.caiu' AND x.passo >= 2 THEN
+    IF x.gatilho = 'whatsapp.caiu' AND x.passo >= 2 AND NOT x.detalhe ? 'avisado_no_dia_parado' THEN
       acao := 'aviso';
       detalhe := ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, NULL)::text;
       RETURN NEXT;
