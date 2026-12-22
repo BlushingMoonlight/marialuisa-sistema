@@ -1,5 +1,5 @@
 {
-  "name": "33 - Avisos - Vigiar as rotinas do GitHub",
+  "name": "34 - Avisos - Vigiar as rotinas do GitHub",
   "active": true,
   "nodes": [
     {
@@ -12,7 +12,7 @@
         -240
       ],
       "parameters": {
-        "content": "## Vigiar as rotinas do GitHub (33)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
+        "content": "## Vigiar as rotinas do GitHub (34)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
         "height": 360,
         "width": 520
       }
@@ -204,7 +204,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(33::smallint, $1, $2);",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(34::smallint, $1, $2);",
         "options": {
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler as rodadas\",\"Separar as quatro rotinas\",\"Ver o que avisar\",\"Algum aviso?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }

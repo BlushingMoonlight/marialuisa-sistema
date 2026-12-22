@@ -1,14 +1,14 @@
 // Teste: o alarme do sistema por e-mail e WhatsApp, uma vez, e outra quando volta (DEC-536, trava 167). O 30 pergunta a rota
 // ao banco, manda pelos dois com o banco fora e conta, no "o número voltou", o que só foi por e-mail; o 01 avisa uma vez
-// que o banco caiu e uma que voltou; o 33 lê as rodadas do GitHub sem token e só passa quatro rotinas. Dados inventados.
+// que o banco caiu e uma que voltou; o 34 lê as rodadas do GitHub sem token e só passa quatro rotinas. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/alarmes.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-import { perigos, regrasDoGit, RODADAS_DO_33 } from '../../scripts/regras_n8n.mjs';
+import { perigos, regrasDoGit, RODADAS_DO_34 } from '../../scripts/regras_n8n.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => { const x = w.nodes.find(y => y.name === nome); assert.ok(x, 'sem o nó ' + nome); return x; };
 const liga = (w, de, saida = 0) => ((w.connections[de] || {}).main || [])[saida]?.map(c => c.node) || [];
 const mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: true });
-const w01 = ler('01 - Sistema - Falhas'), w30 = ler('30 - Avisos - Avisar o Jean'), w33 = ler('33 - Avisos - Vigiar as rotinas do GitHub');
+const w01 = ler('01 - Sistema - Falhas'), w30 = ler('30 - Avisos - Avisar o Jean'), w34 = ler('34 - Avisos - Vigiar as rotinas do GitHub');
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const aviso = (evento, detalhe = '', antes = {}) => new Function('$', '$input', no(w30, 'Montar o aviso').parameters.jsCode)(() => mk({ evento, missao_id: '', detalhe }), mk({ nome: '', ...antes }))[0].json.texto;
@@ -49,18 +49,18 @@ caso('o 01: o banco que caiu avisa uma vez, e uma quando volta; a falha do 30 va
   assert.equal(m.number, 'numero');
   assert.match(m.text, /^Deu uma falha no 30, .* no nó Montar o aviso\. .* aqui e por e-mail\.$/);
 });
-caso('o 33: a última rodada de cada rotina e desde quando falha, sem o que é de terceiro', () => {
+caso('o 34: a última rodada de cada rotina e desde quando falha, sem o que é de terceiro', () => {
   const r = (path, conclusion, h, head_branch = 'main') => ({ path: '.github/workflows/' + path, conclusion, head_branch, updated_at: `2026-12-22T${h}:00:00Z`, display_title: 'segredo', actor: { login: 'x' } });
-  const separar = j => JSON.parse(new Function('$input', no(w33, 'Separar as quatro rotinas').parameters.jsCode)(mk(j))[0].json.acoes);
+  const separar = j => JSON.parse(new Function('$input', no(w34, 'Separar as quatro rotinas').parameters.jsCode)(mk(j))[0].json.acoes);
   assert.deepEqual(separar({ workflow_runs: [r('vigiar.yml', 'failure', '12'), r('vigiar.yml', 'cancelled', '13'), r('vigiar.yml', 'failure', '11'), r('vigiar.yml', 'success', '10'), r('vigiar.yml', 'failure', '09'),
     r('backup.yml@refs/heads/main', 'success', '09'), r('publicar.yml', 'failure', '12', 'outro'), r('verificar.yml', 'failure', '12')] }),
   [{ nome: 'backup', ok: true, desde: '' }, { nome: 'vigiar', ok: false, desde: '2026-12-22T11:00:00Z' }]);
   for (const j of [{ error: 'x' }, {}, { workflow_runs: 'x' }]) assert.deepEqual(separar(j), []);
 });
-caso('o 33 só lê a lista das rodadas, sem credencial; qualquer outra coisa é recusada', () => {
-  assert.deepEqual(perigos(w33), []);
-  assert.equal(no(w33, 'Ler as rodadas').parameters.url, RODADAS_DO_33);
-  const com = f => { const w = structuredClone(w33); f(no(w, 'Ler as rodadas')); return perigos(w).some(p => /trava 167/.test(p)); };
+caso('o 34 só lê a lista das rodadas, sem credencial; qualquer outra coisa é recusada', () => {
+  assert.deepEqual(perigos(w34), []);
+  assert.equal(no(w34, 'Ler as rodadas').parameters.url, RODADAS_DO_34);
+  const com = f => { const w = structuredClone(w34); f(no(w, 'Ler as rodadas')); return perigos(w).some(p => /trava 167/.test(p)); };
   assert.ok(com(x => { x.parameters.method = 'POST'; }));
   assert.ok(com(x => { x.parameters.url = x.parameters.url.replace('/runs?', '/secrets?'); }));
   assert.ok(com(x => { x.credentials = { httpHeaderAuth: { id: 'x', name: 'Outra' } }; }));

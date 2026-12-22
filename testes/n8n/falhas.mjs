@@ -60,7 +60,7 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
 caso('a falha do próprio 30 vai direto por e-mail, sem passar pelo 30 nem pelo WhatsApp (DEC-402)', () => {
   const liga = (w, de, i = 0) => (w.connections[de]?.main[i] || []).map(x => x.node);
   assert.deepEqual(liga(w01, 'Decidir o aviso'), ['Avisar a falha?', 'Falha do 30?']);
-  assert.deepEqual(liga(w01, 'Falha do 30?'), ['Mandar por e-mail (falha do 30)']);
+  assert.deepEqual(liga(w01, 'Falha do 30?'), ['Mandar por e-mail (falha do 30)', 'Mandar pelo WhatsApp (falha do 30)']);
   assert.deepEqual(liga(w01, 'Falha do 30?', 1), []);
   assert.match(no(w01, 'Falha do 30?').parameters.conditions.conditions[0].leftValue, /\$json\.por_email === true/);
   const em = no(w01, 'Mandar por e-mail (falha do 30)');

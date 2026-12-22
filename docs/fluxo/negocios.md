@@ -100,6 +100,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -170,6 +171,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Aviso | Evento no 30 | Vai |
 | --- | --- | --- |
 | Lead novo | `lead_novo` | na hora |
+| Quem pediu contato no chat do site da AVX, e o e-mail que chega nas caixas da AVX (seção 3.28) | `chat_site_pedido`, `email_avx` | na hora; os e-mails com cara de golpe, propaganda ou automático, juntos, uma vez por dia |
 | Quem disse sim, quer fechar ou quer reunião | `lead`, `quer_fechar`, `reuniao`, `ficha_de_passagem`, `ficha_secretaria`, `orcamento_pedido` | na hora |
 | Pergunta de pessoa real sem resposta | `pergunta_ao_jean`, `precisa_do_jean`, `revisora_reteve`, `saida_retida`, `mensagem_depois_do_parecer`, `voltou_a_escrever`, `mensagem_de_fora`, `depois_da_missao`, `teto_de_respostas`, `recado`, `recado_urgente` | na hora |
 | Resposta retida | `resposta_retida` | na hora; no resumo quando o texto pronto ou a frase do roteiro já saiu no lugar, ou quando só um robô escreveu |
@@ -219,7 +221,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | O parecer que não saiu | `parecer_nao_saiu` | 40 | uma vez só |
 | Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
 | A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
-| A cópia do n8n, a publicação, o vigia ou a conferência do ar que falhou e não voltou em 45 minutos | `acao_falhou` | 33 (o GitHub manda o e-mail dele também) | `acao_voltou` |
+| A cópia do n8n, a publicação, o vigia ou a conferência do ar que falhou e não voltou em 45 minutos | `acao_falhou` | 34 (o GitHub manda o e-mail dele também) | `acao_voltou` |
 
 Fora da lista, no GitHub: os testes do dia e as conferências de PR não param serviço nenhum e continuam só no e-mail do GitHub.
 
@@ -2029,6 +2031,64 @@ flowchart TD
 - **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
   que serve a ela no Projeto; a conversa do WhatsApp não a lê.
 - **De quem:** a equipe da marca (o contato@ da RXSync ou o sac@ da AVX). Travas 9 e 25.
+
+### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
+servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+
+```mermaid
+flowchart TD
+  A[chega um e-mail numa caixa da AVX] --> B[o Resend guarda e avisa o 33]
+  B --> C{a assinatura do Resend confere?}
+  C -- não --> D[recusa, e nada fica]
+  C -- sim --> E{é da AVX, e não saiu dos domínios do Jean?}
+  E -- não --> D2[nada fica]
+  E -- sim --> F["guarda a caixa, o domínio e o tipo"]
+  F --> G{parece golpe, propaganda ou automático?}
+  G -- "não, ou é da caixa de privacidade" --> H["avisa o Jean em até 1 minuto,<br/>no máximo um aviso a cada 30 minutos"]
+  G -- sim --> I["junta no aviso do dia, a partir das 18h"]
+  H --> J[o Jean lê e responde no Resend]
+  I --> J
+```
+
+- **O que entra:** só o aviso do Resend (quem mandou, para quem, o assunto, o Message-ID e se tem anexo). O e-mail não é
+  aberto: ela não tem, nem ganha, chave para ler os e-mails.
+- **O que grava:** `ml.avx_emails`, com a caixa, o domínio de quem mandou, o tipo e se tem anexo, por 30 dias. O assunto e
+  o endereço servem só para decidir o tipo, na hora.
+- **Parece golpe, propaganda ou automático:** o e-mail sem Message-ID, o remetente automático (`no-reply` e parecidos), a
+  cobrança em inglês no assunto quando não é resposta, e o que vai às caixas que o site não publica (`info@`,
+  `contato@`). Boleto, fatura, cobrança, nota fiscal e vencido são palavras de cliente: sozinhas, avisam logo.
+- **O que não dá para ler** vira um aviso genérico, e nada dele vai ao log do banco. **A exceção ao "nada é descartado":**
+  o e-mail que sai dos domínios da casa não avisa, para não fazer laço; ele fica só no Resend.
+- **O que sai:** o aviso `email_avx`, pelo 30, no WhatsApp do Jean (ou no e-mail, com o número dela fora do ar). O "parar
+  tudo" não o para, porque ele não fala com ninguém de fora.
+- **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
+- **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
+
+**Como ligar** (uma vez, depois do Merge):
+
+1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
+   `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
+   conector, com o ok do Jean. O webhook da RXSync não muda.
+2. O Jean abre esse webhook no Resend e copia o **Signing secret** (começa com `whsec_`). Ele nunca passa pelo chat.
+3. No Dokploy, projeto **ml**, no terminal do contêiner do Postgres, o Jean entra no banco, sem guardar o histórico:
+
+   ```sh
+   psql -U "$POSTGRES_USER" -d ml -v HISTFILE=/dev/null
+   ```
+
+4. Cola, com o segredo no lugar de `COLE_AQUI`. A resposta é "Pronto: segredo guardado e avx.email ligado.":
+
+   ```sql
+   SELECT ml.avx_email_guardar_segredo('COLE_AQUI');
+   ```
+
+5. Para testar: mandar um e-mail ao `sac@` de um endereço que não seja dos domínios do Jean. O aviso chega em 1 minuto.
+
+O e-mail que chega entre os passos 1 e 4 não se perde: sem o segredo, o 33 pede que o Resend tente de novo. *Se não der
+certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada entrega: 401 é o segredo errado (refazer o
+2 e o 4), 503 é o segredo que falta. *Para trocar o segredo*, os passos 2 a 4 de novo.
 
 ## Mensagens do Jean
 

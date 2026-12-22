@@ -2,7 +2,7 @@
 -- a falha técnica que se resolve sozinha fica só no registro técnico (DEC-536, trava 167; decisão do Jean em 22/12/2026).
 --
 -- Quem usa: o 30 ("Ler o nome da missão", ml.alarmes_da_volta, e "Ver o canal", ml.rota_do_aviso), o 01 (de hora em hora,
---   ml.alarmes_que_voltaram) e o 33 (ml.vigiar_acoes, as rotinas do GitHub).
+--   ml.alarmes_que_voltaram) e o 34 (ml.vigiar_acoes, as rotinas do GitHub).
 -- Pode rodar de novo: sim (CREATE TABLE IF NOT EXISTS, CREATE OR REPLACE; o acerto do fim só grava o que falta).
 -- O que é:
 --   - ml.alarmes: cada alarme aberto, para avisar uma vez e dizer quando voltou.
@@ -173,7 +173,7 @@ AS $fn$
                     AND NOT EXISTS (SELECT 1 FROM ml.alarmes a WHERE a.chave = 'acao:' || x.nome AND a.voltou_em IS NULL)
              ELSE false END;
 $fn$;
-COMMENT ON FUNCTION ml.vigiar_acoes(jsonb) IS 'Workflow 33 (DEC-536): a cópia, a publicação, o vigia e a conferência do ar que falharam e não voltaram sozinhas em 45 minutos, e as que voltaram depois de avisadas.';
+COMMENT ON FUNCTION ml.vigiar_acoes(jsonb) IS 'Workflow 34 (DEC-536): a cópia, a publicação, o vigia e a conferência do ar que falharam e não voltaram sozinhas em 45 minutos, e as que voltaram depois de avisadas.';
 
 -- ---------- 6. O que já estava parado no Merge ----------
 INSERT INTO ml.alarmes (chave, evento) SELECT 'numero', 'numero_caiu' FROM ml.estado_geral WHERE id AND NOT numero_no_ar AND numero_conferido_em IS NOT NULL ON CONFLICT DO NOTHING;
