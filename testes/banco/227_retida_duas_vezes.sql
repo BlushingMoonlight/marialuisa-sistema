@@ -46,13 +46,13 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND r->>'orientacao' <> '', 'o pedir responder: ' || r::text;
 
   -- 3. A espera das 2 horas: antes das 2 horas, nada; depois, uma vez.
-  ASSERT ml.esperas_das_retidas() = 0, 'antes das 2 horas';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'antes das 2 horas';
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = esc;
-  n := ml.esperas_das_retidas();
+  n := jsonb_array_length(ml.retidas_para_lembrar());
   ASSERT n = 1, 'depois das 2 horas: ' || n;
-  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND estado = 'na_fila'
-                   AND texto IN ('Vou confirmar essa informação e retorno em seguida.', 'Permita-me confirmar e já retorno.', 'Vou verificar com cuidado e volto a falar com você.')), 'a espera formal da AVX na fila';
-  ASSERT ml.esperas_das_retidas() = 0, 'uma vez só';
+  -- À pessoa, nada horas depois (DEC-517): quem é lembrado é o Jean.
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND estado = 'na_fila'), 'nada na fila';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'uma vez só';
 
   -- 4. O soltar: a última retida na fila (a espera sai da fila), e a escalada usada.
   r := ml.soltar_resposta_retida(esc);
@@ -82,29 +82,27 @@ BEGIN
   ez := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours' WHERE id = ez;
   UPDATE ml.missoes SET janela = fora WHERE id = m;
-  ASSERT ml.esperas_das_retidas() = 0, 'fora da janela da missão';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'fora da janela da missão';
   UPDATE ml.missoes SET janela = NULL WHERE id = m;
   UPDATE ml.contatos SET horario_atendimento = fora WHERE id = kz;
-  ASSERT ml.esperas_das_retidas() = 0, 'fora do horário do contato';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'fora do horário do contato';
   UPDATE ml.contatos SET horario_atendimento = NULL WHERE id = kz;
   UPDATE ml.contatos SET estado = 'saiu' WHERE id = kz;
-  ASSERT ml.esperas_das_retidas() = 0, 'o contato saiu';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'o contato saiu';
   UPDATE ml.contatos SET estado = 'respondeu' WHERE id = kz;
   INSERT INTO ml.bloqueios (numero_hmac) VALUES (repeat('f', 64));
-  ASSERT ml.esperas_das_retidas() = 0, 'bloqueado';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'bloqueado';
   DELETE FROM ml.bloqueios WHERE numero_hmac = repeat('f', 64);
   UPDATE ml.contatos SET esquecido_em = now() WHERE id = kz;
-  ASSERT ml.esperas_das_retidas() = 0, 'esquecido';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'esquecido';
   UPDATE ml.contatos SET esquecido_em = NULL WHERE id = kz;
   ASSERT (SELECT espera_em IS NULL FROM ml.escaladas WHERE id = ez), 'nenhum caso marcou a espera';
-  -- Já saiu uma espera hoje: nada sai, e a escalada fica marcada (não tenta de novo).
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em)
-  VALUES (kz, repeat('f', 64), 'saida', 'Permita-me confirmar e já retorno.', 'enviada', now());
-  ASSERT ml.esperas_das_retidas() = 0, 'a espera já saiu hoje';
+  -- Depois, o Jean é lembrado, e a escalada fica marcada (não tenta de novo).
+  r := ml.retidas_para_lembrar();
+  ASSERT jsonb_array_length(r) = 1 AND r->0->>'evento' = 'resposta_retida' AND ((r->0->>'detalhe')::jsonb->>'lembrete')::boolean, 'o lembrete ao Jean: ' || r::text;
   ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = ez), 'marcada';
-  DELETE FROM ml.mensagens WHERE contato_id = kz AND direcao = 'saida';
   -- espera_em já gravada: não sai de novo.
-  ASSERT ml.esperas_das_retidas() = 0, 'espera_em já gravada';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'espera_em já gravada';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = kz AND direcao = 'saida'), 'nada na fila de quem não podia';
 
   -- 7. Na retida da prospecção, o "libera" também vai à Maria (nunca literal); fora dela, literal como antes.

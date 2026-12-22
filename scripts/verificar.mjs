@@ -119,8 +119,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
     // 11/12/2026: as faixas das sessões em paralelo, até a DEC-394 (esta: a DEC-390 a 394).
     ...Array.from({ length: 20 }, (_, i) => 375 + i),
-    // A DEC-413 ficou sem uso: o PR da Q-150 (#225) passou para a DEC-436 (15/12/2026), que fica reservada enquanto ele
-    // não entra (a DEC-437 é do PR seguinte).
+    // A DEC-413 e a DEC-436 ficaram sem uso: o PR da Q-150 (#225) passou para a DEC-503 (19/12/2026).
     413, 436,
     // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX, com o sql/222 a 224 e as travas 138 a 141), enquanto
     // os PRs delas não entram; a DEC-465 (a indicação pelo Jean, sql/221) e a 466 (o conserto do 21) entraram antes.
@@ -132,11 +131,11 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
     // 482, a 484, a 485, a 487 a 492).
     483, 486,
-    // 21/12/2026: a DEC-503 é do #225, a DEC-506, do #322, e a DEC-509, do #324, abertos, enquanto
+    // 21/12/2026: a DEC-506 é do #322, a DEC-509, do #324, e a DEC-do #325, abertos, enquanto
     // eles não entram (a DEC-507 é a do PR automático das respostas oficiais e a DEC-508, a da geração 5.6).
-    503, 506, 509,
-    // 22/12/2026: a DEC-516 (sql/265) e a DEC-517 (sql/266) são de PRs em andamento, enquanto eles não entram.
-    516, 517]);
+    506, 509,
+    // 22/12/2026: a DEC-520 a 530 são dos PRs abertos no mesmo dia, enquanto eles não entram.
+    520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

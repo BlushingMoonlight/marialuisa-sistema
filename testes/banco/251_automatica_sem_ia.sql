@@ -66,14 +66,14 @@ BEGIN
   ASSERT ml.mensagem_automatica(e1) IS NULL, 'o texto pronto sem a hora contou como automático';
   INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase, retida_em)
   VALUES (k2, e1, 'perguntar', 'retida', 'Uma resposta que não passou na conferência.', now() - interval '3 hours') RETURNING id INTO esc;
-  ASSERT ml.esperas_das_retidas() = 1, 'a espera não saiu para a pessoa sem a hora';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 1, 'a espera não saiu para a pessoa sem a hora';
   -- Na hora (a abertura 1 minuto antes) e sem sinal de pessoa: automática, sem espera.
   DELETE FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida' AND estado = 'na_fila';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
   VALUES (k2, h2, 'saida', 'Outra inventada.', 'enviada', now() - interval '3 hours 1 minute', now() - interval '3 hours 1 minute');
   ASSERT ml.mensagem_automatica(e1) = 'ausencia', 'o texto pronto na hora não contou';
   UPDATE ml.escaladas SET espera_em = NULL WHERE id = esc;
-  ASSERT ml.esperas_das_retidas() = 0, 'a espera saiu para a automática na hora';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'a espera saiu para a automática na hora';
   -- Na hora, com sinal de pessoa no texto: a espera sai.
   UPDATE ml.mensagens SET texto = 'Recebemos sua mensagem sim.' WHERE id = e1;
   UPDATE ml.escaladas SET espera_em = NULL WHERE id = esc;
