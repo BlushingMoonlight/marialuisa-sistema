@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De 20 em 20 segundos,** a `ml.falhas_para_avisar` junta as falhas que podem ter deixado alguém para trás, e as que voltaram, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo. A `ml.registrar_falha` já as põe nessa fila, sem passar pelo 30.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De 20 em 20 segundos,** a `ml.falhas_para_avisar` junta as falhas que podem ter deixado alguém para trás, e as que voltaram, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo. A `ml.registrar_falha` já as põe nessa fila, sem passar pelo 30.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). E a conversa vencida do chat do site da AVX (ml.chat_site_limpar, DEC-547). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).",
         "height": 260,
         "width": 420
       }
@@ -294,6 +294,28 @@
       "parameters": {
         "operation": "executeQuery",
         "query": "-- A foto que ficou mais de 3 minutos esperando a resposta (a IA que falhou, a execução que caiu) sai (DEC-168).\nSELECT ml.apagar_fotos_velhas() AS apagadas;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "70ad0946-86a7-599f-9df9-08bf6ba6cfb9",
+      "name": "Apagar as conversas vencidas do site",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        760
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O chat do site da AVX (DEC-547, travas 136 e 147): a conversa sem contato sai em até 25 horas depois da última mensagem, e o\n-- hash do endereço, de toda conversa, também. O 02 roda a mesma função de madrugada, com alarme se ela falhar.\nSELECT ml.chat_site_limpar() AS resultado;",
         "options": {}
       },
       "credentials": {
@@ -647,6 +669,11 @@
           },
           {
             "node": "Perguntar ao banco",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Apagar as conversas vencidas do site",
             "type": "main",
             "index": 0
           }

@@ -33,6 +33,16 @@ assert.match(pedido.regras, /\[contato recebido\].*a equipe da AVX vai falar com
 assert.ok(!/modo/.test(no('Montar o contato').jsCode), 'o contato passou a depender do modo');
 console.log('✅ o contato deixado na demonstração segue o caminho do chat, e o mordomo confirma');
 
+// A limpeza de hora em hora (DEC-547): no gatilho que o 01 já tem, e a de madrugada do 02 continua, com o alarme dela.
+const ler = f => JSON.parse(fs.readFileSync(new URL('../../n8n/' + f, import.meta.url), 'utf8'));
+const w01 = ler('01 - Sistema - Falhas.json'), w02 = ler('02 - Sistema - Limpeza.json');
+const hora = w01.nodes.find(x => x.name === 'De hora em hora').parameters.rule.interval[0];
+assert.equal(hora.field, 'hours'); assert.equal(hora.hoursInterval, 1);
+assert.ok(w01.connections['De hora em hora'].main[0].some(x => x.node === 'Apagar as conversas vencidas do site'));
+assert.match(w01.nodes.find(x => x.name === 'Apagar as conversas vencidas do site').parameters.query, /SELECT ml\.chat_site_limpar\(\)/);
+assert.ok(w02.nodes.some(x => /ml\.chat_site_limpar\(\)/.test((x.parameters || {}).query || '')) && w02.settings.errorWorkflow);
+console.log('✅ a conversa vencida do site sai de hora em hora');
+
 const acoes = Array.from({ length: 14 }, (_, k) => ({ tipo: 'luz', comodo: 'sala', valor: k }));
 const resposta = new Function('$', '$input', no('Ver a resposta').jsCode)(() => ({ first: () => ({ json: { conversa: 'c1', mensagem: '2', modo: 'mordomo', comodos: ['sala'], cenas: [] } }) }),
   { first: () => ({ json: { ok: true, r: { fala: 'Pronto.', acoes }, custo_reais: 0.01 } }) })[0].json;

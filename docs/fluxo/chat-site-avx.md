@@ -122,7 +122,7 @@ não sai, e o site recebe só o código. No site, a fala entra só como texto.
 - **Entre páginas:** o site guarda só o id da conversa e as últimas mensagens para redesenhar, na memória da sessão do
   navegador; fechou o site, some. Na volta, conversa nova.
 - **No n8n (a fonte da verdade):** a conversa vive até 6 horas (como o mini teste da RXSync). Sem contato, ela é
-  apagada 24 horas depois da última mensagem. Com contato, ela fica ligada à pessoa na marca AVX, como texto
+  apagada 24 horas depois da última mensagem, na limpeza de hora em hora (em até 25 horas, DEC-547). Com contato, ela fica ligada à pessoa na marca AVX, como texto
   de terceiro, e segue o prazo de guarda de sempre (DEC-456); onde e como, na seção 4.1 (DEC-504, construída pela
   DEC-506, `sql/255`).
 - **O "esquecer" e o "pare"** valem como em qualquer conversa da marca, a partir do contato.
@@ -243,7 +243,7 @@ que a mesma pessoa seja contato da RXSync ou da secretária.
 - O CRM (a etapa, o "conversando", os 6 meses da última conversa) conta como hoje: o evento do contato conta como o
   envio pelo site; as mensagens do site não contam como conversa.
 - O resumo do dia lê a `ml.chat_site_dia`, só números por dia: guardar a conversa não muda a conta. Os limites do chat
-  (8 conversas por endereço, 3 por contato, 300 no dia) seguem contados em 24 horas, e os hashes saem nesse prazo.
+  (8 conversas por endereço, 3 por contato, 300 no dia) seguem contados em 24 horas, e os hashes saem nesse prazo, na mesma limpeza.
 - A verba: o bloco do site vai no mesmo pedido do 21, dentro do teto de sempre (trava 62).
 
 **Sem contato** (como hoje): a conversa inteira sai 24 horas depois da última mensagem; nada é guardado e nada vai ao
