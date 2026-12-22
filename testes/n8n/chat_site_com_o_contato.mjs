@@ -56,6 +56,9 @@ const duv = aviso({ apelido: 'c-1a2b3c4d', tipo: 'duvida', frase: 'não me mande
 assert.ok(/Segurei a conversa/.test(duv) && /retomar/.test(duv) && duv.includes('c-1a2b3c4d'), duv);
 const amb = aviso({ apelido: 'c-1a2b3c4d', tipo: 'ambiguo', frase: 'pare de ligar' });
 assert.ok(/casa de exemplo ou para a equipe/.test(amb) && /Não segurei a conversa/.test(amb) && amb.includes('"pare de ligar"'), amb);
+// O pedido sobre os dados pessoais (DEC-554): o aviso diz que é da LGPD, o prazo, e que quem apaga é ele.
+const dad = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados', frase: 'não usem meu número' });
+assert.ok(/dados pessoais \(LGPD\)/.test(dad) && /15 dias/.test(dad) && /Segurei a conversa/.test(dad) && /esquecer esse contato/.test(dad) && dad.includes('"não usem meu número"'), dad);
 console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');
 
 // 4. A segunda leitura: o campo no esquema da mesma chamada, só da lista fechada, e a fala que sai é a que o banco devolveu.
@@ -65,6 +68,7 @@ const esq = JSON.parse(comIa.esquema);
 assert.deepEqual(esq.required, ['fala', 'sobre_chamar']);
 assert.deepEqual(esq.properties.sobre_chamar.enum, ['nenhum', 'parar', 'preferencia', 'duvida']);
 assert.match(comIa.regras, /ÚLTIMA mensagem/);
+assert.match(comIa.regras, /não usem ou apaguem o contato ou os dados dela \(a pergunta sobre o uso dos dados é "nenhum"\)/);
 const ver = no(w98, 'Ver a resposta').parameters.jsCode;
 const leu = (modo, x) => new Function('$', '$input', ver)(() => ({ first: () => ({ json: { modo } }) }), { first: () => ({ json: x }) })[0].json.sobre_chamar;
 assert.equal(leu('maria', { ok: true, r: { fala: 'a', sobre_chamar: 'parar' } }), 'parar');
