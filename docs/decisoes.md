@@ -31,6 +31,29 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
 - **Desligado** até o Jean guardar o segredo do webhook no banco, o que liga o `avx.email`: um passo só dele, e o segredo
   não passa pelo n8n, pelo GitHub nem pelo chat.
 
+## DEC-528 — A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta
+
+22/12/2026. Pedido do Jean, depois de uma nota do CRM que parecia o site afirmando uma integração que não existe. `sql/277`;
+trava 97 (a nota) e o fato da agenda da DEC-516; teste `testes/banco/277_nota_do_chat_e_agenda.sql`. **Muda em parte a DEC-513**
+(o texto da nota)**, a DEC-516** (o "pode dizer" das missões abertas) **e a DEC-245** (a API oficial).
+
+- **De onde veio a frase:** da própria visitante, no campo da dúvida do chat do site da RXSync. Era uma pergunta. Esse chat não
+  tem IA: guarda a dúvida e a entrega à Maria. A nota levava só "No chat do site: " e as 100 primeiras letras, sem aspas; o
+  fim, com o ponto de interrogação, ficou de fora, e a pergunta virou uma afirmação sem dono.
+- **A nota nova** (`ml.nota_do_chat`): "Perguntou no chat do site: “...”" quando a dúvida tem "?", e "Escreveu no chat do site:
+  “...”" nas outras, sempre entre aspas e com "…" quando foi cortada. As que já existiam ficam no mesmo formato.
+- **O fato da agenda:** o Google Agenda nunca conectou direto na RXSync; o único adaptador é o do Reservio. A frase errada
+  nasceu no manual daqui em 03/12/2026 (DEC-194), foi ao conhecimento da RXSync em 05/12/2026, saiu de lá em 10/12/2026 e
+  daqui na DEC-516, mas ficou no "pode dizer" das missões, com "conecta" no lugar de "se conecta", e era repetida nas
+  novas. Agora a missão da RXSync que nasce, ou que não acabou, sai com o fato certo; só essa frase muda (o gatilho
+  `pode_dizer_agenda_certa`). A pergunta, a negação, o resto do briefing e a missão encerrada ficam como estavam.
+- **A API oficial e o iClinic:** o Jean aprovou os dois textos em 22/12/2026, às 11h58, e eles entram no manual como estão:
+  "A conexão é por QR Code, como no WhatsApp Web, e as conversas continuam no celular da clínica. Não é pela API oficial do
+  WhatsApp." e "Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou
+  marca na agenda da RXSync." **Muda em parte a DEC-245:** o fato da conexão pode ser dito a quem pergunta. Bloqueio, Meta,
+  banimento e risco do número continuam fora da conversa, também para tranquilizar.
+- **Nada é enviado, solto nem despausado** por este PR.
+
 ## DEC-527 — O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto
 
 22/12/2026. Pedido do Jean. `sql/276`; trava 160; workflows 61 e 30; os manuais `negocio_rxsync.md`, `negocio_avx.md`,
@@ -53,6 +76,7 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
 - **O e-mail:** no WhatsApp quem manda é a equipe. O Jean recebe quem é, o endereço que a pessoa passou e um texto pronto; o
   e-mail só sai pelo Projeto, com o "pode" dele (DEC-520). O endereço corrigido pela pessoa avisa de novo, com o certo.
 - **Vale do Merge em diante:** as conversas antigas não são relidas.
+
 
 ## DEC-526 — A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele
 
@@ -6163,7 +6187,8 @@ plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o 
 
 04/12/2026. Decisão do Jean na retomada dos cadastros que pararam no meio no site do RXSync, aplicada no manual do
 RXSync (`manuais/negocio_rxsync.md`, DEC-092):
-- **O número do WhatsApp nunca entra na conversa:** nada de bloqueio, Meta, banimento ou risco, nem para tranquilizar.
+- **O número do WhatsApp nunca entra na conversa** (mudada em parte pela DEC-528: se perguntarem, ela diz que a conexão não
+  é pela API oficial)**:** nada de bloqueio, Meta, banimento ou risco, nem para tranquilizar.
   Se perguntarem, a assistente responde quem escreve para a clínica, no tom da recepção, e o Jean acompanha tudo.
 - **A Implantação completa** (999, opcional) é cobrada junto com a primeira mensalidade e é oferecida a quem tem pouco
   tempo ou prefere receber tudo pronto; a clínica só faz o cadastro inicial e responde às perguntas.
