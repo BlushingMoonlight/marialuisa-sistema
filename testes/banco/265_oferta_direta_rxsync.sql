@@ -11,9 +11,9 @@ BEGIN
   PERFORM ml.publicar_manual('prospeccao', 'Manual de teste.', repeat('a', 40));
   FOREACH nome IN ARRAY ARRAY['clínicas odontológicas', 'profissionais de saúde que atendem sozinhos'] LOOP
     INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b, objecoes) VALUES ('rxsync', nome, 1,
-      'Oi! Pergunta velha A de ' || nome || '?', 'Olá! Pergunta velha B de ' || nome || '?', 'Repetir a pergunta de outro jeito.') RETURNING id INTO ro;
-    INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel, papel_negocio, negocio, roteiro_id)
-    VALUES (CASE WHEN nome LIKE 'cl%' THEN 'em_andamento' ELSE 'pausada' END, 'Teste 265', nome, 'RXSync', false, 'rxsync', 'prospeccao', 4, 'rxsync', ro)
+      'Oi! Pergunta velha A de ' || nome || '?', 'Olá! Pergunta velha B de ' || nome || '?', 'Repetir a pergunta de outro jeito. Se perguntarem da agenda, ela conecta no Google Agenda e no Reservio. Preço só o da tabela.') RETURNING id INTO ro;
+    INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, marca, papel, papel_negocio, negocio, roteiro_id, pode_dizer)
+    VALUES (CASE WHEN nome LIKE 'cl%' THEN 'em_andamento' ELSE 'pausada' END, 'Teste 265', nome, 'RXSync', false, 'rxsync', 'prospeccao', 4, 'rxsync', ro, ARRAY['7 dias grátis', 'integra com Google Agenda'])
     RETURNING id INTO mt;
     INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (mt, 'primeiro', true) RETURNING id INTO lt;
     -- 1 já recebeu; 2 e 3 na fila; 4 e 5 seguradas uma a uma; 6 retida; 7 envio incerto; 8 indicada pela empresa; 9 do site.
@@ -97,6 +97,16 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.contatos_medidos(f, NULL)) = 0, 'a conta mistura a abertura velha';
   SELECT x INTO r FROM jsonb_array_elements(ml.totais_das_frentes()) x WHERE (x->>'frente')::bigint = f;
   ASSERT (r->>'contatos')::int = 1 AND (r->'abertura_nova'->>'contatos')::int = 0, 'os totais: ' || r::text;
+
+  -- O fato da agenda: nenhum roteiro nem missão aberta da RXSync diz que o Google conecta; o resto do texto fica.
+  ASSERT (SELECT bool_and(objecoes LIKE '%Só o Reservio conecta direto com a assistente. Do Google Agenda%' AND objecoes !~* '(conecta|integra) (n?o|com o) google')
+          FROM ml.roteiros WHERE negocio = 'rxsync' AND nicho IN ('clínicas odontológicas', 'profissionais de saúde que atendem sozinhos')), 'um roteiro com o Google conectado';
+  ASSERT (SELECT bool_and(objecoes LIKE 'Repetir a pergunta de outro jeito. Só o Reservio%por um arquivo, sem ligar a conta. Preço só o da tabela.') FROM ml.roteiros WHERE versao = 1 AND nicho LIKE 'cl%'), 'a frase velha no lugar errado';
+  ASSERT (SELECT bool_and(pode_dizer[1] = '7 dias grátis' AND pode_dizer[2] LIKE 'Só o Reservio conecta direto%') FROM ml.missoes WHERE objetivo = 'Teste 265'), 'o pode dizer';
+  ASSERT ml.corrigir_agenda_do_google('O Google Agenda não se conecta. Traga por arquivo .ics do Outlook') = 'O Google Agenda não se conecta. Traga por arquivo .ics do Outlook', 'mexeu na frase certa';
+  -- "Da RXSync" e "da AVX", com e sem o artigo na missão.
+  ASSERT ml.de_quem('RXSync') = 'da RXSync' AND ml.de_quem('a RXSync') = 'da RXSync' AND ml.de_quem('AVX') = 'da AVX'
+     AND ml.de_quem('o Jean') = 'do Jean' AND ml.de_quem('Padaria Exemplo') = 'de Padaria Exemplo', 'o artigo da marca';
 
   -- Os outros roteiros continuam esperando sair (trava 126).
   INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a) VALUES ('rxsync', 'clínicas odontológicas', 3, 'Oi! Outra pergunta inventada?');

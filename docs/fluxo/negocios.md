@@ -654,8 +654,9 @@ travessão) e passa a conferência de saída e a de venda (o nome do Jean para f
 **Quem escreve e fica sem resposta (DEC-419, DEC-420, trava 127):** a mensagem "sem resposta da IA" (a IA que falhou,
 a missão pausada) e a do contato pausado ou da conversa segurada viram, em até um minuto, o aviso "Uma mensagem ficou
 sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar ("e a resposta" quando ela sai
-literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora, fora da empresa de agentes (que tem os
-alarmes dela) e sem repetir o aviso da escalada. O
+literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora e sem repetir o aviso da escalada. Na
+empresa de agentes (DEC-518), o aviso sai quando a conversa, o contato, a missão ou a frente está parada; o erro da IA e
+a mensagem automática, não. O
 aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a conversa está parada.
 
 | Passo | Lê | Grava |

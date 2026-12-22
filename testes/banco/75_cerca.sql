@@ -62,9 +62,10 @@ BEGIN
 
   -- Pausar e retomar seguem a cerca.
   ASSERT (ml.bora_trabalhar('{"acao": "pausar"}')->>'ok')::boolean, 'pausar';
-  ASSERT (SELECT estado = 'pausada' AND pausada_pela = 'cerca' FROM ml.missoes WHERE id = m), 'a pausa não pausou a missão';
+  -- Pausada pelo Jean, a missão segue só para responder (DEC-518, trava 153; o teste 267).
+  ASSERT (SELECT estado = 'em_andamento' AND pausada_pela = 'cerca' FROM ml.missoes WHERE id = m), 'a pausa não segurou a missão';
   ASSERT (ml.bora_trabalhar('{"acao": "retomar"}')->>'ok')::boolean, 'retomar';
-  ASSERT (SELECT estado FROM ml.missoes WHERE id = m) = 'em_andamento', 'a volta não retomou a missão';
+  ASSERT (SELECT estado = 'em_andamento' AND pausada_pela IS NULL FROM ml.missoes WHERE id = m), 'a volta não retomou a missão';
 
   -- O freio: 3 pedidos para sair entre os últimos 50 contatos que receberam mensagem (trava 61).
   FOR k IN SELECT id FROM ml.contatos WHERE missao_id = m ORDER BY id LOOP

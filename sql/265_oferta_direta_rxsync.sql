@@ -1,6 +1,6 @@
 -- 265_oferta_direta_rxsync.sql — A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e
 -- psicólogas, valendo já, e a resposta que explica e oferece o teste (DEC-516, trava 151; muda em parte a trava 126).
--- Quem usa: o 78 (a ml.lote_do_dia, pela ml.abertura_do_nicho), o 74, o 76 e o 83 (a ml.abertura_vale, a
+-- Quem usa: o 20 (a ml.de_quem), o 04 (a ml.conferir_troca), o 78 (a ml.lote_do_dia, pela ml.abertura_do_nicho), o 74, o 76 e o 83 (a ml.abertura_vale, a
 --   ml.totais_das_frentes e a ml.contatos_medidos), o 10 (a ml.guardar_roteiro reconhece a versão), o 21 (a
 --   ml.oferta_direta_da_conversa) e o 24 (a regra nao_vende_cedo).
 -- Pode rodar de novo: sim (ADD COLUMN IF NOT EXISTS, CREATE OR REPLACE, UPDATE pelo nome da regra; a versão nova do
@@ -15,7 +15,11 @@
 --      objeções respondidas com fato e as frases por momento; as prospecções abertas passam a responder por ela;
 --   4. as aberturas antigas dos dois nichos que ainda não saíram ficam com o texto novo, metade A e metade B;
 --   5. a regra nao_vende_cedo da Revisora não vale na prospecção fria da RXSync;
---   6. a conta da Analista e os totais da Diretora separam quem recebeu a abertura nova.
+--   6. a conta da Analista e os totais da Diretora separam quem recebeu a abertura nova;
+--   7. o fato da agenda: só o Reservio conecta direto. A frase que dizia que o Google Agenda conecta é trocada nos roteiros
+--      e nas missões da RXSync que não acabaram;
+--   8. a resposta fixa diz "da RXSync" e "da AVX", também quando a missão traz só o nome;
+--   9. a troca do número não avisa a prospecção que a cerca pausada segura (DEC-518).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -227,12 +231,12 @@ BEGIN
 O que é isso, como funciona. Uma assistente virtual da RXSync que responde o WhatsApp do consultório enquanto a pessoa atende, à noite e nos picos, passa valor e horário, marca na agenda e encaminha à equipe do consultório o que for clínico. Oferecer o teste.
 Qual site. É o rxsync.com.br, e o teste começa em https://rxsync.com.br/contratar.html
 Quanto custa. O Essencial é R$ 299 por mês, sem fidelidade, depois de 7 dias grátis sem cartão. Oferecer o teste.
-Como fica a agenda. A agenda vem pronta no painel. Com o Google Agenda ou o Reservio, a assistente se conecta direto. Com outro sistema que tenha página de agendamento, ela manda ao paciente o link da própria clínica.
+Como fica a agenda. A agenda da RXSync vem em todos os planos, e a assistente marca nela. Só o Reservio conecta direto com a assistente. Do Google Agenda, do Outlook ou do Calendário do Mac dá para trazer a agenda por um arquivo, sem ligar a conta. Com outro sistema que tenha página de agendamento, ela manda ao paciente o link da própria clínica.
 Já uso outro sistema. Não precisa trocar. Dizer como a assistente trabalha com ele, pelo que está em agenda. Se já usa outra assistente de WhatsApp, dizer que dá para comparar nos 7 dias grátis, sem falar mal da outra.
 Já tenho secretária. A assistente não tira o lugar dela, cuida do que chega fora do horário e quando a recepção está ocupada, e a recepção acompanha tudo e assume qualquer conversa quando quiser.
-É robô? Se a pergunta é sobre a assistente, é uma assistente virtual, uma IA, que responde no jeito da recepção e passa para a equipe o que for clínico. Se é sobre quem escreve, dizer que é uma assistente virtual, uma IA, da RXSync, e seguir.
+É robô? Se a pergunta é sobre a assistente, é uma assistente virtual, uma IA, que se apresenta assim ao paciente e passa para a equipe o que for clínico. Se é sobre quem escreve, dizer que é uma assistente virtual, uma IA, da RXSync, e seguir.
 Não tenho tempo. A Maria ajuda a configurar por ali mesmo. Quem prefere receber tudo pronto tem a implantação completa, opcional, R$ 999 uma vez só.
-Manda informação. Dizer o que é e o que resolve em duas frases e mandar o link https://rxsync.com.br/contratar.html, que tem o teste grátis e os preços.
+Manda informação. Dizer o que é e o que resolve em duas frases e mandar o link https://rxsync.com.br/contratar.html, em que a pessoa cria a conta do teste grátis. Os planos e os preços estão no rxsync.com.br
 Não tenho interesse. Agradecer, deixar a porta aberta e parar, sem nenhuma pergunta.',
       'Quando a pessoa topar o teste, pedir o link, perguntar como começa ou pedir para falar com a equipe; também quando pedir desconto ou qualquer coisa fora da tabela. Chamar é só o aviso, a conversa segue.',
       ant.pesquisa, 'a oferta direta no lugar da pergunta, 47 receberam e nenhum se interessou (DEC-516)',
@@ -275,3 +279,111 @@ Não tenho interesse. Agradecer, deixar a porta aberta e parar, sem nenhuma perg
   END LOOP;
 END
 $do$;
+
+-- ---------- 7. O fato da agenda: só o Reservio conecta direto ----------
+-- A frase que diz ou sugere que o Google Agenda, o Outlook ou o Calendário do Mac se conectam vira o fato certo. A que já
+-- fala do arquivo ou diz que não conecta fica.
+CREATE OR REPLACE FUNCTION ml.corrigir_agenda_do_google(p_texto text)
+RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE t text := p_texto; f text; v_ja boolean := false;
+  CERTA constant text := 'Só o Reservio conecta direto com a assistente. Do Google Agenda, do Outlook ou do Calendário do Mac dá para trazer a agenda por um arquivo, sem ligar a conta';
+BEGIN
+  IF t IS NULL OR t !~* '(google agenda|agenda d[ao] google|google calendar|outlook|calend[aá]rio do (mac|iphone))' THEN RETURN t; END IF;
+  FOR f IN SELECT btrim(x[1], E' \t,;') FROM regexp_matches(t, '[^.!?;\n]+', 'g') x LOOP
+    CONTINUE WHEN f !~* '(google agenda|agenda d[ao] google|google calendar|outlook|calend[aá]rio do (mac|iphone))'
+               OR f ~* '(arquivo|\mics\M|import|export|n[aã]o (se )?(conecta|integra|liga))';
+    t := replace(t, f, CASE WHEN v_ja THEN 'A agenda da RXSync vem em todos os planos' ELSE CERTA END);
+    v_ja := true;
+  END LOOP;
+  RETURN t;
+END
+$fn$;
+COMMENT ON FUNCTION ml.corrigir_agenda_do_google(text) IS 'Troca a frase que diz que o Google Agenda, o Outlook ou o Calendário do Mac se conectam pelo fato certo: só o Reservio conecta direto; os outros entram por arquivo (DEC-516).';
+REVOKE ALL ON FUNCTION ml.corrigir_agenda_do_google(text) FROM PUBLIC;
+
+UPDATE ml.roteiros SET objecoes = ml.corrigir_agenda_do_google(objecoes)
+WHERE negocio = 'rxsync' AND objecoes IS DISTINCT FROM ml.corrigir_agenda_do_google(objecoes);
+UPDATE ml.missoes mi SET objetivo = left(ml.corrigir_agenda_do_google(mi.objetivo), 2000),
+  pode_dizer = ARRAY(SELECT ml.corrigir_agenda_do_google(x) FROM unnest(mi.pode_dizer) WITH ORDINALITY u(x, o) ORDER BY o)
+WHERE mi.estado <> 'encerrada' AND (mi.negocio = 'rxsync' OR mi.marca = 'rxsync')
+  AND (mi.objetivo IS DISTINCT FROM ml.corrigir_agenda_do_google(mi.objetivo)
+       OR EXISTS (SELECT 1 FROM unnest(mi.pode_dizer) x WHERE x IS DISTINCT FROM ml.corrigir_agenda_do_google(x)));
+
+-- ---------- 8. "Da RXSync" e "da AVX" ----------
+-- A do sql/031, com as duas marcas no feminino também sem o artigo na missão.
+CREATE OR REPLACE FUNCTION ml.de_quem(p_nome text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE WHEN p_nome ~* '^a ' THEN 'da ' || substr(p_nome, 3) WHEN p_nome ~* '^o ' THEN 'do ' || substr(p_nome, 3)
+              WHEN p_nome ~* '^as ' THEN 'das ' || substr(p_nome, 4) WHEN p_nome ~* '^os ' THEN 'dos ' || substr(p_nome, 4)
+              WHEN p_nome ~* '^(rxsync|avx)\M' THEN 'da ' || p_nome
+              ELSE 'de ' || COALESCE(p_nome, '') END;
+$fn$;
+COMMENT ON FUNCTION ml.de_quem(text) IS 'As respostas fixas: "da AVX", "do Jean", com o artigo de quem a missão diz (DEC-146); a RXSync e a AVX, "da" também sem o artigo (DEC-516).';
+REVOKE ALL ON FUNCTION ml.de_quem(text) FROM PUBLIC;
+
+-- ---------- 9. A troca do número com a cerca pausada ----------
+-- A do sql/108 sem a missão que a cerca segura (pausada_pela, DEC-518); o resto é igual.
+CREATE OR REPLACE FUNCTION ml.conferir_troca(p_estado text, p_dono text DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  t ml.trocas_de_numero; n integer := 0;
+  v_dono text := CASE WHEN p_dono ~ '^[0-9a-f]{64}$' THEN p_dono END;
+BEGIN
+  PERFORM 1 FROM ml.estado_geral WHERE id FOR UPDATE;
+  SELECT * INTO t FROM ml.trocas_de_numero WHERE estado = 'pedida' FOR UPDATE;
+  IF NOT FOUND THEN
+    IF p_estado = 'open' AND v_dono IS NOT NULL THEN
+      UPDATE ml.estado_geral SET dono_hmac = v_dono WHERE id AND dono_hmac IS DISTINCT FROM v_dono;
+    END IF;
+    RETURN jsonb_build_object('acao', 'nada');
+  END IF;
+  IF NOT ml.touch_point_ligado('geral.trocar_numero') THEN
+    UPDATE ml.trocas_de_numero SET estado = 'falhou', acabou_em = now() WHERE id = t.id;
+    RETURN jsonb_build_object('acao', 'falhou', 'troca_id', t.id, 'motivo', 'desligado');
+  END IF;
+  IF t.pedida_em <= now() - interval '30 minutes' THEN
+    UPDATE ml.trocas_de_numero SET estado = 'falhou', acabou_em = now() WHERE id = t.id;
+    RETURN jsonb_build_object('acao', 'falhou', 'troca_id', t.id);
+  END IF;
+  IF p_estado = 'fechado' THEN
+    UPDATE ml.trocas_de_numero SET fechado_seguidos = fechado_seguidos + 1,
+      desconectou_em = CASE WHEN fechado_seguidos + 1 >= 2 THEN COALESCE(desconectou_em, now()) ELSE desconectou_em END
+    WHERE id = t.id RETURNING * INTO t;
+    IF t.fechado_seguidos = 2 THEN RETURN jsonb_build_object('acao', 'desconectou', 'troca_id', t.id); END IF;
+    RETURN jsonb_build_object('acao', 'nada');
+  END IF;
+  IF p_estado IS DISTINCT FROM 'open' THEN RETURN jsonb_build_object('acao', 'nada'); END IF;
+  -- Conectada: com os dois donos conhecidos, só outro dono é o número novo; sem eles, só depois de desconectar.
+  IF (v_dono IS NOT NULL AND t.dono_antigo IS NOT NULL AND v_dono = t.dono_antigo)
+     OR ((v_dono IS NULL OR t.dono_antigo IS NULL) AND t.desconectou_em IS NULL) THEN
+    UPDATE ml.trocas_de_numero SET fechado_seguidos = 0 WHERE id = t.id AND fechado_seguidos <> 0;
+    RETURN jsonb_build_object('acao', 'nada');
+  END IF;
+  UPDATE ml.estado_geral SET instancia_ativa = 'principal', numero_no_ar = true, numero_conferido_em = now(),
+    dono_hmac = COALESCE(v_dono, dono_hmac) WHERE id;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado)
+  SELECT k.id, k.numero_hmac, NULL, 'saida', ml.texto_do_numero_novo(), 'fixa', 'na_fila'
+  FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+  WHERE k.ativo AND k.tipo <> 'grupo' AND k.pausado_em IS NULL AND k.estado <> 'saiu'
+    AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND mi.estado = 'em_andamento'
+    -- Na missão da empresa com a cerca pausada, ela só responde: o aviso seria iniciativa dela (DEC-518).
+    AND mi.pausada_pela IS NULL
+    AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.criada_em > now() - interval '7 days')
+    AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+    AND NOT EXISTS (SELECT 1 FROM ml.nao_responder x WHERE x.numero_hmac = k.numero_hmac);
+  GET DIAGNOSTICS n = ROW_COUNT;
+  UPDATE ml.trocas_de_numero SET estado = 'feita', acabou_em = now(), avisos = n WHERE id = t.id;
+  RETURN jsonb_build_object('acao', 'feita', 'troca_id', t.id, 'avisos', n);
+END
+$fn$;
+COMMENT ON FUNCTION ml.conferir_troca(text, text) IS 'Workflow 04: anota o dono da instância (o HMAC, nunca o número) e, com a troca aberta, confere que outro dono conectou (sem o dono, a instância desconectada duas vezes seguidas e depois conectada): as conversas em andamento recebem o aviso do número novo, na fila, menos as da prospecção que a cerca pausada segura (DEC-518); sem trocar em 30 minutos, nada muda (seção 7.9, trava 78, DEC-307).';
+REVOKE ALL ON FUNCTION ml.conferir_troca(text, text) FROM PUBLIC;

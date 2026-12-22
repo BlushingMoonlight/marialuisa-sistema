@@ -157,7 +157,7 @@ as datas. Disso nasce o **roteiro do nicho**:
 - **a abertura A** (a mensagem do comando) e **a abertura B**, com um ângulo diferente, para comparar: cada uma com o
   nome dela e o negócio, por que escolheu aquela empresa e uma pergunta aberta sobre o caso dela, curta, como uma pessoa, sem emoji,
   sem link encurtado e sem os sinais da trava 36 (DEC-103); sem a obrigação de dizer como sair (DEC-177); na prospecção
-  fria da RXSync, a oferta direta no lugar da pergunta (DEC-516, seção 6.3);
+  fria da RXSync, a oferta direta no lugar da pergunta (DEC-516, seção 6.4);
 - **as objeções** do nicho, com a resposta a cada uma;
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;
 - **o resumo da pesquisa**, com as fontes, e **o motivo** da versão.
@@ -273,7 +273,7 @@ flowchart TD
   refaz a pergunta da abertura com outras palavras, sem explicar o produto ainda; a quem diz que não é com ela, pede
   numa pergunta só o nome de quem cuida disso e o melhor horário (com o número, segue a indicação abaixo); a quem já
   usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar. Na prospecção fria da
-  RXSync, não: vale a seção 6.3.
+  RXSync, não: vale a seção 6.4.
 - **"Número errado" e "é engano"** (DEC-515, trava 150) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-515); o número não volta numa
   prospecção do mesmo negócio por 6 meses.
@@ -458,7 +458,7 @@ flowchart TD
 - **Fora daqui:** as outras conversas de negócio (o orçamento, os clientes, a secretária) continuam com a seção 6.1 e a
   DEC-259.
 
-### 6.3 A oferta direta: a prospecção fria da RXSync (DEC-516, trava 151)
+### 6.4 A oferta direta: a prospecção fria da RXSync (DEC-516, trava 151)
 
 Só nas conversas da RXSync em que ela escreveu primeiro a quem não pediu contato. A AVX e quem chega pelo site seguem as seções
 de cima.
