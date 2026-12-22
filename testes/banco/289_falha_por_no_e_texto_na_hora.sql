@@ -99,6 +99,8 @@ END
 $t$;
 
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
+-- A janela padrão aberta o dia todo: o teste não pode depender da hora em que a CI roda.
+CREATE OR REPLACE FUNCTION ml.janela_padrao() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $j$ SELECT '{"dias":[1,2,3,4,5,6,7]}'::jsonb $j$;
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT COALESCE(current_setting(''teste.fechado'', true), '''') <> ''sim''';
 CREATE FUNCTION pg_temp.h(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$ SELECT encode(sha256(convert_to('fila289-' || p, 'UTF8')), 'hex') $f$;
 CREATE SEQUENCE pg_temp.n289;
