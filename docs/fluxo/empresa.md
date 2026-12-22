@@ -381,7 +381,8 @@ flowchart TD
   estado".
 - **A que o Jean já respondeu (DEC-526, trava 159):** a pergunta e a resposta retida fecham quando sai um recado dele, ou o que ele
   escreveu à mão pelo WhatsApp dela, para o mesmo número e a mesma marca, escrito depois da pergunta (motivo
-  `jean_respondeu`). O recado que ainda está na fila, o de antes da pergunta e a resposta da própria Maria não fecham. A que
+  `jean_respondeu`). O recado que ainda está na fila, o de antes da pergunta (também o segundo balão dele), a
+  confirmação ou a recusa do horário de uma reunião e a resposta da própria Maria não fecham. A que
   pausa o contato (a LGPD, o desconto, a exceção) só sai com o "libera".
 - **A que só tem resposta automática (DEC-526, trava 159):** sem nenhuma pessoa na conversa, a escalada não nasce, menos a LGPD. As
   que já existiam fecharam no Merge pela mesma regra (motivo `so_automatica`), sem a pausa e sem mandar mensagem; a pausada em

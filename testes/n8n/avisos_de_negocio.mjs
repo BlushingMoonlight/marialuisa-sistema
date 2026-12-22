@@ -185,7 +185,7 @@ caso('o 21: o "precisa do Jean" passa pela ml.aviso_de_negocio na gravação', (
 });
 caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resposta (trava 64)', () => {
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Registrar a retida']);
-  assert.deepEqual(liga(w21, 'Registrar a retida'), ['Avisar a retenção']);
+  assert.deepEqual(liga(w21, 'Registrar a retida'), ['Avisar da retida?']);
   const rr = no(w21, 'Registrar a retida');
   // A mensagem é a mesma da gravação (a "Montar o pedido" troca a foto pela mensagem certa).
   assert.match(rr.parameters.options.queryReplacement, /\$\('Montar o pedido'\)\.first\(\)\.json\.mensagem_id/);
@@ -277,6 +277,13 @@ caso('o 73: o "liberar" pelo Projeto numa escalada fechada diz o mesmo que o Wha
   // Depois do "pode" pelo WhatsApp, o "Contar ao Jean" do 17 usa o texto que o 73 devolveu.
   const cj = no(w17, 'Contar ao Jean').parameters.jsCode;
   assert.match(cj, /ponto\.comando === '73' && r\.motivo === 'fechada'[\s\S]*?\$\('Rodar o 73 \(Liberar contato\)'\)[\s\S]*?l\.texto/);
+});
+caso('o 21: a retida do robô não vai ao 30, e a conversa segue; toda outra retida avisa (DEC-526, trava 159)', () => {
+  const w21 = ler('21 - Conversas - Responder'), c = no(w21, 'Avisar da retida?').parameters.conditions.conditions[0].leftValue;
+  const avisa = q => new Function('$json', 'return ' + c.slice(3, -2))({ q });
+  assert.deepEqual([avisa({ calar: true, espera: '' }), avisa({ evento: 'resposta_retida' }), avisa(undefined)], [false, true, true]);
+  assert.deepEqual(liga(w21, 'Registrar a retida'), ['Avisar da retida?']);
+  assert.deepEqual([liga(w21, 'Avisar da retida?'), liga(w21, 'Avisar da retida?', 1), liga(w21, 'Avisar a retenção')], [['Avisar a retenção'], ['Voltar à resposta'], ['Voltar à resposta']]);
 });
 caso('o 30: a pergunta do chat do suporte diz suporte e que nada foi dito à clínica (DEC-400)', () => {
   const a = aviso('pergunta_ao_jean', JSON.stringify({ escalada: 13, marca: 'RXSync', nome: 'Ana', final: '0000', frase: 'como troco o horário?', suporte: true }));

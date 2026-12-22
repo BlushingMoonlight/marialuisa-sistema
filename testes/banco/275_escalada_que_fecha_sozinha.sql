@@ -70,12 +70,46 @@ BEGIN
   PERFORM pg_temp.recado(k, 'Já te respondo sobre isso', 'enviada');
   ASSERT pg_temp.esta(e) = 'esperando' AND (SELECT pausado_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o recado fechou o pedido de LGPD';
 
+  -- O recado de dois balões escrito antes da pergunta: o segundo nasce na hora de sair, e não a responde; o de depois responde.
+  k := pg_temp.novo('060'); m2 := pg_temp.recado(k, E'Oi, tudo certo por aí?\nSegue o material que combinamos', 'na_fila');
+  m := pg_temp.fala(k, 'Vocês atendem no sábado?', 600); PERFORM ml.perguntar_ao_jean(k, m, 'pergunta', NULL, NULL); e := (SELECT max(id) FROM ml.escaladas WHERE contato_id = k);
+  PERFORM ml.separar_abertura(m2);
+  ASSERT (SELECT count(*) = 1 AND min(id) > m FROM ml.mensagens WHERE parte_de = m2), 'o recado não virou dois balões';
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m2;
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE parte_de = m2;
+  ASSERT pg_temp.esta(e) = 'esperando', 'o segundo balão do recado de antes fechou a pergunta';
+  m2 := pg_temp.recado(k, E'Atendemos sim\nDas 9h às 12h', 'na_fila'); PERFORM ml.separar_abertura(m2);
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m2;
+  ASSERT pg_temp.esta(e) = 'fechada:jean_respondeu', 'o recado de dois balões de depois não fechou';
+  -- A confirmação e a recusa do horário de uma reunião não respondem a outra pergunta.
+  FOR i IN 1..2 LOOP
+    k := pg_temp.novo(lpad((60 + i)::text, 3, '0')); m := pg_temp.fala(k, 'Atendem em Itapema?', 600);
+    PERFORM ml.perguntar_ao_jean(k, m, 'pergunta', NULL, NULL); e := (SELECT max(id) FROM ml.escaladas WHERE contato_id = k);
+    m2 := pg_temp.recado(k, 'Tudo certo, a conversa com a equipe ficou confirmada', 'na_fila');
+    UPDATE ml.lotes SET liberado = false, decidido_em = NULL WHERE id = (SELECT lote_id FROM ml.mensagens WHERE id = m2);
+    INSERT INTO ml.reservas (contato_id, missao_id, inicio, fim, conferida, lote_id, vence_em)
+    SELECT k, c.missao_id, now() + make_interval(days => 3, hours => i), now() + make_interval(days => 3, hours => i, mins => 30), true, x.lote_id, now() + interval '2 days'
+    FROM ml.contatos c, ml.mensagens x WHERE c.id = k AND x.id = m2;
+    IF i = 1 THEN
+      UPDATE ml.lotes SET liberado = true, decidido_em = now() WHERE id = (SELECT lote_id FROM ml.mensagens WHERE id = m2);
+    ELSE
+      UPDATE ml.lotes SET recusado = true, decidido_em = now() WHERE id = (SELECT lote_id FROM ml.mensagens WHERE id = m2);
+      UPDATE ml.mensagens SET estado = 'descartada', motivo = 'recusada' WHERE id = m2;
+      m2 := (SELECT x.id FROM ml.mensagens x JOIN ml.reservas rs ON rs.lote_recusa_id = x.lote_id WHERE rs.contato_id = k);
+      ASSERT m2 IS NOT NULL AND (SELECT texto LIKE 'Esse horário não vai dar%' FROM ml.mensagens WHERE id = m2), 'a recusa do horário ficou sem a marca';
+    END IF;
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m2;
+    ASSERT pg_temp.esta(e) = 'esperando', 'a mensagem do horário fechou outra pergunta: ' || i;
+  END LOOP;
+
   -- ---------- 2. A que não nasce ----------
   k := pg_temp.novo('004'); m := pg_temp.fala(k, auto1, 4);
   ASSERT ml.so_automatica(k, m) AND ml.so_automatica(k), 'não reconheceu a resposta automática';
   ASSERT ml.perguntar_ao_jean(k, m, 'pergunta', NULL, NULL) IS NULL AND ml.perguntar_ao_jean(k, m, 'retida', 'x', 'nao_inventa') IS NULL, 'a pergunta do robô nasceu';
   r := ml.escalar_contato(k, m, 'pausar', 'excecao', 'Só resposta automática');
   ASSERT r->>'caminho' = 'parar' AND NOT (r->>'avisar')::boolean, 'a exceção do robô: ' || r::text;
+  r := ml.registrar_retida(k, m, 'revisora_reteve', '', 'Sou a Maria', 'nao_inventa', NULL);
+  ASSERT (r->>'calar')::boolean AND r->>'evento' IS NULL AND r->>'espera' = '', 'a retida do robô avisaria: ' || r::text;
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}'::jsonb, k, m);
   ASSERT r->>'aviso' IS NULL AND (r->>'ok')::boolean, 'o robô virou aviso: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id = k) AND (SELECT pausado_em IS NULL AND so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o robô deixou rastro';

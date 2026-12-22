@@ -80,15 +80,16 @@ trava 97 (a nota) e o fato da agenda da DEC-516; teste `testes/banco/277_nota_do
 
 ## DEC-526 — A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele
 
-22/12/2026. Pedido do Jean. `sql/275`; workflows 17 e 73 (só o texto do "libera" da fechada); trava 159 (completa a DEC-426 e a
+22/12/2026. Pedido do Jean. `sql/275`; workflows 17 e 73 (só o texto do "libera" da fechada) e 21 (a retida do robô não avisa); trava 159 (completa a DEC-426 e a
 DEC-430). O fluxo: [`fluxo/empresa.md`](fluxo/empresa.md), seção 6.1. Teste: `testes/banco/275_escalada_que_fecha_sozinha.sql`.
 
 - **O Jean respondeu por fora:** a pergunta e a resposta retida fecham quando sai um recado dele, ou o que ele escreveu à mão pelo
   WhatsApp dela, para o mesmo número e a mesma marca, escrito depois da pergunta. O recado de antes, o que ainda está na fila e
-  a resposta da própria Maria não fecham.
+  a resposta da própria Maria não fecham. No recado de mais de um balão, vale a hora em que ele foi escrito. A confirmação e a
+  recusa do horário de uma reunião também não: o "pode" foi ao horário (a recusa ganhou a marca `reservas.lote_recusa_id`).
 - **O que não fecha assim:** a que pausa o contato (a LGPD, o desconto, a exceção). Um recado não quer dizer que o Jean decidiu
   o pedido; ela sai só com o "libera".
-- **Só resposta automática:** sem nenhuma pessoa na conversa, a escalada não nasce, e a conversa fica marcada como robô, sem
+- **Só resposta automática:** sem nenhuma pessoa na conversa, a escalada não nasce, a resposta retida não vira aviso, e a conversa fica marcada como robô, sem
   resposta. A LGPD escala sempre. Na dúvida (o áudio, a foto, a fala curta, a que mostra que leu), é pessoa.
 - **As que já esperavam:** fecharam no Merge pela mesma regra, sem número escrito no `sql/`, e nenhuma mensagem foi à fila.
   A pausada em que uma pessoa escreveu depois continua esperando.
