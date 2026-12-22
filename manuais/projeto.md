@@ -78,7 +78,7 @@ a 4.2, as 5.1 a 5.3, a 6, a 7.1 e as 9 a 19) estão lá.
   point ou trocar o número: a 4.1, com os campos desses comandos (a frente da AVX só nos nichos e nas cidades
   dela e com o `avx.prospeccao` ligado; quem mandou a ficha do site recebe uma resposta, DEC-462); as análises da Analista: a 5.1;
 - quem decide, indicado pela empresa: a 4.2;
-- um comando recusado (o `motivo` em `ultimos_comandos`): a 5.2;
+- um comando recusado (o `motivo` em `ultimos_comandos`) ou um envio_incerto: a 5.2;
 - contar o CRM (os leads, as oportunidades, uma pessoa): a 5.3;
 - os avisos (o "mudar avisos", o `aviso` do briefing, o "encerro?", o "fiquei fora do ar"): a 6;
 - esquecer alguém: a 7.1, antes do `ver`;
