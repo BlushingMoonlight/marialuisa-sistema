@@ -4,8 +4,31 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-518**. A DEC-517 é a da apresentação e da pergunta simples (o `sql/266`) e a DEC-516 (com o `sql/265` e a trava 151) é da sessão em paralelo da prospecção por oferta direta, reservada enquanto o PR dela não entra. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322), a DEC-509 (com o `sql/258`, #324) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-519**. A DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`), e a DEC-516 (com o `sql/265` e a trava 151) está reservada para o PR em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322), a DEC-509 (com o `sql/258`, #324) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-518 — A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve
+
+22/12/2026. Decisão do Jean: "Não é pra Maria parar de atender as pessoas que respondem. É só pra ela parar de mandar
+mensagens novas." `sql/267` (travado); trava 153; workflow 30 (só os textos do porquê). **Muda em parte a DEC-242** (a cerca
+pausada parava também a resposta) **e a DEC-419** (o aviso de quem ficou sem resposta não valia para a empresa). O fluxo:
+[`fluxo/empresa.md`](fluxo/empresa.md), na parte do "bora trabalhar". Teste: `testes/banco/267_cerca_pausada_so_responde.sql`.
+
+- **O que para:** o lote novo, a abertura que ainda não saiu, os retornos (também o que a pessoa pediu para depois), o
+  lembrete, a retomada e a mensagem pedida.
+- **O que continua:** a resposta a quem escreve, a resposta fixa e o recado do Jean, com as conferências e o teto de verba
+  de sempre.
+- **O que para tudo, como antes:** o "parar tudo" (e a cerca que ele pausou, até o "retomar"), o número fora, o contato
+  segurado, pausado ou que saiu, a missão pausada à mão, a frente freada ou fora da cerca e o `avx.prospeccao` desligado.
+- **O aviso:** quem escreve e não recebe resposta por um desses motivos vira aviso ao Jean, também na empresa, uma vez por
+  contato a cada hora; a mensagem automática e o erro da IA, não.
+- **O caminho escolhido:** a missão fica `em_andamento` com `pausada_pela = 'cerca'`. Quem recebe e escreve a resposta não
+  muda em nada, e a trava fica num lugar só, a última conferência antes de mandar, que só deixa passar o que ela reconhece
+  como resposta. O outro caminho, a missão "pausada" com exceções, mexeria em mais de dez funções da conversa, e cada
+  exceção esquecida seria uma pessoa sem resposta, em silêncio.
+- **A volta:** a abertura e o retorno voltam pela regra de antes; a abertura de quem já conversou com ela na pausa é
+  descartada (`ja_em_conversa`); o segurado e a missão pausada à mão continuam parados.
+- **No Merge:** vale para a cerca já pausada, sem comando. Quem escreveu na pausa é respondido pelo 05, na rodada seguinte.
 
 ## DEC-517 — Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora
 
@@ -18,14 +41,24 @@ Maria. **Muda em parte a DEC-470** (a frase das 2 horas); a DEC-033 não muda.
   resposta da IA, a retomada e a mensagem do comando 10 passavam. O manual da RXSync diz que "a RXSync é uma assistente
   que atende o WhatsApp", a IA juntava isso ao nome dela, e o próprio 24, ao pedir a reescrita, dizia "você é uma
   assistente virtual".
-- **A conferência, por texto** (`ml.se_apresenta_como_ia`): o nome dela (ou o "sou", o "aqui é") seguido, na mesma frase, de
-  "assistente virtual", "IA", "robô" ou parecido. O produto passa ("a gente tem uma assistente virtual que...").
+- **A conferência, por texto** (`ml.se_apresenta_como_ia`): só com o nome dela, colado, na mesma frase, a "assistente
+  virtual", "IA", "robô" ou parecido. O produto passa ("a gente tem uma assistente virtual que...", "É uma assistente virtual
+  que atende o WhatsApp do consultório").
+- **A verdade nunca é trocada** (DEC-033): a declaração em primeira pessoa ("sou uma assistente virtual, uma IA", "não é uma
+  pessoa, não"; `ml.declara_ser_ia`) o servidor não reescreve, nem quando vem junto da apresentação. Se ninguém perguntou, é
+  uma falha de estilo (`se_declara_ia`): a Maria escreve outra e, se insistir, a verdade sai.
+- **A trava 5 lia a verdade como negação:** sem a pontuação, "não. Sou uma assistente virtual" virava "não sou uma assistente
+  virtual" e ficava retida. A `ml.conferir_saida` agora separa o "não" de uma frase do "sou" da outra; quem nega continua retido.
+- **Quem perguntou:** a `ml.perguntou_se_e_ia` olha todas as mensagens ainda sem resposta, não só a última, com as muitas
+  formas da pergunta ("quem responde é uma pessoa?", "é atendimento humano?", "tem humano aí?"); na dúvida, conta como pergunta, e
+  nada é consertado nem reprovado.
 - **Na resposta da IA** (a conversa, a retomada, o retorno, o lembrete e a reescrita; todas passam pelo 24): o servidor
   conserta (`ml.consertar_apresentacao`): "Aqui é a Maria, da RXSync, a assistente virtual que atende..." vira "Aqui é a
   Maria, da RXSync. A RXSync é a assistente virtual que atende...". O que não dá é a falha dura `se_apresenta_ia`, e a Maria
-  escreve de novo. Se a pessoa perguntou a sério (`ml.perguntou_se_e_ia`), nada disso vale: ela diz que é uma IA.
+  escreve de novo. Se a pessoa perguntou, nada disso vale: ela diz que é uma IA.
 - **No comando 10** (o Projeto e o 17): "aqui é a Maria, assistente virtual da RXSync" vira "aqui é a Maria, da RXSync", e o
-  resultado diz (`apresentacao_ajustada`, com a mensagem que sai); o que não dá volta não feito, `apresenta_como_ia`.
+  resultado diz (`apresentacao_ajustada`, com a mensagem que sai); o que não dá volta não feito, `apresenta_como_ia`. Ele consulta a mesma
+  pergunta: se algum dos contatos perguntou, sai como veio; a declaração a quem já escreveu também.
 - **O aviso de IA** que o Jean pode ligar (`rxsync.aviso_ia`, `avx.aviso_ia`) é outro caminho, do próprio servidor, e continua.
 - **"Que site?", a causa:** a regra `nao_inventa` dizia que a origem do contato é sempre "do Google", e o juiz não recebia a
   origem do banco nem o manual do negócio. A resposta certa ("o da RXSync, você fez o teste lá") contrariava a regra, e, na

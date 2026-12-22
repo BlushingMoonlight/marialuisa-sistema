@@ -29,6 +29,10 @@ caso('o juiz recebe os fatos oficiais, a origem e o manual do negócio', () => {
 caso('a reescrita não manda mais ela dizer que é uma assistente virtual', () => {
   const js = no(w24, 'Decidir').parameters.jsCode;
   assert.doesNotMatch(js, /uma pessoa: você é uma assistente virtual/); assert.match(js, /se_apresenta_ia: 'apresente-se só pelo nome e pela marca/);
+  assert.match(js, /se_declara_ia: 'se a pessoa perguntou, de qualquer jeito[^']*mantenha a verdade/);
+  // A declaração é estilo: depois das 2 reescritas, a verdade sai; nunca fica retida por isso.
+  const d = t => rodar(w24, 'Decidir', { 'Receber a resposta': mk({ tentativa: t }), 'Conferir as regras fixas': mk({ v: { duras: [], estilo: ['se_declara_ia'], reescritas_max: 2 } }) }, {}).acao;
+  assert.equal(d('0'), 'reescrever'); assert.equal(d('2'), 'passou');
 });
 caso('o 21 põe a resposta pronta inteira no lugar da retida', () => {
   const t = 'O Essencial é R$ 299 por mês e o Gestão Inteligente é R$ 599 por mês, os dois sem fidelidade. Antes tem 7 dias grátis, sem cartão, e a resposta não pode sair cortada no meio, por isso o limite do texto pronto é maior que o da espera curta';

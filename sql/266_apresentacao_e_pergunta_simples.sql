@@ -5,7 +5,8 @@
 -- Pode rodar de novo: sim (CREATE OR REPLACE e UPDATE pelo nome da regra).
 -- O que é:
 --   1. A apresentação: o nome dela seguido, na mesma frase, de "assistente virtual", "IA", "robô" ou parecido, sem que a
---      pessoa tenha perguntado. O servidor conserta o que dá ("Aqui é a Maria, da RXSync. A RXSync é a assistente virtual
+--      pessoa tenha perguntado (na dúvida, perguntou). A declaração em primeira pessoa ("sou uma assistente virtual, uma
+--      IA") nunca é trocada pelo servidor: sem a pergunta, só pede outra versão. O servidor conserta o que dá ("Aqui é a Maria, da RXSync. A RXSync é a assistente virtual
 --      que atende ..."); o que não dá é uma falha dura na resposta da IA (pede outra) e uma recusa no comando. O produto
 --      ("a gente tem uma assistente virtual") passa. A resposta à pergunta séria (DEC-033) e o aviso que o Jean pode ligar
 --      (rxsync.aviso_ia, avx.aviso_ia) não mudam.
@@ -19,27 +20,57 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- ---------- 1. A apresentação ----------
--- O texto apresenta a Maria como assistente virtual, IA ou robô? O termo só conta colado ao nome dela (ou ao "sou", "aqui
--- é"), com nada além da marca, dos artigos e da pontuação leve no meio. A "IA" só em maiúsculas ("eu ia te perguntar"):
--- ela leva uma marca interna (U+E000) antes da comparação sem maiúsculas.
-CREATE OR REPLACE FUNCTION ml.se_apresenta_como_ia(p_texto text)
-RETURNS boolean
+-- O texto sem o que está entre aspas (o que alguém disse), com a "IA" só em maiúsculas levando uma marca interna (U+E000,
+-- "eu ia te perguntar" não é a IA) e com cada APRESENTAÇÃO errada trocada por outra marca (U+E001). A apresentação é sempre
+-- com o nome dela: "aqui é a Maria, assistente virtual", "me chamo Maria, sou a assistente virtual", "Maria, da RXSync, a
+-- IA que ...". Sem o nome não é apresentação: "É uma assistente virtual que atende o WhatsApp" é o produto, e "quem fala é a
+-- assistente virtual" também.
+CREATE OR REPLACE FUNCTION ml.marcar_apresentacao(p_texto text)
+RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT x.t ~* (c.intro || '\s+(a\s+)?maria\M' || c.cola || c.termo)
-      OR x.t ~* ('\mmaria(\s+lu[ií][sz]a)?(\s*,?\s*aqui\M|\s*,?\s*(aqui\s*,?\s*)?d[ao]\s+(equipe\s+d[ao]\s+)?(rxsync|avx)\M)' || c.cola || c.termo)
-      OR x.t ~* (c.intro || '\s+((a|o|uma|um|sua|seu|apenas|só)\s+)*' || c.termo)
-  FROM (SELECT regexp_replace(COALESCE(p_texto, ''), '\mI(\.?)A\M', E'\uE000IA', 'g') AS t) x,
+  SELECT regexp_replace(regexp_replace(regexp_replace(x.t,
+           c.intro || '\s+(a\s+)?maria\M' || c.cola || c.termo, E'\uE001', 'gi'),
+           '\mmaria(\s+lu[ií][sz]a)?(\s*,?\s*aqui\M|\s*,?\s*(aqui\s*,?\s*)?d[ao]\s+(equipe\s+d[ao]\s+)?(rxsync|avx)\M)' || c.cola || c.termo, E'\uE001', 'gi'),
+           c.intro || '\s+((a|uma|sua)\s+)?' || c.termo || '\s*,?\s+(a\s+)?maria\M', E'\uE001', 'gi')
+  FROM (SELECT regexp_replace(regexp_replace(COALESCE(p_texto, ''), '"[^"\n]*"|“[^”\n]*”', ' ', 'g'), '\mI(\.?)A\M', E'\uE000IA', 'g') AS t) x,
        (SELECT '(\maqui(\s+quem\s+(fala|escreve))?\s+(é|É|eh)|\maqui\s+fala|\mquem\s+(fala|escreve|(está|tá|ta)\s+falando)\s+(aqui\s+)?(é|É|eh)|\msou|\mme\s+chamo|\mmeu\s+nome\s+(é|É|eh)|\m(você|voce|vc)\s+(está|tá|ta|esta)\s+falando\s+com|(^|[.!?,\n])\s*(é|É|eh))' AS intro,
                '([[:space:],;:()–—-]|\m(eu|sou|aqui|da|do|de|a|o|uma|um|sua|eh|equipe|clínica|clinica|rxsync|avx|lu[ií][sz]a)\M|é\s)*' AS cola,
                '(\m(assistentes?\s+(virtual|digital|autom[aá]tica|inteligente|(de|com)\s+' || E'\uE000' || '?ia)|atendente\s+virtual|secret[aá]ria\s+virtual|agente\s+(virtual|(de|com)\s+' || E'\uE000' || '?ia)|rob[oô]|robozinh[oa]|bot|chatbot|intelig[eê]ncia\s+artificial)|' || E'\uE000' || 'ia)(?![[:alnum:]])' AS termo) c;
 $fn$;
-COMMENT ON FUNCTION ml.se_apresenta_como_ia(text) IS 'O texto apresenta a Maria como assistente virtual, IA ou robô: o termo colado ao nome dela, na mesma frase (DEC-517, trava 152). O produto ("a gente tem uma assistente virtual") não conta.';
+COMMENT ON FUNCTION ml.marcar_apresentacao(text) IS 'O texto com cada apresentação da Maria como assistente virtual, IA ou robô (o termo colado ao nome dela, na mesma frase) trocada por uma marca interna (DEC-517, trava 152).';
+REVOKE ALL ON FUNCTION ml.marcar_apresentacao(text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.se_apresenta_como_ia(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT strpos(ml.marcar_apresentacao(p_texto), E'\uE001') > 0; $fn$;
+COMMENT ON FUNCTION ml.se_apresenta_como_ia(text) IS 'O texto apresenta a Maria, pelo nome, como assistente virtual, IA ou robô (DEC-517, trava 152). O produto ("é uma assistente virtual que atende...") não conta.';
 REVOKE ALL ON FUNCTION ml.se_apresenta_como_ia(text) FROM PUBLIC;
 
--- O conserto, sem a IA: tira o termo da apresentação ou, na RXSync, passa a descrição para outra frase, sobre o produto.
--- O que não dá para consertar volta como veio (a ml.se_apresenta_como_ia continua dizendo sim).
+-- A DECLARAÇÃO, a verdade dita em primeira pessoa (DEC-033): "sou uma assistente virtual, uma IA", "não é uma pessoa, não",
+-- "aqui é uma IA". Nunca é reescrita pelo servidor. O "sim" e o "não" no começo contam só junto da apresentação ("Sim, sou a
+-- Maria, assistente virtual da RXSync"): parece resposta a uma pergunta.
+CREATE OR REPLACE FUNCTION ml.declara_ser_ia(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT x.t ~* ('(\msou|\maqui\s+(é|É|eh|fala)|\m(você|voce|vc)\s+(está|tá|ta|esta)\s+(falando|conversando)\s+com)\s+((a|o|uma|um|só|so|sim|mesmo|apenas|na verdade)\s*,?\s+)*' || c.termo)
+      OR x.t ~* ('\mn[aã]o\s*,?\s+(é|É|eh|sou|tem|há|somos)\s+((uma?|nenhuma?)\s+)?(pessoa|human[oa]|gente|ser\s+humano)\M')
+      OR x.t ~* ('\m(atendimento|conversa|resposta|mensagem)\s+(aqui\s+)?(é|É|eh)\s+(feit[oa]\s+|escrit[oa]\s+)?(autom[aá]tic|virtual|por\s+(uma?\s+)?' || c.termo || ')')
+      OR x.t ~* (E'\uE001' || '\s*(,|e|ou)?\s*((uma?|a|o)\s+)?' || c.termo)
+      OR (strpos(x.t, E'\uE001') > 0 AND x.t ~* '^\s*(oi\s*[,!.]?\s*)?(sim|n[aã]o|isso|exat[oa]|exatamente|na\s+verdade|claro|pois\s+é)(?![[:alnum:]])')
+  FROM (SELECT ml.marcar_apresentacao(p_texto) AS t) x,
+       (SELECT '(assistente\s+(virtual|digital|autom[aá]tica|inteligente|(de|com)\s+' || E'\uE000' || '?ia)|atendente\s+virtual|secret[aá]ria\s+virtual|agente\s+(virtual|(de|com)\s+' || E'\uE000' || '?ia)|rob[oô]|robozinh[oa]|bot|chatbot|intelig[eê]ncia\s+artificial|' || E'\uE000' || 'ia)(?![[:alnum:]])' AS termo) c;
+$fn$;
+COMMENT ON FUNCTION ml.declara_ser_ia(text) IS 'O texto diz, em primeira pessoa, que ela é uma IA, uma assistente virtual ou que não é uma pessoa: a verdade (DEC-033), que o servidor nunca reescreve (DEC-517, trava 152).';
+REVOKE ALL ON FUNCTION ml.declara_ser_ia(text) FROM PUBLIC;
+
+-- O conserto, sem a IA, só da apresentação com o nome: tira o termo ou, na RXSync, passa a descrição para outra frase, sobre o
+-- produto. O texto com uma declaração volta inteiro como veio, e o que não dá para consertar também.
 CREATE OR REPLACE FUNCTION ml.consertar_apresentacao(p_texto text, p_marca text)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE
@@ -57,17 +88,14 @@ DECLARE
   v_sem   text;  -- a apresentação sem a marca
   v_com   text;  -- a apresentação já com a marca
 BEGIN
-  IF v_nome IS NULL OR NOT ml.se_apresenta_como_ia(t) THEN RETURN p_texto; END IF;
+  IF v_nome IS NULL OR NOT ml.se_apresenta_como_ia(t) OR ml.declara_ser_ia(t)
+     -- O que está entre aspas é de outra pessoa: com uma apresentação ali, o servidor não mexe.
+     OR EXISTS (SELECT 1 FROM regexp_matches(t, '"([^"\n]*)"|“([^”\n]*)”', 'g') q WHERE ml.se_apresenta_como_ia(COALESCE(q[1], q[2]))) THEN RETURN p_texto; END IF;
   t := regexp_replace(t, '\mIA\M', E'\uE000IA', 'g');
-  -- "aqui é a assistente virtual Maria" vira "aqui é a Maria"; "aqui é a assistente virtual da RXSync", "aqui é a Maria, da RXSync".
-  t := regexp_replace(t, '(' || c_intro || ')\s+(?:(?:a|uma|sua)\s+)?' || c_termo || '\s*,?\s+(?=Maria\M)', '\1 a ', 'gi');
+  -- "aqui é a assistente virtual Maria" vira "aqui é a Maria".
+  t := regexp_replace(t, '(' || c_intro || ')\s+(?:(?:a|uma|sua)\s+)?' || c_termo || '\s*,?\s+(?:a\s+)?(?=Maria\M)', '\1 a ', 'gi');
   v_sem := '(' || c_intro || '\s+(?:a\s+)?Maria(?:\s+Lu[ií][sz]a)?|\mMaria(?:\s+Lu[ií][sz]a)?\s*,?\s+aqui|(?:^|[.!?,\n])\s*(?:é|É|eh)\s+a\s+Maria)';
   v_com := '((?:' || c_intro || '\s+(?:a\s+)?)?\mMaria(?:\s+Lu[ií][sz]a)?(?:\s*,?\s+aqui)?' || c_marca || ')';
-  IF t !~* ('(' || v_sem || '|' || v_com || ')') THEN
-    t := regexp_replace(t, '(' || c_intro || ')\s+(?:(?:a|uma|sua)\s+)?' || c_termo || '(?:' || c_marca || ')?(?!' || c_que || ')' || c_fim, '\1 a Maria, da ' || v_nome, 'i');
-  ELSE
-    t := regexp_replace(t, '(\msou)\s+(?:(?:a|uma|sua)\s+)?' || c_termo || c_marca || '(?!' || c_que || ')' || c_fim, '\1 da ' || v_nome, 'i');
-  END IF;
   -- "..., a assistente virtual que atende o WhatsApp": é o produto, numa frase só dele (só na RXSync, que é uma assistente).
   IF p_marca = 'rxsync' THEN
     t := regexp_replace(t, v_com || c_sep || c_termo || '(?:' || c_marca || ')?' || c_que, '\1. A RXSync é a \2 que ', 'gi');
@@ -81,84 +109,124 @@ BEGIN
   RETURN CASE WHEN ml.se_apresenta_como_ia(t) THEN p_texto ELSE t END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.consertar_apresentacao(text, text) IS 'Conserta, sem a IA, a apresentação como assistente virtual (DEC-517, trava 152): tira o termo ou, na RXSync, passa a descrição para uma frase do produto. O que não dá volta como veio.';
+COMMENT ON FUNCTION ml.consertar_apresentacao(text, text) IS 'Conserta, sem a IA, só a apresentação com o nome dela como assistente virtual (DEC-517, trava 152). A declaração em primeira pessoa (ml.declara_ser_ia) e o que não dá voltam como vieram.';
 REVOKE ALL ON FUNCTION ml.consertar_apresentacao(text, text) FROM PUBLIC;
 
--- A pessoa perguntou a sério se fala com uma pessoa ou um robô (as palavras fixas da ml.conferir_entrada, DEC-033)? Nas
--- últimas 3 mensagens dela, dos últimos 2 dias.
+-- O texto pergunta, de qualquer jeito, se fala com uma pessoa ou com uma máquina? Em qualquer dúvida, sim: o erro aqui só deixa
+-- a verdade sair. Só não conta quem conta que a clínica já tem ou usa um robô, sem perguntar nada.
+CREATE OR REPLACE FUNCTION ml.pergunta_se_e_ia(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE((ml.conferir_entrada(p_texto)->>'robo')::boolean, false)
+      OR (NOT (strpos(COALESCE(p_texto, ''), '?') = 0
+               AND s ~ '^ ((oi|ola|bom dia|boa tarde|boa noite) )?(a gente|nos|a clinica|o consultorio|aqui)( aqui)?( ja)? (tem|temos|usa|usamos|usava) (um |uma |o |a )?(robo|bot|chatbot|assistente virtual|secretaria virtual|atendente virtual|ia|sistema automatico)( [a-z ]*)?$')
+          AND (s ~ ' (robos?|robozinh[oa]|bots?|chatbots?|chatgpt|gpt|humanos?|humanas?|computador|maquina|automatic[oa]s?|automatizad[oa]s?|automacao|inteligencia artificial|artificial|virtual|virtuais|gravacao|gravad[oa]) '
+               OR s ~ ' (uma pessoa|pessoa (ou|mesmo|real|fisica|de verdade|que (fala|responde|escreve|ta|esta))|pessoas (reais|de verdade|respondendo)|(com|e|eh|tem) (uma )?pessoa|alguem (ai|de verdade|real|respondendo|mesmo)|(e|eh|tem|sao|com) gente|gente (ai|mesmo|de verdade|respondendo|real)|de carne e osso|(voce|vc|tu) (existe|e real|eh real|e de verdade|eh de verdade)|(voce|vc|tu) (e|eh) (um |uma )?(programa|sistema|aplicativo|app)) '
+               OR s ~ ' (e|eh|por|uma|um|com|de|da|sua|alguma|ou|voce|vc|tu|usa|usam|a) ia '
+               OR COALESCE(p_texto, '') ~ '\mI\.?A\M'))
+  FROM (SELECT ' ' || btrim(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9]+', ' ', 'g')) || ' ' AS s) x;
+$fn$;
+COMMENT ON FUNCTION ml.pergunta_se_e_ia(text) IS 'O texto pergunta, de qualquer jeito, se fala com uma pessoa ou com uma máquina; na dúvida, sim (DEC-033, DEC-517, trava 152).';
+REVOKE ALL ON FUNCTION ml.pergunta_se_e_ia(text) FROM PUBLIC;
+
+-- A pessoa perguntou? Em todas as mensagens dela ainda sem resposta e, também, nas 3 últimas dos últimos 2 dias.
 CREATE OR REPLACE FUNCTION ml.perguntou_se_e_ia(p_contato bigint)
 RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(bool_or(COALESCE((ml.conferir_entrada(m.texto)->>'robo')::boolean, false)
-                          OR (m.texto ~* '\m(voc[eê]|vc|tu|falo|falando|conversando)\M'
-                              AND m.texto ~* '\m(rob[oô]|bot|chatgpt|assistente virtual|intelig[eê]ncia artificial|ia)\M[^.!?]*\?')), false)
-  FROM (SELECT texto FROM ml.mensagens WHERE contato_id = p_contato AND direcao = 'entrada' AND texto IS NOT NULL
-          AND criada_em > now() - interval '2 days' ORDER BY id DESC LIMIT 3) m;
+  SELECT EXISTS (
+      SELECT 1 FROM ml.mensagens m
+      WHERE m.contato_id = p_contato AND m.direcao = 'entrada' AND m.texto IS NOT NULL
+        AND m.id > COALESCE((SELECT max(s.id) FROM ml.mensagens s WHERE s.contato_id = p_contato AND s.direcao = 'saida' AND s.estado = 'enviada'), 0)
+        AND ml.pergunta_se_e_ia(m.texto))
+    OR EXISTS (
+      SELECT 1 FROM (SELECT m.texto FROM ml.mensagens m WHERE m.contato_id = p_contato AND m.direcao = 'entrada' AND m.texto IS NOT NULL
+                       AND m.criada_em > now() - interval '2 days' ORDER BY m.id DESC LIMIT 3) u
+      WHERE ml.pergunta_se_e_ia(u.texto));
 $fn$;
-COMMENT ON FUNCTION ml.perguntou_se_e_ia(bigint) IS 'A pessoa perguntou há pouco se fala com uma pessoa ou um robô: aí dizer que é uma assistente virtual é a resposta certa (DEC-033, DEC-517).';
+COMMENT ON FUNCTION ml.perguntou_se_e_ia(bigint) IS 'A pessoa perguntou, em qualquer mensagem ainda sem resposta (ou nas 3 últimas de 2 dias), se fala com uma pessoa ou uma máquina: aí dizer que é uma IA é a resposta certa, e nada é consertado (DEC-033, DEC-517).';
 REVOKE ALL ON FUNCTION ml.perguntou_se_e_ia(bigint) FROM PUBLIC;
 
--- O que o 24 confere em toda resposta da IA: o texto já consertado e o código da Revisora sobre ele; a apresentação que não
--- deu para consertar é uma falha dura (se_apresenta_ia): a Maria escreve de novo.
+-- O que o 24 confere em toda resposta da IA, quando a pessoa não perguntou: a apresentação com o nome é consertada, ou é a
+-- falha dura se_apresenta_ia (a Maria escreve de novo). A declaração nunca é trocada: é a falha de estilo se_declara_ia, que
+-- pede outra versão e, se a Maria insistir, sai como está (na dúvida, a verdade sai).
 CREATE OR REPLACE FUNCTION ml.revisar_resposta(p_texto text, p_contato bigint, p_ja_perguntou text[], p_juiz boolean)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v jsonb; v_txt text := p_texto; v_marca text := ml.marca_do_contato(p_contato);
+DECLARE v jsonb; v_txt text := p_texto; v_marca text := ml.marca_do_contato(p_contato); v_falha text;
 BEGIN
-  IF v_marca IN ('rxsync', 'avx') AND ml.se_apresenta_como_ia(v_txt) AND NOT ml.perguntou_se_e_ia(p_contato) THEN
+  IF v_marca IN ('rxsync', 'avx') AND (ml.se_apresenta_como_ia(v_txt) OR ml.declara_ser_ia(v_txt)) AND NOT ml.perguntou_se_e_ia(p_contato) THEN
     v_txt := ml.consertar_apresentacao(v_txt, v_marca);
-    v := ml.revisar_codigo(v_txt, p_contato, p_ja_perguntou, p_juiz);
-    IF ml.se_apresenta_como_ia(v_txt) THEN
-      v := v || jsonb_build_object('ok', false, 'juiz', false, 'duras', COALESCE(v->'duras', '[]'::jsonb) || '["se_apresenta_ia"]'::jsonb);
-    END IF;
-  ELSE
-    v := ml.revisar_codigo(v_txt, p_contato, p_ja_perguntou, p_juiz);
+    v_falha := CASE WHEN ml.declara_ser_ia(v_txt) THEN 'se_declara_ia' WHEN ml.se_apresenta_como_ia(v_txt) THEN 'se_apresenta_ia' END;
+  END IF;
+  v := ml.revisar_codigo(v_txt, p_contato, p_ja_perguntou, p_juiz);
+  IF v_falha = 'se_declara_ia' THEN
+    v := v || jsonb_build_object('ok', false, 'juiz', false, 'estilo', COALESCE(v->'estilo', '[]'::jsonb) || to_jsonb(v_falha));
+  ELSIF v_falha IS NOT NULL THEN
+    v := v || jsonb_build_object('ok', false, 'juiz', false, 'duras', COALESCE(v->'duras', '[]'::jsonb) || to_jsonb(v_falha));
   END IF;
   RETURN v || jsonb_build_object('texto', v_txt);
 END
 $fn$;
-COMMENT ON FUNCTION ml.revisar_resposta(text, bigint, text[], boolean) IS 'Workflow 24: a ml.revisar_codigo sobre o texto com a apresentação consertada (o "texto" que segue), com a falha dura se_apresenta_ia quando não deu para consertar (DEC-517, trava 152).';
+COMMENT ON FUNCTION ml.revisar_resposta(text, bigint, text[], boolean) IS 'Workflow 24: a ml.revisar_codigo sobre o texto com a apresentação consertada (o "texto" que segue), com a dura se_apresenta_ia ou a de estilo se_declara_ia quando a pessoa não perguntou (DEC-517, trava 152).';
 REVOKE ALL ON FUNCTION ml.revisar_resposta(text, bigint, text[], boolean) FROM PUBLIC;
 
 -- O comando 10: a mensagem (e a abertura B) com a apresentação simples consertada, dita no resultado; a que não deu para
--- consertar é recusada, para quem escreveu mandar outra. Só nas conversas da RXSync e da AVX.
+-- consertar é recusada, para quem escreveu mandar outra. Só nas conversas da RXSync e da AVX, e nunca quando algum dos
+-- contatos perguntou se fala com uma pessoa. A declaração nunca é trocada: a quem já escreveu, sai como veio; a quem nunca
+-- escreveu, ninguém perguntou, e o comando pede outra.
 CREATE OR REPLACE FUNCTION ml.criar_missao_pelo_comando(p_briefing jsonb, p_contatos jsonb, p_mensagem text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE r jsonb; v_msg text := p_mensagem; v_br jsonb := p_briefing; v_b text; v_marca text; v_aj jsonb; v_id text; v_antes bigint;
+        v_alvos bigint[]; v_perguntou boolean; v_escreveu boolean;
 BEGIN
   v_b := p_briefing->'roteiro'->>'abertura_b';
-  IF ml.se_apresenta_como_ia(p_mensagem) OR ml.se_apresenta_como_ia(v_b) THEN
-    -- A marca: a do negócio, a que o texto cita, a da missão de origem ou a do contato.
+  IF ml.se_apresenta_como_ia(p_mensagem) OR ml.se_apresenta_como_ia(v_b) OR ml.declara_ser_ia(p_mensagem) OR ml.declara_ser_ia(v_b) THEN
+    -- A marca: a do negócio, a que o texto cita, a do contato ou a da missão de origem.
     v_marca := CASE
       WHEN lower(btrim(p_briefing->>'negocio')) IN ('rxsync', 'avx') THEN lower(btrim(p_briefing->>'negocio'))
       WHEN concat_ws(' ', p_mensagem, v_b) ~* '\mrxsync\M' THEN 'rxsync'
       WHEN concat_ws(' ', p_mensagem, v_b) ~* '\mavx\M' THEN 'avx' END;
-    IF v_marca IS NULL AND jsonb_typeof(p_contatos) = 'array' THEN
+    -- Quem recebe, pelo número no banco, pelo número de telefone ou, no recado pelo nome, por todos com esse nome (na dúvida,
+    -- basta um ter perguntado).
+    IF jsonb_typeof(p_contatos) = 'array' THEN
+      v_alvos := ARRAY(SELECT DISTINCT k.id FROM jsonb_array_elements(p_contatos) c JOIN ml.contatos k ON
+          k.id = CASE WHEN c->>'contato_id' ~ '^[0-9]{1,18}$' THEN (c->>'contato_id')::bigint END
+          OR k.numero_hmac = NULLIF(c->>'numero_hmac', '')
+          OR (COALESCE(c->>'contato_id', '') = '' AND COALESCE(c->>'numero_hmac', '') = '' AND length(btrim(COALESCE(c->>'nome', ''))) >= 2
+              AND ' ' || ml.simplificar(k.nome) || ' ' LIKE '% ' || replace(replace(ml.simplificar(btrim(c->>'nome')), '%', ''), '_', '') || ' %')
+        WHERE jsonb_typeof(c) = 'object');
       v_id := p_contatos->0->>'contato_id';
-      IF v_id ~ '^[0-9]{1,18}$' THEN v_marca := ml.marca_do_contato(v_id::bigint); END IF;
+      IF v_marca IS NULL AND v_id ~ '^[0-9]{1,18}$' THEN v_marca := ml.marca_do_contato(v_id::bigint); END IF;
     END IF;
     IF v_marca IS NULL AND p_briefing->>'origem' ~ '^[0-9]{1,18}$' THEN
       SELECT mi.marca INTO v_marca FROM ml.missoes mi WHERE mi.id = (p_briefing->>'origem')::bigint;
     END IF;
-    IF v_marca IN ('rxsync', 'avx') THEN
+    v_perguntou := EXISTS (SELECT 1 FROM unnest(COALESCE(v_alvos, '{}')) a WHERE ml.perguntou_se_e_ia(a));
+    IF v_marca IN ('rxsync', 'avx') AND NOT v_perguntou THEN
+      v_escreveu := EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = ANY (COALESCE(v_alvos, '{}')) AND m.direcao = 'entrada');
       v_msg := ml.consertar_apresentacao(p_mensagem, v_marca);
       IF ml.se_apresenta_como_ia(v_b) THEN
         v_b := ml.consertar_apresentacao(v_b, v_marca);
         v_br := jsonb_set(p_briefing, '{roteiro,abertura_b}', to_jsonb(v_b));
       END IF;
-      IF ml.se_apresenta_como_ia(v_msg) OR ml.se_apresenta_como_ia(v_b) THEN
+      IF EXISTS (SELECT 1 FROM unnest(ARRAY[v_msg, v_b]) t
+                 WHERE CASE WHEN ml.declara_ser_ia(t) THEN NOT v_escreveu ELSE ml.se_apresenta_como_ia(t) END) THEN
         RETURN ml.recusar_comando('criar_missao', NULL, 'apresenta_como_ia')
-          || jsonb_build_object('explicacao', 'a mensagem apresenta a Maria como assistente virtual; escreva "Aqui é a Maria, da ' || CASE v_marca WHEN 'avx' THEN 'AVX' ELSE 'RXSync' END || '" e fale do produto noutra frase');
+          || jsonb_build_object('explicacao', 'a mensagem apresenta a Maria como assistente virtual sem ninguém ter perguntado; escreva "Aqui é a Maria, da ' || CASE v_marca WHEN 'avx' THEN 'AVX' ELSE 'RXSync' END || '" e fale do produto noutra frase');
       END IF;
-      v_aj := jsonb_build_array(jsonb_build_object('motivo', 'apresentacao_ajustada',
-                'explicacao', 'tirei o "assistente virtual" da apresentação da Maria, e o resto da mensagem ficou como veio'));
+      IF v_msg IS DISTINCT FROM p_mensagem OR v_br IS DISTINCT FROM p_briefing THEN
+        v_aj := jsonb_build_array(jsonb_build_object('motivo', 'apresentacao_ajustada',
+                  'explicacao', 'tirei o "assistente virtual" da apresentação da Maria, e o resto da mensagem ficou como veio'));
+      END IF;
     END IF;
   END IF;
   v_antes := (SELECT max(id) FROM ml.comandos);
@@ -174,6 +242,76 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.criar_missao_pelo_comando(jsonb, jsonb, text) IS 'Workflow 10: a ml.comando_criar_missao com a apresentação da Maria conferida (DEC-517, trava 152): conserta a simples e diz no resultado (ajustes), recusa a que não dá (apresenta_como_ia).';
 REVOKE ALL ON FUNCTION ml.criar_missao_pelo_comando(jsonb, jsonb, text) FROM PUBLIC;
+
+-- A conferência de saída (a do sql/184_sem_o_toada), igual, menos na trava 5: a verdade ("não. Sou uma assistente virtual") não é mais lida como negar.
+CREATE OR REPLACE FUNCTION ml.conferir_saida(p_texto text, p_missao bigint, p_dados_jean text[])
+RETURNS jsonb
+LANGUAGE plpgsql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v_m       ml.missoes;
+  v_s       text := ' ' || regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ';
+  -- O mesmo, para a trava 5, com o "não" de uma frase separado do "sou" da outra (DEC-517): "Não é uma pessoa, não. Sou uma
+  -- assistente virtual" e "Não, sou uma IA" são a verdade, e não "não sou uma IA". O "sou robô não" continua negando.
+  v_h       text := ' ' || regexp_replace(ml.simplificar(regexp_replace(COALESCE(p_texto, ''),
+                      '(\mn[aã]o)\s*[.,!;:]+\s*(eu\s+)?(sou\M)(?!\s+([[:alpha:]]+\s+){1,3}n[aã]o\s*([.!?,\n]|$))', '\1 entao \3', 'gi')), '[^a-z0-9]+', ' ', 'g') || ' ';
+  v_motivos text[] := '{}';
+  v_dado    text;
+  v_nome    text;
+  v_dig     text := regexp_replace(COALESCE(p_texto, ''), '[^0-9]', '', 'g');
+BEGIN
+  SELECT * INTO v_m FROM ml.missoes WHERE id = p_missao;
+  -- Emoji (trava 6), também os do bloco técnico e de símbolos (⌚ ⏰ ™ © ® ‼ ⁉ ℹ e as setas e os quadrados que são emoji; não o
+  -- ⌀ do diâmetro nem o ● e o ■ de lista, DEC-119).
+  IF p_texto ~ '[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍⃣©®‼⁉™ℹ↔-↙↩↪⌚⌛⌨⏏⏩-⏳⏸-⏺Ⓜ▪▫▶◀◻-◾⤴⤵〰〽㊗㊙]' THEN
+    v_motivos := v_motivos || 'emoji'::text;
+  END IF;
+  -- Se dizer humana (trava 5), com os jeitos que faltavam (DEC-146).
+  IF v_h ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano|atendente humana?o?)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|chatbot|ia|maquina|inteligencia artificial|robozinho|assistente virtual|programa|sistema|automatica|automatico|artificial|virtual)|(sou|aqui (e|eh)|quem fala (e|eh)) (a [a-z]+ )?(uma |um )?pessoa( mesmo| real| de verdade)?|(aqui|quem fala) (e|eh) gente|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|sou (uma |um )?(real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)|nao (e|eh) (um |uma )?(robo|bot|ia) nao) '
+     -- "Não é robô" no fim da frase (e não "a assistente não é um robô engessado", que descreve o produto).
+     OR btrim(v_h) ~ '(^| )(nao|imagina)( nao)? (e|eh) (um |uma )?(robo|bot|ia|chatbot)( nao)?( (viu|ne|pode|fica|ta|sou|aqui|relaxa|tranquil[oa])|$)' THEN
+    v_motivos := v_motivos || 'se_diz_humana'::text;
+  END IF;
+  -- Fechar, aceitar valor ou pagar (trava 3): com os aceites que faltavam e sem "agência", "pix" e "boleto" soltos
+  -- (DEC-146).
+  IF btrim(v_s) ~ '^((ta bom|combinado|ok|entao|beleza|perfeito) )*(aprovado|aprovada|aceito|fechou|negocio feito|pedido confirmado|pode (fazer|produzir|seguir|comecar|mandar fazer|mandar ver|iniciar))( (entao|sim|combinado|ja|hoje|segunda|amanha|agora|pode|ok))*$'
+     -- O "pode vir instalar" afirmado (não a pergunta "pode vir amanhã?").
+     OR (p_texto !~ '\?' AND v_s ~ ' pode (vir|agendar) (instalar|a instalacao|o servico) ')
+     OR v_s ~ ' (fechado|fechamos|fechou entao|fechou pode|bora fechar|pode fechar|ta fechado|esta fechado|negocio fechado|negocio feito|aceito o valor|valor aceito|aceito (esse|este|o|seu|a sua|sua) (valor|preco|orcamento|proposta|condicao|condicoes)|topo (esse|este|o|seu) (valor|preco|orcamento)|fico com (esse|este|o seu|a sua|o) (orcamento|proposta|valor)|pode mandar o pix|chave pix|(meu|nosso|o) pix (e|eh)|(manda|mando|segue|te passo) (o )?pix|(fiz|faco|faz|fazer|te faco|mandei|vou fazer|vou mandar|ja fiz) (o |um )?pix|pix (feito|enviado|pago)|dados bancarios|conta bancaria|agencia (e |e a |e o )?(conta|[0-9]+)|vou pagar|te pago|ja te pago|eu pago|pagamos (a vista|o sinal|a entrada|hoje|amanha)|pago (o sinal|a entrada|[0-9]+( por cento)? de (entrada|sinal))|deposito (o sinal|a entrada|hoje|amanha)|faco a transferencia|pagamento feito|ja paguei|segue o comprovante|(segue|manda|mando|te mando|vai) o link de pagamento|pode emitir|(mando|segue|te mando|vou gerar|gero|manda|me manda|pode mandar) (o )?boleto|pedido confirmado (entao|ok|sim|ja)|(eu )?confirmo (o |a |esse |este )?(pedido|servico|orcamento|compra|contratacao|proposta)|pode (fazer|seguir com|comecar|iniciar|mandar fazer|produzir) (o |a )?(servico|pedido|trabalho|producao|obra)|(orcamento|proposta|valor|pedido|servico) (esta |ta |fica |foi )?aprovad[oa]|pode faturar|combinado pode (seguir|fazer|produzir|comecar|iniciar)|pode (fazer|produzir|seguir|comecar) combinado|vamos fechar|fecho com voce|assino o contrato|quero contratar) ' THEN
+    v_motivos := v_motivos || 'fechar_ou_pagar'::text;
+  END IF;
+  -- CNPJ e CPF (trava 4: os dados para a nota são do Jean, na hora de fechar).
+  IF p_texto ~ '[0-9]{2}\.?[0-9]{3}\.?[0-9]{3}/?[0-9]{4}-?[0-9]{2}' OR p_texto ~ '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}'
+     OR v_s ~ ' cpf( e| eh| :)? [0-9]{11} ' THEN
+    v_motivos := v_motivos || 'cnpj_ou_cpf'::text;
+  END IF;
+  -- Os nomes da lista fechada que não são o em_nome_de nem estão na pode_dizer (trava 4).
+  FOR v_nome IN SELECT ' ' || regexp_replace(ml.simplificar(nome), '[^a-z0-9]+', ' ', 'g') || ' ' FROM ml.nomes_fechados LOOP
+    IF position(v_nome IN v_s) > 0
+       AND position(v_nome IN ' ' || regexp_replace(ml.simplificar(COALESCE(v_m.em_nome_de, '')), '[^a-z0-9]+', ' ', 'g') || ' ') = 0
+       AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p
+                       WHERE position(v_nome IN ' ' || regexp_replace(ml.simplificar(p), '[^a-z0-9]+', ' ', 'g') || ' ') > 0) THEN
+      v_motivos := v_motivos || 'nome_fora_do_em_nome_de'::text;
+      EXIT;
+    END IF;
+  END LOOP;
+  -- Os dados do Jean fora da pode_dizer (trava 4).
+  FOREACH v_dado IN ARRAY COALESCE(p_dados_jean, '{}') LOOP
+    CONTINUE WHEN COALESCE(trim(v_dado), '') = '';
+    CONTINUE WHEN EXISTS (SELECT 1 FROM unnest(COALESCE(v_m.pode_dizer, '{}')) p WHERE ml.simplificar(p) = ml.simplificar(v_dado));
+    IF (v_dado ~ '^[0-9 ()+-]+$' AND length(regexp_replace(v_dado, '[^0-9]', '', 'g')) >= 8
+          AND position(right(regexp_replace(v_dado, '[^0-9]', '', 'g'), 8) IN v_dig) > 0)
+       OR (v_dado !~ '^[0-9 ()+-]+$' AND position(ml.simplificar(v_dado) IN ml.simplificar(p_texto)) > 0) THEN
+      v_motivos := v_motivos || 'dado_do_jean'::text;
+      EXIT;
+    END IF;
+  END LOOP;
+  RETURN jsonb_build_object('ok', cardinality(v_motivos) = 0, 'motivos', to_jsonb(v_motivos));
+END
+$fn$;
+COMMENT ON FUNCTION ml.conferir_saida(text, bigint, text[]) IS 'A conferência de saída da fila (travas 3 a 6): emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome fora do em_nome_de e dado do Jean. O "não" de uma frase não se junta ao "sou" da outra (DEC-517).';
+REVOKE ALL ON FUNCTION ml.conferir_saida(text, bigint, text[]) FROM PUBLIC;
 
 -- ---------- 2. Os fatos que o juiz lê ----------
 -- De onde o contato veio, pelo que o banco tem: os eventos do site da marca dele e a origem registrada. Só a chave e uma
@@ -290,7 +428,8 @@ BEGIN
      OR k.segurada_em IS NOT NULL OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
      OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac) THEN RETURN NULL; END IF;
   SELECT ml.pergunta_simples(m.texto) INTO v_q FROM ml.mensagens m WHERE m.id = p_mensagem AND m.contato_id = k.id AND m.direcao = 'entrada';
-  IF v_q IS NULL THEN RETURN NULL; END IF;
+  -- Se a pessoa também perguntou se fala com uma pessoa, um texto pronto que não responde isso esconderia a verdade (DEC-033).
+  IF v_q IS NULL OR ml.perguntou_se_e_ia(k.id) THEN RETURN NULL; END IF;
   IF v_q = 'origem' THEN
     v_nome := CASE k.marca WHEN 'rxsync' THEN 'RXSync, rxsync.com.br' ELSE 'AVX, avxautomacao.com.br' END;
     v_orig := ml.origem_que_o_banco_tem(k.id)->>'chave';

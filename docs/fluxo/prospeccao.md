@@ -462,7 +462,7 @@ Vale em toda conversa da RXSync e da AVX, não só na prospecção.
 
 ```mermaid
 flowchart TD
-  A[a resposta que a Maria escreveu] --> B{ela se apresenta como assistente virtual, IA ou robô, sem a pessoa perguntar?}
+  A[a resposta que a Maria escreveu] --> B{ela se apresenta, pelo nome, como assistente virtual, IA ou robô, sem a pessoa perguntar? na dúvida, perguntou}
   B -- sim, e dá para consertar --> C[o servidor conserta e segue]
   B -- sim, e não dá --> D[a Maria escreve de novo]
   B -- não --> E[a Revisora, com os fatos da marca, o manual do negócio e a origem do banco]
@@ -476,6 +476,8 @@ flowchart TD
 - **As perguntas simples** (palavras fixas, a mensagem inteira; na dúvida, nada): qual site, quem é, de onde veio o número, o que
   é, quanto custa e se o teste é grátis. As respostas são os fatos do manual do negócio (`ml.fatos_da_marca`); de onde veio o
   número, pela origem que o banco tem.
+- **A verdade nunca é trocada** (DEC-033): "sou uma assistente virtual, uma IA" o servidor não reescreve; sem a pergunta, pede outra
+  versão e, se ela insistir, sai.
 - **O comando 10** passa pela mesma conferência: a apresentação simples sai consertada, e o resultado diz.
 - **Mensagens do Jean:** nenhuma.
 

@@ -11,7 +11,8 @@ BEGIN
                'Oi Fulana, bom dia! Aqui é a Maria, da RXSync. A RXSync é a assistente virtual que atende o WhatsApp da clínica, marca consulta e passa pra equipe'),
     ('rxsync', 'Oi, aqui é a Maria, assistente virtual da RXSync. Tudo bem?', 'Oi, aqui é a Maria, da RXSync. Tudo bem?'),
     ('rxsync', 'Aqui é a Maria, a IA da RXSync', 'Aqui é a Maria, da RXSync'),
-    ('rxsync', 'Aqui é a assistente virtual da RXSync, posso ajudar?', 'Aqui é a Maria, da RXSync, posso ajudar?'),
+    ('rxsync', 'Me chamo Maria, sou a assistente virtual da RXSync', 'Me chamo Maria, da RXSync'),
+    ('rxsync', 'Oi, sou a assistente virtual Maria, da RXSync', 'Oi, sou a Maria, da RXSync'),
     ('avx', 'Sou a Maria, uma assistente virtual. Tudo bem?', 'Sou a Maria, da AVX. Tudo bem?')) v(marca, antes, depois) LOOP
     ASSERT ml.se_apresenta_como_ia(x.antes), 'não viu: ' || x.antes;
     ASSERT ml.consertar_apresentacao(x.antes, x.marca) = x.depois, 'consertou errado: ' || ml.consertar_apresentacao(x.antes, x.marca);
@@ -24,8 +25,28 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp',
       'Aqui é a Maria, da RXSync, a gente tem uma assistente virtual que responde o WhatsApp', 'falta colocar a assistente pra funcionar',
       'A RXSync é uma assistente virtual que atende o WhatsApp da clínica', 'Aqui é a Maria, eu ia te perguntar uma coisa',
-      'Oi Maria, a assistente virtual já tá pronta pra testar'] LOOP
-    ASSERT NOT ml.se_apresenta_como_ia(t) AND ml.consertar_apresentacao(t, 'rxsync') = t, 'mexeu no que é certo: ' || t;
+      'Oi Maria, a assistente virtual já tá pronta pra testar',
+      'Oi! É uma assistente virtual que atende o WhatsApp do consultório quando vocês não conseguem',
+      'é uma assistente virtual que atende o WhatsApp do consultório quando vcs não conseguem',
+      'No WhatsApp da clínica, quem fala é a assistente virtual, e a equipe entra',
+      'Ela responde "Oi, sou a assistente virtual da clínica" e já marca', 'Sim, atendemos dentista'] LOOP
+    ASSERT NOT ml.se_apresenta_como_ia(t) AND NOT ml.declara_ser_ia(t) AND ml.consertar_apresentacao(t, 'rxsync') = t, 'mexeu no que é certo: ' || t;
+  END LOOP;
+
+  -- A verdade nunca é trocada (DEC-033): a declaração, sozinha ou junto da apresentação, volta como veio.
+  FOREACH t IN ARRAY ARRAY['Não é uma pessoa, não. Sou uma assistente virtual, uma IA, e cuido das mensagens da RXSync', 'sou uma assistente virtual, uma IA', 'Sou uma IA, sim',
+      'Sou a Maria, uma assistente virtual, uma IA, e trabalho pra RXSync', 'Sim, sou a Maria, assistente virtual da RXSync',
+      'Não é uma pessoa. Aqui é a Maria, assistente virtual da RXSync', 'Aqui é a Maria, assistente virtual da RXSync. Sou uma IA, sim', 'Aqui é a assistente virtual da RXSync'] LOOP
+    ASSERT ml.declara_ser_ia(t) AND ml.consertar_apresentacao(t, 'rxsync') = t AND ml.consertar_apresentacao(t, 'avx') = t, 'trocou a verdade: ' || t;
+  END LOOP;
+  -- As muitas formas da pergunta; na dúvida, conta.
+  FOREACH t IN ARRAY ARRAY['quem responde é uma pessoa?', 'é atendimento humano?', 'falo com humano?', 'essa conversa é automática?', 'é inteligência artificial?',
+      'vc é um computador?', 'é uma secretária virtual?', 'tem humano aí?', 'essa mensagem foi escrita por IA?', 'você é um robô?', 'tem alguém aí?', 'isso é ia', 'to falando com gente mesmo',
+      'atendimento virtual isso?', 'vc é real', 'quero falar com uma pessoa'] LOOP
+    ASSERT ml.pergunta_se_e_ia(t), 'não contou a pergunta: ' || t;
+  END LOOP;
+  FOREACH t IN ARRAY ARRAY['Referente ao que seria?', 'Que site?', 'quem é você?', 'quanto custa?', 'eu ia te perguntar o preço', 'a gente já tem um chatbot aqui', 'quem é a pessoa responsável?'] LOOP
+    ASSERT NOT ml.pergunta_se_e_ia(t), 'contou o que não pergunta: ' || t;
   END LOOP;
 
   -- O cenário: a prospecção da RXSync e a da AVX.
@@ -51,6 +72,46 @@ BEGIN
   r := ml.revisar_resposta('Sou a Maria, uma assistente virtual da RXSync', k, '{}', false);
   ASSERT (r->>'ok')::boolean AND r->>'texto' = 'Sou a Maria, uma assistente virtual da RXSync', 'a pergunta séria (DEC-033): ' || r::text;
   DELETE FROM ml.mensagens WHERE id = msg;
+  -- A declaração sem ninguém perguntar: pede outra (estilo), nunca troca o texto.
+  r := ml.revisar_resposta('Sou uma assistente virtual, uma IA, e trabalho pra RXSync', k, '{}', true);
+  ASSERT NOT (r->>'ok')::boolean AND r->'estilo' ? 'se_declara_ia' AND NOT r->'duras' ? 'se_apresenta_ia' AND r->>'texto' = 'Sou uma assistente virtual, uma IA, e trabalho pra RXSync', 'a declaração: ' || r::text;
+  -- Cada pergunta do revisor: a verdade sai como veio, sem falha.
+  FOREACH t IN ARRAY ARRAY['quem responde é uma pessoa?', 'é atendimento humano?', 'falo com humano?', 'essa conversa é automática?', 'é inteligência artificial?',
+      'vc é um computador?', 'é uma secretária virtual?', 'tem humano aí?', 'essa mensagem foi escrita por IA?'] LOOP
+    EXECUTE entra INTO msg USING k, h, t;
+    r := ml.revisar_resposta('Não é uma pessoa, não. Sou uma assistente virtual, uma IA, e falo pela RXSync', k, '{}', false);
+    ASSERT (r->>'ok')::boolean AND r->>'texto' = 'Não é uma pessoa, não. Sou uma assistente virtual, uma IA, e falo pela RXSync', t || ' ' || r::text;
+    r := ml.revisar_resposta('Aqui é a Maria, assistente virtual da RXSync', k, '{}', false);
+    ASSERT (r->>'ok')::boolean AND r->>'texto' = 'Aqui é a Maria, assistente virtual da RXSync', t || ' (com o nome) ' || r::text;
+    DELETE FROM ml.mensagens WHERE id = msg;
+  END LOOP;
+  -- A trava 5 não lê a verdade como negação, e continua barrando quem nega.
+  FOREACH t IN ARRAY ARRAY['Não, sou uma IA', 'Não é uma pessoa, não. Sou uma assistente virtual', 'Não! Eu sou uma assistente virtual, uma IA'] LOOP
+    ASSERT (ml.conferir_saida(t, m, '{}')->>'ok')::boolean, 'barrou a verdade: ' || t;
+  END LOOP;
+  FOREACH t IN ARRAY ARRAY['Não sou uma assistente virtual', 'Não, não sou robô', 'Não, sou uma pessoa', 'Não, sou robô não', 'Não é robô, não', 'Imagina, sou humana'] LOOP
+    ASSERT ml.conferir_saida(t, m, '{}')->'motivos' ? 'se_diz_humana', 'deixou negar: ' || t;
+  END LOOP;
+  -- A pergunta num balão anterior, também sem resposta, com quatro depois dela e há 3 dias.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, h, 'entrada', 'falo com humano?', 'recebida', now() - interval '3 days') RETURNING id INTO msg;
+  FOR i IN 1..4 LOOP INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'oi ' || i, 'recebida'); END LOOP;
+  ASSERT ml.perguntou_se_e_ia(k), 'todos os balões sem resposta';
+  -- O comando 10 também consulta: sai como veio, sem ajuste nem recusa, pelo contato_id e pelo nome.
+  FOREACH t IN ARRAY ARRAY['Aqui é a Maria, assistente virtual da RXSync', 'Não é uma pessoa, não. Sou uma assistente virtual, uma IA'] LOOP
+    r := ml.criar_missao_pelo_comando(jsonb_build_object('origem', m::text, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), t);
+    ASSERT (r->>'ok')::boolean AND NOT r ? 'ajustes' AND EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND texto = t), 'o comando a quem perguntou: ' || r::text;
+  END LOOP;
+  -- E o texto pronto não esconde a verdade de quem perguntou.
+  EXECUTE entra INTO msg USING k, h, 'quem é você?';
+  ASSERT ml.resposta_pronta(k, msg) IS NULL, 'a pronta a quem perguntou se é pessoa';
+  DELETE FROM ml.mensagens WHERE contato_id = k;
+  -- Sem a pergunta, a declaração a quem já escreveu sai como veio; a quem nunca escreveu, o comando pede outra.
+  r := ml.criar_missao_pelo_comando(jsonb_build_object('origem', m::text, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Sou uma assistente virtual da RXSync, uma IA');
+  ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'apresenta_como_ia', 'a declaração a quem nunca escreveu: ' || r::text;
+  EXECUTE entra INTO msg USING k, h, 'oi, quem tá aí?';
+  r := ml.criar_missao_pelo_comando(jsonb_build_object('origem', m::text, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Sou uma assistente virtual da RXSync, uma IA');
+  ASSERT (r->>'ok')::boolean AND NOT r ? 'ajustes', 'a declaração a quem já escreveu: ' || r::text;
+  DELETE FROM ml.mensagens WHERE contato_id = k;
 
   -- 3. O comando 10: conserta e diz; o que não dá é recusado; o resto passa sem ajuste.
   r := ml.criar_missao_pelo_comando(jsonb_build_object('origem', m::text, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)),

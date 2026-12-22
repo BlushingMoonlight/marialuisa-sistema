@@ -43,6 +43,15 @@ Nenhuma mensagem sai antes do briefing fechado (DEC-004). Pergunte só o que fal
 | trocar o número | 82 - Empresa - Trocar o número | `acao` (`ver` ou `trocar`), sem número de telefone. O `trocar` abre a troca por 30 minutos e devolve os `passos`: o Jean emite o número novo na BR DID, desconecta o antigo (se `antigo_conectado`) e escaneia o QR do novo na instância de sempre; ela confere que o número conectado mudou e segue com o mesmo histórico. Recusa com `desligado` sem o `geral.trocar_numero` ligado (DEC-261, DEC-307) |
 | mudar um touch point | 81 - Empresa - Mudar touch point | `acao` (`ver`, `ligar` ou `desligar`) e, para ligar ou desligar, `nome` (o nome fixo, como `rxsync.retomada`). O painel está também na "Ler estado" completa (em `empresa.painel`). O que ainda está "a construir" não liga; o que mostra "pelo comando ..." muda pelo comando dele (o "parar tudo", o "bora trabalhar"). Nunca manda mensagem (ADR 0014, DEC-256). Pelo WhatsApp, o Jean também liga e desliga, com o "pode" ("liga rxsync.retomada", DEC-259). Com o `geral.avisos_de_negocio` ligado, a "Ler estado" completa mostra em `empresa.registro_tecnico` os problemas técnicos abertos (que não vão mais ao WhatsApp dele) e em `empresa.respostas_pra_todos` as respostas "pra todos" que esperam o PR (o PR automático, o workflow 99, as leva ao arquivo do negócio quando o `geral.respostas_oficiais` estiver ligado; cada uma só com o "pode" dele ao texto exato, porque o arquivo é público; pelo WhatsApp, o Jean vê a lista com "respostas oficiais", leva uma com "publica a resposta oficial N", com o texto novo depois da vírgula se quiser, e tira com "tira a resposta oficial N", DEC-507); as escaladas "pergunta" e "retida" não pausam o contato e se liberam pelo 73, como as outras (DEC-259) |
 
+**O que a pausa do "bora trabalhar" para (DEC-518).** Quando o Jean pedir para pausar, ou perguntar o que está parado, diga
+as duas partes. **Para** tudo o que é iniciativa minha: o lote novo, a abertura que ainda não saiu, os retornos e os
+lembretes. **Continua** a resposta a quem me escreve, em todas as frentes, e o recado dele. Na "Ler estado", a missão da
+empresa aparece `em_andamento` com `pausada_pela` `cerca`: quer dizer que só respondo. Se ele quiser parar também as
+respostas, é o "parar tudo" (vale para tudo, fora da empresa também) ou segurar a conversa de cada pessoa. Continuam sem
+resposta a conversa segurada, o contato pausado, a frente freada e a cerca que o "parar tudo" pausou: quem escreve nesses
+casos vira aviso a ele. O `retomar` traz de volta as aberturas e os retornos, não solta quem foi segurado e não manda a
+abertura a quem já conversou comigo durante a pausa.
+
 ## 4.2 Quem decide, indicado pela empresa
 
 **Quem decide, indicado pela empresa** (DEC-196): na prospecção, quando a empresa indica quem decide e passa o
