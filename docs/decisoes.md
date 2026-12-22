@@ -24,7 +24,8 @@ trava 79; testes `testes/banco/259_texto_publico_derruba.sql` e `testes/n8n/resp
 - **A primeira frase é do código:** quais respostas oficiais não vão mais a público, e quais o 99 já tinha começado a
   levar (essas não param, com como tirar). Depois vem a resposta da ordem. A IA recebe que o servidor já tratou do texto
   e cuida do resto.
-- **O texto novo do "publica"** vem numa linha só: a linha a mais pode ser outra mensagem juntada, e tudo vai à IA.
+- **O texto novo do "publica"** vem na mesma linha do pedido, depois de vírgula, ponto, dois-pontos ou traço: a linha a
+  mais pode ser outra mensagem juntada ("para tudo"), e aí o texto cai e tudo vai à IA.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 
@@ -62,8 +63,8 @@ caminho dela; a IA não fica mais de fora.
 - **Nada vai a público sem o Jean ler:** os repositórios dos negócios são públicos, e o ramo já é público antes da
   revisão. Por isso, com o `geral.respostas_oficiais` ligado, a resposta "pra todos" fica no banco até o Jean pedir
   "publica a resposta oficial N": a Maria mostra o texto exato, letra por letra, e espera o "pode" (trava 29;
-  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número (com vírgula,
-  ponto, dois-pontos ou quebra de linha), ele reescreve.
+  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número, na mesma
+  linha (com vírgula, ponto, dois-pontos ou traço), ele reescreve.
 - **O que vai a público é exatamente o último texto mostrado ao Jean e aprovado por ele.** Todo pedido novo, também o
   recusado, descarta a ordem que esperava; o pedido com outro texto tira a aprovação do anterior, se o 99 ainda não
   tentou. O "pode" só vale se o texto foi a última mensagem dela: depois de outra, a ordem cai, e ela mostra de novo. Toda

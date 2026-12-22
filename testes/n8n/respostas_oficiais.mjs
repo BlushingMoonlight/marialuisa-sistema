@@ -150,7 +150,7 @@ caso('o 17 entende ver, publicar (com o texto novo) e tirar; o resto vai à IA',
   assert.deepEqual(ordem('Pode apagar a resposta oficial nº 12.'), { acao: 'tirar_resposta_oficial', resposta_id: '12' });
   assert.deepEqual(ordem('Publica a resposta oficial 4.'), { acao: 'publicar_resposta_oficial', resposta_id: '4', texto_novo: '' });
   assert.deepEqual(ordem('Publica a resposta oficial 4'), { acao: 'publicar_resposta_oficial', resposta_id: '4', texto_novo: '' });
-  for (const s of [', ', ': ', '\n', '. ', '.', ' . ', '.\n', ' — ', '; ']) assert.equal(ordem('publica a resposta oficial nº 4' + s + 'Sim: a Agenda é — essa.').texto_novo, 'Sim: a Agenda é — essa.');
+  for (const s of [', ', ': ', '. ', '.', ' . ', ' — ', '; ']) assert.equal(ordem('publica a resposta oficial nº 4' + s + 'Sim: a Agenda é — essa.').texto_novo, 'Sim: a Agenda é — essa.');
   for (const t of ['tira a resposta oficial do preço', 'publica a resposta oficial', 'publica a resposta oficial 4 amanhã']) assert.equal(ordem(t).acao, 'ia', t);
   assert.equal(ordem('tira o material 3').acao, 'tirar_material'); assert.match(ordem('pode publicar').comandos, /publicar_resposta_oficial/);
   assert.deepEqual(liga(w17, 'Tirar ou publicar a resposta oficial?'), ['Pedir o pode da resposta oficial']);
@@ -214,6 +214,8 @@ caso('toda mensagem que não é o "pode", o "publica" ou o "tira" derruba o text
     'tira o nome da Fulana. Pause a Ana', 'retira o nome', 'desisti', 'mudei de ideia', 'Não manda mais nada', 'cancela a missão da AVX',
     // Duas mensagens juntadas, uma por linha.
     'tira o nome da Fulana\nPause a Ana', 'desisti\ncomo estão os leads?', 'pode\npausa a Ana', 'sim\nmas tira o nome', 'para tudo\nobrigado', 'respostas oficiais\npara tudo', 'tira a resposta oficial 4\npausa a missão da AVX', 'não\nencerra a missão',
+    'publica a resposta oficial 5\npara tudo', 'publica a resposta oficial 5\n\npara tudo', 'publica a resposta oficial 5,\npara tudo', 'publica a resposta oficial 5:\r\npara tudo', 'publica a resposta oficial 5.\npara tudo', 'publica a resposta oficial 5!\npara tudo',
+    'publica a resposta oficial\n5, o texto novo', 'publica a resposta oficial 5 \u2028para tudo', 'o que acha de tirar a Fulana?', 'o que acha?',
     'publica a resposta oficial 5, o texto novo\nPause a Ana', 'publica a resposta oficial 5\nO texto novo\nPause a Ana',
     // Outras.
     'Sim, mas tira o nome da Fulana', 'tira o nome da Fulana', 'tá errado', 'errei', 'espera', 'para tudo', 'pare', 'deleta isso', 'risca o sobrenome', 'some com a Beltrana', 'xiii', 'obrigado', 'sim, mas fala que é de manhã', 'manda um recado para o Fulano',
