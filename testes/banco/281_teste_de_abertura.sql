@@ -3,6 +3,8 @@
 -- número da pessoa ou conta no resumo; e o "não respondeu", também o "não" sozinho, avisa o Jean na hora, uma vez. Dados inventados.
 BEGIN;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
+-- A janela padrão aberta o dia todo: o teste não pode depender da hora em que a CI roda.
+CREATE OR REPLACE FUNCTION ml.janela_padrao() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $j$ SELECT '{"dias":[1,2,3,4,5,6,7]}'::jsonb $j$;
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 CREATE FUNCTION pg_temp.evento(p_n integer, p_tipo text, p_hmac text, p_nome text, p_ref text, p_dados jsonb DEFAULT '{}', p_ha interval DEFAULT '0', p_sem_tel boolean DEFAULT false) RETURNS void
 LANGUAGE plpgsql AS $f$

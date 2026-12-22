@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Avisar o Jean\n\nChamado pelos outros workflows com um **evento** de uma lista fixa (falha, número caiu ou voltou, a reserva da IA, o lote que espera aprovação, quem quer fechar ou precisa do Jean, a mensagem retida, a de fora, quem voltou a escrever). Monta o texto aqui, sem texto de conversa (menos a última frase da pessoa, marcada, e o nome do contato, marcado, nos avisos de quem é: a pergunta, a retida, o lead novo, o lead, o \"precisa de você\" e o \"quer fechar\", DEC-259, DEC-272, DEC-316), e manda:\n- **por onde vai** (ml.rota_do_aviso, DEC-536, trava 167): o alarme, por **e-mail e WhatsApp**, uma vez, e outra quando volta; a falha técnica isolada, só no registro técnico; com o número fora, o e-mail na hora e o WhatsApp junto do \"o número voltou\"; com o banco fora, os dois;\n- o **resultado da troca de modelo** (e do \"só testar\"), passou ou falhou, vai pelo **WhatsApp e também pelo e-mail** (DEC-341): o \"Também por e-mail?\" manda o e-mail depois de anotar o WhatsApp;\n- o resto, que vem de uma pessoa ou do negócio, pelo **WhatsApp dela** ao número do Jean, quando o número dela está no ar;\n- senão, ou se o WhatsApp falhar, pelo **e-mail de reserva** (Resend, DEC-046).\n\nA rota vem do banco (ml.rota_do_aviso, com o evento e o detalhe). O \"parar tudo\" não segura aviso ao Jean. Anota o aviso (evento e canal, sem o texto) em ml.avisos. Uma falha deste workflow vai ao 01, que não chama o 30 de volta.\n\nA \"Proteger\" do Projeto (`protecao`, DEC-416) vem do 32, a cada uso, também na recusa: o que foi feito, a hora e como desfazer, ou por que não fez, só com os nomes fixos do banco.\n\nSe o banco não responder, o aviso sai mesmo assim pelo e-mail (sem anotar).\n\n**Na hora ou no resumo** (DEC-522, trava 155): na hora, só o lead novo, quem quer fechar, a pergunta de pessoa real sem resposta, o preço ou a exceção, o cliente com problema, o número fora do ar e o que espera o ok do Jean ou perde dinheiro, dado ou lead. O resto (o contato que respondeu, o fim dos retornos, a missão parada, a escalada só de resposta automática...) o \"Ver o canal\" guarda (ml.guardar_para_o_resumo), e o resumo do dia leva, agrupado. Com o resumo do dia desligado, tudo vai na hora.\n\n**A preferência da missão** (DEC-023, DEC-088): quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto seguem o que o Jean disse (\"não me avise\" ou \"só no resumo\" seguram; ml.aviso_vai_agora). Os de trava e os do sistema vão sempre, e o \\\"voltou a escrever\\\" também (DEC-140: a missão antiga já terminou).\n\nA missão aparece pelo nome (ml.nome_da_missao: o apelido ou o começo do objetivo), nunca pelo número (DEC-106). O lead da prospecção é um aviso da lista, que segue a preferência da missão (DEC-104).\n\nCom o banco fora: o nome da missão não vem, e o aviso segue sem ele; o \"Ver o canal\" falha e manda pelo e-mail de reserva (DEC-120).\n\nA ficha de passagem (DEC-137): o resumo do lead que aceitou uma reunião, marcado como do que ele disse, com o checklist da reunião.\n\nO lead novo (`lead_novo`, DEC-272, trava 91) vem do 93, sempre na hora, com o primeiro nome, o final do número, a empresa, a origem e a frase da pessoa (texto de terceiro). Com a vez da entrada já aberta para a mesma pessoa, o aviso diz quando e quantas vezes ela escreve, e o aviso do começo da vez não sai (DEC-285). Quem já está em conversa com ela não recebe outra abertura, e o aviso diz isso (DEC-513). Passados 10 leads da marca na hora, os seguintes vêm num resumo só, um por hora (DEC-285).\n\nO que a pessoa disse no chat do site da AVX sobre ser chamada (`chat_site_pedido`, DEC-506, trava 147) vem do 93, com o apelido e a frase dela: na dúvida, a conversa está segurada; na preferência de hora ou de meio, só a resposta automática não sai.",
+        "content": "## Avisar o Jean\n\nChamado pelos outros workflows com um **evento** de uma lista fixa (falha, número caiu ou voltou, a reserva da IA, o lote que espera aprovação, quem quer fechar ou precisa do Jean, a mensagem retida, a de fora, quem voltou a escrever). Monta o texto aqui, sem texto de conversa (menos a última frase da pessoa, marcada, e o nome do contato, marcado, nos avisos de quem é: a pergunta, a retida, o lead novo, o lead, o \"precisa de você\" e o \"quer fechar\", DEC-259, DEC-272, DEC-316), e manda:\n- **por onde vai** (ml.rota_do_aviso, DEC-536, trava 167): o alarme, por **e-mail e WhatsApp**, uma vez, e outra quando volta; a falha técnica isolada, só no registro técnico; com o número fora, o e-mail na hora e o WhatsApp junto do \"o número voltou\"; com o banco fora, os dois;\n- o **resultado da troca de modelo** (e do \"só testar\"), passou ou falhou, vai pelo **WhatsApp e também pelo e-mail** (DEC-341): o \"Também por e-mail?\" manda o e-mail depois de anotar o WhatsApp;\n- o resto, que vem de uma pessoa ou do negócio, pelo **WhatsApp dela** ao número do Jean, quando o número dela está no ar;\n- senão, ou se o WhatsApp falhar, pelo **e-mail de reserva** (Resend, DEC-046).\n\nA rota vem do banco (ml.rota_do_aviso, com o evento e o detalhe). O \"parar tudo\" não segura aviso ao Jean. Anota o aviso (evento e canal, sem o texto) em ml.avisos. Uma falha deste workflow vai ao 01, que não chama o 30 de volta.\n\nA \"Proteger\" do Projeto (`protecao`, DEC-416) vem do 32, a cada uso, também na recusa: o que foi feito, a hora e como desfazer, ou por que não fez, só com os nomes fixos do banco.\n\n**O aviso das falhas** (DEC-550, trava 167) só conta como dado quando um canal aceita: os dois \"Anotar\" marcam, o \"Anotar a recusa\" diz se o WhatsApp recusou mesmo, e o e-mail leva uma chave (Idempotency-Key) que não deixa a nova tentativa repetir.\n\nSe o banco não responder, o aviso sai mesmo assim pelo e-mail (sem anotar).\n\n**Na hora ou no resumo** (DEC-522, trava 155): na hora, só o lead novo, quem quer fechar, a pergunta de pessoa real sem resposta, o preço ou a exceção, o cliente com problema, o número fora do ar e o que espera o ok do Jean ou perde dinheiro, dado ou lead. O resto (o contato que respondeu, o fim dos retornos, a missão parada, a escalada só de resposta automática...) o \"Ver o canal\" guarda (ml.guardar_para_o_resumo), e o resumo do dia leva, agrupado. Com o resumo do dia desligado, tudo vai na hora.\n\n**A preferência da missão** (DEC-023, DEC-088): quer fechar, precisa do Jean, mensagem depois do parecer e parecer pronto seguem o que o Jean disse (\"não me avise\" ou \"só no resumo\" seguram; ml.aviso_vai_agora). Os de trava e os do sistema vão sempre, e o \\\"voltou a escrever\\\" também (DEC-140: a missão antiga já terminou).\n\nA missão aparece pelo nome (ml.nome_da_missao: o apelido ou o começo do objetivo), nunca pelo número (DEC-106). O lead da prospecção é um aviso da lista, que segue a preferência da missão (DEC-104).\n\nCom o banco fora: o nome da missão não vem, e o aviso segue sem ele; o \"Ver o canal\" falha e manda pelo e-mail de reserva (DEC-120).\n\nA ficha de passagem (DEC-137): o resumo do lead que aceitou uma reunião, marcado como do que ele disse, com o checklist da reunião.\n\nO lead novo (`lead_novo`, DEC-272, trava 91) vem do 93, sempre na hora, com o primeiro nome, o final do número, a empresa, a origem e a frase da pessoa (texto de terceiro). Com a vez da entrada já aberta para a mesma pessoa, o aviso diz quando e quantas vezes ela escreve, e o aviso do começo da vez não sai (DEC-285). Quem já está em conversa com ela não recebe outra abertura, e o aviso diz isso (DEC-513). Passados 10 leads da marca na hora, os seguintes vêm num resumo só, um por hora (DEC-285).\n\nO que a pessoa disse no chat do site da AVX sobre ser chamada (`chat_site_pedido`, DEC-506, trava 147) vem do 93, com o apelido e a frase dela: na dúvida, a conversa está segurada; na preferência de hora ou de meio, só a resposta automática não sai.",
         "height": 300,
         "width": 460
       }
@@ -192,9 +192,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.registrar_aviso($1, 'whatsapp', NULLIF($2::text, '')::bigint) AS id;",
+        "query": "-- O canal aceitou: nas falhas juntas, só agora elas contam como avisadas (DEC-550, trava 167).\nSELECT ml.registrar_aviso($1, 'whatsapp', NULLIF($2::text, '')::bigint) AS id, ml.falhas_avisadas($3) AS falhas;",
         "options": {
-          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao ] }}"
+          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao, String($('Receber o aviso').first().json.detalhe || '').slice(0, 8000) ] }}"
         }
       },
       "credentials": {
@@ -218,6 +218,16 @@
         "url": "https://api.resend.com/emails",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'aviso-' + ((String($('Receber o aviso').first().json.detalhe || '').match(/^juntas \\[\"([0-9a-f-]{36}:[0-9]{1,2})\"/) || [])[1] || 'execucao-' + $execution.id + '-' + Date.now()) }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ from: 'Maria Luísa <maria-luisa@duartecavalheiro.com>', to: [$env.ML_JEAN_EMAIL], subject: $('Montar o aviso').first().json.assunto, text: $('Montar o aviso').first().json.texto }) }}",
@@ -244,9 +254,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.registrar_aviso($1, 'email', NULLIF($2::text, '')::bigint) AS id;",
+        "query": "-- O canal aceitou: nas falhas juntas, só agora elas contam como avisadas (DEC-550, trava 167).\nSELECT ml.registrar_aviso($1, 'email', NULLIF($2::text, '')::bigint) AS id, ml.falhas_avisadas($3) AS falhas;",
         "options": {
-          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao ] }}"
+          "queryReplacement": "={{ [ $('Montar o aviso').first().json.evento, $('Montar o aviso').first().json.missao, String($('Receber o aviso').first().json.detalhe || '').slice(0, 8000) ] }}"
         }
       },
       "credentials": {
@@ -444,6 +454,30 @@
           "waitForSubWorkflow": true
         }
       }
+    },
+    {
+      "id": "869c84b0-9f1f-5187-ad57-65fd98292588",
+      "name": "Anotar a recusa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        1200,
+        360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Nas falhas juntas: se o WhatsApp recusou de verdade, a nova tentativa pode ir por ele; na dúvida, vai só por e-mail (DEC-550).\nSELECT ml.falhas_whatsapp_recusado($1, $2) AS recusado;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Receber o aviso').first().json.detalhe || '').slice(0, 8000), [ $json.evolucao_falhou === true ? undefined : 'envio_sem_resposta', ($json.error || {}).code, String(($json.error || {}).message || '').split(' - ')[0].replace(/[0-9]{8,}/g, ''), ($json.error || {}).status, ($json.error || {}).httpCode ].filter(v => v !== undefined && v !== null).map(String).join(' ').slice(0, 300) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
     }
   ],
   "connections": {
@@ -555,7 +589,7 @@
         ],
         [
           {
-            "node": "Mandar por e-mail",
+            "node": "Anotar a recusa",
             "type": "main",
             "index": 0
           }
@@ -594,6 +628,17 @@
           }
         ],
         []
+      ]
+    },
+    "Anotar a recusa": {
+      "main": [
+        [
+          {
+            "node": "Mandar por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
