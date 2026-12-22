@@ -102,6 +102,16 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (k[4], h[4], 'saida', 'Tá bom. Se mudar de ideia, é só me chamar', 'enviada', now());
   ASSERT (SELECT retorno_em IS NOT NULL AND NOT retornos_parados FROM ml.relacoes WHERE id = r[4]), 'a despedida parou o retorno de quem pediu para ser chamado';
 
+  FOREACH x IN ARRAY ARRAY['"Vou falar com meu sócio"', '"Preciso ver isso com a doutora"', '"Vamos pensar melhor e te aviso"']::jsonb[] LOOP
+    ASSERT ml.ficou_de_decidir(x #>> '{}'), 'quem ficou de decidir não foi visto: ' || x::text;
+  END LOOP;
+  FOREACH x IN ARRAY ARRAY['"Até o momento não"', '"Estamos satisfeitos"', '"Não vou falar com ninguém"', '"Obrigada"', '"Quero ver"']::jsonb[] LOOP
+    ASSERT NOT ml.ficou_de_decidir(x #>> '{}'), 'contou como quem ficou de decidir: ' || x::text;
+  END LOOP;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) SELECT k[4], h[4], 'entrada', y, 'recebida' FROM unnest(ARRAY['Oi', 'Certo', 'Vou falar com meu sócio']) y;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (k[4], h[4], 'saida', 'Tá bom. Se mudar de ideia, é só me chamar', 'enviada', now());
+  ASSERT (SELECT retorno_em IS NOT NULL AND NOT retornos_parados FROM ml.relacoes WHERE id = r[4]), 'a despedida parou o retorno de quem foi falar com o sócio';
+
   -- ---------- 5. A retomada do site ----------
   UPDATE ml.contatos SET estado = 'sem_interesse' WHERE id = k[5];
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, estado, passo, proximo_em)
@@ -190,6 +200,25 @@ BEGIN
   END LOOP;
   ASSERT (SELECT etapa = 'lead' AND NOT retornos_parados AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = r[5]), 'a IA confirmou, e os retornos não voltaram';
   ASSERT (SELECT etapa = 'perdido' AND retornos_parados AND retorno_em IS NULL FROM ml.relacoes WHERE id = r[6]), 'a volta desmentida ficou com o retorno';
+
+  -- "Quero ver agora", de quem tinha pedido uma data: ela sai, no "agora não" (1) e no lead (3).
+  FOR i IN 1..3 BY 2 LOOP
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) SELECT id, numero_hmac, 'entrada', 'Pode me mostrar agora', 'recebida' FROM ml.contatos WHERE id = k[i] RETURNING id INTO e;
+    PERFORM ml.gravar_resposta(e, k[i], 'Claro, te mostro.', '', '', '', 'interessado');
+    ASSERT (SELECT volta_em IS NULL AND retorno_em < now() + interval '10 days' AND NOT retornos_parados FROM ml.relacoes WHERE id = r[i]),
+      'a data pedida ficou depois do interesse (' || i || '): ' || (SELECT row_to_json(y)::text FROM ml.relacoes y WHERE id = r[i]);
+  END LOOP;
+
+  -- O número é o da assistente da clínica (DEC-531): nem o interesse, nem o pedido de um dia soltam os retornos.
+  UPDATE ml.contatos SET estado = 'sem_interesse' WHERE id IN (k[2], k[5]);
+  UPDATE ml.relacoes SET retornos_parados = true, parados_pela_assistente_em = now(), etapa = 'perdido', etapa_por = 'ela', aberta = false WHERE id IN (r[2], r[5]);
+  UPDATE ml.contatos SET estado = 'interessado' WHERE id = k[5];
+  PERFORM ml.parar_pelo_nao(k[5], 'interessado');
+  PERFORM ml.reabrir_pelo_pedido(k[2], v_dia);
+  ASSERT (SELECT bool_and(retornos_parados AND parados_pela_assistente_em IS NOT NULL AND parados_pelo_nao_em IS NULL) FROM ml.relacoes WHERE id IN (r[2], r[5])),
+    'os retornos do número da assistente se soltaram: ' || (SELECT string_agg(row_to_json(y)::text, ' ') FROM ml.relacoes y WHERE id IN (r[2], r[5]));
+  ASSERT (SELECT etapa = 'agora_nao' AND volta_em = v_dia FROM ml.relacoes WHERE id = r[2]) AND NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) q WHERE q.relacao_id IN (r[2], r[5]) AND q.acao = 'retorno'),
+    'o pedido se perdeu, ou o retorno sairia para a assistente';
 END
 $t$;
 

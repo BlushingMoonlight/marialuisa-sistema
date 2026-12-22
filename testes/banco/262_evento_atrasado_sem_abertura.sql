@@ -41,7 +41,7 @@ BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo)
   VALUES ('rxsync', encode(sha256(convert_to('chave-inventada-do-rxsync-262', 'UTF8')), 'hex'), '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync';
+  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos';
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('negocio_rxsync', 'MANUAL INVENTADO', repeat('a', 40)),
     ('vendas', 'MANUAL INVENTADO', repeat('a', 40)), ('clientes_rxsync', 'MANUAL INVENTADO', repeat('a', 40)) ON CONFLICT DO NOTHING;
 

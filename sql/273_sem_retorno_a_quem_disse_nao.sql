@@ -14,7 +14,8 @@
 --   3. A retomada do site também para, e o evento de antes do "não" não abre outra. O caso de cliente não é retorno de
 --      venda, e fica.
 --   4. "Estamos satisfeitos com o que usamos" é um não claro; e a despedida que a própria Maria mandou ("se um dia
---      quiserem ver outra opção, me chama") para o retorno que a desdiria, menos o de quem pediu para ser chamado depois.
+--      quiserem ver outra opção, me chama") para o retorno que a desdiria, menos o de quem pediu para ser chamado depois ou
+--      ficou de decidir com alguém.
 --   5. No Merge, o que já estava marcado para quem disse não para, pela mesma regra. Ficam a etapa que o Jean marcou, os
 --      retornos que ele mandou voltar depois do "não" e a retomada do que a pessoa fez no site depois dele.
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
@@ -100,7 +101,15 @@ BEGIN
     WHERE contato_id = ANY (v_contatos) AND estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(gatilho) AND gatilho <> 'chat.iniciado';
     RETURN;
   END IF;
-  FOR r IN UPDATE ml.relacoes SET retornos_parados = (parados_pelo_jean_em IS NOT NULL), parados_pelo_nao_em = NULL
+  -- O lead que tinha pedido uma data e agora quer ver: a data sai, e o relógio segue o de sempre.
+  FOR r IN UPDATE ml.relacoes SET volta_em = NULL
+           WHERE (contato_id = k.id OR (k.pessoa_id IS NOT NULL AND pessoa_id = k.pessoa_id)) AND tipo = v_tipo
+             AND etapa = 'lead' AND volta_em IS NOT NULL
+           RETURNING id LOOP
+    PERFORM ml.agendar_retorno(r.id);
+  END LOOP;
+  -- A parada do Jean e a do número da assistente da clínica (DEC-531, a coluna do sql/280) ficam: só sai a marca do "não".
+  FOR r IN UPDATE ml.relacoes SET retornos_parados = (parados_pelo_jean_em IS NOT NULL OR parados_pela_assistente_em IS NOT NULL), parados_pelo_nao_em = NULL
            WHERE (contato_id = k.id OR (k.pessoa_id IS NOT NULL AND pessoa_id = k.pessoa_id)) AND tipo = v_tipo
              AND parados_pelo_nao_em IS NOT NULL
            RETURNING id, retornos_parados AS parados LOOP
@@ -108,7 +117,7 @@ BEGIN
   END LOOP;
 END
 $fn$;
-COMMENT ON FUNCTION ml.parar_pelo_nao(bigint, text) IS 'O "não tenho interesse", o "não atende" e a saída param os retornos e as retomadas do site e tiram da fila os que esperavam, também de quem já era lead; o interesse de novo devolve os que o "não" parou, nunca os que o Jean parou (DEC-515, DEC-524; travas 150 e 157).';
+COMMENT ON FUNCTION ml.parar_pelo_nao(bigint, text) IS 'O "não tenho interesse", o "não atende" e a saída param os retornos e as retomadas do site e tiram da fila os que esperavam, também de quem já era lead; o interesse de novo devolve os que o "não" parou, nunca os que o Jean parou nem os do número da assistente da clínica (DEC-515, DEC-524, DEC-531; travas 150 e 157).';
 REVOKE ALL ON FUNCTION ml.parar_pelo_nao(bigint, text) FROM PUBLIC;
 
 -- O estado do contato manda, venha de onde vier. Roda depois da crm_etapa (a ordem dos gatilhos é a do nome).
@@ -156,7 +165,9 @@ BEGIN
   END IF;
   UPDATE ml.relacoes SET etapa = CASE WHEN r.etapa = 'lead' THEN 'lead' ELSE 'agora_nao' END, etapa_por = CASE WHEN r.etapa = 'lead' THEN etapa_por ELSE 'ela' END,
     motivo_perda = NULL, fim = NULL, volta_em = p_dia, retornos_feitos = 0, ultimo_retorno_em = NULL, contato_id = k.id, atualizada_em = now(),
-    retornos_parados = false, parados_pelo_nao_em = NULL, parados_por_robo_em = NULL
+    -- O número da assistente da clínica (DEC-531) e a parada antiga, sem marca nenhuma, continuam segurando.
+    retornos_parados = (r.parados_pela_assistente_em IS NOT NULL OR (r.retornos_parados AND r.parados_pelo_nao_em IS NULL AND r.parados_por_robo_em IS NULL)),
+    parados_pelo_nao_em = NULL, parados_por_robo_em = NULL
   WHERE id = r.id;
   INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
   VALUES (k.pessoa_id, r.id, k.missao_id, 'pessoa', 'etapa', 'Etapa: ' || CASE WHEN r.etapa = 'lead' THEN 'lead' ELSE 'agora não' END || ', pediu para ser chamada em ' || to_char(p_dia, 'DD/MM'));
@@ -164,7 +175,7 @@ BEGIN
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.reabrir_pelo_pedido(bigint, date) IS 'Quem tinha dito não e pede para ser chamado num dia: a perda que a Maria marcou vira "agora não" com a data (o lead continua lead), e o retorno volta; nunca a do Jean (DEC-524, trava 157).';
+COMMENT ON FUNCTION ml.reabrir_pelo_pedido(bigint, date) IS 'Quem tinha dito não e pede para ser chamado num dia: a perda que a Maria marcou vira "agora não" com a data (o lead continua lead), e o retorno volta; nunca a do Jean, e os retornos parados pelo número da assistente da clínica continuam parados (DEC-524, DEC-531, trava 157).';
 REVOKE ALL ON FUNCTION ml.reabrir_pelo_pedido(bigint, date) FROM PUBLIC;
 
 -- A do sql/055, que só via quem já estava em "agora não".
@@ -378,17 +389,33 @@ REVOKE ALL ON FUNCTION ml.juntar_campos_da_relacao(bigint, ml.relacoes) FROM PUB
 -- ---------- 4. A despedida dela ----------
 -- Quem pediu para ser chamado depois (o pedido guardado, ou a frase nas 3 últimas mensagens da pessoa até esta) espera o
 -- retorno, mesmo que ela feche com "se mudar de ideia, é só me chamar".
+-- Quem ficou de decidir ("vou falar com meu sócio") também: o retorno de sempre é para ele.
+CREATE OR REPLACE FUNCTION ml.ficou_de_decidir(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT t ~ ('\m((vou|vamos|iremos|irei|preciso|precisamos|tenho que|temos que|deixa eu|deixe eu|quero|fiquei de|ficamos de) (so |antes |primeiro )?'
+              || '(falar|conversar|ver|verificar|consultar|passar|levar|mostrar|alinhar|discutir|decidir|pensar|avaliar|analisar|perguntar)'
+              || '( (isso|sobre isso|direitinho|melhor|antes|tudo))? (com|para|pra|pro|ao|a|e|melhor|direito|direitinho|por aqui|internamente)'
+              || '|(te|lhe) (falo|aviso|retorno|respondo|digo|dou (um |o )?retorno))\M')
+     AND t !~ '\m(nao|nem) (vou|vamos|preciso|precisamos|quero|te|lhe)\M'
+  FROM (SELECT ml.texto_plano(p_texto) AS t) x;
+$fn$;
+COMMENT ON FUNCTION ml.ficou_de_decidir(text) IS 'A pessoa ficou de decidir ou de falar com alguém ("vou falar com meu sócio"): a despedida da Maria não para o retorno (DEC-524, trava 157).';
+REVOKE ALL ON FUNCTION ml.ficou_de_decidir(text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.pediu_para_ser_chamado(p_contato bigint, p_ate bigint)
 RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT ml.retorno_pedido_aberto(p_contato) IS NOT NULL
-      OR COALESCE((SELECT bool_or(ml.pede_para_chamar(e.texto))
+      OR COALESCE((SELECT bool_or(ml.pede_para_chamar(e.texto) OR ml.ficou_de_decidir(e.texto))
                    FROM (SELECT x.texto FROM ml.mensagens x WHERE x.contato_id = p_contato AND x.direcao = 'entrada' AND x.id <= p_ate
                          ORDER BY x.id DESC LIMIT 3) e), false);
 $fn$;
-COMMENT ON FUNCTION ml.pediu_para_ser_chamado(bigint, bigint) IS 'O contato pediu para ser chamado depois: a despedida da Maria não para o retorno dele (DEC-524, trava 157).';
+COMMENT ON FUNCTION ml.pediu_para_ser_chamado(bigint, bigint) IS 'O contato pediu para ser chamado depois, ou ficou de decidir: a despedida da Maria não para o retorno dele (DEC-524, trava 157).';
 REVOKE ALL ON FUNCTION ml.pediu_para_ser_chamado(bigint, bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.parar_na_despedida()

@@ -215,7 +215,7 @@ flowchart TD
   | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, aviso ao Jean |
   | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido; quem já era lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
   | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |
-  | Ouviu a despedida dela ("se um dia quiserem, me chama") sem ter mostrado interesse nem pedido para ser chamado | conversando | nenhum (DEC-524) | o de sempre |
+  | Ouviu a despedida dela ("se um dia quiserem, me chama") sem ter mostrado interesse, pedido para ser chamado nem ficado de decidir | conversando | nenhum (DEC-524) | o de sempre |
   | "Agora não" | agora não | na data, se veio uma (DEC-189) | o da cadência |
 
   Nenhum sai no dia seguinte: o primeiro vence 2 dias úteis depois da última mensagem dela.

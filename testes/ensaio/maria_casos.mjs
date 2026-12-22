@@ -305,7 +305,7 @@ export async function casos(c) {
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
     const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
     m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
-    m.sql(`UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync'`);
+    m.sql(`UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos'`);
     const mi = m.sql(`INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, janela)
       VALUES ('prospeccao', 'rxsync', 'pausada', 'ensaio', 'clínicas', 'a RXSync', true, '{"dias":[1,2,3,4,5,6,7]}') RETURNING id`)[0].id;
     const kc = m.sql(`INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo)
