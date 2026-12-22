@@ -101,7 +101,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529): falta vaga de webhook no plano do Resend; enquanto isso, o Jean recebe um aviso na Central, pelo workflow 41 da RXSync, e a resposta se lê no Resend |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -1413,6 +1413,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
+| O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando, ou que há um prazo a confirmar com a equipe | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
 | A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
 | O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
 | A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`) e o sinal `desdiz`; a reescrita e a primeira depois do recado do Jean seguem sozinhas (DEC-345) | o aviso `correcao`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
@@ -1954,6 +1955,30 @@ flowchart TD
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
 
+**O pedido concreto e quem volta (DEC-523, trava 156; a etapa, no [`crm.md`](crm.md), seção 2):**
+
+```mermaid
+flowchart TD
+  A["Mensagem da pessoa"] --> B{"Estava perdida, e a mensagem mostra interesse,<br/>pergunta o preço ou faz um pedido?"}
+  B -- "sim, perdida por ela" --> C["lead de novo, na chegada,<br/>também com a conversa segurada"]
+  B -- "sim, perdida pelo Jean" --> D["fica como está"]
+  C --> L{"A IA lê e marca sem interesse?"}
+  L -- sim --> M["a volta se desfaz inteira, sem aviso"]
+  L -- não --> J["aviso ao Jean, uma vez"]
+  D --> J
+  B -- não --> E{"Tarefa, período ou volume, sem um não claro?"}
+  C --> E
+  E -- não --> F["a conversa de sempre"]
+  E -- sim --> G["a verdade do que não há<br/>e o mais próximo que existe"]
+  G --> H{"A IA se despede ou marca sem interesse?"}
+  H -- "se despede" --> G
+  H -- "marca sem interesse" --> I["pergunta ao Jean, resumida; a etapa é lead"]
+```
+
+- **O que lê e grava:** as mensagens ainda sem resposta; `ml.relacoes`, `ml.atividades`, `ml.contatos`, `ml.sem_interesse` e
+  `ml.escaladas` (a pergunta). Nada sai por causa da volta: a conversa segurada continua segurada.
+- **Mensagens do Jean:** 2 para responder à pergunta, como hoje; no aviso da volta, nenhuma.
+
 ### 3.27 O e-mail pelo Projeto (DEC-520)
 
 ```mermaid
@@ -1968,7 +1993,7 @@ flowchart TD
   F --> G{"o Resend diz entregue?"}
   G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
   G -- não --> I["conta a falha e não repete sem ele"]
-  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+  H --> J["na AVX, diz que o Jean recebe um aviso na Central,<br/>e a resposta se lê no Resend"]
 ```
 
 - **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
@@ -1977,8 +2002,12 @@ flowchart TD
 
 ### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
 
-O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
-servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+**Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. Por escolha do
+Jean, sem custo, o workflow 41 da RXSync o avisa na Central, e a resposta se lê no Resend (rxsync-sistema, DEC-445). O 33 fica pronto
+para quando houver um segundo webhook; o "Como ligar", abaixo, só vale nesse dia, e o aviso da RXSync sai junto.
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend. A AVX não tem servidor (DEC-331), e a entrada dela já é da Maria: o
+webhook do Resend iria direto ao 33, no n8n dela.
 
 ```mermaid
 flowchart TD
@@ -2009,7 +2038,7 @@ flowchart TD
 - **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
 - **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
 
-**Como ligar** (uma vez, depois do Merge):
+**Como ligar** (uma vez, quando o plano do Resend aceitar mais um webhook):
 
 1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
    `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
