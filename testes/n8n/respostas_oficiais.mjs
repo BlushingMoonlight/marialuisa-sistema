@@ -150,7 +150,7 @@ caso('o 17 entende ver, publicar (com o texto novo) e tirar; o resto vai à IA',
   assert.deepEqual(ordem('Pode apagar a resposta oficial nº 12.'), { acao: 'tirar_resposta_oficial', resposta_id: '12' });
   assert.deepEqual(ordem('Publica a resposta oficial 4.'), { acao: 'publicar_resposta_oficial', resposta_id: '4', texto_novo: '' });
   assert.deepEqual(ordem('Publica a resposta oficial 4'), { acao: 'publicar_resposta_oficial', resposta_id: '4', texto_novo: '' });
-  for (const s of [', ', ': ', '\n', '. ', '.', ' . ', '.\n', ' — ', '; ']) assert.equal(ordem('publica a resposta oficial nº 4' + s + 'Sim: a Agenda é — essa.').texto_novo, 'Sim: a Agenda é — essa.');
+  for (const s of [', ', ': ', '. ', '.', ' . ', ' — ', '; ']) assert.equal(ordem('publica a resposta oficial nº 4' + s + 'Sim: a Agenda é — essa.').texto_novo, 'Sim: a Agenda é — essa.');
   for (const t of ['tira a resposta oficial do preço', 'publica a resposta oficial', 'publica a resposta oficial 4 amanhã']) assert.equal(ordem(t).acao, 'ia', t);
   assert.equal(ordem('tira o material 3').acao, 'tirar_material'); assert.match(ordem('pode publicar').comandos, /publicar_resposta_oficial/);
   assert.deepEqual(liga(w17, 'Tirar ou publicar a resposta oficial?'), ['Pedir o pode da resposta oficial']);
@@ -196,22 +196,54 @@ caso('o que passa na conferência do banco aparece igual ao Jean: os dois lados 
   for (const x of ['®', '™', '↔', '⌚', '‼', '\u200B', '\u202E', '\u200D', '\u2060', '\uFEFF', '\u00AD']) assert.ok(!passa.test(x), 'U+' + x.codePointAt(0).toString(16));
   for (const x of 'áàâãéêíóôõúüçÁÇªº°“”–—…€:;()[]/%&') assert.ok(passa.test(x), x);
 });
-caso('o pedido de mudança não passa pela IA e derruba o "pode" (2ª revisão)', () => {
-  assert.equal(ordem('Sim, mas tira o nome da Fulana').acao, 'ajustar'); assert.equal(ordem('tira o nome da Fulana').acao, 'ia');
-  assert.deepEqual(liga(w17, 'Pela IA?'), ['Ver se muda a resposta oficial']); assert.deepEqual(liga(w17, 'Ver se muda a resposta oficial'), ['Muda a resposta oficial?']);
-  assert.deepEqual(liga(w17, 'Muda a resposta oficial?', 0), ['Contar as respostas oficiais']); assert.deepEqual(liga(w17, 'Muda a resposta oficial?', 1), ['Ler as instruções']);
-  const p = no(w17, 'Ver se muda a resposta oficial').parameters; assert.match(p.query, /ml\.mudar_resposta_oficial\(\)/);
-  const muda = t => new Function('$json', 'return ' + p.options.queryReplacement.slice(3, -2))(ordem(t))[0];
-  for (const t of ['Sim, mas tira o nome da Fulana', 'tira o nome da Fulana', 'não, sem o nome dela', 'espera, tá errado']) assert.equal(muda(t), 'true', t);
-  for (const t of ['como estão os leads?', 'me lembra amanhã às 9h de ligar para o contador']) assert.equal(muda(t), 'false', t);
-  assert.match(contar({ o: { ok: false, motivo: 'ajuste', id: 5 } }), /^Então não levo aquele texto a público\..*publica a resposta oficial 5, e o texto novo\.$/);
+caso('depois de outra mensagem, o "pode" pede para mostrar o texto de novo; a reescrita recusada conta a aprovação que caiu', () => {
   assert.match(contar({ o: { ok: false, motivo: 'segurada', segurada: 'jean', id: 5, tirou_aprovacao: true } }), /aprovado antes também não vai mais\.$/);
-  const recusa = o => new Function('$input', no(w17, 'Contar a recusa').parameters.jsCode)(mk({ o }));
-  assert.match(recusa({ ok: false, motivo: 'ajuste', id: 5 })[0].json.texto, /resposta oficial 5 não vai mais a público/); assert.match(recusa({ ok: false, motivo: 'ja_tentada', id: 5 })[0].json.texto, /já comecei/);
-  assert.match(no(w17, 'Recusar a ordem').parameters.query, /COALESCE\(ml\.mudar_resposta_oficial\(\), ml\.recusar_ultima_ordem\(\)\)/);
   const explica = new Function('$input', '$', no(w17, 'Explicar o pode').parameters.jsCode)(mk({ o: { ok: false, motivo: 'mostrar_de_novo', resposta_id: 5 } }), () => mk({ forte: false }));
   assert.match(explica[0].json.texto, /não levei nada a público\. Me diz publica a resposta oficial 5/);
   assert.match(no(w17, 'Anotar a mensagem ao Jean').parameters.options.queryReplacement, /Pedir o pode da resposta oficial/);
+});
+// A mensagem inteira pelos nós de verdade do 17: o que ela faz com o texto público e por onde segue.
+const oQueFaz = t => new Function('$json', 'return ' + no(w17, 'Derrubar o texto público').parameters.options.queryReplacement.slice(3, -2))(ordem(t))[0];
+const segue = (t, o) => new Function('$', '$input', no(w17, 'Seguir com a ordem').parameters.jsCode)(() => mk(ordem(t)), mk({ o }))[0].json;
+const CAIU = { nao_vao: [5], ja_comecou: [] };
+caso('toda mensagem que não é o "pode", o "publica" ou o "tira" derruba o texto público e segue à IA, sem lista de verbos (DEC-510)', () => {
+  for (const [de, para] of [['Ler a ordem', 'Derrubar o texto público'], ['Derrubar o texto público', 'Seguir com a ordem'], ['Pela IA?', 'Ler as instruções'], ['O pode vai à IA?', 'Ler as instruções']]) assert.deepEqual(liga(w17, de), [para], de);
+  assert.equal(liga(w17, 'Seguir com a ordem').length, 13); assert.match(no(w17, 'Derrubar o texto público').parameters.query, /CASE WHEN \$1 <> 'fora' THEN ml\.mudar_resposta_oficial\(\$1 = 'pergunta'\) END/);
+  const frases = [
+    // Da revisão.
+    'tira o nome da Fulana. Pause a Ana', 'retira o nome', 'desisti', 'mudei de ideia', 'Não manda mais nada', 'cancela a missão da AVX',
+    // Duas mensagens juntadas, uma por linha.
+    'tira o nome da Fulana\nPause a Ana', 'desisti\ncomo estão os leads?', 'pode\npausa a Ana', 'sim\nmas tira o nome', 'para tudo\nobrigado', 'respostas oficiais\npara tudo', 'tira a resposta oficial 4\npausa a missão da AVX', 'não\nencerra a missão',
+    'publica a resposta oficial 5\npara tudo', 'publica a resposta oficial 5\n\npara tudo', 'publica a resposta oficial 5,\npara tudo', 'publica a resposta oficial 5:\r\npara tudo', 'publica a resposta oficial 5.\npara tudo', 'publica a resposta oficial 5!\npara tudo',
+    'publica a resposta oficial\n5, o texto novo', 'publica a resposta oficial 5 \u2028para tudo', 'o que acha de tirar a Fulana?', 'o que acha?',
+    'publica a resposta oficial 5, o texto novo\nPause a Ana', 'publica a resposta oficial 5\nO texto novo\nPause a Ana',
+    // Outras.
+    'Sim, mas tira o nome da Fulana', 'tira o nome da Fulana', 'tá errado', 'errei', 'espera', 'para tudo', 'pare', 'deleta isso', 'risca o sobrenome', 'some com a Beltrana', 'xiii', 'obrigado', 'sim, mas fala que é de manhã', 'manda um recado para o Fulano',
+    'não', 'cancela', 'deixa', 'não manda', 'pode deixar', 'pode?', 'sim?', 'qual texto?', 'quando vai a público?', 'como fica o nome dela?', 'o que é a resposta oficial 5?', 'desisti, tá?', 'desisti tá?', 'como assim, desisti?', 'mudei de ideia ok?', 'quem? pausa a Ana?'];
+  for (const t of frases) { assert.equal(oQueFaz(t), 'derruba', t); const s = segue(t, CAIU); assert.ok(['ia', 'ajustar'].includes(s.acao) && s.texto === t, t + ' → ' + s.acao); }
+  // O "pode" com o verbo de outra coisa derruba e vai à IA pelo "Conferir o pode".
+  for (const t of ['pode encerrar', 'pode apagar']) { assert.equal(oQueFaz(t), 'derruba', t); assert.equal(segue(t, CAIU).texto, t); }
+  // A única exceção, só para o já aprovado: a pergunta clara.
+  for (const t of ['como estão os leads?', 'Quantas pessoas responderam hoje?', 'quem escreveu ontem?', 'Que horas são?'.replace('Que horas são', 'qual a hora')]) { assert.equal(oQueFaz(t), 'pergunta', t); assert.equal(segue(t, CAIU).acao, 'ia', t); }
+  // Ficam de fora: o "pode", o "publica" e o "tira".
+  for (const t of ['pode', 'sim', 'ok', '👍', 'pode publicar', 'publica a resposta oficial 5', 'publica a resposta oficial 5, outro texto', 'tira a resposta oficial 5']) assert.equal(oQueFaz(t), 'fora', t);
+  // As ordens de forma exata também derrubam, e seguem o caminho próprio, sem a IA.
+  for (const [t, a] of [['liga rxsync.retomada', 'mudar_touch_point'], ['libera a escalada 4', 'liberar_contato'], ['tira o material 3', 'tirar_material'], ['respostas oficiais', 'ver_respostas_oficiais']]) { assert.equal(oQueFaz(t), 'derruba', t); assert.equal(segue(t, CAIU).acao, a); }
+  assert.equal(new Function('$json', 'return ' + no(w17, 'Derrubar o texto público').parameters.options.queryReplacement.slice(3, -2))({ acao: 'responder', texto: 'x' })[0], 'derruba', 'o áudio');
+  // Sem texto público, nada muda: o "não" continua sendo só o "não".
+  assert.equal(segue('não', null).acao, 'recusar'); assert.equal(segue('tira o nome da Fulana', null).acao, 'ia');
+});
+caso('a primeira frase ao Jean é do código, com o que aconteceu com o texto, e a IA cuida do resto (DEC-510)', () => {
+  const diz = (o, resposta, nome = 'Contar ao Jean') => new Function('$', '$input', no(w17, 'Tirar os sinais').parameters.jsCode)(
+    x => ({ isExecuted: x === nome || (x === 'Derrubar o texto público' && o !== undefined), first: () => ({ json: x === 'Derrubar o texto público' ? { o } : {} }) }), mk({ texto: resposta }))[0].json.texto;
+  assert.equal(diz(CAIU, 'Encerro a missão da AVX sem agradecer. Pode?', 'Pedir o pode'), 'A resposta oficial 5 não vai a público. Se ainda quiser, me diz publica a resposta oficial 5.\nEncerro a missão da AVX sem agradecer. Pode?');
+  assert.equal(diz({ nao_vao: [], ja_comecou: [6] }, 'Segurei tudo.'), 'A resposta oficial 6 eu já tinha começado a levar a público, e isso não parou. Para tirar, me diz tira a resposta oficial 6.\nSegurei tudo.');
+  assert.match(diz({ nao_vao: [4, 5, 7], ja_comecou: [6] }, 'Feito.'), /^As respostas oficiais 4, 5 e 7 não vão a público\. .*\nA resposta oficial 6 eu já tinha .*\nFeito\.$/s);
+  assert.match(diz(CAIU, 'A lista.', 'Contar as respostas oficiais'), /^A resposta oficial 5 não vai a público\..*\nA lista\.$/s);
+  for (const o of [null, undefined]) assert.equal(diz(o, 'Feito.'), 'Feito.');
+  const montar = o => new Function('$', '$input', no(w17, 'Montar o pedido').parameters.jsCode)(x => { if (x === 'Derrubar o texto público' && o === undefined) throw new Error('não rodou'); return mk(x === 'Derrubar o texto público' ? { o } : { acao: 'ia', texto: 'tira o nome da Fulana\nPause a Ana' }); }, mk({ manual: 'm', estado: {} }))[0].json;
+  const c = montar(CAIU); assert.match(c.contexto, /\(a resposta oficial 5\)[\s\S]*já tratou desse texto[\s\S]*Faça tudo o que a mensagem pede além dele/); assert.match(c.pedido, /tira o nome da Fulana\nPause a Ana/);
+  for (const o of [null, undefined]) assert.doesNotMatch(montar(o).contexto, /resposta oficial/);
 });
 caso('o ramo público sem PR aparece na lista, para o orquestrador apagar (2ª revisão)', () => {
   assert.deepEqual(liga(w99, 'Anotar o ramo'), ['Criar o ramo']); assert.deepEqual(liga(w99, 'Tem o que mudar?', 0), ['Anotar o ramo']);

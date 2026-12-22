@@ -183,15 +183,15 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   // 18/12/2026: o sql/238, o 239, o 242 e o 246 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram
   // o 237, o 240, o 241, o 243, o 244 e o 245).
   238, 239, 242, 246,
-  // 22/12/2026: o sql/259 (#325) e o 261 são de PRs abertos; o 260 está sem uso.
-  259, 260, 261,
-  // 22/12/2026: o sql/269 a 273 são de agentes em paralelo; o 274 é da DEC-525.
-  269, 270, 271, 272, 273,
+  // 22/12/2026: o sql/260 está sem uso.
+  260,
+  // 22/12/2026: o sql/270 a 273 são de agentes em paralelo; o 274 é da DEC-525.
+  270, 271, 272, 273,
   // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
   249,
-  // 21/12/2026: o sql/255 (a DEC-506, #322) e o 258 (a DEC-509) são de sessões em paralelo, enquanto os PRs delas não
-  // entram; o 256 é da DEC-507 e o 257, da DEC-508.
-  255, 258]);
+  // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
+  // 258, da DEC-509.
+]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
