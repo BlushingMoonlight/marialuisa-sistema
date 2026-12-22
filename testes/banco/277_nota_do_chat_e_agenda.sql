@@ -6,8 +6,8 @@ DO $t$
 DECLARE v text; m bigint; p text[];
 BEGIN
   -- 1. A pergunta comprida: diz que a pessoa perguntou, mostra o corte e cabe na nota.
-  v := ml.nota_do_chat('A integração com o Sistema Inventado lê os horários livres e grava o agendamento direto lá dentro em tempo real, ou só manda o link?');
-  ASSERT v LIKE 'Perguntou no chat do site: “A integração com o Sistema Inventado%…”' AND length(v) <= 120, 'a pergunta comprida: ' || v;
+  v := ml.nota_do_chat('Quando chega um paciente novo de noite, a assistente pergunta o convênio e já avisa a recepção, ou isso fica para o dia seguinte?');
+  ASSERT v LIKE 'Perguntou no chat do site: “Quando chega um paciente novo%…”' AND length(v) <= 120, 'a pergunta comprida: ' || v;
   ASSERT ml.nota_do_chat('Vocês atendem dentista?') = 'Perguntou no chat do site: “Vocês atendem dentista?”', 'a pergunta curta';
   ASSERT ml.nota_do_chat('Quero falar com uma pessoa') = 'Escreveu no chat do site: “Quero falar com uma pessoa”', 'o que não é pergunta';
   ASSERT ml.nota_do_chat(repeat('a', 88)) = 'Escreveu no chat do site: “' || repeat('a', 88) || '”'
