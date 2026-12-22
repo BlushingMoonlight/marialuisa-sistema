@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/copia.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde, soFaltaTerminar, ultimaCopia, esperarPublicacoes, entrou, PASSO_DE_COPIAR } from '../../scripts/conferir_publicacao.mjs';
+import { aConferir, mexeuNoQueSoElaFaz, tirouDoWorkflow, travas, cobertasPorVerde, soFaltaTerminar, ultimaCopia, esperarPublicacoes, entrou, adiadaVermelha, PASSO_DE_COPIAR } from '../../scripts/conferir_publicacao.mjs';
 
 let n = 0;
 const caso = async (nome, f) => { await f(); n++; console.log('✅ ' + nome); };
@@ -65,6 +65,27 @@ await caso('a cópia espera as publicações terminarem, e descarta se outra ent
   assert.equal(entrou([u(feita, 5)], h), false); assert.equal(entrou([], h), false);
   assert.equal(entrou([u(feita, 11)], h), true, 'entrou e terminou no meio'); assert.equal(entrou([u(fila, 5)], h), true, 'na fila');
   assert.equal(entrou([u(feita, 5)], ''), true, 'sem a hora'); assert.equal(entrou([feita], h), true, 'sem a hora dela');
+});
+await caso('a espera aguenta algumas respostas ruins do GitHub, e desiste na sexta seguida (DEC-536)', async () => {
+  const feita = ex(1, 1, 'success'); let k = 0;
+  assert.deepEqual(await esperarPublicacoes(async () => { if (k++ < 5) throw new Error('HTTP 502'); return [feita]; }, async () => {}), [feita]);
+  k = 0; await assert.rejects(esperarPublicacoes(async () => { k++; throw new Error('HTTP 502'); }, async () => {}), /502/); assert.equal(k, 6);
+});
+await caso('a cópia adiada sai vermelha com a última cópia de mais de 36 horas, ou sem nenhuma (DEC-536)', async () => {
+  const h = n => Date.UTC(2026, 11, 4, 12 + n, 1), passos = async id => [{ name: PASSO_DE_COPIAR, conclusion: id === 1 ? 'success' : 'skipped' }];
+  assert.equal(await adiadaVermelha([ex(1, 1, 'success'), ex(2, 2, 'success')], passos, h(36)), '');
+  assert.match(await adiadaVermelha([ex(1, 1, 'success'), ex(2, 2, 'success')], passos, h(37)), /mais de 36 horas/, 'a adiada verde contou como cópia');
+  assert.match(await adiadaVermelha([ex(2, 2, 'success')], passos, h(1)), /nenhuma cópia/); assert.match(await adiadaVermelha([], passos, h(1)), /nenhuma cópia/);
+});
+await caso('a cópia adiada sai vermelha enquanto a última rodada que não foi adiada tiver falhado (DEC-536)', async () => {
+  const agora = Date.UTC(2026, 11, 4, 13), copiou = l => async id => [{ name: PASSO_DE_COPIAR, conclusion: l.includes(id) ? 'success' : 'skipped' }];
+  for (const ruim of ['failure', 'timed_out', 'startup_failure'])
+    assert.match(await adiadaVermelha([ex(1, 1, 'success'), ex(2, 2, ruim), ex(3, 3, 'success'), ex(4, 4, 'cancelled')], copiou([1]), agora), /não foi adiada falhou/, ruim);
+  assert.equal(await adiadaVermelha([ex(1, 1, 'success'), ex(2, 2, 'failure'), ex(3, 3, 'success')], copiou([1, 3]), agora), '', 'a cópia feita depois da falha libera');
+  assert.equal(await adiadaVermelha([ex(1, 1, 'success'), ex(2, 2, 'cancelled'), ex(3, 3, null, { status: 'in_progress' })], copiou([1]), agora), '', 'a cancelada e a de agora não contam');
+  const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8');
+  assert.match(y, /          done\n(?:          #.*\n)*          node scripts\/conferir_publicacao\.mjs --adiada\n/); assert.match(y, /= 75 \]; then break; fi/);
+  assert.match(y, /N8N_CONEXAO_S: '30'\n\s+N8N_ESPERA_MAX_S: '120'/);
 });
 await caso('a cópia tem fila própria e a ordem certa: esperar, atualizar a main, copiar, conferir de novo, gravar (DEC-536)', () => {
   const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8'), grupo = a => /^  group: (.*)$/m.exec(fs.readFileSync(`.github/workflows/${a}.yml`, 'utf8'))[1];

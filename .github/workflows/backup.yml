@@ -36,17 +36,20 @@ jobs:
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # Quase tudo é espera: até 12 minutos por vez, 3 vezes.
-    timeout-minutes: 50
+    timeout-minutes: 60
     env:
       N8N_URL: ${{ secrets.N8N_URL }}
       N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      # A conexão que falha tenta de novo por até 2 minutos (scripts/n8n_api.mjs, DEC-536).
+      N8N_CONEXAO_S: '30'
+      N8N_ESPERA_MAX_S: '120'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       # Até 3 vezes: espera as publicações, atualiza a main, copia e só grava se nenhuma publicação entrou nem a main andou
-      # nesse meio tempo. O código 75 é "ainda há publicação": sai verde, sem gravar, com o aviso na rodada.
+      # nesse meio tempo. O código 75 é "ainda há publicação": fica adiada, sem gravar.
       - name: Esperar as publicações, copiar e guardar
         id: copia
         env:
@@ -75,7 +78,8 @@ jobs:
             echo "copiou=sim" >> "$GITHUB_OUTPUT"; echo "reprovou=$reprovou" >> "$GITHUB_OUTPUT"
             exit 0
           done
-          echo "::warning title=Cópia adiada::Havia publicação na fila ou rodando, ou a main andou. Não gravei nada; a próxima cópia leva tudo. Se precisar já, peça outra quando terminarem."
+          # Adiada: verde, ou vermelha se a última cópia feita é velha ou se a última rodada não adiada falhou.
+          node scripts/conferir_publicacao.mjs --adiada
       # O nome deste passo diz ao conferir_publicacao.mjs qual foi a última cópia de verdade.
       - name: A cópia foi feita
         if: steps.copia.outputs.copiou == 'sim'

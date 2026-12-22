@@ -29,7 +29,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   GitHub atrasa as rodadas. Os dois tentam a conexão de novo por até 2 minutos. O e-mail do GitHub continua, na hora.
 - **A cópia tem a fila dela.** Na mesma fila da publicação, que guarda um só na espera, a cópia derrubava a publicação que esperava.
   Agora ela espera as publicações na fila ou rodando terminarem (até 12 minutos por vez, 3 vezes), atualiza a main, copia e só grava se
-  nenhuma entrou nem a main andou no meio. Se não der, não grava, avisa na rodada, e a próxima copia. A "última cópia" é a que copiou
+  nenhuma entrou nem a main andou no meio. Se não der, fica adiada, não grava, e a
+  próxima copia. A adiada sai vermelha se a última cópia feita tem mais de 36 horas ou se a última rodada não adiada falhou. A "última cópia" é a que copiou
   de verdade.
 - **O que fica só no e-mail:** o n8n inteiro fora do ar, enquanto está fora, porque o WhatsApp dela sai por ele. Na volta, o 22 avisa.
 

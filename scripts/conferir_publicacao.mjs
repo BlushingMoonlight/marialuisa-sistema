@@ -14,6 +14,7 @@
 // a publicação que esperava (22/12/2026, DEC-536). Por isso ela espera aqui: enquanto houver publicação na fila ou rodando, até
 // 12 minutos; só depois confere, atualiza a main e copia. Se não terminarem, sai com o código 75: não copia e não reprova.
 // Com "--entrou <hora>", depois de copiar e antes de gravar: a publicação que entrou ou mexeu desde a hora descarta a cópia.
+// Com "--adiada", no fim da cópia adiada: diz se ela sai verde ou vermelha (a adiadaVermelha).
 // A "última cópia" é a última rodada verde que copiou de verdade (o passo de copiar rodou), e não a última verde.
 // "Copiar mesmo assim" (Run workflow, à mão) pula o julgamento das que falharam, nunca a espera.
 import { pathToFileURL } from 'node:url';
@@ -129,10 +130,29 @@ export async function ultimaCopia(rodadas, passos) {
   return '';
 }
 
-// Espera as publicações na fila ou rodando terminarem. Devolve a última lista lida, terminadas ou não.
-export async function esperarPublicacoes(listar, esperar, vezes = 24) {
-  for (let i = 0; ; i++) {
-    const l = await listar();
+// A cópia adiada sai vermelha? Devolve o motivo, ou vazio (verde). Vermelha quando a última cópia de verdade tem mais de 36
+// horas ou não existe, e enquanto a última rodada que não foi adiada tiver falhado: a verde fecharia o alarme aberto (o 34).
+export const HORAS_SEM_COPIA = 36;
+const FALHOU = ['failure', 'timed_out', 'startup_failure'];
+export async function adiadaVermelha(rodadas, passos, agora = Date.now()) {
+  const fim = rodadas.filter(r => r.status === 'completed').sort((a, b) => quando(b) - quando(a));
+  const copia = await ultimaCopia(fim.filter(r => r.conclusion === 'success'), passos);
+  if (!copia) return 'não achei nenhuma cópia feita';
+  if (agora - new Date(copia).getTime() > HORAS_SEM_COPIA * 3600000) return `a última cópia feita tem mais de ${HORAS_SEM_COPIA} horas`;
+  // Depois da última cópia de verdade, a verde foi adiada, e a cancelada não conta.
+  if (fim.some(r => FALHOU.includes(r.conclusion) && quando(r) > new Date(copia).getTime())) return 'a última rodada que não foi adiada falhou';
+  return '';
+}
+
+// Espera as publicações na fila ou rodando terminarem. Devolve a última lista lida, terminadas ou não. A resposta ruim do
+// GitHub conta como mais uma espera; a sexta seguida desiste.
+export async function esperarPublicacoes(listar, esperar, vezes = 24, ruins = 5) {
+  for (let i = 0, erros = 0; ; i++) {
+    let l;
+    try { l = await listar(); erros = 0; } catch (e) {
+      if (++erros > ruins || i >= vezes) throw e;
+      await esperar(); continue;
+    }
     if (i >= vezes || l.every(r => r.status === 'completed')) return l;
     await esperar();
   }
@@ -166,22 +186,34 @@ async function principal() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return (await r.json()).workflow_runs || [];
   };
+  const passosDe = async id => {
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${id}/jobs`, {
+      headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return ((await r.json()).jobs || []).flatMap(j => j.steps || []);
+  };
+  const pausa = s => new Promise(r => setTimeout(r, s * 1000));
+  // Fora da espera, até 4 vezes, com 10 segundos entre elas.
+  const insistir = async f => { for (let i = 0; ; i++) { try { return await f(); } catch (e) { if (i >= 3) throw e; await pausa(10); } } };
+  if (process.argv[2] === '--adiada') {
+    let motivo;
+    try { motivo = await insistir(async () => adiadaVermelha(await gh('backup.yml/runs?branch=main&status=completed&per_page=50'), passosDe)); }
+    catch (e) { motivo = `não consegui ver as cópias anteriores (${e.message})`; }
+    const texto = 'Havia publicação na fila ou rodando, ou a main andou. Não gravei nada; a próxima cópia leva tudo. Se precisar já, peça outra quando terminarem.';
+    console.log(motivo ? `::error title=Cópia adiada::${texto} Fica vermelha porque ${motivo}.` : `::warning title=Cópia adiada::${texto}`);
+    process.exit(motivo ? 1 : 0);
+  }
   const publicacoes = () => gh('publicar.yml/runs?branch=main&per_page=50');
   if (process.argv[2] === '--entrou') {
     let sim = true;
-    try { sim = entrou(await publicacoes(), process.argv[3]); } catch (e) { console.log(`Não consegui ver as publicações (${e.message}).`); }
+    try { sim = entrou(await insistir(publicacoes), process.argv[3]); } catch (e) { console.log(`Não consegui ver as publicações (${e.message}).`); }
     process.exit(sim ? 75 : 0);
   }
   let execucoes, desde;
   try {
-    execucoes = await esperarPublicacoes(publicacoes, () => { console.log('Há publicação na fila ou rodando; espero.'); return new Promise(r => setTimeout(r, 30000)); });
-    desde = await ultimaCopia(await gh('backup.yml/runs?status=success&per_page=20'), async id => {
-      const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${id}/jobs`, {
-        headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' },
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return ((await r.json()).jobs || []).flatMap(j => j.steps || []);
-    });
+    execucoes = await esperarPublicacoes(publicacoes, () => { console.log('Há publicação na fila ou rodando, ou o GitHub não respondeu; espero.'); return pausa(30); });
+    desde = await insistir(async () => ultimaCopia(await gh('backup.yml/runs?status=success&per_page=20'), passosDe));
   } catch (e) {
     console.log(`::error title=Cópia parada::Não consegui conferir as publicações no GitHub (${e.message}). Por segurança, a cópia não gravou nada; ela tenta de novo na próxima vez.`);
     process.exit(1);
