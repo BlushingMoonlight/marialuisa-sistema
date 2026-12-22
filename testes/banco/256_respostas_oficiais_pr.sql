@@ -126,7 +126,7 @@ BEGIN
   FROM (SELECT ml.liberar_contato(v_esc, 'pra todos, o Jean confirma isso') AS r) x;
   ASSERT j->>'pra_todos' = 'esperando_pr' AND j->'oficial'->>'segurada' = 'jean' AND (j->'oficial'->>'id')::bigint > e, 'o 73 não devolveu a resposta nova: ' || j::text;
 
-  -- 8. O que vai a público é o último texto mostrado e aprovado (os cenários da revisão, com nomes inventados).
+  -- 8. O que vai a público é o último texto mostrado e aprovado (os cenários da revisão, com nomes inventados; a ml.mudar_resposta_oficial é a do sql/259).
   INSERT INTO ml.respostas_oficiais (marca, texto) VALUES ('avx', 'Texto um, da Fulana Inventada.') RETURNING id INTO g;
   -- (a) A reescrita recusada descarta a ordem antiga.
   PERFORM ml.pedir_publicar_resposta_oficial(g, NULL); PERFORM ml.anotar_ao_jean(true, 'a');
@@ -139,7 +139,7 @@ BEGIN
   ASSERT ml.ordem_esperando() IS NULL, 'o tirar que não acha deixou a ordem antiga';
   -- (b) "Sim, mas tira o nome da Fulana" derruba a ordem, sem aprovar.
   PERFORM ml.pedir_publicar_resposta_oficial(g, NULL); PERFORM ml.anotar_ao_jean(true, 'b');
-  j := ml.mudar_resposta_oficial(); ASSERT j->>'motivo' = 'ajuste' AND (j->>'id')::bigint = g, 'o ajuste não pegou: ' || COALESCE(j::text, 'nulo');
+  j := ml.mudar_resposta_oficial(); ASSERT j->'nao_vao' = jsonb_build_array(g) AND j->'ja_comecou' = '[]'::jsonb, 'o ajuste não pegou: ' || COALESCE(j::text, 'nulo');
   ASSERT ml.confirmar_ultima_ordem(true)->>'motivo' = 'nada_esperando' AND ml.mudar_resposta_oficial() IS NULL, 'depois do ajuste, o pode valeu';
   -- Outra mensagem dela no meio (o áudio que ela não entendeu): o "pode" forte não vale para o texto de antes.
   PERFORM ml.pedir_publicar_resposta_oficial(g, NULL); PERFORM ml.anotar_ao_jean(true, 'c'); PERFORM ml.anotar_ao_jean(false, 'd');
@@ -158,8 +158,10 @@ BEGIN
   -- O "não" ou o "tira o nome" logo depois do "pode" também tira a aprovação; com outra conversa depois, não.
   PERFORM ml.pedir_publicar_resposta_oficial(g, NULL); PERFORM ml.anotar_ao_jean(true, 'f'); j := ml.confirmar_ultima_ordem(true);
   ASSERT (j->>'ok')::boolean AND (ml.publicar_resposta_oficial(g, j->'campos'->>'texto')->>'ok')::boolean, 'não aprovou de novo';
-  UPDATE ml.ultima_ao_jean SET em = now() + interval '5 minutes'; ASSERT ml.mudar_resposta_oficial() IS NULL, 'pegou a mensagem de outra conversa';
-  UPDATE ml.ultima_ao_jean SET em = now(); ASSERT (ml.mudar_resposta_oficial()->>'tirou_aprovacao')::boolean, 'o não depois do pode não tirou a aprovação';
+  -- A pergunta clara não tira a aprovação; qualquer outra mensagem tira, também depois de outra conversa ou de um aviso.
+  ASSERT ml.mudar_resposta_oficial(true) IS NULL AND (SELECT aprovada_em IS NOT NULL FROM ml.respostas_oficiais WHERE id = g), 'a pergunta tirou a aprovação';
+  UPDATE ml.ultima_ao_jean SET em = now() + interval '5 minutes';
+  ASSERT ml.mudar_resposta_oficial()->'nao_vao' = jsonb_build_array(g), 'a mensagem depois do pode não tirou a aprovação';
   ASSERT (SELECT aprovada_em IS NULL FROM ml.respostas_oficiais WHERE id = g), 'a aprovação ficou';
   -- A segurada depois da tentativa não para a fila da marca.
   UPDATE ml.respostas_oficiais SET tentada_em = now() - interval '1 hour', tentativas = 1, segurada = 'nome' WHERE id = g;
