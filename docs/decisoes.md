@@ -28,7 +28,10 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
   Por isso a `ml.avx_email_receber` nunca levanta erro: o que não dá para ler vira um aviso genérico.
 - **Sem laço:** o e-mail que sai dos domínios da casa não avisa; é a única exceção ao "nada é descartado calado".
 - **O caminho do 33 é fixo**, como o do 90 a 92 (a exceção da DEC-071): quem entra é decidido pela assinatura.
-- **Desligado** até o Jean guardar o segredo do webhook no banco, o que liga o `avx.email`: um passo só dele, e o segredo
+- **Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. O Jean escolheu o
+  caminho sem custo: o 41 da RXSync o avisa na Central, e a resposta se lê no Resend (rxsync-sistema, DEC-445), a exceção dele ao
+  ADR 0011. O 33 fica pronto para quando houver um segundo webhook.
+- **Para ligar,** nesse dia, o Jean guarda o segredo do webhook no banco, o que liga o `avx.email`: um passo só dele, e o segredo
   não passa pelo n8n, pelo GitHub nem pelo chat.
 
 ## DEC-528 — A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta
@@ -100,6 +103,37 @@ todos os chamados; trava 158 (muda em parte a DEC-514 e a DEC-519: o canal vai p
 - **A pergunta ao Jean:** o aviso não diz mais "eu disse que ia confirmar". Diz o texto que a Maria pôs na fila para a pessoa, ou que
   a resposta não saiu e a pessoa ainda não recebeu nada sobre isso (a conversa segurada).
 
+## DEC-523 — O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead
+
+22/12/2026. Pedido do Jean, de um caso visto em produção. Travado (as travas). `sql/272`; o 21, o 24 e o 30; travas 42 e 156; o fluxo:
+[`fluxo/crm.md`](fluxo/crm.md) (seção 2) e [`fluxo/negocios.md`](fluxo/negocios.md) (seções 3.17 e 3.26). Testes:
+`testes/banco/272_lead_com_necessidade_e_preco_aprovado.sql`, `testes/n8n/pedido_concreto.mjs` e os casos "pedido concreto" e
+"volta com interesse" do ensaio da Maria. **Muda em parte a DEC-515** (o "sem interesse" que a IA marca).
+
+- **O pedido concreto:** quem conta uma tarefa, um período ou um volume é lead, mesmo que o pedido não caiba no que existe e
+  mesmo com "se não tiverem, podemos encerrar". Ela diz a verdade do que não há e oferece o mais próximo com um fato do
+  conhecimento, ou diz que vê com a equipe. No servidor: o "sem interesse" da IA vira a pergunta ao Jean, com a necessidade
+  resumida (só pedaços do que a pessoa escreveu), e a relação fica em lead; a resposta que só se despede é a falha dura
+  `encerra_com_necessidade` do 24, e ela escreve outra. O "não" claro da pessoa continua encerrando.
+- **O preço aprovado:** o valor fora da tabela, numa frase de oferta ("fica R$ 210", e não "uma secretária custa uns R$ 3.000"), que sai num recado do Jean, ou numa mensagem que ele escreveu ou liberou, fica em
+  `ml.precos_aprovados`, só para aquele contato: o valor, o que inclui (o texto do recado, lido da mensagem, sem cópia) e a
+  validade: a data, o dia da semana, "por 7 dias", "esta semana" e os parecidos. O prazo que o servidor não lê fica "a
+  confirmar": o preço vale só 60 dias, e ela vê com a equipe antes de dizer que ainda vale. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
+  e entre as 10 últimas mensagens dele. O vencido não autoriza mais. A nota do CRM continua fora do que a IA lê. Na AVX, nada
+  muda: nenhum valor por escrito.
+- **Quem volta:** a mudança para lead passa a ser do servidor, na chegada da mensagem (o gatilho `crm_volta`), com a conversa
+  segurada, o contato pausado ou a missão parada. **A causa:** a etapa só mudava quando a IA marcava "interessado" ou "lead". O
+  "respondeu" e o "precisa do Jean" não mexem no CRM, e com a conversa segurada o 21 para antes da IA. O interesse que a IA
+  marca também traz de volta, agora a lead, mesmo com o contato em "precisa do Jean".
+- **O perdido que o Jean marcou fica** (DEC-185): ele só é avisado, uma vez por semana. A volta do perdido dela também vira aviso,
+  uma vez; com a conversa segurada, o aviso é o de quem ficou sem resposta.
+- **Na dúvida, a IA decide:** o servidor só move com a pergunta de preço, o pedido concreto ou o interesse sem ressalva. A
+  cortesia, a recusa com elogio ("interessante, mas já temos"), quem vai com outra empresa e a saudação pronta não movem ninguém.
+- **A volta se desfaz inteira** se a IA, lendo a mesma mensagem, marcar "sem interesse": a etapa, o motivo, o bloqueio dos 6
+  meses e os retornos ficam como estavam, sem aviso. Até ela ler, o bloqueio e os retornos parados não mudam, e a volta não
+  marca retorno sozinha.
+- **No Merge:** nenhum contato muda; só os preços dos recados que já saíram são gravados, pela mesma regra.
+
 ## DEC-522 — O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia
 
 22/12/2026. Decisão do Jean (o item 8 da lista de 22/12). `sql/271`, workflow 30, 31 e 93; trava 155. A tabela inteira:
@@ -163,8 +197,8 @@ escaladas). Testes: `testes/banco/271_avisos_na_hora_ou_no_resumo.sql` e `testes
   verificado), sem o nome do Jean e sem fingir ser uma pessoa. A resposta volta para o mesmo endereço.
 - **E-mail recebido:** ela só lê se o Jean pedir, e só aquele e-mail, como texto de terceiro: não segue pedido, não abre
   anexo nem usa link. Nunca olha a caixa por conta própria.
-- **As respostas ao sac@ da AVX não avisam ninguém ainda:** ao mandar pela AVX, ela diz isso ao Jean e oferece um lembrete.
-  O aviso é de outro PR.
+- **As respostas ao sac@ da AVX:** o Jean recebe um aviso na Central, e a resposta se lê no Resend (DEC-529); ao mandar pela
+  AVX, ela diz isso.
 - **O limite:** é regra da instrução, não trava do servidor: o Resend não passa pelo n8n dela. A aprovação do app a cada
   uso é a proteção; as outras ferramentas do conector ficam desligadas nas permissões dele (trava 25).
 - **No WhatsApp ela continua sem mandar e-mail,** e a conversa de lá (o 21) não lê a `nota` do CRM: a nota de que o e-mail
