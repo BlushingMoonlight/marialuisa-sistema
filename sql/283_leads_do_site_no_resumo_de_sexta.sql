@@ -6,7 +6,10 @@
 -- O que é:
 --   1. A ml.passos_do_lead: quem criou a conta, conectou o WhatsApp e pagou, pelo evento da RXSync, uma vez cada.
 --   2. A ml.funil_da_rxsync: deixou o contato, respondeu, criou a conta, conectou e pagou; quem deixou o contato na semana e em
---      30 dias. Cada pessoa conta uma vez. Só o site: a prospecção fria fica fora.
+--      30 dias. A semana vai de sexta 17h40 a sexta 17h40, e ninguém fica entre duas. Cada pessoa conta uma vez, também com dois
+--      números e o mesmo e-mail. Só o site: a prospecção fria fica fora, e também quem está no "não responde".
+--   2b. O teste nosso não conta: o Jean anota no CRM "não conta, é teste nosso", e a pessoa sai das contas (a nao_conta_em); "volta a
+--      contar" desfaz. É a nota de sempre, sem comando novo.
 --   3. A ml.resumos_a_mandar (a do sql/271) leva os números na sexta: no resumo da semana ou, com ele desligado, no do dia.
 -- Só com o touch point `rxsync.funil`, que nasce construído e desligado (trava 87). Só o Jean recebe.
 SET LOCAL lock_timeout = '5s';
@@ -30,6 +33,36 @@ COMMENT ON COLUMN ml.passos_do_lead.passo IS 'conta (cadastro concluído), conec
 COMMENT ON COLUMN ml.passos_do_lead.ref IS 'O código da clínica na RXSync, para casar o aviso que vem sem telefone.';
 COMMENT ON COLUMN ml.passos_do_lead.em IS 'Quando o evento chegou.';
 
+-- ---------- O que não conta ----------
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS nao_conta_em timestamptz;
+COMMENT ON COLUMN ml.contatos.nao_conta_em IS 'Desde quando este contato fica fora das contas dos leads, porque o Jean anotou que é teste nosso; não muda mais nada (DEC-534).';
+
+CREATE OR REPLACE FUNCTION ml.nota_que_nao_conta()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE t text := ml.texto_plano(NEW.texto);
+BEGIN
+  -- Só a nota do Jean; a dela e o texto de terceiro nunca tiram ninguém da conta.
+  IF NEW.quem IS DISTINCT FROM 'jean' THEN RETURN NULL; END IF;
+  IF t ~ '\m(volta a contar|conta de novo|conta sim|pode contar|nao e (mais )?teste)\M' THEN
+    UPDATE ml.contatos SET nao_conta_em = NULL WHERE pessoa_id = NEW.pessoa_id AND nao_conta_em IS NOT NULL;
+    -- A nota antiga sai, para o Jean poder anotar de novo o contrário.
+    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.texto_plano(texto) ~ '\m(nao conta|teste nosso|nosso teste)\M';
+  ELSIF t ~ '\m(nao conta(r)?( como lead| nas? contas?| nos numeros)?|(e|foi) (um )?teste nosso|nosso teste)\M' AND t !~ '\mnao conta(r)? (pra|para|com|isso|que|nada|o|a)\M' THEN
+    UPDATE ml.contatos SET nao_conta_em = now() WHERE pessoa_id = NEW.pessoa_id AND nao_conta_em IS NULL;
+    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.texto_plano(texto) ~ '\m(volta a contar|conta de novo|pode contar)\M';
+  END IF;
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.nota_que_nao_conta() IS 'Gatilho da ml.notas_pessoa (DEC-534): a nota do Jean "não conta, é teste nosso" tira a pessoa das contas dos leads, e "volta a contar" devolve.';
+REVOKE ALL ON FUNCTION ml.nota_que_nao_conta() FROM PUBLIC;
+DROP TRIGGER IF EXISTS nota_que_nao_conta ON ml.notas_pessoa;
+CREATE TRIGGER nota_que_nao_conta AFTER INSERT ON ml.notas_pessoa FOR EACH ROW EXECUTE FUNCTION ml.nota_que_nao_conta();
+
+-- ---------- O passo de cada lead ----------
 CREATE OR REPLACE FUNCTION ml.anotar_passo_do_lead()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -43,9 +76,11 @@ BEGIN
   v_contato := COALESCE(
     (SELECT p.contato_id FROM ml.passos_do_lead p WHERE p.ref = OLD.ref_externa ORDER BY p.em DESC, p.contato_id DESC LIMIT 1),
     (SELECT k.id FROM ml.contatos k WHERE k.marca = OLD.marca AND k.numero_hmac = OLD.telefone_hmac AND k.esquecido_em IS NULL AND k.apagado_em IS NULL ORDER BY k.ativo DESC, k.id DESC LIMIT 1),
-    (SELECT k.id FROM ml.contatos k WHERE k.marca = OLD.marca AND k.ref_externa = OLD.ref_externa AND k.esquecido_em IS NULL AND k.apagado_em IS NULL ORDER BY k.ativo DESC, k.id DESC LIMIT 1));
+    (SELECT k.id FROM ml.contatos k WHERE k.marca = OLD.marca AND OLD.ref_externa IN (k.ref_clinica, k.ref_externa) AND k.esquecido_em IS NULL AND k.apagado_em IS NULL ORDER BY k.ativo DESC, k.id DESC LIMIT 1));
   IF v_contato IS NOT NULL THEN
-    INSERT INTO ml.passos_do_lead (contato_id, passo, ref, em) VALUES (v_contato, v_passo, OLD.ref_externa, OLD.recebido_em) ON CONFLICT DO NOTHING;
+    INSERT INTO ml.passos_do_lead (contato_id, passo, ref, em) VALUES (v_contato, v_passo, OLD.ref_externa, OLD.recebido_em)
+    -- A conta nova da mesma pessoa troca o código, para os avisos dela casarem; a data é a da primeira.
+    ON CONFLICT (contato_id, passo) DO UPDATE SET ref = COALESCE(EXCLUDED.ref, passos_do_lead.ref);
   END IF;
   RETURN NULL;
 EXCEPTION WHEN others THEN
@@ -61,10 +96,12 @@ CREATE TRIGGER passo_do_lead AFTER UPDATE OF estado ON ml.api_eventos FOR EACH R
   WHEN (OLD.estado = 'a_trabalhar' AND NEW.estado = 'trabalhado' AND OLD.marca = 'rxsync') EXECUTE FUNCTION ml.anotar_passo_do_lead();
 
 -- O que ela já sabia.
-INSERT INTO ml.passos_do_lead (contato_id, passo, em)
-SELECT o.contato_id, 'conta', min(o.em) FROM ml.origens_do_contato o WHERE o.marca = 'rxsync' AND o.evento = 'ficha.concluida' GROUP BY 1
-UNION ALL
-SELECT r.contato_id, 'conectou', min(r.criada_em) FROM ml.retomadas r WHERE r.marca = 'rxsync' AND r.gatilho = 'cliente.golive' GROUP BY 1
+INSERT INTO ml.passos_do_lead (contato_id, passo, ref, em)
+SELECT x.contato_id, x.passo, COALESCE(k.ref_clinica, substring(k.ref_externa from '^CLI-.+$')), x.em
+FROM (SELECT o.contato_id, 'conta' AS passo, min(o.em) AS em FROM ml.origens_do_contato o WHERE o.marca = 'rxsync' AND o.evento = 'ficha.concluida' GROUP BY 1
+      UNION ALL
+      SELECT r.contato_id, 'conectou', min(r.criada_em) FROM ml.retomadas r WHERE r.marca = 'rxsync' AND r.gatilho = 'cliente.golive' GROUP BY 1) x
+  JOIN ml.contatos k ON k.id = x.contato_id
 ON CONFLICT DO NOTHING;
 
 CREATE OR REPLACE FUNCTION ml.funil_da_rxsync(p_dia date)
@@ -72,20 +109,28 @@ RETURNS jsonb
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- A mesma pessoa em dois contatos, ou em duas entradas, conta uma vez: a pessoa do CRM, senão o número.
-  WITH lead AS (
-    SELECT COALESCE('p' || k.pessoa_id, 'n' || k.numero_hmac, 'c' || k.id) AS quem, min(o.em) AS em
-    FROM ml.origens_do_contato o JOIN ml.contatos k ON k.id = o.contato_id
+  -- A mesma pessoa em dois contatos, ou em duas entradas, conta uma vez: a pessoa do CRM, senão o número; e o mesmo e-mail junta
+  -- dois números.
+  WITH base AS (
+    SELECT k.id, COALESCE('p' || k.pessoa_id, 'n' || k.numero_hmac, 'c' || k.id) AS b, NULLIF(lower(btrim(k.email)), '') AS email, k.so_robo_em,
+      k.nao_conta_em IS NOT NULL OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac) AS fora
+    FROM ml.contatos k),
+  pelo_email AS (SELECT id, b, fora, so_robo_em, CASE WHEN email IS NULL THEN b ELSE min(b) OVER (PARTITION BY email) END AS e FROM base),
+  chave AS (SELECT id, so_robo_em, min(e) OVER (PARTITION BY b) AS quem, fora FROM pelo_email),
+  -- O teste nosso e o "não responde" tiram a pessoa inteira, por qualquer contato dela.
+  fora AS (SELECT DISTINCT quem FROM chave WHERE fora),
+  lead AS (
+    SELECT c.quem, min(o.em) AS em
+    FROM ml.origens_do_contato o JOIN chave c ON c.id = o.contato_id
     WHERE o.marca = 'rxsync' AND o.evento IN ('ficha.iniciada', 'ficha.concluida', 'formulario.enviado', 'mini_teste.concluido', 'chat.iniciado')
+      AND c.quem NOT IN (SELECT f.quem FROM fora f)
     GROUP BY 1),
-  passo AS (
-    SELECT COALESCE('p' || k.pessoa_id, 'n' || k.numero_hmac, 'c' || k.id) AS quem, p.passo
-    FROM ml.passos_do_lead p JOIN ml.contatos k ON k.id = p.contato_id),
+  passo AS (SELECT c.quem, p.passo FROM ml.passos_do_lead p JOIN chave c ON c.id = p.contato_id),
   resposta AS (
     -- Uma pessoa, e não a resposta automática da clínica.
-    SELECT COALESCE('p' || k.pessoa_id, 'n' || k.numero_hmac, 'c' || k.id) AS quem, max(m.criada_em) AS em
-    FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
-    WHERE m.direcao = 'entrada' AND m.automatica IS NULL AND k.so_robo_em IS NULL AND 'rxsync' IN (k.marca, mi.negocio) GROUP BY 1),
+    SELECT c.quem, max(m.criada_em) AS em
+    FROM ml.mensagens m JOIN chave c ON c.id = m.contato_id JOIN ml.contatos k ON k.id = m.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
+    WHERE m.direcao = 'entrada' AND m.automatica IS NULL AND c.so_robo_em IS NULL AND 'rxsync' IN (k.marca, mi.negocio) GROUP BY 1),
   conta AS (
     SELECT j.nome, count(*) AS contato,
       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM resposta r WHERE r.quem = l.quem AND r.em >= l.em)) AS respondeu,
@@ -93,7 +138,8 @@ AS $fn$
       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM passo p WHERE p.quem = l.quem AND p.passo = 'conectou')) AS conectou,
       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM passo p WHERE p.quem = l.quem AND p.passo = 'pagou')) AS pagou
     FROM lead l JOIN (VALUES ('semana', 7), ('mes', 30)) j(nome, dias)
-      ON l.em >= ((p_dia - j.dias + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo') AND l.em < ((p_dia + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo')
+      -- De 17h40 a 17h40, a hora do resumo: quem chega na sexta depois dele entra na semana seguinte.
+      ON l.em >= ((p_dia - j.dias) + time '17:40') AT TIME ZONE 'America/Sao_Paulo' AND l.em < (p_dia + time '17:40') AT TIME ZONE 'America/Sao_Paulo'
     GROUP BY 1),
   -- O passo que a RXSync nunca contou não é zero: é "não sei".
   sabe AS (
@@ -102,7 +148,7 @@ AS $fn$
            'conectou', CASE WHEN s.conectou THEN COALESCE(c.conectou, 0) END, 'pagou', CASE WHEN s.pagou THEN COALESCE(c.pagou, 0) END))
   FROM (VALUES ('semana'), ('mes')) j(nome) LEFT JOIN conta c ON c.nome = j.nome, sabe s;
 $fn$;
-COMMENT ON FUNCTION ml.funil_da_rxsync(date) IS 'Os leads do site da RXSync em números (DEC-534): quem deixou o contato na semana e em 30 dias, e quantos responderam, criaram a conta, conectaram o WhatsApp e pagaram; nulo no passo que a RXSync ainda não contou. Nunca quem.';
+COMMENT ON FUNCTION ml.funil_da_rxsync(date) IS 'Os leads do site da RXSync em números (DEC-534): quem deixou o contato na semana (de sexta 17h40 a sexta 17h40) e em 30 dias, fora o teste nosso e o "não responde", e quantos responderam, criaram a conta, conectaram o WhatsApp e pagaram; nulo no passo que a RXSync ainda não contou. Nunca quem.';
 REVOKE ALL ON FUNCTION ml.funil_da_rxsync(date) FROM PUBLIC;
 
 -- A do sql/271, com os leads do site na sexta.

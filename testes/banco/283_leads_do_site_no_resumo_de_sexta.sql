@@ -22,7 +22,7 @@ BEGIN
 END
 $f$;
 DO $t$
-DECLARE a bigint; b bigint; c bigint; d bigint; f jsonb; sexta date := '2026-12-18'; s18 timestamptz := '2026-12-18 18:00-03'; q18 timestamptz := '2026-12-17 18:00-03'; j jsonb;
+DECLARE a bigint; b bigint; c bigint; d bigint; e bigint; f jsonb; sexta date := '2026-12-18'; s18 timestamptz := '2026-12-18 18:00-03'; q18 timestamptz := '2026-12-17 18:00-03'; j jsonb;
 BEGIN
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.funil'), 'nasce construído e desligado';
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('geral.resumo_dia', 'geral.resumo_semana');
@@ -47,6 +47,42 @@ BEGIN
   PERFORM pg_temp.evento(4, 'cliente.golive', 'CLI-999', NULL);
   f := ml.funil_da_rxsync(sexta);
   ASSERT f->'semana' = '{"contato": 2, "respondeu": 1, "conta": 1, "conectou": 1, "pagou": null}', 'os passos: ' || f::text;
+
+  -- De sexta 17h40 a sexta 17h40: quem chega depois do resumo fica para a semana seguinte, e ninguém some entre as duas.
+  UPDATE ml.origens_do_contato SET em = '2026-12-18 17:39-03' WHERE contato_id = c;
+  ASSERT (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 2 AND (ml.funil_da_rxsync(sexta + 7)->'semana'->>'contato')::int = 0, 'antes das 17h40';
+  UPDATE ml.origens_do_contato SET em = '2026-12-18 17:41-03' WHERE contato_id = c;
+  ASSERT (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 1 AND (ml.funil_da_rxsync(sexta + 7)->'semana'->>'contato')::int = 1, 'depois das 17h40';
+  UPDATE ml.origens_do_contato SET em = '2026-12-15 10:00-03' WHERE contato_id = c;
+  -- A mesma pessoa com dois números e o mesmo e-mail conta uma vez.
+  e := pg_temp.contato('6', 'Ana Inventada', '2026-12-17 12:00-03', 'ficha.iniciada');
+  ASSERT (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 3, 'dois números sem e-mail';
+  UPDATE ml.contatos SET email = 'ana283@exemplo.com' WHERE id IN (a, e);
+  ASSERT ml.funil_da_rxsync(sexta) = f, 'o mesmo e-mail contou duas vezes: ' || ml.funil_da_rxsync(sexta)::text;
+  -- A conta nova, com outro código: o aviso sem telefone dela casa.
+  PERFORM pg_temp.evento(5, 'ficha.concluida', 'CLI-902', '2');
+  PERFORM pg_temp.evento(6, 'ficha.concluida', 'CLI-903', '2');
+  PERFORM pg_temp.evento(7, 'cliente.golive', 'CLI-903', NULL);
+  ASSERT EXISTS (SELECT 1 FROM ml.passos_do_lead WHERE contato_id = b AND passo = 'conectou'), 'o código novo não casou';
+  DELETE FROM ml.passos_do_lead WHERE contato_id = b;
+  -- O teste nosso: a nota do Jean tira a pessoa inteira, pelos dois números; a dela não tira; "volta a contar" devolve, e dá
+  -- para anotar de novo. O "não responde" também fica fora.
+  PERFORM ml.anotar_nota((SELECT pessoa_id FROM ml.contatos WHERE id = e), 'ela', 'Não conta, é teste nosso');
+  ASSERT ml.funil_da_rxsync(sexta) = f, 'a nota dela tirou alguém';
+  DELETE FROM ml.notas_pessoa;
+  j := ml.comando_atualizar_crm(jsonb_build_object('acao', 'nota', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = e)::text, 'nota', 'Não conta, é teste nosso'));
+  ASSERT (j->>'ok')::boolean AND (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 1, 'o teste nosso contou: ' || j::text;
+  PERFORM ml.anotar_nota((SELECT pessoa_id FROM ml.contatos WHERE id = e), 'jean', 'Volta a contar');
+  ASSERT ml.funil_da_rxsync(sexta) = f, 'não voltou a contar';
+  ASSERT ml.anotar_nota((SELECT pessoa_id FROM ml.contatos WHERE id = e), 'jean', 'Não conta, é teste nosso') IS NULL, 'a nota de novo foi recusada';
+  ASSERT (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 1, 'a segunda vez';
+  PERFORM ml.anotar_nota((SELECT pessoa_id FROM ml.contatos WHERE id = e), 'jean', 'Volta a contar');
+  PERFORM ml.anotar_nota((SELECT pessoa_id FROM ml.contatos WHERE id = e), 'jean', 'Não conta para o sócio o preço');
+  ASSERT ml.funil_da_rxsync(sexta) = f, 'uma nota comum tirou a pessoa';
+  INSERT INTO ml.nao_responder (numero_hmac, final_numero) VALUES (repeat('3', 64), '0000');
+  ASSERT (ml.funil_da_rxsync(sexta)->'semana'->>'contato')::int = 1, 'o não responde contou';
+  DELETE FROM ml.nao_responder WHERE numero_hmac = repeat('3', 64);
+  f := ml.funil_da_rxsync(sexta);
 
   -- O resumo: desligado, nada; ligado, no da semana e não no do dia; com o da semana desligado, no do dia da sexta, e só nela.
   SELECT detalhe::jsonb INTO j FROM ml.resumos_a_mandar(s18) WHERE tipo = 'resumo_semana';
