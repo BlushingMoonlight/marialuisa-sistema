@@ -191,7 +191,7 @@ flowchart TD
   C -- sim --> D[nada]
   C -- não --> E[o 93, de minuto em minuto, depois dos outros eventos, reserva por 10 minutos]
   E --> T{já são 10 leads da marca na hora?}
-  T -- não --> V[o aviso dela, com a vez da entrada já aberta para a mesma pessoa, se houver]
+  T -- não --> V[o aviso dela, com a vez da entrada já aberta para a mesma pessoa, se houver, ou dizendo que já está em conversa e nada novo sai]
   T -- sim --> R[o resumo da marca, um por hora]
   V --> F[o 30 manda ao WhatsApp do Jean]
   R --> F
@@ -373,8 +373,20 @@ flowchart TD
   D -- não --> F{"a pessoa já conversa com ela na marca?"}
   F -- "sim: missão do Jean aberta ou mensagem nos últimos 7 dias" --> G[fica só na origem; o aviso do lead conta ao Jean]
   F -- não --> H[abre a vez da entrada, como antes]
-  F -- "é o chat, a resposta a um pedido" --> H
+  F -- "é o chat, a resposta a um pedido" --> I{"chegou com mais de 1 hora de atraso, ou ela já escreveu depois do chat?"}
+  I -- sim --> G
+  I -- não --> H
 ```
+
+- **O chat e a implantação parada que chegam atrasados (DEC-513):** não abrem a vez de quem já conversa na marca, se o
+  evento tem mais de 1 hora, nem de quem já teve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean
+  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota, e vai ao Jean
+  no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
+  e-mail) também conta.
+- **O aviso do lead de quem já está em conversa (DEC-513)** diz "Já estou em conversa com essa pessoa; não mando outra
+  abertura", no lugar do "Já vou falar com a pessoa"; no resumo de muitos leads, eles contam à parte dos que ela chama.
+- **Quem já concluiu o cadastro por outro número (DEC-513):** com o mesmo código ou o mesmo e-mail, o cadastro parado
+  do outro número não escreve, chegue ele antes ou depois do concluído.
 
 - **Na mesma marca** quer dizer: a marca do contato, o negócio da missão do Jean (a prospecção do RXSync) ou o negócio
   da indicação (`negocio_interesse`, a pessoa que o Jean indicou na secretária). A pessoa que está numa missão do Jean

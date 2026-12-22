@@ -227,7 +227,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A primeira página do Maps fica 7 dias para os outros leads desta frente (DEC-240), com o mapa e o começo da página\n-- seguinte; a chamada entra no diário com o custo, na verba da cerca (DEC-325).\nSELECT ml.guardar_pagina_frente($1, $2, $3, 0, NULLIF($4, '')::jsonb) AS r;",
+        "query": "-- A primeira página do Maps fica 7 dias para os outros leads desta frente (DEC-240), com o mapa e o começo da página\n-- seguinte; a chamada entra no diário com o custo, na verba da cerca (DEC-325).\nSELECT ml.guardar_pagina_frente($1, $2, $3, 0, NULLIF($4::text, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar a frente').first().json.nicho, $('Preparar a frente').first().json.cidade, $('Preparar a frente').first().json.termo, JSON.stringify($json || {}) ] }}"
         }
@@ -263,7 +263,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O código decide quem vira lead (DEC-216, DEC-224, trava 68): o número comercial do Maps, o nicho com o teste de\n-- legítimo interesse, fora do opt-out, da lista, dos 6 meses e da mesma empresa. Grava o registro do art. 37.\nSELECT ml.leads_da_busca($1, $2, $3, NULLIF($4, '')::jsonb, NULLIF($5, '')::jsonb, NULLIF($6, '')::integer) AS r;",
+        "query": "-- O código decide quem vira lead (DEC-216, DEC-224, trava 68): o número comercial do Maps, o nicho com o teste de\n-- legítimo interesse, fora do opt-out, da lista, dos 6 meses e da mesma empresa. Grava o registro do art. 37.\nSELECT ml.leads_da_busca($1, $2, $3, NULLIF($4::text, '')::jsonb, NULLIF($5::text, '')::jsonb, NULLIF($6::text, '')::integer) AS r;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar a frente').first().json.negocio, $('Preparar a frente').first().json.nicho, $('Preparar a frente').first().json.cidade, JSON.stringify($json.itens), JSON.stringify($json.hmacs), String($('Preparar a frente').first().json.quantos) ] }}"
         }
@@ -438,7 +438,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só os pedaços fixos, sem avaliação, e-mail nem telefone; conta a busca (até 3 por lead, DEC-205). Se a leitura do\n-- lugar falhou, nada é gravado: o lead continua novo e é lido de novo na próxima rodada da frente.\nSELECT ml.guardar_dados_lead(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb) AS g;",
+        "query": "-- Só os pedaços fixos, sem avaliação, e-mail nem telefone; conta a busca (até 3 por lead, DEC-205). Se a leitura do\n-- lugar falhou, nada é gravado: o lead continua novo e é lido de novo na próxima rodada da frente.\nSELECT ml.guardar_dados_lead(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::jsonb) AS g;",
         "options": {
           "queryReplacement": "={{ [ $json.ok === true ? String($json.lead_id) : '', JSON.stringify($json.dados) ] }}"
         }
@@ -462,7 +462,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Os leads prontos, a linha da Pesquisadora na tabela de modelos, o manual dela e a verba (DEC-205, DEC-225).\nSELECT ml.leads_para_pesquisar(ARRAY(SELECT jsonb_array_elements_text(NULLIF($1, '')::jsonb)::bigint)) AS leads,\n       ml.modelo_do_papel('pesquisadora') AS m, ml.ler_manual('papel_pesquisadora') AS manual,\n       g.ia_reserva, ml.verba_livre() AS verba\nFROM ml.estado_geral g WHERE g.id;",
+        "query": "-- Os leads prontos, a linha da Pesquisadora na tabela de modelos, o manual dela e a verba (DEC-205, DEC-225).\nSELECT ml.leads_para_pesquisar(ARRAY(SELECT jsonb_array_elements_text(NULLIF($1::text, '')::jsonb)::bigint)) AS leads,\n       ml.modelo_do_papel('pesquisadora') AS m, ml.ler_manual('papel_pesquisadora') AS manual,\n       g.ia_reserva, ml.verba_livre() AS verba\nFROM ml.estado_geral g WHERE g.id;",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify([ ...(($('Escolher os leads').first().json.r || {}).lugares || []).map(l => l.lead_id), ...(($('Escolher os leads').first().json.r || {}).prontos || []) ]) ] }}"
         }
@@ -569,7 +569,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O lote mandado ao Batch; os leads ficam em pesquisa até o 71 ler o resultado (DEC-240).\nSELECT ml.abrir_lote_pesquisa($1, $2, ARRAY(SELECT jsonb_array_elements_text(NULLIF($3, '')::jsonb)::bigint)) AS lote;",
+        "query": "-- O lote mandado ao Batch; os leads ficam em pesquisa até o 71 ler o resultado (DEC-240).\nSELECT ml.abrir_lote_pesquisa($1, $2, ARRAY(SELECT jsonb_array_elements_text(NULLIF($3::text, '')::jsonb)::bigint)) AS lote;",
         "options": {
           "queryReplacement": "={{ [ String($json.id || ''), $('Montar os pedidos').first().json.modelo, JSON.stringify($('Montar os pedidos').first().json.leads) ] }}"
         }
@@ -781,7 +781,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A ficha só com os fatos que o código aceita (o link do lead, o trecho no que o Maps publicou, sem dado pessoal,\n-- até 10; trava 68). O gasto já entrou no diário pelo 06. Sem resposta da IA (o teto, a IA parada), o lead fica pronto.\nSELECT ml.gravar_ficha_lead(NULLIF($1, '')::bigint, NULLIF($2, '')::jsonb, $3) AS f;",
+        "query": "-- A ficha só com os fatos que o código aceita (o link do lead, o trecho no que o Maps publicou, sem dado pessoal,\n-- até 10; trava 68). O gasto já entrou no diário pelo 06. Sem resposta da IA (o teto, a IA parada), o lead fica pronto.\nSELECT ml.gravar_ficha_lead(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::jsonb, $3) AS f;",
         "options": {
           "queryReplacement": "={{ [ $json.ok === true ? String($('Separar os pedidos').all()[$itemIndex].json.lead_id) : '', JSON.stringify(($json.r && Array.isArray($json.r.fatos)) ? $json.r.fatos : []), $('Montar os pedidos').first().json.modelo ] }}"
         }
@@ -851,7 +851,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Sem lead novo na busca guardada (DEC-325): a página seguinte, a renovação (uma vez por dia) ou parar (esgotada,\n-- sem verba da cerca, ou já buscou nesta rodada: uma chamada ao Google Maps por vez).\nSELECT ml.proxima_da_busca($1, $2, $3, NULLIF($4, '')::boolean) AS p;",
+        "query": "-- Sem lead novo na busca guardada (DEC-325): a página seguinte, a renovação (uma vez por dia) ou parar (esgotada,\n-- sem verba da cerca, ou já buscou nesta rodada: uma chamada ao Google Maps por vez).\nSELECT ml.proxima_da_busca($1, $2, $3, NULLIF($4::text, '')::boolean) AS p;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar a frente').first().json.nicho, $('Preparar a frente').first().json.cidade, $('Preparar a frente').first().json.termo, String($('Guardar a busca').isExecuted || $('Guardar a página').isExecuted) ] }}"
         }
@@ -1000,7 +1000,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A página seguinte junta os lugares novos à busca guardada; a renovação a substitui e o prazo de 7 dias recomeça.\n-- A chamada entra no diário com o custo, na verba da cerca (DEC-325). Os itens que voltam são só os novos.\nSELECT ml.guardar_pagina_frente($1, $2, $3, NULLIF($4, '')::integer, NULLIF($5, '')::jsonb) AS r;",
+        "query": "-- A página seguinte junta os lugares novos à busca guardada; a renovação a substitui e o prazo de 7 dias recomeça.\n-- A chamada entra no diário com o custo, na verba da cerca (DEC-325). Os itens que voltam são só os novos.\nSELECT ml.guardar_pagina_frente($1, $2, $3, NULLIF($4::text, '')::integer, NULLIF($5::text, '')::jsonb) AS r;",
         "options": {
           "queryReplacement": "={{ [ $('Preparar a frente').first().json.nicho, $('Preparar a frente').first().json.cidade, $('Preparar a frente').first().json.termo, String($('Ver a próxima página').first().json.p.acao === 'pagina' ? $('Ver a próxima página').first().json.p.start : 0), JSON.stringify($json || {}) ] }}"
         }

@@ -115,7 +115,7 @@ caso('o 73: o 13º comando, no MCP, libera só pelo banco e chama o 21 para resp
     { origem: 'whatsapp', acao: 'liberar', escalada_id: '4', orientacao: 'x' });
   assert.equal(prep({ body: { acao: 'apagar', escalada_id: '4; drop' } }).acao, '');
   assert.equal(prep({ body: { acao: 'liberar', escalada_id: '4; drop' } }).escalada_id, '');
-  assert.match(no(w73, 'Ver ou liberar').parameters.query, /ml\.liberar_contato\(NULLIF\(\$2, ''\)::bigint/);
+  assert.match(no(w73, 'Ver ou liberar').parameters.query, /ml\.liberar_contato\(NULLIF\(\$2::text, ''\)::bigint/);
   const r = no(w73, 'Responder (21)');
   assert.equal(r.parameters.workflowId.value, 'nome:21 - Conversas - Responder');
   // Com a mensagem da pessoa, o modo "responder"; na pergunta do chat do suporte, sem mensagem, a vez do chat (DEC-400).

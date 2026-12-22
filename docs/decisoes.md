@@ -4,7 +4,7 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-516**. A DEC-506 (com o `sql/255`, #322) e as DEC-509 a 514 (com o `sql/258` a `sql/263`) são de sessões em paralelo de 21 e 22/12/2026, reservadas enquanto os PRs delas não entram; a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-516**. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`); a DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322), a DEC-509 (com o `sql/258`, #324), a DEC-510 (com o `sql/259`, #325), a DEC-512 (com o `sql/261`, #327) e a DEC-514 (com o `sql/263`, #329); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
 
 ## DEC-515 — A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data
@@ -47,6 +47,46 @@ Testes: `testes/banco/264_abertura_numero_errado_e_recesso.sql` e cinco casos do
 - **O recesso com data de volta** (trava 149): o aviso pronto de recesso ou férias com a data marca "agora não" até ela, sem IA,
   sem resposta e sem escalada (a Supervisora abria uma, de "exceção"). A pergunta da abertura, se ainda faltava, sai. Vale até
   150 dias, como na DEC-189; sem data (o prazo, "em 1-2 dias úteis", não é data), com frase curta de pessoa ou para quem já é lead, segue o caminho de sempre.
+
+## DEC-513 — O evento que chega atrasado não abre outra conversa com quem já foi procurado
+
+22/12/2026. Pedido do Jean (o lead do site com a conversa aberta à mão não recebe outra primeira mensagem). `sql/262`;
+trava 97; teste `testes/banco/262_evento_atrasado_sem_abertura.sql`; o fluxo em
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.1.
+
+- **O porquê:** com o workflow 90 parado, os eventos esperaram na fila da RXSync, que reenvia sozinha por até 7 dias.
+  O chat pulava a conferência da conversa, por ser a resposta a um pedido, e a implantação parada nem olhava: os dois
+  mandariam outra mensagem a quem o Jean já tinha mandado procurar.
+- **O chat e a implantação parada** não abrem a vez quando o evento tem mais de 1 hora e a pessoa já conversa na marca,
+  ou quando, depois do evento, já houve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean com ela,
+  aberta ou encerrada. Na implantação parada vale também o mesmo nome inteiro noutro número. O chat de agora continua
+  com a resposta na hora, e o atrasado de quem ninguém procurou também.
+- **O outro número do mesmo cadastro** (o mesmo código ou o mesmo e-mail na marca) também conta como conversa na regra de
+  mais de 1 hora de atraso.
+- **O aviso do lead diz a verdade:** quando nenhuma vez nasce porque a pessoa já está em conversa, o lead leva a chave
+  `ja_em_conversa`, e o 30 diz "Já estou em conversa com essa pessoa; não mando outra abertura", no lugar do "Já vou
+  falar com a pessoa". No resumo de muitos leads, eles saem dos que ela chama e contam à parte. A implantação parada não
+  é lead e não gera esse aviso.
+- **Nada se perde:** o evento fica gravado, a origem e a dúvida ficam no contato, e o aviso do lead conta ao Jean. Com
+  mais de 1 hora de atraso e a pessoa em conversa, o evento é só histórico: a etapa e o retorno do CRM não mudam, e a
+  mensagem que já está na fila fica igual. O contato que já existe não ganha a marca de só responder (trava 95), que é
+  só do contato novo do chat; com o mini teste e a caixa marcada, vale o consentimento, como na DEC-312.
+- **O cadastro parado** não escreve a quem já concluiu por outro número, com o mesmo código ou o mesmo e-mail, nas duas
+  ordens de chegada.
+
+## DEC-511 — O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta
+
+22/12/2026. Pedido do Jean (falha vista em produção). Muda em parte a DEC-498. Os workflows com `NULLIF($N, '')`
+(travados); teste `testes/n8n/valor_vazio.mjs`.
+
+- **O defeito:** o n8n escreve cada valor no texto da consulta. O texto vai entre aspas, mas o número e o
+  verdadeiro/falso vão sem. Em `NULLIF(1234, '')`, o Postgres lê o `''` como número e recusa a consulta inteira. A
+  DEC-498 pôs o NULLIF em todas as consultas em 19/12/2026, e as que recebem um número pararam: o 90 (o tamanho do
+  evento), o 91 (o tamanho do conhecimento) e a consulta livre, entre outras.
+- **A regra:** `NULLIF($N::text, '')::tipo`, sempre com o `::text`. Vale para o texto, o número, o verdadeiro/falso, o
+  vazio e o nulo.
+- **O teste:** a regra no texto das consultas e, com o Postgres de teste, cada consulta planejada com o vazio, com um
+  número sem aspas e com `true` sem aspas. O teste da DEC-498 só usava o vazio, e por isso não viu o defeito.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 

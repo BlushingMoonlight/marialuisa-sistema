@@ -17,7 +17,7 @@ const p = { ok: true, busca_id: 7, termo: 'arquitetos', cidade: 'Cidade Exemplo'
 caso('a IA sabe do "proximas" e o banco o recebe', () => {
   assert.match(no(w17, 'Montar o pedido').parameters.jsCode, /"proximas" \(true quando ele pede as próximas/);
   const q = no(w17, 'Preparar a prospecção');
-  assert.match(q.parameters.query, /ml\.preparar_prospeccao\(NULLIF\(\$1, ''\)::int, \$2, \$3, NULLIF\(\$4, ''\)::boolean\)/);
+  assert.match(q.parameters.query, /ml\.preparar_prospeccao\(NULLIF\(\$1::text, ''\)::int, \$2, \$3, NULLIF\(\$4::text, ''\)::boolean\)/);
   const expr = q.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, '');
   const args = new Function('$json', 'return ' + expr)({ campos: JSON.stringify(camposJean) });
   assert.deepEqual(args, ['2', 'avx', 'arquitetos', 'true']);

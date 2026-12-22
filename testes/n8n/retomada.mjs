@@ -39,7 +39,7 @@ const RM = { numero: 1, ultimo: false, gatilho: 'ficha.iniciada', marca: 'RXSync
 
 caso('o 21 lê o contexto da retomada pelo número dela, sem a abertura que ficou', () => {
   const q = no(w21, 'Ler o contexto').parameters;
-  assert.match(q.query, /WHEN \$3 = 'retomada' THEN ml\.contexto_da_retomada\(NULLIF\(\$4, ''\)::bigint\)/);
+  assert.match(q.query, /WHEN \$3 = 'retomada' THEN ml\.contexto_da_retomada\(NULLIF\(\$4::text, ''\)::bigint\)/);
   assert.match(q.query, /NOT IN \('lembrar', 'retorno', 'retomada'\)/);
   assert.match(q.options.queryReplacement, /\['lembrar', 'retorno', 'retomada'\]\.includes\(\$json\.modo\) \? '' : \$json\.mensagem_id/);
   assert.match(no(w21, 'Ler as fotos').parameters.options.queryReplacement, /'retomada'/);
@@ -67,7 +67,7 @@ caso('fora da retomada, nada muda; nos papéis 2 e 3, os dois horários da reuni
 caso('a retomada grava pela ml.gravar_retomada, sem o horário pedido', () => {
   assert.match(no(w21, 'É retorno?').parameters.conditions.conditions[0].leftValue, /\['retorno', 'retomada'\]\.includes/);
   const g = no(w21, 'Gravar o retorno').parameters;
-  assert.match(g.query, /CASE WHEN \$4 = 'retomada' THEN ml\.gravar_retomada\(NULLIF\(\$1, ''\)::bigint/);
+  assert.match(g.query, /CASE WHEN \$4 = 'retomada' THEN ml\.gravar_retomada\(NULLIF\(\$1::text, ''\)::bigint/);
   // O estado da IA vai junto, no fim (o chat do site, DEC-284).
   assert.match(g.options.queryReplacement, /json\.modo \|\| ''\), String\(\(\$json\.r \|\| \{\}\)\.estado \|\| ''\) \] \}\}$/);
   assert.match(no(w21, 'Conferir o horário').parameters.options.queryReplacement, /\['retorno', 'retomada'\]\.includes/);
