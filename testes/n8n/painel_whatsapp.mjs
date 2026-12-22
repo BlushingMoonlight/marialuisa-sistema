@@ -36,7 +36,7 @@ caso('a IA só escolhe a leitura "resumo_painel"; o servidor lê e escreve', () 
 });
 
 caso('as ligações: a lista e a IA levam à mesma leitura; o resto vai ao Jean pelo "Tirar os sinais"', () => {
-  assert.ok(liga('Ler a ordem').includes('Resumo do painel?'));
+  assert.ok(liga('Seguir com a ordem').includes('Resumo do painel?'));
   assert.ok(liga('Entender a ordem').includes('Resumo do painel?'));
   assert.deepEqual(liga('Resumo do painel?'), ['Ler o painel']);
   assert.deepEqual(liga('Resumo do painel?', 1), []);

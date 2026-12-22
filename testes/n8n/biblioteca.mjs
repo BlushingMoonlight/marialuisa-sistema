@@ -58,7 +58,7 @@ caso('o 17: "tira o material N" pede o "pode"; o resto vai à IA', () => {
   assert.equal(ordem({ tipo: 'texto', texto: 'tira o material antigo da apresentação', encaminhado: 'false' }).acao, 'ia');
   assert.equal(ordem({ tipo: 'texto', texto: 'tira o material 3', encaminhado: 'true' }).acao, 'responder', 'o encaminhado');
   const C = w17.connections;
-  assert.ok(C['Ler a ordem'].main[0].some(c => c.node === 'Guardar o material?') && C['Ler a ordem'].main[0].some(c => c.node === 'Tirar o material?'));
+  assert.ok(C['Seguir com a ordem'].main[0].some(c => c.node === 'Guardar o material?') && C['Seguir com a ordem'].main[0].some(c => c.node === 'Tirar o material?'));
   assert.equal(C['Guardar o material?'].main[0][0].node, 'Guardar o material');
   assert.equal(C['Tirar o material?'].main[0][0].node, 'Pedir para tirar o material');
   assert.match(no(w17, 'Guardar o material').parameters.query, /ml\.guardar_material\(\$1, \$2, \$3\)/);

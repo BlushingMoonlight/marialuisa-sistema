@@ -66,7 +66,7 @@ caso('o "pode" no meio da frase confirma como sim forte; a negação, a dúvida 
   assert.match(c.query, /ELSE jsonb_build_object\('ok', false, 'motivo', 'pela_ia'\)/);
   assert.match(c.options.queryReplacement, /json\.comandos \|\| ''/);
   assert.deepEqual(w17.connections['O pode valeu?'].main[1].map(x => x.node), ['O pode vai à IA?']);
-  assert.deepEqual(w17.connections['O pode vai à IA?'].main.map(s => s.map(x => x.node)), [['Separar a mudança da ordem'], ['Explicar o pode']]);
+  assert.deepEqual(w17.connections['O pode vai à IA?'].main.map(s => s.map(x => x.node)), [['Ler as instruções'], ['Explicar o pode']]);
   const se = no(w17, 'O pode vai à IA?').parameters.conditions.conditions[0].leftValue;
   assert.equal(new Function('$json', 'return ' + se.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ o: { ok: false, motivo: 'pela_ia' } }), true);
   assert.equal(new Function('$json', 'return ' + se.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, ''))({ o: { ok: false, motivo: 'nada_esperando' } }), false);

@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-510 | Com um texto público esperando o "pode", nenhuma outra ordem do Jean se perde | trava 79 |
+| DEC-510 | Qualquer mensagem do Jean derruba o texto que ia a público, e nenhuma ordem se perde | sql/259; trava 79; workflow 17 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |

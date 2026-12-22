@@ -567,12 +567,10 @@ flowchart TD
   G -- não, ou 15 minutos --> I[(fica no banco, sem sair)]
   G -- outra mensagem no meio, e depois o pode --> G2[a ordem cai: a Maria pede para mostrar de novo]
   G2 --> F
-  G -- só uma mudança no texto, como tira o nome --> G3[a ordem cai, sem a IA: a Maria pede o texto novo inteiro]
-  G3 --> E
-  H -- o Jean muda de ideia antes da tentativa do 99 --> G3
-  G -- outra ordem, ou na dúvida, como não manda mais nada --> G4[a ordem do texto cai, e a mensagem segue o caminho de sempre]
-  H -- um pedido de parar outra coisa, antes da tentativa do 99 --> G4
-  G4 --> G5[a Maria diz o que houve com o texto e o que houve com a outra ordem]
+  G -- publica a resposta oficial N, com outro texto --> B2
+  G -- qualquer outra mensagem --> G4[o texto não vai mais a público, e a mensagem inteira segue o caminho dela, na dúvida a IA]
+  H -- qualquer outra mensagem antes de o 99 começar, menos uma pergunta clara --> G4
+  G4 --> G5[a primeira frase, do código, diz o que houve com o texto; depois vem a resposta da ordem]
   H --> J{o 99, de meia em meia hora: ligado, construído, sem o parar tudo, e passa na conferência?}
   J -- sim --> K{já existe um PR do ramo desta resposta?}
   K -- sim --> N
@@ -602,7 +600,7 @@ flowchart TD
 | A entrada (`ml.conferir_resposta_oficial`) e o aviso pelo 73 (`ml.resposta_oficial_da_escalada`) | o texto, o nome do contato da escalada | o motivo de segurar, só o tipo |
 | "publica a resposta oficial N" (`ml.pedir_publicar_resposta_oficial`) | a resposta, ou o texto novo | a ordem pendente, com o texto exato |
 | O "pode" (`ml.publicar_resposta_oficial`) | a ordem, e se o texto foi a última mensagem dela | o texto e a hora da aprovação; ou a ordem descartada |
-| A mudança, o "não" ou outra ordem (`ml.mudar_resposta_oficial`; DEC-510) | a última ordem, e se a mensagem é só do texto | a ordem descartada, ou a aprovação tirada; o que não é só do texto segue também à IA |
+| Qualquer outra mensagem (`ml.mudar_resposta_oficial`; DEC-510) | a ordem que espera, as aprovadas que o 99 não levou, e se é uma pergunta clara | a ordem descartada e as aprovações tiradas; a mensagem segue o caminho dela |
 | O 99 pega a próxima (`ml.resposta_oficial_a_abrir`) | o touch point, o "parar tudo", a resposta, o maior `R-NNN` já dado | a tentativa; ou o motivo de segurar, e volta ao Jean |
 | O 99 no GitHub | os PRs do ramo, a `main`, o `maria/conhecimento.md` | o nome do ramo no banco, antes de criá-lo; o ramo, o arquivo no ramo, o PR (nunca a `main`) |
 | O que o 99 fez (`ml.resposta_oficial_aberta`) | o PR, o `R-NNN` | o estado, o PR, ou como ficou o tirar |

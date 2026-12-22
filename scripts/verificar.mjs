@@ -132,7 +132,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     483, 486,
     // 21/12/2026: a DEC-503 é do #225, a DEC-506, do #322 e a DEC-509, de outra sessão em paralelo, abertos, enquanto
     // eles não entram (a DEC-507 é a do PR automático das respostas oficiais e a DEC-508, a da geração 5.6; a DEC-510
-    // é a da ordem junto do texto público).
+    // é a da mensagem que derruba o texto público).
     503, 506, 509]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
