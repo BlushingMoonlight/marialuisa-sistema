@@ -240,7 +240,7 @@ BEGIN
     UPDATE ml.contatos SET pausado_em = NULL, so_responder = (id = CASE i WHEN 1 THEN v ELSE k END) WHERE id IN (v, k);
     ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'quem só pediu a resposta, ' || i;
     UPDATE ml.contatos SET so_responder = false WHERE id IN (v, k);
-    INSERT INTO ml.nao_responder (numero_hmac, apelido, final) SELECT numero_hmac, 'teste 280', '0000' FROM ml.contatos WHERE id = CASE i WHEN 1 THEN v ELSE k END;
+    INSERT INTO ml.nao_responder (numero_hmac, final_numero) SELECT numero_hmac, '0000' FROM ml.contatos WHERE id = CASE i WHEN 1 THEN v ELSE k END;
     ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'o não responde, ' || i;
     DELETE FROM ml.nao_responder WHERE numero_hmac IN (SELECT numero_hmac FROM ml.contatos WHERE id IN (v, k));
     INSERT INTO ml.bloqueios (numero_hmac) SELECT numero_hmac FROM ml.contatos WHERE id = CASE i WHEN 1 THEN v ELSE k END;

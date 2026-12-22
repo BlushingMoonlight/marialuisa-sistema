@@ -2105,7 +2105,9 @@ flowchart TD
   `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
 - **O número da assistente:** o aviso da RXSync vem sem telefone quando a conta só tem o número que a assistente atende. O 93 casa
   pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava e não abre mais nada
-  para ele. Os retornos do CRM passam para o outro número em que a pessoa já conversa; sem ele, param. O fim do teste vai só por
+  para ele. Os retornos do CRM passam para o outro número em que a mesma pessoa já conversa; sem ele, ou se no CRM
+  ele é de outra pessoa, param. O outro número não vale se algum contato da conta pediu para parar, só pediu a resposta, ou está
+  segurado, pausado ou no "não responde". O fim do teste vai só por
   esse outro número, e o código da clínica fica só na vez (`ml.retomadas.texto_fixo_ref`). Isto vale no Merge, com ou sem o touch point.
 - **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
   ligado; desligado, esses dois não saem.
