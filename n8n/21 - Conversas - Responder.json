@@ -1915,7 +1915,10 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar a correção\", \"Avisar a ficha\", \"Avisar a indicação\", \"Avisar a reserva\", \"Avisar o Jean\", \"Avisar o recado\", \"Guardar a foto\", \"Guardar para depois\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "id": "6f1d2c3a-4b5e-4f60-9a71-81c2d3e4f5a6",

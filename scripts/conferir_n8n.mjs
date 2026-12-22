@@ -114,6 +114,8 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       const depois = ((w.connections || {})[SINAL] || {}).main || [];
       if (depois.some(o => (o || []).some(x => x.node !== 'Devolver o resultado'))) erro(f, `depois do "${SINAL}", só o "Devolver o resultado" (DEC-405)`);
       const sub = (w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
+      // O trabalho já foi feito: a falha passageira ao devolver o resultado tenta de novo, em vez de virar erro (DEC-525).
+      if ((w.nodes || []).some(n => n.name === 'Devolver o resultado' && !(n.retryOnFail === true && n.maxTries === 3))) erro(f, 'o "Devolver o resultado" tenta 3 vezes (retryOnFail e maxTries, DEC-525)');
       if (sub && !depois.some(o => (o || []).some(x => x.node === 'Devolver o resultado'))) erro(f, `quem é chamado por outro devolve o resultado de antes do sinal ("Devolver o resultado", DEC-405)`);
     }
   }
@@ -183,6 +185,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   238, 239, 242, 246,
   // 22/12/2026: o sql/259 (#325) e o 261 são de PRs abertos; o 260 está sem uso.
   259, 260, 261,
+  // 22/12/2026: o sql/269 a 273 são de agentes em paralelo; o 274 é da DEC-525.
+  269, 270, 271, 272, 273,
   // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
   249,
   // 21/12/2026: o sql/255 (a DEC-506, #322) e o 258 (a DEC-509) são de sessões em paralelo, enquanto os PRs delas não
