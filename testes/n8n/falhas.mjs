@@ -43,16 +43,22 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   assert.equal(det({ workflow_nome: '21 - Conversas - Responder', tipo: 'NodeOperationError', no: '' }, true),
     '21 - Conversas - Responder (NodeOperationError e o banco não respondeu)');
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
-  const aviso = (evento, detalhe) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null }))[0].json;
+  const aviso = (evento, detalhe, efeito) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null, efeito }))[0].json;
+  // O efeito vem do banco, pelo nó (ml.efeito_da_falha, DEC-525): sem efeito, ou com o banco fora, o texto não afirma nada.
+  assert.match(no(w30, 'Ler o nome da missão').parameters.query, /ml\.efeito_da_falha\(\$3\) AS efeito/);
+  for (const d of ['22 - Conversas - Enviar (Erro) no nó Devolver o resultado', '90 - API - Receber eventos (Erro) no nó Responder'])
+    assert.match(aviso('falha', d, null).texto, /\)\. Aviso de novo/);
+  assert.match(aviso('falha', '22 - Conversas - Enviar (Erro) no nó Pegar a fila', 'envio').texto, /\. Uma mensagem minha pode não ter saído\. Aviso de novo/);
+  assert.match(aviso('falha', '21 - Conversas - Responder (Erro) no nó Avisar o Jean', 'aviso').texto, /\. Um aviso a você pode não ter chegado\. Aviso de novo/);
   // A que pode perder um lead (DEC-514) diz isso no texto do 30; o detalhe não muda, para a volta fechar a linha do registro técnico.
-  assert.match(aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento').texto,
+  assert.match(aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento', 'lead').texto,
     /\(90 - API - Receber eventos \(NodeOperationError\) no nó Gravar o evento\)\. Um lead pode não ter chegado\. Aviso de novo/);
   assert.doesNotMatch(aviso('falha', '12 - Comandos - Pausar missão (NodeOperationError) no nó 20 - x').texto, /lead|sem resposta|chegado/);
   // A de receber e a de responder (DEC-519), cada uma com o seu texto; só na falha nova.
-  const t20 = aviso('falha', '20 - Conversas - Receber mensagem (NodeApiError:500) no nó Gravar').texto, t21 = aviso('falha', '21 - Conversas - Responder (NodeOperationError)').texto;
+  const t20 = aviso('falha', '20 - Conversas - Receber mensagem (NodeApiError:500) no nó Gravar', 'mensagem').texto, t21 = aviso('falha', '21 - Conversas - Responder (NodeOperationError)', 'resposta').texto;
   assert.match(t20, /\. Uma mensagem pode não ter chegado a mim\. Aviso de novo/); assert.doesNotMatch(t20, /lead|sem resposta/);
   assert.match(t21, /\(NodeOperationError\)\)\. Alguém pode estar sem resposta\. Aviso de novo/); assert.doesNotMatch(t21, /lead|chegado/);
-  assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)').texto,
+  assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)', 'resposta').texto,
     /^Deu uma falha nova num workflow \(21 - Conversas - Responder \(NodeOperationError\) no nó Perguntar à IA \(06\)\)\./);
   assert.match(aviso('falha_continua', '21 - Conversas - Responder (NodeOperationError) 3 vezes, no nó Usar a revisada').texto,
     /^Uma falha não se resolveu sozinha \(21 - Conversas - Responder \(NodeOperationError\) 3 vezes no nó Usar a revisada\)\./);
@@ -76,7 +82,7 @@ caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 3
   assert.deepEqual(e.to, ['jean@exemplo.com']);
   assert.match(e.subject, /falha no workflow dos avisos/);
   assert.match(e.text, /^Deu uma falha no 30, o workflow que avisa você \(NodeApiError:500\) no nó Mandar pelo WhatsApp \(25\)\./);
-  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto ele falhar/);
+  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Aviso de novo ele falhar/);
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });

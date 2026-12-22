@@ -104,8 +104,13 @@ BEGIN
   IF a->>'fase' = 'abre' THEN
     INSERT INTO ml.alarmes (chave, evento) VALUES (a->>'chave', p_evento)
     ON CONFLICT (chave) WHERE voltou_em IS NULL DO UPDATE SET vezes = ml.alarmes.vezes + 1 RETURNING vezes INTO n;
-    -- Já avisado, e ainda não voltou: não repete.
-    IF n > 1 THEN RETURN c_registro; END IF;
+    -- Já avisado, e ainda não voltou: não repete. Menos a falha técnica que continuava e agora pode ter deixado alguém para
+    -- trás (a ml.registrar_falha a dá como nova, DEC-525): essa avisa uma vez.
+    IF n > 1 THEN
+      IF p_evento <> 'falha' THEN RETURN c_registro; END IF;
+      UPDATE ml.alarmes SET evento = 'falha' WHERE chave = a->>'chave' AND voltou_em IS NULL AND evento = 'falha_continua';
+      IF NOT FOUND THEN RETURN c_registro; END IF;
+    END IF;
   ELSIF a->>'fase' = 'fecha' THEN
     UPDATE ml.alarmes SET voltou_em = now() WHERE chave = a->>'chave' AND voltou_em IS NULL;
     GET DIAGNOSTICS n = ROW_COUNT;

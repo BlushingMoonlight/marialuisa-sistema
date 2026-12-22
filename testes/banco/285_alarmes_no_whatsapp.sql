@@ -37,6 +37,13 @@ BEGIN
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Abrir') = c_dois, 'a que não se resolveu sozinha';
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 15 vezes, no nó Abrir') = c_reg, 'a que continua repetiu';
   ASSERT ml.rota_do_aviso('falha_voltou', det) = c_dois, 'a volta dela';
+  -- A técnica que continua e passa a um nó que pode ter deixado alguém para trás (DEC-525): avisa uma vez mais.
+  det := '98 - Site - Chat (NodeOperationError)';
+  ASSERT ml.rota_do_aviso('falha', det || ' no nó Avisar o teto') = c_reg, 'a técnica do chat';
+  ASSERT ml.rota_do_aviso('falha_continua', det || ' 9 vezes, no nó Avisar o teto') = c_dois, 'a do chat que continua';
+  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_dois, 'a que passou a perder lead ficou calada';
+  ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_reg AND ml.rota_do_aviso('falha_continua', det || ' 12 vezes, no nó Gravar o contato') = c_reg, 'a que perde lead repetiu';
+  ASSERT ml.rota_do_aviso('falha_voltou', det) = c_dois, 'a volta da do chat';
   ASSERT ml.rota_do_aviso('ia_claude_falhou', '') = c_reg, 'o erro isolado do Claude';
   -- O plano e a análise que falharam: só o registro, e gravados.
   ASSERT ml.rota_do_aviso('plano', 'plano 3 semana 5 falhou (sem_resposta)') = c_reg, 'o plano que falhou';

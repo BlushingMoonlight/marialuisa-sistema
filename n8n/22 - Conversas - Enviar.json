@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Enviar (22)\n\nDe 20 em 20 segundos (DEC-344; o nó ainda se chama \"A cada minuto\") e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância ativa, pelo 25 (DEC-261), com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution não aceitou, tenta em 5 minutos, e na terceira falha retém e avisa;\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **sem_receber**: a missão acabou (encerrada, ou parada pelo ritmo) com alguém sem a primeira mensagem; o Jean é avisado uma vez por missão, com quantos (DEC-195). **abertura_adiada**: a janela de hoje acabou com aberturas da prospecção na fila, antes do limite do dia; o Jean é avisado uma vez por dia, com quantas (DEC-229), pelo mesmo caminho. O intervalo do ritmo é conferido a cada rodada, sem os 5 minutos de espera do horário (DEC-229). A parte 2 ou 3 de uma mensagem sai só depois da anterior e de um intervalo de pessoa, e a primeira mensagem, o recado e a rodada nova saem um balão por linha, sem descartar balão porque a pessoa respondeu no meio; depois do último, se ela escreveu no meio, a fila chama o 21 uma vez (ml.separar_abertura, ml.parte_pode_sair, DEC-195; DEC-271);\n- **reescrever**: os balões de um envio acabaram de sair e a pessoa escreveu no meio (DEC-271); ou a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu), ou foi escrita antes da volta de uma pausa ou de uma rodada nova (DEC-176); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem fica reservada antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou reservada há mais de 5 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.\n\nFora do ar (DEC-172): a cada rodada, antes de tudo (o primeiro ramo, para um erro nos outros não parecer queda), \"Ver se fiquei fora\" anota a rodada (ml.ver_se_fiquei_fora); se a anterior foi há 15 minutos ou mais, o n8n ou o banco esteve fora, e o Jean recebe o aviso fora_do_ar com o começo e o fim. O que estava na fila sai na volta, uma de cada vez, como sempre.\n- **Os totais do diário de bordo** (DEC-217): a cada rodada, a ml.refazer_totais refaz os de ontem e de hoje (ou desde o último dia guardado, se o 22 ficou parado) e os dos meses desses dias; se falhar, o envio segue, e a rodada seguinte refaz.",
+        "content": "## Enviar (22)\n\nDe 20 em 20 segundos (DEC-344; o nó ainda se chama \"A cada minuto\") e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância ativa, pelo 25 (DEC-261), com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution recusou, tenta em 5 minutos, e na terceira falha retém e avisa; o tempo acabou ou o 25 parou no meio, envio incerto, sem mandar de novo; depois do aceite, nenhuma falha manda de novo (DEC-525);\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **sem_receber**: a missão acabou (encerrada, ou parada pelo ritmo) com alguém sem a primeira mensagem; o Jean é avisado uma vez por missão, com quantos (DEC-195). **abertura_adiada**: a janela de hoje acabou com aberturas da prospecção na fila, antes do limite do dia; o Jean é avisado uma vez por dia, com quantas (DEC-229), pelo mesmo caminho. O intervalo do ritmo é conferido a cada rodada, sem os 5 minutos de espera do horário (DEC-229). A parte 2 ou 3 de uma mensagem sai só depois da anterior e de um intervalo de pessoa, e a primeira mensagem, o recado e a rodada nova saem um balão por linha, sem descartar balão porque a pessoa respondeu no meio; depois do último, se ela escreveu no meio, a fila chama o 21 uma vez (ml.separar_abertura, ml.parte_pode_sair, DEC-195; DEC-271);\n- **reescrever**: os balões de um envio acabaram de sair e a pessoa escreveu no meio (DEC-271); ou a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu), ou foi escrita antes da volta de uma pausa ou de uma rodada nova (DEC-176); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem fica reservada antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou reservada há mais de 5 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.\n\nFora do ar (DEC-172): a cada rodada, antes de tudo (o primeiro ramo, para um erro nos outros não parecer queda), \"Ver se fiquei fora\" anota a rodada (ml.ver_se_fiquei_fora); se a anterior foi há 15 minutos ou mais, o n8n ou o banco esteve fora, e o Jean recebe o aviso fora_do_ar com o começo e o fim. O que estava na fila sai na volta, uma de cada vez, como sempre.\n- **Os totais do diário de bordo** (DEC-217): a cada rodada, a ml.refazer_totais refaz os de ontem e de hoje (ou desde o último dia guardado, se o 22 ficou parado) e os dos meses desses dias; se falhar, o envio segue, e a rodada seguinte refaz.",
         "height": 440,
         "width": 520
       }
@@ -171,7 +171,7 @@
         "operation": "executeQuery",
         "query": "SELECT ml.marcar_enviada(NULLIF($1::text, '')::bigint, NULLIF($2::text, ''), NULLIF($3::text, ''));",
         "options": {
-          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, $json.evolution_id, $json.lid_hmac ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, $json.evolution_id || '', $json.lid_hmac || '' ] }}"
         }
       },
       "credentials": {
@@ -179,7 +179,10 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
@@ -192,9 +195,9 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.falha_no_envio(NULLIF($1::text, '')::bigint, $3) AS f, $2 AS missao_id;",
+        "query": "-- Só a recusa que a Evolution devolveu (evolucao_falhou) volta à fila. O 25 que parou no meio não diz se ela aceitou: vai o\n-- \"envio_sem_resposta\", e a mensagem fica como envio incerto, sem sair de novo (DEC-525, trava 158).\nSELECT ml.falha_no_envio(NULLIF($1::text, '')::bigint, $3) AS f, $2 AS missao_id;",
         "options": {
-          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || ''), [ ($json.error || {}).code, String(($json.error || {}).message || '').split(' - ')[0].replace(/[0-9]{8,}/g, ''), ($json.error || {}).status, ($json.error || {}).httpCode ].filter(v => v !== undefined && v !== null).map(String).join(' ').slice(0, 300) ] }}"
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || ''), [ $json.evolucao_falhou === true ? undefined : 'envio_sem_resposta', ($json.error || {}).code, String(($json.error || {}).message || '').split(' - ')[0].replace(/[0-9]{8,}/g, ''), ($json.error || {}).status, ($json.error || {}).httpCode ].filter(v => v !== undefined && v !== null).map(String).join(' ').slice(0, 300) ] }}"
         }
       },
       "credentials": {
@@ -202,7 +205,10 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "id": "b2c5a6f9-1f7d-4195-9598-f7a01f9024d5",
@@ -614,8 +620,12 @@
         0
       ],
       "parameters": {
-        "jsCode": "// O que a Evolution devolveu ao aceitar a mensagem: o id dela e, se o WhatsApp usar o LID com este contato, o LID\n// (o identificador interno), que fica guardado embaralhado com a chave do servidor, como o número (trava 1, DEC-120).\n// Assim, a mensagem que chegar depois só com o LID casa com o contato.\nconst crypto = require('crypto');\nconst r = $input.first().json || {};\nconst key = r.key || {};\nconst id = /^[A-Za-z0-9_-]{1,100}$/.test(String(key.id || '')) ? String(key.id) : '';\n// O LID pode vir no remoteJid ou nos campos alternativos, conforme a versão da Evolution e do WhatsApp; sem nenhum,\n// nada é guardado (o casamento pelo LID só funciona quando a Evolution o devolve).\nconst jid = [key.remoteJid, key.remoteJidAlt, key.senderLid, r.remoteJidAlt].map(v => String(v || '')).find(v => v.endsWith('@lid')) || '';\nconst lid = jid ? jid.split('@')[0].split(':')[0] : '';\nconst chave = $env.ML_HMAC_CHAVE;\nconst lid_hmac = lid && chave ? crypto.createHmac('sha256', chave).update('lid:' + lid).digest('hex') : '';\nreturn [{ json: { evolution_id: id, lid_hmac } }];\n"
-      }
+        "jsCode": "// A mensagem já saiu: uma falha aqui nunca para o caminho (DEC-525, trava 158). Tenta 3 vezes e, se não der, segue sem o id\n// e sem o LID, e o \"Marcar enviada\" anota o envio do mesmo jeito.\n// O que a Evolution devolveu ao aceitar a mensagem: o id dela e, se o WhatsApp usar o LID com este contato, o LID\n// (o identificador interno), que fica guardado embaralhado com a chave do servidor, como o número (trava 1, DEC-120).\n// Assim, a mensagem que chegar depois só com o LID casa com o contato.\nconst crypto = require('crypto');\nconst r = $input.first().json || {};\nconst key = r.key || {};\nconst id = /^[A-Za-z0-9_-]{1,100}$/.test(String(key.id || '')) ? String(key.id) : '';\n// O LID pode vir no remoteJid ou nos campos alternativos, conforme a versão da Evolution e do WhatsApp; sem nenhum,\n// nada é guardado (o casamento pelo LID só funciona quando a Evolution o devolve).\nconst jid = [key.remoteJid, key.remoteJidAlt, key.senderLid, r.remoteJidAlt].map(v => String(v || '')).find(v => v.endsWith('@lid')) || '';\nconst lid = jid ? jid.split('@')[0].split(':')[0] : '';\nconst chave = $env.ML_HMAC_CHAVE;\nconst lid_hmac = lid && chave ? crypto.createHmac('sha256', chave).update('lid:' + lid).digest('hex') : '';\nreturn [{ json: { evolution_id: id, lid_hmac } }];\n"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
     },
     {
       "id": "317925f3-9e30-4aef-bdbc-5571ea598146",
@@ -1163,7 +1173,10 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar: envio incerto\", \"Avisar: falha no envio\", \"Avisar: fiquei fora\", \"Avisar: mensagem retida\", \"Avisar: sem receber\", \"Refazer os totais\", \"Responder de novo (21)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {

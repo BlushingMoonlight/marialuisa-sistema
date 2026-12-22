@@ -1894,7 +1894,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(21::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\",\"É resposta automática?\",\"Calar a automática?\",\"Ver se precisa de ajuda\",\"Avisar a ajuda?\",\"Avisar a ajuda\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\",\"É resposta automática?\",\"Calar a automática?\",\"Ver se precisa de ajuda\",\"Avisar a ajuda?\",\"Avisar a ajuda\",\"Avisar da retida?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -1915,7 +1915,10 @@
       ],
       "parameters": {
         "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar a correção\", \"Avisar a ficha\", \"Avisar a indicação\", \"Avisar a reserva\", \"Avisar o Jean\", \"Avisar o recado\", \"Guardar a foto\", \"Guardar para depois\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     },
     {
       "id": "6f1d2c3a-4b5e-4f60-9a71-81c2d3e4f5a6",
@@ -2093,6 +2096,40 @@
         "options": {
           "waitForSubWorkflow": true
         }
+      }
+    },
+    {
+      "id": "b4c779a3-2c4d-5267-8376-8f76b18b961c",
+      "name": "Avisar da retida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        580
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "712e8c61-f71e-5b97-b9ac-28eaf78ce887",
+              "leftValue": "={{ !($json.q && $json.q.calar === true) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
     }
   ],
@@ -2658,7 +2695,7 @@
       "main": [
         [
           {
-            "node": "Avisar a retenção",
+            "node": "Avisar da retida?",
             "type": "main",
             "index": 0
           }
@@ -2856,6 +2893,24 @@
         [
           {
             "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar da retida?": {
+      "main": [
+        [
+          {
+            "node": "Avisar a retenção",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Voltar à resposta",
             "type": "main",
             "index": 0
           }

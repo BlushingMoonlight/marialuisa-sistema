@@ -643,7 +643,7 @@ resposta nova daquele assunto; ela volta a usar a anterior já publicada e abre 
 Suspender só tira um texto de uso; o que vale no fim é o git. **Uma resposta por assunto:** a nova substitui a antiga.
 
 **Como ficou no passo 5 (DEC-259):** o "precisa do Jean" que a IA marca numa conversa de negócio vira a escalada
-"pergunta", sem pausar o contato (com o conhecimento ligado, a pessoa já ouviu que ela vai confirmar). O aviso leva a empresa, o primeiro nome e o
+"pergunta", sem pausar o contato (o aviso diz o texto que a Maria pôs na fila para a pessoa, ou que nada saiu, DEC-525). O aviso leva a empresa, o primeiro nome e o
 final do número, a frase da pessoa marcada, o que decidir e como responder: "libera a escalada N, e a resposta". O 17
 diz o alcance (só essa pessoa, ou "pra todos") e espera o "pode"; a resposta dele tira da fila a dela que ainda não
 saiu e vai à fila do contato como ele escreveu, sem a IA nem a conferência das respostas dela (DEC-421, trava 127; antes
