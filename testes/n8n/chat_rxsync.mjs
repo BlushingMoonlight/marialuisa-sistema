@@ -94,7 +94,7 @@ caso('o 21: depois, a dúvida que ela não sabia vai junto quando a pessoa respo
 });
 caso('o 21 grava o chat com o estado da IA', () => {
   const g = no(w21, 'Gravar o retorno').parameters;
-  assert.match(g.query, /ml\.gravar_retomada\(NULLIF\(\$1, ''\)::bigint, CASE WHEN \$3 = 'true' THEN '' ELSE \$2 END, \$5\)/);
+  assert.match(g.query, /ml\.gravar_retomada\(NULLIF\(\$1::text, ''\)::bigint, CASE WHEN \$3 = 'true' THEN '' ELSE \$2 END, \$5\)/);
   assert.match(g.options.queryReplacement, /String\(\(\$json\.r \|\| \{\}\)\.estado \|\| ''\) \] \}\}$/);
 });
 caso('o 93: a vez do chat depois dos eventos, pelo 21 no modo "retomada"', () => {

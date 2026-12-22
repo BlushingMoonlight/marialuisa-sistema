@@ -36,7 +36,7 @@ caso('o 17: o "ler_conversa" leva a pessoa como o Jean disse, com ou sem o núme
 });
 caso('o 17: a conversa lida é a do contato que o banco achou pela pessoa, nunca a do número que a IA escolheu', () => {
   const q = no(w17, 'Ler a conversa e o estado').parameters;
-  assert.match(q.query, /FROM ml\.contato_da_leitura\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)\) AS a;$/);
+  assert.match(q.query, /FROM ml\.contato_da_leitura\(NULLIF\(\$1::text, ''\)::bigint, NULLIF\(\$2::text, ''\)\) AS a;$/);
   assert.match(q.query, /ml\.ler_conversa\(\(a->>'contato_id'\)::bigint\)/);
   assert.ok(!/ml\.ler_conversa\(\$1/.test(q.query), 'a conversa ainda vem do número da IA');
   assert.match(q.options.queryReplacement, /\$json\.pessoa/);

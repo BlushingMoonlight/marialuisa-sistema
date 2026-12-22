@@ -81,7 +81,7 @@ caso('cada mensagem ao Jean entra na conversa recente com o tipo certo', () => {
   assert.equal(sinais({ 'Entender a ordem': mk({ acao: 'rodar' }), 'Contar ao Jean': mk({}) }).tipo, 'resultado');
   assert.equal(sinais({}).tipo, 'outra');
   const a = no(w17, 'Anotar a mensagem ao Jean').parameters;
-  assert.match(a.query, /ml\.anotar_conversa_jean\('maria', \$3, \$4, NULLIF\(\$5, ''\)::bigint\),\n  ml\.guardar_pergunta_de_ordem\(NULLIF\(\$6, ''\)::jsonb\);$/);
+  assert.match(a.query, /ml\.anotar_conversa_jean\('maria', \$3, \$4, NULLIF\(\$5::text, ''\)::bigint\),\n  ml\.guardar_pergunta_de_ordem\(NULLIF\(\$6::text, ''\)::jsonb\);$/);
   const expr = a.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const v = new Function('$', '$json', 'return ' + expr)(nome => (nome === 'Tirar os sinais' ? mk({ texto: 'Oi', tipo: 'leitura', contato_id: '37' }) : { isExecuted: false, first: () => ({ json: {} }) }), { key: { id: 'K' } });
   // O $6 é a pergunta com opções (DEC-415): sem a pergunta, vazio.

@@ -19,8 +19,8 @@ caso('o 83: a rodada, o pedido anotado antes da IA e a resposta conferida pelo b
   assert.match(no(w83, 'Fazer a rodada').parameters.query, /ml\.analista_rodada\(\).*ml\.modelo_do_papel\('analista'\).*ml\.ler_manual\('papel_analista'\)/s);
   assert.deepEqual(liga(w83, 'Pelo Batch?', 0), ['Anotar o pedido (Batch)']);
   assert.deepEqual(liga(w83, 'Pelo 06?', 0), ['Anotar o pedido (06)']);
-  assert.match(no(w83, 'Anotar o pedido (06)').parameters.query, /ml\.pedir_analise\(NULLIF\(\$1, ''\)::bigint, 'um_por_um'/);
-  assert.match(no(w83, 'Anotar o pedido (Batch)').parameters.query, /ml\.pedir_analise\(NULLIF\(\$1, ''\)::bigint, 'batch'/);
+  assert.match(no(w83, 'Anotar o pedido (06)').parameters.query, /ml\.pedir_analise\(NULLIF\(\$1::text, ''\)::bigint, 'um_por_um'/);
+  assert.match(no(w83, 'Anotar o pedido (Batch)').parameters.query, /ml\.pedir_analise\(NULLIF\(\$1::text, ''\)::bigint, 'batch'/);
   assert.deepEqual(liga(w83, 'Anotou (06)?', 0), ['Perguntar à Analista (06)']);
   assert.deepEqual(liga(w83, 'Anotou (Batch)?', 0), ['Mandar o pedido ao Batch']);
   const ia = no(w83, 'Perguntar à Analista (06)');

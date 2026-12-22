@@ -247,7 +247,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A resposta dela conferida (trava 59): fora das 3 saídas, escalar; os casos do Jean sempre escalam; a IA que não\n-- respondeu (o teto, a IA parada) também escala. Pausar e escalar pausam o contato (trava 69).\n-- O aviso de lead leva de quem é: a marca, o nome, o final do número e a frase da pessoa (DEC-316, trava 98).\nSELECT ml.com_quem_do_aviso(ml.decidir_supervisao(NULLIF($1, '')::bigint, NULLIF($2, '')::bigint, NULLIF($3, '')::jsonb, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4, '')::jsonb))),\n                            NULLIF($1, '')::bigint, NULLIF($2, '')::bigint) AS d;",
+        "query": "-- A resposta dela conferida (trava 59): fora das 3 saídas, escalar; os casos do Jean sempre escalam; a IA que não\n-- respondeu (o teto, a IA parada) também escala. Pausar e escalar pausam o contato (trava 69).\n-- O aviso de lead leva de quem é: a marca, o nome, o final do número e a frase da pessoa (DEC-316, trava 98).\nSELECT ml.com_quem_do_aviso(ml.decidir_supervisao(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::bigint, NULLIF($3::text, '')::jsonb, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4::text, '')::jsonb))),\n                            NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::bigint) AS d;",
         "options": {
           "queryReplacement": "={{ [ $('Ler o caso').first().json.s.contato_id, $('Ler o caso').first().json.s.mensagem_id, JSON.stringify($json.ok === true && $json.r && typeof $json.r === 'object' ? $json.r : {}), JSON.stringify($('Ler o caso').first().json.s.motivos) ] }}"
         },

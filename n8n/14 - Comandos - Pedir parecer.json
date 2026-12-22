@@ -78,7 +78,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.pedir_parecer(NULLIF($1, '')::bigint) AS r;",
+        "query": "SELECT ml.pedir_parecer(NULLIF($1::text, '')::bigint) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.missao_id ] }}"
         }
