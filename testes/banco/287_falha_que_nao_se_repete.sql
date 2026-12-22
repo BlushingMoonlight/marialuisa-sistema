@@ -119,6 +119,10 @@ BEGIN
   -- Os nós que o conferir_n8n.mjs (SEM_EFEITO_FORA) dispensa da prova são mesmo os sem efeito.
   ASSERT NOT EXISTS (SELECT 1 FROM unnest(ARRAY['Responder (recebido sem e-mail)', 'Parar com alerta (e-mail)', 'Responder (desligado nada saiu)',
       'Responder (recebido sem gravar)', 'Responder (nada saiu)']) n WHERE ml.efeito_da_falha('95 - API - Ficha do site da AVX (x) no nó ' || n) IS NOT NULL), 'dispensado com efeito';
+  ASSERT NOT EXISTS (SELECT 1 FROM unnest(ARRAY['Ver se está no ar', 'Responder (estado)']) n
+    WHERE ml.efeito_da_falha('98 - API - Chat do site da AVX (x) no nó ' || n) IS NOT NULL), 'dispensado com efeito, no 98';
+  ASSERT ml.efeito_da_falha('98 - API - Chat do site da AVX (x) no nó Registrar a mensagem') = 'lead'
+    AND ml.efeito_da_falha('98 - API - Chat do site da AVX (x) no nó Perguntar à IA (06)') = 'resposta', 'o 98 perdeu o efeito dos outros nós';
 END
 $t$;
 ROLLBACK;

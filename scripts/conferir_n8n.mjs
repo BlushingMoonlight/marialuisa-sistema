@@ -79,6 +79,8 @@ const SINAL = 'Anotar que rodou bem';
 // dispensados são os sem efeito (o testes/banco/287 confere que são mesmo):
 const SEM_EFEITO_FORA = {
   '95': ['Responder (recebido sem e-mail)', 'Parar com alerta (e-mail)', 'Responder (desligado nada saiu)', 'Responder (recebido sem gravar)', 'Responder (nada saiu)'],
+  // O site perguntando se a conversa está no ar (DEC-541): sem resposta, o botão não aparece; a pessoa ainda não escreveu nada.
+  '98': ['Ver se está no ar', 'Responder (estado)'],
 };
 const ultimaFuncao = nome => {
   const re = new RegExp('CREATE OR REPLACE FUNCTION ml\\.' + nome + '\\([\\s\\S]*?AS \\$fn\\$([\\s\\S]*?)\\$fn\\$');
