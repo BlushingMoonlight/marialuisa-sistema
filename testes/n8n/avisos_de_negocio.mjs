@@ -23,14 +23,45 @@ caso('o 30: o aviso técnico vai ao registro; o alarme do sistema sai por e-mail
   assert.match(vc.parameters.options.queryReplacement, /\$\('Receber o aviso'\)\.first\(\)\.json\.detalhe/);
   const cond = no(w30, 'Vai agora?').parameters.conditions.conditions[0].leftValue;
   const vai = j => new Function('$json', 'return (' + cond.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(j);
-  // O técnico que não é alarme (canal do WhatsApp) fica só no registro.
+  // O técnico que não é alarme (canal do WhatsApp) fica só no registro, menos a falha que pode perder um lead (nos_dois, DEC-514).
   assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp' }), false);
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp', nos_dois: false }), false);
+  assert.equal(vai({ agora: true, tecnico: true, canal: 'whatsapp', nos_dois: true }), true);
+  assert.equal(vai({ agora: false, tecnico: true, canal: 'whatsapp', nos_dois: true }), false);
   // O alarme do sistema (canal do e-mail) sai, com o registro ligado ou não (DEC-300, DEC-309).
   assert.equal(vai({ agora: true, tecnico: true, canal: 'email' }), true);
   assert.equal(vai({ agora: true, tecnico: false, canal: 'email' }), true);
   assert.equal(vai({ agora: true, tecnico: false, canal: 'whatsapp' }), true);
   assert.equal(vai({ agora: false, tecnico: false, canal: 'whatsapp' }), false);
   assert.deepEqual(liga(w30, 'Vai agora?', 1), []);
+});
+caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro técnico ligado (DEC-514, trava 83)', () => {
+  // Anda pelas ligações do 30, do canal ao fim, com o que o banco responde (conferido no teste de banco 263).
+  const andar = (canal, { whatsappFalha = false, bancoFora = false } = {}) => {
+    const saiu = [], nos = { 'Ver o canal': mk(canal) };
+    const expr = (e, j) => new Function('$json', '$', 'return (' + e.replace(/^=\{\{/, '').replace(/\}\}$/, '') + ')')(j, n => nos[n] || nada);
+    const passo = (nome, j, saida = 0) => { for (const prox of liga(w30, nome, saida)) entrar(prox, j); };
+    const entrar = (nome, j) => {
+      const x = no(w30, nome);
+      if (x.type === 'n8n-nodes-base.if') return passo(nome, j, expr(x.parameters.conditions.conditions[0].leftValue, j) === true ? 0 : 1);
+      if (nome === 'Mandar pelo WhatsApp (25)') { saiu.push(whatsappFalha ? 'whatsapp falhou' : 'whatsapp'); return passo(nome, whatsappFalha ? { evolucao_falhou: true } : { key: {} }); }
+      if (nome === 'Mandar por e-mail') saiu.push('email');
+      else assert.ok(/^Anotar \((WhatsApp|e-mail)\)$/.test(nome), 'um nó novo no caminho do aviso: ' + nome);
+      passo(nome, {});
+    };
+    passo('Ver o canal', bancoFora ? { error: 'x' } : canal, bancoFora ? 1 : 0);
+    return saiu;
+  };
+  const lead = { canal: 'whatsapp', nos_dois: true, agora: true, tecnico: true };
+  assert.deepEqual(andar(lead), ['whatsapp', 'email']);
+  // O touch point desligado: igual.
+  assert.deepEqual(andar({ ...lead, tecnico: false }), ['whatsapp', 'email']);
+  // O número fora do ar, o WhatsApp que recusa e o banco fora: o e-mail, uma vez.
+  assert.deepEqual(andar({ ...lead, canal: 'email' }), ['email']);
+  assert.deepEqual(andar(lead, { whatsappFalha: true }), ['whatsapp falhou', 'email']);
+  assert.deepEqual(andar(lead, { bancoFora: true }), ['email']);
+  // A outra falha técnica: só o e-mail.
+  assert.deepEqual(andar({ canal: 'email', nos_dois: false, agora: true, tecnico: true }), ['email']);
 });
 caso('o 22: a falha no envio é alarme do sistema, com texto próprio, e não "a conferência segurou" (DEC-310)', () => {
   const w22 = ler('22 - Conversas - Enviar');
@@ -136,11 +167,11 @@ caso('o 30: o artigo pelo primeiro nome, só nos avisos ao Jean; o nome dos dois
 });
 caso('o 72: o lead da Supervisora vai ao 30 com de quem é (ml.com_quem_do_aviso, DEC-316)', () => {
   const w72 = ler('72 - Empresa - Supervisionar');
-  assert.match(no(w72, 'Decidir').parameters.query, /SELECT ml\.com_quem_do_aviso\(ml\.decidir_supervisao\([^]*\),\s*NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint\) AS d;/);
+  assert.match(no(w72, 'Decidir').parameters.query, /SELECT ml\.com_quem_do_aviso\(ml\.decidir_supervisao\([^]*\),\s*NULLIF\(\$1::text, ''\)::bigint, NULLIF\(\$2::text, ''\)::bigint\) AS d;/);
   assert.match(no(w72, 'Avisar o Jean (30)').parameters.workflowInputs.value.detalhe, /\$json\.d\.detalhe/);
 });
 caso('o 21: o "precisa do Jean" passa pela ml.aviso_de_negocio na gravação', () => {
-  assert.match(no(w21, 'Gravar a resposta').parameters.query, /SELECT ml\.aviso_de_negocio\(g\.g, \$2::bigint, NULLIF\(\$1, ''\)::bigint\) \|\| CASE/);
+  assert.match(no(w21, 'Gravar a resposta').parameters.query, /SELECT ml\.aviso_de_negocio\(g\.g, \$2::bigint, NULLIF\(\$1::text, ''\)::bigint\) \|\| CASE/);
 });
 caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resposta (trava 64)', () => {
   assert.deepEqual(liga(w21, 'Avisar a retenção?', 0), ['Registrar a retida']);
@@ -148,7 +179,7 @@ caso('o 21: a retenção passa pelo banco, e a espera curta vai no lugar da resp
   const rr = no(w21, 'Registrar a retida');
   // A mensagem é a mesma da gravação (a "Montar o pedido" troca a foto pela mensagem certa).
   assert.match(rr.parameters.options.queryReplacement, /\$\('Montar o pedido'\)\.first\(\)\.json\.mensagem_id/);
-  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::bigint, \$3, \$4, \$5, \$6, \$7\) AS q;/);
+  assert.match(rr.parameters.query, /SELECT ml\.registrar_retida\(NULLIF\(\$1::text, ''\)::bigint, NULLIF\(\$2::text, ''\)::bigint, \$3, \$4, \$5, \$6, \$7\) AS q;/);
   assert.equal(rr.onError, 'continueRegularOutput'); assert.equal(rr.alwaysOutputData, true);
   assert.deepEqual(rr.credentials.postgres, { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' });
   const av = no(w21, 'Avisar a retenção').parameters.workflowInputs.value;
@@ -188,7 +219,7 @@ caso('o 17: "liga" e "desliga" um touch point, pelo nome fixo, esperando o pode 
   assert.deepEqual(prep({ comando: 'mudar_touch_point', campos: { acao: 'ligar', nome: 'rxsync.retomada' } }), { acao: 'ligar', nome: 'rxsync.retomada' });
   assert.deepEqual(liga(w17, 'É o 73?', 1), ['É o touch point?']);
   assert.deepEqual(liga(w17, 'É o touch point?', 0), ['Mudar o touch point']);
-  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(NULLIF\(\$1, ''\)::jsonb\) AS t\) s;/);
+  assert.match(no(w17, 'Mudar o touch point').parameters.query, /SELECT ml\.mudar_touch_point\(NULLIF\(\$1::text, ''\)::jsonb\) AS t\) s;/);
   const fim = t => rodar(no(w17, 'Contar o touch point').parameters.jsCode, {}, { t })[0].json.texto;
   assert.equal(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: true }), 'Liguei rxsync.retomada.');
   assert.match(fim({ ok: true, nome: 'rxsync.retomada', ligado: true, age_agora: false }), /só age quando o tudo da marca/);

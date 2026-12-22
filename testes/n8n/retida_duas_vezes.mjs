@@ -25,7 +25,7 @@ caso('o 17 entende a retida só com "retida" e o número da escalada', () => {
   assert.ok(js17.indexOf('const retida = texto.match(') < js17.indexOf('const libera = texto.match('), 'antes do libera');
 });
 caso('o "pode" leva o modo ao banco e a ação certa ao 73', () => {
-  assert.match(no(w17, 'Pedir para liberar o contato').parameters.query, /ml\.pedir_liberar_contato\(NULLIF\(\$1, ''\)::bigint, \$2, \$3\)/);
+  assert.match(no(w17, 'Pedir para liberar o contato').parameters.query, /ml\.pedir_liberar_contato\(NULLIF\(\$1::text, ''\)::bigint, \$2, \$3\)/);
   const prep = no(w17, 'Preparar a ordem confirmada').parameters.jsCode;
   assert.match(prep, /c\.modo === 'soltar' \? 'soltar_retida' : c\.modo === 'responder' \? 'responder_retida' : 'liberar'/);
   const contar = o => new Function('$input', no(w17, 'Contar a liberação').parameters.jsCode)(mk({ o }))[0].json.texto;

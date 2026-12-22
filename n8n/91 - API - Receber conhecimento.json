@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.api_publicar_conhecimento($1, NULLIF($2, '')::jsonb, NULLIF($3, '')::integer) AS r;",
+        "query": "SELECT ml.api_publicar_conhecimento($1, NULLIF($2::text, '')::jsonb, NULLIF($3::text, '')::integer) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho ] }}"
         }

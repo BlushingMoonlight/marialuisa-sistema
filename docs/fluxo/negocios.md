@@ -146,7 +146,7 @@ pergunta (só para ela ou "pra todos"), o texto da mensagem retida e o "pode" de
 
 ### 1.4 Os avisos: o que é de negócio e o que é técnico
 
-| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean: vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
+| Vai ao WhatsApp do Jean, pela Maria | Nunca vai ao WhatsApp do Jean, menos a falha que pode perder um lead (22, 90, 92, 93, 94, 95 e 98) e a de receber ou responder uma mensagem (20 e 21), que vão aos dois (DEC-514, DEC-519): vai por e-mail (DEC-300, DEC-309) e, com o `geral.avisos_de_negocio` ligado, a lista técnica vai também ao registro técnico |
 | --- | --- |
 | lead novo, de qualquer entrada | workflow que falhou, a falha que continua e a que voltou |
 | cadastro novo (o RXSync também por e-mail, com nome e telefone) | conferência, cópia diária, publicação |
@@ -191,7 +191,7 @@ flowchart TD
   C -- sim --> D[nada]
   C -- não --> E[o 93, de minuto em minuto, depois dos outros eventos, reserva por 10 minutos]
   E --> T{já são 10 leads da marca na hora?}
-  T -- não --> V[o aviso dela, com a vez da entrada já aberta para a mesma pessoa, se houver]
+  T -- não --> V[o aviso dela, com a vez da entrada já aberta para a mesma pessoa, se houver, ou dizendo que já está em conversa e nada novo sai]
   T -- sim --> R[o resumo da marca, um por hora]
   V --> F[o 30 manda ao WhatsApp do Jean]
   R --> F
@@ -213,7 +213,7 @@ esse aviso já existe e vai por e-mail quando o número está fora (o `fora_do_a
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme do sistema sai por e-mail do mesmo jeito (DEC-300,
-DEC-309): o registro guarda junto, não no lugar. Até o token da Issue (trava 86), o orquestrador lê o registro pela
+DEC-309): o registro guarda junto, não no lugar. A falha que pode perder um lead e a do 20 e do 21 saem também pelo WhatsApp (DEC-514, DEC-519). Até o token da Issue (trava 86), o orquestrador lê o registro pela
 "Ler estado".
 
 ```mermaid
@@ -223,8 +223,10 @@ flowchart TD
   B -- sim --> D{é uma volta?}
   D -- sim --> E[(resolve a linha aberta do mesmo problema)]
   D -- não --> F[(soma na linha aberta do problema, ou abre uma)]
-  E --> G[nada sai ao Jean]
+  E --> G{"é a falha que pode perder um lead?"}
   F --> G
+  G -- não --> H[só o e-mail do Jean]
+  G -- sim --> I[o WhatsApp do Jean e o e-mail; com o número fora, só o e-mail]
 ```
 
 ### 1.5 A API
@@ -373,8 +375,20 @@ flowchart TD
   D -- não --> F{"a pessoa já conversa com ela na marca?"}
   F -- "sim: missão do Jean aberta ou mensagem nos últimos 7 dias" --> G[fica só na origem; o aviso do lead conta ao Jean]
   F -- não --> H[abre a vez da entrada, como antes]
-  F -- "é o chat, a resposta a um pedido" --> H
+  F -- "é o chat, a resposta a um pedido" --> I{"chegou com mais de 1 hora de atraso, ou ela já escreveu depois do chat?"}
+  I -- sim --> G
+  I -- não --> H
 ```
+
+- **O chat e a implantação parada que chegam atrasados (DEC-513):** não abrem a vez de quem já conversa na marca, se o
+  evento tem mais de 1 hora, nem de quem já teve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean
+  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota, e vai ao Jean
+  no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
+  e-mail) também conta.
+- **O aviso do lead de quem já está em conversa (DEC-513)** diz "Já estou em conversa com essa pessoa; não mando outra
+  abertura", no lugar do "Já vou falar com a pessoa"; no resumo de muitos leads, eles contam à parte dos que ela chama.
+- **Quem já concluiu o cadastro por outro número (DEC-513):** com o mesmo código ou o mesmo e-mail, o cadastro parado
+  do outro número não escreve, chegue ele antes ou depois do concluído.
 
 - **Na mesma marca** quer dizer: a marca do contato, o negócio da missão do Jean (a prospecção do RXSync) ou o negócio
   da indicação (`negocio_interesse`, a pessoa que o Jean indicou na secretária). A pessoa que está numa missão do Jean
@@ -640,8 +654,9 @@ travessão) e passa a conferência de saída e a de venda (o nome do Jean para f
 **Quem escreve e fica sem resposta (DEC-419, DEC-420, trava 127):** a mensagem "sem resposta da IA" (a IA que falhou,
 a missão pausada) e a do contato pausado ou da conversa segurada viram, em até um minuto, o aviso "Uma mensagem ficou
 sem resposta", pelo 93 e pelo 30, com o porquê e o que o Jean manda para destravar ("e a resposta" quando ela sai
-literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora, fora da empresa de agentes (que tem os
-alarmes dela) e sem repetir o aviso da escalada. O
+literal, "e o que eu faço" quando vai à IA), uma vez por contato a cada hora e sem repetir o aviso da escalada. Na
+empresa de agentes (DEC-518), o aviso sai quando a conversa, o contato, a missão ou a frente está parada; o erro da IA e
+a mensagem automática, não. O
 aviso "Um contato respondeu" diz que ela não responde, e por quê, quando a conversa está parada.
 
 | Passo | Lê | Grava |
@@ -1834,6 +1849,34 @@ flowchart TD
   escrito. O aviso ao Jean sai sem o "Escreveu".
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber o "respondeu" da resposta automática e passa a receber o
   aviso da mensagem retida quando um campo por preencher chegaria à fila por outro caminho.
+
+### 3.26 A abertura com resposta automática, o número errado, o "não", a hora e o recesso (DEC-515)
+
+Os defeitos de 21/12/2026, corrigidos no `sql/264`. Completa as seções 3.24 e 3.25. Nada liga nem desliga.
+
+```mermaid
+flowchart TD
+  A["O primeiro balão da abertura sai<br/>(a saudação na hora do envio)"] --> B{"Chegou mensagem antes do último balão?"}
+  B -- não --> C[a pergunta sai]
+  B -- sim --> D{"Número errado ou engano?"}
+  D -- sim --> E["confirma uma vez, bloqueia,<br/>cancela os retornos e as retomadas"]
+  D -- não --> F{"Aviso de recesso com a data da volta?"}
+  F -- sim --> G["agora não até a data, sem IA e sem escalada"]
+  G --> C
+  F -- não --> H{"Automática? O texto pronto, ou a saudação rápida demais<br/>para uma pessoa, sem nada que responda à abertura"}
+  H -- sim --> I[a pergunta sai] --> J["a IA lê a conversa, uma vez"]
+  J --> K{"A IA vê uma pessoa?"}
+  K -- sim --> L[responde]
+  K -- não --> M[fica calada e espera a pessoa]
+  H -- "não ou na dúvida" --> N["os balões param e a IA responde na hora,<br/>levando a pergunta que ficou (DEC-346)"]
+```
+
+- **O que lê e grava:** as mensagens da conversa; `ml.mensagens` (a marca de automática e o texto com a saudação certa),
+  `ml.contatos` e `ml.relacoes` (o "agora não", a volta e os retornos parados pelo "não"), `ml.bloqueios` (o número errado).
+- **O número errado e o recesso** valem em qualquer ponto da conversa, não só na abertura; o recesso, só na prospecção, até 5
+  minutos depois de uma mensagem dela ou como a primeira mensagem do contato.
+- **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
+- **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
 
 ## Mensagens do Jean
 

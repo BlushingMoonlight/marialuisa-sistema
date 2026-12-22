@@ -60,11 +60,11 @@ BEGIN
   UPDATE ml.estado_geral SET ia_parada = false;
   SELECT x INTO r FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2;
   ASSERT (r->>'detalhe')::jsonb->>'parada' = 'erro_da_ia', 'a IA que falhou: ' || COALESCE(r::text, 'nada');
-  -- Na missão da empresa de agentes, nada (ela tem os alarmes dela).
+  -- Na empresa de agentes (DEC-518, sql/267), o aviso sai quando a missão está parada; sem a cerca, ela nem responde.
   UPDATE ml.contatos SET sem_resposta_avisada_em = NULL WHERE id = k2;
   UPDATE ml.missoes SET da_empresa = true WHERE id = m;
-  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2),
-         'avisou um contato da empresa';
+  SELECT x INTO r FROM jsonb_array_elements(ml.respostas_para_avisar()) x WHERE (x->>'contato_id')::bigint = k2;
+  ASSERT (r->>'detalhe')::jsonb->>'parada' = 'empresa_parada', 'a empresa parada em silêncio: ' || COALESCE(r::text, 'nada');
   UPDATE ml.missoes SET da_empresa = false WHERE id = m;
   -- Já respondida (uma resposta na fila depois), não avisa.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em)

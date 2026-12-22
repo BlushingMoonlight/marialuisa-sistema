@@ -4,8 +4,192 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-509**. Ela (com o `sql/258`) e a DEC-510 já são de sessões em paralelo, reservadas enquanto os PRs delas não entram; a DEC-506 é a da construção da conversa do site ligada ao contato (o `sql/255`, a trava 147); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-520**. A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 (com o `sql/265`) e a DEC-517 (com o `sql/266`) estão reservadas para os PRs em andamento. A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservada enquanto o PR não entra: a DEC-510 (com o `sql/259`, #325); a DEC-506 é a da conversa do site ligada ao contato, desligada (o `sql/255`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-519 — A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora
+
+22/12/2026. Decisão do Jean, a pergunta que a DEC-514 deixou. `sql/268`, workflow 30; a exceção da trava 83 (completa a
+DEC-514); testes `testes/banco/268_falha_de_receber_e_responder.sql`, `testes/n8n/falhas.mjs` e `testes/n8n/avisos_de_negocio.mjs`.
+
+- **Quais:** a falha do 20 (receber a mensagem) e a do 21 (responder) entram na lista da DEC-514: WhatsApp do Jean e e-mail.
+- **Quantas:** as mesmas regras: uma vez por falha aberta, o lembrete de 6 em 6 horas se ela se repetir, e o aviso de que
+  voltou. Com o número dela fora do ar, só o e-mail.
+- **O que diz:** além do workflow, do tipo do erro e do nó, a falha nova do 20 diz "Uma mensagem pode não ter chegado a
+  mim", e a do 21, "Alguém pode estar sem resposta". Nunca dado de contato.
+- **Sem laço:** o aviso sai pelo 30 e pelo 25, sem passar pelo 21. Se o 20 falhar também com o próprio aviso, ou com a
+  mensagem do Jean, é a mesma falha aberta: soma, e não avisa de novo.
+- **O conserto no registro técnico:** a chave da falha só reconhecia o tipo do erro em minúsculas. Com `NodeOperationError`
+  ou `NodeApiError:500`, o lembrete abria outra linha, que a volta não fechava. Agora vale qualquer tipo
+  (`ml.chave_da_falha`), e as linhas que ficaram abertas por isso se acertam no Merge, sem apagar nada.
+
+## DEC-518 — A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve
+
+22/12/2026. Decisão do Jean: "Não é pra Maria parar de atender as pessoas que respondem. É só pra ela parar de mandar
+mensagens novas." `sql/267` (travado); trava 153; workflow 30 (só os textos do porquê). **Muda em parte a DEC-242** (a cerca
+pausada parava também a resposta) **e a DEC-419** (o aviso de quem ficou sem resposta não valia para a empresa). O fluxo:
+[`fluxo/empresa.md`](fluxo/empresa.md), na parte do "bora trabalhar". Teste: `testes/banco/267_cerca_pausada_so_responde.sql`.
+
+- **O que para:** o lote novo, a abertura que ainda não saiu, os retornos (também o que a pessoa pediu para depois), o
+  lembrete, a retomada e a mensagem pedida.
+- **O que continua:** a resposta a quem escreve, a resposta fixa e o recado do Jean, com as conferências e o teto de verba
+  de sempre.
+- **O que para tudo, como antes:** o "parar tudo" (e a cerca que ele pausou, até o "retomar"), o número fora, o contato
+  segurado, pausado ou que saiu, a missão pausada à mão, a frente freada ou fora da cerca e o `avx.prospeccao` desligado.
+- **O aviso:** quem escreve e não recebe resposta por um desses motivos vira aviso ao Jean, também na empresa, uma vez por
+  contato a cada hora; a mensagem automática e o erro da IA, não.
+- **O caminho escolhido:** a missão fica `em_andamento` com `pausada_pela = 'cerca'`. Quem recebe e escreve a resposta não
+  muda em nada, e a trava fica num lugar só, a última conferência antes de mandar, que só deixa passar o que ela reconhece
+  como resposta. O outro caminho, a missão "pausada" com exceções, mexeria em mais de dez funções da conversa, e cada
+  exceção esquecida seria uma pessoa sem resposta, em silêncio.
+- **A volta:** a abertura e o retorno voltam pela regra de antes; a abertura de quem já conversou com ela na pausa é
+  descartada (`ja_em_conversa`); o segurado e a missão pausada à mão continuam parados.
+- **No Merge:** vale para a cerca já pausada, sem comando. Quem escreveu na pausa é respondido pelo 05, na rodada seguinte.
+
+## DEC-515 — A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data
+
+22/12/2026. Decisão do Jean (os ajustes vistos em produção em 21/12/2026). `sql/264` (travado); travas 129, 149 e 150; workflow
+21 (só o texto do pedido). **Muda em parte a DEC-346** (os balões que param quando o contato responde), **a DEC-271, a
+DEC-424 e a L-012**. Completa a DEC-189 e a DEC-481. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.26.
+Testes: `testes/banco/264_abertura_numero_errado_e_recesso.sql` e cinco casos do ensaio da Maria. Nenhum contato de antes muda.
+
+- **O defeito da abertura:** desde a DEC-346, qualquer mensagem depois do primeiro balão tirava o resto da fila (a
+  `ml.parte_pode_sair` e a `ml.tirar_respostas_na_fila`), também a saudação automática, que chega em segundos. O balão
+  perdido era a pergunta. A IA costumava refazê-la com outras palavras, mas, quando o 21 via a automática e ficava calado
+  (DEC-481), a pergunta nunca saía. E as saudações escritas pela própria pessoa ("eu sou a psicóloga...") não batem com os
+  textos prontos da trava 129, então recebiam resposta como se fossem de gente.
+- **Agora, na abertura e na rodada nova:** a automática não tira os balões. O 21 espera o último, e a fila o chama uma vez,
+  com a conversa inteira. A IA continua lendo a mensagem: com o sinal de pessoa dela, responde; sem ele, fica calada
+  (trava 129). A pessoa que escreve no meio segue como na DEC-346: os balões param e a resposta sai na hora.
+- **O que é automática na abertura** (`ml.automatica_da_abertura`): até 5 minutos depois do primeiro balão, sem nada que
+  responda à abertura (a saída, a queixa, o interesse, o não, o número errado, uma pergunta de verdade, com as palavras pela
+  raiz), e com o texto pronto da trava 129 ou, ao mesmo tempo, **com cara de saudação** (`ml.cara_de_saudacao`: as
+  boas-vindas, o agradecimento, a volta prometida, o menu, o horário, a apresentação) e **rápida demais para uma pessoa**: 40
+  letras ou mais, em até 30 segundos, a mais de 5 letras por segundo depois dos 5 segundos de abrir a conversa. Quem cola ou
+  dita um texto em segundos ("Favor não enviar propaganda para este número") é pessoa. Na dúvida, é pessoa. O custo aceito: a
+  automática curta, lenta ou sem cara de saudação, fora do texto pronto, ainda tira o balão, e a IA refaz a pergunta; e, se
+  uma pessoa cair na regra, ela só recebe a pergunta antes da resposta.
+- **O número errado encerra** (trava 150): "número errado" e "é engano", de quem ela procurou, valem como o opt-out: a
+  confirmação fixa de sempre, uma vez, o bloqueio, e os retornos e as retomadas saem. O defeito: a IA marcava "sem
+  interesse", e o lead no CRM continuava com o retorno marcado, porque a conversa não rebaixa um lead (DEC-104). Dito com
+  outras palavras, a IA marca a saída. Como o bloqueio é para
+  sempre, a frase inteira tem de ser só isso: quem nega ("número errado não, é aqui mesmo") ou fala de outra coisa ("errou o
+  número do CNPJ") vai à IA. Quem escreveu ao número dela por engano não é bloqueado, e quem passa o contato certo segue
+  para a IA. O número errado conta no freio dos pedidos para sair da frente, como todo bloqueio.
+- **Depois do "não tenho interesse", ela agradece e para** (trava 150): sem pergunta. A L-012 mandava perguntar uma vez o que
+  a pessoa acabou usando; o Jean tirou. O banco tira a frase com "?" que a IA escrever, também com
+  reticências antes, e a pergunta sem o "?" ("só por curiosidade", "me conta"); o balão que ficar vazio não sai. Vale também quando a pessoa
+  diz o "não" com clareza e a IA marca "respondeu" (o banco grava "sem interesse", com o mesmo efeito; só quando a mensagem
+  inteira é o "não": "não tenho interesse no plano anual, prefiro o mensal" não é recusa, e vale o que a IA marcar), e enquanto o contato estiver em "sem interesse": ela responde ao que a pessoa perguntar,
+  sem perguntar de volta, e o contato não volta a "respondeu". O recado do Jean depois do "não" devolve a conversa de sempre. Os retornos param também para quem já era
+  lead (`ml.relacoes.parados_pelo_nao_em`); se a pessoa mostrar interesse de novo, eles voltam, menos os que o Jean parou.
+- **A saudação segue a hora do envio** (`ml.saudacao_da_hora`): a abertura é escrita quando o lote nasce e pode sair em
+  outro horário (a cota, a janela). Na hora de sair, o bom dia, boa tarde ou boa noite do começo vira o certo no horário de
+  Brasília (até 12h, até 18h, depois). O recado do Jean, o que ele soltou e a resposta
+  com as palavras dele (trava 127) saem como ele escreveu.
+- **O recesso com data de volta** (trava 149): o aviso pronto de recesso ou férias com a data marca "agora não" até ela, sem IA,
+  sem resposta e sem escalada (a Supervisora abria uma, de "exceção"). A pergunta da abertura, se ainda faltava, sai. Vale até
+  150 dias, como na DEC-189; sem data (o prazo, "em 1-2 dias úteis", não é data), com frase curta de pessoa ou para quem já é lead, segue o caminho de sempre.
+
+## DEC-514 — A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora
+
+22/12/2026. Pedido do Jean: em 21/12 o workflow 90 falhou 30 vezes, e o aviso foi só por e-mail. `sql/263`, workflow 30;
+a exceção da trava 83 (muda, só nisto, a DEC-300 e a DEC-309); testes `testes/banco/263_falha_que_perde_lead_no_whatsapp.sql` e
+`testes/n8n/avisos_de_negocio.mjs`.
+
+- **Quais:** a falha do 90, do 92, do 93, do 95 e do 98 (por onde o lead entra), do 94 (a saída ao negócio) e do 22 (o
+  envio da fila) vai ao WhatsApp do Jean e também por e-mail, pelo caminho do 30 que já existe. As outras falhas e os
+  outros alarmes continuam só por e-mail.
+- **Quantas:** uma vez por falha aberta, o lembrete de 6 em 6 horas se ela se repetir e o aviso de que voltou. Com o
+  número dela fora do ar, só o e-mail.
+- **O que diz:** o workflow, o tipo do erro, o nó e, na falha nova, que um lead pode não ter chegado; nunca dado de contato.
+- **No 30:** com o `geral.avisos_de_negocio` ligado, o "Vai agora?" deixa passar também o aviso técnico com `nos_dois`
+  (só o desta lista fechada); o registro técnico guarda a mesma linha, e o resto do técnico continua só nele e no e-mail.
+
+## DEC-513 — O evento que chega atrasado não abre outra conversa com quem já foi procurado
+
+22/12/2026. Pedido do Jean (o lead do site com a conversa aberta à mão não recebe outra primeira mensagem). `sql/262`;
+trava 97; teste `testes/banco/262_evento_atrasado_sem_abertura.sql`; o fluxo em
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.1.
+
+- **O porquê:** com o workflow 90 parado, os eventos esperaram na fila da RXSync, que reenvia sozinha por até 7 dias.
+  O chat pulava a conferência da conversa, por ser a resposta a um pedido, e a implantação parada nem olhava: os dois
+  mandariam outra mensagem a quem o Jean já tinha mandado procurar.
+- **O chat e a implantação parada** não abrem a vez quando o evento tem mais de 1 hora e a pessoa já conversa na marca,
+  ou quando, depois do evento, já houve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean com ela,
+  aberta ou encerrada. Na implantação parada vale também o mesmo nome inteiro noutro número. O chat de agora continua
+  com a resposta na hora, e o atrasado de quem ninguém procurou também.
+- **O outro número do mesmo cadastro** (o mesmo código ou o mesmo e-mail na marca) também conta como conversa na regra de
+  mais de 1 hora de atraso.
+- **O aviso do lead diz a verdade:** quando nenhuma vez nasce porque a pessoa já está em conversa, o lead leva a chave
+  `ja_em_conversa`, e o 30 diz "Já estou em conversa com essa pessoa; não mando outra abertura", no lugar do "Já vou
+  falar com a pessoa". No resumo de muitos leads, eles saem dos que ela chama e contam à parte. A implantação parada não
+  é lead e não gera esse aviso.
+- **Nada se perde:** o evento fica gravado, a origem e a dúvida ficam no contato, e o aviso do lead conta ao Jean. Com
+  mais de 1 hora de atraso e a pessoa em conversa, o evento é só histórico: a etapa e o retorno do CRM não mudam, e a
+  mensagem que já está na fila fica igual. O contato que já existe não ganha a marca de só responder (trava 95), que é
+  só do contato novo do chat; com o mini teste e a caixa marcada, vale o consentimento, como na DEC-312.
+- **O cadastro parado** não escreve a quem já concluiu por outro número, com o mesmo código ou o mesmo e-mail, nas duas
+  ordens de chegada.
+
+## DEC-512 — A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez
+
+22/12/2026. Pedido do Jean, depois de uma retomada aprovada por ele voltar como feita e a mensagem não sair. `sql/261`;
+trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `testes/n8n/avisos_com_quem_e.mjs`.
+
+- **A causa:** quem chega pelo chat do site só pediu a resposta (DEC-312, trava 95), e nada por iniciativa dela sai para
+  essa pessoa: a rodada nova (`retomada`) cai na `ml.liberar_envio`, e o retorno automático nem é escrito. A proteção é
+  legítima e **fica como está**. O defeito era o silêncio: o comando anotava "feito" antes da conferência, a "Ler
+  conversa" não mostrava o motivo, e o retorno vencido esperava para sempre sem ninguém saber.
+- **O comando:** o "criar missão" confere na hora, com a mesma função da hora de enviar (`ml.motivo_de_descarte`).
+  Nenhuma mensagem podia sair: `feito` falso, `contato_recusado`, com a posição, o contato, o motivo e a `explicacao`.
+  Só parte delas: feito, com `parcial` e quem ficou de fora. A missão nova em que ninguém podia receber é encerrada.
+- **O que o Jean pode fazer:** a ordem dele (o recado) já passava pela trava 95 desde a DEC-312, e continua. A Maria não
+  troca sozinha uma retomada recusada por um recado: quem decide é o Jean.
+- **O motivo sempre:** um gatilho marca `sem_motivo` no descarte que não disser por quê, e a "Ler conversa" mostra o motivo da
+  descartada e da retida.
+- **A relação presa:** quando a pessoa saía de uma missão encerrada para outra do mesmo negócio, a relação do CRM ficava
+  no contato antigo, e o retorno esperava "a outra conversa" para sempre. Agora ela passa ao contato ativo
+  (`ml.religar_relacoes`, no 61), e o retorno segue as regras da missão de agora. A do contato antigo segurado, pausado,
+  que saiu, que espera o Jean ou que quer fechar não muda de contato: a proteção dele continua valendo, e o
+  segurado e o pausado avisam o Jean, como o retorno preso abaixo.
+- **O retorno preso:** o vencido que não pode sair (a conversa segurada ou pausada, quem só pediu a resposta, a missão
+  pausada, o número noutra conversa) avisa o Jean uma vez por retorno, na janela padrão, até 5 por rodada. Não avisa o
+  que só espera a vez, o parado pelo Jean ou por um robô (DEC-370), quem espera o Jean e quem saiu.
+
+## DEC-511 — O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta
+
+22/12/2026. Pedido do Jean (falha vista em produção). Muda em parte a DEC-498. Os workflows com `NULLIF($N, '')`
+(travados); teste `testes/n8n/valor_vazio.mjs`.
+
+- **O defeito:** o n8n escreve cada valor no texto da consulta. O texto vai entre aspas, mas o número e o
+  verdadeiro/falso vão sem. Em `NULLIF(1234, '')`, o Postgres lê o `''` como número e recusa a consulta inteira. A
+  DEC-498 pôs o NULLIF em todas as consultas em 19/12/2026, e as que recebem um número pararam: o 90 (o tamanho do
+  evento), o 91 (o tamanho do conhecimento) e a consulta livre, entre outras.
+- **A regra:** `NULLIF($N::text, '')::tipo`, sempre com o `::text`. Vale para o texto, o número, o verdadeiro/falso, o
+  vazio e o nulo.
+- **O teste:** a regra no texto das consultas e, com o Postgres de teste, cada consulta planejada com o vazio, com um
+  número sem aspas e com `true` sem aspas. O teste da DEC-498 só usava o vazio, e por isso não viu o defeito.
+
+## DEC-509 — Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo
+
+21/12/2026. Decisão do Jean (usar sempre os últimos modelos da Anthropic e da OpenAI), a parte da OpenAI. `sql/258`
+(travado); trava 62; workflows 06 e 20; testes `testes/banco/258_precos_do_cache_openai.sql`, `conversas.mjs` e
+`ia_reserva.mjs`. **Mudou em parte a DEC-330** (a escrita no cache da OpenAI também vai à parte).
+
+- **Nenhum modelo mudou.** A transcrição já usava o `gpt-transcribe`, o recomendado pela OpenAI (o que sai do ar em
+  26/02/2027 é o `whisper-1`, o `gpt-4o-transcribe` e o `gpt-4o-mini-transcribe`, que não estão em nenhum workflow), e a
+  reserva já era o `gpt-6.2-sol` (os papéis do Sonnet e do Opus) e o `gpt-6-luna` (os do Haiku e a chamada mínima do 05).
+- **O idioma do áudio** (o 20) vai em `languages[]` (`pt`), a forma do `gpt-transcribe`, no lugar do `language`, que é
+  dos modelos antigos; nunca os dois. O texto continua no campo `text` da resposta.
+- **O custo do áudio** continua por minuto (US$ 0,0045), pelos segundos do áudio (DEC-239). Os exemplos da OpenAI trazem
+  o `usage` do `gpt-transcribe` em tokens, mas o preço publicado é por minuto; o `usage` não entra na conta.
+- **O preço da leitura do cache** estava igual ao da entrada: passa a US$ 0,10 o milhão no `gpt-6.2-sol` (era US$ 2) e a
+  US$ 0,01 no `gpt-6-luna` (era US$ 0,10). A entrada e a saída não mudaram.
+- **A escrita no cache** da OpenAI custa 1,25x a entrada e contava a 1,0x: o 06 lê o `cache_write_tokens` da resposta e
+  manda à parte, como já fazia com o Claude. Sem esse campo na resposta, os tokens contam como entrada.
+- O que a OpenAI cobra não muda; muda só a conta do teto de R$ 40 por dia e R$ 600 por mês (DEC-343), que fica igual à
+  tabela de preços dela.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 
@@ -81,7 +265,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-506 — Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp
 
 21/12/2026. A construção do fluxo da DEC-504 (seção 4.1 de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md)), que o
-Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e 21; trava 147 (construída); teste
+Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255` e `sql/269`; workflows 98 e 21; trava 147 (construída); teste
 `testes/banco/255_chat_site_com_o_contato.sql`. O `avx.chat_site` continua desligado: nada muda no que roda hoje.
 
 - **O vínculo, só pelo motor:** a `ml.api_trabalhar_eventos` (o 93), logo depois de trabalhar o `formulario.enviado` da
@@ -97,12 +281,13 @@ Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e
 - **Quem lê:** a `ml.chat_site_da_conversa` (só para um contato da AVX: a conversa mais recente, os últimos 10 turnos da
   pessoa e da Maria, sem o contato no texto, e o último contexto do simulador). O 21 a recebe na "Ler o contexto" e a
   põe no bloco `<conversa_no_site>`, à parte da conversa do WhatsApp, como texto de terceiro; a `ml.ler_conversa` (o
-  18 e a leitura pela pessoa do 17) traz a parte do site à parte e se a conversa está segurada.
+  18 e a leitura pela pessoa do 17) traz a parte do site à parte e se a conversa está segurada, junto do motivo da
+  descartada e da retida (DEC-512). Ela fica no `sql/269`, e não no 255, porque o `sql/261` também a refez.
 - **O que a pessoa diz sobre ser chamada:** uma leitura só, da mensagem inteira, em ordem (`ml.chat_site_ler_pedido`): 1.
   o que fala da casa sai ("não ligue a luz"), e a fala ao mordomo nem entra; 2. o convite ou só um limite de hora ou de
   meio; 3. o pedido. O que a conferência do "pare" do WhatsApp (`ml.conferir_entrada`) reconhece e fala da pessoa sempre
   segura. Lida pelo 98 depois do contato, também com o limite ou a verba estourados (a `ml.chat_site_mensagem`):
-  - **o pedido claro** ("não me chamem", "não entrem em contato") põe a marca da "Segurar a conversa" (`segurada_em`) no
+  - **o pedido claro** ("não me chamem", "não perturbe", "não tenho interesse em ser contatada") põe a marca da "Segurar a conversa" (`segurada_em`) no
     contato, ou o motor põe ao ligar; nada sai por iniciativa dela, só o "retomar" do Jean solta, sem o bloqueio da trava
     1. A Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA;
   - **na dúvida** ("não me mande mais mensagem, me ligue") segura do mesmo jeito e avisa o Jean (`chat_site_pedido`, pelo
@@ -116,12 +301,14 @@ Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255`; workflows 98 e
     (nenhum, parar, preferencia, duvida) o que a pessoa quer; a `ml.chat_site_ouvir_a_ia` só soma: se a regra não achou e a
     IA achou o pedido, segura e avisa; a IA nunca solta. Sem a IA (teto, falha, limite), vale a regra;
   - **a resposta que já estava sendo escrita:** a `ml.gravar_retomada` confere o pedido e a preferência na hora de gravar,
-    na mesma transação e com a mesma trava por contato, e recusa (`preferencia_do_site`).
+    na mesma transação e com a mesma trava por contato, e recusa (`preferencia_do_site`). As duas travam primeiro o
+    contato e depois o chat, para uma não ficar esperando a outra.
+- **Quem ela é no chat:** "Você é a Maria, da AVX". Sem ninguém perguntar, ela não se apresenta como assistente virtual, IA
+  ou robô; perguntada a sério, diz que é uma IA (DEC-033).
 - **O telefone sem o DDD** sai do texto da conversa ligada (`ml.chat_site_tirar_numero`, ao ligar e em cada mensagem
   nova), sem mexer em medida, preço, data ou faixa.
 - **Sem mudar:** nada do chat entra em `ml.mensagens`, nos lotes nem nas filas do 22; a resposta uma vez da ficha
   (DEC-331, trava 108), o funil e as contagens do resumo continuam como estão.
-
 
 ## DEC-505 — Carnaval e Corpus Christi contam como feriado na empresa de agentes
 
@@ -336,7 +523,6 @@ DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sq
 - **A junção pelo e-mail, conferida:** o e-mail que o Jean grava num contato da RXSync (DEC-474) não junta a pessoa num
   contato da AVX: a importação do site da AVX, a mesma pessoa com outro número e a procura da mesma pessoa só olham os
   contatos da marca. A `ml.marca_do_email` só resume o e-mail para a lista dos esquecidos. Sem mudança; o teste segura.
-
 
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 

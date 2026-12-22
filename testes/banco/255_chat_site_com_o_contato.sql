@@ -100,6 +100,10 @@ BEGIN
   ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o contato não ficou segurado';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = h[2]), 'o pedido no site bloqueou o número para sempre';
   ASSERT ml.ler_conversa(k)->>'segurada' = 'true', 'a Ler conversa não mostra a segurada';
+  -- O motivo da descartada (DEC-512) continua junto da parte do site (o sql/269 junta os dois lados).
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, motivo) VALUES (k, h[2], 'saida', 'texto', 'Inventada.', 'descartada', 'ja_em_conversa') RETURNING id INTO n_msg;
+  ASSERT ml.ler_conversa(k)->'mensagens'->0->>'motivo' = 'ja_em_conversa' AND ml.ler_conversa(k) ? 'conversa_no_site', 'a Ler conversa perdeu um dos lados: ' || ml.ler_conversa(k)::text;
+  DELETE FROM ml.mensagens WHERE id = n_msg;
   -- Sem contato na conversa, não há a quem segurar.
   r := ml.chat_site_mensagem(NULL, 'maria', 'pare', NULL, h[6]);
   cv4 := (r->>'conversa')::uuid;
@@ -175,7 +179,11 @@ BEGIN
       'não precisam me retornar', 'Não quero falar com vocês', 'vocês podem parar de me chamar?',
       'não me perturbem', 'risca meu nome da lista', 'não quero mais ser contatado, a luz da sala já resolvi',
       'Não me ligue nunca', 'nem pensem em me ligar', 'não entre mais em contato',
-      'por gentileza, não me procurem'] LOOP
+      'por gentileza, não me procurem',
+      'não tenho interesse em ser contatado', 'Não tenho interesse em ser contatada por vocês',
+      'não tenho mais interesse em ser procurada', 'sem interesse em ser contatada, obrigada',
+      'não tenho nenhum interesse em ser contactado', 'não perturbe', 'Não perturbe, por favor', 'não perturbem mais',
+      'Oi, favor não perturbar', 'não incomodem'] LOOP
     ASSERT ml.chat_site_ler_pedido(f) = 'parar', 'o pedido claro: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
   END LOOP;
   -- A dúvida, ou o pedido com convite.
@@ -259,7 +267,10 @@ BEGIN
       'não gosto de chamar atenção na rua com a fachada', 'quando alguém tocar a campainha não quero barulho',
       'não quero um sistema que fique me mandando notificação', 'as cortinas podem fechar às 18h?',
       'não entendo nada de automação', 'o ar não precisa ligar todo dia', 'Não quero que a cortina feche sozinha',
-      'a cena de cinema não chama a luz'] LOOP
+      'a cena de cinema não chama a luz',
+      'o interfone tem modo não perturbe?', 'quero um botão de não perturbe no quarto', 'tem o modo: não perturbe',
+      'a claridade não perturba', 'não tenho interesse em cortina', 'não tenho interesse na sauna, só na sala',
+      'não tenho interesse em ser dono de alexa'] LOOP
     ASSERT ml.chat_site_ler_pedido(f) IN ('nada', 'convite'), 'a casa, a conversa e o convite: ' || ml.chat_site_ler_pedido(f) || ' em ' || f;
   END LOOP;
   ASSERT ml.chat_site_ler_pedido('') = 'nada' AND ml.chat_site_ler_pedido(NULL) = 'nada', 'o texto vazio';

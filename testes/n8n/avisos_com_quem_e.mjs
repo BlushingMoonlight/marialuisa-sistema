@@ -69,4 +69,27 @@ caso('o fim dos retornos porque a missão de prospecção acabou (DEC-437)', () 
   const d61 = no(ler('61 - CRM - Retornos'), 'Fechar os que acabaram').parameters.query;
   assert.match(d61, /f\.f->>'missao_encerrada'[\s\S]*jsonb_build_object\('missao_encerrada', true\)/);
 });
+caso('o retorno vencido que não pode sair (DEC-512): quem é e o motivo, só da lista fixa', () => {
+  const r = aviso('fim_dos_retornos', '{"preso": "so_responder", "contato": 5}', cx);
+  assert.match(r.assunto, /Um retorno não pôde sair/);
+  assert.match(r.texto, /^Na prospecção de clínicas, na RXSync, Clínica Inventada, .*venceu e não saiu, porque ela só pediu uma resposta pelo site e não aceitou ser procurada\./);
+  assert.match(aviso('fim_dos_retornos', '{"preso": "cerca_pausada", "contato": 5}', cx).texto, /o bora trabalhar está pausado por você/);
+  assert.match(aviso('fim_dos_retornos', '{"preso": "contato_pausado", "contato": 5}', cx).texto, /a conversa está pausada, esperando você/);
+  // Um motivo de fora da lista não passa.
+  assert.match(aviso('fim_dos_retornos', '{"preso": "inventado", "contato": 5}', cx).texto, /parou de responder/);
+  const q = no(ler('61 - CRM - Retornos'), 'Fechar os que acabaram').parameters.query;
+  assert.match(q, /UNION ALL[\s\S]*'preso', p\.motivo[\s\S]*ml\.retornos_presos_a_avisar\(\)/);
+});
+caso('o 17 conta ao Jean por que a mensagem não saiu (DEC-512)', () => {
+  const contar = (r, e, pedido) => rodar(no(ler('17 - Comandos - Ordens do Jean (WhatsApp)'), 'Contar ao Jean').parameters.jsCode,
+    x => ({ 'Ver o resultado': mk({ r }), 'Marcar o ponto': mk({ comando: '10', pedido: JSON.stringify(pedido) }) })[x], mk({ e }))[0].json.texto;
+  const pedido = { briefing: { origem: 1, tipo_lote: 'retomada' } };
+  const fora = { posicao: 0, contato_id: 5, motivo: 'so_responder', explicacao: 'A pessoa só pediu uma resposta pelo site (trava 95). Só o recado passa.' };
+  assert.match(contar({ comando: 'criar_missao', feito: false, motivo: 'contato_recusado', recusas: [fora] }, {}, pedido), /^Não consegui\. O primeiro da lista só pediu uma resposta pelo site e não aceitou ser procurado/);
+  const p = contar({ comando: 'criar_missao', feito: true, recusas: [fora] }, { horario: ['Fulana'], descartadas: ['Beltrana'] }, pedido);
+  assert.match(p, /Para Beltrana não mandei\. A pessoa só pediu uma resposta pelo site\. Só o recado passa\.$/);
+  assert.doesNotMatch(p, /deixei de fora|trava 95/i);
+  // A busca que pulou empresas segue como antes.
+  assert.match(contar({ comando: 'criar_missao', feito: true, recusas: [{ posicao: 1, motivo: 'bloqueado' }] }, { horario: ['Fulana'] }, pedido), /Deixei de fora uma empresa/);
+});
 console.log(`Os avisos com quem é: ${n} casos certos.`);

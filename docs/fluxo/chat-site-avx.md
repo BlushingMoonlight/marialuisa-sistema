@@ -15,8 +15,8 @@ desligada com o `avx.chat_site`, que só o Jean liga.**
 ## 1. O que o Jean decidiu (17/12/2026)
 
 - **Um chat só**, aberto num canto discreto de qualquer página do site da AVX e dentro do simulador. Ela ajuda a
-  pessoa a montar a casa, conversa e conhece a pessoa, sem parecer vendedora. Apresenta-se como "Maria, assistente da
-  AVX" e nunca nega ser IA (o limite fixo de sempre).
+  pessoa a montar a casa, conversa e conhece a pessoa, sem parecer vendedora. Apresenta-se como "Maria, da AVX", nunca
+  como assistente virtual sem ninguém perguntar (decisão do Jean, DEC-506), e nunca nega ser IA (o limite fixo de sempre).
 - **Pede o contato o quanto antes**, com a Política junto. **WhatsApp nunca no site** (o padrão de marca do
   `avxautomacao`): quem deixou o contato segue com ela depois pelos canais que já existem (seção 3.8 do
   [`negocios.md`](negocios.md)).
@@ -243,7 +243,7 @@ Jean.
 **Mensagens do Jean e avisos:** nenhuma mensagem nova, e um aviso novo (`chat_site_pedido`): a dúvida e a preferência ditas
 no chat, com o apelido e a frase, até 3 por conversa.
 
-**A construção** (saiu, DEC-506, `sql/255`): o vínculo e a limpeza no banco (`ml.chat_site_ligar`, que só o motor
+**A construção** (saiu, DEC-506, `sql/255` e `sql/269`): o vínculo e a limpeza no banco (`ml.chat_site_ligar`, que só o motor
 chama, e o gatilho que recusa outro caminho; a `ml.chat_site_limpar` nova), o motor gravando o vínculo e a marca de
 segurada (`ml.api_trabalhar_eventos`), o que ela diz sobre ser chamada (`ml.chat_site_ler_pedido` e `ml.chat_site_pedido_de_parar`, na "Ler o histórico" do 98, que
 responde sem a IA), o bloco `<conversa_no_site>` no 21 (`ml.chat_site_da_conversa`, na "Ler o contexto"), a leitura no 17
