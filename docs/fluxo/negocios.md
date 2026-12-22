@@ -180,6 +180,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Lembrete das escaladas que esperam | `escaladas_esperando` | na hora as de gente; no resumo as que nasceram só de resposta automática (dois lembretes separados) |
 | O contato respondeu | `contato_respondeu` | no resumo quando ela segue a conversa; na hora quando a pessoa ficou sem resposta |
 | Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
+| Alguém em teste ou configurando a RXSync pediu ajuda ou travou (seção 3.7, DEC-535) | `ajuda_no_teste` | na hora, um por pessoa por dia; um segundo só se piorar |
 | A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
 | A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
 | O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
@@ -832,6 +833,47 @@ flowchart TD
   F --> G{a resposta pede decisão do Jean?}
   G -- sim --> H[aviso ao Jean com a frase e o que decidir]
   G -- não --> I[segue a conversa; o fato fica no resumo do dia]
+```
+
+#### De prontidão: quem pede ajuda no teste ou na configuração (DEC-535, trava 166)
+
+Pedido do Jean em 22/12/2026. Quem já começou a RXSync (o cadastro do site, o teste, a configuração, a clínica cliente ou quem
+diz na conversa que começou) e pede ajuda, ou trava, vira um aviso ao Jean na hora. A Maria segue ajudando no passo a passo:
+o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre ele.
+
+| Conta | Não conta |
+| --- | --- |
+| pediu ajuda num passo, ou que façam por ela | a dúvida comum de quem ainda não começou (preço, integração, como funciona) |
+| travou: não consegue, deu erro, a assistente não respondeu, não entendeu o passo duas vezes | o mini teste do site e o pedido de demonstração, sozinhos |
+| pediu para falar com uma pessoa | a resposta automática, a AVX e os grupos |
+
+- **O que o Jean lê:** quem é, em que passo está (o cadastro, a conta, o formulário, o WhatsApp, a agenda, o teste, o painel ou o
+  pagamento), a frase curta da pessoa e que a Maria já está ajudando.
+- **Quem percebe:** a IA marca na mesma resposta, sem chamada a mais, e o servidor confere pelo texto; para quem já começou,
+  o texto sozinho basta, se a IA não marcar. Para quem não começou, nem a marca da IA avisa.
+- **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
+  noutro lugar e o teste de outro sistema não contam.
+- **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
+  Maria responder. Nunca um terceiro no dia. Num dia novo, quem trava ou pede uma pessoa avisa, mesmo com o assunto já avisado;
+  só o pedido de ajuda no mesmo passo não volta por 7 dias.
+- **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
+
+| Entra | Lê | Grava | Mensagens do Jean |
+| --- | --- | --- | --- |
+| a mensagem da pessoa, depois de a resposta ser gravada (o 21) | a conversa, a origem no site e os casos da clínica | `ml.ajudas_avisadas` (o contato, o passo, o sinal e quantos avisos; nunca o texto) | 0 |
+
+```mermaid
+flowchart TD
+  A[a pessoa escreve, e o 21 responde] --> B{"é da RXSync e já começou?"}
+  B -- não --> Z[nada; a conversa segue]
+  B -- sim --> C{"pediu ajuda, travou ou quer uma pessoa?"}
+  C -- não --> Z
+  C -- sim --> D{"já avisei hoje, ou deste assunto?"}
+  D -- não --> E{"a pergunta ao Jean ou a retida desta mensagem já vai?"}
+  D -- "sim, e piorou" --> E
+  D -- "sim, sem piorar, ou já foram dois" --> Z
+  E -- sim --> F[(só marca o assunto)]
+  E -- não --> G[o aviso ao Jean, na hora]
 ```
 
 ### 3.8 A AVX: toda entrada do site direto à Maria, a resposta uma vez, os contatos antigos e o orçamento a fornecedores
