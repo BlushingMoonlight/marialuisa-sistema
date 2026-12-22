@@ -209,10 +209,25 @@ flowchart TD
   | "Não é comigo", com o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); a pessoa indicada vai pelo lote da DEC-196, menos quem já é lead, terminou o cadastro ou conversou com ela nas últimas 2 semanas | o mesmo |
   | Caiu num robô que não passou a uma pessoa | conversando | nenhum enquanto só o robô responde (DEC-370); quando uma pessoa responde, no mesmo número ou noutro da mesma ficha, com ficha no CRM ou sem, os retornos voltam, menos os que o Jean parou (a marca dele na relação, DEC-385) | o mesmo |
   | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, aviso ao Jean |
-  | Disse não, ou não atende | perdido | nenhum | na hora |
+  | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido; quem já era lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
+  | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |
+  | Ouviu a despedida dela ("se um dia quiserem, me chama") sem ter mostrado interesse | conversando | nenhum (DEC-524) | o de sempre |
   | "Agora não" | agora não | na data, se veio uma (DEC-189) | o da cadência |
 
   Nenhum sai no dia seguinte: o primeiro vence 2 dias úteis depois da última mensagem dela.
+- **Depois do "não", o relógio fica parado** (DEC-524, trava 157):
+
+  ```mermaid
+  flowchart TD
+    N["A pessoa diz não, que está satisfeita ou que é número errado"] --> P["Os retornos e as retomadas do site param; o que estava na fila sai"]
+    P --> M["Uma mensagem nossa sai depois: nenhuma data nova"]
+    P --> V{"A pessoa mostra interesse ou diz 'agora não', ou o Jean manda voltar?"}
+    V -->|"sim"| R["O relógio volta, menos o que o Jean parou"]
+    V -->|"não"| F["Nada sai por iniciativa dela; se a pessoa escrever, ela responde"]
+  ```
+
+  Lê o estado do contato e o texto das mensagens; grava `relacoes.retornos_parados`, `parados_pelo_nao_em` e `retorno_em`, e
+  `retomadas.estado`. As mensagens do Jean: nenhuma.
 - **Em 24, 25 e 31/12 e 1º/01, nada por iniciativa dela** (DEC-521, trava 154), em todos os anos e marcas:
 
   ```mermaid
