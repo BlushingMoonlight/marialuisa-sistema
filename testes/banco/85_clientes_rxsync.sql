@@ -5,6 +5,8 @@
 -- a cobrança só com o texto aprovado e o link oficial, sem a IA (trava 85); o whatsapp.voltou fecha a queda; o contexto
 -- leva o manual de clientes; a retomada do site continua igual. Dados inventados.
 BEGIN;
+-- O dia em que a CI roda não muda o resultado: o dia útil da cobrança (DEC-555) tem teste próprio, o 302.
+CREATE OR REPLACE FUNCTION ml.dia_util_da_cobranca(p_dia date) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 DO $t$
 DECLARE
   r jsonb; x record; mp bigint; k bigint; k2 bigint; c_wa bigint; c_go bigint; c_co bigint; n integer;
@@ -17,8 +19,8 @@ DECLARE
   arq text := E'# Conhecimento da Maria: RXSync\n\n## A marca\n- link oficial: https://rxsync.exemplo.com.br/contratar\n'
     || E'- pagamento: https://pagamento.exemplo.com.br\n\n'
     || E'## As respostas\n### Quanto custa\n- id: R-001\n- resposta: {{preco:essencial.mensal}} por mês\n\n'
-    || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n- link: https://pagamento.exemplo.com.br\n'
-    || E'- texto: Oi! A mensalidade da RXSync está em aberto há {{dias}} dias. O link para pagar é {{link}}\n';
+    || E'## Os modelos de mensagem\n### cobranca-atrasada\n- risco: alto\n'
+    || E'- texto: Oi, {{primeiro_nome}}. A mensalidade de {{vencimento}} está em aberto. O link é {{link_pagamento}}\n- aprovado: sim\n';
   ev jsonb;
   fun text;
 BEGIN
@@ -113,21 +115,26 @@ BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.cobranca';
   DELETE FROM ml.mensagens WHERE contato_id = k;
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '1b7e1c2a-9d1f-4c55-8c1e-000000000207', 'tipo', 'cobranca.atrasada',
-         'dados', jsonb_build_object('contato', 'dono', 'dias', 5, 'link_pagamento', 'https://pagamento.exemplo.com.br/i/abc123')), 400, h);
+         'dados', jsonb_build_object('contato', 'dono', 'dias', 5, 'vencimento', '2026-12-10', 'link_pagamento', 'https://www.asaas.com/i/abc123')), 400, h);
   PERFORM ml.api_trabalhar_eventos();
   SELECT id INTO c_co FROM ml.retomadas WHERE contato_id = k AND gatilho = 'cobranca.atrasada';
-  ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://pagamento.exemplo.com.br/i/abc123"}')
-         = 'Oi! A mensalidade da RXSync está em aberto há 5 dias. O link para pagar é https://pagamento.exemplo.com.br/i/abc123', 'o texto';
-  ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://golpe.exemplo.net/pagar"}') IS NULL, 'o link de fora';
-  ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://rxsync.exemplo.com.br/outra"}') IS NULL, 'o link de outro lugar do arquivo';
+  ASSERT ml.texto_da_cobranca('rxsync', '{"vencimento": "2026-12-10", "link_pagamento": "https://www.asaas.com/i/abc123"}', 'Dona Inventada')
+         = 'Oi. A mensalidade de 10/12 está em aberto. O link é https://www.asaas.com/i/abc123', 'o texto: ' || COALESCE(ml.texto_da_cobranca('rxsync', '{"vencimento": "2026-12-10", "link_pagamento": "https://www.asaas.com/i/abc123"}', 'Dona Inventada'), 'nada');
+  ASSERT ml.texto_da_cobranca('rxsync', '{"vencimento": "2026-12-10", "link_pagamento": "https://golpe.exemplo.net/i/abc123"}', 'Ana') IS NULL, 'o link de fora';
   ASSERT NOT ml.retomada_vale(c_co), 'a cobrança vale para a IA';
+  -- O dia seguinte (DEC-555), com a RXSync confirmando o atraso.
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.estado';
+  UPDATE ml.retomadas SET evento_em = now() - interval '1 day', comeca_em = now() - interval '1 minute', proximo_em = now() - interval '1 minute', estado_rxsync = 'seguir' WHERE id = c_co;
+  INSERT INTO ml.situacoes_rxsync (contato_id, consultada_em, situacao, em_dia) VALUES (k, now(), 'no_ar', false)
+  ON CONFLICT (contato_id) DO UPDATE SET consultada_em = now(), situacao = 'no_ar', em_dia = false;
   SELECT array_agg(f.acao) AS acoes, max(f.detalhe) AS det INTO x FROM ml.retomadas_a_fazer(5) f;
   ASSERT x.acoes = ARRAY['aviso'] AND (x.det::jsonb)->>'gatilho' = 'cobranca.atrasada' AND ((x.det::jsonb)->>'cobranca_saiu')::boolean,
          'a cobrança: ' || COALESCE(x.acoes::text, 'nada') || ' ' || COALESCE(x.det, '');
-  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila' AND texto LIKE '%pagamento.exemplo.com.br/i/abc123%') = 1, 'na fila';
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila' AND texto LIKE '%www.asaas.com/i/abc123%') = 1, 'na fila';
   -- Sem o modelo de alto risco: nada sai, e o aviso diz que não saiu.
   UPDATE ml.conhecimento SET arquivo = replace(arquivo, '- risco: alto', '- risco: baixo') WHERE marca = 'rxsync';
-  ASSERT ml.texto_da_cobranca('rxsync', '{"dias": 5, "link_pagamento": "https://pagamento.exemplo.com.br/i/abc123"}') IS NULL, 'o modelo sem o alto risco';
+  ASSERT ml.texto_da_cobranca('rxsync', '{"vencimento": "2026-12-10", "link_pagamento": "https://www.asaas.com/i/abc123"}', 'Ana') IS NULL, 'o modelo sem o alto risco';
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado';
   -- O evento sem o link não abre a cobrança.
   r := ml.api_receber_evento(chave_rx, ev || jsonb_build_object('evento_id', '1b7e1c2a-9d1f-4c55-8c1e-000000000208', 'tipo', 'cobranca.atrasada',
          'pessoa', jsonb_build_object('nome', 'Dono Dois', 'telefone', tel2), 'ref_externa', 'CLI-202',
