@@ -100,7 +100,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.27) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -1880,7 +1880,28 @@ flowchart TD
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
 
-### 3.27 O e-mail que chega nas caixas da AVX (DEC-529)
+### 3.27 O e-mail pelo Projeto (DEC-520)
+
+```mermaid
+flowchart TD
+  A["O Jean pede um e-mail no Projeto"] --> B{"O endereço foi passado pela pessoa ou escrito pelo Jean,<br/>um só, e ela não pediu para parar?"}
+  B -- não --> C["não manda, e diz por quê"]
+  B -- sim --> D["mostra o destinatário, o remetente, o assunto e o texto"]
+  D --> E{"o Jean diz pode?"}
+  E -- "mudou algo" --> D
+  E -- não --> C
+  E -- sim --> F["manda pelo conector do Resend,<br/>com a aprovação do app"]
+  F --> G{"o Resend diz entregue?"}
+  G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
+  G -- não --> I["conta a falha e não repete sem ele"]
+  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+```
+
+- **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
+  que serve a ela no Projeto; a conversa do WhatsApp não a lê.
+- **De quem:** a equipe da marca (o contato@ da RXSync ou o sac@ da AVX). Travas 9 e 25.
+
+### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
 
 O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
 servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
@@ -1905,8 +1926,10 @@ flowchart TD
 - **O que grava:** `ml.avx_emails`, com a caixa, o domínio de quem mandou, o tipo e se tem anexo, por 30 dias. O assunto e
   o endereço servem só para decidir o tipo, na hora.
 - **Parece golpe, propaganda ou automático:** o e-mail sem Message-ID, o remetente automático (`no-reply` e parecidos), a
-  cobrança no assunto quando não é resposta, e o que vai às caixas que o site não publica (`info@`, `contato@`). Na
-  dúvida, espera o aviso do dia; nada é descartado.
+  cobrança em inglês no assunto quando não é resposta, e o que vai às caixas que o site não publica (`info@`,
+  `contato@`). Boleto, fatura, cobrança, nota fiscal e vencido são palavras de cliente: sozinhas, avisam logo.
+- **O que não dá para ler** vira um aviso genérico, e nada dele vai ao log do banco. **A exceção ao "nada é descartado":**
+  o e-mail que sai dos domínios da casa não avisa, para não fazer laço; ele fica só no Resend.
 - **O que sai:** o aviso `email_avx`, pelo 30, no WhatsApp do Jean (ou no e-mail, com o número dela fora do ar). O "parar
   tudo" não o para, porque ele não fala com ninguém de fora.
 - **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
@@ -1948,6 +1971,7 @@ certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada e
 | Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
 | Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
+| Mandar um e-mail | 2 no Projeto (o pedido e o "pode"), mais a aprovação do app (DEC-520) |
 | Ver os touch points | 1 ("touch points") |
 | Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
 | Ver as respostas oficiais | 1 ("respostas oficiais"; DEC-507) |

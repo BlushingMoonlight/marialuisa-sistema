@@ -10,6 +10,12 @@ BEGIN
     'v1,errada v1,' || encode(ml.hmac_sha256(convert_to('msg_teste.' || h || '.', 'UTF8') || c, decode(substr(p_seg, 7), 'base64')), 'base64'));
   RETURN (r->>'codigo') || ' ' || (r->>'motivo');
 END $f$;
+CREATE FUNCTION pg_temp.manda_cru(p_id text, c bytea) RETURNS text LANGUAGE plpgsql AS $f$
+DECLARE h text := extract(epoch FROM clock_timestamp())::bigint::text; r jsonb;
+BEGIN
+  r := ml.avx_email_receber(p_id, h, encode(c, 'base64'), 'v1,' || encode(ml.hmac_sha256(convert_to(p_id || '.' || h || '.', 'UTF8') || c, convert_to('segredo inventado para o teste', 'UTF8')), 'base64'));
+  RETURN (r->>'codigo') || ' ' || (r->>'motivo');
+END $f$;
 CREATE FUNCTION pg_temp.email(p_n integer, p_de text, p_para text, p_assunto text, p_mid text DEFAULT '<a#b>', p_anexos integer DEFAULT 0)
 RETURNS jsonb LANGUAGE sql AS $f$
   SELECT jsonb_build_object('email_id', 'aaaaaaaa-0000-0000-0000-' || lpad(p_n::text, 12, '0'), 'from', replace(p_de, '#', '@'), 'to', jsonb_build_array(replace(p_para, '#', '@')), 'cc', '[]'::jsonb,
@@ -50,8 +56,9 @@ BEGIN
   FOR r IN SELECT * FROM (VALUES
     ('sac', 'ana', 'Projeto da casa', '<a#b>', 'pessoa'), ('sac', 'ana', 'Re: Invoice 10', '<a#b>', 'pessoa'), ('sac', 'ana', NULL, NULL, 'pessoa'),
     ('sac', 'noreplay.silva', 'Oi', '<a#b>', 'pessoa'), ('sac', 'ana', 'Quero suspender a cortina', '<a#b>', 'pessoa'),
-    ('sac', 'billing', 'Update your payment details', '<a#b>', 'duvida'), ('sac', 'x', 'Purchase Order 33', '<a#b>', 'duvida'), ('sac', 'x', 'Sua fatura', '<a#b>', 'duvida'),
-    ('sac', 'x', 'Cobrança em aberto', '<a#b>', 'duvida'), ('sac', 'no-reply', 'Oi', '<a#b>', 'duvida'), ('sac', 'mailer-daemon', 'Oi', '<a#b>', 'duvida'),
+    ('sac', 'billing', 'Update your payment details', '<a#b>', 'duvida'), ('sac', 'x', 'Purchase Order 33', '<a#b>', 'duvida'), ('sac', 'ana', 'Preciso do boleto da parcela', '<a#b>', 'pessoa'), ('sac', 'ana', 'Garantia vencida, câmera parou', '<a#b>', 'pessoa'),
+    ('sac', 'ana', 'Nota fiscal e fatura', '<a#b>', 'pessoa'), ('sac', 'no-reply', 'Sua fatura', '<a#b>', 'duvida'), ('sac', 'x', 'Boleto vencido', '<77-missing-id#inbound.resend.dev>', 'duvida'),
+    ('sac', 'x', 'Cobrança em aberto', '<a#b>', 'pessoa'), ('sac', 'no-reply', 'Oi', '<a#b>', 'duvida'), ('sac', 'mailer-daemon', 'Oi', '<a#b>', 'duvida'),
     ('sac', 'x', 'Oi', '<77-missing-id#inbound.resend.dev>', 'duvida'), ('outra', 'ana', 'Oi', '<a#b>', 'duvida'),
     ('privacidade', 'no-reply', 'Sua fatura', '<77-missing-id#inbound.resend.dev>', 'pessoa')) v(caixa, quem, assunto, mid, espera) LOOP
     ASSERT ml.avx_email_tipo(r.caixa, r.quem, r.assunto, replace(r.mid, '#', '@')) = r.espera, 'o tipo de ' || r::text;
@@ -66,6 +73,27 @@ BEGIN
   ASSERT pg_temp.manda(jsonb_set(pg_temp.email(11, 'rui#exemplo.org', 'outro#exemplo.net', 'meus dados'), '{cc}', replace('["privacidade#avxautomacao.com.br"]', '#', '@')::jsonb)) = '200 guardado', 'a cópia';
   ASSERT (SELECT caixa = 'privacidade' FROM ml.avx_emails WHERE dominio = 'exemplo.org'), 'a caixa da cópia';
   ASSERT pg_temp.manda(pg_temp.email(12, 'x#golpe.info', 'info#avxautomacao.com.br', 'Payment')) = '200 guardado', 'a outra caixa';
+
+  -- O corpo cru, como o Resend manda: o meio emoji, o \u0000, a barra dupla, o sem código e o que não dá para ler nunca
+  -- levantam erro, e nada se perde.
+  FOR r IN SELECT * FROM (VALUES
+    ('m1', '{"type":"email.received","data":{"email_id":"bbbbbbbb-1","from":"a#exemplo.com","to":["sac+casa#avxautomacao.com.br"],"subject":"Oi \ud83d fim \u0000 \uDE00"}}', '200 guardado', 'sac', 'exemplo.com'),
+    ('m2', '{"type":"email.received","data":{"email_id":"bbbbbbbb-2","from":"a#exemplo.com","to":["privacidade+x#avxautomacao.com.br"],"subject":"C:\\u0000 \\\ud83d \ud83d\ude00"}}', '200 guardado', 'privacidade', 'exemplo.com'),
+    ('m3', '{"type":"email.received","data":{"from":"a#exemplo.com","to":["sac#avxautomacao.com.br"],"subject":"Oi"}}', '200 guardado', 'sac', 'exemplo.com'),
+    ('m3', '{"type":"email.received","data":{"from":"a#exemplo.com","to":["sac#avxautomacao.com.br"],"subject":"Oi"}}', '200 repetido', NULL, NULL),
+    ('m4', '{"type":"email.received","data":{"from":"a#exemplo.com","to":["contato#rxsync.com.br"],"subject":"\ud83d"}}', '200 de_outro_dominio', NULL, NULL),
+    ('m5', '{"type":"email.received","data":{"to":["contato#rxsync.com.br"], quebrado', '200 de_outro_dominio', NULL, NULL),
+    ('m6', '{"type":"email.received","data":{"from":"segredo#exemplo.com","to":["SAC#AVXautomacao.com.br"], quebrado', '200 guardado_sem_ler', 'outra', ''),
+    ('m6', '{"type":"email.received","data":{"from":"segredo#exemplo.com","to":["SAC#AVXautomacao.com.br"], quebrado', '200 repetido', NULL, NULL),
+    ('m7', '{"type":"email.received","data":"sac#avxautomacao.com.br"}', '200 guardado_sem_ler', 'outra', ''),
+    ('m8', '[]', '200 outro_evento', NULL, NULL)) v(id, corpo, espera, caixa, dom) LOOP
+    t := pg_temp.manda_cru(r.id, convert_to(replace(r.corpo, '#', '@'), 'UTF8'));
+    ASSERT t = r.espera, r.id || ' deu ' || t;
+    ASSERT r.caixa IS NULL OR (SELECT a.caixa = r.caixa AND a.dominio = r.dom AND a.tipo = 'pessoa' FROM ml.avx_emails a ORDER BY a.id DESC LIMIT 1), r.id || ' guardou errado';
+  END LOOP;
+  -- Byte que não é UTF-8: genérico também.
+  ASSERT pg_temp.manda_cru('m9', convert_to(replace('{"to":"sac#avxautomacao.com.br"', '#', '@'), 'UTF8') || '\xff'::bytea) = '200 guardado_sem_ler', 'o byte errado';
+  DELETE FROM ml.avx_emails WHERE email_id LIKE 'bbbbbbbb-%' OR email_id LIKE 'sem-codigo-%';
 
   -- A rodada: um aviso só com os de pessoa; a dúvida espera as 18h.
   SELECT * INTO r FROM ml.avx_emails_da_rodada(dia + interval '10 hours');
@@ -106,6 +134,10 @@ BEGIN
   -- 30 dias.
   PERFORM ml.avx_emails_da_rodada(now() + interval '31 days');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.avx_emails), 'passou dos 30 dias';
+  -- Se nem guardar der, 500 sem levantar: a consulta, que leva o corpo, nunca vai ao log.
+  PERFORM ml.mudar_touch_point('{"acao":"ligar","nome":"avx.email"}');
+  ALTER TABLE ml.avx_emails ADD CONSTRAINT teste_quebra CHECK (false);
+  ASSERT pg_temp.manda(pg_temp.email(90, 'ana#exemplo.com', 'sac#avxautomacao.com.br', 'Oi')) = '500 falha', 'levantou erro';
 END
 $t$;
 ROLLBACK;

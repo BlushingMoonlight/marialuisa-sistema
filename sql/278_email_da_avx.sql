@@ -45,8 +45,8 @@ CREATE TABLE IF NOT EXISTS ml.avx_emails (
 );
 COMMENT ON TABLE  ml.avx_emails IS 'O e-mail que chegou nas caixas da AVX e o aviso dele ao Jean (DEC-529, trava 161). Nunca o assunto, o endereço, o nome nem o texto de quem escreveu. Sai em 30 dias.';
 COMMENT ON COLUMN ml.avx_emails.id IS 'O número.';
-COMMENT ON COLUMN ml.avx_emails.email_id IS 'O código do e-mail no Resend: o mesmo e-mail entregue duas vezes conta uma.';
-COMMENT ON COLUMN ml.avx_emails.caixa IS 'A caixa: sac, privacidade ou outra (as que o site não publica).';
+COMMENT ON COLUMN ml.avx_emails.email_id IS 'O código do e-mail no Resend (ou sem-codigo-, do código do aviso, se ele não vier): o mesmo e-mail entregue duas vezes conta uma.';
+COMMENT ON COLUMN ml.avx_emails.caixa IS 'A caixa: sac, privacidade ou outra (as que o site não publica, ou, com o tipo pessoa, o aviso que não deu para ler).';
 COMMENT ON COLUMN ml.avx_emails.dominio IS 'Só o domínio de quem mandou (exemplo.com); vazio se não deu para ler.';
 COMMENT ON COLUMN ml.avx_emails.tipo IS 'pessoa (avisa logo) ou duvida (parece cobrança falsa, propaganda ou aviso automático: junta no aviso do dia).';
 COMMENT ON COLUMN ml.avx_emails.anexo IS 'Se veio com anexo. O anexo nunca é aberto nem baixado.';
@@ -119,25 +119,29 @@ AS $fn$
     WHEN COALESCE(p_message_id, '') ~* 'missing-id@inbound\.resend\.dev' THEN 'duvida'
     -- O remetente automático.
     WHEN COALESCE(p_quem, '') ~* '^(no[-_.]?reply|nao[-_.]?responda|mailer-daemon|postmaster|notifications?|notificac(ao|oes)|newsletter|bounces?)([-_.+0-9]|$)' THEN 'duvida'
-    -- A cobrança no assunto, quando não é resposta a um e-mail.
+    -- A cobrança em inglês no assunto, quando não é resposta a um e-mail. Boleto, fatura, cobrança, nota fiscal e vencido são
+    -- palavras de cliente: sozinhas, avisam logo; só com um dos sinais de cima esperam o aviso do dia.
     WHEN COALESCE(p_assunto, '') !~* '^\s*(re|res|enc|fw|fwd)\s*:'
-     AND COALESCE(p_assunto, '') ~* '\m(payments?|billing|invoices?|subscription|purchase order|past due|overdue|suspended|boletos?|faturas?|cobran[cç]as?|nota fiscal|vencid[oa]s?)\M' THEN 'duvida'
+     AND COALESCE(p_assunto, '') ~* '\m(payments?|billing|invoices?|subscription|purchase order|past due|overdue|suspended)\M' THEN 'duvida'
     ELSE 'pessoa'
   END;
 $fn$;
-COMMENT ON FUNCTION ml.avx_email_tipo(text, text, text, text) IS 'O e-mail da AVX é de pessoa (avisa logo) ou de dúvida (junta no aviso do dia)? Pela caixa, o remetente automático, a falta do Message-ID e a cobrança no assunto; o privacidade@ avisa sempre logo (DEC-529, trava 161).';
+COMMENT ON FUNCTION ml.avx_email_tipo(text, text, text, text) IS 'O e-mail da AVX é de pessoa (avisa logo) ou de dúvida (junta no aviso do dia)? Pela caixa, o remetente automático, a falta do Message-ID e a cobrança em inglês no assunto (a palavra de cobrança em português, sozinha, não conta); o privacidade@ avisa sempre logo (DEC-529, trava 161).';
 REVOKE ALL ON FUNCTION ml.avx_email_tipo(text, text, text, text) FROM PUBLIC;
 
 -- ---------- 6. Receber ----------
 -- Devolve só o código HTTP e o motivo. 503 (sem o segredo) faz o Resend tentar de novo por horas: o e-mail que chega
 -- entre criar o webhook e guardar o segredo não se perde. O "parar tudo" não para isto: é aviso ao Jean, não fala com ninguém.
+-- Nunca levanta erro: o nó do n8n escreve os valores dentro da consulta, e o Postgres grava no log a consulta que falha,
+-- com o endereço e o assunto. Todo erro é pego aqui dentro (o que é pego não vai ao log): o e-mail que não deu para ler
+-- vira um aviso genérico, e, se nem isso der, volta 500, e o Resend tenta de novo.
 CREATE OR REPLACE FUNCTION ml.avx_email_receber(p_id text, p_hora text, p_corpo_b64 text, p_assinatura text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
-  v_seg text; v_corpo bytea; v_calc text; d jsonb; v_para text[]; v_caixas text[]; v_caixa text; v_de text; v_quem text; v_dom text;
+  v_seg text; v_corpo bytea; v_calc text; d jsonb; v_caixas text[]; v_caixa text; v_de text; v_quem text; v_dom text; v_email text; v_reserva text;
 BEGIN
   SELECT c.segredo INTO v_seg FROM ml.avx_email_config c WHERE c.id;
   IF v_seg IS NULL THEN RETURN jsonb_build_object('codigo', 503, 'motivo', 'sem_segredo'); END IF;
@@ -157,37 +161,53 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM ml.touch_points t WHERE t.nome = 'avx.email' AND t.ligado AND t.construido) THEN
     RETURN jsonb_build_object('codigo', 200, 'motivo', 'desligado');
   END IF;
-  -- O caractere nulo não entra no jsonb.
-  d := replace(convert_from(v_corpo, 'UTF8'), '\u0000', '')::jsonb;
-  IF d->>'type' IS DISTINCT FROM 'email.received' THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'outro_evento'); END IF;
-  d := COALESCE(d->'data', '{}'::jsonb);
+  -- O código de reserva, do código do aviso do Resend (o mesmo quando ele tenta de novo), para o que vier sem o do e-mail.
+  v_reserva := 'sem-codigo-' || left(encode(sha256(convert_to(p_id, 'UTF8')), 'hex'), 32);
 
-  -- A conta do Resend é uma só, e todo webhook recebe os e-mails de todos os domínios dela: o que não é da AVX sai aqui, sem
-  -- guardar nada.
-  SELECT array_agg(lower(m[1])) INTO v_caixas
-  FROM unnest(ARRAY['to', 'cc', 'bcc', 'received_for']) k
-  CROSS JOIN LATERAL jsonb_array_elements_text(CASE jsonb_typeof(d->k) WHEN 'array' THEN d->k WHEN 'string' THEN jsonb_build_array(d->k) ELSE '[]'::jsonb END) e(txt)
-  CROSS JOIN LATERAL regexp_matches(e.txt, '([^[:space:]<>@,;"]+)@avxautomacao\.com\.br(?![a-z0-9.-])', 'gi') m;
-  IF v_caixas IS NULL THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'de_outro_dominio'); END IF;
-  v_caixa := CASE WHEN 'privacidade' = ANY (v_caixas) THEN 'privacidade' WHEN 'sac' = ANY (v_caixas) THEN 'sac' ELSE 'outra' END;
+  BEGIN
+    -- O \u0000 e o meio emoji (um \ud83d solto) derrubam o jsonb: todos eles saem, também o emoji inteiro, que não faz falta
+    -- aqui. A barra dupla (\\u0000 é texto, não escape) fica como está.
+    d := regexp_replace(convert_from(v_corpo, 'UTF8'), '(\\\\)|\\u(?:0000|[dD][89a-fA-F][0-9a-fA-F]{2})', '\1', 'g')::jsonb;
+    IF d->>'type' IS DISTINCT FROM 'email.received' THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'outro_evento'); END IF;
+    d := d->'data';
+    IF jsonb_typeof(d->'to') IS NULL AND jsonb_typeof(d->'received_for') IS NULL THEN RAISE EXCEPTION 'sem_destinatario'; END IF;
 
-  -- Quem mandou: o endereço entre < e >, se houver (o nome pode trazer outro endereço, para enganar).
-  v_de := lower(btrim(COALESCE(d->>'from', '')));
-  v_de := COALESCE(substring(v_de from '<([^<>]*)>\s*$'), v_de);
-  v_quem := left(split_part(v_de, '@', 1), 100);
-  v_dom := COALESCE(substring(v_de from '@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$'), '');
-  IF length(v_dom) > 60 THEN v_dom := ''; END IF;
-  -- Sem laço: o e-mail que sai dos domínios do Jean (o próprio aviso de reserva dela, a resposta dele com cópia) não avisa.
-  IF v_dom IN ('avxautomacao.com.br', 'duartecavalheiro.com', 'rxsync.com.br') THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'da_casa'); END IF;
+    -- A conta do Resend é uma só, e todo webhook recebe os e-mails de todos os domínios dela: o que não é da AVX sai aqui, sem
+    -- guardar nada. O "+algo" (privacidade+x) é da mesma caixa.
+    SELECT array_agg(split_part(lower(m[1]), '+', 1)) INTO v_caixas
+    FROM unnest(ARRAY['to', 'cc', 'bcc', 'received_for']) k
+    CROSS JOIN LATERAL jsonb_array_elements_text(CASE jsonb_typeof(d->k) WHEN 'array' THEN d->k WHEN 'string' THEN jsonb_build_array(d->k) ELSE '[]'::jsonb END) e(txt)
+    CROSS JOIN LATERAL regexp_matches(e.txt, '([^[:space:]<>@,;"]+)@avxautomacao\.com\.br(?![a-z0-9.-])', 'gi') m;
+    IF v_caixas IS NULL THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'de_outro_dominio'); END IF;
+    v_caixa := CASE WHEN 'privacidade' = ANY (v_caixas) THEN 'privacidade' WHEN 'sac' = ANY (v_caixas) THEN 'sac' ELSE 'outra' END;
 
-  INSERT INTO ml.avx_emails (email_id, caixa, dominio, tipo, anexo)
-  VALUES (d->>'email_id', v_caixa, v_dom, ml.avx_email_tipo(v_caixa, v_quem, left(d->>'subject', 500), left(d->>'message_id', 500)),
-          CASE WHEN jsonb_typeof(d->'attachments') = 'array' THEN jsonb_array_length(d->'attachments') > 0 ELSE false END)
-  ON CONFLICT (email_id) DO NOTHING;
-  RETURN jsonb_build_object('codigo', 200, 'motivo', CASE WHEN FOUND THEN 'guardado' ELSE 'repetido' END);
+    -- Quem mandou: o endereço entre < e >, se houver (o nome pode trazer outro endereço, para enganar).
+    v_de := lower(btrim(COALESCE(d->>'from', '')));
+    v_de := COALESCE(substring(v_de from '<([^<>]*)>\s*$'), v_de);
+    v_quem := left(split_part(v_de, '@', 1), 100);
+    v_dom := COALESCE(substring(v_de from '@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$'), '');
+    IF length(v_dom) > 60 THEN v_dom := ''; END IF;
+    -- Sem laço: o e-mail que sai dos domínios do Jean (o próprio aviso de reserva dela, a resposta dele com cópia) não avisa.
+    IF v_dom IN ('avxautomacao.com.br', 'duartecavalheiro.com', 'rxsync.com.br') THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'da_casa'); END IF;
+
+    v_email := d->>'email_id';
+    IF COALESCE(v_email, '') !~ '^[A-Za-z0-9-]{8,64}$' THEN v_email := v_reserva; END IF;
+    INSERT INTO ml.avx_emails (email_id, caixa, dominio, tipo, anexo)
+    VALUES (v_email, v_caixa, v_dom, ml.avx_email_tipo(v_caixa, v_quem, left(d->>'subject', 500), left(d->>'message_id', 500)),
+            CASE WHEN jsonb_typeof(d->'attachments') = 'array' THEN jsonb_array_length(d->'attachments') > 0 ELSE false END)
+    ON CONFLICT (email_id) DO NOTHING;
+    RETURN jsonb_build_object('codigo', 200, 'motivo', CASE WHEN FOUND THEN 'guardado' ELSE 'repetido' END);
+  EXCEPTION WHEN OTHERS THEN
+    -- Não deu para ler. Se o corpo nem cita a AVX, é de outro domínio; senão, o aviso genérico, sem nada do e-mail.
+    IF position('avxautomacao.com.br' IN lower(encode(v_corpo, 'escape'))) = 0 THEN RETURN jsonb_build_object('codigo', 200, 'motivo', 'de_outro_dominio'); END IF;
+    INSERT INTO ml.avx_emails (email_id, caixa, tipo) VALUES (v_reserva, 'outra', 'pessoa') ON CONFLICT (email_id) DO NOTHING;
+    RETURN jsonb_build_object('codigo', 200, 'motivo', CASE WHEN FOUND THEN 'guardado_sem_ler' ELSE 'repetido' END);
+  END;
+EXCEPTION WHEN query_canceled OR OTHERS THEN
+  RETURN jsonb_build_object('codigo', 500, 'motivo', 'falha');
 END
 $fn$;
-COMMENT ON FUNCTION ml.avx_email_receber(text, text, text, text) IS 'Workflow 33: confere a assinatura do Resend sobre o corpo cru, joga fora o que não é da AVX e guarda, uma vez, a caixa, o domínio de quem mandou, o tipo e se tem anexo; devolve o código HTTP e o motivo, nunca nada do e-mail (DEC-529, trava 161).';
+COMMENT ON FUNCTION ml.avx_email_receber(text, text, text, text) IS 'Workflow 33: confere a assinatura do Resend sobre o corpo cru, joga fora o que não é da AVX e guarda, uma vez, a caixa, o domínio de quem mandou, o tipo e se tem anexo; o que não dá para ler vira um aviso genérico; devolve o código HTTP e o motivo, nunca nada do e-mail, e nunca levanta erro, para o corpo não ir ao log (DEC-529, trava 161).';
 REVOKE ALL ON FUNCTION ml.avx_email_receber(text, text, text, text) FROM PUBLIC;
 
 -- ---------- 7. A rodada do aviso ----------

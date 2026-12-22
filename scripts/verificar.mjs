@@ -131,9 +131,6 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
     // 482, a 484, a 485, a 487 a 492).
     483, 486,
-    // 21/12/2026: a DEC-506 é do #322, a DEC-509, do #324, e a DEC-do #325, abertos, enquanto
-    // eles não entram (a DEC-507 é a do PR automático das respostas oficiais e a DEC-508, a da geração 5.6).
-    506, 509,
     // 22/12/2026: a DEC-520 a 530 são dos PRs abertos no mesmo dia, enquanto eles não entram.
     520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
@@ -231,7 +228,8 @@ for (const a of todos) {
     const g = new RegExp(re.source, 'g');
     for (const m of t.matchAll(g)) {
       // O remetente do e-mail de reserva dela não é dado de pessoa (DEC-078): só este endereço exato passa.
-      if (nome === 'e-mail' && m[0] === 'maria-luisa@duartecavalheiro.com') continue;
+      // Os dois endereços públicos das marcas, que estão no site delas (DEC-520), também.
+      if (nome === 'e-mail' && ['maria-luisa@duartecavalheiro.com', 'contato@rxsync.com.br', 'sac@avxautomacao.com.br'].includes(m[0])) continue;
       erro(a, `parece ter um ${nome} (${m[0]}); exemplos são sempre inventados, sem dado de verdade`);
     }
   }

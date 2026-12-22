@@ -95,6 +95,40 @@
       }
     },
     {
+      "id": "105b9292-3cda-576c-abed-355e6375b5db",
+      "name": "O banco guardou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1ada68e-12ef-5ff3-a41c-12db4d1e8c84",
+              "leftValue": "={{ Number($('Conferir e guardar').first().json.r.codigo) !== 500 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
       "id": "669ce759-53ca-518a-b96e-2bce7dcafce8",
       "name": "Responder (tente de novo)",
       "type": "n8n-nodes-base.respondToWebhook",
@@ -342,7 +376,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(33::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (e-mail da AVX)\",\"Preparar a assinatura\",\"Conferir e guardar\",\"Responder\",\"A cada minuto\",\"Ler os e-mails\",\"Algum e-mail?\",\"Avisar o Jean (30)\",\"Marcar como avisado\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (tente de novo)\",\"Parar com a falha do banco\",\"Devolver a rodada\",\"Parar com a falha do 30\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (e-mail da AVX)\",\"Preparar a assinatura\",\"Conferir e guardar\",\"Responder\",\"O banco guardou?\",\"A cada minuto\",\"Ler os e-mails\",\"Algum e-mail?\",\"Avisar o Jean (30)\",\"Marcar como avisado\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (tente de novo)\",\"Parar com a falha do banco\",\"Devolver a rodada\",\"Parar com a falha do 30\"] }) ] }}"
         }
       },
       "credentials": {
@@ -398,7 +432,7 @@
       "main": [
         [
           {
-            "node": "Anotar que rodou bem",
+            "node": "O banco guardou?",
             "type": "main",
             "index": 0
           }
@@ -490,6 +524,24 @@
         [
           {
             "node": "Parar com a falha do 30",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O banco guardou?": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar com a falha do banco",
             "type": "main",
             "index": 0
           }

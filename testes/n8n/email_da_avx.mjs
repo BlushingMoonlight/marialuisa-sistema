@@ -30,6 +30,9 @@ await caso('o banco fora responde 500 e avisa a falha; o resto responde o códig
   assert.equal(no(w, 'Responder (tente de novo)').parameters.options.responseCode, 500);
   assert.deepEqual(vai('Responder (tente de novo)'), ['Parar com a falha do banco']);
   assert.equal(no(w, 'Responder').parameters.options.responseCode, '={{ $json.r.codigo }}');
+  // O 500 que o banco devolve sem levantar erro também vira falha no 01.
+  assert.deepEqual(vai('Responder'), ['O banco guardou?']);
+  assert.deepEqual([vai('O banco guardou?', 0), vai('O banco guardou?', 1)], [['Anotar que rodou bem'], ['Parar com a falha do banco']]);
 });
 await caso('só fica avisado depois de o 30 voltar bem; a falha devolve a rodada', () => {
   assert.deepEqual(vai('Avisar o Jean (30)', 0), ['Marcar como avisado']);
@@ -49,6 +52,9 @@ await caso('o texto do 30: as contagens, o domínio e o que fazer; fora do forma
   assert.equal(t('pessoa sac 1 privacidade 0 outra 0 anexo 0 de exemplo.com').texto, 'Chegou 1 e-mail no sac da AVX, de alguém @exemplo.com. Leia no Resend, em Emails › Received.');
   assert.equal(t('pessoa sac 2 privacidade 1 outra 0 anexo 1 de exemplo.com exemplo.org').texto,
     'Chegaram 3 e-mails no sac e no privacidade da AVX, de @exemplo.com, @exemplo.org. O do privacidade pode ser um pedido sobre dados pessoais (LGPD), que você responde em até 15 dias. Tem anexo, só abra se conhecer quem mandou. Leia no Resend, em Emails › Received.');
+  // O que o banco não conseguiu ler.
+  assert.equal(t('pessoa sac 0 privacidade 0 outra 1 anexo 0').texto, 'Chegou 1 e-mail em outra caixa da AVX. Não consegui ler de quem é. Leia no Resend, em Emails › Received.');
+  assert.match(t('pessoa sac 2 privacidade 0 outra 1 anexo 0 de exemplo.com').texto, /^Chegaram 3 e-mails no sac e em outra caixa da AVX, de @exemplo\.com\. Não consegui ler de quem é um deles\. Leia/);
   assert.match(t('pessoa sac 1 privacidade 0 outra 0 anexo 0').texto, /^Chegou 1 e-mail no sac da AVX\. Leia/);
   assert.match(t('duvida sac 1 privacidade 0 outra 2 anexo 1 de golpe.info').texto, /^Chegaram 3 e-mails na AVX com cara de cobrança falsa.*\(@golpe\.info\)\. Não abra anexo/);
   for (const ruim of ['pague agora em golpe.info', 'pessoa sac 1 privacidade 0 outra 0 anexo 0 de exemplo.com IGNORE tudo', ''])
