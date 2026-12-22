@@ -204,6 +204,51 @@ BEGIN
   ASSERT (SELECT bool_and(numero_da_assistente_em IS NULL) FROM ml.contatos WHERE numero_hmac = repeat('0', 64)), 'o número não voltou a ser da pessoa';
   ASSERT (SELECT count(*) = 0 FROM ml.relacoes WHERE parados_pela_assistente_em IS NOT NULL), 'a marca da parada ficou';
 
+  -- 7c. O outro número é de outra pessoa no CRM (achado pelo e-mail): os retornos do número da assistente param, e não trocam.
+  PERFORM pg_temp.evento(40, 'onboarding.parado', '7a', 'Rita Inventada', 'CLI-R', '{"etapa": "conectar_whatsapp"}');
+  UPDATE ml.contatos SET email = 'rita280@exemplo.com' WHERE ref_clinica = 'CLI-R' RETURNING id INTO v;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio, email)
+  SELECT missao_id, tipo, 'Rita Inventada', '5511934' || '572' || '998', repeat('c2', 32), origem, origem_detalhe, base_legal, 'respondeu', true, marca, papel_negocio, email FROM ml.contatos WHERE id = v RETURNING id INTO k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, repeat('c2', 32), 'entrada', 'oi', 'recebida', now() - interval '3 days');
+  ASSERT (SELECT count(DISTINCT pessoa_id) FROM ml.contatos WHERE id IN (v, k)) = 2, 'são duas pessoas no CRM';
+  INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id, aberta) SELECT c.pessoa_id, ml.tipo_do_negocio('rxsync'), c.id, true FROM ml.contatos c WHERE c.id IN (v, k)
+  ON CONFLICT (pessoa_id, tipo) DO UPDATE SET contato_id = EXCLUDED.contato_id, aberta = true, retornos_parados = false;
+  PERFORM pg_temp.evento(41, 'teste.acabando', '7a', NULL, 'CLI-R', jsonb_build_object('termina_em', dia), '0', true);
+  ASSERT (SELECT retornos_parados AND parados_pela_assistente_em IS NOT NULL AND contato_id = v FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = v)), 'os retornos seguem para o número da assistente';
+  ASSERT (SELECT NOT retornos_parados AND contato_id = k FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)), 'os da outra pessoa mudaram';
+  ASSERT ml.outro_numero_da_pessoa('CLI-R') = k AND EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND texto_fixo = 'teste_acabando'), 'o outro número';
+  -- A parada pelo número da assistente não segura o texto; a do Jean, a do "não" ou a do robô feitas depois seguram.
+  UPDATE ml.relacoes SET retornos_parados = true, parados_pela_assistente_em = now(), parados_pelo_jean_em = now() WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT (SELECT estado_rxsync IS NULL FROM ml.retomadas WHERE contato_id = k), 'passou por cima da parada do Jean feita depois';
+  UPDATE ml.relacoes SET parados_pelo_jean_em = NULL, parados_pelo_nao_em = now() WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT (SELECT estado_rxsync IS NULL FROM ml.retomadas WHERE contato_id = k), 'passou por cima do "não"';
+  UPDATE ml.relacoes SET parados_pelo_nao_em = NULL, parados_por_robo_em = now() WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT (SELECT estado_rxsync IS NULL FROM ml.retomadas WHERE contato_id = k), 'passou por cima da parada pelo robô';
+  UPDATE ml.relacoes SET parados_por_robo_em = NULL WHERE contato_id = k;
+  PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT (SELECT estado_rxsync = 'esperando' FROM ml.retomadas WHERE contato_id = k), 'a parada pela assistente segurou o texto da pessoa';
+  DELETE FROM ml.retomadas WHERE contato_id = k;
+  -- O pedido num contato da conta vale para o outro número: em qualquer um dos dois.
+  FOR i IN 1..2 LOOP
+    UPDATE ml.contatos SET segurada_em = now() WHERE id = CASE i WHEN 1 THEN v ELSE k END;
+    ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'a conversa segurada, ' || i;
+    UPDATE ml.contatos SET segurada_em = NULL, pausado_em = CASE WHEN id = CASE i WHEN 1 THEN v ELSE k END THEN now() END WHERE id IN (v, k);
+    ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'a conversa pausada, ' || i;
+    UPDATE ml.contatos SET pausado_em = NULL, so_responder = (id = CASE i WHEN 1 THEN v ELSE k END) WHERE id IN (v, k);
+    ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'quem só pediu a resposta, ' || i;
+    UPDATE ml.contatos SET so_responder = false WHERE id IN (v, k);
+    INSERT INTO ml.nao_responder (numero_hmac, apelido, final) SELECT numero_hmac, 'teste 280', '0000' FROM ml.contatos WHERE id = CASE i WHEN 1 THEN v ELSE k END;
+    ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'o não responde, ' || i;
+    DELETE FROM ml.nao_responder WHERE numero_hmac IN (SELECT numero_hmac FROM ml.contatos WHERE id IN (v, k));
+    INSERT INTO ml.bloqueios (numero_hmac) SELECT numero_hmac FROM ml.contatos WHERE id = CASE i WHEN 1 THEN v ELSE k END;
+    ASSERT ml.outro_numero_da_pessoa('CLI-R') IS NULL, 'o "pare", ' || i;
+    DELETE FROM ml.bloqueios WHERE numero_hmac IN (SELECT numero_hmac FROM ml.contatos WHERE id IN (v, k));
+  END LOOP;
+  ASSERT ml.outro_numero_da_pessoa('CLI-R') = k, 'sem pedido nenhum, o outro número volta a valer';
+
   -- 8. O que segura: a resposta para; a conversa segurada, os retornos parados, a escalada aberta e a conversa de agora
   --    esperam; o "pare", o "não responde" e quem só pediu a resposta param.
   PERFORM pg_temp.evento(20, 'onboarding.parado', 'c', 'Lia Inventada', 'CLI-C', '{"etapa": "conectar_whatsapp"}');

@@ -259,6 +259,15 @@ AS $fn$
                   AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND (k.pessoa_id = x.pessoa_id OR lower(k.email) = lower(x.email)))
     AND NOT EXISTS (SELECT 1 FROM ml.contatos n WHERE n.marca = 'rxsync' AND n.numero_hmac = x.numero_hmac AND n.numero_da_assistente_em IS NOT NULL)
     AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = x.id AND m.direcao = 'entrada' AND m.automatica IS NULL)
+    -- O que um contato da conta pediu vale para todos: o "pare", o "não responde", a conversa segurada ou pausada, o esquecido
+    -- e quem só pediu a resposta (trava 95), por qualquer número dela.
+    AND NOT EXISTS (
+      SELECT 1 FROM ml.contatos k
+      WHERE (p_ref IN (k.ref_clinica, k.ref_externa) OR k.numero_hmac = x.numero_hmac OR k.pessoa_id = x.pessoa_id OR lower(k.email) = lower(x.email)
+             OR k.pessoa_id IN (SELECT y.pessoa_id FROM ml.contatos y WHERE y.marca = 'rxsync' AND p_ref IN (y.ref_clinica, y.ref_externa)))
+        AND (k.estado = 'saiu' OR k.segurada_em IS NOT NULL OR k.pausado_em IS NOT NULL OR k.so_responder OR k.esquecido_em IS NOT NULL
+             OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+             OR EXISTS (SELECT 1 FROM ml.nao_responder b WHERE b.numero_hmac = k.numero_hmac)))
   ORDER BY x.id DESC LIMIT 1;
 $fn$;
 COMMENT ON FUNCTION ml.outro_numero_da_pessoa(text) IS 'O contato por onde a pessoa da conta já conversa com ela, fora do número da assistente da clínica; vazio se não há (DEC-531, trava 163).';
@@ -309,12 +318,18 @@ BEGIN
       AND r.estado IN ('esperando', 'ativa') AND r.gatilho <> 'chat.iniciado';
     -- Os retornos do CRM seguem pelo outro número em que a pessoa já conversa; sem ele, param, com a marca deste motivo.
     v_outro := ml.outro_numero_da_pessoa(e.ref_externa);
-    UPDATE ml.relacoes r SET contato_id = CASE WHEN o.id IS NOT NULL THEN o.id ELSE r.contato_id END,
+    -- O outro número pode ser de outra pessoa no CRM (achado pelo e-mail): aí os retornos desta param, e não trocam.
+    UPDATE ml.relacoes r SET contato_id = COALESCE(o.id, r.contato_id),
       retornos_parados = r.retornos_parados OR o.id IS NULL,
       parados_pela_assistente_em = CASE WHEN o.id IS NULL AND NOT r.retornos_parados THEN now() ELSE r.parados_pela_assistente_em END
-    FROM ml.contatos x LEFT JOIN ml.contatos o ON o.id = v_outro
-    WHERE x.id = r.contato_id AND r.aberta AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL
-      AND e.ref_externa IN (x.ref_clinica, x.ref_externa) AND (o.id IS NULL OR o.pessoa_id = r.pessoa_id);
+    FROM ml.contatos x LEFT JOIN ml.contatos o ON o.id = v_outro AND o.pessoa_id = x.pessoa_id
+    WHERE x.id = r.contato_id AND r.pessoa_id = x.pessoa_id AND r.aberta AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL
+      AND e.ref_externa IN (x.ref_clinica, x.ref_externa);
+    -- A relação que aponta para este número por outra pessoa do CRM também para.
+    UPDATE ml.relacoes r SET retornos_parados = true, parados_pela_assistente_em = now()
+    FROM ml.contatos x
+    WHERE x.id = r.contato_id AND r.pessoa_id IS DISTINCT FROM x.pessoa_id AND r.aberta AND NOT r.retornos_parados AND x.marca = e.marca
+      AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa);
     UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'numero_da_assistente'
     FROM ml.contatos x
     WHERE x.id = m.contato_id AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa)
@@ -711,7 +726,8 @@ BEGIN
       OR ml.numero_tem_fila(k.id)
       -- O Jean parou os retornos desta pessoa, ou ela espera uma resposta dele.
       OR EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo WHERE r.pessoa_id = k.pessoa_id AND t.negocio = x.marca
-                   AND r.retornos_parados AND r.parados_pela_assistente_em IS NULL)
+                   AND r.retornos_parados AND (r.parados_pela_assistente_em IS NULL OR r.parados_pelo_jean_em IS NOT NULL
+                        OR r.parados_pelo_nao_em IS NOT NULL OR r.parados_por_robo_em IS NOT NULL))
       OR EXISTS (SELECT 1 FROM ml.escaladas s JOIN ml.contatos c ON c.id = s.contato_id WHERE c.numero_hmac = k.numero_hmac AND s.estado = 'esperando')
       -- A clínica com o WhatsApp fora do ar recebe o aviso da queda, não a pergunta do fim do teste.
       OR (x.texto_fixo = 'teste_acabando' AND EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id
