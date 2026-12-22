@@ -21,7 +21,11 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   e "apaguem meus dados da demonstração". "Sobre a casa" é o assunto, não uma ordem. "Não quero que vocês liguem a luz da sala" é da casa.
 - **O que serve às duas** ("pare de ligar", "não precisa chamar", "não mande nada", "pare de insistir", "não ligue mais") fica anotado e
   avisa o Jean, sem segurar. A resposta automática não sai. "Não ligue" e "não chame", sozinhos, são da casa.
-- **O aviso:** a mesma frase ambígua não avisa de novo. Com uma preferência clara antes ou depois, o aviso é o da preferência. O contato
+- **A rede:** o que sairia como "da casa", mas lido inteiro pela regra do chat seria um pedido, também é ambíguo, nunca "nada" ("me tirem da
+  demonstração", "não me perturbe com essa música"). Fora dela, só a lista fechada de ordens da `ml.chat_site_ler_na_demonstracao` ("me tira
+  dessa cena") e o "quero sair" com uma ordem para a casa. O pior erro é um aviso a mais. O teste confere a regra em 384 frases geradas.
+- **O aviso:** a mesma frase ambígua não avisa de novo. O ambíguo tem teto próprio, de 2 avisos por conversa (`ambiguo_avisos`), e não gasta
+  os 3 dos pedidos claros. Com a conversa já segurada, não muda nada. Com uma preferência clara antes ou depois, o aviso é o da preferência. O contato
   deixado numa conversa nova vale, e o ambíguo da anterior não passa para ela.
 - **Na conversa com a Maria nada muda:** a coluna `pedido_ambiguo` é gravada ao anotar, só na demonstração, e o aviso não relê a frase.
   "Não precisa ligar, pode ser à noite", dito à Maria, continua como preferência de hora (`testes/banco/255`). Nada liga.
