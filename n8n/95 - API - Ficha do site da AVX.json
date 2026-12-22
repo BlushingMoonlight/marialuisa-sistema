@@ -202,7 +202,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
+        "query": "SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;",
         "options": {
           "queryReplacement": "={{ [ $json.telefone ] }}"
         }
@@ -243,7 +243,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A ficha entra pela mesma porta dos eventos, com a marca avx, só com o avx.site ligado (DEC-331, trava 108). Os valores vão como parâmetros.\nSELECT ml.site_avx_ficha(NULLIF($1, '')::jsonb, NULLIF($2, '')::integer, $3) AS r;",
+        "query": "-- A ficha entra pela mesma porta dos eventos, com a marca avx, só com o avx.site ligado (DEC-331, trava 108). Os valores vão como parâmetros.\nSELECT ml.site_avx_ficha(NULLIF($1::text, '')::jsonb, NULLIF($2::text, '')::integer, $3) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
         }

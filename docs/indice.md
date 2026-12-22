@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (474)
+## Decisões (476)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
+| DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
@@ -17,7 +19,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-501 | O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção (mudou em parte: DEC-505) | sql/252; trava 18, 126; workflow 21, 70, 74, 76, 86 |
 | DEC-500 | A resposta automática nas pontas do #303 e do #264, sem corte antes da IA | sql/251; trava 129, 80 |
 | DEC-499 | O resumo do painel pelo WhatsApp do Jean, construído e desligado | sql/250; trava 70; trava 87 |
-| DEC-498 | O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número | sql/249; trava 133 |
+| DEC-498 | O valor vazio nas consultas do n8n e a mesma pessoa escolhida pelo número (mudou em parte: DEC-511) | sql/249; trava 133 |
 | DEC-497 | O "esquecer" leva todos os textos da escalada, o guardado tem prazo e as marcas não se misturam na Supervisora, na Revisora e na Pesquisadora | sql/248; trava 141 |
 | DEC-496 | Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única | sql/247; trava 101; trava 135 |
 | DEC-495 | Fluxo aprovado: o resumo do painel pelo WhatsApp do Jean | trava 70 |

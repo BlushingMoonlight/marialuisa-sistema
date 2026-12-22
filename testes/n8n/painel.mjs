@@ -31,7 +31,7 @@ caso('o pedido: só o SHA-256 vai ao banco, e o que não confere vira um hash qu
 caso('o banco: só a porta do painel, com os valores em parâmetros e a credencial do banco', () => {
   const pg = w.nodes.filter(x => /postgres/.test(x.type));
   assert.equal(pg.length, 1);
-  assert.equal(pg[0].parameters.query, "SELECT ml.painel_pedido($1, NULLIF($2, '')) AS r;");
+  assert.equal(pg[0].parameters.query, "SELECT ml.painel_pedido($1, NULLIF($2::text, '')) AS r;");
   assert.equal(pg[0].credentials.postgres.id, '2Qd6m77Bz0e2KvwO');
 });
 caso('o código vai só ao número do Jean, pelo 25, e nunca volta à página', () => {
