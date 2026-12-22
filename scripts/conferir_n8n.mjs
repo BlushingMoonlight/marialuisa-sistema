@@ -86,7 +86,8 @@ const ultimaFuncao = nome => {
     .map(x => (fs.readFileSync(path.join('sql', x), 'utf8').match(re) || [])[1]).find(Boolean) || '';
 };
 const COM_EFEITO = new Set([...ultimaFuncao('efeito_da_falha').matchAll(/\bw = '(\d{2})'/g)].map(m => m[1]));
-const PROVAS = [...ultimaFuncao('prova_da_falha').matchAll(/\('(\d{2})', '([^']*)', '([^']+)'\)/g)].map(m => ({ w: m[1], no: m[2], prova: m[3] }));
+const PROVAS = [...ultimaFuncao('prova_da_falha').matchAll(/\('(\d{2})', '([^']*)', ARRAY\[([^\]]+)\]\)/g)]
+  .map(m => ({ w: m[1], no: m[2], provas: [...m[3].matchAll(/'([^']+)'/g)].map(x => x[1]) }));
 function semProva(w) {
   const num = String(w.name || '').slice(0, 2);
   if (!COM_EFEITO.has(num)) return [];
@@ -96,7 +97,7 @@ function semProva(w) {
       erros.push(`a falha ${no ? `no nó "${no}", fora do caminho até o "${SINAL}",` : 'sem nó'} precisa do nó de prova na ml.prova_da_falha (DEC-538, trava 125), ou da SEM_EFEITO_FORA se não deixa ninguém para trás`);
   for (const p of dele) {
     if (p.no && !fora.includes(p.no)) erros.push(`a ml.prova_da_falha cita "${p.no}", que não é um nó fora do caminho até o "${SINAL}"`);
-    if (!antes.includes(p.prova)) erros.push(`o nó de prova "${p.prova}" não está no caminho até o "${SINAL}"`);
+    for (const prova of p.provas) if (!antes.includes(prova)) erros.push(`o nó de prova "${prova}" não está no caminho até o "${SINAL}"`);
   }
   return erros;
 }

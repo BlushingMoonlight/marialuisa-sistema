@@ -93,24 +93,24 @@ BEGIN
   -- 6. O 95 e o 98 param no "Parar com alerta (...)", fora do caminho, e a falha pode vir sem nó: um pedido recusado ou de robô
   -- não conta, nem em um mês; a prova conta.
   FOR r IN SELECT * FROM (VALUES
-      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar)', 'Recusar', 'Gravar a ficha'),
-      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar e e-mail)', 'Responder (robô)', 'Gravar a ficha'),
-      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Recusar', 'Enviar e-mail ao Jean (desligado)'),
-      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Responder (robô)', 'Enviar e-mail ao Jean'),
-      ('95 - API - Ficha do site da AVX', '', 'Responder (robô)', 'Gravar a ficha'),
-      ('98 - API - Chat do site da AVX', 'Parar com alerta (banco)', 'Recusar', 'Registrar a mensagem'),
-      ('98 - API - Chat do site da AVX', 'Responder (fora do ar)', 'Recusar', 'Registrar a mensagem'),
-      ('98 - API - Chat do site da AVX', 'Parar com alerta (contato)', 'Registrar a mensagem', 'Gravar o contato'),
-      ('98 - API - Chat do site da AVX', 'Parar com alerta (IA)', 'Gravar o contato', 'Gravar a resposta'),
-      ('98 - API - Chat do site da AVX', '', 'Recusar', 'Gravar o contato'),
-      ('21 - Conversas - Responder', '', 'Guardar a foto', 'Gravar a resposta')) v(w, no, outro, prova) LOOP
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar)', 'Recusar', ARRAY['Gravar a ficha']),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar e e-mail)', 'Responder (robô)', ARRAY['Gravar a ficha']),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Recusar', ARRAY['Enviar e-mail ao Jean (desligado)']),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Responder (robô)', ARRAY['Enviar e-mail ao Jean']),
+      ('95 - API - Ficha do site da AVX', '', 'Responder (robô)', ARRAY['Gravar a ficha']),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (banco)', 'Recusar', ARRAY['Registrar a mensagem']),
+      ('98 - API - Chat do site da AVX', 'Responder (fora do ar)', 'Recusar', ARRAY['Registrar a mensagem']),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (contato)', 'Registrar a mensagem', ARRAY['Gravar o contato']),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (IA)', 'Gravar a resposta', ARRAY['Perguntar à IA (06)', 'Gravar a resposta']),
+      ('98 - API - Chat do site da AVX', '', 'Recusar', ARRAY['Gravar o contato']),
+      ('21 - Conversas - Responder', '', 'Guardar a foto', ARRAY['Gravar a resposta'])) v(w, no, outro, prova) LOOP
     PERFORM pg_temp.falha(r.w, 1, '30 days', '30 days', r.no);
     FOR i IN 1..4 LOOP PERFORM ml.marcar_sucesso(left(r.w, 2)::smallint, 'g-' || i, jsonb_build_object('rodaram', jsonb_build_array(r.outro), 'fora', jsonb_build_array(r.no))::text); END LOOP;
     ASSERT (SELECT f.sucessos_seguidos = 0 FROM ml.falhas f) AND NOT pg_temp.voltou(), r.w || ', "' || r.no || '" fechou com "' || r.outro || '"';
     -- Três com a prova, e 1 hora sem se repetir.
     PERFORM pg_temp.falha(r.w, 1, '61 minutes', '61 minutes', r.no);
-    FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(left(r.w, 2)::smallint, 'h-' || i, jsonb_build_object('rodaram', jsonb_build_array(r.prova), 'fora', jsonb_build_array(r.no))::text); END LOOP;
-    ASSERT pg_temp.regra() = 'caminho', r.w || ', "' || r.no || '" não fechou com "' || r.prova || '"';
+    FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(left(r.w, 2)::smallint, 'h-' || i, jsonb_build_object('rodaram', to_jsonb(r.prova), 'fora', jsonb_build_array(r.no))::text); END LOOP;
+    ASSERT pg_temp.regra() = 'caminho', r.w || ', "' || r.no || '" não fechou com "' || r.prova::text || '"';
   END LOOP;
   -- A técnica fora do caminho segue como antes: conta pelo workflow inteiro.
   PERFORM pg_temp.falha('95 - API - Ficha do site da AVX', 1, '1 hour', '1 hour', 'Parar com alerta (e-mail)');

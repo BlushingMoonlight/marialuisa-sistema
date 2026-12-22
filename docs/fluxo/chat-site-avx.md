@@ -71,6 +71,7 @@ flowchart TD
   P -- passou --> R[(grava a mensagem já sem o contato e a fala)]
   P -- segurou --> L
   R --> S[responde ao site: a fala e, no mordomo, as ações]
+  E2 -- não montou ou não gravou o contato --> K4[a pessoa recebe a resposta de sempre, e a falha abre como lead]
   E2 -- achou contato --> K2[(o evento formulario.enviado da marca avx, entrada chat do site, pedido do titular, com a versão da Política)]
   K2 --> K3[o caminho de sempre da seção 3.8: o aviso do lead novo e a resposta uma vez no WhatsApp]
 ```
@@ -280,6 +281,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |
+| O contato não entrou (montar falhou 3 vezes, ou o banco) | "um lead pode não ter chegado", sem o contato (DEC-538) | o alarme de sempre: WhatsApp e e-mail |
 | O resumo do dia | uma linha: as conversas no site e quantas deixaram o contato, só no dia com conversa (DEC-502) | o resumo de sempre (DEC-262) |
 
 ## 7. As travas (136 e 137, DEC-458)

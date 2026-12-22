@@ -61,35 +61,36 @@ COMMENT ON FUNCTION ml.como_fechou(text, text) IS 'Workflow 30, no "voltou": por
 REVOKE ALL ON FUNCTION ml.como_fechou(text, text) FROM PUBLIC;
 
 -- Uma linha por nó, lida também pelo scripts/conferir_n8n.mjs, que cobra a linha de todo nó fora do caminho com efeito.
-CREATE OR REPLACE FUNCTION ml.prova_da_falha(p_workflow text, p_no text)
-RETURNS text[]
+CREATE OR REPLACE FUNCTION ml.prova_da_falha(p_workflow text, p_no text, p_nos text[])
+RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT array_agg(p.prova) FROM (VALUES
+  SELECT EXISTS (SELECT 1 FROM (VALUES
     -- Sem nó: o passo que prova que o workflow voltou a fazer o que a falha pode ter perdido.
-    ('20', '', 'Decidir'),
-    ('21', '', 'Gravar a resposta'),
-    ('22', '', 'Marcar enviada'),
-    ('90', '', 'Gravar o evento'),
-    ('93', '', 'Confirmar os leads avisados'),
-    ('95', '', 'Gravar a ficha'),
-    ('98', '', 'Gravar o contato'),
+    ('20', '', ARRAY['Decidir']),
+    ('21', '', ARRAY['Gravar a resposta']),
+    ('22', '', ARRAY['Marcar enviada']),
+    ('90', '', ARRAY['Gravar o evento']),
+    ('93', '', ARRAY['Confirmar os leads avisados']),
+    ('95', '', ARRAY['Gravar a ficha']),
+    ('98', '', ARRAY['Gravar o contato']),
     -- O 95: a ficha gravada ou, com o avx.site desligado, o e-mail que saiu (com ele ligado de novo, o da ficha gravada).
-    ('95', 'Enviar e-mail ao Jean (sem gravar)', 'Gravar a ficha'),
-    ('95', 'Parar com alerta (gravar)', 'Gravar a ficha'),
-    ('95', 'Parar com alerta (gravar e e-mail)', 'Gravar a ficha'),
-    ('95', 'Parar com alerta (desligado)', 'Enviar e-mail ao Jean (desligado)'),
-    ('95', 'Parar com alerta (desligado)', 'Enviar e-mail ao Jean'),
-    -- O 98: o banco, a IA e o contato, cada um pelo passo dele.
-    ('98', 'Responder (fora do ar)', 'Registrar a mensagem'),
-    ('98', 'Parar com alerta (banco)', 'Registrar a mensagem'),
-    ('98', 'Parar com alerta (IA)', 'Gravar a resposta'),
-    ('98', 'Parar com alerta (contato)', 'Gravar o contato')
-  ) p(workflow, no, prova) WHERE p.workflow = left(p_workflow, 2) AND p.no = COALESCE(p_no, '');
+    ('95', 'Enviar e-mail ao Jean (sem gravar)', ARRAY['Gravar a ficha']),
+    ('95', 'Parar com alerta (gravar)', ARRAY['Gravar a ficha']),
+    ('95', 'Parar com alerta (gravar e e-mail)', ARRAY['Gravar a ficha']),
+    ('95', 'Parar com alerta (desligado)', ARRAY['Enviar e-mail ao Jean (desligado)']),
+    ('95', 'Parar com alerta (desligado)', ARRAY['Enviar e-mail ao Jean']),
+    -- O 98: o banco, a IA e o contato, cada um pelo passo dele. A frase fixa do pedido para não ser chamada grava a resposta sem
+    -- a IA, e a "Gravar o contato" só roda quando há contato.
+    ('98', 'Responder (fora do ar)', ARRAY['Registrar a mensagem']),
+    ('98', 'Parar com alerta (banco)', ARRAY['Registrar a mensagem']),
+    ('98', 'Parar com alerta (IA)', ARRAY['Perguntar à IA (06)', 'Gravar a resposta']),
+    ('98', 'Parar com alerta (contato)', ARRAY['Gravar o contato'])
+  ) p(workflow, no, prova) WHERE p.workflow = left(p_workflow, 2) AND p.no = COALESCE(p_no, '') AND p_nos @> p.prova);
 $fn$;
-COMMENT ON FUNCTION ml.prova_da_falha(text, text) IS 'A falha com efeito num nó fora do caminho até o sinal, ou sem nó: os nós que, rodando bem, provam que ela passou (DEC-538, trava 125); vazio: só o próprio nó.';
-REVOKE ALL ON FUNCTION ml.prova_da_falha(text, text) FROM PUBLIC;
+COMMENT ON FUNCTION ml.prova_da_falha(text, text, text[]) IS 'A falha com efeito num nó fora do caminho até o sinal, ou sem nó: se os nós que rodaram bem provam que ela passou (todos os da linha; DEC-538, trava 125).';
+REVOKE ALL ON FUNCTION ml.prova_da_falha(text, text, text[]) FROM PUBLIC;
 
 -- A do sql/186, que anota também o sucesso por outro caminho e, na falha com efeito, cobra o nó de prova.
 CREATE OR REPLACE FUNCTION ml.marcar_sucesso(p_workflow smallint, p_execucao text, p_nos text)
@@ -129,7 +130,7 @@ BEGIN
     AND substring(fa.workflow_nome FROM 1 FOR 2)::smallint = p_workflow
     AND CASE WHEN ml.efeito_da_falha(fa.workflow_nome || ' (x) no nó ' || fa.no) IS NOT NULL
           -- Pode ter deixado alguém para trás (DEC-538): o próprio nó ou o de prova, nunca qualquer sucesso do workflow.
-          THEN (fa.no <> '' AND fa.no = ANY (v_nos)) OR COALESCE(v_nos && ml.prova_da_falha(fa.workflow_nome, fa.no), false)
+          THEN (fa.no <> '' AND fa.no = ANY (v_nos)) OR ml.prova_da_falha(fa.workflow_nome, fa.no, v_nos)
           ELSE fa.no = '' OR fa.no = ANY (v_nos) OR fa.no = ANY (v_fora) END
     -- A mesma execução (entre as 3 últimas desta falha) não conta de novo: A, B, A soma 2.
     AND NOT (v_exec <> '' AND v_exec = ANY (string_to_array(fa.sucessos_execucoes, ',')));
