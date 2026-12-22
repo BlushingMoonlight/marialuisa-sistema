@@ -2002,8 +2002,8 @@ flowchart TD
 - **Cada momento precisa também do touch point dele** (o `rxsync.mini_teste`, o `rxsync.ficha`, o `rxsync.onboarding` com o
   `rxsync.conhecimento`, o `rxsync.teste_acabando` com o `rxsync.conhecimento`).
 - **O número da assistente:** o aviso da RXSync vem sem telefone quando a conta só tem o número que a assistente atende. O 93 casa
-  pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava e não abre mais nada
-  para ele. O fim do teste vai só a quem já conversa com ela por outro número. Isto vale no Merge, com ou sem o touch point.
+  pelo código (`ml.contatos.ref_clinica`), marca o número (`numero_da_assistente_em`), para o que esperava, também os retornos do CRM,
+  e não abre mais nada para ele. O fim do teste vai só a quem já conversa com ela por outro número. Isto vale no Merge, com ou sem o touch point.
 - **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
   ligado; desligado, esses dois não saem.
 - **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de

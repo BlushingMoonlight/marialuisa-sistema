@@ -139,8 +139,10 @@ BEGIN
 
   -- 7b. O número da assistente: o aviso sem telefone para o que esperava, e nada mais abre para esse número.
   PERFORM pg_temp.evento(30, 'onboarding.parado', '0', 'Nina Inventada', 'CLI-N', '{"etapa": "conectar_whatsapp"}');
+  UPDATE ml.relacoes SET aberta = true, retornos_parados = false WHERE contato_id = (SELECT id FROM ml.contatos WHERE ref_clinica = 'CLI-N');
   PERFORM pg_temp.evento(31, 'cliente.golive', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('golive_em', to_char(now(), 'YYYY-MM-DD'), 'conectado_em', '2026-12-22T10:00:00-03:00'), '0', true);
   ASSERT (SELECT c.numero_da_assistente_em IS NOT NULL AND q.motivo = 'resolvido' FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id WHERE c.ref_clinica = 'CLI-N'), 'o go-live sem telefone';
+  ASSERT (SELECT bool_and(retornos_parados) FROM ml.relacoes WHERE contato_id = (SELECT id FROM ml.contatos WHERE ref_clinica = 'CLI-N')), 'os retornos ao número da assistente seguem';
   PERFORM pg_temp.evento(32, 'teste.acabando', '0', 'Nina Inventada', 'CLI-N', jsonb_build_object('termina_em', dia), '0', true);
   ASSERT (SELECT motivo FROM ml.api_eventos ORDER BY id DESC LIMIT 1) = 'so_numero_da_assistente', 'a conta com um número só';
   PERFORM pg_temp.evento(33, 'mini_teste.concluido', '0', NULL, 'mt-n');

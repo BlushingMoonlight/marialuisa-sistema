@@ -282,6 +282,11 @@ BEGIN
     FROM ml.contatos x
     WHERE x.id = r.contato_id AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa)
       AND r.estado IN ('esperando', 'ativa') AND r.gatilho <> 'chat.iniciado';
+    -- Os retornos do CRM por esse número param também; não voltam sozinhos.
+    UPDATE ml.relacoes r SET retornos_parados = true
+    FROM ml.contatos x
+    WHERE x.id = r.contato_id AND r.aberta AND NOT r.retornos_parados AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL
+      AND e.ref_externa IN (x.ref_clinica, x.ref_externa);
     UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'numero_da_assistente'
     FROM ml.contatos x
     WHERE x.id = m.contato_id AND x.marca = e.marca AND x.numero_da_assistente_em IS NOT NULL AND e.ref_externa IN (x.ref_clinica, x.ref_externa)
