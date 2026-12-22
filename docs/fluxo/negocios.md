@@ -96,7 +96,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, a construir quando houver o texto (Q-150) |
 | `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
-| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.27, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
@@ -1544,12 +1544,13 @@ flowchart TD
 | o caso aberto pelo evento da clínica (o teste acabando, a cobrança ou o WhatsApp que caiu) | a pergunta `{tipo: "clinica", ref}` à RXSync; no resumo do dia, a contagem dos casos parados | o caso, o contato (a marca, o papel e o código) e a resposta (a etapa, a cobrança, o `whatsapp_conectado`, o tipo e o código, comparados com valores fixos) | só a decisão no caso (`ml.retomadas.estado_rxsync`: `ja_tem`, `ja_saiu`, `ja_pagou`, `ja_voltou`, `seguir`, `sem_resposta` ou `erro`); nunca a resposta |
 
 - **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
-  clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441).
+  clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441). Desde a DEC-530, a seção
+  3.27 pergunta também nesses, por outra porta.
 - **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, as etapas "No ar", "Aguardando dados"
   e "Em implantação" (já contratou) e "Cancelada" e "Dados apagados" (já saiu); na cobrança, a "em_dia"; na
   queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). As outras etapas (Em teste,
-  Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à IA, à
-  conversa nem ao Jean, e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
+  Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à
+  conversa nem ao Jean (à IA, só a frase nossa da seção 3.27), e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
 - **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
   pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
   o nome da clínica.
@@ -1905,3 +1906,51 @@ flowchart TD
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
 programa de indicação são confirmadas com o Jean no PR 17c.
+
+### 3.27 A situação da clínica antes de toda iniciativa dela (DEC-530)
+
+Antes de toda retomada, caso de clínica, check-in, retorno, lembrete e rodada com um contato da RXSync, ela pergunta como a
+clínica está **agora**, e a mensagem não diz o que a situação desmente. Usa a porta da seção 3.22. Trava 162.
+
+```mermaid
+flowchart TD
+  A[a iniciativa vence: a vez da retomada, o caso, o check-in ou o retorno] --> C{o contato tem código na RXSync?}
+  C -- não --> D[situação desconhecida]
+  C -- sim --> P[o 97 pergunta, só com o tipo e o código; espera no máximo 15 minutos]
+  P -- respondeu --> S[(a situação numa chave fixa, por 45 minutos)]
+  P -- "404, erro ou 15 minutos" --> D
+  S --> M{a situação desmente o motivo?}
+  M -- sim --> X[o caso ou o retorno para: nada sai]
+  M -- não --> E[ela escreve, sabendo a situação]
+  D --> N[ela escreve sem afirmar nada sobre a situação]
+  E --> F{na hora de sair, a situação ainda vale e o texto não a contraria?}
+  N --> F
+  F -- "passou de 45 minutos" --> P
+  F -- "não, e a IA escreveu" --> Y[sai da fila]
+  F -- "não, e o Jean aprovou a rodada" --> R[fica retida, com o aviso e o pode]
+  F -- sim --> G[sai]
+```
+
+| O que entra | O que sai | O que lê | O que grava |
+| --- | --- | --- | --- |
+| a iniciativa vencida, na janela | a pergunta `{tipo, ref}` (`clinica` ou `lead`) | o contato, os códigos que a RXSync mandou para o número e a resposta, comparada com valores fixos | a chave da situação, o WhatsApp conectado, a cobrança em dia e o uso (sim ou não); nunca a resposta |
+
+| O motivo da mensagem | Para quando a RXSync diz que |
+| --- | --- |
+| o cadastro parado | já há conta em teste, em implantação, no ar, suspensa ou encerrada, ou o cadastro foi concluído |
+| a demonstração e o mini teste | já há conta, só na 2ª e na 3ª vez; a primeira sempre sai |
+| as boas-vindas | o teste venceu, ou a conta está suspensa ou encerrada |
+| a implantação parada | a clínica passou da etapa do aviso; a do WhatsApp por conectar, quando ele conectou |
+| o teste acabando | já contratou ou já saiu; com o teste vencido, a mensagem segue, sem dizer que ele está acabando |
+| o WhatsApp que caiu | ele voltou, ou a clínica saiu |
+| o check-in do 3º e do 30º dia | falta algo do cadastro, o teste venceu, ou a conta está suspensa ou encerrada |
+| parou de usar | houve mensagem nos últimos 14 dias, ou a clínica saiu |
+| a cobrança | está em dia |
+| o retorno do CRM | já contratou ou já saiu, menos o retorno que a própria pessoa pediu |
+
+- **Desconhecida ou velha:** nenhuma frase sobre o cadastro, o teste, a conexão, o plano ou o cancelamento. O aviso da própria
+  RXSync com menos de 2 horas vale como de agora.
+- **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
+- **O check-in que para** não volta sozinho quando a conta volta.
+- **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou ficar retida.
+
