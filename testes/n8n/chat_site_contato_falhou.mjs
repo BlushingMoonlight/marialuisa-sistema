@@ -81,6 +81,13 @@ caso('o banco que cai, ou recusa, na "Gravar o contato" também abre a falha', (
   assert.equal(caiu.respondeu, 'Responder (fala)'); assert.equal(caiu.sinal, null); assert.equal(caiu.alerta?.texto, 'chat_site_contato_banco');
   assert.equal(rodar(normal(email, { 'Gravar o contato': { k: { resultado: 'erro', campo: 'evento' } } })).alerta?.texto, 'chat_site_contato_evento');
 });
+caso('o contato e a IA que falham na mesma mensagem: o contato avisa primeiro, e a falha só da IA continua avisando (DEC-540)', () => {
+  for (const cai of ['Montar o contato', 'Gravar o contato']) {
+    const r = rodar(normal(email, { [cai]: new Error('x'), 'Perguntar à IA (06)': new Error('x') }));
+    assert.equal(r.respondeu, 'Responder (IA fora do ar)'); assert.equal(r.alerta?.nome, 'Parar com alerta (contato)', cai); assert.equal(r.sinal, null);
+  }
+  assert.equal(rodar(normal(email, { 'Perguntar à IA (06)': new Error('x') })).alerta?.nome, 'Parar com alerta (IA)');
+});
 caso('a frase fixa do "não me chamem" grava a resposta sem a IA, e não prova a falha da IA', () => {
   const fixa = rodar(normal(null, { 'Ler o histórico': { h: [], parar: 'parar' } })).sinal, ia = rodar(normal(null)).sinal;
   assert.ok(fixa.includes('Gravar a resposta') && !fixa.includes('Perguntar à IA (06)'));

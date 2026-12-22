@@ -45,7 +45,10 @@ BEGIN
   ASSERT ml.rota_do_aviso('falha_continua', det || ' 12 vezes, no nó Gravar o contato') = c_reg, 'a que perde lead repetiu';
   -- Com o alarme aberto, a falha nova que pode ter perdido um lead avisa sempre: quem não repete é a ml.registrar_falha.
   ASSERT ml.rota_do_aviso('falha', det || ' no nó Gravar o contato') = c_dois, 'a falha nova de lead se calou com o alarme aberto';
-  ASSERT ml.rota_do_aviso('falha_voltou', det) = c_dois, 'a volta da do chat';
+  -- Desde a DEC-540, a que perde lead tem o alarme do nó dela, e a volta de uma não fecha a outra.
+  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Gravar o contato') = c_dois, 'a volta da do chat';
+  ASSERT EXISTS (SELECT 1 FROM ml.alarmes WHERE chave = ml.chave_da_falha(det || ' no nó Avisar o teto') AND voltou_em IS NULL), 'a volta fechou a técnica';
+  ASSERT ml.rota_do_aviso('falha_voltou', det || ' no nó Avisar o teto') = c_dois, 'a volta da técnica do chat';
   ASSERT ml.rota_do_aviso('ia_claude_falhou', '') = c_reg, 'o erro isolado do Claude';
   -- O plano e a análise que falharam: só o registro, e gravados.
   ASSERT ml.rota_do_aviso('plano', 'plano 3 semana 5 falhou (sem_resposta)') = c_reg, 'o plano que falhou';

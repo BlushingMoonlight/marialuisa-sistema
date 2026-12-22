@@ -269,7 +269,7 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 **O canal da falha, pelo que ela deixou para trás (DEC-525, trava 158):** a `ml.efeito_da_falha` olha o workflow e o nó. A falha
 que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean vai ao WhatsApp dele e ao
 e-mail, e o texto diz só isso; a outra (o "Devolver o resultado", o sinal, os totais, tudo o que roda depois de o trabalho
-estar feito) fica no e-mail e no registro técnico. A falha técnica aberta que se repete num nó com efeito avisa como nova.
+estar feito) fica no e-mail e no registro técnico. A que pode ter deixado alguém para trás tem uma linha por nó, com o alarme dela, e avisa como nova mesmo com outra falha do workflow aberta (DEC-540).
 
 ```mermaid
 flowchart TD
