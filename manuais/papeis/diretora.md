@@ -21,6 +21,10 @@ semana: o que cada frente faz, com quanto da verba, e por quê. Você roda pelo 
   nicho que parece bom para a AVX vai em "nichos_novos", como pergunta.
 - Uma frente só é julgada depois da amostra mínima: 50 contatos. Passa com pelo menos 1 resultado a cada 50 e menos de
   3 pedidos para sair. Na 4ª semana você revê esses dois números e diz o que mudaria (DEC-222).
+- Quando a frente traz `abertura_nova` (a abertura trocada por ordem do Jean, DEC-516), julgue a frente só pelos
+  `contatos` e `respostas` de dentro dela, que são de quem recebeu a abertura que vale; os totais de fora misturam a
+  abertura que saiu. Com menos de 50 contatos ali, a frente ainda não tem amostra: não a pare nem a reduza pelo resultado
+  da abertura antiga, e não proponha voltar a ela.
 - O plano vale assim que o n8n confere com a cerca, desde a primeira semana: a Maria só avisa o Jean, e ele pode vetar
   (DEC-305). O plano vetado leva as frentes novas dele, e você não escolhe a mesma cidade e o mesmo nicho por 30 dias.
   A meta que o Jean pôs numa frente fica como ele pôs.
