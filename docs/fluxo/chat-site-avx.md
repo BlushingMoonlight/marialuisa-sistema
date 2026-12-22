@@ -47,7 +47,7 @@ Desligado, o 98 responde só `desligado`, sem chamar a IA nem gravar; o site esc
 **Antes de mostrar a entrada da conversa, o site pergunta se a conversa está no ar (DEC-541):** uma vez por visita, só com
 `{ modo: "estado" }` e o cabeçalho de origem, sem nada da pessoa. O 98 responde `ligado`, `desligado` ou `limite`, com as
 mesmas condições de uma conversa nova (o `avx.chat_site`, o `avx.conhecimento`, o manual, o limite por endereço, o do dia e
-a verba), e só lê: nada grava, nada conta, nada chama a IA. A entrada só aparece com o `ligado`; com outra resposta ou
+a verba), e se o mordomo da demonstração responde (o `avx.mordomo_demo`); só lê: nada grava, nada conta, nada chama a IA. A entrada só aparece com o `ligado`; com outra resposta ou
 sem resposta, a pessoa vê o site com o formulário, como sempre.
 
 ```mermaid
@@ -108,7 +108,10 @@ ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração 
 
 **Quem fala com quem:** o modo vem do lugar onde a pessoa está (na demonstração do app, o mordomo; no resto, a Maria),
 na mesma conversa e no mesmo histórico. Pergunta de preço, projeto ou visita feita ao mordomo recebe uma fala curta de
-que é a demonstração e que a Maria, no mesmo chat, ajuda com isso.
+que é a demonstração e que a Maria, no mesmo chat, ajuda com isso. O mordomo não pede contato; se a pessoa escrever um ali, ele
+entra como no chat (seção 3), e o mordomo agradece e diz que a equipe da AVX vai falar com ela, só quando o contato
+foi gravado; se não foi, indica o formulário (DEC-541). **A Maria também só agradece o contato gravado:** com o telefone ou
+o e-mail fora do formato, pede de novo uma vez e, na segunda, indica o formulário; com a gravação que não entrou, o formulário.
 
 **O que vai à IA** (trava 81 e 82): o manual da AVX e o conhecimento da AVX, nunca de outra marca; o histórico como
 texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA: o 98 o tira do
@@ -121,7 +124,7 @@ não sai, e o site recebe só o código. No site, a fala entra só como texto.
 - **Entre páginas:** o site guarda só o id da conversa e as últimas mensagens para redesenhar, na memória da sessão do
   navegador; fechou o site, some. Na volta, conversa nova.
 - **No n8n (a fonte da verdade):** a conversa vive até 6 horas (como o mini teste da RXSync). Sem contato, ela é
-  apagada 24 horas depois da última mensagem. Com contato, ela fica ligada à pessoa na marca AVX, como texto
+  apagada 24 horas depois da última mensagem, na limpeza de hora em hora (em até 25 horas, DEC-547). Com contato, ela fica ligada à pessoa na marca AVX, como texto
   de terceiro, e segue o prazo de guarda de sempre (DEC-456); onde e como, na seção 4.1 (DEC-504, construída pela
   DEC-506, `sql/255`).
 - **O "esquecer" e o "pare"** valem como em qualquer conversa da marca, a partir do contato.
@@ -195,8 +198,8 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
   "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
-- **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem a fala ao
-  mordomo; 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
+- **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem, na demonstração, a ordem para a casa
+  de exemplo ("pare", "não ligue"): ali, só é lida a mensagem que fala de contato (DEC-548); 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
   reconhece e fala da pessoa sempre segura. Vale mesmo com o limite ou a verba do chat estourados: a mensagem não entra e
   a IA não é chamada, mas o que ela disse fica anotado.
 
@@ -242,7 +245,7 @@ que a mesma pessoa seja contato da RXSync ou da secretária.
 - O CRM (a etapa, o "conversando", os 6 meses da última conversa) conta como hoje: o evento do contato conta como o
   envio pelo site; as mensagens do site não contam como conversa.
 - O resumo do dia lê a `ml.chat_site_dia`, só números por dia: guardar a conversa não muda a conta. Os limites do chat
-  (8 conversas por endereço, 3 por contato, 300 no dia) seguem contados em 24 horas, e os hashes saem nesse prazo.
+  (8 conversas por endereço, 3 por contato, 300 no dia) seguem contados em 24 horas, e os hashes saem nesse prazo, na mesma limpeza.
 - A verba: o bloco do site vai no mesmo pedido do 21, dentro do teto de sempre (trava 62).
 
 **Sem contato** (como hoje): a conversa inteira sai 24 horas depois da última mensagem; nada é guardado e nada vai ao
