@@ -647,7 +647,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 125 | A falha de um workflow se resolve com 3 sucessos seguidos do caminho dela ou, desde a DEC-538, com 1 sucesso dele e 24 horas sem se repetir; a que pode ter (…) | banco, n8n, Git |
 | 126 | A empresa sozinha: no máximo 15 abordagens novas por dia, 5 por horário, só nos dias úteis, contadas pelo banco antes de cada primeira mensagem e repartidas (…) | banco |
 | 127 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê, e a resposta do Jean sai com as palavras dele: a mensagem que ficou sem resposta vira um aviso ao (…) | banco |
-| 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme por e-mail ao Jean, uma vez por corte, venha o corte de (…) | banco, n8n |
+| 128 | O alarme do teto de verba nunca se perde: o corte da IA pelo teto do dia ou do mês sempre vira o alarme ao Jean, por e-mail e WhatsApp, uma vez por corte (…) | banco, n8n |
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
 | 131 | A vez da frente na cota não prende o horário: a frente da vez que não consegue mandar perde a vez para a outra no mesmo horário, e também a que espera o ritmo (…) | banco |

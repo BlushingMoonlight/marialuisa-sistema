@@ -23,7 +23,7 @@ o detalhe; quando e se o Jean roda os testes é da lista dele, a saas-standards#
   sem aprovar antes, hoje das 8h às 22h") cujo **único contato é o segundo número**, com a origem "indicação do Jean"
   e a base legal "teste do próprio Jean". Aprove o comando no app.
 - **Onde conferir:** no Projeto ("como estão as coisas?" lê a "Ler estado"; "me mostra a conversa com o fornecedor"
-  lê a "Ler conversa"), no WhatsApp do Jean (os avisos do negócio), no e-mail dele (os alarmes do sistema, DEC-300) e no GitHub (as Actions).
+  lê a "Ler conversa"), no WhatsApp do Jean (os avisos do negócio), no e-mail e no WhatsApp dele (os alarmes do sistema, DEC-536) e no GitHub (as Actions).
 
 Os números aqui: **o principal** é o WhatsApp do Jean; **o segundo** e **o terceiro** são os que fazem os fornecedores;
 **o dela** é o número da BR DID.
