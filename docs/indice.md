@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (520)
+## Decisões (521)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
+| DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean | sql/301; trava 59, 147; workflow 30, 98 |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
 | DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada | sql/298; trava 104, 159; workflow 21 |
 | DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |

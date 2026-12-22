@@ -54,7 +54,9 @@ async function ipDaMaquina() {
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const base = (process.env.N8N_URL || '').replace(/\/+$/, '');
-  if (!base) { console.log('::error title=Conexão::Falta o segredo N8N_URL no GitHub (Settings › Secrets and variables › Actions).'); process.exit(1); }
+  // Sem o segredo, ou com ele torto, não é falha de conexão: o trabalho roda, para na conferência dos segredos e fica vermelho ali, e o
+  // 34 avisa no prazo comum.
+  if (!URL.canParse(base)) { console.log('::warning title=Conexão::O segredo N8N_URL falta ou não é um endereço (Settings › Secrets and variables › Actions).'); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'conectou=sim\n'); process.exit(0); }
   const r = await testar(base + '/healthz');
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `conectou=${r.conectou ? 'sim' : 'nao'}\n`);
   if (r.conectou) { console.log('Esta máquina se conecta ao n8n.'); process.exit(0); }
