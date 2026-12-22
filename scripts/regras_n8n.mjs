@@ -57,6 +57,8 @@ export const CREDENCIAL_MELHORIAS = 'Token das melhorias (GitHub)';
 export const PR_RESPOSTAS = '99 - API - PR das respostas oficiais';
 export const CREDENCIAL_RESPOSTAS = 'Token das respostas oficiais (GitHub)';
 export const RODADAS_DO_34 = 'https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100';
+// Os passos de uma rodada que falhou, para saber se foi só a conexão (DEC-556).
+export const PASSOS_DO_34 = '=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs/{{ $json.id }}/jobs?per_page=50';
 export const REPO_RESPOSTAS = "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}";
 const RAMO_99 = "'maria/resposta-oficial-' + $('Conferir o pedido').first().json.id + '-' + $('Conferir o pedido').first().json.acao";
 const ID_99 = "{{ $('Conferir o pedido').first().json.id }}", ARQUIVO_99 = '/contents/maria/conhecimento.md', MONTADO_99 = "$('Montar o arquivo').first().json";
@@ -150,10 +152,10 @@ export function perigos(w) {
       if (n.type !== 'n8n-nodes-base.httpRequest' || !pedidoDo99(p))
         out.push(`o nó "${n.name}" do 99 faz ao GitHub um pedido fora dos fixos (o método, o endereço e o corpo; o ramo sempre maria/; trava 79)`);
     } else if (/api\.github\.com/i.test(txt) && n.type !== 'n8n-nodes-base.stickyNote') {
-      // O 34 (DEC-536, trava 167): só ler a lista pública das rodadas deste repositório, sem token nenhum.
+      // O 34 (DEC-536, trava 167): só ler a lista pública das rodadas deste repositório e os passos delas, sem token nenhum.
       if (num === 34) {
         const p = n.parameters || {};
-        if (n.type !== 'n8n-nodes-base.httpRequest' || String(p.method || 'GET') !== 'GET' || p.url !== RODADAS_DO_34 || Object.keys(n.credentials || {}).length || (p.authentication && p.authentication !== 'none') || p.sendBody || p.sendHeaders)
+        if (n.type !== 'n8n-nodes-base.httpRequest' || String(p.method || 'GET') !== 'GET' || ![RODADAS_DO_34, PASSOS_DO_34].includes(p.url) || Object.keys(n.credentials || {}).length || (p.authentication && p.authentication !== 'none') || p.sendBody || p.sendHeaders)
           out.push(`o nó "${n.name}" do 34 faz ao GitHub um pedido fora da leitura das rodadas, ou com credencial (trava 167)`);
       } else if (num !== 85) out.push(`o nó "${n.name}" chama o GitHub fora do 34, do 85 e do 99 (travas 79, 86 e 167)`);
       else if (n.type !== 'n8n-nodes-base.httpRequest' || !/^=?https:\/\/api\.github\.com\/repos\/BlushingMoonlight\/marialuisa-sistema\/issues(\/\{\{ \$json\.(issue|pr) \}\}\/(comments|labels))?$/.test(String((n.parameters || {}).url || ''))

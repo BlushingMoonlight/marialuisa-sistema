@@ -12,8 +12,8 @@
         -240
       ],
       "parameters": {
-        "content": "## Vigiar as rotinas do GitHub (34)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou sozinha em 45 minutos (o vigia e a conferência do ar, só com 2 falhas seguidas; a publicação, só sem outra na fila, rodando ou verde depois) vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
-        "height": 360,
+        "content": "## Vigiar as rotinas do GitHub (34)\n\nDe meia em meia hora, lê a lista pública das últimas rodadas das Actions deste repositório na main (só GET, sem token) e vê quatro: a cópia do n8n (backup), a publicação (publicar), o vigia (vigiar) e a conferência do ar (no-ar). A que falhou e não voltou a funcionar em 45 minutos (o vigia e a conferência do ar, só com 2 falhas seguidas; a publicação, só sem outra na fila, rodando ou verde depois) vira um alarme pelo 30, uma vez, por e-mail e WhatsApp, e outro quando volta (ml.vigiar_acoes, DEC-536, trava 167). O GitHub continua mandando o e-mail dele.\n\nDas que falharam, lê também os passos: a que só não conseguiu se conectar ao n8n, nas 4 máquinas do GitHub (o passo \"Testar a conexão com o n8n\"), não pede ação do Jean e só avisa se durar 2 horas (a cópia, 26 horas), com o texto próprio (DEC-556).\n\nSe o GitHub não responder, nada acontece: a próxima rodada olha de novo. Com o n8n fora do ar, este não roda; quem vê é o no-ar, que manda e-mail pelo GitHub, e o 22 avisa quando o n8n volta.",
+        "height": 460,
         "width": 520
       }
     },
@@ -66,7 +66,73 @@
         0
       ],
       "parameters": {
-        "jsCode": "// De cada rotina, a última rodada que terminou e, se falhou, desde quando falha e quantas seguidas, sem uma boa no meio. A\n// cancelada e a pulada não contam. A publicação com outra na fila ou rodando espera a próxima vez: a de agora cobre a que falhou. Só o nome do arquivo, o resultado e a hora passam daqui (o título do commit e o autor, nunca). Sem resposta do\n// GitHub, a lista vai vazia, e o banco não avisa nada.\nconst j = $input.first().json || {};\nconst daMain = (Array.isArray(j.workflow_runs) ? j.workflow_runs : []).filter(r => r && r.head_branch === 'main');\nconst rodadas = daMain.filter(r => ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));\nconst acoes = [];\nfor (const nome of ['backup', 'publicar', 'vigiar', 'no-ar']) {\n  const dela = r => String(r.path || '').split('@')[0] === '.github/workflows/' + nome + '.yml';\n  if (nome === 'publicar' && daMain.some(r => dela(r) && r.status !== 'completed')) continue;\n  const suas = rodadas.filter(dela)\n    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));\n  if (!suas.length) continue;\n  let desde = '', seguidas = 0;\n  for (const r of suas) { if (r.conclusion === 'success') break; desde = String(r.updated_at || ''); seguidas++; }\n  acoes.push({ nome, ok: !desde, desde, seguidas });\n}\nreturn [{ json: { acoes: JSON.stringify(acoes) } }];\n"
+        "jsCode": "// De cada rotina, a última rodada que terminou e, se falhou, desde quando falha e quantas seguidas, sem uma boa no meio. A\n// cancelada e a pulada não contam. A publicação com outra na fila ou rodando espera a próxima vez: a de agora cobre a que falhou. Só o nome do arquivo, o resultado e a hora passam daqui (o título do commit e o autor, nunca). Sem resposta do\n// GitHub, a lista vai vazia, e o banco não avisa nada.\nconst j = $input.first().json || {};\nconst daMain = (Array.isArray(j.workflow_runs) ? j.workflow_runs : []).filter(r => r && r.head_branch === 'main');\nconst rodadas = daMain.filter(r => ['success', 'failure', 'timed_out', 'startup_failure'].includes(r.conclusion));\nconst acoes = [], olhar = [];\nfor (const nome of ['backup', 'publicar', 'vigiar', 'no-ar']) {\n  const dela = r => String(r.path || '').split('@')[0] === '.github/workflows/' + nome + '.yml';\n  if (nome === 'publicar' && daMain.some(r => dela(r) && r.status !== 'completed')) continue;\n  const suas = rodadas.filter(dela)\n    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));\n  if (!suas.length) continue;\n  let desde = '', seguidas = 0; const rodadasRuins = [];\n  for (const r of suas) { if (r.conclusion === 'success') break; desde = String(r.updated_at || ''); seguidas++; if (Number.isSafeInteger(r.id) && r.id > 0) rodadasRuins.push(r.id); }\n  // Os passos das ruins, até 8 por rotina, dizem se foi só a conexão (DEC-556); com mais do que isso, vale o critério comum.\n  if (seguidas <= 8 && rodadasRuins.length === seguidas) olhar.push(...rodadasRuins);\n  acoes.push({ nome, ok: !desde, desde, seguidas, ...(desde ? { ruins: rodadasRuins } : {}) });\n}\n// Um item por rodada ruim, para o pedido dos passos; sem nenhuma, um item só, sem o id.\nreturn (olhar.length ? olhar : ['']).map(id => ({ json: { acoes: JSON.stringify(acoes), id } }));\n"
+      }
+    },
+    {
+      "id": "2fc5ebf6-d729-5b55-8beb-a445396d9ef1",
+      "name": "Alguma falhou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6cfef258-49a5-51fd-a3b7-9cc496d422a9",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8c8360a4-f5fa-5a7d-beab-c39219394824",
+      "name": "Ler os passos das que falharam",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -120
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs/{{ $json.id }}/jobs?per_page=50",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "a16da899-02d1-5844-aaab-2c1cdc3e287f",
+      "name": "Marcar as só de conexão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A rodada que falhou só pela conexão: todo job que falhou parou no passo \"Testar a conexão com o n8n\", antes de fazer\n// qualquer coisa (DEC-556). A rotina só leva a marca se todas as falhas seguidas dela foram assim; sem a resposta do GitHub, ou\n// na dúvida, fica sem a marca, e vale o critério comum. Só a marca passa daqui.\nconst acoes = JSON.parse($('Separar as quatro rotinas').first().json.acoes);\nconst PASSO = 'Testar a conexão com o n8n';\nconst soConexao = new Set();\nfor (const { json } of $input.all()) {\n  const jobs = json && Array.isArray(json.jobs) ? json.jobs : [];\n  const ruins = jobs.filter(j => !['success', 'skipped', 'neutral'].includes(j.conclusion));\n  if (ruins.length && ruins.every(j => j.conclusion === 'failure' && (j.steps || []).some(p => p.name === PASSO && p.conclusion === 'failure'))) soConexao.add(ruins[0].run_id);\n}\nreturn [{ json: { acoes: JSON.stringify(acoes.map(({ ruins, ...a }) => (ruins ? { ...a, conexao: a.seguidas === ruins.length && ruins.every(id => soConexao.has(id)) } : a))) } }];\n"
       }
     },
     {
@@ -76,12 +142,12 @@
       "typeVersion": 2.6,
       "alwaysOutputData": true,
       "position": [
-        720,
+        1440,
         0
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A que falhou e não voltou sozinha, e a que voltou depois de avisada (DEC-536, trava 167).\nSELECT evento, detalhe FROM ml.vigiar_acoes(NULLIF($1::text, '')::jsonb);",
+        "query": "-- A que falhou e não voltou a funcionar, e a que voltou depois de avisada (DEC-536, DEC-556, trava 167).\nSELECT evento, detalhe FROM ml.vigiar_acoes(NULLIF($1::text, '')::jsonb);",
         "options": {
           "queryReplacement": "={{ [ $json.acoes ] }}"
         }
@@ -99,7 +165,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
+        1680,
         0
       ],
       "parameters": {
@@ -134,7 +200,7 @@
       "typeVersion": 1.2,
       "alwaysOutputData": true,
       "position": [
-        1200,
+        1920,
         -20
       ],
       "parameters": {
@@ -199,14 +265,14 @@
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
-        1440,
+        2160,
         0
       ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(34::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler as rodadas\",\"Separar as quatro rotinas\",\"Ver o que avisar\",\"Algum aviso?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler as rodadas\",\"Separar as quatro rotinas\",\"Alguma falhou?\",\"Ler os passos das que falharam\",\"Marcar as só de conexão\",\"Ver o que avisar\",\"Algum aviso?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -244,7 +310,7 @@
       "main": [
         [
           {
-            "node": "Ver o que avisar",
+            "node": "Alguma falhou?",
             "type": "main",
             "index": 0
           }
@@ -285,6 +351,46 @@
         [
           {
             "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alguma falhou?": {
+      "main": [
+        [
+          {
+            "node": "Ler os passos das que falharam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar as só de conexão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os passos das que falharam": {
+      "main": [
+        [
+          {
+            "node": "Marcar as só de conexão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar as só de conexão": {
+      "main": [
+        [
+          {
+            "node": "Ver o que avisar",
             "type": "main",
             "index": 0
           }
