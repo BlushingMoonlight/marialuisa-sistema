@@ -275,6 +275,8 @@ flowchart TD
   usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar. Na prospecção fria da
   RXSync, não: vale a seção 6.4.
 - **"Número errado" e "é engano"** (DEC-515, trava 150) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
+- **O pedido concreto** (DEC-523, trava 156): quem pede uma tarefa, um período ou um volume é lead, mesmo que o pedido não
+  caiba e mesmo com "se não tiverem, podemos encerrar". Ela diz a verdade, oferece o mais próximo ou leva ao Jean, resumido.
 - **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-515); o número não volta numa
   prospecção do mesmo negócio por 6 meses.
 - **Quem decide, indicado pela empresa** (DEC-196, trava 55): quando a empresa (quase sempre a recepção) diz que quem

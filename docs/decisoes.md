@@ -92,12 +92,47 @@ fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 4. Teste: `testes/banco/273_sem_r
 - **"Estamos satisfeitos com o que usamos" é um não claro**, com a mesma regra da DEC-515: só quando a mensagem inteira é isso.
   Com outras palavras, a IA marca "sem interesse".
 - **A despedida dela conta:** se a Maria escreveu "se um dia quiserem ver outra opção, me chama", um retorno depois a desdiria.
-  Vale só para quem não chegou a interessado, e a etapa não muda.
-- **O que devolve os retornos:** o interesse da pessoa, o "agora não" e o "voltar retornos" do Jean. O que o Jean parou só ele
-  solta.
+  Vale só para quem não chegou a interessado, e a etapa não muda. Não vale para quem pediu para ser chamado depois, nem quando
+  ela mesma promete voltar ("te chamo amanhã").
+- **O que devolve os retornos:** o interesse da pessoa, o pedido dela para ser chamada num dia e o "voltar retornos" do Jean. O
+  que o Jean parou só ele solta. A volta que o servidor viu e a IA ainda não leu (DEC-523) espera a leitura.
+- **"Me chama em janeiro", depois do "não":** o perdido que ela marcou vira "agora não", com a data, e o retorno sai nela. O
+  lead continua lead (DEC-104), com o retorno na data. O perdido do Jean fica. O "agora não" sem data não marca nada.
 - **O que não muda:** o caso de clínica cliente (o WhatsApp que caiu, a cobrança), que não é retorno de venda, a resposta a quem
   escreve e o recado do Jean. A ficha que a pessoa preenche no site depois do "não" é ela agindo de novo, e a retomada vale.
-- **No Merge:** para o que já estava marcado, pela regra, sem mandar nada. A relação que o Jean marcou à mão fica como está.
+- **No Merge:** para o que já estava marcado, pela regra, sem mandar nada. Ficam a relação que o Jean marcou à mão, os retornos
+  que ele mandou voltar depois do "não" e a retomada do que a pessoa fez no site depois dele, pela comparação das datas.
+
+## DEC-523 — O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead
+
+22/12/2026. Pedido do Jean, de um caso visto em produção. Travado (as travas). `sql/272`; o 21, o 24 e o 30; travas 42 e 156; o fluxo:
+[`fluxo/crm.md`](fluxo/crm.md) (seção 2) e [`fluxo/negocios.md`](fluxo/negocios.md) (seções 3.17 e 3.26). Testes:
+`testes/banco/272_lead_com_necessidade_e_preco_aprovado.sql`, `testes/n8n/pedido_concreto.mjs` e os casos "pedido concreto" e
+"volta com interesse" do ensaio da Maria. **Muda em parte a DEC-515** (o "sem interesse" que a IA marca).
+
+- **O pedido concreto:** quem conta uma tarefa, um período ou um volume é lead, mesmo que o pedido não caiba no que existe e
+  mesmo com "se não tiverem, podemos encerrar". Ela diz a verdade do que não há e oferece o mais próximo com um fato do
+  conhecimento, ou diz que vê com a equipe. No servidor: o "sem interesse" da IA vira a pergunta ao Jean, com a necessidade
+  resumida (só pedaços do que a pessoa escreveu), e a relação fica em lead; a resposta que só se despede é a falha dura
+  `encerra_com_necessidade` do 24, e ela escreve outra. O "não" claro da pessoa continua encerrando.
+- **O preço aprovado:** o valor fora da tabela, numa frase de oferta ("fica R$ 210", e não "uma secretária custa uns R$ 3.000"), que sai num recado do Jean, ou numa mensagem que ele escreveu ou liberou, fica em
+  `ml.precos_aprovados`, só para aquele contato: o valor, o que inclui (o texto do recado, lido da mensagem, sem cópia) e a
+  validade: a data, o dia da semana, "por 7 dias", "esta semana" e os parecidos. O prazo que o servidor não lê fica "a
+  confirmar": o preço vale só 60 dias, e ela vê com a equipe antes de dizer que ainda vale. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
+  e entre as 10 últimas mensagens dele. O vencido não autoriza mais. A nota do CRM continua fora do que a IA lê. Na AVX, nada
+  muda: nenhum valor por escrito.
+- **Quem volta:** a mudança para lead passa a ser do servidor, na chegada da mensagem (o gatilho `crm_volta`), com a conversa
+  segurada, o contato pausado ou a missão parada. **A causa:** a etapa só mudava quando a IA marcava "interessado" ou "lead". O
+  "respondeu" e o "precisa do Jean" não mexem no CRM, e com a conversa segurada o 21 para antes da IA. O interesse que a IA
+  marca também traz de volta, agora a lead, mesmo com o contato em "precisa do Jean".
+- **O perdido que o Jean marcou fica** (DEC-185): ele só é avisado, uma vez por semana. A volta do perdido dela também vira aviso,
+  uma vez; com a conversa segurada, o aviso é o de quem ficou sem resposta.
+- **Na dúvida, a IA decide:** o servidor só move com a pergunta de preço, o pedido concreto ou o interesse sem ressalva. A
+  cortesia, a recusa com elogio ("interessante, mas já temos"), quem vai com outra empresa e a saudação pronta não movem ninguém.
+- **A volta se desfaz inteira** se a IA, lendo a mesma mensagem, marcar "sem interesse": a etapa, o motivo, o bloqueio dos 6
+  meses e os retornos ficam como estavam, sem aviso. Até ela ler, o bloqueio e os retornos parados não mudam, e a volta não
+  marca retorno sozinha.
+- **No Merge:** nenhum contato muda; só os preços dos recados que já saíram são gravados, pela mesma regra.
 
 ## DEC-522 — O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia
 
