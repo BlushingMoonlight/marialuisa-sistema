@@ -94,7 +94,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.comando_criar_missao(NULLIF($1::text, '')::jsonb, NULLIF($2::text, '')::jsonb, $3) AS r;",
+        "query": "-- A mensagem que apresenta a Maria como assistente virtual sai consertada, dita no resultado, ou é recusada (DEC-517, trava 152).\nSELECT ml.criar_missao_pelo_comando(NULLIF($1::text, '')::jsonb, NULLIF($2::text, '')::jsonb, $3) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.briefing, $json.contatos, $json.mensagem ] }}"
         }

@@ -91,19 +91,19 @@ BEGIN
   RETURNING id INTO e1;
   INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, frase, retida_em)
   VALUES (k2, e1, 'perguntar', 'retida', 'Uma resposta que não passou na conferência.', now() - interval '3 hours') RETURNING id INTO esc;
-  n := ml.esperas_das_retidas();
+  n := jsonb_array_length(ml.retidas_para_lembrar());
   ASSERT n = 0, 'a espera saiu para a mensagem automática';
   ASSERT (SELECT espera_em IS NOT NULL FROM ml.escaladas WHERE id = esc), 'a escalada não ficou decidida';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida' AND estado = 'na_fila'), 'a frase de espera foi à fila';
   -- A mesma escalada com a mensagem de uma pessoa: a espera sai (o de sempre).
   UPDATE ml.mensagens SET texto = 'vocês atendem condomínio?' WHERE id = e1;
   UPDATE ml.escaladas SET espera_em = NULL WHERE id = esc;
-  ASSERT ml.esperas_das_retidas() = 1, 'a espera da pessoa não saiu';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 1, 'a espera da pessoa não saiu';
   -- O contato marcado como robô não ganha a espera.
   UPDATE ml.escaladas SET espera_em = NULL WHERE id = esc;
   DELETE FROM ml.mensagens WHERE contato_id = k2 AND direcao = 'saida';
   UPDATE ml.contatos SET so_robo_em = now() WHERE id = k2;
-  ASSERT ml.esperas_das_retidas() = 0, 'a espera saiu ao robô';
+  ASSERT jsonb_array_length(ml.retidas_para_lembrar()) = 0, 'a espera saiu ao robô';
 
   -- ---------- 4. O campo por preencher ----------
   ASSERT ml.tem_marcador('Pode mandar para [e-mail] que eu vejo') AND ml.tem_marcador('O telefone é [número]')

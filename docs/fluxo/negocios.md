@@ -1787,7 +1787,7 @@ flowchart TD
   DEC-424 (na prospecção, os retornos dela para a pessoa param); o estado do contato volta de "respondeu" a
   "contatado" quando nenhuma entrada dele é de pessoa. Ela espera a próxima mensagem da pessoa, que tira a marca
   (DEC-372).
-- **A frase de espera nunca sai para mensagem automática:** a `ml.esperas_das_retidas` pula a escalada retida cuja
+- **A frase de espera nunca sai para mensagem automática:** a `ml.retidas_para_lembrar` (DEC-517) pula a escalada retida cuja
   mensagem é automática (marcada ou com o texto pronto) e a do contato marcado como robô; a escalada fica decidida,
   sem mensagem. Vale também para as escaladas abertas antes do conserto.
 - **Mensagens do Jean:** nenhuma nova; ele deixa de receber o aviso e a escalada dessas mensagens.
@@ -1878,6 +1878,27 @@ flowchart TD
 - **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
 
+### 3.27 O e-mail pelo Projeto (DEC-520)
+
+```mermaid
+flowchart TD
+  A["O Jean pede um e-mail no Projeto"] --> B{"O endereço foi passado pela pessoa ou escrito pelo Jean,<br/>um só, e ela não pediu para parar?"}
+  B -- não --> C["não manda, e diz por quê"]
+  B -- sim --> D["mostra o destinatário, o remetente, o assunto e o texto"]
+  D --> E{"o Jean diz pode?"}
+  E -- "mudou algo" --> D
+  E -- não --> C
+  E -- sim --> F["manda pelo conector do Resend,<br/>com a aprovação do app"]
+  F --> G{"o Resend diz entregue?"}
+  G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
+  G -- não --> I["conta a falha e não repete sem ele"]
+  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+```
+
+- **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
+  que serve a ela no Projeto; a conversa do WhatsApp não a lê.
+- **De quem:** a equipe da marca (o contato@ da RXSync ou o sac@ da AVX). Travas 9 e 25.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
@@ -1890,6 +1911,7 @@ flowchart TD
 | Deixar sair uma mensagem retida | 1 (o "pode" no próprio aviso) ou o `soltar_mensagem` do 12 (DEC-346) |
 | Segurar a conversa de um contato na hora | 1 no Projeto ("segura a conversa com ..."); soltar, o "retomar" ou o `soltar_conversa` do 12, com a aprovação (DEC-323, DEC-346) |
 | Trocar o número | 1 no Projeto, mais conectar o chip |
+| Mandar um e-mail | 2 no Projeto (o pedido e o "pode"), mais a aprovação do app (DEC-520) |
 | Ver os touch points | 1 ("touch points") |
 | Ver o resumo do painel | 1 ("painel", "como tá a empresa" e parecidas; DEC-495, DEC-499), com o `geral.painel_whatsapp` ligado |
 | Ver as respostas oficiais | 1 ("respostas oficiais"; DEC-507) |
