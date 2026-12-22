@@ -15,7 +15,7 @@ DECLARE
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync';
+  UPDATE ml.touch_points SET ligado = true WHERE marca = 'rxsync' AND nome <> 'rxsync.textos_fixos';
   base := jsonb_build_object('versao', 1, 'tipo', 'ficha.iniciada', 'ocorrido_em', agora,
             'origem', jsonb_build_object('canal', 'ficha', 'pagina', '/cadastro'));
 
