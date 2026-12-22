@@ -144,6 +144,11 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
       const sub = (w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflowTrigger');
       // O trabalho já foi feito: a falha passageira ao devolver o resultado tenta de novo, em vez de virar erro (DEC-525).
       if ((w.nodes || []).some(n => n.name === 'Devolver o resultado' && !(n.retryOnFail === true && n.maxTries === 3))) erro(f, 'o "Devolver o resultado" tenta 3 vezes (retryOnFail e maxTries, DEC-525)');
+      // O fim que chama outro workflow devolve o item com o "metadata", e o nó de código recusa devolvê-lo assim: para, e o
+      // resto da rodada não roda (DEC-542, trava 158).
+      const devolve = String((((w.nodes || []).find(n => n.name === 'Devolver o resultado') || {}).parameters || {}).jsCode || '');
+      if ((w.nodes || []).some(n => n.type === 'n8n-nodes-base.executeWorkflow' && devolve.includes(JSON.stringify(n.name))) && !devolve.includes('.all().map(limpo)'))
+        erro(f, 'o "Devolver o resultado" devolve só o dado do item (o .map(limpo), DEC-542): um dos fins chama outro workflow');
       if (sub && !depois.some(o => (o || []).some(x => x.node === 'Devolver o resultado'))) erro(f, `quem é chamado por outro devolve o resultado de antes do sinal ("Devolver o resultado", DEC-405)`);
     }
   }

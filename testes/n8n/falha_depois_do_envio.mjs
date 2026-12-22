@@ -89,4 +89,23 @@ caso('o "Devolver o resultado" tenta 3 vezes em todo workflow chamado, e só lê
   assert.ok(quantos >= 20, 'poucos: ' + quantos);
   for (const [w, x] of [[w22, 'Ler a resposta do envio'], [w22, 'Marcar enviada'], [w22, 'Anotar a falha'], [w25, 'Montar a chamada'], [w25, 'Devolver a falha']]) assert.equal(no(w, x).retryOnFail, true, x);
 });
+caso('o fim que chama outro workflow deixa o "metadata" no item, e o "Devolver o resultado" devolve sem ele (DEC-542)', () => {
+  // A regra do nó de código do n8n (2.40.5, o validateTopLevelKeys): com "json" no item, só estas chaves passam.
+  const ACEITAS = ['json', 'binary', 'pairedItem', 'error', 'index'];
+  let quantos = 0;
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
+    const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8')), d = no(w, 'Devolver o resultado');
+    if (!d) continue;
+    for (const fim of JSON.parse(d.parameters.jsCode.match(/const fins = (\[.*\]);/)[1])) {
+      if (no(w, fim).type !== 'n8n-nodes-base.executeWorkflow') continue;
+      quantos++;
+      const item = { json: { ok: true }, pairedItem: { item: 0 }, metadata: { subExecution: { executionId: '1', workflowId: 'inventado' } } };
+      const $ = nome => ({ isExecuted: nome === fim, all: () => [item] });
+      const saiu = new Function('$', d.parameters.jsCode)($);
+      for (const i of saiu) for (const c of Object.keys(i)) assert.ok(ACEITAS.includes(c), `${w.name}, ${fim}: o n8n recusa "${c}"`);
+      assert.deepEqual(saiu, [{ json: { ok: true }, pairedItem: { item: 0 } }], w.name);
+    }
+  }
+  assert.ok(quantos >= 20, 'poucos: ' + quantos);
+});
 console.log(`A falha depois do envio: ${n} casos certos.`);

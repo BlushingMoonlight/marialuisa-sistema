@@ -270,6 +270,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean vai ao WhatsApp dele e ao
 e-mail, e o texto diz só isso; a outra (o "Devolver o resultado", o sinal, os totais, tudo o que roda depois de o trabalho
 estar feito) fica no e-mail e no registro técnico. A falha técnica aberta que se repete num nó com efeito avisa como nova.
+O "Devolver o resultado" devolve só o dado do item, sem o "metadata" do nó que chama outro workflow: com ele, o n8n para a
+rodada do 22 no meio (DEC-542).
 
 ```mermaid
 flowchart TD
