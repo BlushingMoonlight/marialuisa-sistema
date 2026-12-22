@@ -34,7 +34,7 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
 - **Os negócios falam com ela só pela API dela** (ADR 0014; trava 71): uma chave por negócio, a marca vem da chave;
   faixa 90 a 99 do n8n, **não é MCP**; o código dela nunca vai para os repositórios dos negócios.
 - **Avisos:** o de negócio vai ao WhatsApp do Jean (trava 76); o técnico, ao registro técnico (trava 83); o alarme do
-  sistema, sempre por e-mail.
+  sistema, por e-mail e WhatsApp (trava 167).
 - **Sem tela própria:** o fluxograma conta as mensagens do Jean no lugar dos toques; o painel de TV só mostra os
   totais (trava 70).
 - **Exceção de MCP (ADR 0009):** comandos só na lista fechada (no contexto), pelo `execute_workflow` com aprovação a
