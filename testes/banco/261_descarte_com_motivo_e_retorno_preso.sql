@@ -84,6 +84,22 @@ BEGIN
     retorno_em = now() - interval '5 days' WHERE pessoa_id = pv AND tipo = 'venda_rxsync' RETURNING id INTO rv;
   ASSERT rv IS NOT NULL, 'sem a relação de teste';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rv), 'o teste não reproduz o retorno preso';
+  -- O contato antigo protegido (os cinco estados): a relação não muda de contato e o retorno não sai; o segurado e o
+  -- pausado avisam o Jean.
+  FOR c IN SELECT * FROM (VALUES ('conversa_segurada', 'respondeu'), ('contato_pausado', 'respondeu'), (NULL, 'saiu'),
+                                 (NULL, 'precisa_do_jean'), (NULL, 'quer_fechar')) v(motivo, estado) LOOP
+    UPDATE ml.contatos SET estado = c.estado, segurada_em = CASE WHEN c.motivo = 'conversa_segurada' THEN now() END,
+      pausado_em = CASE WHEN c.motivo = 'contato_pausado' THEN now() END, pausa = CASE WHEN c.motivo = 'contato_pausado' THEN 'escalada' END WHERE id = kv;
+    -- Mudar o estado do contato pode mexer na relação (os gatilhos do CRM): ela volta ao retorno vencido do teste.
+    UPDATE ml.relacoes SET contato_id = kv, etapa = 'interessado', aberta = true, fim = NULL, motivo_perda = NULL, retornos_parados = false, retornos_feitos = 0,
+      retorno_em = now() - interval '5 days' WHERE id = rv;
+    PERFORM ml.religar_relacoes();
+    ASSERT (SELECT contato_id FROM ml.relacoes WHERE id = rv) = kv, 'religou a relação do contato protegido: ' || COALESCE(c.motivo, c.estado);
+    ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rv), 'soltou o retorno do contato protegido: ' || COALESCE(c.motivo, c.estado);
+    ASSERT ml.retorno_preso(rv) IS NOT DISTINCT FROM c.motivo, 'o aviso do protegido: ' || COALESCE(c.motivo, c.estado) || ' / ' || COALESCE(ml.retorno_preso(rv), 'nada');
+  END LOOP;
+  UPDATE ml.contatos SET estado = 'respondeu', segurada_em = NULL, pausado_em = NULL, pausa = NULL WHERE id = kv;
+  UPDATE ml.relacoes SET contato_id = kv, etapa = 'interessado', aberta = true, retornos_feitos = 0, retorno_em = now() - interval '5 days' WHERE id = rv;
   q := ml.religar_relacoes();
   ASSERT q >= 1 AND (SELECT contato_id FROM ml.relacoes WHERE id = rv) = kn, 'a relação ficou no contato antigo';
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rv AND x.acao = 'retorno' AND x.contato_id = kn), 'o retorno continua preso';

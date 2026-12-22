@@ -4,7 +4,7 @@
 --   ml.ler_conversa).
 -- Pode rodar de novo: sim. CREATE OR REPLACE e ADD COLUMN IF NOT EXISTS; a religação só pega a relação parada.
 -- Apaga dado: não. Muda dado de produção: a relação do CRM que ficou no contato de uma missão antiga passa ao contato
---   ativo do mesmo número.
+--   ativo do mesmo número, menos a do contato antigo segurado, pausado, que saiu, que espera o Jean ou que quer fechar.
 --
 -- O que é:
 --   1. A ml.motivo_de_descarte: o que nunca pode sair e por quê, tirado da ml.liberar_envio sem mudar nenhuma regra; e a
@@ -583,6 +583,9 @@ BEGIN
     FROM ml.relacoes r JOIN ml.contatos k ON k.id = r.contato_id
       JOIN ml.contatos a ON a.numero_hmac = k.numero_hmac AND a.ativo AND a.id <> k.id AND a.pessoa_id = r.pessoa_id
     WHERE r.aberta AND NOT k.ativo AND a.estado <> 'saiu' AND a.esquecido_em IS NULL AND a.apagado_em IS NULL
+      -- O contato antigo protegido fica como está: a relação não sai dele para um contato sem a proteção. O segurado e o
+      -- pausado avisam o Jean pela ml.retorno_preso.
+      AND k.segurada_em IS NULL AND k.pausado_em IS NULL AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar')
       AND ml.tipo_do_contato(a.id) = r.tipo
     ORDER BY r.id FOR UPDATE OF r SKIP LOCKED
   LOOP
@@ -593,7 +596,7 @@ BEGIN
   RETURN n;
 END
 $fn$;
-COMMENT ON FUNCTION ml.religar_relacoes() IS 'A relação aberta do CRM que ficou no contato inativo de uma missão antiga passa ao contato ativo do mesmo número, da mesma pessoa e do mesmo negócio, e o retorno segue as regras da missão de agora (DEC-512, trava 52).';
+COMMENT ON FUNCTION ml.religar_relacoes() IS 'A relação aberta do CRM que ficou no contato inativo de uma missão antiga passa ao contato ativo do mesmo número, da mesma pessoa e do mesmo negócio, e o retorno segue as regras da missão de agora; nunca a do contato antigo segurado, pausado, que saiu, que espera o Jean ou que quer fechar (DEC-512, trava 52).';
 REVOKE ALL ON FUNCTION ml.religar_relacoes() FROM PUBLIC;
 
 -- ---------- 6. O retorno preso ----------
@@ -617,7 +620,12 @@ AS $fn$
   FROM ml.relacoes r JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.retornos
     JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
   WHERE r.id = p_relacao AND r.aberta AND r.retorno_em <= now() AND NOT r.retornos_parados
-    AND r.retornos_feitos < ml.retornos_maximos(r.id)
+    AND (r.retornos_feitos < ml.retornos_maximos(r.id)
+         -- O contato antigo segurado ou pausado cuja relação a ml.religar_relacoes não leva ao contato de agora: a missão
+         -- dele acabou (nenhum retorno por ela), mas a pessoa está noutra do mesmo negócio, e o Jean precisa saber.
+         OR (NOT k.ativo AND (k.segurada_em IS NOT NULL OR k.pausado_em IS NOT NULL) AND r.etapa <> 'contatado' AND r.retornos_feitos = 0
+             AND EXISTS (SELECT 1 FROM ml.contatos a WHERE a.numero_hmac = k.numero_hmac AND a.ativo AND a.id <> k.id AND a.pessoa_id = r.pessoa_id
+                           AND a.estado <> 'saiu' AND a.esquecido_em IS NULL AND a.apagado_em IS NULL AND ml.tipo_do_contato(a.id) = r.tipo)))
     AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)

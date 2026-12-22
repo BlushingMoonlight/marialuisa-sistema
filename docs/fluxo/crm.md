@@ -141,7 +141,8 @@ flowchart LR
   valem para todo contato da missão. Os contatos das prospecções de antes entraram de uma vez, pela etapa do estado
   deles.
 - **O retorno segue a pessoa** (DEC-512): se ela saiu de uma missão encerrada para outra do mesmo negócio, a relação do CRM
-  passa ao contato ativo, e o retorno segue a missão de agora.
+  passa ao contato ativo, e o retorno segue a missão de agora. Menos quando o contato antigo está segurado, pausado, saiu,
+  espera o Jean ou quer fechar: aí a relação fica nele, e a proteção continua.
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes: interessado, se já tinha sido;
   senão, conversando.
 - **O cadastro do cliente no sistema do negócio** (o RXSync, a AVX) é do Jean, à mão: ela não toca em outro sistema.

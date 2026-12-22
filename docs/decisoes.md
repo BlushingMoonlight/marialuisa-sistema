@@ -25,7 +25,9 @@ trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `t
   descartada e da retida.
 - **A relação presa:** quando a pessoa saía de uma missão encerrada para outra do mesmo negócio, a relação do CRM ficava
   no contato antigo, e o retorno esperava "a outra conversa" para sempre. Agora ela passa ao contato ativo
-  (`ml.religar_relacoes`, no 61), e o retorno segue as regras da missão de agora.
+  (`ml.religar_relacoes`, no 61), e o retorno segue as regras da missão de agora. A do contato antigo segurado, pausado,
+  que saiu, que espera o Jean ou que quer fechar não muda de contato: a proteção dele continua valendo, e o
+  segurado e o pausado avisam o Jean, como o retorno preso abaixo.
 - **O retorno preso:** o vencido que não pode sair (a conversa segurada ou pausada, quem só pediu a resposta, a missão
   pausada, o número noutra conversa) avisa o Jean uma vez por retorno, na janela padrão, até 5 por rodada. Não avisa o
   que só espera a vez, o parado pelo Jean ou por um robô (DEC-370), quem espera o Jean e quem saiu.
