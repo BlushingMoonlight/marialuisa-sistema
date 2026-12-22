@@ -32,6 +32,13 @@ caso('o 20: o áudio que não deu para ouvir vira um aviso à IA, sem cair', () 
   assert.equal(r.texto, '[áudio que não deu para ouvir]'); assert.equal(r.numeros, '[]');
   assert.match(no(ler('21 - Conversas - Responder'), 'Montar o pedido').parameters.jsCode, /\[áudio que não deu para ouvir\]/);
 });
+caso('o 20: a transcrição pede o gpt-transcribe com languages[], nunca com o language antigo (DEC-509)', () => {
+  const t = no(ler('20 - Conversas - Receber mensagem'), 'Transcrever o áudio');
+  assert.equal(t.parameters.url, 'https://api.openai.com/v1/audio/transcriptions');
+  assert.equal(t.parameters.contentType, 'multipart-form-data');
+  const c = t.parameters.bodyParameters.parameters.map(x => [x.name, x.value ?? x.inputDataFieldName]);
+  assert.deepEqual(c, [['file', 'audio'], ['model', 'gpt-transcribe'], ['languages[]', 'pt']]);
+});
 caso('o 20: a transcrição soma os segundos e o custo no teto (DEC-239), antes de juntar o texto', () => {
   const w = ler('20 - Conversas - Receber mensagem');
   const liga = de => w.connections[de].main[0].map(c => c.node);
