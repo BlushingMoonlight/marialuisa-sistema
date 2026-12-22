@@ -5,20 +5,22 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (490)
+## Decisões (492)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
+| DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
+| DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
 | DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154; workflow 30 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
-| DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste | sql/265; trava 151; workflow 21 |
+| DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
-| DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
+| DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-528) | sql/262; trava 97 |
 | DEC-512 | A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez | sql/261; trava 148 |
 | DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
 | DEC-510 | Qualquer mensagem do Jean derruba o texto que ia a público, e nenhuma ordem se perde | sql/259; trava 79; workflow 17 |
@@ -265,7 +267,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
-| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528) | — |
 | DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
 | DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305, DEC-418) | trava 60; workflow 76; workflow 78 |
 | DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418, DEC-518) | sql/071; trava 60; trava 61; workflow 74 |
@@ -351,7 +353,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-161 | Sai o aviso dos 80% dos créditos do Claude | — |
 | DEC-160 | A OpenAI responde a mensagem que o Claude não conseguiu | sql/037 |
 | DEC-159 | O desconto só por ordem do briefing, sem valor nem faixa (mudou em parte: DEC-174) | trava 3 |
-| DEC-158 | "Manda por e-mail" | trava 32 |
+| DEC-158 | "Manda por e-mail" (mudou em parte: DEC-527) | trava 32 |
 | DEC-157 | A frase sobre o Jean uma vez, e os dois horários depois do interesse (os horários, ajustados pela DEC-197) (mudou em parte: DEC-319) | — |
 | DEC-156 | O registro formal no acabamento do tom | — |
 | DEC-155 | O joinha é o sim fraco | — |
@@ -500,7 +502,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (155)
+## Travas (156)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -659,3 +661,4 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
+| 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |

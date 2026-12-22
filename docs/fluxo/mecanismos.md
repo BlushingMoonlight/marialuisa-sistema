@@ -314,7 +314,8 @@ flowchart TD
 - **O resumo:** o geral (o parar tudo, o número no ar, a IA); as missões abertas, com a contagem dos contatos; as
   escaladas (as 20 mais novas e o total); os lotes esperando, também os de missão encerrada, com o estado dela; os leads
   novos dos últimos 7 dias; as falhas abertas; o gasto da IA (hoje, no mês, os tetos e a parte da empresa de agentes);
-  e os 20 últimos comandos, com o resultado, como no completo. Num estado de teste com 300 contatos, cerca de 3 mil caracteres.
+  as promessas em aberto, com o total e as vencidas (no completo, todas; DEC-527, `sql/276`); e os 20 últimos comandos, com
+  o resultado, como no completo. Num estado de teste com 300 contatos, cerca de 3 mil caracteres.
 - **Mensagens do Jean:** nenhuma nova; a pergunta de sempre.
 - **Travas:** só leitura, sem telefone inteiro, e o `ml_leitura` só roda a `ml.ler_estado_do_projeto`, nunca as partes
   por fora (trava 9); o sinal da Supervisora, a frase da pessoa e a mensagem retida (que a Maria escreveu) vão marcados

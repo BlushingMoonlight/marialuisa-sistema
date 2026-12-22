@@ -13,7 +13,7 @@
         -300
       ],
       "parameters": {
-        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"), porque a IA não rebaixa um lead. Na prospecção encerrada, a missão só responde: nenhum retorno, a relação fecha depois da janela de silêncio, sem esperar a data de um retorno que não vem mais, e o aviso diz que a missão acabou (DEC-434, DEC-437).\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO retorno vencido que não pode sair (a conversa segurada ou pausada, quem só pediu a resposta, a missão pausada, o número noutra conversa) avisa o Jean uma vez, com o motivo (ml.retornos_presos_a_avisar, DEC-512, trava 148).\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.\n\n4. **A retomada** (DEC-260, seção 7.6, trava 75): ml.retomadas_a_fazer(5) primeiro para a retomada que deve parar (a resposta, a ficha concluída, a reunião, o \"pare\", o prazo de 5 dias, o touch point desligado); com o <marca>.retomada ligado, traz o aviso do começo, que o 30 manda ao Jean na hora (\"retomada\", com o primeiro nome e o final do número), e os contatos que podem sair agora (até 3 em 5 dias, na janela da missão e do contato, sem nada dele na fila), que o 21 escreve no modo \"retomada\". Nada com o \"parar tudo\" ou o número fora.\n",
+        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"), porque a IA não rebaixa um lead. Na prospecção encerrada, a missão só responde: nenhum retorno, a relação fecha depois da janela de silêncio, sem esperar a data de um retorno que não vem mais, e o aviso diz que a missão acabou (DEC-434, DEC-437).\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO retorno vencido que não pode sair (a conversa segurada ou pausada, quem só pediu a resposta, a missão pausada, o número noutra conversa) avisa o Jean uma vez, com o motivo (ml.retornos_presos_a_avisar, DEC-512, trava 148).\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.\n\n4. **A retomada** (DEC-260, seção 7.6, trava 75): ml.retomadas_a_fazer(5) primeiro para a retomada que deve parar (a resposta, a ficha concluída, a reunião, o \"pare\", o prazo de 5 dias, o touch point desligado); com o <marca>.retomada ligado, traz o aviso do começo, que o 30 manda ao Jean na hora (\"retomada\", com o primeiro nome e o final do número), e os contatos que podem sair agora (até 3 em 5 dias, na janela da missão e do contato, sem nada dele na fila), que o 21 escreve no modo \"retomada\". Nada com o \"parar tudo\" ou o número fora.\n\n**As promessas (DEC-527, trava 160):** o \"Quais promessas\", o último caminho, para uma falha dele não parar os retornos, traz a ml.promessas_a_avisar: o que ela prometeu a uma pessoa e passou de 1 dia útil, e o pedido por e-mail com o endereço, uma vez cada um, na hora comercial. Vai ao Jean pelo 30.",
         "height": 420,
         "width": 560
       }
@@ -550,6 +550,27 @@
       }
     },
     {
+      "id": "5d0c2a76-6f0b-4c1e-9d27-276527160276",
+      "name": "Quais promessas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O que ela prometeu a uma pessoa (DEC-527, trava 160): o pedido por e-mail, com o endereço, e o prazo que passou, uma vez\n-- cada. Num caminho só dela, o último: se falhar, os retornos e as retomadas já rodaram, e o 01 avisa a falha.\nSELECT a.aviso, a.missao_id::text AS missao_id, a.detalhe FROM ml.promessas_a_avisar() a;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
       "id": "66c5bcfe-ecbf-5686-aab3-5f3b9a07bae0",
       "name": "Anotar que rodou bem",
       "type": "n8n-nodes-base.postgres",
@@ -565,7 +586,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(61::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Fechar os que acabaram\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Quais retornos\",\"Tem retorno?\",\"Escrever o retorno (21)\",\"Quais retomadas\",\"É o aviso?\",\"Avisar o começo\",\"Tem contato?\",\"Escrever a retomada (21)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Fechar os que acabaram\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Quais retornos\",\"Tem retorno?\",\"Escrever o retorno (21)\",\"Quais retomadas\",\"É o aviso?\",\"Avisar o começo\",\"Tem contato?\",\"Escrever a retomada (21)\",\"Quais promessas\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -592,6 +613,11 @@
           },
           {
             "node": "Quais retomadas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais promessas",
             "type": "main",
             "index": 0
           }
@@ -741,6 +767,17 @@
         [
           {
             "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quais promessas": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean?",
             "type": "main",
             "index": 0
           }
