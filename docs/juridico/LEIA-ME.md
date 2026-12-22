@@ -6,7 +6,8 @@ Pesquisadora e o diário de bordo (`docs/fluxo/empresa.md`).
 
 **Os testes das clínicas e da arquitetura foram revistos e aprovados pelo Jean em 09/12/2026, como estavam** (DEC-339).
 Os de design de interiores e de construtoras e incorporadoras (AVX) e a versão `2026-12-v3` do de arquitetura foram
-aprovados pelo Jean em 17/12/2026, como estavam (DEC-464). Um teste novo é proposta do Claude até o Jean conferir e
+aprovados pelo Jean em 17/12/2026, como estavam (DEC-464); os dois primeiros, confirmados em 22/12/2026. A versão que vale de
+cada um está na `ml.testes_li` (DEC-553). Um teste novo é proposta do Claude até o Jean conferir e
 assinar (DEC-218). Nenhum é parecer de advogado.
 
 ## Os documentos
