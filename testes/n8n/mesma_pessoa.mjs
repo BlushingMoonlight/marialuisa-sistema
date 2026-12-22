@@ -140,7 +140,7 @@ caso('o 17: as frases do aviso, a do Jean que conta e o desfazer viram a mesma p
 });
 caso('o 17: o banco decide pelo número do Jean embaralhado, e a resposta só leva os finais', () => {
   const c = w17.connections;
-  assert.ok(c['Ler a ordem'].main[0].some(x => x.node === 'Mesma pessoa?'));
+  assert.ok(c['Seguir com a ordem'].main[0].some(x => x.node === 'Mesma pessoa?'));
   assert.deepEqual(c['Contar a mesma pessoa'].main[0].map(x => x.node), ['Tirar os sinais']);
   const q = no(w17, 'Decidir a mesma pessoa').parameters.query;
   for (const f of ['ml.mesma_pessoa_responder($2', 'ml.mesma_pessoa_desfazer($2', 'ml.mesma_pessoa_jean_conta_frase($2']) assert.ok(q.includes(f), f);
