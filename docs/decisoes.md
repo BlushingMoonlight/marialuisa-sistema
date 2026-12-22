@@ -43,9 +43,10 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
   conhecimento, ou diz que vê com a equipe. No servidor: o "sem interesse" da IA vira a pergunta ao Jean, com a necessidade
   resumida (só pedaços do que a pessoa escreveu), e a relação fica em lead; a resposta que só se despede é a falha dura
   `encerra_com_necessidade` do 24, e ela escreve outra. O "não" claro da pessoa continua encerrando.
-- **O preço aprovado:** o valor fora da tabela que sai num recado do Jean, ou numa mensagem que ele escreveu ou liberou, fica em
+- **O preço aprovado:** o valor fora da tabela, numa frase de oferta ("fica R$ 210", e não "uma secretária custa uns R$ 3.000"), que sai num recado do Jean, ou numa mensagem que ele escreveu ou liberou, fica em
   `ml.precos_aprovados`, só para aquele contato: o valor, o que inclui (o texto do recado, lido da mensagem, sem cópia) e a
-  validade, se ele escreveu "vale até" com a data. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
+  validade: a data, o dia da semana, "por 7 dias", "esta semana" e os parecidos. O prazo que o servidor não lê fica "a
+  confirmar": o preço vale só 60 dias, e ela vê com a equipe antes de dizer que ainda vale. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
   e entre as 10 últimas mensagens dele. O vencido não autoriza mais. A nota do CRM continua fora do que a IA lê. Na AVX, nada
   muda: nenhum valor por escrito.
 - **Quem volta:** a mudança para lead passa a ser do servidor, na chegada da mensagem (o gatilho `crm_volta`), com a conversa
@@ -54,8 +55,12 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
   marca também traz de volta, agora a lead, mesmo com o contato em "precisa do Jean".
 - **O perdido que o Jean marcou fica** (DEC-185): ele só é avisado, uma vez por semana. A volta do perdido dela também vira aviso,
   uma vez; com a conversa segurada, o aviso é o de quem ficou sem resposta.
-- **Na dúvida:** a cortesia, o "não" em qualquer ponto e a resposta automática não trazem ninguém de volta; o que o texto não
-  mostra, a IA decide. Nenhum contato muda no Merge; só os preços dos recados que já saíram são gravados, pela mesma regra.
+- **Na dúvida, a IA decide:** o servidor só move com a pergunta de preço, o pedido concreto ou o interesse sem ressalva. A
+  cortesia, a recusa com elogio ("interessante, mas já temos"), quem vai com outra empresa e a saudação pronta não movem ninguém.
+- **A volta se desfaz inteira** se a IA, lendo a mesma mensagem, marcar "sem interesse": a etapa, o motivo, o bloqueio dos 6
+  meses e os retornos ficam como estavam, sem aviso. Até ela ler, o bloqueio e os retornos parados não mudam, e a volta não
+  marca retorno sozinha.
+- **No Merge:** nenhum contato muda; só os preços dos recados que já saíram são gravados, pela mesma regra.
 
 ## DEC-520 — A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um
 

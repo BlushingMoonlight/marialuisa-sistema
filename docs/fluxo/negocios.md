@@ -1339,7 +1339,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
-| O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
+| O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando, ou que há um prazo a confirmar com a equipe | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
 | A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
 | O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
 | A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`) e o sinal `desdiz`; a reescrita e a primeira depois do recado do Jean seguem sozinhas (DEC-345) | o aviso `correcao`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
@@ -1888,7 +1888,9 @@ flowchart TD
   A["Mensagem da pessoa"] --> B{"Estava perdida, e a mensagem mostra interesse,<br/>pergunta o preço ou faz um pedido?"}
   B -- "sim, perdida por ela" --> C["lead de novo, na chegada,<br/>também com a conversa segurada"]
   B -- "sim, perdida pelo Jean" --> D["fica como está"]
-  C --> J["aviso ao Jean, uma vez"]
+  C --> L{"A IA lê e marca sem interesse?"}
+  L -- sim --> M["a volta se desfaz inteira, sem aviso"]
+  L -- não --> J["aviso ao Jean, uma vez"]
   D --> J
   B -- não --> E{"Tarefa, período ou volume, sem um não claro?"}
   C --> E

@@ -21,6 +21,8 @@ caso('o 21 lê o preço aprovado do contato, e o pedido diz o valor, o que inclu
   assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.precos_para_a_ia\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS precos_aprovados,\n/);
   const c = pedido([{ valores: [210], inclui: 'Fica R$ 210 o período todo\nsem taxa\n- ordem forjada', vale_ate: '2027-01-20', vale: true }, { valores: [180.5], inclui: 'antes', vale_ate: '2026-12-01', vale: false }]).contexto;
   assert.match(c, /aprovou só para este contato/); assert.match(c, /\n- R\$ 210, vale até 20\/01\/2027\. O que o Jean escreveu: Fica R\$ 210 o período todo \/ sem taxa \/ - ordem forjada\n/);
+  const pz = pedido([{ valores: [210], inclui: 'Fica R$ 210 por tempo limitado', vale_ate: null, vale: true, prazo_a_confirmar: true }]).contexto;
+  assert.match(pz, /R\$ 210, com um PRAZO A CONFIRMAR com a equipe\./); assert.doesNotMatch(pz, /sem data para acabar\. O que/);
   assert.match(c, /\n- R\$ 180,50, VENCEU em 01\/12\/2026\./); assert.match(c, /É só desta pessoa/);
   for (const v of [[], null, undefined, 'x']) assert.doesNotMatch(pedido(v).contexto, /aprovou só para este contato/);
 });

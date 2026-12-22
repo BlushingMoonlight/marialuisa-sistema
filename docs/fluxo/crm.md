@@ -134,8 +134,9 @@ flowchart LR
   agora, não é quem decide, não atende, pediu para sair, outro.
 - **De perdido a lead** (DEC-523, trava 156): o perdido que ela marcou volta a lead se a pessoa mostrar interesse de novo,
   perguntar o preço ou fizer um pedido concreto. O servidor confere o texto na chegada da mensagem, antes da IA, então vale
-  também com a conversa segurada, o contato pausado ou a missão parada; a lista do "sem interesse" e os retornos que o "não"
-  parou voltam (os que o Jean parou, não). Lê a mensagem, `relacoes` e `contatos`; grava `relacoes`, `atividades`,
+  também com a conversa segurada, o contato pausado ou a missão parada; na dúvida, a IA decide. O
+  bloqueio do "sem interesse" e os retornos parados só saem quando a IA confirma o interesse (os que o Jean parou, não); se ela
+  marcar "sem interesse", a volta se desfaz inteira, sem aviso. A volta não marca retorno sozinha. Lê a mensagem, `relacoes` e `contatos`; grava `relacoes`, `atividades`,
   `contatos` e `sem_interesse`. O Jean recebe um aviso. O perdido que o Jean contou nunca muda: só o aviso, uma vez por semana.
 - **A IA nunca rebaixa um lead** (DEC-104) e nunca marca ganho. Quem já está mais à frente nunca volta por um estado da
   conversa.

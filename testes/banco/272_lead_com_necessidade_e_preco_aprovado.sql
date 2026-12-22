@@ -3,6 +3,7 @@
 --      em lead; a despedida pede outra resposta; o "não" claro continua valendo.
 --   2. O preço do recado do Jean fica para aquele contato, também depois dos 60 dias, até a validade; nunca para outro.
 --   3. O perdido dela volta a lead na chegada da mensagem, também com a conversa segurada; o do Jean fica, e ele é avisado.
+--      Na dúvida o servidor não decide, e a volta que a IA desmente se desfaz inteira, sem aviso.
 BEGIN;
 DO $t$
 DECLARE
@@ -20,10 +21,14 @@ BEGIN
       'Não tenho interesse, já temos quem cubra as férias de 3 semanas', 'Estou de férias, volto em 10/01', 'Podemos encerrar por aqui', 'Não precisamos, obrigada. Temos 60 atendimentos por mês'] LOOP
     ASSERT ml.necessidade_concreta(v) IS NULL, 'contou como necessidade: ' || v || ' -> ' || ml.necessidade_concreta(v);
   END LOOP;
-  FOREACH v IN ARRAY ARRAY['Fica bem interessante, vou levar para a doutora', 'Esse valor é final?', 'Quanto custa?', 'Mudei de ideia, quero testar', 'Me manda o link', 'Tenho interesse sim', 'Qual o valor?', PEDIDO] LOOP
+  FOREACH v IN ARRAY ARRAY['Fica bem interessante, vou levar para a doutora. Esse valor é final?', 'Esse valor é final?', 'Quanto custa?', 'Mudei de ideia, quero testar', 'Me manda o link', 'Tenho interesse sim', 'Qual o valor?', PEDIDO] LOOP
     ASSERT ml.mostra_interesse(v), 'o interesse não foi visto: ' || v;
   END LOOP;
-  FOREACH v IN ARRAY ARRAY['Não achei muito interessante', 'Não me interessa', 'Obrigada!', 'Ok', 'Não gostei', 'Não quero testar', 'Achei o preço alto. Obrigada', 'Não tenho interesse, mas qual o valor?',
+  -- A recusa com jeito de interesse, a dúvida e a saudação pronta: o servidor não decide.
+  FOREACH v IN ARRAY ARRAY['Vamos fechar com outro, obrigado', 'Vamos contratar outra empresa', 'Vou conhecer outro sistema, obrigado', 'Pensei melhor e não vai dar',
+      'Muito interessante, mas não é pra gente agora', 'Achei interessante, mas já temos secretária', 'Mudei de ideia, não quero mais', 'Gostei, obrigada', 'Fica bem interessante, vou pensar',
+      'Olá! Seja bem-vindo à Clínica Exemplo. Gostaria de agendar uma consulta? Responda com seu nome.', 'Obrigado por entrar em contato. Temos interesse em te atender! Em que posso ajudar?',
+      'Vamos fechar a clínica em janeiro', 'Quanto custa não importa, vamos com outra empresa', 'Não achei muito interessante', 'Não me interessa', 'Obrigada!', 'Ok', 'Não gostei', 'Não quero testar', 'Achei o preço alto. Obrigada', 'Não tenho interesse, mas qual o valor?',
       'Olá! Seja bem-vindo à Clínica Inventada. Para saber valores, digite 1. Para falar com a recepção, digite 2.',
       'Olá, estamos fora do horário de atendimento. Retornaremos em breve.', ''] LOOP
     ASSERT NOT ml.mostra_interesse(v), 'contou como interesse: ' || v;
@@ -31,13 +36,22 @@ BEGIN
   ASSERT ml.despede_sem_oferecer(E'oi, atendimento humano a gente não tem, nem pra cobrir férias\n\nobrigada por explicar e se mudar alguma coisa me chama por aqui'), 'a despedida';
   ASSERT NOT ml.despede_sem_oferecer('Atendimento humano a gente não tem. A assistente cobre as férias. Quer que eu veja com a equipe?')
      AND NOT ml.despede_sem_oferecer('Pessoa a gente não tem, vou ver com a equipe e te falo, obrigada por explicar'), 'a oferta contou como despedida';
-  ASSERT ml.validade_no_texto('Fica R$ 210, vale até 20/01', '2026-12-22') = '2027-01-20' AND ml.validade_no_texto('Condição válida até o dia 28/12/2026', '2026-12-22') = '2026-12-28'
-     AND ml.validade_no_texto('De 10/03 até 28/03 fica R$ 210', '2026-12-22') IS NULL AND ml.validade_no_texto('vale até 45/20', '2026-12-22') IS NULL, 'a validade';
+-- O prazo da condição, em 22/12/2026 (terça): o que se lê, e o que fica a confirmar.
+  FOR v, e IN SELECT * FROM (VALUES ('Fica R$ 210, vale até 20/01', '2027-01-20'), ('Condição válida até o dia 28/12/2026', '2026-12-28'), ('Fica R$ 210 só até sexta', '2026-12-25'),
+      ('Consigo R$ 210 até o dia 15/10', '2027-10-15'), ('Fica R$ 210, condição válida por 7 dias', '2026-12-29'), ('Fica R$ 210, a condição termina em 10/10', '2027-10-10'),
+      ('Fica R$ 210 se fechar esta semana', '2026-12-27'), ('Fica R$ 210 até dia 15', '2027-01-15'), ('Fica R$ 210 se fechar hoje', '2026-12-22'), ('Fica R$ 210 até amanhã', '2026-12-23'),
+      ('Fica R$ 210 até o fim do mês', '2026-12-31'), ('De 08/03 até 26/03 fica R$ 210, vale até 05/01', '2027-01-05'),
+      ('Fica R$ 210 por tempo limitado', 'a confirmar'), ('Fica R$ 210 até sexta que vem', 'a confirmar'), ('Fica R$ 210 até 45/20', 'a confirmar'), ('Fica R$ 210 até 20/12', 'a confirmar'),
+      ('Fica R$ 210 até a doutora voltar', 'a confirmar'), ('Fica R$ 210 se você fechar', 'a confirmar'),
+      ('De 08/03 até 26/03 fica R$ 210 o período todo, sem taxa', 'sem prazo'), ('De 14/01 até a volta do Carnaval fica R$ 210', 'sem prazo'), ('Fica R$ 210 até 60 atendimentos', 'sem prazo')) x(a, b) LOOP
+    ASSERT COALESCE(ml.validade_no_texto(v, '2026-12-22')::text, CASE WHEN ml.fala_de_prazo(v) THEN 'a confirmar' ELSE 'sem prazo' END) = e,
+      'o prazo de "' || v || '": ' || COALESCE(ml.validade_no_texto(v, '2026-12-22')::text, 'nada') || ' ' || ml.fala_de_prazo(v);
+  END LOOP;
 
   -- ---------- A missão e os contatos ----------
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.avisos_de_negocio';
   INSERT INTO ml.missoes (papel, negocio, marca, objetivo, publico, em_nome_de, aprovar_antes, estado) VALUES ('prospeccao', 'rxsync', 'rxsync', 'clinicas do 272', 'clinicas', 'a RXSync', false, 'em_andamento') RETURNING id INTO mi;
-  h := ARRAY(SELECT encode(sha256(('teste272-' || g)::bytea), 'hex') FROM generate_series(1, 6) g);
+  h := ARRAY(SELECT encode(sha256(('teste272-' || g)::bytea), 'hex') FROM generate_series(1, 8) g);
 
   -- 1. A IA marca "sem interesse" no pedido concreto.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero_hmac, marca, origem, origem_detalhe, base_legal, estado)
@@ -68,15 +82,35 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h[2], 'entrada', 'Obrigada, bom dia', 'recebida');
   ASSERT (SELECT etapa FROM ml.relacoes WHERE pessoa_id = p) = 'perdido', 'a cortesia trouxe de volta';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h[2], 'entrada', 'Pensei melhor, esse valor é final, sem taxa?', 'recebida') RETURNING id INTO m;
-  ASSERT (SELECT etapa || ' ' || retornos_parados || ' ' || aberta FROM ml.relacoes WHERE pessoa_id = p) = 'lead false true', 'não voltou a lead com a conversa segurada: '
-    || (SELECT etapa || ' ' || retornos_parados || ' ' || aberta FROM ml.relacoes WHERE pessoa_id = p);
-  ASSERT (SELECT estado FROM ml.contatos WHERE id = k2) = 'interessado' AND NOT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = h[2]), 'o não de antes ficou';
+  ASSERT (SELECT etapa || ' ' || retornos_parados || ' ' || (retorno_em IS NULL) FROM ml.relacoes WHERE pessoa_id = p) = 'lead true true', 'a volta, com a conversa segurada: '
+    || (SELECT etapa || ' ' || retornos_parados || ' ' || (retorno_em IS NULL) FROM ml.relacoes WHERE pessoa_id = p);
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k2) = 'interessado' AND EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = h[2]), 'o bloqueio saiu antes de a IA ler';
   -- Solta: a IA responde só "respondeu", e o Jean ainda sabe que a pessoa voltou, uma vez.
   UPDATE ml.contatos SET segurada_em = NULL WHERE id = k2;
-  r := ml.gravar_resposta(m, k2, 'Vou confirmar com a equipe. Posso te chamar ainda hoje?', '', '', '', 'respondeu');
+  r := ml.gravar_resposta(m, k2, 'Vou confirmar com a equipe. Posso te chamar ainda hoje?', '', '', '', 'interessado');
   ASSERT r->>'aviso' = 'lead' AND (SELECT texto LIKE '%?%' FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint), 'o aviso da volta, com a pergunta inteira: ' || r::text;
   ASSERT (ml.aviso_de_negocio(r, k2, m)->>'detalhe')::jsonb->>'voltou' = 'lead', 'o detalhe da volta';
   ASSERT ml.gravar_resposta(m, k2, 'Vou confirmar com a equipe', '', '', '', 'respondeu')->>'aviso' IS NULL, 'avisou duas vezes';
+  ASSERT (SELECT etapa || ' ' || retornos_parados FROM ml.relacoes WHERE pessoa_id = p) = 'lead false' AND NOT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = h[2]), 'a IA confirmou, e o bloqueio ficou';
+
+  -- A recusa com jeito de interesse e a saudação pronta, a quem estava perdido: nada muda; e a volta que a IA desmente se desfaz inteira.
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero_hmac, marca, origem, origem_detalhe, base_legal, estado)
+  VALUES (mi, 'empresa', 'Clínica Inventada E', h[6], 'rxsync', 'pesquisa', 't', 't', 'respondeu') RETURNING id, pessoa_id INTO k2, p;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h[6], 'entrada', 'Não tenho interesse', 'recebida') RETURNING id INTO m;
+  PERFORM ml.gravar_resposta(m, k2, 'Tudo bem, obrigada por responder', '', '', '', 'sem_interesse');
+  UPDATE ml.sem_interesse SET ate = '2027-05-01 12:00-03' WHERE numero_hmac = h[6];
+  UPDATE ml.relacoes SET parados_pelo_nao_em = '2026-11-01 12:00-03' WHERE pessoa_id = p;
+  FOREACH v IN ARRAY ARRAY['Vamos fechar com outro, obrigado', 'Vamos contratar outra empresa', 'Vou conhecer outro sistema, obrigado', 'Pensei melhor e não vai dar', 'Muito interessante, mas não é pra gente agora',
+      'Achei interessante, mas já temos secretária', 'Olá! Seja bem-vindo à Clínica Exemplo. Gostaria de agendar uma consulta? Responda com seu nome.',
+      'Obrigado por entrar em contato. Temos interesse em te atender! Em que posso ajudar?', 'Quanto custa mesmo? Só por curiosidade'] LOOP
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h[6], 'entrada', v, 'recebida') RETURNING id INTO m;
+    ASSERT (SELECT etapa FROM ml.relacoes WHERE pessoa_id = p) = CASE WHEN v LIKE 'Quanto%' THEN 'lead' ELSE 'perdido' END, 'a etapa depois de: ' || v;
+    r := ml.gravar_resposta(m, k2, 'Tudo bem, obrigada', '', '', '', CASE WHEN v LIKE 'Quanto%' THEN 'sem_interesse' ELSE 'respondeu' END);
+    ASSERT (r->>'ok')::boolean AND r->>'aviso' IS NULL, 'avisou: ' || v || ' ' || r::text;
+    ASSERT (SELECT etapa || ' ' || motivo_perda || ' ' || retornos_parados || ' ' || (retorno_em IS NULL) || ' ' || (parados_pelo_nao_em = '2026-11-01 12:00-03') || ' ' || (antes_da_volta IS NULL) || ' ' || aberta
+            FROM ml.relacoes WHERE pessoa_id = p) = 'perdido sem_interesse true true true true false', 'não ficou como estava depois de: ' || v || ' ' || (SELECT row_to_json(x) FROM ml.relacoes x WHERE pessoa_id = p);
+    ASSERT (SELECT ate FROM ml.sem_interesse WHERE numero_hmac = h[6]) = '2027-05-01 12:00-03' AND (SELECT estado FROM ml.contatos WHERE id = k2) = 'sem_interesse', 'o bloqueio mudou depois de: ' || v;
+  END LOOP;
 
   -- O perdido do Jean fica; ele é avisado, uma vez por semana.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero_hmac, marca, origem, origem_detalhe, base_legal, estado)
@@ -116,6 +150,19 @@ BEGIN
   -- Venceu: não autoriza mais, e a IA sabe que venceu.
   UPDATE ml.precos_aprovados SET vale_ate = current_date - 2 WHERE contato_id = k;
   ASSERT ml.conferir_venda('Isso, fica R$ 210 o período todo', mi, k) @> ARRAY['preco_fora_da_tabela'] AND NOT (ml.precos_para_a_ia(k)->0->>'vale')::boolean, 'o vencido ainda vale';
+  -- O prazo que não foi lido: vale só os 60 dias, e a IA sabe que há prazo a confirmar.
+  UPDATE ml.precos_aprovados SET vale_ate = NULL, prazo_a_confirmar = true WHERE contato_id = k;
+  ASSERT NOT (ml.precos_para_a_ia(k)->0->>'vale')::boolean, 'o prazo a confirmar passou dos 60 dias';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '10 days' WHERE id = m;
+  ASSERT (ml.precos_para_a_ia(k)->0->>'vale')::boolean AND (ml.precos_para_a_ia(k)->0->>'prazo_a_confirmar')::boolean, 'o prazo a confirmar não chegou à IA';
+  -- Só a frase de oferta tem preço aprovado.
+  FOREACH v IN ARRAY ARRAY['Uma secretária custa uns R$ 3.000', 'Vocês perdem R$ 500 por dia sem responder', 'Outra empresa cobra R$ 800', 'Se a consulta é R$ 400, uma falta já paga', 'O salário fica em R$ 2.500', 'Hoje uma recepcionista, em média, sai por R$ 2.800'] LOOP
+    ASSERT ml.valores_fora_da_tabela(v, k) = '{}', 'contou como oferta: ' || v || ' ' || ml.valores_fora_da_tabela(v, k)::text;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Fica R$ 210 o período todo', 'Uma secretária custa uns R$ 3.000, a gente faz por R$ 210', 'Consigo por R$ 210 pra vocês', 'O valor é R$ 210, sem taxa', 'Não tem taxa, fica R$ 210',
+      'A assistente faz o papel da secretária e fica R$ 210 por mês', 'Isso, R$ 210 é o valor final'] LOOP
+    ASSERT ml.valores_fora_da_tabela(v, k) = '{210}', 'a oferta não foi vista: ' || v || ' ' || ml.valores_fora_da_tabela(v, k)::text;
+  END LOOP;
   -- O preço da tabela, o recado só com a data e a resposta dela não gravam nada.
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (mi, 'recado', true, now()) RETURNING id INTO l;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, enviada_em) VALUES
