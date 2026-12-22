@@ -63,7 +63,7 @@ caso('o 17: "tira o material N" pede o "pode"; o resto vai à IA', () => {
   assert.equal(C['Tirar o material?'].main[0][0].node, 'Pedir para tirar o material');
   assert.match(no(w17, 'Guardar o material').parameters.query, /ml\.guardar_material\(\$1, \$2, \$3\)/);
   assert.match(no(w17, 'Guardar o material').parameters.options.queryReplacement, /\$\('Receber a ordem'\)\.first\(\)\.json\.arquivo/);
-  assert.match(no(w17, 'Pedir para tirar o material').parameters.query, /ml\.pedir_tirar_material\(NULLIF\(\$1, ''\)::bigint\)/);
+  assert.match(no(w17, 'Pedir para tirar o material').parameters.query, /ml\.pedir_tirar_material\(NULLIF\(\$1::text, ''\)::bigint\)/);
   // Depois do "pode": a ordem vira o comando "material", no fim da fila dos "É o NN?".
   const prep = new Function('$input', no(w17, 'Preparar a ordem confirmada').parameters.jsCode)(mk({ o: { comando: 'tirar_material', campos: { material_id: 3, outro: 1 } } }))[0].json;
   assert.deepEqual(prep, { comando: 'material', pedido: JSON.stringify({ material_id: 3 }) });
@@ -132,7 +132,7 @@ caso('o 22: o material sai pelo sendMedia da instância dela, o texto pelo sendT
     { number: OUTRO, mediatype: 'document', mimetype: 'application/pdf', media: 'JVBE', caption: '', fileName: 'a-apresentacao.pdf', delay: 4000 });
   assert.equal(corpo({ tipo: 'video', mime: 'video/mp4', base64: 'AAAA' }).mediatype, 'video');
   assert.ok(!('fileName' in corpo({ tipo: 'imagem', mime: 'image/png', base64: 'AAAA' })));
-  assert.match(no(w22, 'Ler o material').parameters.query, /ml\.material_da_mensagem\(NULLIF\(\$1, ''\)::bigint\)/);
+  assert.match(no(w22, 'Ler o material').parameters.query, /ml\.material_da_mensagem\(NULLIF\(\$1::text, ''\)::bigint\)/);
   for (const w of [w17, w20, w21, w22]) assert.deepEqual(perigos(w), [], w.name);
 });
 console.log(`Biblioteca: ${n} casos certos.`);

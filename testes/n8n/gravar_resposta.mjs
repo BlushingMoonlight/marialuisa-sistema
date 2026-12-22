@@ -40,8 +40,8 @@ caso('nenhum parâmetro que pode vir vazio vai direto para um tipo: nada de "$N:
   // pode vir vazio passa pelo NULLIF (ou pelo substring, no $33) antes do tipo.
   const diretos = [...g.parameters.query.matchAll(/(?<!NULLIF\()\$(\d+)::/g)].map(x => Number(x[1])).filter(n => n !== 2);
   assert.deepEqual(diretos, [], `parâmetros que vão direto para um tipo: ${diretos.map(n => '$' + n).join(', ')}`);
-  assert.match(g.parameters.query, /ml\.mesma_pessoa_sugerir\(\$2::bigint, NULLIF\(\$38, ''\)::jsonb\)/);
-  assert.match(g.parameters.query, /NULLIF\(\$39, ''\)::jsonb/);
+  assert.match(g.parameters.query, /ml\.mesma_pessoa_sugerir\(\$2::bigint, NULLIF\(\$38::text, ''\)::jsonb\)/);
+  assert.match(g.parameters.query, /NULLIF\(\$39::text, ''\)::jsonb/);
 });
 caso('a Revisora voltou (DEC-236): o 21 chama o 24 depois de conferir a conversa', () => {
   const t = JSON.stringify(w21);

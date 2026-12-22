@@ -114,7 +114,7 @@ caso('o "Contar o erro" olha só o error, nunca o item inteiro', () => {
 });
 caso('o registro não leva o resultado; a resposta sai do nó que rodou (trava 121)', () => {
   const a = no(W56, 'Anotar a consulta').parameters;
-  assert.equal(a.query, "SELECT ml.anotar_consulta(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::boolean, $4, NULLIF($5, '')::integer, NULLIF($6, '')::integer, NULLIF($7, '')::boolean) AS registro;");
+  assert.equal(a.query, "SELECT ml.anotar_consulta(NULLIF($1::text, '')::bigint, $2, NULLIF($3::text, '')::boolean, $4, NULLIF($5::text, '')::integer, NULLIF($6::text, '')::integer, NULLIF($7::text, '')::boolean) AS registro;");
   assert.ok(!/resposta|\$8/.test(a.options.queryReplacement));
   const medir = { resposta: { ok: true, linhas: 1 } }, erro = { resposta: { ok: false, motivo: 'erro na consulta' } }, recusa = { resposta: { ok: false, motivo: 'a conferência recusou' } };
   assert.deepEqual(rodar('Escrever a resposta', { registro: null }, { 'Medir o resultado': medir, 'Preparar a consulta': {} }), { ok: true, linhas: 1 });
