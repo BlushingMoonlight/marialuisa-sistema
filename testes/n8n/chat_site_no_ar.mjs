@@ -33,6 +33,11 @@ assert.match(pedido.regras, /\[contato recebido\].*a equipe da AVX vai falar com
 assert.ok(!/modo/.test(no('Montar o contato').jsCode), 'o contato passou a depender do modo');
 console.log('✅ o contato deixado na demonstração segue o caminho do chat, e o mordomo confirma');
 
+// O "não me chamem" na demonstração (DEC-548): quem decide é o banco, e a frase é a fixa, sem a IA.
+const parou = new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'
+  ? { r: { conversa: 'c1', mensagem: '2' }, ia: { conhecimento: 'c' }, ctx: null } : { modo: 'mordomo' } }) }), { first: () => ({ json: { h: [], parar: 'parar' } }) })[0].json;
+assert.ok(parou.parar === true && parou.tem_ia === false && /não vai chamar você/.test(parou.r.fala));
+
 // A limpeza de hora em hora (DEC-547): no gatilho que o 01 já tem, e a de madrugada do 02 continua, com o alarme dela.
 const ler = f => JSON.parse(fs.readFileSync(new URL('../../n8n/' + f, import.meta.url), 'utf8'));
 const w01 = ler('01 - Sistema - Falhas.json'), w02 = ler('02 - Sistema - Limpeza.json');

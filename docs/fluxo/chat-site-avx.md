@@ -196,8 +196,8 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
   "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
-- **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem a fala ao
-  mordomo; 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
+- **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem, na demonstração, a ordem para a casa
+  de exemplo ("pare", "não ligue"): ali, só é lida a mensagem que fala de contato (DEC-548); 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
   reconhece e fala da pessoa sempre segura. Vale mesmo com o limite ou a verba do chat estourados: a mensagem não entra e
   a IA não é chamada, mas o que ela disse fica anotado.
 
