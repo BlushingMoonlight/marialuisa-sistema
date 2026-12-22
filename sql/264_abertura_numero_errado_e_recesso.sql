@@ -405,7 +405,7 @@ BEGIN
         IF strpos(regexp_replace(v_frase, '(https?://|www\.)\S*[^[:space:]?.!,]', '', 'gi'), '?') > 0
            OR t ~ '\m(por|de) curiosidade\M'
            OR (t ~ '\m(me (conta|conte|diz|diga)|pode me (contar|dizer))\M' AND t !~ '\m(se|quando|caso|qualquer|quiser|precisar)\M.*\mme (conta|conte|diz|diga)\M')
-           OR t ~ ('(^|, ?)((e|mas|entao|hoje|agora|ai|so|ah) )*(com )?o que (e que )?((voces|vcs|voce|vc|a clinica|ai|hoje) )*(usa\w*|utiliza\w*|ficaram|ficou|acabaram|acabou|estao usando|esta usando)\M')
+           OR t ~ ('(^|, ?)((e|mas|entao|hoje|agora|ai|so|ah) )*(com )?o que (e que )?((voces|vcs|voce|vc|a clinica|ai|hoje) )*(usa\w*|utiliza\w*|ficaram|ficou|acabaram|acabou|estao usando|esta usando)( (usando|ficando|utilizando|escolhendo))?( com)?( hoje)?$')
            OR t ~ '\m(voces|vcs|voce|vc|a clinica) (hoje )?(acabaram|acabou|ficaram|ficou|usam|usa|estao usando|esta usando)\M.{0,20}\mo que( hoje| (pra|para)\M.*)?$' THEN
           v_tirou := true;
         ELSE
@@ -423,17 +423,25 @@ $fn$;
 COMMENT ON FUNCTION ml.sem_pergunta_no_nao(text) IS 'A resposta ao "não tenho interesse" sem pergunta (DEC-515, trava 150): tira a frase com "?", também depois de reticências, e a pergunta sem o "?"; o balão vazio não sai, e, sem nenhum, fica o agradecimento.';
 REVOKE ALL ON FUNCTION ml.sem_pergunta_no_nao(text) FROM PUBLIC;
 
--- A pessoa disse com clareza que não tem interesse: sem ressalva ("mas", "só em"), sem negar o que disse.
+-- A pessoa disse com clareza que não tem interesse: como no número errado, a mensagem inteira tem de ser isso, porque encerra
+-- a conversa por 6 meses. Uma cortesia, o "não tenho interesse" e, no máximo, "no momento" ou "já temos sistema". Com objeto
+-- ("no plano anual"), outro assunto, pergunta, "por enquanto", data ou outra pessoa ("minha sócia não tem"), vale o que a IA marcar.
 CREATE OR REPLACE FUNCTION ml.disse_sem_interesse(p_texto text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT s ~ ' ((nao (tenho|temos|ha|tem|estou com|estamos com)|sem) (mais )?(nenhum )?interesse|nao (estou|estamos|to|fiquei|ficamos) (mais )?interessad[oa]s?|nao (me |nos )?interessa) '
-     AND s !~ ' (mas|porem|so (em|no|na|nao)|(nao|nunca) (e que|disse|falei|quis dizer)|quem disse|(acha|achou|pensa|pensou) que|tenho sim|temos sim|mudei de ideia|nao que) '
-  FROM (SELECT ' ' || btrim(regexp_replace(ml.texto_plano(p_texto), '[^a-z0-9]+', ' ', 'g')) || ' ' AS s) x;
+  SELECT strpos(COALESCE(p_texto, ''), '?') = 0
+     AND s ~ ('^((' || cortesia || '|nao ,|' || porque || ') )*(' || recusa || ') ((' || cortesia || '|nao|' || porque || '|' || recusa || ') )*$')
+  FROM (SELECT ltrim(btrim(regexp_replace(regexp_replace(regexp_replace(ml.texto_plano(replace(COALESCE(p_texto, ''), E'\n', ', ')),
+                 '[.,;:!()–—-]+', ' , ', 'g'), '[^a-z0-9,]+', ' ', 'g'), ' (, )+', ' , ', 'g')), ', ') || ' ' AS s,
+               ',|oi+|ola|opa|bom dia|boa tarde|boa noite|tudo bem|desculp[ae]|moc[ao]|senhora?|amig[oa]|maria|querid[oa]|(muito )?obrigad[oa]( (pelo contato|pela mensagem|pela atencao|por perguntar|mesmo))?'
+               || '|(eu )?agradec(o|emos)( (o|pelo) contato)?|valeu|viu|ta|ok|infelizmente|bom trabalho|boa sorte|bom dia para voces|abracos?|att' AS cortesia,
+               'no momento( nao)?|(eu |nos )?ja (temos|tenho|usamos|uso) (um |uma |o |nosso |outro )?(sistema|solucao|ferramenta|fornecedor)( (aqui|proprio))?' AS porque,
+               '(eu |nos |a gente |aqui )?(nao (tenho|temos|estou com|estamos com|ha)|(a gente )nao tem|sem) (mais )?(nenhum |qualquer )?interesse( (nenhum|algum|mesmo))?'
+               || '|(eu |nos )?nao (estou|estamos|to|fiquei|ficamos) (mais )?interessad[oa]s?|(isso )?nao (me |nos )interessa' AS recusa) x;
 $fn$;
-COMMENT ON FUNCTION ml.disse_sem_interesse(text) IS 'A pessoa diz com clareza que não tem interesse (DEC-515, trava 150): sem ressalva e sem negar; na dúvida, não, e vale o estado que a IA marcar.';
+COMMENT ON FUNCTION ml.disse_sem_interesse(text) IS 'A pessoa diz com clareza que não tem interesse (DEC-515, trava 150): a mensagem inteira é só isso, com cortesia, "no momento" ou "já temos sistema"; com objeto, outro assunto, pergunta, prazo ou outra pessoa, não, e vale o estado que a IA marcar.';
 REVOKE ALL ON FUNCTION ml.disse_sem_interesse(text) FROM PUBLIC;
 
 -- O Jean escreveu à pessoa (o recado) depois do "não" dela: a conversa é a que ele reabriu, e segue como sempre.
@@ -514,12 +522,15 @@ BEGIN
   -- depois do "não" devolvem a conversa de sempre.
   IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND COALESCE(p_estado, '') NOT IN ('interessado', 'lead') THEN
     v_nao := k.estado = 'sem_interesse' AND NOT ml.recado_depois_do_nao(k.id);
-    v_claro := COALESCE(mi.papel = 'prospeccao' AND ml.disse_sem_interesse(
-             -- O que a pessoa escreveu desde a última mensagem que saiu, até a que está sendo respondida.
-             (SELECT string_agg(e.texto, '. ' ORDER BY e.id) FROM ml.mensagens e
-              WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id <= p_mensagem
-                AND (e.id = p_mensagem OR e.criada_em > COALESCE((SELECT max(o.enviada_em) FROM ml.mensagens o
-                       WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz)))), false);
+    -- O que a pessoa escreveu desde a última mensagem que saiu, até a que está sendo respondida: o "não" vale se depois dele
+    -- só veio cortesia ("Não tenho interesse", "Obrigada").
+    v_claro := mi.papel = 'prospeccao' AND EXISTS (
+      SELECT 1 FROM (SELECT string_agg(e.texto, '. ') OVER (ORDER BY e.id ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS sobra
+                     FROM ml.mensagens e
+                     WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id <= p_mensagem
+                       AND (e.id = p_mensagem OR e.criada_em > COALESCE((SELECT max(o.enviada_em) FROM ml.mensagens o
+                              WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz))) y
+      WHERE ml.disse_sem_interesse(y.sobra));
     IF v_nao OR v_claro OR p_estado = 'sem_interesse' THEN v_texto := ml.sem_pergunta_no_nao(v_texto); END IF;
     -- O "não" claro com a IA no "respondeu" (ou sem estado) vale como o "sem interesse" dela: o estado, os 6 meses e os
     -- retornos parados. O que ela marcar além disso (agora não, precisa do Jean, quer fechar) continua valendo.

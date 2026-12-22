@@ -85,15 +85,26 @@ BEGIN
     ASSERT ml.sem_pergunta_no_nao(E'Tudo bem, obrigada\n\n' || v || E'\n\nBom trabalho') = E'Tudo bem, obrigada\n\nBom trabalho', 'o balão vazio: ' || ml.sem_pergunta_no_nao(E'Tudo bem, obrigada\n\n' || v || E'\n\nBom trabalho');
     ASSERT ml.sem_pergunta_no_nao(v || E'\n\n' || v) = 'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui', 'tudo vazio: ' || v;
   END LOOP;
-  FOREACH v IN ARRAY ARRAY['Tudo bem... obrigada por responder', 'Se mudar alguma coisa, me conta por aqui', 'Qualquer coisa me diz por aqui', 'Ele funciona junto com o que vocês usam hoje',
+  FOREACH v IN ARRAY ARRAY['Tudo bem... obrigada por responder', 'Se mudar alguma coisa, me conta por aqui', 'Qualquer coisa me diz por aqui', 'Ele funciona junto com o que vocês usam hoje', 'O que vocês usam continua funcionando', 'O que vocês usam hoje continua funcionando',
       'O link é https://www.exemplo.invalid/teste?origem=maria e é grátis', E'Entendi\ntudo bem\n\nbom trabalho'] LOOP
     ASSERT ml.sem_pergunta_no_nao(v) = v, 'mudou o que não é pergunta: ' || ml.sem_pergunta_no_nao(v);
   END LOOP;
-  FOREACH v IN ARRAY ARRAY['Não tenho interesse', 'NAO TENHO INTERESSE, obrigada', 'Não temos interesse no momento', 'Não estou interessada', 'Sem interesse', 'Isso não me interessa', 'Não tenho mais interesse'] LOOP
+  FOREACH v IN ARRAY ARRAY['Não tenho interesse', 'NAO TENHO INTERESSE, obrigada', 'Não temos interesse no momento', 'Não estou interessada', 'Sem interesse', 'Isso não me interessa', 'Não tenho mais interesse',
+      'Obrigada não tenho interesse', 'Bom dia, não temos interesse no momento, obrigada', 'não tenho interesse, já temos sistema', 'No momento não, sem interesse', E'Não, não tenho interesse\nobrigada pelo contato'] LOOP
     ASSERT ml.disse_sem_interesse(v), 'o não claro não foi visto: ' || v;
   END LOOP;
   FOREACH v IN ARRAY ARRAY['Tenho interesse', 'Não é que não tenho interesse', 'Não disse que não tenho interesse', 'Não tenho interesse em site, mas no sistema sim', 'Não tenho interesse no básico, só no completo',
-      'Quem disse que não tenho interesse?', 'Não tenho tempo hoje', ''] LOOP
+      'Quem disse que não tenho interesse?', 'Não tenho tempo hoje', '', 'Não tenho interesse por enquanto', 'Não tenho interesse. Quero testar', 'Não tenho interesse pelo preço', 'A clínica não tem interesse em ligação',
+      'Não tenho interesse no plano anual, prefiro o mensal',
+      'Não tenho interesse em trocar de número, como funciona o teste',
+      'Não tenho interesse em trocar de número. Quero testar',
+      'Não tenho interesse no anual. Quanto é o mensal?',
+      'sem interesse no anual, me manda o link do mensal',
+      'não me interessa o preço, quero saber se funciona',
+      'não estou interessada em robô, e sim na agenda',
+      'minha sócia não tem interesse, eu tenho',
+      'não tenho interesse por enquanto, me chama em março',
+      'Os pacientes não têm interesse em ligar, preferem WhatsApp'] LOOP
     ASSERT NOT ml.disse_sem_interesse(v), 'contou como o não claro: ' || v;
   END LOOP;
   -- A saudação: 8h16, 12h, 18h (Brasília).
@@ -294,6 +305,31 @@ BEGIN
     r := ml.gravar_resposta(e, k, 'Tudo bem, obrigada', '', '', '', f.est);
     ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k) = f.fica, 'o não claro, passo ' || f.n || ': ' || (SELECT estado FROM ml.contatos WHERE id = k) || ' ' || r::text;
     ASSERT (SELECT bool_or(parados_pelo_nao_em IS NOT NULL) FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)) = (f.fica = 'sem_interesse'), 'os retornos, passo ' || f.n;
+  END LOOP;
+
+  -- O "não" a uma parte só: vale o que a IA marcou, a pergunta da resposta fica e os retornos do lead não param.
+  FOREACH v IN ARRAY ARRAY['Não tenho interesse no plano anual, prefiro o mensal',
+      'Não tenho interesse em trocar de número, como funciona o teste',
+      'Não tenho interesse em trocar de número. Quero testar',
+      'Não tenho interesse no anual. Quanto é o mensal?',
+      'sem interesse no anual, me manda o link do mensal',
+      'não me interessa o preço, quero saber se funciona',
+      'não estou interessada em robô, e sim na agenda',
+      'minha sócia não tem interesse, eu tenho',
+      'não tenho interesse por enquanto, me chama em março',
+      'Os pacientes não têm interesse em ligar, preferem WhatsApp'] LOOP
+    UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k;
+    UPDATE ml.relacoes SET etapa = 'lead', aberta = true, fim = NULL, motivo_perda = NULL, retornos_parados = false, parados_pelo_nao_em = NULL
+    WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 minute', criada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'na_fila';
+    UPDATE ml.mensagens SET criada_em = now() - interval '2 minutes' WHERE contato_id = k AND direcao = 'entrada';
+    -- O teto de respostas não é o assunto aqui.
+    UPDATE ml.mensagens SET criada_em = now() - interval '3 days', enviada_em = now() - interval '3 days' WHERE contato_id = k AND direcao = 'saida' AND estado = 'enviada' AND texto LIKE 'Entendi.%';
+    e := (ml.receber_mensagem(hs[3], hs[3], false, v, 'texto', '{}')->>'mensagem_id')::bigint;
+    r := ml.gravar_resposta(e, k, 'Entendi. Quantas pessoas atendem aí?', '', '', '', 'respondeu');
+    ASSERT (r->>'ok')::boolean AND (SELECT estado FROM ml.contatos WHERE id = k) = 'respondeu', 'encerrou quem não recusou: ' || v;
+    ASSERT (SELECT string_agg(texto, '|') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = 'Entendi. Quantas pessoas atendem aí?', 'cortou a pergunta: ' || v;
+    ASSERT NOT (SELECT bool_or(retornos_parados OR parados_pelo_nao_em IS NOT NULL) FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)), 'parou os retornos do lead: ' || v;
   END LOOP;
 
   -- ---------- 4. O recesso com data (o contato 6), sem data (o 7) e a pessoa (o 8) ----------
