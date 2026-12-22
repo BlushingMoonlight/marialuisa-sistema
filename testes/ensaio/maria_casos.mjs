@@ -1102,7 +1102,7 @@ export async function casos(c) {
     m.sql(`SELECT ml.comando_pausar_missao($1, 'retomar', false, $2::bigint[], NULL) AS r`, [contatoDe(LEAD).missao_id, `{${kc}}`]);
     await fila(6);
     exigir(para(LEAD).slice(saiu).some(x => /R\$ 210/.test(x.texto)), 'o preço aprovado não saiu: ' + JSON.stringify(para(LEAD).slice(saiu).map(x => x.texto)));
-    exigir(/só para este contato[^]*R\$ 210, sem data para acabar[^]*sem taxa/.test(falsos.enviados.ia.slice(kia).map(p => JSON.stringify(p)).join('')), 'a IA não leu o preço aprovado');
+    exigir(/só para este contato[^]*R\$ 210, o Jean não escreveu prazo[^]*sem taxa/.test(falsos.enviados.ia.slice(kia).map(p => JSON.stringify(p)).join('')), 'a IA não leu o preço aprovado');
     exigir(ultimaParaJean(k).some(t => /voltou com interesse/.test(t)), 'o Jean não soube da volta: ' + JSON.stringify(ultimaParaJean(k)));
     await abrir(OUTRA, 'Clínica Outra Inventada', '2027-02-05T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
     await fila(3);

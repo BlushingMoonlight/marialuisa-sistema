@@ -402,9 +402,9 @@ AS $fn$
        LATERAL (SELECT ml.simplificar(s) AS sp, ml.simplificar(f) AS fp) x,
        unnest(COALESCE(ml.numeros_no_sentido(f, 'reais'), '{}') || COALESCE(ml.numeros_no_sentido(f, 'preco'), '{}')) v
   WHERE x.fp !~ '\m(nao|nunca|nem|jamais)\M'
-    AND x.sp ~ '\m(fica|ficaria|sai|sairia|faco|faz|fazemos|fazer|fecho|fechamos|deixo|deixamos|consigo|conseguimos|cobramos|cobro|(valor|preco|total|mensalidade) (final |especial |todo |total |do periodo |pra voces |para voces )?(e|eh|de|fica)|e o valor|especial|r\$ ?[0-9.,]+ (por|ao|o|no|pelo|pra|para) (mes|periodo|voces|voce|valor))\M'
-    AND x.sp !~ ('\m(secretari[ao]s?|recepcionistas?|funcionari[oa]s?|atendentes?|concorrentes?|outr[oa]s?( [a-z]+)?|pessoa|clt|mercado)( (?!e )[a-z]+){0,4} (custa|custam|custaria|ganha|ganham|cobra|cobram|sai|fica|recebe|paga|pagam)\M'
-                || '|\m(salario|economi\w+|perde\w*|perda|prejuizo|fatur\w+|em media|no mercado|(uns|umas|cerca de|mais de|por volta de) (r\$|[0-9])|consulta)')
+    AND x.sp ~ '\m(fica|ficaria|sai|sairia|faco|faz|fazemos|fazer|fecho|fechamos|deixo|deixamos|consigo|conseguimos|cobramos|cobro|fechar (em|por)|dou por|damos por|(valor|preco|total|mensalidade) (final |especial |todo |total |do periodo |pra voces |para voces |com (o )?desconto )?(e|eh|de|fica)|e o valor|especial|r\$ ?[0-9.,]+ ((por|ao|o|no|pelo|pra|para) (mes|periodo|voces|voce|valor)|mensais))\M'
+    AND x.sp !~ ('\m(secretari[ao]s?|recepcionistas?|funcionari[oa]s?|atendentes?|concorrentes?|outr[oa]s?( [a-z]+)?|pessoa|clt|mercado|anuncios?|(?<!pra )(?<!pra a )(?<!para a )clinicas?|consultorios?|medic[oa]s?)( (?!e )[a-z]+){0,4} (custa|custam|custaria|ganha|ganham|cobra|cobram|sai|fica|recebe|paga|pagam)\M'
+                || '|\m(convenios?|salario|economi\w+|perde\w*|perda|prejuizo|fatur\w+|em media|no mercado|(uns|umas|cerca de|mais de|por volta de) (r\$|[0-9])|consulta)')
     AND v > 0 AND NOT v = ANY (ml.precos_do_conhecimento(p_contato))
     -- A tabela pública da ml.conferir_venda.
     AND v NOT IN (299, 599, 269.1, 539.1, 2990, 5990, 3229.2, 6469.2, 999);
@@ -432,7 +432,9 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT ml.sem_periodo_do_servico(p_texto) ~ ('\m(ate|vale|valem|valendo|valid[oa]s?|validade|prazo|termina\w*|acaba\w*|encerra\w*|expira\w*|vence\w*|limitad[oa]|ultimos? dias?|hoje|amanha|enquanto|por enquanto'
-    || '|(essa|esta|nessa|nesta|desta|dessa) (semana|quinzena)|(esse|este|nesse|neste|deste|desse) mes|(por|em|durante) (mais )?[0-9]+ (dias|semanas|horas)|se (voce |voces )?(fechar|contratar|assinar)\w*)\M');
+    || '|(essa|esta|nessa|nesta|desta|dessa) (semana|quinzena)|(esse|este|nesse|neste|deste|desse) mes|((por|em|durante|proxim[oa]s|primeir[oa]s|ultim[oa]s) )+(mais |so |apenas )?([0-9]+|dois|duas|tres|quatro|cinco|seis|sete|dez) (primeir[oa]s |proxim[oa]s )?(dias?|semanas?|horas?|mes(es)?)|(nas|nos) [0-9]* ?(proxim|primeir)[oa]s'
+    || '|antes (do|da|de|que)|(primeir|proxim)[oa]s?( [0-9]+)? (mes|meses|semanas?|dias?|ano)|[0-9]+ primeiros|a partir de|depois (sobe|volta|passa)|promoc\w*|promocional|condic(ao|oes)|(so|somente|apenas) (dessa|desta|essa|esta) vez|oportunidade|lancamento'
+    || '|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|se (voce |voces )?(fechar|contratar|assinar)\w*)\M');
 $fn$;
 COMMENT ON FUNCTION ml.fala_de_prazo(text) IS 'O texto do Jean fala de um prazo para a condição; quando a ml.validade_no_texto não o lê, o prazo é a confirmar (DEC-523).';
 REVOKE ALL ON FUNCTION ml.fala_de_prazo(text) FROM PUBLIC;

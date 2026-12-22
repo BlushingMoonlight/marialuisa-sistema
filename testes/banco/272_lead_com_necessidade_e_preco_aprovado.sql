@@ -41,6 +41,10 @@ BEGIN
       ('Consigo R$ 210 até o dia 15/10', '2027-10-15'), ('Fica R$ 210, condição válida por 7 dias', '2026-12-29'), ('Fica R$ 210, a condição termina em 10/10', '2027-10-10'),
       ('Fica R$ 210 se fechar esta semana', '2026-12-27'), ('Fica R$ 210 até dia 15', '2027-01-15'), ('Fica R$ 210 se fechar hoje', '2026-12-22'), ('Fica R$ 210 até amanhã', '2026-12-23'),
       ('Fica R$ 210 até o fim do mês', '2026-12-31'), ('De 08/03 até 26/03 fica R$ 210, vale até 05/01', '2027-01-05'),
+      ('Fica R$ 210 nas próximas 48 horas', 'a confirmar'), ('Fica R$ 210 se entrar antes do dia 5', 'a confirmar'), ('No primeiro mês fica R$ 250', 'a confirmar'),
+      ('Fica R$ 250 nos 3 primeiros meses', 'a confirmar'), ('Fica R$ 250 nos três primeiros meses', 'a confirmar'), ('Em janeiro fica R$ 250', 'a confirmar'), ('Fica R$ 250 nos próximos 5 dias', 'a confirmar'),
+      ('Na promoção fica R$ 250', 'a confirmar'), ('Fica R$ 250, condição de fim de ano', 'a confirmar'), ('Fica R$ 250, só desta vez', 'a confirmar'), ('Fica R$ 250 por mês', 'sem prazo'),
+      ('De 10 de março a 28 de março fica R$ 210', 'sem prazo'),
       ('Fica R$ 210 por tempo limitado', 'a confirmar'), ('Fica R$ 210 até sexta que vem', 'a confirmar'), ('Fica R$ 210 até 45/20', 'a confirmar'), ('Fica R$ 210 até 20/12', 'a confirmar'),
       ('Fica R$ 210 até a doutora voltar', 'a confirmar'), ('Fica R$ 210 se você fechar', 'a confirmar'),
       ('De 08/03 até 26/03 fica R$ 210 o período todo, sem taxa', 'sem prazo'), ('De 14/01 até a volta do Carnaval fica R$ 210', 'sem prazo'), ('Fica R$ 210 até 60 atendimentos', 'sem prazo')) x(a, b) LOOP
@@ -156,12 +160,15 @@ BEGIN
   UPDATE ml.mensagens SET enviada_em = now() - interval '10 days' WHERE id = m;
   ASSERT (ml.precos_para_a_ia(k)->0->>'vale')::boolean AND (ml.precos_para_a_ia(k)->0->>'prazo_a_confirmar')::boolean, 'o prazo a confirmar não chegou à IA';
   -- Só a frase de oferta tem preço aprovado.
-  FOREACH v IN ARRAY ARRAY['Uma secretária custa uns R$ 3.000', 'Vocês perdem R$ 500 por dia sem responder', 'Outra empresa cobra R$ 800', 'Se a consulta é R$ 400, uma falta já paga', 'O salário fica em R$ 2.500', 'Hoje uma recepcionista, em média, sai por R$ 2.800'] LOOP
+  FOREACH v IN ARRAY ARRAY['Uma secretária custa uns R$ 3.000', 'Vocês perdem R$ 500 por dia sem responder', 'Outra empresa cobra R$ 800', 'A clínica cobra R$ 350 por mês do convênio', 'O anúncio de vocês fica R$ 400', 'Se a consulta é R$ 400, uma falta já paga', 'O salário fica em R$ 2.500', 'Hoje uma recepcionista, em média, sai por R$ 2.800'] LOOP
     ASSERT ml.valores_fora_da_tabela(v, k) = '{}', 'contou como oferta: ' || v || ' ' || ml.valores_fora_da_tabela(v, k)::text;
   END LOOP;
   FOREACH v IN ARRAY ARRAY['Fica R$ 210 o período todo', 'Uma secretária custa uns R$ 3.000, a gente faz por R$ 210', 'Consigo por R$ 210 pra vocês', 'O valor é R$ 210, sem taxa', 'Não tem taxa, fica R$ 210',
       'A assistente faz o papel da secretária e fica R$ 210 por mês', 'Isso, R$ 210 é o valor final'] LOOP
     ASSERT ml.valores_fora_da_tabela(v, k) = '{210}', 'a oferta não foi vista: ' || v || ' ' || ml.valores_fora_da_tabela(v, k)::text;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Pode fechar em R$ 250 mensais', 'Te dou por R$ 250 mensais', 'O valor com desconto é R$ 250', 'Pra clínica fica R$ 250'] LOOP
+    ASSERT ml.valores_fora_da_tabela(v, k) = '{250}', 'a oferta não foi vista: ' || v || ' ' || ml.valores_fora_da_tabela(v, k)::text;
   END LOOP;
   -- O preço da tabela, o recado só com a data e a resposta dela não gravam nada.
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (mi, 'recado', true, now()) RETURNING id INTO l;
