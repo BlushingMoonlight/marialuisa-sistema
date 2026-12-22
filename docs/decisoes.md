@@ -124,7 +124,7 @@ trava 97 (a nota) e o fato da agenda da DEC-516; teste `testes/banco/277_nota_do
 - **O preço aprovado:** o valor fora da tabela, numa frase de oferta ("fica R$ 210", e não "uma secretária custa uns R$ 3.000"), que sai num recado do Jean, ou numa mensagem que ele escreveu ou liberou, fica em
   `ml.precos_aprovados`, só para aquele contato: o valor, o que inclui (o texto do recado, lido da mensagem, sem cópia) e a
   validade: a data, o dia da semana, "por 7 dias", "esta semana" e os parecidos. O prazo que o servidor não lê fica "a
-  confirmar": o preço vale só 60 dias, e ela vê com a equipe antes de dizer que ainda vale. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
+  confirmar": o preço vale só 60 dias, e ela vê com a equipe antes de dizer que ainda vale. O `sql/286` completa as frases de oferta e de prazo. A IA lê, e a conferência de venda aceita. Antes, o recado só valia por 60 dias
   e entre as 10 últimas mensagens dele. O vencido não autoriza mais. A nota do CRM continua fora do que a IA lê. Na AVX, nada
   muda: nenhum valor por escrito.
 - **Quem volta:** a mudança para lead passa a ser do servidor, na chegada da mensagem (o gatilho `crm_volta`), com a conversa
