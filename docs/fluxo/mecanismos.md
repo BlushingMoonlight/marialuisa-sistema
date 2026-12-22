@@ -270,6 +270,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
 que pode ter deixado para trás um lead, uma mensagem, uma resposta, um envio ou um aviso ao Jean vai ao WhatsApp dele e ao
 e-mail, e o texto diz só isso; a outra (o "Devolver o resultado", o sinal, os totais, tudo o que roda depois de o trabalho
 estar feito) fica no e-mail e no registro técnico. A que pode ter deixado alguém para trás tem uma linha por nó, com o alarme dela, e avisa como nova mesmo com outra falha do workflow aberta (DEC-540).
+O "Devolver o resultado" devolve só o dado do item, sem o "metadata" do nó que chama outro workflow: com ele, o n8n para a
+rodada do 22 no meio (DEC-542).
 
 **As falhas em sequência, num aviso só (DEC-540, trava 167):** a que pode ter deixado alguém para trás espera na `ml.falhas_a_avisar` até
 ficar 2 minutos sem outra, 10 no máximo; o 01 olha de 20 em 20 segundos e o 30 manda uma mensagem só, com os workflows e o que ficou para
