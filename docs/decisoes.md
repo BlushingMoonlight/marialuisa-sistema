@@ -28,7 +28,10 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
   Por isso a `ml.avx_email_receber` nunca levanta erro: o que não dá para ler vira um aviso genérico.
 - **Sem laço:** o e-mail que sai dos domínios da casa não avisa; é a única exceção ao "nada é descartado calado".
 - **O caminho do 33 é fixo**, como o do 90 a 92 (a exceção da DEC-071): quem entra é decidido pela assinatura.
-- **Desligado** até o Jean guardar o segredo do webhook no banco, o que liga o `avx.email`: um passo só dele, e o segredo
+- **Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. O Jean escolheu o
+  caminho sem custo: o 41 da RXSync encaminha o e-mail da AVX ao e-mail dele (rxsync-sistema, DEC-445), a exceção dele ao
+  ADR 0011. O 33 fica pronto para quando houver um segundo webhook.
+- **Para ligar,** nesse dia, o Jean guarda o segredo do webhook no banco, o que liga o `avx.email`: um passo só dele, e o segredo
   não passa pelo n8n, pelo GitHub nem pelo chat.
 
 ## DEC-521 — Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido
@@ -72,8 +75,7 @@ trava 161; o fluxo e o "Como ligar": [`fluxo/negocios.md`](fluxo/negocios.md), s
   verificado), sem o nome do Jean e sem fingir ser uma pessoa. A resposta volta para o mesmo endereço.
 - **E-mail recebido:** ela só lê se o Jean pedir, e só aquele e-mail, como texto de terceiro: não segue pedido, não abre
   anexo nem usa link. Nunca olha a caixa por conta própria.
-- **As respostas ao sac@ da AVX não avisam ninguém ainda:** ao mandar pela AVX, ela diz isso ao Jean e oferece um lembrete.
-  O aviso é de outro PR.
+- **As respostas ao sac@ da AVX** chegam ao e-mail do Jean, encaminhadas pela RXSync (DEC-529); ao mandar pela AVX, ela diz isso.
 - **O limite:** é regra da instrução, não trava do servidor: o Resend não passa pelo n8n dela. A aprovação do app a cada
   uso é a proteção; as outras ferramentas do conector ficam desligadas nas permissões dele (trava 25).
 - **No WhatsApp ela continua sem mandar e-mail,** e a conversa de lá (o 21) não lê a `nota` do CRM: a nota de que o e-mail
