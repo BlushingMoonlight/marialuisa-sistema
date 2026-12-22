@@ -257,7 +257,8 @@ manhã, sem ter voltado. O certo é o padrão dos monitores de rotina (as fontes
      o sinal (07, 08, 18 e 84), 48 horas. Nunca menos que o dobro do intervalo entre as repetições, para a que falha toda semana
      não fechar no meio. O aviso diz isso, e não que rodou bem;
    - a que pode ter deixado alguém para trás (um lead, uma resposta) só fecha pelo caminho dela, e com pelo menos 1 hora sem se
-     repetir; se já fechou e voltou no último dia, 24 horas;
+     repetir; se já fechou e voltou no último dia, 24 horas. Se ela parou num "Parar com alerta" ou veio sem nó, só conta o sucesso
+     em que rodou o nó de prova dela (`ml.prova_da_falha`), nunca o de um pedido recusado ou de robô;
    - a falha se repetiu depois do último aviso, que foi há 6 horas ou mais: "a falha continua", com quantas vezes;
    - nem uma coisa nem outra: fica aberta e calada. É o caso do workflow que nunca mais roda (desligado): sem lembrete
      sem fim e sem "voltou".

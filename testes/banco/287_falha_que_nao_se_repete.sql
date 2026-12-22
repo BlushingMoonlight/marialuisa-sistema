@@ -17,7 +17,7 @@ BEGIN
   RETURN (SELECT string_agg(ml.como_fechou('falha_voltou', x), ',') FROM unnest(d) x);
 END $f$;
 DO $t$
-DECLARE d text;
+DECLARE d text; r record;
 BEGIN
   DELETE FROM ml.comandos;
   -- 1. A diária (como o 85): um sucesso do caminho dela e 24 horas sem repetir fecham, uma vez.
@@ -89,6 +89,36 @@ BEGIN
   FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(21::smallint, 'f-' || i, '["Guardar a foto"]'); END LOOP;
   SELECT v.detalhe INTO d FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou';
   ASSERT ml.como_fechou('falha_voltou', d) = 'caminho' AND ml.como_fechou('falha', d) IS NULL AND ml.como_fechou('falha_voltou', 'outra coisa') IS NULL, 'a regra contada ao 30: ' || COALESCE(d, 'nada');
+
+  -- 6. O 95 e o 98 param no "Parar com alerta (...)", fora do caminho, e a falha pode vir sem nó: um pedido recusado ou de robô
+  -- não conta, nem em um mês; a prova conta.
+  FOR r IN SELECT * FROM (VALUES
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar)', 'Recusar', 'Gravar a ficha'),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar e e-mail)', 'Responder (robô)', 'Gravar a ficha'),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Recusar', 'Enviar e-mail ao Jean (desligado)'),
+      ('95 - API - Ficha do site da AVX', 'Parar com alerta (desligado)', 'Responder (robô)', 'Enviar e-mail ao Jean'),
+      ('95 - API - Ficha do site da AVX', '', 'Responder (robô)', 'Gravar a ficha'),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (banco)', 'Recusar', 'Registrar a mensagem'),
+      ('98 - API - Chat do site da AVX', 'Responder (fora do ar)', 'Recusar', 'Registrar a mensagem'),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (contato)', 'Registrar a mensagem', 'Gravar o contato'),
+      ('98 - API - Chat do site da AVX', 'Parar com alerta (IA)', 'Gravar o contato', 'Gravar a resposta'),
+      ('98 - API - Chat do site da AVX', '', 'Recusar', 'Gravar o contato'),
+      ('21 - Conversas - Responder', '', 'Guardar a foto', 'Gravar a resposta')) v(w, no, outro, prova) LOOP
+    PERFORM pg_temp.falha(r.w, 1, '30 days', '30 days', r.no);
+    FOR i IN 1..4 LOOP PERFORM ml.marcar_sucesso(left(r.w, 2)::smallint, 'g-' || i, jsonb_build_object('rodaram', jsonb_build_array(r.outro), 'fora', jsonb_build_array(r.no))::text); END LOOP;
+    ASSERT (SELECT f.sucessos_seguidos = 0 FROM ml.falhas f) AND NOT pg_temp.voltou(), r.w || ', "' || r.no || '" fechou com "' || r.outro || '"';
+    -- Três com a prova, e 1 hora sem se repetir.
+    PERFORM pg_temp.falha(r.w, 1, '61 minutes', '61 minutes', r.no);
+    FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(left(r.w, 2)::smallint, 'h-' || i, jsonb_build_object('rodaram', jsonb_build_array(r.prova), 'fora', jsonb_build_array(r.no))::text); END LOOP;
+    ASSERT pg_temp.regra() = 'caminho', r.w || ', "' || r.no || '" não fechou com "' || r.prova || '"';
+  END LOOP;
+  -- A técnica fora do caminho segue como antes: conta pelo workflow inteiro.
+  PERFORM pg_temp.falha('95 - API - Ficha do site da AVX', 1, '1 hour', '1 hour', 'Parar com alerta (e-mail)');
+  FOR i IN 1..3 LOOP PERFORM ml.marcar_sucesso(95::smallint, 'i-' || i, '{"rodaram": ["Recusar"], "fora": ["Parar com alerta (e-mail)"]}'); END LOOP;
+  ASSERT pg_temp.voltou(), 'a técnica fora do caminho parou de fechar';
+  -- Os nós que o conferir_n8n.mjs (SEM_EFEITO_FORA) dispensa da prova são mesmo os sem efeito.
+  ASSERT NOT EXISTS (SELECT 1 FROM unnest(ARRAY['Responder (recebido sem e-mail)', 'Parar com alerta (e-mail)', 'Responder (desligado nada saiu)',
+      'Responder (recebido sem gravar)', 'Responder (nada saiu)']) n WHERE ml.efeito_da_falha('95 - API - Ficha do site da AVX (x) no nó ' || n) IS NOT NULL), 'dispensado com efeito';
 END
 $t$;
 ROLLBACK;

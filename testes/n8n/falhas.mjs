@@ -4,7 +4,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/falhas.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { conferir as conferirSinal, antesDoSinal, ehGatilho, limpar } from '../../scripts/sinal_caminho.mjs';
+import { conferir as conferirSinal, antesDoSinal, aplicar, ehGatilho, limpar } from '../../scripts/sinal_caminho.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 const mk = o => ({ first: () => ({ json: o }) });
@@ -238,6 +238,22 @@ caso('os nós fora de qualquer caminho até o sinal vão na lista fixa "fora": a
     if (no(w, 'Devolver o resultado')) { assert.ok(fora.includes('Devolver o resultado'), w.name); devolver++; }
   }
   assert.ok(devolver >= 20, 'poucos "Devolver o resultado": ' + devolver);
+});
+caso('o conferir_n8n.mjs acusa o "Parar com alerta" novo sem nó de prova, no workflow com efeito (DEC-538)', () => {
+  const conferir = muda => {
+    const w = ler('95 - API - Ficha do site da AVX'), d = fs.mkdtempSync(path.join(os.tmpdir(), 'ml-prova-'));
+    muda(w); aplicar(w);
+    fs.writeFileSync(path.join(d, w.name + '.json'), JSON.stringify(w));
+    const r = spawnSync('node', ['scripts/conferir_n8n.mjs', '--pasta', d], { encoding: 'utf8' });
+    fs.rmSync(d, { recursive: true });
+    return r.stdout + r.stderr;
+  };
+  assert.doesNotMatch(conferir(() => {}), /nó de prova/);
+  assert.match(conferir(w => w.nodes.push({ ...no(w, 'Parar com alerta (gravar)'), id: 'novo', name: 'Parar com alerta (novo)' })),
+    /a falha no nó "Parar com alerta \(novo\)", fora do caminho até o "Anotar que rodou bem", precisa do nó de prova/);
+  // A prova que deixou de levar ao sinal também.
+  assert.match(conferir(w => { w.connections = JSON.parse(JSON.stringify(w.connections).replaceAll('"Gravar a ficha"', '"Outro nome"')); no(w, 'Gravar a ficha').name = 'Outro nome'; }),
+    /o nó de prova "Gravar a ficha" não está no caminho/);
 });
 caso('o conferir_n8n.mjs recusa o sinal com a lista velha (DEC-412)', () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sinal-'));

@@ -75,18 +75,19 @@ BEGIN
   ASSERT (SELECT sucessos_seguidos FROM ml.falhas WHERE workflow_nome LIKE '20 - %' AND resolvida_em IS NULL) = 1, 'o outro workflow contou';
 
   -- 5. O nó fora de qualquer caminho até o sinal (DEC-412): o "Parar com alerta" do 95 e o "Devolver o resultado" de
-  -- depois do sinal nunca entram nos que rodaram até ele; vêm na lista fixa "fora", e a falha deles conta pelo workflow.
-  PERFORM ml.registrar_falha('95 - API - Ficha do site da AVX', 'Parar com alerta (ficha sem contato)', 'NodeOperationError');
+  -- depois do sinal nunca entram nos que rodaram até ele; vêm na lista fixa "fora", e a falha deles conta pelo workflow. A que
+  -- pode ter perdido alguém, como a do 95, só com o nó de prova (DEC-538).
+  PERFORM ml.registrar_falha('95 - API - Ficha do site da AVX', 'Parar com alerta (gravar)', 'NodeOperationError');
   PERFORM ml.registrar_falha('25 - Conversas - Falar com a Evolution', 'Devolver o resultado', 'Erro');
   FOR i IN 1..2 LOOP
-    PERFORM ml.marcar_sucesso(95::smallint, 'f-' || i, '{"rodaram":["Receber a ficha","Gravar a ficha"],"fora":["Parar com alerta (ficha sem contato)"]}');
+    PERFORM ml.marcar_sucesso(95::smallint, 'f-' || i, '{"rodaram":["Receber a ficha","Gravar a ficha"],"fora":["Parar com alerta (gravar)"]}');
     PERFORM ml.marcar_sucesso(25::smallint, 'e-' || i, '{"rodaram":["Receber o pedido","Mandar"],"fora":["Devolver o resultado"]}');
   END LOOP;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND v.detalhe ~ '^(95|25) - '), 'fechou com 2';
   UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE resolvida_em IS NULL;
-  PERFORM ml.marcar_sucesso(95::smallint, 'f-3', '{"rodaram":["Receber a ficha"],"fora":["Parar com alerta (ficha sem contato)"]}');
+  PERFORM ml.marcar_sucesso(95::smallint, 'f-3', '{"rodaram":["Conferir a ficha","Gravar a ficha"],"fora":["Parar com alerta (gravar)"]}');
   PERFORM ml.marcar_sucesso(25::smallint, 'e-3', '{"rodaram":["Receber o pedido"],"fora":["Devolver o resultado"]}');
-  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND (v.detalhe LIKE '95 - %Parar com alerta (ficha sem contato)' OR v.detalhe LIKE '25 - %Devolver o resultado')) = 2, 'o fora do caminho não fechou com 3 do workflow';
+  ASSERT (SELECT count(*) FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou' AND (v.detalhe LIKE '95 - %Parar com alerta (gravar)' OR v.detalhe LIKE '25 - %Devolver o resultado')) = 2, 'o fora do caminho não fechou com 3 do workflow';
   -- O "fora" de um workflow não vale para a falha do caminho de outro nó: a do áudio do 20 continua esperando o nó dela.
   PERFORM ml.marcar_sucesso(20::smallint, 'w-20', '{"rodaram":["Receber da Evolution"],"fora":["Parar com alerta"]}');
   ASSERT (SELECT sucessos_seguidos FROM ml.falhas WHERE workflow_nome LIKE '20 - %' AND resolvida_em IS NULL) = 1, 'o fora contou para a falha de um caminho';

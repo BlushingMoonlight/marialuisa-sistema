@@ -4,7 +4,8 @@
 -- O que é: a regra inteira fica na ml.regra_que_fecha. A falha fecha:
 --   (a) pelo caminho dela: 3 sucessos seguidos (DEC-405, DEC-412), ou 1 sucesso e 24 horas sem se repetir. A que pode ter deixado
 --       alguém para trás (ml.efeito_da_falha, DEC-525) só fecha assim, e os 3 sucessos valem com 1 hora sem se repetir, ou 24
---       horas se ela já fechou e voltou no último dia;
+--       horas se ela já fechou e voltou no último dia. A dela num nó fora do caminho (o "Parar com alerta") ou sem nó só conta
+--       o sucesso em que o nó de prova rodou (ml.prova_da_falha), nunca um pedido recusado ou de robô;
 --   (b) a técnica, com o workflow rodando bem por outro caminho e 8 dias sem se repetir;
 --   (c) a dos workflows sem o sinal (07, 08, 18 e 84), com 48 horas sem se repetir.
 --   Em (b) e (c), nunca menos que o dobro do intervalo entre as repetições. A que nunca mais roda fica aberta e calada, como antes.
@@ -59,7 +60,38 @@ $fn$;
 COMMENT ON FUNCTION ml.como_fechou(text, text) IS 'Workflow 30, no "voltou": por qual regra a ml.vigiar_falhas_e_comandos fechou a falha, para o texto dizer só o que aconteceu (DEC-538).';
 REVOKE ALL ON FUNCTION ml.como_fechou(text, text) FROM PUBLIC;
 
--- A do sql/186, que anota também o sucesso por outro caminho.
+-- Uma linha por nó, lida também pelo scripts/conferir_n8n.mjs, que cobra a linha de todo nó fora do caminho com efeito.
+CREATE OR REPLACE FUNCTION ml.prova_da_falha(p_workflow text, p_no text)
+RETURNS text[]
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT array_agg(p.prova) FROM (VALUES
+    -- Sem nó: o passo que prova que o workflow voltou a fazer o que a falha pode ter perdido.
+    ('20', '', 'Decidir'),
+    ('21', '', 'Gravar a resposta'),
+    ('22', '', 'Marcar enviada'),
+    ('90', '', 'Gravar o evento'),
+    ('93', '', 'Confirmar os leads avisados'),
+    ('95', '', 'Gravar a ficha'),
+    ('98', '', 'Gravar o contato'),
+    -- O 95: a ficha gravada ou, com o avx.site desligado, o e-mail que saiu (com ele ligado de novo, o da ficha gravada).
+    ('95', 'Enviar e-mail ao Jean (sem gravar)', 'Gravar a ficha'),
+    ('95', 'Parar com alerta (gravar)', 'Gravar a ficha'),
+    ('95', 'Parar com alerta (gravar e e-mail)', 'Gravar a ficha'),
+    ('95', 'Parar com alerta (desligado)', 'Enviar e-mail ao Jean (desligado)'),
+    ('95', 'Parar com alerta (desligado)', 'Enviar e-mail ao Jean'),
+    -- O 98: o banco, a IA e o contato, cada um pelo passo dele.
+    ('98', 'Responder (fora do ar)', 'Registrar a mensagem'),
+    ('98', 'Parar com alerta (banco)', 'Registrar a mensagem'),
+    ('98', 'Parar com alerta (IA)', 'Gravar a resposta'),
+    ('98', 'Parar com alerta (contato)', 'Gravar o contato')
+  ) p(workflow, no, prova) WHERE p.workflow = left(p_workflow, 2) AND p.no = COALESCE(p_no, '');
+$fn$;
+COMMENT ON FUNCTION ml.prova_da_falha(text, text) IS 'A falha com efeito num nó fora do caminho até o sinal, ou sem nó: os nós que, rodando bem, provam que ela passou (DEC-538, trava 125); vazio: só o próprio nó.';
+REVOKE ALL ON FUNCTION ml.prova_da_falha(text, text) FROM PUBLIC;
+
+-- A do sql/186, que anota também o sucesso por outro caminho e, na falha com efeito, cobra o nó de prova.
 CREATE OR REPLACE FUNCTION ml.marcar_sucesso(p_workflow smallint, p_execucao text, p_nos text)
 RETURNS void
 LANGUAGE plpgsql
@@ -73,7 +105,7 @@ DECLARE
 BEGIN
   -- A lista vem do n8n como {"rodaram": [...], "fora": [...]}: os nós do caminho que rodaram nesta execução e os nós fora
   -- de qualquer caminho até o sinal (o "Parar com alerta", o "Devolver o resultado"), cuja falha conta pelo workflow
-  -- inteiro, como a sem nó. Um array sozinho vale como "rodaram"; o que não for isso vale como listas vazias.
+  -- inteiro, como a sem nó (menos a com efeito, DEC-538). Um array sozinho vale como "rodaram"; o que não for isso vale como listas vazias.
   BEGIN
     v_json := p_nos::jsonb;
     IF jsonb_typeof(v_json) = 'array' THEN v_json := jsonb_build_object('rodaram', v_json); END IF;
@@ -95,7 +127,10 @@ BEGIN
   WHERE fa.resolvida_em IS NULL
     AND fa.workflow_nome ~ '^[0-9]{2} - '
     AND substring(fa.workflow_nome FROM 1 FOR 2)::smallint = p_workflow
-    AND (fa.no = '' OR fa.no = ANY (v_nos) OR fa.no = ANY (v_fora))
+    AND CASE WHEN ml.efeito_da_falha(fa.workflow_nome || ' (x) no nó ' || fa.no) IS NOT NULL
+          -- Pode ter deixado alguém para trás (DEC-538): o próprio nó ou o de prova, nunca qualquer sucesso do workflow.
+          THEN (fa.no <> '' AND fa.no = ANY (v_nos)) OR COALESCE(v_nos && ml.prova_da_falha(fa.workflow_nome, fa.no), false)
+          ELSE fa.no = '' OR fa.no = ANY (v_nos) OR fa.no = ANY (v_fora) END
     -- A mesma execução (entre as 3 últimas desta falha) não conta de novo: A, B, A soma 2.
     AND NOT (v_exec <> '' AND v_exec = ANY (string_to_array(fa.sucessos_execucoes, ',')));
 END

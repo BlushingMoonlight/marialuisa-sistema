@@ -19,6 +19,13 @@ DEC-412). O fluxo: [`fluxo/mecanismos.md`](fluxo/mecanismos.md), seção 5. Test
 - **A que pode ter deixado alguém para trás** (a `ml.efeito_da_falha`, DEC-525: um lead, uma mensagem, uma resposta, um envio, um
   aviso) só fecha pelo caminho dela. Os 3 sucessos valem com 1 hora sem se repetir, ou 24 horas se ela já fechou e voltou no
   último dia: o Jean não recebe "falha nova" e "voltou" várias vezes no mesmo dia.
+- **O nó de prova:** o 95 e o 98 param no "Parar com alerta (...)", que fica fora do caminho até o sinal, e antes qualquer sucesso
+  contava para ele, até o de um pedido recusado ou de robô. Agora, na falha com efeito, só conta o sucesso em que rodou o nó de
+  prova (`ml.prova_da_falha`): no 95, a ficha gravada, ou o e-mail que saiu, na do avx.site desligado; no 98, a mensagem
+  registrada (banco), o contato gravado (contato) ou a resposta gravada (IA). A sem nó também tem a prova dela, por workflow. Entre
+  os que têm efeito (20, 21, 22, 90, 93, 95 e 98), só o 95 e o 98 param assim; o do 17, o do 32 e o do 33 são técnicos. O
+  `conferir_n8n.mjs` acusa um nó novo sem prova. O limite: o "Gravar o contato" do 98 roda também na mensagem sem contato, e prova
+  então só que o banco respondeu.
 - **A técnica** fecha também com o workflow rodando bem por outro caminho e 8 dias sem se repetir. A dos que não têm o sinal (07,
   08, 18 e 84), com 48 horas. Nos dois casos, nunca menos que o dobro do intervalo entre as repetições.
 - **O aviso diz por qual regra fechou** (`ml.falhas.fechada_por`): "rodou bem de novo" só quando o caminho dela rodou; senão, que não
