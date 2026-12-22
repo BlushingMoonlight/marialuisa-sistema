@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (513)
+## Decisões (515)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
+| DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
 | DEC-545 | O check-in que cai no fim de semana, no feriado ou no recesso sai no primeiro horário útil, uma vez só | sql/293; trava 169; workflow 21 |
 | DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima | sql/291; trava 159; workflow 10 |
@@ -48,7 +50,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-509 | Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo | sql/258; trava 62; workflow 06, 20 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
-| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp | sql/255; sql/269; trava 147; workflow 98, 21 |
+| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp (mudou em parte: DEC-548) | sql/255; sql/269; trava 147; workflow 98, 21 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-503 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
