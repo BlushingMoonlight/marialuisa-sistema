@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (515)
+## Decisões (516)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
 | DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
