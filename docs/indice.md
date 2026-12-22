@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (496)
+## Decisões (497)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
@@ -506,7 +507,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (160)
+## Travas (161)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -665,6 +666,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 155 | Na hora, ao WhatsApp do Jean, só o que precisa dele, e nada do que saiu da hora some: a regra fica num lugar só, no banco; o que ela não reconhece ou não (…) | banco e n8n |
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
+| 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
 | 156 | O lead com necessidade concreta não é encerrado, e quem volta com interesse volta a lead: quem pediu uma tarefa, um período ou um volume nunca vira perdido (…) | banco e n8n |
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |
