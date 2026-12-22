@@ -1,5 +1,5 @@
 -- Teste: a primeira mensagem em balões e nenhum balão descartado por quem responde no meio (sql/085, DEC-271). Um balão
--- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila; quem
+-- por linha não vazia, a lista junto da linha de cima; a resposta automática no meio não tira balão da fila (DEC-514); quem
 -- responde no meio dos balões dela é respondido na hora, e os balões que faltavam saem da fila, sem resposta em dobro
 -- (DEC-346); o opt-out no meio para os que faltam; o lote recusado nunca se separa; a trava 35 compara a mensagem
 -- inteira; a condição que o Jean escreveu na abertura sai (DEC-345). Dados inventados.
@@ -30,7 +30,7 @@ BEGIN
 
   -- O envio normal: 4 balões, na ordem, a linha vazia some, a lista fica junto da linha de cima e os sinais saem (DEC-098).
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = k;
-  ASSERT f.texto = 'Bom dia, aqui é a Maria do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.texto = ml.saudacao_da_hora('Bom dia, aqui é a Maria do Exemplo', now()), 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   ASSERT (SELECT array_agg(texto ORDER BY id) FROM ml.mensagens WHERE parte_de = a1)
        = ARRAY['desculpa a demora pra voltar', E'vi que vcs pediram três coisas\n- agenda\n- lembretes', 'como vcs fazem isso hoje?'],
@@ -44,9 +44,13 @@ BEGIN
   -- Cada balão espera o anterior e o intervalo de pessoa.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k AND x.acao = 'enviar'), 'o balão saiu sem o intervalo';
 
-  -- A resposta automática no meio (DEC-346): os balões que faltam não saem, a IA responde na hora e leva o que ficou
-  -- (a pergunta que ficou), e a fila não pede outra resposta.
+  -- A resposta automática no meio (DEC-514, o sql/263 e o teste dele): os balões dela seguem, e a IA espera o último.
   e := (ml.receber_mensagem(h1, h1, false, 'Olá! Recebemos sua mensagem e logo retornamos.', 'texto', '{}')->>'mensagem_id')::bigint;
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA não esperou os balões com a resposta automática';
+  DELETE FROM ml.mensagens WHERE id = e;
+  -- Uma pessoa no meio (DEC-346): os balões que faltam não saem, a IA responde na hora e leva o que ficou
+  -- (a pergunta que ficou), e a fila não pede outra resposta.
+  e := (ml.receber_mensagem(h1, h1, false, 'Oi, tudo bem', 'texto', '{}')->>'mensagem_id')::bigint;
   ASSERT ml.quem_responde(e)->>'motivo' IS DISTINCT FROM 'baloes_saindo', 'a IA esperou os balões dela';
   ASSERT ml.pergunta_da_abertura_que_ficou(k) = 'como vcs fazem isso hoje?', 'o que ficou não foi ao 21: ' || COALESCE(ml.pergunta_da_abertura_que_ficou(k), '(nada)');
   UPDATE ml.mensagens SET enviada_em = now() - interval '1 minute' WHERE contato_id = k AND estado = 'enviada';

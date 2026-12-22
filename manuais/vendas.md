@@ -153,9 +153,8 @@ passo.
 
 ## Quem diz que não precisa mais (L-012)
 
-Agradeça e deixe a porta aberta ("se mudar alguma coisa, me chama por aqui"). Uma vez só, de leve, pergunte o que eles
-acabaram usando: é aprendizado para o Jean. Sem insistir, sem oferta e sem link; se a pessoa responder, agradeça e
-encerre.
+Agradeça, deixe a porta aberta ("se mudar alguma coisa, me chama por aqui") e pare: sem nenhuma pergunta, sem insistir,
+sem oferta e sem link (DEC-514).
 
 ## O que você não sabe (L-014)
 

@@ -982,4 +982,87 @@ export async function casos(c) {
     }
     semFalha(k);
   });
+
+  // Os casos de 21/12/2026 (DEC-514; travas 129, 148 e 149), com textos inventados.
+  const abrir = async (LEAD, nome, quando, texto) => {
+    m.ajustar(quando);
+    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Clínicas do ensaio', publico: 'clínicas', em_nome_de: 'a RXSync',
+      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas da abertura' }, ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+      JSON.stringify([{ tipo: 'empresa', nome, numero: LEAD, numero_hmac: hmacDe(LEAD), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]), texto])[0].r;
+    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+    for (let i = 0; i < 10 && !para(LEAD).length; i++) await fila(1);
+    exigir(para(LEAD).length === 1, 'o primeiro balão não saiu sozinho: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+    return contatoDe(LEAD).id;
+  };
+  const PERGUNTA = 'Quem responde o WhatsApp da clínica depois que a recepção vai embora?';
+  await caso('abertura: a saudação automática em segundos não perde a pergunta, e a hora é a do envio', async k => {
+    const LEAD = num('5548984', '550095');
+    // Escrita como "boa tarde", sai às 8h16.
+    await abrir(LEAD, 'Clínica Abertura Inventada', '2026-12-28T11:15:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    exigir(para(LEAD)[0].texto === 'Oi, bom dia. Maria aqui, da RXSync', 'a saudação da hora: ' + para(LEAD)[0].texto);
+    responder({ resposta: 'Não é pra marcar consulta, queria saber quem responde o WhatsApp?', estado: 'respondeu' });
+    m.avancar(3e3);
+    await chega(LEAD, 'Olá, eu sou a psicóloga inventada, especialista em exemplos. Deixe sua mensagem dizendo como posso ajudar que assim que possível te respondo');
+    await fila(6);
+    const ditos = para(LEAD).map(x => x.texto);
+    exigir(ditos.length === 2 && ditos[1] === PERGUNTA, 'a pergunta da abertura: ' + JSON.stringify(ditos));
+    exigir(contatoDe(LEAD).estado === 'contatado', 'a automática contou como resposta: ' + contatoDe(LEAD).estado);
+    // A pessoa escreve depois: a resposta sai.
+    responder({ resposta: 'Entendi, obrigada', estado: 'respondeu' });
+    await chega(LEAD, 'Oi, sou eu mesma que respondo');
+    await fila(4);
+    exigir(para(LEAD).length === 3, 'a pessoa ficou sem resposta: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+    semFalha(k);
+  });
+  await caso('abertura: a pessoa que escreve no meio recebe a resposta, sem o balão por cima', async k => {
+    const LEAD = num('5548984', '550096');
+    await abrir(LEAD, 'Clínica Pessoa Inventada', '2026-12-28T13:00:00Z', 'Oi, bom dia. Maria aqui, da RXSync\n' + PERGUNTA);
+    responder({ resposta: 'Tudo bem, e quem responde o WhatsApp da clínica depois que a recepção sai?', estado: 'respondeu' });
+    m.avancar(8e3);
+    await chega(LEAD, 'Oi, tudo bem');
+    await fila(5);
+    const ditos = para(LEAD).map(x => x.texto).join(' / ');
+    exigir(!ditos.includes(PERGUNTA) && /recepção sai/.test(ditos), 'o balão ou a resposta: ' + ditos);
+    semFalha(k);
+  });
+  await caso('número errado: confirma uma vez, encerra e nada mais sai', async k => {
+    const LEAD = num('5548984', '550097');
+    const kc = await abrir(LEAD, 'Clínica Engano Inventada', '2026-12-28T14:00:00Z', 'Oi, bom dia. Maria aqui, da RXSync\n' + PERGUNTA);
+    m.avancar(20e3);
+    const kia = falsos.enviados.ia.length;
+    await chega(LEAD, 'Número errado');
+    await fila(5);
+    exigir(para(LEAD).length === 2 && /não mando mais mensagens/.test(para(LEAD)[1].texto), 'a confirmação: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+    exigir(falsos.enviados.ia.length === kia, 'chamou a IA');
+    exigir(m.sql('SELECT estado FROM ml.contatos WHERE id = $1', [kc])[0].estado === 'saiu', 'a conversa não encerrou');
+    exigir(!m.sql('SELECT 1 AS x FROM ml.relacoes WHERE contato_id = $1 AND aberta', [kc]).length, 'ficou retorno marcado');
+    semFalha(k);
+  });
+  await caso('não tenho interesse: agradece e para, sem outra pergunta', async k => {
+    const LEAD = num('5548984', '550098');
+    await abrir(LEAD, 'Clínica Sem Interesse Inventada', '2026-12-28T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    const antes = para(LEAD).length;
+    responder({ resposta: 'Tudo bem, obrigada por responder. Se mudar alguma coisa, me chama por aqui. E o que vocês usam hoje?', estado: 'sem_interesse' });
+    await chega(LEAD, 'Não tenho interesse, obrigada');
+    await fila(5);
+    const ditos = para(LEAD).slice(antes).map(x => x.texto).join(' / ');
+    exigir(/obrigada por responder/.test(ditos) && !/\?|usam hoje/.test(ditos), 'a resposta ao não: ' + ditos);
+    semFalha(k);
+  });
+  await caso('recesso com data: "agora não" até a data, a pergunta sai, sem IA e sem escalada', async k => {
+    const LEAD = num('5548984', '550099');
+    const kc = await abrir(LEAD, 'Clínica Recesso Inventada', '2026-12-28T16:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    const kia = falsos.enviados.ia.length;
+    m.avancar(4e3);
+    await chega(LEAD, 'Agradecemos sua mensagem. Estamos em período de recesso, retornamos dia 11/01/27. Deixe seu nome e recado, responderemos na volta.');
+    await fila(5);
+    exigir(para(LEAD).length === 2 && para(LEAD)[1].texto === PERGUNTA, 'a pergunta: ' + JSON.stringify(para(LEAD).map(x => x.texto)));
+    exigir(falsos.enviados.ia.length === kia, 'chamou a IA');
+    const rel = m.sql(`SELECT etapa, volta_em::text AS volta, (retorno_em AT TIME ZONE 'America/Sao_Paulo')::date::text AS retorno FROM ml.relacoes WHERE contato_id = $1`, [kc])[0];
+    exigir(rel.etapa === 'agora_nao' && rel.volta === '2027-01-11' && rel.retorno === '2027-01-11', 'a volta: ' + JSON.stringify(rel));
+    exigir(!m.sql('SELECT 1 AS x FROM ml.escaladas WHERE contato_id = $1', [kc]).length, 'abriu escalada');
+    semFalha(k);
+  });
 }

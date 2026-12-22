@@ -4,8 +4,44 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-509**. Ela (com o `sql/258`) e a DEC-506 (com o `sql/255`, #322) já são de sessões em paralelo de 21/12/2026, reservadas enquanto os PRs delas não entram, então a sessão nova usa a DEC-510; a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-515**. A DEC-506 (com o `sql/255`, #322) e as DEC-509 a 513 (com o `sql/258` a `sql/262`) são de sessões em paralelo de 21 e 22/12/2026, reservadas enquanto os PRs delas não entram; a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+
+## DEC-514 — A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data
+
+22/12/2026. Decisão do Jean (os ajustes vistos em produção em 21/12/2026). `sql/263` (travado); travas 129, 148 e 149; workflow
+21 (só o texto do pedido). **Muda em parte a DEC-346** (os balões que param quando o contato responde), **a DEC-271, a
+DEC-424 e a L-012**. Completa a DEC-189 e a DEC-481. O fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.26.
+Testes: `testes/banco/263_abertura_numero_errado_e_recesso.sql` e cinco casos do ensaio da Maria. Nenhum contato de antes muda.
+
+- **O defeito da abertura:** desde a DEC-346, qualquer mensagem depois do primeiro balão tirava o resto da fila (a
+  `ml.parte_pode_sair` e a `ml.tirar_respostas_na_fila`), também a saudação automática, que chega em segundos. O balão
+  perdido era a pergunta. A IA costumava refazê-la com outras palavras, mas, quando o 21 via a automática e ficava calado
+  (DEC-481), a pergunta nunca saía. E as saudações escritas pela própria pessoa ("eu sou a psicóloga...") não batem com os
+  textos prontos da trava 129, então recebiam resposta como se fossem de gente.
+- **Agora, na abertura e na rodada nova:** a automática não tira os balões. O 21 espera o último, e a fila o chama uma vez,
+  com a conversa inteira. A IA continua lendo a mensagem: com o sinal de pessoa dela, responde; sem ele, fica calada
+  (trava 129). A pessoa que escreve no meio segue como na DEC-346: os balões param e a resposta sai na hora.
+- **O que é automática na abertura** (`ml.automatica_da_abertura`): até 5 minutos depois do primeiro balão, sem nada que
+  responda à abertura (a saída, o interesse, o não, o número errado, uma pergunta de verdade), e com o texto pronto da
+  trava 129 ou **rápida demais para uma pessoa**: 40 letras ou mais, em até 30 segundos, a mais de 5 letras por segundo
+  depois dos 5 segundos de abrir a conversa. Na dúvida, é pessoa. O custo aceito: a automática curta ou lenta, fora do
+  texto pronto, ainda tira o balão, e a IA refaz a pergunta; e, se uma pessoa cair na regra (ditou um texto longo em
+  segundos), ela só recebe a pergunta antes da resposta.
+- **O número errado encerra** (trava 148): "número errado" e "é engano", de quem ela procurou, valem como o opt-out: a
+  confirmação fixa de sempre, uma vez, o bloqueio, e os retornos e as retomadas saem. O defeito: a IA marcava "sem
+  interesse", e o lead no CRM continuava com o retorno marcado, porque a conversa não rebaixa um lead (DEC-104). Dito com
+  outras palavras, a IA marca a saída. Quem escreveu ao número dela por engano não é bloqueado, e quem passa o contato certo segue
+  para a IA. O número errado conta no freio dos pedidos para sair da frente, como todo bloqueio.
+- **Depois do "não tenho interesse", ela agradece e para** (trava 148): sem pergunta. A L-012 mandava perguntar uma vez o que
+  a pessoa acabou usando; o Jean tirou. O banco tira a frase com "?" que a IA escrever, e os retornos param também para quem já era
+  lead (`ml.relacoes.parados_pelo_nao_em`); se a pessoa mostrar interesse de novo, eles voltam, menos os que o Jean parou.
+- **A saudação segue a hora do envio** (`ml.saudacao_da_hora`): a abertura é escrita quando o lote nasce e pode sair em
+  outro horário (a cota, a janela). Na hora de sair, o bom dia, boa tarde ou boa noite do começo vira o certo no horário de
+  Brasília (até 12h, até 18h, depois). O recado do Jean e o que ele soltou saem como ele escreveu.
+- **O recesso com data de volta** (trava 149): o aviso pronto de recesso ou férias com a data marca "agora não" até ela, sem IA,
+  sem resposta e sem escalada (a Supervisora abria uma, de "exceção"). A pergunta da abertura, se ainda faltava, sai. Vale até
+  150 dias, como na DEC-189; sem data, com frase curta de pessoa ou para quem já é lead, segue o caminho de sempre.
 
 ## DEC-508 — A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica
 

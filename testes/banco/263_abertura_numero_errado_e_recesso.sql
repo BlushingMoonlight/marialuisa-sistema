@@ -1,0 +1,176 @@
+-- Dados inventados. Teste: o sql/263 (DEC-514; travas 129, 148 e 149).
+--   1. A resposta automática no meio da abertura não descarta a pergunta, e a IA é chamada uma vez, depois dela; a pessoa
+--      que escreve no meio tira o resto, como na DEC-346; na dúvida, é pessoa.
+--   2. O "número errado" vale como o opt-out; o "não tenho interesse" sai sem pergunta e para o retorno também do lead.
+--   3. A saudação do começo segue a hora do envio.
+--   4. O recesso com data vira "agora não" até a data, sem IA; sem data, o caminho de sempre.
+BEGIN;
+DO $t$
+DECLARE
+  r jsonb; m bigint; b jsonb; f record; i integer; k bigint; a bigint; p bigint; e bigint; rel bigint; v text; d date;
+  hs text[]; ks bigint[]; c jsonb := '[]';
+BEGIN
+  -- ---------- As regras de texto ----------
+  ASSERT ml.rapido_demais(repeat('a', 90), 4) AND ml.rapido_demais(repeat('a', 117), 24), 'a saudação em segundos';
+  ASSERT NOT ml.rapido_demais('Oi, bom dia', 4) AND NOT ml.rapido_demais(repeat('a', 60), 20) AND NOT ml.rapido_demais(repeat('a', 400), 31)
+         AND NOT ml.rapido_demais(repeat('a', 90), -1), 'o que uma pessoa consegue escrever contou como rápido demais';
+  FOREACH v IN ARRAY ARRAY['Número errado', 'numero errado.', 'Oi, é engano', 'Foi engano', 'Acho que é engano, desculpe', 'Voces erraram o numero',
+      'Boa tarde, você está com o número errado, aqui não é clínica', 'Esse número está errado'] LOOP
+    ASSERT ml.numero_errado(v), 'o número errado não foi visto: ' || v;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Não é engano', 'Número errado?', 'Houve um engano no valor do frete', 'Número errado, o certo é 48 3000-' || '0000',
+      'Desculpa, mandei no número errado', 'Se não me engano atendemos sim', 'Número errado, chama a recepção', 'Você colocou o número errado da nota',
+      'Não é comigo', 'Não tenho interesse', 'Ok', ''] LOOP
+    ASSERT NOT ml.numero_errado(v), 'contou como número errado: ' || v;
+  END LOOP;
+  ASSERT ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui. E só por curiosidade, o que vocês usam hoje?')
+         = E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui.', 'a pergunta ficou: ' || ml.sem_pergunta_no_nao(E'Tudo bem, obrigada por responder\nse mudar alguma coisa, me chama por aqui. E só por curiosidade, o que vocês usam hoje?');
+  ASSERT ml.sem_pergunta_no_nao('Tudo bem, e o que vocês usam?') !~ '\?' AND length(ml.sem_pergunta_no_nao('Tudo bem, e o que vocês usam?')) > 10, 'só a pergunta';
+  ASSERT ml.sem_pergunta_no_nao('Tudo bem, obrigada') = 'Tudo bem, obrigada' AND ml.sem_pergunta_no_nao(NULL) IS NULL, 'sem pergunta, igual';
+  -- A saudação: 8h16, 12h, 18h (Brasília).
+  ASSERT ml.saudacao_da_hora('Oi, boa tarde. Maria aqui', '2026-12-21 08:16-03') = 'Oi, bom dia. Maria aqui', 'a tarde às 8h16';
+  ASSERT ml.saudacao_da_hora('Bom dia! Sou a Maria', '2026-12-21 12:00-03') = 'Boa tarde! Sou a Maria', 'o bom dia ao meio-dia';
+  ASSERT ml.saudacao_da_hora(E'Boa tarde\ntudo bem?', '2026-12-21 18:30-03') = E'Boa noite\ntudo bem?', 'a boa tarde à noite';
+  ASSERT ml.saudacao_da_hora('Bom dia! Sou a Maria', '2026-12-21 09:00-03') = 'Bom dia! Sou a Maria', 'a certa mudou';
+  ASSERT ml.saudacao_da_hora('Tenha um bom dia', '2026-12-21 15:00-03') = 'Tenha um bom dia', 'mexeu fora do começo';
+  -- O recesso.
+  d := '2026-12-22';
+  ASSERT ml.volta_do_recesso('Estou em recesso, a partir do dia 18/12/2026, com retorno às atividades no dia 04/01/2027.', d) = '2027-01-04', 'a volta, e não o começo';
+  ASSERT ml.volta_do_recesso('Estamos em período de recesso, retornamos dia 11/01/27', d) = '2027-01-11', 'o ano com dois números';
+  ASSERT ml.volta_do_recesso('Férias coletivas! Voltaremos em 6 de janeiro.', d) = '2027-01-06', 'o mês por extenso, sem o ano';
+  ASSERT ml.volta_do_recesso('Estaremos em recesso de 20/12 até 05/01.', d) = '2027-01-06', 'o fim do recesso é a véspera da volta';
+  ASSERT ml.volta_do_recesso('Estamos em recesso, voltamos em breve.', d) IS NULL AND ml.volta_do_recesso('Retornamos dia 11/01/27', d) IS NULL
+     AND ml.volta_do_recesso('Estamos em recesso, voltamos dia 45/19', d) IS NULL, 'sem data, sem recesso ou data que não existe';
+
+  -- ---------- A prospecção ----------
+  PERFORM ml.marcar_numero(true);
+  INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual da prospecção', repeat('a', 40)),
+    ('vendas', 'manual de vendas', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
+  PERFORM ml.publicar_manual('negocio_rxsync', 'Manual de teste.', repeat('a', 40));
+  hs := ARRAY(SELECT encode(sha256(('t263-' || g)::bytea), 'hex') FROM generate_series(1, 8) g ORDER BY g);
+  FOR i IN 1 .. 8 LOOP
+    c := c || jsonb_build_object('tipo', 'empresa', 'nome', 'Clínica Inventada ' || i, 'numero', '11 3456-' || (2630 + i)::text, 'numero_hmac', hs[i],
+                                 'origem', 'pesquisa', 'origem_detalhe', 'teste', 'base_legal', 'teste');
+  END LOOP;
+  b := jsonb_build_object('papel','prospeccao','negocio','rxsync','objetivo','Prospecção de teste','publico','clínicas','em_nome_de','a RXSync',
+         'aprovar_antes',false,'janela','{"dias":[1,2,3,4,5,6,7]}'::jsonb,'roteiro','{"nicho": "clínicas"}'::jsonb,
+         'ritmo_prospeccao','{"por_dia": 10, "intervalo_min": 1}'::jsonb);
+  r := ml.comando_criar_missao(b, c, E'Bom dia! Sou a Maria, da Empresa Exemplo\nQuem responde o WhatsApp da clínica à noite?');
+  ASSERT (r->>'ok')::boolean, 'a prospecção não abriu: ' || r::text;
+  m := (r->>'missao_id')::bigint;
+  ks := ARRAY(SELECT x.id FROM unnest(hs) WITH ORDINALITY u(h, o) JOIN ml.contatos x ON x.numero_hmac = u.h AND x.missao_id = m ORDER BY u.o);
+  -- Um primeiro balão de cada vez, com o ritmo passado.
+  FOR i IN 1 .. 8 LOOP
+    UPDATE ml.mensagens SET tentou_em = NULL WHERE estado = 'na_fila' AND parte_de IS NULL;
+    UPDATE ml.mensagens SET enviada_em = now() - interval '1 hour' WHERE estado = 'enviada';
+    SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = ANY (ks);
+    ASSERT f.mensagem_id IS NOT NULL, 'o primeiro balão ' || i || ' não saiu';
+    ASSERT f.texto = ml.saudacao_da_hora('Bom dia! Sou a Maria, da Empresa Exemplo', now()), 'a saudação do primeiro balão: ' || f.texto;
+    PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
+    UPDATE ml.mensagens SET tentou_em = now() WHERE parte_de = f.mensagem_id;   -- a pergunta espera o teste
+  END LOOP;
+  UPDATE ml.mensagens SET tentou_em = NULL WHERE parte_de IS NOT NULL;
+  UPDATE ml.mensagens SET enviada_em = now() WHERE estado = 'enviada';
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = ANY (ks) AND estado = 'na_fila' AND parte_de IS NOT NULL) = 8, 'a pergunta de cada um não ficou na fila';
+
+  -- ---------- 1. A automática no meio (o contato 1): a pergunta sai, e a IA é chamada uma vez, depois dela ----------
+  k := ks[1];
+  SELECT id INTO a FROM ml.mensagens WHERE contato_id = k AND estado = 'enviada';
+  SELECT id INTO p FROM ml.mensagens WHERE parte_de = a;
+  UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE id = a;
+  e := (ml.receber_mensagem(hs[1], hs[1], false, 'Olá, eu sou a psicóloga inventada, especialista em exemplos, e meu tempo de resposta é de até 30 minutos. Como posso te ajudar?', 'texto', '{}')->>'mensagem_id')::bigint;
+  UPDATE ml.mensagens SET criada_em = now() - interval '45 seconds' WHERE id = e;
+  ASSERT ml.resposta_automatica((SELECT texto FROM ml.mensagens WHERE id = e)) IS NULL AND ml.automatica_da_abertura(e), 'a saudação sem o texto pronto não foi vista';
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA não esperou a pergunta: ' || ml.quem_responde(e)::text;
+  ASSERT ml.respostas_para_avisar() = '[]', 'a automática avisou "respondeu"';
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
+  ASSERT f.acao = 'enviar' AND f.mensagem_id = p, 'a pergunta da abertura se perdeu: ' || COALESCE((SELECT estado || '/' || COALESCE(motivo, '-') FROM ml.mensagens WHERE id = p), '?');
+  PERFORM ml.marcar_enviada(p, NULL, NULL);
+  ASSERT ml.quem_responde(e)->>'motivo' = 'baloes_saindo', 'a IA respondeu antes da vez da fila';
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
+  ASSERT f.acao = 'reescrever' AND f.entrada_id = e, 'a fila não chamou a IA depois da pergunta';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k), 'a fila chamou a IA duas vezes';
+  -- Com o sinal de pessoa da IA, responde (trava 129); sem ele, fica calada.
+  ASSERT NOT (ml.calar_resposta_automatica(e, k, true)->>'calar')::boolean, 'calou com o sinal de pessoa da IA';
+  ASSERT (ml.calar_resposta_automatica(e, k, false)->>'calar')::boolean, 'a automática não foi calada';
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'contatado', 'a automática contou como resposta';
+
+  -- A pessoa (o contato 2) que escreve no meio: a pergunta sai da fila, e a IA responde na hora.
+  k := ks[2];
+  UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE contato_id = k AND estado = 'enviada';
+  e := (ml.receber_mensagem(hs[2], hs[2], false, 'Oi, tudo bem', 'texto', '{}')->>'mensagem_id')::bigint;
+  UPDATE ml.mensagens SET criada_em = now() - interval '45 seconds' WHERE id = e;
+  ASSERT (ml.quem_responde(e)->>'responder')::boolean, 'a pessoa esperou: ' || ml.quem_responde(e)::text;
+  ASSERT ml.pergunta_da_abertura_que_ficou(k) = 'Quem responde o WhatsApp da clínica à noite?', 'a pergunta que ficou não foi à IA';
+  PERFORM ml.fila_para_enviar(5, ARRAY['', '']);
+  ASSERT (SELECT motivo FROM ml.mensagens WHERE contato_id = k AND parte_de IS NOT NULL) = 'respondeu_a_primeira', 'o balão saiu por cima da pessoa';
+  -- Também a longa e rápida (ditada) que responde à abertura: pessoa.
+  UPDATE ml.mensagens SET texto = 'Olá Maria, a gente já usa um sistema aqui na clínica que responde de noite e está tudo certo com ele' WHERE id = e;
+  ASSERT NOT ml.automatica_da_abertura(e), 'a pessoa que ditou contou como automática';
+  -- A automática e, logo depois, uma pessoa (o contato 3): vale a pessoa.
+  k := ks[3];
+  UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE contato_id = k AND estado = 'enviada';
+  e := (ml.receber_mensagem(hs[3], hs[3], false, 'Agradecemos o seu contato! Em instantes você será atendido.', 'texto', '{}')->>'mensagem_id')::bigint;
+  UPDATE ml.mensagens SET criada_em = now() - interval '46 seconds' WHERE id = e;
+  ASSERT ml.baloes_saindo(k), 'a automática não segurou a resposta';
+  e := (ml.receber_mensagem(hs[3], hs[3], false, 'Oi, sou a Ana', 'texto', '{}')->>'mensagem_id')::bigint;
+  UPDATE ml.mensagens SET criada_em = now() - interval '20 seconds' WHERE id = e;
+  ASSERT NOT ml.baloes_saindo(k) AND (ml.quem_responde(e)->>'responder')::boolean, 'a pessoa depois da automática esperou';
+
+  -- ---------- 2. O número errado (o contato 4) ----------
+  r := ml.receber_mensagem(hs[4], hs[4], false, 'Número errado', 'texto', '{}');
+  ASSERT r->>'acao' = 'confirmar_saida' AND r->>'texto' = ml.texto_fixo('saida', NULL), 'sem a confirmação fixa: ' || r::text;
+  ASSERT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = hs[4]) AND (SELECT estado = 'saiu' AND NOT ativo FROM ml.contatos WHERE id = ks[4]), 'a conversa não fechou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = ks[4] AND estado = 'na_fila'), 'ficou mensagem na fila';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes WHERE contato_id = ks[4] AND aberta), 'ficou retorno marcado';
+  ASSERT ml.receber_mensagem(hs[4], hs[4], false, 'Número errado', 'texto', '{}')->>'acao' = 'nada', 'confirmou duas vezes';
+  r := ml.comando_criar_missao(b || jsonb_build_object('objetivo', 'Outra'), jsonb_build_array(c->3), E'Oi, aqui é a Maria\ntudo bem?');
+  ASSERT NOT COALESCE((r->>'ok')::boolean, false) OR NOT EXISTS (SELECT 1 FROM ml.contatos WHERE numero_hmac = hs[4] AND ativo), 'abriu outra conversa com o número errado: ' || r::text;
+  -- Quem escreveu ao número dela por engano não é bloqueado.
+  PERFORM ml.receber_mensagem(repeat('9', 64), repeat('9', 64), false, 'Foi engano', 'texto', '{}');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = repeat('9', 64)), 'bloqueou quem ela nunca procurou';
+
+  -- O "não tenho interesse" de quem já era lead no CRM (o contato 5).
+  k := ks[5];
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '10 minutes' WHERE contato_id = k;
+  e := (ml.receber_mensagem(hs[5], hs[5], false, 'Vamos ver', 'texto', '{}')->>'mensagem_id')::bigint;
+  SELECT id INTO rel FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k);
+  UPDATE ml.relacoes SET etapa = 'lead' WHERE id = rel;
+  PERFORM ml.ajustar_acompanhamento(rel);
+  ASSERT (SELECT retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'o teste não montou o retorno';
+  e := (ml.receber_mensagem(hs[5], hs[5], false, 'Não tenho interesse, obrigada', 'texto', '{}')->>'mensagem_id')::bigint;
+  r := ml.gravar_resposta(e, k, 'Tudo bem, obrigada por responder. E o que vocês usam hoje?', '', '', '', 'sem_interesse');
+  ASSERT (r->>'ok')::boolean, 'não gravou: ' || r::text;
+  ASSERT (SELECT string_agg(texto, ' ') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila') = 'Tudo bem, obrigada por responder.', 'a resposta ao não: ' || COALESCE((SELECT string_agg(texto, ' ') FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), '(nada)');
+  ASSERT (SELECT etapa = 'lead' AND retornos_parados AND parados_pelo_nao_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'o retorno do lead que disse não continuou';
+  -- Mudou de ideia: os retornos voltam, menos os que o Jean parou.
+  PERFORM ml.parar_pelo_nao(k, 'interessado');
+  ASSERT (SELECT NOT retornos_parados AND retorno_em IS NOT NULL FROM ml.relacoes WHERE id = rel), 'o interesse de novo não devolveu o retorno';
+  UPDATE ml.relacoes SET parados_pelo_jean_em = now(), retornos_parados = true WHERE id = rel;
+  PERFORM ml.parar_pelo_nao(k, 'sem_interesse'); PERFORM ml.parar_pelo_nao(k, 'lead');
+  ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'soltou o que o Jean parou';
+
+  -- ---------- 4. O recesso com data (o contato 6), sem data (o 7) e a pessoa (o 8) ----------
+  d := (now() AT TIME ZONE 'America/Sao_Paulo')::date + 20;
+  k := ks[6];
+  UPDATE ml.mensagens SET enviada_em = now() - interval '3 seconds' WHERE contato_id = k AND estado = 'enviada';
+  r := ml.receber_mensagem(hs[6], hs[6], false, 'Agradecemos a sua mensagem. Estamos em período de recesso, retornamos dia ' || to_char(d, 'DD/MM/YY') || '. Deixe seu nome e recado, responderemos na volta.', 'texto', '{}');
+  ASSERT r->>'acao' = 'nada' AND r->>'aviso' IS NULL, 'o recesso foi à IA: ' || r::text;
+  ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'agora_nao', 'não marcou o agora não';
+  ASSERT (SELECT etapa = 'agora_nao' AND volta_em = d AND aberta AND (retorno_em AT TIME ZONE 'America/Sao_Paulo')::date = d
+          FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)), 'a volta não ficou na data';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id = k), 'o recesso abriu escalada';
+  -- A pergunta da abertura ainda sai, e a fila não chama a IA por ele.
+  UPDATE ml.mensagens SET criada_em = now() - interval '45 seconds' WHERE contato_id = k AND direcao = 'entrada';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '50 seconds' WHERE contato_id = k AND estado = 'enviada';
+  SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
+  ASSERT f.acao = 'enviar', 'a pergunta não saiu com o recesso';
+  PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k), 'a fila chamou a IA pelo recesso';
+  ASSERT (SELECT (retorno_em AT TIME ZONE 'America/Sao_Paulo')::date FROM ml.relacoes WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = k)) = d, 'a pergunta mudou a volta';
+  UPDATE ml.mensagens SET enviada_em = now() - interval '3 seconds' WHERE contato_id IN (ks[7], ks[8]) AND estado = 'enviada';
+  ASSERT ml.receber_mensagem(hs[7], hs[7], false, 'Agradecemos a sua mensagem. Estamos em período de recesso de fim de ano, retornamos em breve. Deixe seu nome e recado.', 'texto', '{}')->>'acao' = 'ia', 'sem data, mudou o caminho';
+  ASSERT ml.receber_mensagem(hs[8], hs[8], false, 'Estamos de férias, voltamos dia ' || to_char(d, 'DD/MM') || ', me chama lá', 'texto', '{}')->>'acao' = 'ia', 'a pessoa que avisa as férias não foi à IA';
+END
+$t$;
+ROLLBACK;

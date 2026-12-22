@@ -252,17 +252,15 @@ Próximo número livre: **L-016**.
 - **O que estava errado:** o agradecimento seco fechou a porta e não ensinou nada ao Jean.
 - **A regra nova:**
   - Agradeça e deixe a porta aberta ("se mudar alguma coisa, me chama por aqui").
-  - Uma vez só, de leve, pergunte o que eles acabaram usando. É aprendizado para o Jean.
-  - Sem insistir, sem oferta e sem link.
-  - Se a pessoa responder, agradeça e encerre.
+  - Pare aí: nenhuma pergunta, sem insistir, sem oferta e sem link. Mudou em 22/12/2026, por ordem do Jean (DEC-514):
+    antes ela perguntava, uma vez só, o que eles acabaram usando.
 - **Antes:** "Obrigada pelo retorno!"
-- **Depois:** "tudo bem, obrigada por avisar / se mudar alguma coisa me chama por aqui / e só pra eu aprender, vcs
-  acabaram usando o quê?"
+- **Depois:** "tudo bem, obrigada por avisar / se mudar alguma coisa me chama por aqui"
 - **Onde foi parar:**
   - `manuais/vendas.md`, "Quem diz que não precisa mais";
   - a regra do estado `sem_interesse` no workflow 21;
   - caso `maria-18`;
-  - **medida (a contar):** as respostas sobre o que usam, para o resumo da semana.
+  - a trava 148 (a `ml.sem_pergunta_no_nao` tira a pergunta que a IA escrever).
 
 ### L-013 — Os limites que o calor não atravessa
 

@@ -132,7 +132,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     483, 486,
     // 21/12/2026: a DEC-503 é do #225, a DEC-506, do #322 e a DEC-509, de outra sessão em paralelo, abertos, enquanto
     // eles não entram (a DEC-507 é a do PR automático das respostas oficiais e a DEC-508, a da geração 5.6).
-    503, 506, 509]);
+    // 22/12/2026: a DEC-510 (#325), a 511 (#326), a 512 e a 513, de sessões em paralelo, enquanto os PRs não entram.
+    503, 506, 509, 510, 511, 512, 513]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

@@ -237,7 +237,7 @@ lugar do manual de orçamento.
 
 ```mermaid
 flowchart TD
-  R["Resposta do prospect"] --> S{"Pediu para sair?"}
+  R["Resposta do prospect"] --> S{"Pediu para sair ou é número errado?"}
   S -->|"sim"| BL[("Bloqueio para sempre, confirmação, fim")]
   S -->|"não"| TT{"Chegou ao teto de respostas a ele?"}
   TT -->|"sim"| TTA["Guarda e não responde; aviso ao Jean, uma vez por dia"]
@@ -272,7 +272,8 @@ flowchart TD
   refaz a pergunta da abertura com outras palavras, sem explicar o produto ainda; a quem diz que não é com ela, pede
   numa pergunta só o nome de quem cuida disso e o melhor horário (com o número, segue a indicação abaixo); a quem já
   usa uma concorrente, pergunta uma vez qual é e o que gostaria que fosse diferente, antes de encerrar.
-- **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e encerra; o número não volta numa
+- **"Número errado" e "é engano"** (DEC-514, trava 148) valem como a saída: a confirmação fixa, o bloqueio e nenhum retorno.
+- **"Não tenho interesse"** (DEC-103) não é a palavra de saída: ela agradece e para, sem outra pergunta (DEC-514); o número não volta numa
   prospecção do mesmo negócio por 6 meses.
 - **Quem decide, indicado pela empresa** (DEC-196, trava 55): quando a empresa (quase sempre a recepção) diz que quem
   decide é outra pessoa e passa o número dela, ela agradece em uma frase, diz que vai falar com ela e não insiste com

@@ -1835,6 +1835,34 @@ flowchart TD
 - **Mensagens do Jean:** nenhuma nova. Ele deixa de receber o "respondeu" da resposta automática e passa a receber o
   aviso da mensagem retida quando um campo por preencher chegaria à fila por outro caminho.
 
+### 3.26 A abertura com resposta automática, o número errado, o "não", a hora e o recesso (DEC-514)
+
+Os defeitos de 21/12/2026, corrigidos no `sql/263`. Completa as seções 3.24 e 3.25. Nada liga nem desliga.
+
+```mermaid
+flowchart TD
+  A["O primeiro balão da abertura sai<br/>(a saudação na hora do envio)"] --> B{"Chegou mensagem antes do último balão?"}
+  B -- não --> C[a pergunta sai]
+  B -- sim --> D{"Número errado ou engano?"}
+  D -- sim --> E["confirma uma vez, bloqueia,<br/>cancela os retornos e as retomadas"]
+  D -- não --> F{"Aviso de recesso com a data da volta?"}
+  F -- sim --> G["agora não até a data, sem IA e sem escalada"]
+  G --> C
+  F -- não --> H{"Automática? O texto pronto ou rápida demais<br/>para uma pessoa, sem nada que responda à abertura"}
+  H -- sim --> I[a pergunta sai] --> J["a IA lê a conversa, uma vez"]
+  J --> K{"A IA vê uma pessoa?"}
+  K -- sim --> L[responde]
+  K -- não --> M[fica calada e espera a pessoa]
+  H -- "não ou na dúvida" --> N["os balões param e a IA responde na hora,<br/>levando a pergunta que ficou (DEC-346)"]
+```
+
+- **O que lê e grava:** as mensagens da conversa; `ml.mensagens` (a marca de automática e o texto com a saudação certa),
+  `ml.contatos` e `ml.relacoes` (o "agora não", a volta e os retornos parados pelo "não"), `ml.bloqueios` (o número errado).
+- **O número errado e o recesso** valem em qualquer ponto da conversa, não só na abertura; o recesso, só na prospecção, até 5
+  minutos depois de uma mensagem dela ou como a primeira mensagem do contato.
+- **"Não tenho interesse":** ela agradece, deixa a porta aberta e para. Sem pergunta, sem retorno, também para quem já era lead.
+- **Mensagens do Jean:** nenhuma nova. Ele deixa de receber a escalada do recesso com data e o "respondeu" da saudação automática.
+
 ## Mensagens do Jean
 
 | Ação | Mensagens do Jean |
