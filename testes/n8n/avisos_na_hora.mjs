@@ -64,6 +64,8 @@ caso('todo aviso do 30 está na tabela do fluxo, com o destino', () => {
   const doc = fs.readFileSync('docs/fluxo/negocios.md', 'utf8').split('#### Na hora ou no resumo do dia')[1].split('\n### ')[0];
   const corpo = js.slice(js.indexOf('const TEXTOS = {'));
   const chaves = [...corpo.slice(0, corpo.indexOf('\n};')).matchAll(/^ {2}([a-z_]+):/gm)].map(m => m[1]);
+  // Os que entram fora da lista (TEXTOS.nome = ...).
+  for (const m of corpo.matchAll(/TEXTOS\.([a-z_]+) ?=[^=]/g)) if (!chaves.includes(m[1])) chaves.push(m[1]);
   assert.ok(chaves.length > 60, 'a lista dos avisos: ' + chaves.length);
   assert.deepEqual(chaves.filter(c => !doc.includes('`' + c + '`')), []);
 });

@@ -180,6 +180,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | O contato respondeu | `contato_respondeu` | no resumo quando ela segue a conversa; na hora quando a pessoa ficou sem resposta |
 | Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
 | A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
+| A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
 | O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
 | O que caiu sem resposta à pessoa | `correcao_vencida`, `reuniao_vencida` | na hora |
 | Uma frente parou ou não voltou | `freio`, `frente_nao_voltou` | na hora |

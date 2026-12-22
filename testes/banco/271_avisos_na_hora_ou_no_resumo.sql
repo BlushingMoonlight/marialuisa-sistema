@@ -174,7 +174,8 @@ BEGIN
   DELETE FROM ml.avisos_do_resumo;
   ASSERT ml.guardar_para_o_resumo('parecer_pronto', m, ''), 'para a parte seguinte';
   ASSERT ml.guardar_para_o_resumo('contato_respondeu', m, jsonb_build_object('contato', k[5])::text), 'a linha da Eva';
-  UPDATE ml.avisos_do_resumo SET dito_em = now() WHERE contato_id IS NULL;
+  ASSERT ml.guardar_para_o_resumo('abertura_adiada', m, '2'), 'uma que já foi dita';
+  UPDATE ml.avisos_do_resumo SET dito_em = now() WHERE evento = 'abertura_adiada';
 
   -- 8. O esquecido leva a linha dele; o dito sai em 30 dias, o que espera, nunca.
   SELECT count(*) INTO n FROM ml.avisos_do_resumo WHERE contato_id = k[5];
