@@ -19,7 +19,8 @@ ia à IA) e completa a DEC-513. Testes: `testes/banco/279_situacao_antes_da_inic
   os retornos do CRM, o lembrete e a rodada aprovada não conferiam nada.
 - **De onde vem a situação:** o mesmo `/webhook/maria/estado` da RXSync, pelo 97, só com o tipo e o código. O código da clínica
   (CLI) mais novo que chegou para o número vale antes do código do lead. A resposta vira uma chave fixa (`ml.situacoes_rxsync`) e
-  vale 45 minutos; a resposta inteira nunca é guardada.
+  vale 45 minutos; a resposta inteira nunca é guardada. A resposta nova sempre grava por cima, e a situação de antes do evento
+  de um caso não vale para ele: na segunda queda em meia hora, ela pergunta de novo.
 - **Quando:** antes de escrever e de novo na hora de sair. A iniciativa espera no máximo 15 minutos.
 - **O que ela desmente para:** o cadastro parado de quem já tem conta em uso, a implantação parada de quem já entregou os dados, o
   check-in de quem está suspenso ou saiu, os retornos de quem já contratou ou cancelou. Quem pediu a demonstração ou fez o mini
@@ -27,7 +28,10 @@ ia à IA) e completa a DEC-513. Testes: `testes/banco/279_situacao_antes_da_inic
 - **O teste que já venceu** (completa a Q-161): o aviso do teste segue, e ela sabe que ele terminou, sem dizer que está acabando.
 - **Desconhecida ou velha** (sem código, 404, erro, sem resposta): ela não afirma nada sobre o cadastro, o teste, a conexão, o
   plano nem o cancelamento, e pergunta como estão as coisas. O aviso da própria RXSync com menos de 2 horas vale como de agora.
-- **A frase que escapa:** a que a IA escreveu sai da fila, com o motivo `situacao_desmente`; a que o Jean aprovou numa rodada fica
+- **O que conta como afirmação:** só a frase que diz algo já acontecido desta clínica ("você ainda não contratou", "vi que você
+  cancelou"). A explicação do produto, a condição, o que é de um paciente e a pergunta simples passam.
+- **A frase que escapa:** a que a IA escreveu sai da fila, com o motivo `situacao_desmente`, e não gasta a vez: o retorno fica para
+  o próximo dia útil, e a retomada volta dentro do prazo dela; a que o Jean aprovou numa rodada fica
   retida, com o aviso e o "pode".
 - **O que não muda:** a resposta a quem escreveu, o chat do site, o recado do Jean e o que ele soltou. Tudo só com o
   `rxsync.estado`, que o Jean já ligou.

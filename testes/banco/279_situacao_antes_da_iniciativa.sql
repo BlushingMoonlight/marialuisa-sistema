@@ -70,6 +70,19 @@ BEGIN
   END LOOP;
   ASSERT NOT ml.texto_desdiz_a_situacao('Oi! Posso te ajudar em algo? O teste é de 7 dias grátis', k) AND NOT ml.situacao_pronta(k)
      AND ml.situacao_para_a_ia(k) = '{"situacao": "desconhecida"}', 'velha: ' || ml.situacao_para_a_ia(k)::text;
+  -- Sem saber a situação, a mensagem boa passa: o produto, a condição, o paciente, o que não precisa e a pergunta.
+  FOREACH q IN ARRAY ARRAY['Vocês não precisam contratar ninguém', 'Não precisa assinar nada para testar', 'Quando um paciente cancelou em cima da hora, ela oferece o horário a outro',
+      'A assistente deixa tudo funcionando fora do horário', 'O teste termina em 7 dias sem cobrança', 'O teste acaba sozinho, sem cobrança', 'Você não precisa terminar o cadastro agora',
+      'Se o WhatsApp caiu, é só conectar de novo', 'Seu teste já acabou?', 'Você já contratou alguém para a recepção?', 'Está tudo funcionando por aí?', 'Um paciente cancelou a consulta e ninguém viu',
+      'Muita clínica ainda não contratou ninguém para isso', 'A assistente fica no ar 24 horas', 'Você cancela quando quiser', 'O cadastro leva 5 minutos', 'Vocês não assinam contrato de fidelidade',
+      'Não falta nada no cadastro, é só chamar', 'Como foi o mini teste?', 'Quando seu teste terminar, você decide'] LOOP
+    ASSERT NOT ml.texto_desdiz_a_situacao(q, k), 'derrubou a mensagem boa: ' || q;
+  END LOOP;
+  FOREACH q IN ARRAY ARRAY['Você ainda não contratou', 'Vi que você cancelou', 'Vi que cancelou', 'Notei que ainda não assinou o plano', 'Você não terminou o cadastro, posso ajudar?', 'Vi que seu teste acabou, posso ajudar?',
+      'Se puder ver hoje, seu teste acaba amanhã', 'O seu cadastro ficou pela metade', 'Você parou no meio do cadastro', 'O teste já está acabando', 'O WhatsApp de vocês está fora do ar', 'Vi que a clínica não conectou o WhatsApp',
+      'Que bom que vocês já estão no ar', 'Sua conta foi cancelada', E'Oi, tudo bem?\nSeu teste venceu'] LOOP
+    ASSERT ml.texto_desdiz_a_situacao(q, k), 'afirmou sem saber: ' || q;
+  END LOOP;
   -- O aviso da RXSync há menos de 2 horas vale; o de 3 horas, não.
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado) VALUES (k, 'rxsync', 'ficha.iniciada', now() - interval '30 minutes', now(), now() + interval '1 day', 'ativa') RETURNING id INTO r;
   ASSERT NOT ml.texto_desdiz_a_situacao('Vi que não terminou o cadastro', k), 'o aviso recente não valeu';
@@ -133,11 +146,51 @@ BEGIN
   UPDATE ml.situacoes_rxsync SET situacao = 'no_ar' WHERE contato_id = k;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno a quem já é cliente saiu';
   ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'o retorno a quem já é cliente seguiu';
-  -- O retorno contraditório conta como feito: não se repete a cada meia hora.
+  -- O retorno que caiu pelo texto não conta como feito, e fica para depois.
   UPDATE ml.relacoes SET retornos_parados = false, retorno_em = now() - interval '1 hour' WHERE id = rel;
   m := ml.enfileirar_resposta(k, 'Vi que seu teste acabou', 'texto'); UPDATE ml.mensagens SET retorno = true WHERE id = m;
   ASSERT ml.liberar_envio(m)->>'motivo' = 'situacao_desmente', 'o retorno contraditório saiu';
-  ASSERT (SELECT retornos_feitos = 1 FROM ml.relacoes WHERE id = rel), 'o retorno contraditório não contou';
+  ASSERT (SELECT retornos_feitos = 0 AND NOT retornos_parados AND retorno_em > now() + interval '20 hours' FROM ml.relacoes WHERE id = rel), 'o retorno contraditório gastou a vez';
+  ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto LIKE 'O retorno não saiu%'), 'sem a nota na linha do tempo';
+  -- A vez da retomada que caiu pelo texto também volta, também a última.
+  INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, passo, ultima_vez_em, estado, motivo, acabou_em)
+  VALUES (k, 'rxsync', 'cliente.golive', now() - interval '3 days', now(), now(), 1, now(), 'fim', 'tres_contatos', now()) RETURNING id INTO r;
+  UPDATE ml.situacoes_rxsync SET whatsapp = false WHERE contato_id = k;
+  m := ml.enfileirar_resposta(k, 'Oi! Vi que sua assistente está funcionando', 'texto'); PERFORM ml.marcar_iniciativa(m, 'retomada');
+  ASSERT ml.liberar_envio(m)->>'motivo' = 'situacao_desmente', 'afirmou que funciona sem o WhatsApp';
+  ASSERT (SELECT passo = 0 AND estado = 'ativa' AND motivo IS NULL AND proximo_em > now() FROM ml.retomadas WHERE id = r), 'a vez não voltou';
+  DELETE FROM ml.retomadas WHERE id = r;
+
+  -- 9b. Duas quedas em menos de 45 minutos: a situação de antes da segunda não a encerra, e a resposta nova grava por cima.
+  UPDATE ml.contatos SET estado = 'a_contatar' WHERE id = k;
+  FOREACH q IN ARRAY ARRAY['whatsapp.caiu', 'cobranca.atrasada'] LOOP
+    DELETE FROM ml.retomadas WHERE contato_id = k;
+    UPDATE ml.situacoes_rxsync SET pedida_em = now() - interval '31 minutes', consultada_em = now() - interval '30 minutes', situacao = 'no_ar', whatsapp = true, em_dia = true WHERE contato_id = k;
+    -- A primeira, já resolvida quando a RXSync respondeu.
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, estado_rxsync, motivo, acabou_em)
+    VALUES (k, 'rxsync', q, now() - interval '40 minutes', now(), now(), 'parada', 'ja_voltou', 'resolvido', now() - interval '30 minutes');
+    ASSERT ml.situacao_pronta(k), q || ': a situação de depois da primeira não vale';
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado) VALUES (k, 'rxsync', q, now() - interval '5 minutes', now(), now(), 'ativa') RETURNING id INTO r;
+    UPDATE ml.retomadas SET proximo_em = now() WHERE id = r;
+    ASSERT NOT ml.situacao_pronta(k) AND NOT ml.caso_desmentido(q, '{}', 0, k), q || ': a situação velha valeu para o caso novo';
+    PERFORM ml.parar_pela_situacao();
+    ASSERT (SELECT estado = 'ativa' FROM ml.retomadas WHERE id = r), q || ': a situação velha encerrou o caso novo';
+    PERFORM ml.pedir_situacao(k);
+    ASSERT (SELECT consultada_em IS NULL AND pedida_em = now() FROM ml.situacoes_rxsync WHERE contato_id = k), q || ': não perguntou de novo';
+    -- A resposta nova pela porta do caso grava por cima, mesmo com uma já guardada.
+    UPDATE ml.situacoes_rxsync SET consultada_em = now() - interval '1 minute', situacao = 'no_ar', whatsapp = true, em_dia = true WHERE contato_id = k;
+    UPDATE ml.retomadas SET estado_rxsync = 'esperando' WHERE id = r;
+    ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "No ar", "whatsapp_conectado": false, "cobranca": "atrasada"}') = 'seguir', q || ': a resposta nova não seguiu';
+    ASSERT (SELECT NOT whatsapp AND NOT em_dia AND consultada_em = now() FROM ml.situacoes_rxsync WHERE contato_id = k), q || ': a guardada venceu a nova';
+    PERFORM ml.parar_pela_situacao();
+    ASSERT (SELECT estado = 'ativa' AND motivo IS NULL FROM ml.retomadas WHERE id = r), q || ': encerrou com a clínica fora do ar';
+    -- E a resposta de que voltou, agora sim, encerra.
+    UPDATE ml.retomadas SET estado_rxsync = NULL WHERE id = r;
+    PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "No ar", "whatsapp_conectado": true, "cobranca": "em_dia"}');
+    PERFORM ml.parar_pela_situacao();
+    ASSERT (SELECT estado = 'parada' AND motivo = 'resolvido' FROM ml.retomadas WHERE id = r), q || ': a que voltou não encerrou';
+  END LOOP;
+  DELETE FROM ml.retomadas WHERE contato_id = k;
 
   -- 10. O código da clínica que chegou depois vale mais que o do lead; a resposta do código antigo não serve.
   PERFORM ml.pedir_situacao(k2);

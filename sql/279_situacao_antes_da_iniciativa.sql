@@ -75,6 +75,19 @@ $fn$;
 COMMENT ON FUNCTION ml.codigo_na_rxsync(bigint) IS 'O código do contato na RXSync: o da clínica antes do código do lead, o mais novo primeiro; vazio sem código (DEC-530).';
 REVOKE ALL ON FUNCTION ml.codigo_na_rxsync(bigint) FROM PUBLIC;
 
+-- A situação vale por 45 minutos e só para o que aconteceu antes dela: a consulta anterior ao evento de um caso (a segunda queda
+-- em meia hora) não diz nada sobre ele.
+CREATE OR REPLACE FUNCTION ml.situacao_vale(p_contato bigint, p_consultada_em timestamptz)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(p_consultada_em > now() - interval '45 minutes', false)
+     AND NOT EXISTS (SELECT 1 FROM ml.retomadas r WHERE r.contato_id = p_contato AND r.marca = 'rxsync' AND r.evento_em > p_consultada_em);
+$fn$;
+COMMENT ON FUNCTION ml.situacao_vale(bigint, timestamptz) IS 'Se a situação consultada nessa hora ainda vale: até 45 minutos, e depois do evento mais novo do contato (DEC-530).';
+REVOKE ALL ON FUNCTION ml.situacao_vale(bigint, timestamptz) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.pedir_situacao(p_contato bigint)
 RETURNS void
 LANGUAGE sql
@@ -83,8 +96,10 @@ AS $fn$
   INSERT INTO ml.situacoes_rxsync AS s (contato_id)
   SELECT p_contato WHERE ml.touch_point_ligado('rxsync.estado') AND ml.codigo_na_rxsync(p_contato) IS NOT NULL
   ON CONFLICT (contato_id) DO UPDATE SET pedida_em = now(), consultada_em = NULL, situacao = NULL, whatsapp = NULL, em_dia = NULL, em_uso = NULL
-  -- A pergunta que ficou sem resposta há mais de 1 hora começa de novo.
-  WHERE COALESCE(s.consultada_em <= now() - interval '45 minutes', s.pedida_em <= now() - interval '1 hour');
+  -- A pergunta que ficou sem resposta há mais de 1 hora, ou de antes de um evento novo, começa de novo.
+  WHERE CASE WHEN s.consultada_em IS NOT NULL THEN NOT ml.situacao_vale(s.contato_id, s.consultada_em)
+             ELSE s.pedida_em <= now() - interval '1 hour'
+               OR EXISTS (SELECT 1 FROM ml.retomadas r WHERE r.contato_id = s.contato_id AND r.marca = 'rxsync' AND r.evento_em > s.pedida_em) END;
 $fn$;
 COMMENT ON FUNCTION ml.pedir_situacao(bigint) IS 'Põe a pergunta da situação na fila do 97, se não há uma resposta de até 45 minutos (DEC-530).';
 REVOKE ALL ON FUNCTION ml.pedir_situacao(bigint) FROM PUBLIC;
@@ -97,7 +112,7 @@ AS $fn$
   SELECT NOT ml.touch_point_ligado('rxsync.estado') OR ml.codigo_na_rxsync(p_contato) IS NULL
       OR EXISTS (SELECT 1 FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato
                    AND CASE WHEN s.consultada_em IS NULL THEN s.pedida_em <= now() - interval '15 minutes'
-                            ELSE s.consultada_em > now() - interval '45 minutes' END);
+                            ELSE ml.situacao_vale(s.contato_id, s.consultada_em) END);
 $fn$;
 COMMENT ON FUNCTION ml.situacao_pronta(bigint) IS 'Se a iniciativa pode seguir: a RXSync respondeu há até 45 minutos, passaram 15 minutos sem resposta (desconhecida), não há código ou o rxsync.estado está desligado (DEC-530).';
 REVOKE ALL ON FUNCTION ml.situacao_pronta(bigint) FROM PUBLIC;
@@ -170,7 +185,8 @@ AS $fn$
 DECLARE s ml.situacoes_rxsync; v_sit text; v_ok boolean; v_hoje text := to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'); v_clinica boolean := p_ref LIKE 'CLI-%';
 BEGIN
   SELECT * INTO s FROM ml.situacoes_rxsync WHERE contato_id = p_contato FOR UPDATE;
-  IF NOT FOUND OR s.consultada_em IS NOT NULL THEN RETURN 'ignorado'; END IF;
+  -- A resposta nova sempre grava por cima da guardada.
+  IF NOT FOUND THEN RETURN 'ignorado'; END IF;
   -- O código mudou no meio (chegou um cadastro novo): a resposta é de outro, e a pergunta sai de novo.
   IF ml.codigo_na_rxsync(p_contato) IS DISTINCT FROM p_ref THEN RETURN 'ignorado'; END IF;
   -- O 429, o 5xx (menos o 503) e a falta de resposta: de novo no minuto seguinte, até os 15 minutos.
@@ -219,8 +235,8 @@ BEGIN
   ELSE
     v := ml.estado_rxsync_resultado(p_id::bigint, p_codigo, p_corpo);
   END IF;
-  -- A mesma resposta serve aos outros contatos que esperam o mesmo código: uma pergunta só.
-  FOR x IN SELECT s.contato_id FROM ml.situacoes_rxsync s WHERE s.consultada_em IS NULL AND ml.codigo_na_rxsync(s.contato_id) = p_ref ORDER BY 1 LOOP
+  -- A mesma resposta serve aos outros contatos com o mesmo código, também os já respondidos: a nova vale mais.
+  FOR x IN SELECT s.contato_id FROM ml.situacoes_rxsync s WHERE ml.codigo_na_rxsync(s.contato_id) = p_ref AND (p_id <> 's' || s.contato_id) ORDER BY 1 LOOP
     PERFORM ml.guardar_situacao(x.contato_id, p_ref, p_codigo, p_corpo);
   END LOOP;
   RETURN v;
@@ -263,7 +279,7 @@ AS $fn$
     WHEN p_gatilho = 'cliente.parou' THEN s.em_uso IS TRUE OR s.situacao IN ('encerrada', 'cancelou')
     WHEN p_gatilho = 'cobranca.atrasada' THEN s.em_dia IS TRUE END
   FROM ml.situacoes_rxsync s
-  WHERE s.contato_id = p_contato AND s.consultada_em > now() - interval '45 minutes' AND ml.touch_point_ligado('rxsync.estado')), false);
+  WHERE s.contato_id = p_contato AND ml.situacao_vale(s.contato_id, s.consultada_em) AND ml.touch_point_ligado('rxsync.estado')), false);
 $fn$;
 COMMENT ON FUNCTION ml.caso_desmentido(text, jsonb, integer, bigint) IS 'Se a situação de agora desmente o motivo do caso (DEC-530, trava 162); desconhecida ou velha, não desmente nada.';
 REVOKE ALL ON FUNCTION ml.caso_desmentido(text, jsonb, integer, bigint) FROM PUBLIC;
@@ -287,7 +303,7 @@ BEGIN
     FROM ml.situacoes_rxsync s, ml.tipos_crm t
     WHERE s.contato_id = r.contato_id AND t.chave = r.tipo AND t.retornos AND t.negocio = 'rxsync'
       AND r.aberta AND NOT r.retornos_parados AND r.retorno_em <= now()
-      AND s.consultada_em > now() - interval '45 minutes' AND s.situacao IN ('em_implantacao', 'no_ar', 'contratou', 'suspensa', 'encerrada', 'cancelou')
+      AND ml.situacao_vale(s.contato_id, s.consultada_em) AND s.situacao IN ('em_implantacao', 'no_ar', 'contratou', 'suspensa', 'encerrada', 'cancelou')
       AND ml.retorno_pedido_aberto(r.contato_id) IS NULL
     RETURNING r.id, r.pessoa_id, r.contato_id, s.situacao)
   INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
@@ -311,52 +327,78 @@ $fn$;
 COMMENT ON FUNCTION ml.aviso_recente_da_rxsync(bigint, text[]) IS 'Se a RXSync avisou um destes casos há menos de 2 horas, sem que ele tenha se resolvido (DEC-530).';
 REVOKE ALL ON FUNCTION ml.aviso_recente_da_rxsync(bigint, text[]) FROM PUBLIC;
 
--- Só as frases que afirmam uma situação: o cadastro que ficou no meio, o teste que acaba ou acabou, o WhatsApp fora, no ar,
--- sem plano e cancelado. A oferta ("o teste de 7 dias") e a pergunta sem afirmação passam.
+-- O que cada texto afirma da clínica com quem ela fala, frase por frase: cadastro, acabando, acabou, whatsapp, no_ar, sem_plano,
+-- cancelou. Só o que já aconteceu ("você ainda não contratou", "vi que você cancelou"). Não conta: a explicação do produto ("o
+-- teste termina em 7 dias"), o que não precisa ser feito, o que é de um paciente, o que vem depois de "quando" e "se" e a
+-- pergunta que não afirma ("seu teste já acabou?").
+CREATE OR REPLACE FUNCTION ml.afirma_da_clinica(p_texto text)
+RETURNS text[]
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v text[] := '{}'; v_frase text; f text; v_viu boolean;
+  -- "vi que", "notei que": quem escreve diz que olhou.
+  c_viu   constant text := '(vi|vimos|notei|notamos|percebi|percebemos|reparei|reparamos|soube|soubemos|consta|parece) (aqui |agora )?que';
+  c_voce  constant text := '(voce|voces|vc|vcs|a clinica|sua clinica)';
+  c_cad   constant text := '(cadastro|ficha|formulario|implantacao)';
+BEGIN
+  FOR v_frase IN SELECT x[1] FROM regexp_matches(ml.simplificar(COALESCE(p_texto, '')), '[^.!?;\n]+[.!?;\n]*', 'g') x LOOP
+    -- A condição sai, até a vírgula; sem vírgula, até o fim da frase.
+    f := regexp_replace(v_frase, '(^|[^a-z])(quando|se|caso|sempre que|enquanto|mesmo que) [^,:]*', ' , ', 'g');
+    f := ' ' || btrim(regexp_replace(f, '[^a-z0-9,?]+', ' ', 'g')) || ' ';
+    v_viu := f ~ (' ' || c_viu || ' ');
+    -- A pergunta simples não afirma; a que vem depois de "vi que" ou de uma vírgula, sim ("você não terminou, posso ajudar?").
+    CONTINUE WHEN f ~ '\?' AND NOT v_viu AND f !~ '[a-z0-9] ?,[^,?]*\?';
+    f := regexp_replace(regexp_replace(f, '[,?]+', ' ', 'g'), ' +', ' ', 'g');
+    f := replace(f, ' mini teste ', ' minitest ');
+    IF f ~ (' (nao|nem) ([a-z]+ )?(terminou|terminaram|concluiu|concluiram|finalizou|finalizaram|completou|completaram) ([a-z]+ ){0,2}' || c_cad || ' ')
+       OR f ~ (' (o|a|seu|sua|teu|tua) ' || c_cad || ' ([a-z]+ ){0,2}(ficou|esta|ta|continua|parou) ([a-z]+ ){0,2}(parad[oa]|incomplet[oa]|pela metade|no meio|pendente) ')
+       OR f ~ (' (parou|pararam) ([a-z]+ ){0,3}' || c_cad || ' ')
+       OR (f ~ (' (faltou|falta) ([a-z]+ ){0,4}' || c_cad || ' ') AND f !~ ' nao (faltou|falta) ') THEN v := v || 'cadastro'::text; END IF;
+    IF f ~ ' (seu|teu) teste ([a-z0-9]+ ){0,4}(acaba|termina|vence|expira|acabando|terminando|vencendo) '
+       OR f ~ ' o teste ([a-z]+ ){0,3}(esta|ta) (acabando|terminando|vencendo|quase no fim) '
+       OR f ~ ' o teste ([a-z]+ ){0,3}(acaba|termina|vence|expira) ([a-z]+ )?(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo) '
+       OR f ~ ' (falta|faltam|resta|restam) ([a-z0-9]+ ){0,4}(seu|teu) teste ' THEN v := v || 'acabando'::text; END IF;
+    IF f ~ ' (o|seu|teu) teste ([a-z]+ ){0,3}(acabou|terminou|venceu|expirou|encerrou) ' THEN v := v || 'acabou'::text; END IF;
+    IF f ~ ' (o|a|seu|sua) (whatsapp|conexao|numero) ([a-z]+ ){0,4}(caiu|desconectou|desconectad[oa]|(esta|ta|ficou) fora do ar) '
+       OR f ~ (' (whatsapp|numero|' || c_voce || '|que) ([a-z]+ ){0,3}nao ([a-z]+ ){0,2}(conectou|conectaram|conectad[oa]|reconectou|reconectaram) ') THEN v := v || 'whatsapp'::text; END IF;
+    IF f ~ ' (sua assistente|assistente da clinica|assistente de voces|sua clinica|a clinica|voces?) ([a-z]+ )?(esta|estao|ta|tao|continua|ficou|entrou|entraram) ([a-z]+ ){0,2}(no ar|funcionando) '
+       OR f ~ ' assistente ja (esta|ta|entrou) ([a-z]+ )?(no ar|funcionando) ' THEN v := v || 'no_ar'::text; END IF;
+    IF f !~ ' (quem|gente|clinicas) ' AND (f ~ (' ' || c_voce || ' ([a-z]+ ){0,2}nao ([a-z]+ )?(contratou|contrataram|assinou|assinaram) ')
+       OR (v_viu AND f ~ ' que ([a-z]+ )?nao ([a-z]+ )?(contratou|contrataram|assinou|assinaram) ')) THEN v := v || 'sem_plano'::text; END IF;
+    IF f !~ ' (cancelou|cancelaram) ([a-z]+ )?(consulta|consultas|horario|agendamento|sessao|atendimento) '
+       AND (f ~ (' ' || c_voce || ' ([a-z]+ ){0,2}(cancelou|cancelaram) ') OR (v_viu AND f ~ ' que (ja )?(cancelou|cancelaram) ')
+            OR f ~ ' (sua|a) (conta|assinatura) ([a-z]+ ){0,2}cancelada ' OR f ~ ' (seu|o) plano ([a-z]+ ){0,2}cancelado ') THEN v := v || 'cancelou'::text; END IF;
+  END LOOP;
+  RETURN v;
+END
+$fn$;
+COMMENT ON FUNCTION ml.afirma_da_clinica(text) IS 'As situações que o texto afirma da clínica com quem ela fala (DEC-530): só o que já aconteceu; a explicação do produto, a condição e a pergunta não contam.';
+REVOKE ALL ON FUNCTION ml.afirma_da_clinica(text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.texto_desdiz_a_situacao(p_texto text, p_contato bigint)
 RETURNS boolean
 LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE
-  s ml.situacoes_rxsync; v_s text;
-  v_nao constant text := '(nao|nem|ainda nao|nunca) ([a-z]+ ){0,2}';
+DECLARE s ml.situacoes_rxsync; a text; v_ok boolean;
 BEGIN
   IF NOT ml.touch_point_ligado('rxsync.estado') OR NOT ml.contato_da_rxsync(p_contato) THEN RETURN false; END IF;
-  v_s := ' ' || regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9]+', ' ', 'g') || ' ';
-  v_s := regexp_replace(v_s, ' mini teste ', ' minitest ', 'g');
-  SELECT * INTO s FROM ml.situacoes_rxsync x WHERE x.contato_id = p_contato AND x.consultada_em > now() - interval '45 minutes';
-  -- O cadastro que não terminou.
-  IF v_s ~ (' ' || v_nao || '(termin|conclu|finaliz|complet|acab)[a-z]* ([a-z]+ ){0,2}(cadastro|ficha|formulario|implantacao) ')
-     OR v_s ~ ' (cadastro|ficha|formulario|implantacao) ([a-z]+ ){0,3}(parad[oa]|incomplet[oa]|pela metade|no meio|pendente|nao foi (concluid|finalizad|terminad)[oa]) '
-     OR v_s ~ ' (parou|parad[oa]|ficou|faltou|falta) ([a-z]+ ){0,4}(cadastro|ficha|formulario|implantacao) ' THEN
-    IF (s.situacao IS NULL AND NOT ml.aviso_recente_da_rxsync(p_contato, ARRAY['ficha.iniciada', 'onboarding.parado']))
-       OR s.situacao NOT IN ('sem_conta', 'aguardando_dados', 'tem_conta')
-       OR (ml.concluiu_o_cadastro(p_contato) AND v_s ~ ' (cadastro|ficha) ') THEN RETURN true; END IF;
-  END IF;
-  -- O teste que está acabando, ou em andamento.
-  IF v_s ~ ' teste ([a-z]+ ){0,4}(acaba|termina|vence|expira|acabando|terminando|vencendo|em andamento) '
-     OR v_s ~ ' (acaba|termina|vence|falta[m]?) ([a-z0-9]+ ){0,4}(do|o|seu) ([a-z]+ )?teste ' THEN
-    IF (s.situacao IS NULL AND NOT ml.aviso_recente_da_rxsync(p_contato, ARRAY['teste.acabando']))
-       OR s.situacao <> 'em_teste' THEN RETURN true; END IF;
-  END IF;
-  -- O teste que já acabou.
-  IF v_s ~ ' teste ([a-z]+ ){0,4}(acabou|terminou|venceu|expirou|encerrou|encerrado|vencido) ' AND s.situacao IS DISTINCT FROM 'teste_vencido' THEN RETURN true; END IF;
-  -- O WhatsApp da clínica fora.
-  IF v_s ~ ' (whatsapp|conexao|numero) ([a-z]+ ){0,5}(caiu|desconectou|desconectad[oa]|fora do ar) '
-     OR v_s ~ (' ' || v_nao || '(conect|reconect)[a-z]* ') THEN
-    IF (s.situacao IS NULL AND NOT ml.aviso_recente_da_rxsync(p_contato, ARRAY['whatsapp.caiu', 'onboarding.parado']))
-       OR (s.situacao IS NOT NULL AND s.whatsapp IS DISTINCT FROM false) THEN RETURN true; END IF;
-  END IF;
-  -- No ar.
-  IF v_s ~ ' (assistente|clinica|voces?|tudo) ([a-z]+ ){0,5}(no ar|funcionando) ' AND v_s !~ ' (colocar|por|deixar|entra|entrar|ir) ([a-z]+ ){0,3}no ar ' THEN
-    IF (s.situacao IS NULL AND NOT ml.aviso_recente_da_rxsync(p_contato, ARRAY['cliente.golive']))
-       OR s.situacao NOT IN ('no_ar', 'em_teste') OR s.whatsapp IS FALSE THEN RETURN true; END IF;
-  END IF;
-  -- Sem plano, ou cancelado.
-  IF v_s ~ (' ' || v_nao || '(contrat|assin)[a-z]* ') AND (s.situacao IS NULL OR s.situacao IN ('em_implantacao', 'no_ar', 'contratou')) THEN RETURN true; END IF;
-  IF v_s ~ ' (cancelou|cancelaram|foi cancelad[oa]) ' AND NOT COALESCE(s.situacao = 'cancelou', false)
-     AND NOT (s.situacao IS NULL AND ml.aviso_recente_da_rxsync(p_contato, ARRAY['cliente.cancelamento'])) THEN RETURN true; END IF;
+  SELECT * INTO s FROM ml.situacoes_rxsync x WHERE x.contato_id = p_contato AND ml.situacao_vale(x.contato_id, x.consultada_em);
+  FOREACH a IN ARRAY ml.afirma_da_clinica(p_texto) LOOP
+    -- Confirmada agora; desconhecida, só o que a RXSync avisou há menos de 2 horas.
+    v_ok := CASE a
+      WHEN 'cadastro' THEN COALESCE(s.situacao IN ('sem_conta', 'aguardando_dados', 'tem_conta'), ml.aviso_recente_da_rxsync(p_contato, ARRAY['ficha.iniciada', 'onboarding.parado']))
+                           AND NOT (ml.concluiu_o_cadastro(p_contato) AND ml.simplificar(p_texto) ~ '(cadastro|ficha)')
+      WHEN 'acabando' THEN COALESCE(s.situacao = 'em_teste', ml.aviso_recente_da_rxsync(p_contato, ARRAY['teste.acabando']))
+      WHEN 'acabou' THEN COALESCE(s.situacao = 'teste_vencido', false)
+      WHEN 'whatsapp' THEN CASE WHEN s.situacao IS NULL THEN ml.aviso_recente_da_rxsync(p_contato, ARRAY['whatsapp.caiu', 'onboarding.parado']) ELSE COALESCE(NOT s.whatsapp, false) END
+      WHEN 'no_ar' THEN COALESCE(s.situacao IN ('no_ar', 'em_teste') AND s.whatsapp IS NOT FALSE, ml.aviso_recente_da_rxsync(p_contato, ARRAY['cliente.golive']))
+      WHEN 'sem_plano' THEN COALESCE(s.situacao NOT IN ('em_implantacao', 'no_ar', 'contratou'), false)
+      WHEN 'cancelou' THEN COALESCE(s.situacao = 'cancelou', ml.aviso_recente_da_rxsync(p_contato, ARRAY['cliente.cancelamento'])) END;
+    IF NOT v_ok THEN RETURN true; END IF;
+  END LOOP;
   RETURN false;
 END
 $fn$;
@@ -399,28 +441,46 @@ BEGIN
   -- As partes são conferidas juntas, como a pessoa lê.
   SELECT string_agg(x.texto, ' ' ORDER BY x.id) INTO v_texto FROM ml.mensagens x
   WHERE x.id = COALESCE(m.parte_de, m.id) OR x.parte_de = COALESCE(m.parte_de, m.id);
-  RETURN CASE WHEN ml.texto_desdiz_a_situacao(v_texto, m.contato_id) THEN 'desmente' ELSE 'ok' END;
+  RETURN CASE WHEN ml.texto_desdiz_a_situacao(v_texto, m.contato_id) THEN 'texto' ELSE 'ok' END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.conferir_situacao(bigint) IS 'Na hora de sair (DEC-530, trava 162): ok, esperar (a pergunta à RXSync, no máximo 15 minutos) ou desmente (o caso ou o texto dizem o que a situação não confirma).';
+COMMENT ON FUNCTION ml.conferir_situacao(bigint) IS 'Na hora de sair (DEC-530, trava 162): ok, esperar (a pergunta à RXSync, no máximo 15 minutos), desmente (o motivo do caso acabou) ou texto (a mensagem afirma o que a situação não confirma).';
 REVOKE ALL ON FUNCTION ml.conferir_situacao(bigint) FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION ml.contar_retorno_desmentido(p_contato bigint)
-RETURNS bigint
-LANGUAGE sql
+-- A mensagem que caiu pelo texto não gasta a vez: ela escreve outra depois, com a situação certa.
+CREATE OR REPLACE FUNCTION ml.devolver_a_vez(p_mensagem bigint)
+RETURNS void
+LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  WITH u AS (
-    UPDATE ml.relacoes r SET retornos_feitos = r.retornos_feitos + 1, ultimo_retorno_em = now()
-    WHERE r.contato_id = p_contato AND r.aberta RETURNING r.id, r.pessoa_id, r.retornos_feitos
-  ), a AS (
+DECLARE m ml.mensagens; r ml.retomadas;
+BEGIN
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
+  IF m.retorno THEN
+    -- O retorno não conta como feito; o próximo dia útil, para não escrever o mesmo a cada meia hora.
+    WITH u AS (
+      UPDATE ml.relacoes x SET retorno_em = ml.somar_dias_uteis(now(), 1)
+      WHERE x.contato_id = m.contato_id AND x.aberta AND NOT x.retornos_parados AND x.retorno_em <= now() RETURNING x.id, x.pessoa_id)
     INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
-    SELECT u.pessoa_id, u.id, k.missao_id, 'ela', 'retorno', 'Retorno ' || u.retornos_feitos || ': não saiu, porque a situação na RXSync o desmentia'
-    FROM u JOIN ml.contatos k ON k.id = p_contato)
-  SELECT u.id FROM u ORDER BY u.id LIMIT 1;
+    SELECT u.pessoa_id, u.id, k.missao_id, 'ela', 'retorno', 'O retorno não saiu, porque a situação na RXSync o desmentia; fica para o próximo dia útil'
+    FROM u JOIN ml.contatos k ON k.id = m.contato_id;
+  ELSIF m.iniciativa = 'retomada' THEN
+    SELECT * INTO r FROM ml.retomadas x WHERE x.contato_id = m.contato_id AND x.passo > 0 AND x.ultima_vez_em <= m.criada_em
+    ORDER BY x.ultima_vez_em DESC, x.id DESC LIMIT 1 FOR UPDATE;
+    IF FOUND AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos')) THEN
+      BEGIN
+        UPDATE ml.retomadas SET passo = passo - 1, estado = 'ativa', motivo = NULL, acabou_em = NULL,
+          proximo_em = CASE WHEN gatilho = 'whatsapp.caiu' THEN now() + interval '1 hour' ELSE ml.somar_dias_uteis(now(), 1) END
+        WHERE id = r.id;
+      -- Outra vez do contato já abriu: fica com ela.
+      EXCEPTION WHEN unique_violation THEN NULL;
+      END;
+    END IF;
+  END IF;
+END
 $fn$;
-COMMENT ON FUNCTION ml.contar_retorno_desmentido(bigint) IS 'O retorno que a situação desmentiu conta como feito, com a nota na linha do tempo (DEC-530).';
-REVOKE ALL ON FUNCTION ml.contar_retorno_desmentido(bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.devolver_a_vez(bigint) IS 'A mensagem que a conferência do texto tirou da fila não conta: o retorno fica para o próximo dia útil, e a vez da retomada volta, dentro do prazo do caso (DEC-530).';
+REVOKE ALL ON FUNCTION ml.devolver_a_vez(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.liberar_envio(p_mensagem bigint)
 RETURNS jsonb
@@ -518,14 +578,11 @@ BEGIN
   -- situação desmente só sai da fila; a do lote, que o Jean aprovou, fica retida com o aviso (a ml.separar_abertura).
   v_descartar := ml.conferir_situacao(m.id);
   IF v_descartar = 'esperar' THEN RETURN jsonb_build_object('liberar', false, 'motivo', 'conferindo_situacao'); END IF;
-  IF v_descartar = 'desmente' AND m.lote_id IS NULL THEN
+  IF v_descartar IN ('desmente', 'texto') AND m.lote_id IS NULL THEN
     UPDATE ml.mensagens SET estado = 'descartada', motivo = 'situacao_desmente'
     WHERE (id = COALESCE(m.parte_de, m.id) OR parte_de = COALESCE(m.parte_de, m.id)) AND estado = 'na_fila';
-    -- O retorno conta como uma vez feita, para ela não escrever o mesmo a cada meia hora.
-    IF m.retorno THEN
-      PERFORM ml.agendar_retorno(u.id) FROM (
-        SELECT ml.contar_retorno_desmentido(m.contato_id) AS id) u WHERE u.id IS NOT NULL;
-    END IF;
+    -- A que caiu pelo texto não gasta a vez.
+    IF v_descartar = 'texto' THEN PERFORM ml.devolver_a_vez(m.id); END IF;
     RETURN jsonb_build_object('liberar', false, 'motivo', 'situacao_desmente');
   END IF;
   RETURN jsonb_build_object('liberar', true, 'motivo', NULL);
@@ -858,8 +915,8 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE WHEN p_contato IS NULL OR NOT ml.touch_point_ligado('rxsync.estado') OR NOT ml.contato_da_rxsync(p_contato) THEN NULL
     ELSE jsonb_strip_nulls(jsonb_build_object(
-      'situacao', COALESCE((SELECT s.situacao FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato AND s.consultada_em > now() - interval '45 minutes'), 'desconhecida'),
-      'whatsapp', (SELECT s.whatsapp FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato AND s.consultada_em > now() - interval '45 minutes' AND s.situacao IS NOT NULL),
+      'situacao', COALESCE((SELECT s.situacao FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato AND ml.situacao_vale(s.contato_id, s.consultada_em)), 'desconhecida'),
+      'whatsapp', (SELECT s.whatsapp FROM ml.situacoes_rxsync s WHERE s.contato_id = p_contato AND ml.situacao_vale(s.contato_id, s.consultada_em) AND s.situacao IS NOT NULL),
       'cadastro_concluido', CASE WHEN ml.concluiu_o_cadastro(p_contato) THEN true END,
       'aviso_recente', CASE WHEN ml.aviso_recente_da_rxsync(p_contato, ARRAY['ficha.iniciada', 'onboarding.parado', 'teste.acabando', 'whatsapp.caiu', 'cliente.golive', 'cliente.cancelamento', 'cliente.parou']) THEN true END)) END;
 $fn$;

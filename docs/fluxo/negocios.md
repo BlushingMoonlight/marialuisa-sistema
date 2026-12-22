@@ -2079,7 +2079,7 @@ flowchart TD
   E --> F{na hora de sair, a situação ainda vale e o texto não a contraria?}
   N --> F
   F -- "passou de 45 minutos" --> P
-  F -- "não, e a IA escreveu" --> Y[sai da fila]
+  F -- "não, e a IA escreveu" --> Y[sai da fila, sem gastar a vez; outra fica para depois]
   F -- "não, e o Jean aprovou a rodada" --> R[fica retida, com o aviso e o pode]
   F -- sim --> G[sai]
 ```
@@ -2103,6 +2103,7 @@ flowchart TD
 
 - **Desconhecida ou velha:** nenhuma frase sobre o cadastro, o teste, a conexão, o plano ou o cancelamento. O aviso da própria
   RXSync com menos de 2 horas vale como de agora.
+- **O caso novo pergunta de novo:** a situação de antes do evento dele não vale, mesmo com menos de 45 minutos.
 - **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
 - **O check-in que para** não volta sozinho quando a conta volta.
 - **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou ficar retida.
