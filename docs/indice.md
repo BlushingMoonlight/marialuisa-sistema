@@ -5,31 +5,32 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (507)
+## Decisões (508)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
-| DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp | sql/288; trava 97; trava 97, 163, 165 |
+| DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
+| DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
-| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta | sql/285; trava 167; workflow 01, 30, 34 |
+| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540) | sql/285; trava 167; workflow 01, 30, 34 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
-| DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539) | sql/282; trava 165; trava 75 |
+| DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540) | sql/282; trava 165; trava 75 |
 | DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu | sql/281; trava 164; workflow 21, 30, 93, 97 |
-| DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica (mudou em parte: DEC-539) | sql/280; trava 163; workflow 93, 97 |
+| DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica (mudou em parte: DEC-539, DEC-540) | sql/280; trava 163; workflow 93, 97 |
 | DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
 | DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele | sql/275; trava 159; workflow 17, 73 |
-| DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás | sql/274; trava 158; workflow 22, 25, 30 |
+| DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás (mudou em parte: DEC-540) | sql/274; trava 158; workflow 22, 25, 30 |
 | DEC-524 | Quem disse não, disse que está satisfeito ou que é número errado não tem retorno marcado, em nenhum caminho | sql/273; trava 150, 157; workflow 21 |
 | DEC-523 | O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead | sql/272; trava 42, 156 |
 | DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
 | DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154; workflow 30 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
-| DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/268; trava 83; workflow 30 |
+| DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536, DEC-540) | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
 | DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |

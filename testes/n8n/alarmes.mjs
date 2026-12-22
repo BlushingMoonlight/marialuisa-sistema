@@ -37,6 +37,27 @@ caso('o 22 e o 30: as mensagens que pararam em sequência viram um aviso só, co
   assert.match(aviso('falha_no_envio', 'juntos 0 2'), /^2 mensagens minhas .*\. 2 o WhatsApp recusou três vezes\. /);
   assert.equal(aviso('envio_incerto', 'juntos 1 0'), aviso('envio_incerto', '')); assert.equal(aviso('falha_no_envio', 'juntos 0 1'), aviso('falha_no_envio', ''));
 });
+caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o banco (DEC-540)', () => {
+  assert.deepEqual(no(w01, 'De 20 em 20 segundos').parameters.rule.interval, [{ field: 'seconds', secondsInterval: 20 }]);
+  assert.deepEqual(liga(w01, 'De 20 em 20 segundos'), ['Juntar as falhas em sequência']); assert.deepEqual(liga(w01, 'Juntar as falhas em sequência'), ['Avisar o Jean (falhas juntas)']);
+  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.falhas_para_avisar\(\);$/);
+  // A que o banco já tratou não passa pelo 30; a nova sem isso, e a do banco fora, vão direto.
+  const decidir = (g, workflow_nome = '21 - Conversas - Responder', est = {}) => new Function('$input', '$', '$getWorkflowStaticData', no(w01, 'Decidir o aviso').parameters.jsCode)(mk(g), () => mk({ workflow_nome }), () => est)[0].json;
+  assert.deepEqual(decidir({ r: { nova: true, tratada: true } }), { avisar: false }); assert.deepEqual(decidir({ r: { nova: true, tratada: false } }), { avisar: true, banco_fora: false });
+  assert.deepEqual(decidir({ error: 'x' }), { avisar: true, banco_fora: true }); assert.equal(decidir({ r: { nova: true, tratada: false } }, '30 - Avisos - Avisar o Jean').por_email, true);
+  const J = x => 'juntas ' + JSON.stringify(x);
+  const varias = J([{ w: '21 - Conversas - Responder', n: 3, e: ['aviso', 'resposta'], f: [''] }, { w: '98 - API - Chat do site da AVX', n: 1, e: ['lead'], f: [''] }]);
+  const texto = 'Deram 4 falhas em sequência, em 2 workflows. 21 - Conversas - Responder, um aviso a você pode não ter chegado, e alguém pode estar sem resposta. 98 - API - Chat do site da AVX, um lead pode não ter chegado. Pode ser um motivo só. Aviso de novo só quando elas se resolverem. Veja no Projeto.';
+  assert.equal(aviso('falha', varias), texto); assert.equal(aviso('falha', varias, { error: 'x' }), texto, 'com o banco fora');
+  assert.equal(aviso('falha_voltou', J([{ w: '21 - Conversas - Responder', n: 2, f: ['caminho'] }, { w: '85 - Empresa - Melhorias', n: 1, f: ['outro_caminho'] }])),
+    '3 falhas saíram das abertas, em 2 workflows. 21 - Conversas - Responder, rodou bem de novo. 85 - Empresa - Melhorias, não se repetiu em 8 dias, e o caminho dela não rodou de novo. Se alguma voltar, eu aviso.');
+  // Uma sozinha é o aviso de sempre, com o que ela deixou para trás.
+  const d = '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento';
+  assert.equal(aviso('falha', J([{ w: 'x', n: 1, e: ['lead'], f: [''], d }]), { error: 'x' }), aviso('falha', d, { efeito: 'lead' }));
+  assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d }])), aviso('falha_voltou', d, { fechou: 'caminho' }));
+  assert.match(aviso('falha', J(Array.from({ length: 9 }, (_, i) => ({ w: '7' + i + ' - Empresa - Um', n: 1, e: [], f: [] })))), / E mais 3 workflows\. Pode ser/);
+  assert.match(aviso('falha', J([{ w: '21 - Conversas - Responder', n: 2, e: ['resposta'] }])), /^Deram 2 falhas em sequência, num workflow\. 21 - /);
+});
 caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);
   assert.match(aviso('teto_voltou', 'teto_do_mes'), /^O teto de verba do mês não segura mais a IA\./);

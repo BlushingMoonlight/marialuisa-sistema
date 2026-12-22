@@ -15,7 +15,7 @@
       "parameters": {
         "width": 640,
         "height": 760,
-        "content": "## Chat do site da AVX (98)\n\nA Maria conversando no site da AVX e o mordomo da demonstração (docs/fluxo/chat-site-avx.md, DEC-456, DEC-458, DEC-459; travas 136 e 137). A segunda exceção ao ADR 0014: o navegador fala direto com ela, como no 95. O caminho do Webhook é o marcador no git; o \"Publicar\" gera o caminho no primeiro Merge, e o orquestrador o leva ao PR do site.\n\n- **A porta:** o cabeçalho `x-avx-origem`, só o site da AVX como origem, só os campos conhecidos (`conversa`, `mensagem`, `modo`, `contexto`, `politica_versao`), a mensagem até 500 letras e o contexto até 4 KB; o IP do último salto vira HMAC com a chave do servidor. A execução não fica guardada.\n- **No ar?** (sql/290, DEC-541) O site pergunta com `{ modo: \"estado\" }` e só mostra o botão com o `ligado`. Só lê: nada grava, nada conta, nada chama a IA.\n- **O banco decide** (sql/218): a `ml.chat_site_mensagem` confere o touch point do modo (`avx.chat_site`; no mordomo, também o `avx.mordomo_demo`), os limites com trava (20 mensagens e 23 chamadas por conversa, 6 horas, 8 conversas por endereço, 300 no dia, a parte do chat na verba), abre a conversa com o id sorteado pelo banco e grava a mensagem já sem o telefone e o e-mail (\"[contato recebido]\"). Desligado: nada grava, nada chama a IA, e o site ouve `desligado`.\n- **O contato** achado por regra fixa vira o `formulario.enviado` da AVX (entrada \"chat do site\", pedido do titular, com a versão da Política) pela `ml.chat_site_contato`, uma vez por conversa; sem contato, a \"Gravar o contato\" nem roda; se montar ou gravar falha (com 3 tentativas), a pessoa recebe a resposta de sempre, e a falha abre no \"Parar com alerta (contato)\", como lead (DEC-538); o caminho de sempre manda o aviso do lead novo.\n- **A IA** pelo 06, no modo maria com o papel maria (o Sonnet) e no mordomo com o papel mordomo (o Haiku e o teto de saída de uma fala curta, DEC-468): o histórico lido do banco (os últimos 10 turnos, texto de terceiro), o manual e o conhecimento da AVX (`ml.chat_site_ia`, nunca outra marca), com o cache de prompt do 06. O mordomo devolve `{fala, acoes}` da lista fechada.\n- **O pedido para não ser chamada** (DEC-506, trava 147): depois do contato, o \"pare\", o \"não me chamem\" ou parecido (`ml.chat_site_pedido_de_parar`, na \"Ler o histórico\") marca a conversa e segura o contato ligado (o motor segura ao ligar); a Maria responde só que entendeu, sem a IA, pela conferência de saída de sempre. Com o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar, segura o contato do mesmo jeito, e a \"Responder (limite)\" diz a mesma fala. A fala ao mordomo nunca conta. Na dúvida, segura e avisa o Jean (a fala é \"Vou passar isso para a equipe\"); quem só diz a hora ou o meio (\"não me ligue antes das 9h\") não é segurado: a IA responde, a frase fica na conversa, a resposta automática da ficha não sai e o Jean é avisado (o 93 e o 30). Sem o bloqueio para sempre: o número digitado no site não é confirmado.\n- **A segunda leitura** (DEC-506, trava 147): na mesma resposta da fala, a IA diz em `sobre_chamar` (nenhum, parar, preferencia, duvida) o que a pessoa quer sobre ser chamada; a `ml.chat_site_ouvir_a_ia`, na \"Conferir a saída\", só soma isso à regra: segura e avisa o Jean, nunca solta. Sem a IA (teto, falha, limite), vale a regra.\n- **A saída:** a `ml.chat_site_conferir_saida` (a conferência de sempre) e, no mordomo, a lista fechada de novo no banco (`ml.chat_site_resposta`). O que falha não sai: a vez volta (`ml.chat_site_falhou`) e o site recebe só o código.\n- **As respostas ao site:** `200 {conversa, fala, acoes}`; `200 {codigo: \"desligado\"}`; `429 {codigo}` (conversa, ocupada, pessoa, dia ou verba); `422 {codigo: \"segurou\"}`; `400 {codigo: \"pedido\"}`; `503 {codigo: \"indisponivel\"}`.\n- **Os avisos:** o teto do dia do chat (ou a parte da verba) vai ao 30 como `chat_site_teto`, técnico, uma vez por dia; a falha vai ao 01, só o tipo, depois da resposta à pessoa.\n"
+        "content": "## Chat do site da AVX (98)\n\nA Maria conversando no site da AVX e o mordomo da demonstração (docs/fluxo/chat-site-avx.md, DEC-456, DEC-458, DEC-459; travas 136 e 137). A segunda exceção ao ADR 0014: o navegador fala direto com ela, como no 95. O caminho do Webhook é o marcador no git; o \"Publicar\" gera o caminho no primeiro Merge, e o orquestrador o leva ao PR do site.\n\n- **A porta:** o cabeçalho `x-avx-origem`, só o site da AVX como origem, só os campos conhecidos (`conversa`, `mensagem`, `modo`, `contexto`, `politica_versao`), a mensagem até 500 letras e o contexto até 4 KB; o IP do último salto vira HMAC com a chave do servidor. A execução não fica guardada.\n- **No ar?** (sql/290, DEC-541) O site pergunta com `{ modo: \"estado\" }` e só mostra o botão com o `ligado`. Só lê: nada grava, nada conta, nada chama a IA.\n- **O banco decide** (sql/218): a `ml.chat_site_mensagem` confere o touch point do modo (`avx.chat_site`; no mordomo, também o `avx.mordomo_demo`), os limites com trava (20 mensagens e 23 chamadas por conversa, 6 horas, 8 conversas por endereço, 300 no dia, a parte do chat na verba), abre a conversa com o id sorteado pelo banco e grava a mensagem já sem o telefone e o e-mail (\"[contato recebido]\"). Desligado: nada grava, nada chama a IA, e o site ouve `desligado`.\n- **O contato** achado por regra fixa vira o `formulario.enviado` da AVX (entrada \"chat do site\", pedido do titular, com a versão da Política) pela `ml.chat_site_contato`, uma vez por conversa; sem contato, a \"Gravar o contato\" nem roda; se montar ou gravar falha (com 3 tentativas), a pessoa recebe a resposta de sempre, e a falha abre no \"Parar com alerta (contato)\", como lead (DEC-538), antes da falha da IA na mesma mensagem (DEC-540); o caminho de sempre manda o aviso do lead novo.\n- **A IA** pelo 06, no modo maria com o papel maria (o Sonnet) e no mordomo com o papel mordomo (o Haiku e o teto de saída de uma fala curta, DEC-468): o histórico lido do banco (os últimos 10 turnos, texto de terceiro), o manual e o conhecimento da AVX (`ml.chat_site_ia`, nunca outra marca), com o cache de prompt do 06. O mordomo devolve `{fala, acoes}` da lista fechada.\n- **O pedido para não ser chamada** (DEC-506, trava 147): depois do contato, o \"pare\", o \"não me chamem\" ou parecido (`ml.chat_site_pedido_de_parar`, na \"Ler o histórico\") marca a conversa e segura o contato ligado (o motor segura ao ligar); a Maria responde só que entendeu, sem a IA, pela conferência de saída de sempre. Com o limite ou a verba estourados, a `ml.chat_site_mensagem` lê o pedido antes de recusar, segura o contato do mesmo jeito, e a \"Responder (limite)\" diz a mesma fala. A fala ao mordomo nunca conta. Na dúvida, segura e avisa o Jean (a fala é \"Vou passar isso para a equipe\"); quem só diz a hora ou o meio (\"não me ligue antes das 9h\") não é segurado: a IA responde, a frase fica na conversa, a resposta automática da ficha não sai e o Jean é avisado (o 93 e o 30). Sem o bloqueio para sempre: o número digitado no site não é confirmado.\n- **A segunda leitura** (DEC-506, trava 147): na mesma resposta da fala, a IA diz em `sobre_chamar` (nenhum, parar, preferencia, duvida) o que a pessoa quer sobre ser chamada; a `ml.chat_site_ouvir_a_ia`, na \"Conferir a saída\", só soma isso à regra: segura e avisa o Jean, nunca solta. Sem a IA (teto, falha, limite), vale a regra.\n- **A saída:** a `ml.chat_site_conferir_saida` (a conferência de sempre) e, no mordomo, a lista fechada de novo no banco (`ml.chat_site_resposta`). O que falha não sai: a vez volta (`ml.chat_site_falhou`) e o site recebe só o código.\n- **As respostas ao site:** `200 {conversa, fala, acoes}`; `200 {codigo: \"desligado\"}`; `429 {codigo}` (conversa, ocupada, pessoa, dia ou verba); `422 {codigo: \"segurou\"}`; `400 {codigo: \"pedido\"}`; `503 {codigo: \"indisponivel\"}`.\n- **Os avisos:** o teto do dia do chat (ou a parte da verba) vai ao 30 como `chat_site_teto`, técnico, uma vez por dia; a falha vai ao 01, só o tipo, depois da resposta à pessoa.\n"
       }
     },
     {
@@ -1253,8 +1253,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4660,
-        760
+        5100,
+        420
       ],
       "parameters": {
         "conditions": {
@@ -1267,7 +1267,7 @@
           "conditions": [
             {
               "id": "8a75bf5e-738f-5ab0-bd74-9ac6f6b6a07f",
-              "leftValue": "={{ $('Escolher o motivo').first().json.falha === true }}",
+              "leftValue": "={{ $('Escolher o motivo').isExecuted && $('Escolher o motivo').first().json.falha === true }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -1287,8 +1287,8 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        4880,
-        840
+        5320,
+        340
       ],
       "parameters": {
         "errorMessage": "={{ 'chat_site_ia_' + $('Escolher o motivo').first().json.motivo }}"
@@ -1350,8 +1350,8 @@
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "position": [
-        5100,
-        400
+        5320,
+        500
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -1924,7 +1924,7 @@
       "main": [
         [
           {
-            "node": "Foi falha?",
+            "node": "O contato falhou?",
             "type": "main",
             "index": 0
           }
@@ -1942,7 +1942,7 @@
         ],
         [
           {
-            "node": "O contato falhou?",
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }
@@ -1960,7 +1960,7 @@
         ],
         [
           {
-            "node": "Anotar que rodou bem",
+            "node": "Foi falha?",
             "type": "main",
             "index": 0
           }

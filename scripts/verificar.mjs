@@ -138,9 +138,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 22/12/2026: a DEC-531 a 534 são das quatro partes dos leads quentes da RXSync (o sql/280 a 283).
     531, 532, 533, 534,
     // 22/12/2026: a DEC-537 é de outra sessão.
-    537,
-    // 22/12/2026: a DEC-540 é do #358, enquanto ele não entra.
-    540]);
+    537]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
