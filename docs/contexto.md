@@ -89,6 +89,8 @@ como via de escrita). O que muda:
   comandos novos já estão no ADR 0009: o "bora trabalhar" (ligar, pausar, retomar, retomar uma frente) e o "mudar
   verba e meta" entraram no 74 (DEC-242), o "aprovar plano" e o "vetar plano" no 77, com a Diretora (DEC-243); o
   "trocar modelo" no 79, e o 80 testa o modelo novo no conjunto do papel antes de a troca valer (DEC-244).
+- **O Resend no Projeto** (DEC-520): só enviar um e-mail e consultar, com o "pode" e a aprovação do Jean a cada uso (travas
+  9 e 25; ADR 0009).
 - **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
   copiados dos repositórios.
 

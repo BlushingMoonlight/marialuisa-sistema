@@ -62,6 +62,14 @@ for rodada in "${RODADAS[@]}"; do
   done
 done
 
+# O dia de hoje não muda o resultado dos testes: em 24, 25 e 31/12 e 1º/01 nada sai por iniciativa dela (DEC-521), e um
+# teste de retorno falharia só por rodar nesses dias, ou perto deles. A função de verdade fica guardada com outro nome,
+# e o teste 270 a usa.
+"${COMO_N8N[@]}" <<'SQL'
+ALTER FUNCTION ml.dia_sem_iniciativa(date) RENAME TO dia_sem_iniciativa_de_verdade;
+CREATE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
+SQL
+
 falhas=0
 TESTES=$(ls testes/banco/ | grep -E '\.sql$' | sort); [ "${SO_REGUA:-}" = 1 ] && TESTES=""
 for t in $TESTES; do

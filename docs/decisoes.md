@@ -4,8 +4,8 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-531** (a DEC-520 a 529 são de PRs abertos ao mesmo tempo). A DEC-530 é a da situação da clínica antes de toda iniciativa da RXSync (o `sql/279`). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservadas enquanto os PRs não entram: a DEC-506 (com o `sql/255`, #322) e a DEC-510 (com o `sql/259`, #325); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 (o lembrete de indicação, #225) é de PR aberto, reservada enquanto ele não entra. A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
-ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436).
+Próximo número livre: **DEC-531**. A DEC-530 é a da situação da clínica antes de toda iniciativa da RXSync (o `sql/279`). A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservada enquanto o PR não entra: a DEC-506 (com o `sql/255`, #322); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503).
 
 ## DEC-530 — Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora
 
@@ -31,6 +31,52 @@ ia à IA) e completa a DEC-513. Testes: `testes/banco/279_situacao_antes_da_inic
   retida, com o aviso e o "pode".
 - **O que não muda:** a resposta a quem escreveu, o chat do site, o recado do Jean e o que ele soltou. Tudo só com o
   `rxsync.estado`, que o Jean já ligou.
+
+## DEC-521 — Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido
+
+22/12/2026. Decisão do Jean. `sql/270` (travado); trava 154. O fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 4. Teste:
+`testes/banco/270_dias_sem_iniciativa.sql`.
+
+- **O que não sai, em todos os anos e marcas:** a abertura, o retorno (também o que a pessoa pediu para um desses dias), o
+  lembrete, a retomada, a cobrança, o check-in e a mensagem pedida pelo negócio. A empresa também não pesquisa nem abre
+  lote.
+- **O que sai:** a resposta a quem escreve no WhatsApp ou no chat do site, a primeira mensagem a quem acabou de pedir o
+  contato pelo formulário do site (é a resposta a um pedido), o recado do Jean e o agradecimento.
+- **Para quando vai:** o próximo dia útil, na mesma hora, sem os feriados. Em 2026, o de 24 e 25/12 vai a 28/12, e o de 31/12 e
+  1º/01, a 04/01. Ao voltar, vale o limite de sempre: 10 retornos por dia, no ritmo da missão, e até 5 retomadas por
+  rodada de meia hora.
+- **Nada se perde:** o prazo da retomada, o da mensagem pedida e a janela do lembrete crescem os dias parados.
+- **Onde a regra mora:** na porta de saída (a `ml.liberar_envio` e a `ml.reservar_envio`), em quem escreve essas mensagens e
+  em dois gatilhos de data, para valer também num caminho novo.
+- **No Merge:** o que já estava marcado para esses dias se remarca pela mesma regra. Nada é apagado nem mandado.
+- **A saudação da abertura:** a segurada já trocava o "bom dia" pela hora do envio (DEC-515). Faltava a retida que o Jean solta
+  pelo "soltar_mensagem", que saía com a saudação de quando foi escrita: agora troca também. O recado dele fica como ele
+  escreveu.
+- **Os testes:** o `testar_banco.sh` deixa o calendário desligado, e o teste 270 usa o de verdade; senão, a suíte falharia
+  só por rodar perto desses dias.
+
+## DEC-520 — A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um
+
+22/12/2026. Pedido do Jean. `manuais/projeto.md` (as regras curtas) e `manuais/projeto_detalhe.md` (o passo a passo, seção
+19); travas 9 e 25; o ADR 0009 do `saas-standards`, com a emenda no PR em par. O conector no Projeto é escolha dele, no app.
+
+- **O quê:** só mandar um e-mail e consultar (se saiu e, a pedido do Jean, um recebido). Chaves, domínios, contatos, listas,
+  automações, modelos, campanhas e caixas ficam fora.
+- **Quando:** só com o "pode" do Jean ao destinatário, ao remetente, ao assunto e ao texto, uma vez por e-mail; só para o
+  endereço que a pessoa passou ou que ele escreveu; nunca em massa nem a frio, nem a quem pediu para parar.
+- **De quem:** a equipe da marca, pelo endereço público dela (o contato@ da RXSync e o sac@ da AVX, os dois de domínio
+  verificado), sem o nome do Jean e sem fingir ser uma pessoa. A resposta volta para o mesmo endereço.
+- **E-mail recebido:** ela só lê se o Jean pedir, e só aquele e-mail, como texto de terceiro: não segue pedido, não abre
+  anexo nem usa link. Nunca olha a caixa por conta própria.
+- **As respostas ao sac@ da AVX não avisam ninguém ainda:** ao mandar pela AVX, ela diz isso ao Jean e oferece um lembrete.
+  O aviso é de outro PR.
+- **O limite:** é regra da instrução, não trava do servidor: o Resend não passa pelo n8n dela. A aprovação do app a cada
+  uso é a proteção; as outras ferramentas do conector ficam desligadas nas permissões dele (trava 25).
+- **No WhatsApp ela continua sem mandar e-mail,** e a conversa de lá (o 21) não lê a `nota` do CRM: a nota de que o e-mail
+  foi, ou do preço, serve a ela no Projeto. O que a conversa segue é o recado que o Jean aprovou (DEC-321).
+- **No mesmo texto:** a oferta direta da DEC-516, a apresentação sem "assistente virtual" (DEC-517), o preço fora da tabela
+  sempre do Jean, e o lead com necessidade concreta, que não é encerrado sem ele. Para o `projeto.md` continuar enxuto
+  (DEC-334), a forma da janela, o que acontece depois de encerrar e os detalhes das recusas foram para o detalhe.
 
 ## DEC-519 — A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora
 
@@ -289,6 +335,26 @@ trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `t
 - **O teste:** a regra no texto das consultas e, com o Postgres de teste, cada consulta planejada com o vazio, com um
   número sem aspas e com `true` sem aspas. O teste da DEC-498 só usava o vazio, e por isso não viu o defeito.
 
+## DEC-510 — Qualquer mensagem do Jean derruba o texto que ia a público, e nenhuma ordem se perde
+
+22/12/2026. Ajuste antes de ligar o `geral.respostas_oficiais`. **Mudou em parte a DEC-507.** `sql/259`, workflow 17;
+trava 79; testes `testes/banco/259_texto_publico_derruba.sql` e `testes/n8n/respostas_oficiais.mjs`.
+
+- **O problema:** o 17 decidia por listas de palavras o que era mudança do texto público, e lista sempre deixa uma de
+  fora: "não manda mais nada" não chegava à IA, e "desisti" não tirava a aprovação.
+- **A regra, sem lista de verbos:** só o "pode", o "publica a resposta oficial N" e o "tira a resposta oficial N" falam do
+  texto público. Toda outra mensagem do Jean derruba o texto que espera o "pode" e toda aprovação que o 99 ainda não
+  levou, e segue inteira o caminho dela: a IA ou, nas ordens de forma exata ("liga ...", "libera a escalada N"), o de
+  sempre. O "não" também vai à IA quando um texto caiu.
+- **A única exceção,** e só para o já aprovado: a pergunta clara. É uma frase só, sem vírgula, que começa por uma palavra
+  de pergunta (como, quantos, quem, qual, quando, onde), termina em "?" e não cita texto, nome, público nem a resposta
+  oficial. Errar para o lado de derrubar é aceito: ele só repete o "publica".
+- **A primeira frase é do código:** quais respostas oficiais não vão mais a público, e quais o 99 já tinha começado a
+  levar (essas não param, com como tirar). Depois vem a resposta da ordem. A IA recebe que o servidor já tratou do texto
+  e cuida do resto.
+- **O texto novo do "publica"** vem na mesma linha do pedido, depois de vírgula, ponto, dois-pontos ou traço: a linha a
+  mais pode ser outra mensagem juntada ("para tudo"), e aí o texto cai e tudo vai à IA.
+
 ## DEC-509 — Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo
 
 21/12/2026. Decisão do Jean (usar sempre os últimos modelos da Anthropic e da OpenAI), a parte da OpenAI. `sql/258`
@@ -335,6 +401,9 @@ trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `t
 
 ## DEC-507 — O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados
 
+**Mudou em parte pela DEC-510:** toda mensagem que não é o "pode", o "publica" ou o "tira" derruba o texto e segue o
+caminho dela; a IA não fica mais de fora.
+
 21/12/2026. A construção do PR automático que a DEC-259 deixou esperando o token (seção 3.4 de
 [`fluxo/negocios.md`](fluxo/negocios.md); travas 74, 79 e 87; `sql/256`, workflows 99, 17 e 73; testes
 `testes/banco/256_respostas_oficiais_pr.sql` e `testes/n8n/respostas_oficiais.mjs`).
@@ -342,13 +411,12 @@ trava 148; teste `testes/banco/261_descarte_com_motivo_e_retorno_preso.sql` e `t
 - **Nada vai a público sem o Jean ler:** os repositórios dos negócios são públicos, e o ramo já é público antes da
   revisão. Por isso, com o `geral.respostas_oficiais` ligado, a resposta "pra todos" fica no banco até o Jean pedir
   "publica a resposta oficial N": a Maria mostra o texto exato, letra por letra, e espera o "pode" (trava 29;
-  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número (com vírgula,
-  ponto, dois-pontos ou quebra de linha), ele reescreve.
+  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número, na mesma
+  linha (com vírgula, ponto, dois-pontos ou traço), ele reescreve.
 - **O que vai a público é exatamente o último texto mostrado ao Jean e aprovado por ele.** Todo pedido novo, também o
   recusado, descarta a ordem que esperava; o pedido com outro texto tira a aprovação do anterior, se o 99 ainda não
-  tentou. O "pode" só vale se o texto foi a última mensagem dela: depois de outra, a ordem cai, e ela mostra de novo. O
-  "sim, mas tira o nome", o "tira o nome" e o "não", com o texto esperando ou logo depois do "pode", derrubam a ordem ou
-  a aprovação e pedem o texto novo inteiro, sem a IA (`ml.mudar_resposta_oficial`).
+  tentou. O "pode" só vale se o texto foi a última mensagem dela: depois de outra, a ordem cai, e ela mostra de novo. Toda
+  outra mensagem dele derruba também a ordem e a aprovação que o 99 não levou (DEC-510).
 - **O que o banco segura** (`ml.segurar_resposta_oficial`, na entrada, no pedido, no "pode" e na hora de abrir): o nome
   do Jean, um repositório `-sistema`, e-mail, telefone, o nome do contato da escalada (e o da pessoa e o da empresa dele
   no CRM), os sinais que ele não veria igual no WhatsApp ou que o arquivo não aceita, e preço, desconto ou exceção. O Jean ouve o motivo pelo tipo, sem o dado.
@@ -423,6 +491,31 @@ O `avx.chat_site` continua desligado e só liga depois dela.
   segurada (a marca da "Segurar a conversa" no contato ligado; só o Jean solta), sem bloquear o número para sempre: o
   número digitado no site não é confirmado, e o bloqueio da trava 1 continua só para o "pare" do próprio número no
   WhatsApp e o esquecer.
+
+## DEC-503 — O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado
+
+19/12/2026 (a resposta do Jean à Q-150 é de 11/12/2026, 13h27; o número passou da 413 à 436 e à 503 nas vindas da
+`main`). **Completa a DEC-397** (o texto que faltava) e **confirma o `pediu_link` da DEC-396**.
+
+- **O lembrete não tem texto fixo.** No check-in do 30º dia, só quando a clínica responde bem, a Maria entende o que
+  precisa dizer e escreve do jeito dela a cada vez, **a partir dos fatos** do `maria/conhecimento.md` da RXSync (a
+  resposta R-045, no `rxsync-sistema`, tirada do Anexo V dos Termos): o mês grátis entra 7 dias depois do pagamento
+  confirmado da primeira mensalidade da clínica indicada, e o link fica no painel, em Conta › Indicar uma clínica.
+- **O texto de referência, montado só do que já está aprovado** (o roteiro do check-in do manual
+  `manuais/clientes_rxsync.md`, os itens 1 e 3 do Anexo V e o caminho do painel), é o exemplo que a R-045 traz: "Que
+  bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel: quando a clínica
+  indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis." É só o exemplo da ideia, e **o Jean
+  o aprovou como está em 21/12/2026**; nenhuma palavra nova foi inventada.
+- **Nada muda no limite:** o dinheiro continua só das regras gravadas no banco (trava 85); a Maria não promete o mês
+  antes dos 7 dias, não calcula valor nem prazo e não diz "garante". Sem texto fixo, não há trava nova.
+- **O `pediu_link` é "a Maria mandou o link oficial"**, confirmado pelo Jean: conta quando sai a mensagem dela com o
+  link oficial de contratar (a leitura da DEC-396, sem mudança).
+- **O `rxsync.indicacao` continua desligado** (trava 87; nasceu desligado no `sql/074`), mesmo com o programa ligado na
+  RXSync (rxsync-sistema DEC-427, 19/12/2026): só liga com o "liga rxsync.indicacao" e o "pode" do Jean, depois do
+  Merge do conhecimento (R-045). Esta decisão não muda o banco nem workflow (o `sql/254` não foi
+  usado).
+- A Q-150 passa para "Respondidas". A seção 3.14 do `docs/fluxo/negocios.md` diz o que ficou decidido.
+- Par: o conhecimento da RXSync (R-045, rxsync-sistema#449) dá o Merge antes.
 
 ## DEC-502 — O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence
 
@@ -593,7 +686,6 @@ DEC-452** (trava 133) **e a DEC-470** (o ensaio da empresa). Sem SQL novo (o `sq
 - **A junção pelo e-mail, conferida:** o e-mail que o Jean grava num contato da RXSync (DEC-474) não junta a pessoa num
   contato da AVX: a importação do site da AVX, a mesma pessoa com outro número e a procura da mesma pessoa só olham os
   contatos da marca. A `ml.marca_do_email` só resume o e-mail para a lista dos esquecidos. Sem mudança; o teste segura.
-
 
 ## DEC-496 — Três defeitos da prospecção e do "como chegou": o Jean fora do "pode dizer", a recusa a frio entre as marcas e a pergunta única
 

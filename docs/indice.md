@@ -5,11 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (485)
+## Decisões (489)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora | sql/279; trava 162; workflow 21, 97 |
+| DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154 |
+| DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
@@ -19,11 +21,13 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-530) | sql/262; trava 97 |
 | DEC-512 | A mensagem descartada não volta como feito, todo descarte diz o motivo, e o retorno preso avisa o Jean uma vez | sql/261; trava 148 |
 | DEC-511 | O valor do n8n vira texto antes do NULLIF: o número vem sem aspas na consulta | — |
+| DEC-510 | Qualquer mensagem do Jean derruba o texto que ia a público, e nenhuma ordem se perde | sql/259; trava 79; workflow 17 |
 | DEC-509 | Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo | sql/258; trava 62; workflow 06, 20 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
-| DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
+| DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
+| DEC-503 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
 | DEC-502 | O chat do site no manual e no resumo do dia, a correção com o nome dela e o aviso quando ela vence | sql/253; trava 103, 145; workflow 30 |
 | DEC-501 | O feriado nacional fora da cota e do lote, a escolha da Analista pelo roteiro e o número que o Jean passou na prospecção (mudou em parte: DEC-505) | sql/252; trava 18, 126; workflow 21, 70, 74, 76, 86 |
 | DEC-500 | A resposta automática nas pontas do #303 e do #264, sem corte antes da IA | sql/251; trava 129, 80 |
@@ -495,7 +499,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (154)
+## Travas (155)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -650,6 +654,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a abertura que cita "assistente virtual" passa só inteira, palavra por (…) | banco e n8n |
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
+| 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a (…) | banco |
 | 162 | A iniciativa dela com um contato da RXSync nunca diz o que a situação da clínica desmente: a retomada, o caso da clínica, o check-in, o retorno do CRM, o (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
