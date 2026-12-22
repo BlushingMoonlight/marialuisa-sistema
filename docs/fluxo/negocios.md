@@ -853,7 +853,8 @@ o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre
 - **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
   noutro lugar e o teste de outro sistema não contam.
 - **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
-  Maria responder. Nunca um terceiro no dia. Nos dias seguintes, por 7 dias, o mesmo assunto (o passo) só volta se piorar.
+  Maria responder. Nunca um terceiro no dia. Num dia novo, quem trava ou pede uma pessoa avisa, mesmo com o assunto já avisado;
+  só o pedido de ajuda no mesmo passo não volta por 7 dias.
 - **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
 
 | Entra | Lê | Grava | Mensagens do Jean |

@@ -17,7 +17,8 @@ Testes: `testes/banco/284_ajuda_no_teste.sql` e `testes/n8n/ajuda_no_teste.mjs`.
   nem com a marca da IA.
 - **Quando:** pediu ajuda, travou (não consegue, deu erro, não entendeu duas vezes, a assistente não respondeu) ou quer uma pessoa.
 - **O aviso:** quem é, o passo, a frase curta e que a Maria já está ajudando. Não pausa, não escala, e nada é dito à pessoa.
-- **Sem repetir:** um por pessoa por dia, e um segundo só se piorar; o mesmo assunto, nos 7 dias seguintes, também só se piorar. Se a pergunta ao Jean já vai pela mesma mensagem,
+- **Sem repetir:** um por pessoa por dia, e um segundo só se piorar; num dia novo, quem trava ou pede uma pessoa avisa; o pedido
+  de ajuda no mesmo passo não volta por 7 dias. Se a pergunta ao Jean já vai pela mesma mensagem,
   ela é o aviso.
 - **Sem botão de ligar:** só fala com o Jean, como o lead novo (DEC-272), e vale com o Merge.
 

@@ -27,25 +27,29 @@ BEGIN
 
   -- 1. O texto: o que é ajuda e o que não é.
   FOREACH x IN ARRAY ARRAY['Não consigo conectar o WhatsApp', 'deu erro aqui', 'A assistente não respondeu', 'travei no passo 3', 'o QR não carrega', 'o código não chegou', 'a senha não entra', 'não deu certo', 'Não aparece o QR',
-      'Já consegui conectar, mas deu erro na agenda', 'não consigo conectar desde ontem', 'O e-mail com o link ainda não chegou', 'deu ruim aqui'] LOOP
+      'Já consegui conectar, mas deu erro na agenda', 'não consigo conectar desde ontem', 'O e-mail com o link ainda não chegou', 'deu ruim aqui', 'Continua sem funcionar', 'Tentei três vezes e nada', 'O QR expirou', 'Tá tudo travado aqui',
+      'Não consigo conectar hoje de jeito nenhum', 'Tentei de novo e não foi'] LOOP
     ASSERT ml.sinal_de_ajuda(x) = 'travou', x || ': ' || COALESCE(ml.sinal_de_ajuda(x), 'nada');
   END LOOP;
-  FOREACH x IN ARRAY ARRAY['Me ajuda?', 'faz isso pra mim', 'Como eu conecto a agenda?', 'não sei o que colocar', 'vocês configuram pra mim?', 'Socorro', 'onde eu clico?', 'Obrigada, mas preciso de ajuda com a agenda', 'Não achei o menu', 'Como faz pra conectar?'] LOOP
+  FOREACH x IN ARRAY ARRAY['Me ajuda?', 'faz isso pra mim', 'Como eu conecto a agenda?', 'não sei o que colocar', 'vocês configuram pra mim?', 'Socorro', 'onde eu clico?', 'Obrigada, mas preciso de ajuda com a agenda', 'Não achei o menu', 'Como faz pra conectar?', 'Socorrooo', 'Vocês podem me ajudar?', 'Tem como me ajudar com isso?'] LOOP
     ASSERT ml.sinal_de_ajuda(x) = 'pediu_ajuda', x || ': ' || COALESCE(ml.sinal_de_ajuda(x), 'nada');
   END LOOP;
-  FOREACH x IN ARRAY ARRAY['Quero falar com uma pessoa', 'alguém pode me ligar?', 'Podem me ligar?'] LOOP
+  FOREACH x IN ARRAY ARRAY['Quero falar com uma pessoa', 'alguém pode me ligar?', 'Podem me ligar?', 'Tem alguém aí pra me atender?', 'Quero uma pessoa de verdade'] LOOP
     ASSERT ml.sinal_de_ajuda(x) = 'quer_pessoa', x || ': ' || COALESCE(ml.sinal_de_ajuda(x), 'nada');
   END LOOP;
   FOREACH x IN ARRAY ARRAY['Quanto custa?', 'Integra com o iClinic?', 'não consigo falar agora, estou em consulta', 'Deu certo, obrigada', 'Funcionou!', 'Vou testar amanhã', 'não respondeu ainda porque estou viajando',
       'Não deu erro nenhum, tudo certo', 'Não consigo abrir agora, vejo à noite', 'Não consigo testar hoje, amanhã eu faço', 'Já consegui, não preciso de ajuda', 'Uma ajuda e tanto, valeu',
-      'Não sei como agradecer', 'Você me ajudou muito, obrigada', 'A clínica ainda não abriu', 'Sem erro nenhum por aqui', 'Vocês não funcionam aos domingos?'] LOOP
+      'Não sei como agradecer', 'Você me ajudou muito, obrigada', 'A clínica ainda não abriu', 'Sem erro nenhum por aqui', 'Vocês não funcionam aos domingos?',
+      'Não consigo entrar agora, tô atendendo', 'Não consegui testar ainda, tava na correria', 'Minha secretária vai me ajudar com isso', 'Meu marido me ajuda com isso', 'Tentei ligar pro paciente e nada'] LOOP
     ASSERT ml.sinal_de_ajuda(x) IS NULL, x || ': ' || ml.sinal_de_ajuda(x);
   END LOOP;
   -- Quem diz que começou, e o que é de outro lugar.
-  FOREACH x IN ARRAY ARRAY['Criei a conta agora', 'Já fiz o cadastro no site', 'Estou testando', 'Estou configurando a assistente', 'Comecei o teste ontem', 'Estou no passo 2', 'Abri a conta e preenchi o formulário'] LOOP
+  FOREACH x IN ARRAY ARRAY['Criei a conta agora', 'Já fiz o cadastro no site', 'Estou testando', 'Estou configurando a assistente', 'Comecei o teste ontem', 'Estou no passo 2', 'Abri a conta e preenchi o formulário', 'Acabei de criar minha conta', 'Já me cadastrei', 'Tô no meio da configuração',
+      'Estou preenchendo o formulário', 'Estou testando faz dois dias', 'Estou conectando o WhatsApp'] LOOP
     ASSERT ml.disse_que_comecou(x), 'não contou: ' || x;
   END LOOP;
-  FOREACH x IN ARRAY ARRAY['Estamos testando outro sistema', 'Fiz a conta aqui e ficou caro', 'Já fiz um cadastro na prefeitura', 'Abri uma conta no banco', 'Quero começar o teste', 'Estou testando um outro robô', 'Quanto custa?'] LOOP
+  FOREACH x IN ARRAY ARRAY['Estamos testando outro sistema', 'Fiz a conta aqui e ficou caro', 'Já fiz um cadastro na prefeitura', 'Abri uma conta no banco', 'Quero começar o teste', 'Estou testando um outro robô', 'Quanto custa?', 'Estou preenchendo a ficha do convênio', 'Já me cadastrei na prefeitura',
+      'Estou configurando o computador novo', 'Estou preenchendo o formulário do convênio', 'Fiz o cadastro dos pacientes na planilha'] LOOP
     ASSERT NOT ml.disse_que_comecou(x), 'contou: ' || x;
   END LOOP;
   ASSERT ml.passo_da_ajuda('o QR code não aparece') = 'whatsapp' AND ml.passo_da_ajuda('como ponho os horários na agenda') = 'agenda'
@@ -76,11 +80,30 @@ BEGIN
   msg := pg_temp.fala(k[1], 'entrada', 'Quero falar com uma pessoa, não conecta');
   ASSERT NOT (ml.ajuda_na_rxsync(k[1], msg, 'quer_pessoa', 'whatsapp')->>'avisar')::boolean, 'o terceiro aviso';
   -- O teto é por pessoa: outro assunto no mesmo dia não abre outro aviso; no dia seguinte, abre; o mesmo assunto, não.
+  PERFORM pg_temp.fala(k[1], 'saida', 'Vou te ajudar');
   msg := pg_temp.fala(k[1], 'entrada', 'Agora me ajuda com o formulário?');
   ASSERT NOT (ml.ajuda_na_rxsync(k[1], msg, 'pediu_ajuda', 'formulario')->>'avisar')::boolean, 'o terceiro aviso do dia, de outro assunto';
   UPDATE ml.ajudas_avisadas SET avisada_em = now() - interval '26 hours' WHERE contato_id = k[1];
   ASSERT NOT (ml.ajuda_na_rxsync(k[1], msg, 'pediu_ajuda', 'whatsapp')->>'avisar')::boolean, 'o mesmo assunto no dia seguinte';
   ASSERT (ml.ajuda_na_rxsync(k[1], msg, 'pediu_ajuda', 'formulario')->>'avisar')::boolean, 'o assunto novo no dia seguinte';
+  -- Num dia novo, quem trava ou pede uma pessoa avisa uma vez, mesmo com o assunto já avisado, e o passo que não se sabe não cala.
+  INSERT INTO ml.ajudas_avisadas (contato_id, passo, sinal, mensagem_id, avisada_em)
+  SELECT k[1], 'outro', 'travou', 1, now() - interval '3 days' FROM generate_series(1, 2);
+  UPDATE ml.ajudas_avisadas SET avisada_em = now() - interval '3 days' WHERE contato_id = k[1];
+  msg := pg_temp.fala(k[1], 'entrada', 'Não consigo conectar o WhatsApp');
+  ASSERT (ml.ajuda_na_rxsync(k[1], msg, 'travou', 'whatsapp')->>'avisar')::boolean, 'travou 3 dias depois, com o assunto já avisado';
+  UPDATE ml.ajudas_avisadas SET avisada_em = now() - interval '2 days' WHERE contato_id = k[1];
+  PERFORM pg_temp.fala(k[1], 'saida', 'Certo');
+  msg := pg_temp.fala(k[1], 'entrada', 'Quero falar com uma pessoa');
+  ASSERT (ml.ajuda_na_rxsync(k[1], msg, 'quer_pessoa', '')->>'avisar')::boolean, 'pediu uma pessoa noutro dia';
+  UPDATE ml.ajudas_avisadas SET avisada_em = now() - interval '2 days' WHERE contato_id = k[1];
+  PERFORM pg_temp.fala(k[1], 'saida', 'Certo');
+  msg := pg_temp.fala(k[1], 'entrada', 'Me ajuda com a agenda?');
+  ASSERT (ml.ajuda_na_rxsync(k[1], msg, 'pediu_ajuda', 'agenda')->>'avisar')::boolean, 'um passo novo, depois de avisos sem passo';
+  UPDATE ml.ajudas_avisadas SET avisada_em = now() - interval '2 days' WHERE contato_id = k[1];
+  PERFORM pg_temp.fala(k[1], 'saida', 'Certo');
+  msg := pg_temp.fala(k[1], 'entrada', 'Me ajuda de novo com a agenda?');
+  ASSERT NOT (ml.ajuda_na_rxsync(k[1], msg, 'pediu_ajuda', 'agenda')->>'avisar')::boolean, 'o mesmo pedido de ajuda em 7 dias';
   -- Dez mensagens de configuração, cada uma de um passo, com a Maria respondendo: um aviso.
   n := 0;
   FOREACH x IN ARRAY ARRAY['Como eu conecto o WhatsApp?', 'Como eu coloco os horários da agenda?', 'Onde eu preencho o formulário?', 'Como eu mudo a senha?', 'Como eu testo a assistente?',
