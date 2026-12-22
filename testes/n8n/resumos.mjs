@@ -114,6 +114,12 @@ caso('o 30: como chegaram na semana, a contagem, o link e a "outra" acima de 10%
   assert.equal(l[2], 'Na AVX, 4 pessoas contaram como chegaram (indicação 3, Google 1), 1 bate com o link e 2 não batem.');
   assert.ok(!/[:—–]/.test(t), t);
 });
+caso('o 30: a mensagem que não saiu porque a clínica só tem o número da assistente (DEC-532)', () => {
+  const dia = q => aviso('resumo_dia', JSON.stringify({ marcas: [{ marca: 'rxsync', site: {}, so_assistente: q }] })).texto.split('\n')[0];
+  assert.equal(dia(1), 'Na RXSync, 1 mensagem minha não saiu, porque a clínica só tem o número da assistente.');
+  assert.equal(dia(2), 'Na RXSync, 2 mensagens minhas não saíram, porque a clínica só tem o número da assistente.');
+  assert.equal(dia(0), 'Hoje não teve nada novo.');
+});
 caso('o 30: os leads do site da RXSync na sexta, no da semana ou no do dia, só números (DEC-534)', () => {
   const funil = { semana: { contato: 4, respondeu: 3, conta: 1, conectou: 0, pagou: null }, mes: { contato: 12, respondeu: 9, conta: 3, conectou: 1, pagou: null } };
   const certo = ['Os leads do site da RXSync, por quem deixou o contato nesta semana e nos últimos 30 dias.', 'Deixaram o contato, 4 na semana e 12 em 30 dias.',
