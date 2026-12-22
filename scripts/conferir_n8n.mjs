@@ -187,8 +187,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   249,
   // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
   // 258, da DEC-509.
-  // 22/12/2026: do 270 ao 277, das sessões em paralelo de 22/12, enquanto os PRs delas não entram (o 278 é da DEC-529).
-  270, 271, 272, 273, 274, 275, 276, 277,
+  // 22/12/2026: do 270 ao 275 e o 277, das sessões em paralelo de 22/12, enquanto os PRs delas não entram (o 276 é da DEC-527, e o 278, da DEC-529).
+  270, 271, 272, 273, 274, 275, 277,
   // E o 279, da situação da clínica antes da iniciativa.
   279]);
 let sqlEsperado = 1;

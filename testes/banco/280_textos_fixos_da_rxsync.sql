@@ -4,6 +4,8 @@
 -- segura a iniciativa dela segura os textos. Dados inventados.
 BEGIN;
 -- O teste 1 do horário usa a função de verdade; os outros, a hora comercial fingida.
+-- O calendário de verdade (o testar_banco.sh o deixa desligado nos outros testes).
+CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT ml.dia_sem_iniciativa_de_verdade(p_dia) $$;
 DO $h$
 BEGIN
   ASSERT ml.hora_do_texto_fixo('2026-12-23 09:00-03') AND ml.hora_do_texto_fixo('2026-12-23 17:59-03'), 'dia útil';
@@ -14,6 +16,7 @@ BEGIN
   ASSERT NOT ml.hora_do_texto_fixo('2027-04-21 10:00-03') AND ml.hora_do_texto_fixo('2026-12-28 10:00-03'), 'feriado e a volta';
 END
 $h$;
+CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 
 CREATE FUNCTION pg_temp.evento(p_n integer, p_tipo text, p_hmac text, p_nome text, p_ref text, p_dados jsonb DEFAULT '{}', p_ha interval DEFAULT '0', p_sem_tel boolean DEFAULT false) RETURNS void
@@ -21,9 +24,9 @@ LANGUAGE plpgsql AS $f$
 DECLARE v jsonb; c jsonb; agora text := to_char((now() - p_ha) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
 BEGIN
   c := jsonb_build_object('versao', 1, 'evento_id', '3b7e1c2a-9d1f-4c55-8c1e-' || lpad(p_n::text, 12, '0'), 'tipo', p_tipo, 'ocorrido_em', agora, 'ref_externa', p_ref,
-    'pessoa', jsonb_build_object('nome', p_nome, 'telefone', CASE WHEN NOT p_sem_tel THEN '5511934' || '572' || lpad((ascii(p_hmac))::text, 3, '0') END),
+    'pessoa', jsonb_build_object('nome', CASE WHEN NOT p_sem_tel THEN p_nome END, 'email', NULL, 'telefone', CASE WHEN NOT p_sem_tel THEN '5511934' || '572' || lpad((ascii(p_hmac))::text, 3, '0') END),
     'origem', jsonb_build_object('canal', CASE WHEN ml.caso_de_cliente(p_tipo) THEN 'cliente' ELSE 'ficha' END, 'pagina', '/teste'),
-    'consentimento', jsonb_build_object('whatsapp', true, 'texto_versao', 'v1', 'marcado_em', agora), 'dados', p_dados);
+    'empresa', jsonb_build_object('nome', NULL), 'consentimento', jsonb_build_object('whatsapp', true, 'texto_versao', 'v1', 'marcado_em', agora), 'dados', p_dados);
   v := ml.api_receber_evento(encode(sha256(convert_to('chave-inventada-da-rxsync', 'UTF8')), 'hex'), c, 600, CASE WHEN NOT p_sem_tel THEN left(repeat(p_hmac, 64), 64) END);
   ASSERT (v->>'codigo')::int IN (200, 202), 'o evento não entrou: ' || v::text;
   PERFORM ml.api_trabalhar_eventos();

@@ -49,7 +49,7 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE(extract(isodow FROM l) < 6 AND extract(hour FROM l) >= 8 AND extract(hour FROM l) < 18
-                  AND NOT ml.feriado_nacional(l::date) AND to_char(l, 'MM-DD') NOT IN ('12-24', '12-25', '12-31', '01-01'), false)
+                  AND NOT ml.feriado_nacional(l::date) AND NOT ml.dia_sem_iniciativa(l::date), false)
   FROM (SELECT p_quando AT TIME ZONE 'America/Sao_Paulo' AS l) x;
 $fn$;
 COMMENT ON FUNCTION ml.hora_do_texto_fixo(timestamptz) IS 'Se os textos aprovados podem sair: dia útil, das 8h às 18h de Brasília, fora os feriados nacionais e 24, 25 e 31/12 e 1º/01 (DEC-531, trava 163).';

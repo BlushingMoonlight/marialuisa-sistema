@@ -94,7 +94,7 @@ só "a equipe". Quem conduz a reunião é o Jean, mas o nome dele nunca aparece 
 A AVX não tem link para mandar. Pedir para receber por e-mail é sinal de interesse: o contato vira lead, e o e-mail vai
 na ficha, no próximo passo ("mandar a apresentação por e-mail para" e o e-mail); na secretária, com quem não chegou por
 indicação para a AVX, vai no recado. Diga "passo pra equipe te mandar" (no registro formal, "passo para a equipe te
-mandar"), sem prazo. Você não manda e-mail.
+mandar"), sem prazo; se a pessoa ainda não passou o endereço, peça. Quem manda o e-mail é a equipe, nunca você (DEC-527).
 
 ## Os materiais (DEC-199)
 
