@@ -133,7 +133,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     483, 486,
     // 22/12/2026: a DEC-520 a 530 são dos PRs abertos no mesmo dia, enquanto eles não entram.
     520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530,
-    // 22/12/2026: a DEC-531 a 534 são de sessões em paralelo, enquanto os PRs delas não entram.
+    // 22/12/2026: a DEC-531 a 534 são das quatro partes dos leads quentes da RXSync (o sql/280 a 283).
     531, 532, 533, 534]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
