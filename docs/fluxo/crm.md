@@ -229,7 +229,8 @@ flowchart TD
 ## 5. O que vai ao Jean e quando (DEC-187)
 
 Os avisos que já vão na hora continuam: a ficha da reunião marcada (DEC-137), o "quer fechar" e quem volta depois da
-missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
+missão (DEC-178). O CRM acrescenta só isto. O lead vai na hora; o fim dos retornos, o retorno preso, a pergunta dela e o
+contato que respondeu esperam o resumo do dia (DEC-522; a tabela, em [negocios.md](negocios.md), seção 1.4):
 - o lead e o "quer falar com o Jean" (como hoje);
 - o fim dos retornos de um lead;
 - o retorno vencido que não pode sair, uma vez por retorno, com o motivo (DEC-512, trava 148): quem é, por que não saiu

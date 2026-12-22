@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (484)
+## Decisões (485)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
@@ -95,7 +96,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-429 | A frente da vez que não consegue mandar perde a vez no horário | sql/198; trava 131 |
 | DEC-428 | O "›" dos caminhos sai como "›" em todo envio dela | sql/197; workflow 17, 30 |
 | DEC-427 | Encerrar a missão fecha as escaladas dela | sql/197; trava 130 |
-| DEC-426 | A escalada sem resposta do Jean volta a ele num lembrete por dia | sql/197; trava 130; workflow 93, 30 |
+| DEC-426 | A escalada sem resposta do Jean volta a ele num lembrete por dia (mudou em parte: DEC-522) | sql/197; trava 130; workflow 93, 30 |
 | DEC-425 | Nos avisos ao Jean, a data e o título abreviado com ponto | sql/196; workflow 30, 22 |
 | DEC-424 | A resposta automática de ausência e de saudação não recebe resposta como pessoa (mudou em parte: DEC-481, DEC-515) | sql/196; trava 129; workflow 21 |
 | DEC-423 | A cota de abordagens repartida entre as frentes | sql/196; trava 126 |
@@ -160,7 +161,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
 | DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
 | DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
-| DEC-353 | O aviso de que o contato respondeu sai pelo servidor | sql/141; trava 110; workflow 93, 30 |
+| DEC-353 | O aviso de que o contato respondeu sai pelo servidor (mudou em parte: DEC-522) | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
 | DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA (mudou em parte: DEC-516) | sql/135; workflow 30 |
@@ -242,7 +243,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
-| DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) | sql/079; workflow 17, 21, 24, 30, 31 |
+| DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
 | DEC-260 | A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano) (mudou em parte: DEC-263) | sql/077; trava 87; workflow 21, 30, 55, 61 |
 | DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309, DEC-421, DEC-470) | sql/076; trava 87; workflow 21, 30, 17 |
@@ -338,7 +339,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-168 | Até 3 fotos da mesma sequência vão juntas à IA | sql/041; trava 44 |
 | DEC-167 | "As próximas" da busca de empresas começam de onde ela parou | sql/040; workflow 10 |
 | DEC-166 | O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes" | — |
-| DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" | sql/039 |
+| DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" (mudou em parte: DEC-522) | sql/039 |
 | DEC-164 | A prospecção de um negócio sem manual é recusada | sql/039 |
 | DEC-163 | O aviso dos comandos demais numa hora | sql/038; trava 27 |
 | DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (mudou em parte: DEC-405) | sql/038 |
@@ -494,7 +495,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (153)
+## Travas (154)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -649,5 +650,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a abertura que cita "assistente virtual" passa só inteira, palavra por (…) | banco e n8n |
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
 | 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
+| 155 | Na hora, ao WhatsApp do Jean, só o que precisa dele, e nada do que saiu da hora some: a regra fica num lugar só, no banco; o que ela não reconhece ou não (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
