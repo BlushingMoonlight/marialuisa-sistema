@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (486)
+## Decisões (487)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
