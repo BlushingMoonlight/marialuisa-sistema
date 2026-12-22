@@ -98,6 +98,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
+| `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.31, DEC-532) | construído e desligado (`sql/281`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
@@ -180,6 +181,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Lembrete das escaladas que esperam | `escaladas_esperando` | na hora as de gente; no resumo as que nasceram só de resposta automática (dois lembretes separados) |
 | O contato respondeu | `contato_respondeu` | no resumo quando ela segue a conversa; na hora quando a pessoa ficou sem resposta |
 | Cliente com problema (cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada) | `retomada` | na hora |
+| Alguém em teste ou configurando a RXSync pediu ajuda ou travou (seção 3.7, DEC-535) | `ajuda_no_teste` | na hora, um por pessoa por dia; um segundo só se piorar |
 | A conversa que começou com um lead do site já avisado | `retomada` | no resumo; na hora com o `geral.lead_novo` desligado, porque seria o único aviso |
 | A promessa a uma pessoa que passou do prazo, e quem pediu algo por e-mail (DEC-527) | `promessa_vencida`, `promessa_email` | na hora, uma vez cada |
 | O que espera o "pode" do Jean | `lote_para_aprovar`, `indicacao`, `correcao`, `conferir_resposta`, `mensagem_retida`, `mesma_pessoa`, o `plano` proposto | na hora |
@@ -832,6 +834,46 @@ flowchart TD
   F --> G{a resposta pede decisão do Jean?}
   G -- sim --> H[aviso ao Jean com a frase e o que decidir]
   G -- não --> I[segue a conversa; o fato fica no resumo do dia]
+```
+
+#### De prontidão: quem pede ajuda no teste ou na configuração (DEC-535, trava 166)
+
+Pedido do Jean em 22/12/2026. Quem já começou a RXSync (o cadastro do site, o teste, a configuração, a clínica cliente ou quem
+diz na conversa que começou) e pede ajuda, ou trava, vira um aviso ao Jean na hora. A Maria segue ajudando no passo a passo:
+o aviso não pausa a conversa, não abre escalada e nada é dito à pessoa sobre ele.
+
+| Conta | Não conta |
+| --- | --- |
+| pediu ajuda num passo, ou que façam por ela | a dúvida comum de quem ainda não começou (preço, integração, como funciona) |
+| travou: não consegue, deu erro, a assistente não respondeu, não entendeu o passo duas vezes | o mini teste do site e o pedido de demonstração, sozinhos |
+| pediu para falar com uma pessoa | a resposta automática, a AVX e os grupos |
+
+- **O que o Jean lê:** quem é, em que passo está (o cadastro, a conta, o formulário, o WhatsApp, a agenda, o teste, o painel ou o
+  pagamento), a frase curta da pessoa e que a Maria já está ajudando.
+- **Quem percebe:** a IA marca na mesma resposta, sem chamada a mais, e o servidor confere pelo texto; para quem já começou,
+  o texto sozinho basta, se a IA não marcar. Para quem não começou, nem a marca da IA avisa.
+- **Quem já começou:** pelo banco (o cadastro do site, a clínica cliente, um caso de clínica) ou pelo que a pessoa diz. O cadastro
+  noutro lugar e o teste de outro sistema não contam.
+- **O teto, por pessoa:** um aviso por dia, de qualquer assunto, e um segundo só se piorar: pediu uma pessoa, ou travou depois de a
+  Maria responder. Nunca um terceiro no dia. Nos dias seguintes, por 7 dias, o mesmo assunto (o passo) só volta se piorar.
+- **Se ela não souber responder,** vale a pergunta ao Jean ou a resposta retida, que já vão na hora: um aviso só por mensagem.
+
+| Entra | Lê | Grava | Mensagens do Jean |
+| --- | --- | --- | --- |
+| a mensagem da pessoa, depois de a resposta ser gravada (o 21) | a conversa, a origem no site e os casos da clínica | `ml.ajudas_avisadas` (o contato, o passo, o sinal e quantos avisos; nunca o texto) | 0 |
+
+```mermaid
+flowchart TD
+  A[a pessoa escreve, e o 21 responde] --> B{"é da RXSync e já começou?"}
+  B -- não --> Z[nada; a conversa segue]
+  B -- sim --> C{"pediu ajuda, travou ou quer uma pessoa?"}
+  C -- não --> Z
+  C -- sim --> D{"já avisei hoje, ou deste assunto?"}
+  D -- não --> E{"a pergunta ao Jean ou a retida desta mensagem já vai?"}
+  D -- "sim, e piorou" --> E
+  D -- "sim, sem piorar, ou já foram dois" --> Z
+  E -- sim --> F[(só marca o assunto)]
+  E -- não --> G[o aviso ao Jean, na hora]
 ```
 
 ### 3.8 A AVX: toda entrada do site direto à Maria, a resposta uma vez, os contatos antigos e o orçamento a fornecedores
@@ -2120,6 +2162,38 @@ flowchart TD
   os momentos voltam à IA.
 - **Quem configura no teste** é a clínica, com a ajuda dela passo a passo. Se a pessoa travar ou pedir que a equipe faça, ela diz
   que vai ver com a equipe e o Jean recebe a pergunta. Vale no Merge, com ou sem o touch point.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
+
+### 3.31 O teste de abertura (DEC-532)
+
+Com o `rxsync.teste_abertura` ligado, quem acabou de conectar o WhatsApp recebe o texto aprovado que pede para testar a assistente
+de outro celular. Segue as regras da seção 3.30 (o horário, a confirmação da RXSync, o que para e o que espera). Trava 164.
+
+```mermaid
+flowchart TD
+  A["cliente.golive, da RXSync"] --> B{"rxsync.teste_abertura ligado?"}
+  B -- não --> Z[só o check-in, como antes]
+  B -- sim --> C{"o aviso veio com telefone?"}
+  C -- sim --> E["espera 15 minutos de conectado"]
+  C -- não --> D{"a pessoa já conversa por outro número?"}
+  D -- sim --> E
+  D -- não --> R[conta no resumo do dia]
+  E --> F{"a RXSync confirma o WhatsApp conectado?"}
+  F -- não --> Y[acaba; a queda tem o aviso dela]
+  F -- sim --> G[o texto aprovado sai, uma vez]
+  G --> H{"a pessoa diz que ela não respondeu?"}
+  H -- não --> I[a conversa segue]
+  H -- sim --> J["o Jean é avisado na hora (DEC-535)"]
+  H -- sim --> K["a Maria pergunta de qual celular foi"]
+```
+
+- **O que lê e grava:** lê o evento, o contato, a conversa e a resposta da RXSync; grava em `ml.retomadas` (o gatilho
+  `teste.abertura`), `ml.mensagens` e `ml.ajudas_avisadas`.
+- **Precisa também** do `rxsync.checkin` (é ele que recebe o go-live), do `rxsync.conhecimento` e do `rxsync.estado`, ligados, e do
+  `cliente.golive` ligado na RXSync.
+- **A confirmação e a hora:** quem conecta à noite ou no fim de semana recebe no próximo dia útil, às 8h, até 5 dias depois.
+- **Como ligar:** "liga rxsync.teste_abertura" e o "pode". *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga
+  rxsync.teste_abertura"; o que estava na fila sai dela.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean

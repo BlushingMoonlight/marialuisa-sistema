@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (495)
+## Decisões (497)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
+| DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu | sql/281; trava 164; workflow 21, 30, 93, 97 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica | sql/280; trava 163; workflow 93, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
@@ -505,7 +507,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (159)
+## Travas (161)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -663,8 +665,10 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a (…) | banco |
 | 155 | Na hora, ao WhatsApp do Jean, só o que precisa dele, e nada do que saiu da hora some: a regra fica num lugar só, no banco; o que ela não reconhece ou não (…) | banco e n8n |
 | 161 | O e-mail que chega nas caixas da AVX vira só um aviso ao Jean: só entra o que tem a assinatura do Resend certa, de até 5 minutos, sobre o corpo cru, com o (…) | banco e n8n |
+| 166 | Quem pede ajuda no teste ou na configuração da RXSync vira um aviso ao Jean, sem parar a conversa e sem repetir: só quem já começou, e a marca da IA nunca (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
+| 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
 | 156 | O lead com necessidade concreta não é encerrado, e quem volta com interesse volta a lead: quem pediu uma tarefa, um período ou um volume nunca vira perdido (…) | banco e n8n |
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |

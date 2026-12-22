@@ -114,6 +114,12 @@ caso('o 30: como chegaram na semana, a contagem, o link e a "outra" acima de 10%
   assert.equal(l[2], 'Na AVX, 4 pessoas contaram como chegaram (indicação 3, Google 1), 1 bate com o link e 2 não batem.');
   assert.ok(!/[:—–]/.test(t), t);
 });
+caso('o 30: a mensagem que não saiu porque a clínica só tem o número da assistente (DEC-532)', () => {
+  const dia = q => aviso('resumo_dia', JSON.stringify({ marcas: [{ marca: 'rxsync', site: {}, so_assistente: q }] })).texto.split('\n')[0];
+  assert.equal(dia(1), 'Na RXSync, 1 mensagem minha não saiu, porque a clínica só tem o número da assistente.');
+  assert.equal(dia(2), 'Na RXSync, 2 mensagens minhas não saíram, porque a clínica só tem o número da assistente.');
+  assert.equal(dia(0), 'Hoje não teve nada novo.');
+});
 caso('o 30: a linha do chat do site da AVX, só com conversa no dia (DEC-502)', () => {
   const linhas = cs => aviso('resumo_dia', JSON.stringify({ dia: '2026-12-18', marcas: [], chat_site: cs })).texto;
   assert.ok(linhas({ conversas: 7, com_contato: 2 }).includes('No chat do site da AVX, 7 conversas, e 2 deixaram o contato.'));
