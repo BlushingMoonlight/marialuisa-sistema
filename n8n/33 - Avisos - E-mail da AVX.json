@@ -1,4 +1,5 @@
 {
+  "id": "ri4KzkK7zkr17veZ",
   "name": "33 - Avisos - E-mail da AVX",
   "active": true,
   "nodes": [
@@ -54,14 +55,14 @@
       "name": "Conferir e guardar",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
-      "position": [
-        480,
-        0
-      ],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 2000,
       "onError": "continueErrorOutput",
+      "position": [
+        480,
+        0
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- Confere a assinatura, joga fora o que não é da AVX e guarda uma vez, sem o endereço, o assunto nem o texto (DEC-529).\nSELECT ml.avx_email_receber($1, $2, $3, $4) AS r;",
@@ -81,11 +82,11 @@
       "name": "Responder",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         720,
         -80
       ],
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: Number($json.r.codigo) === 200 }) }}",
@@ -133,11 +134,11 @@
       "name": "Responder (tente de novo)",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
+      "alwaysOutputData": true,
       "position": [
         720,
         140
       ],
-      "alwaysOutputData": true,
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: false }) }}",
@@ -184,11 +185,11 @@
       "name": "Ler os e-mails",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "alwaysOutputData": true,
       "position": [
         240,
         420
       ],
-      "alwaysOutputData": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "SELECT lote, detalhe FROM ml.avx_emails_da_rodada();",
@@ -241,6 +242,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "alwaysOutputData": true,
+      "onError": "continueErrorOutput",
       "position": [
         720,
         400
@@ -296,19 +298,18 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      },
-      "onError": "continueErrorOutput"
+      }
     },
     {
       "id": "a0d0d83a-0742-5732-8c79-c9a7bbfd25e3",
       "name": "Marcar como avisado",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         960,
         320
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O 30 voltou bem: só agora a rodada fica avisada (DEC-529).\nSELECT ml.avx_emails_avisados($1, true) AS avisados;",
@@ -328,11 +329,11 @@
       "name": "Devolver a rodada",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         960,
         540
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O 30 falhou: a rodada volta para o minuto seguinte (DEC-529).\nSELECT ml.avx_emails_avisados($1, false) AS voltaram;",
@@ -365,13 +366,13 @@
       "name": "Anotar que rodou bem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1200,
         200
       ],
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(33::smallint, $1, $2);",
