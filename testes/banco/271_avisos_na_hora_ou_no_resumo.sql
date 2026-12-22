@@ -81,6 +81,17 @@ BEGIN
   ASSERT NOT ml.guardar_para_o_resumo(r->>'evento', m, r->>'detalhe'), 'a escalada de gente foi para o resumo';
   ASSERT NOT ml.aviso_para_o_resumo('resposta_retida', m, jsonb_build_object('escalada', e_gente)::text), 'a retida de gente';
   ASSERT NOT ml.aviso_para_o_resumo('pergunta_ao_jean', m, jsonb_build_object('escalada', e_gente)::text), 'a pergunta de gente';
+  -- A frase da Supervisora nunca basta: o texto é de uma pessoa, e a palavra "automática" na frase dela não muda isso.
+  UPDATE ml.mensagens SET texto = 'Pode ser amanhã às 14h com a doutora', criada_em = now() - interval '1 hour' WHERE id = msg;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em)
+  VALUES (k[3], h[3], 'saida', 'Oi, tudo bem?', 'enviada', now() - interval '1 hour 10 seconds', now() - interval '1 hour 10 seconds');
+  UPDATE ml.escaladas SET frase = 'A pessoa quer reunião amanhã; a resposta automática veio antes.' WHERE id = e_gente;
+  ASSERT NOT ml.escalada_so_automatica(e_gente), 'a frase da Supervisora bastou';
+  UPDATE ml.escaladas SET frase = 'Resposta automática.' WHERE id = e_gente;
+  ASSERT NOT ml.escalada_so_automatica(e_gente), 'a frase da Supervisora bastou de novo';
+  -- O texto pronto com um pedido no meio, dito devagar: pessoa.
+  UPDATE ml.mensagens SET texto = 'Estamos fora do horário de atendimento, pode ser amanhã às 14h com a doutora', criada_em = now() - interval '58 minutes' WHERE id = msg;
+  ASSERT NOT ml.escalada_so_automatica(e_gente), 'o pedido no meio do texto pronto';
   -- O preço vai sempre na hora, mesmo com texto automático.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, automatica) VALUES (k[4], h[4], 'entrada', 'Olá, recebemos sua mensagem', 'recebida', 'ausencia') RETURNING id INTO msg;
   r := ml.escalar_contato(k[4], msg, 'escalar', 'preco', 'Frase inventada.');
@@ -132,9 +143,44 @@ BEGIN
   res := ml.novidades_do_resumo();
   ASSERT (res->>'total')::int = 1 AND res->'grupos'->0->>'grupo' = 'parecer_pronto', 'depois do resumo: ' || res::text;
 
-  -- 7. O esquecido leva a linha dele; o dito sai em 30 dias, o que espera, nunca.
+  -- 7. O resumo diz como a conversa está quando ele sai, e a mesma conversa não aparece na hora e no resumo.
+  DELETE FROM ml.avisos_do_resumo; DELETE FROM ml.avisos_na_hora;
+  UPDATE ml.escaladas SET estado = 'usada' WHERE contato_id = ANY (k); UPDATE ml.contatos SET pausado_em = NULL, pausa = NULL, segurada_em = NULL WHERE id = ANY (k);
+  -- A automática em que uma pessoa escreveu depois não diz mais que ninguém escreveu, nem que outra saiu no lugar.
+  UPDATE ml.escaladas SET estado = 'esperando' WHERE id = e_auto;
+  ASSERT ml.guardar_para_o_resumo('resposta_retida', m, jsonb_build_object('escalada', e_auto)::text), 'a retida automática';
+  ASSERT ml.novidades_do_resumo()->'grupos'->0->>'grupo' = 'automatica', 'sem ninguém: ' || ml.novidades_do_resumo()::text;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k[2], h[2], 'entrada', 'Quanto custa?', 'recebida');
+  res := ml.novidades_do_resumo();
+  ASSERT res->'grupos'->0->>'grupo' = 'conversa_parada' AND (res->>'total')::int = 1, 'uma pessoa escreveu depois: ' || res::text;
+  -- O segurado e o que espera o Jean não saem como "eu sigo as conversas".
+  ASSERT ml.guardar_para_o_resumo('contato_respondeu', m, jsonb_build_object('contato', k[1])::text), 'a resposta da Ana';
+  ASSERT jsonb_path_exists(ml.novidades_do_resumo(), '$.grupos[*] ? (@.grupo == "respondeu" && @.n == 1)'), 'a Ana, seguindo';
+  UPDATE ml.contatos SET segurada_em = now() WHERE id = k[1];
+  res := ml.novidades_do_resumo();
+  ASSERT NOT jsonb_path_exists(res, '$.grupos[*] ? (@.grupo == "respondeu")') AND jsonb_path_exists(res, '$.grupos[*] ? (@.grupo == "conversa_parada" && @.n == 2)'), 'a segurada: ' || res::text;
+  -- A que teve outra resposta no lugar, enquanto essa não saiu, e depois.
+  ASSERT ml.guardar_para_o_resumo('resposta_retida', m, jsonb_build_object('contato', k[5], 'resposta_pronta', 'x')::text), 'a da Eva';
+  ASSERT jsonb_path_exists(ml.novidades_do_resumo(), '$.grupos[*] ? (@.grupo == "retida" && @.itens[0].nome == "Eva")'), 'nada saiu no lugar: ' || ml.novidades_do_resumo()::text;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k[5], h[5], 'saida', 'O texto pronto', 'na_fila');
+  ASSERT jsonb_path_exists(ml.novidades_do_resumo(), '$.grupos[*] ? (@.grupo == "resolvida")'), 'a pronta saiu';
+  -- Avisado na hora, sai do resumo, antes ou depois; o fim dos retornos é outra notícia e fica.
+  ASSERT NOT ml.guardar_para_o_resumo('contato_respondeu', m, jsonb_build_object('contato', k[1], 'parada', 'conversa_segurada')::text), 'a parada vai na hora';
+  ASSERT NOT ml.guardar_para_o_resumo('quer_fechar', m, '{"marca": "RXSync", "nome": "Eva", "final": "7205"}'), 'o quer fechar vai na hora';
+  ASSERT ml.guardar_para_o_resumo('contato_respondeu', m, jsonb_build_object('contato', k[5])::text), 'a resposta da Eva depois';
+  ASSERT ml.guardar_para_o_resumo('fim_dos_retornos', m, jsonb_build_object('contato', k[5])::text), 'o fim dos retornos da Eva';
+  res := ml.novidades_do_resumo();
+  ASSERT (res->>'total')::int = 2 AND jsonb_path_exists(res, '$.grupos[*] ? (@.grupo == "fim" && @.n == 1)') AND res::text NOT LIKE '%Ana%', 'na hora e no resumo: ' || res::text;
+  DELETE FROM ml.avisos_do_resumo;
+  ASSERT ml.guardar_para_o_resumo('parecer_pronto', m, ''), 'para a parte seguinte';
+  ASSERT ml.guardar_para_o_resumo('contato_respondeu', m, jsonb_build_object('contato', k[5])::text), 'a linha da Eva';
+  ASSERT ml.guardar_para_o_resumo('abertura_adiada', m, '2'), 'uma que já foi dita';
+  UPDATE ml.avisos_do_resumo SET dito_em = now() WHERE evento = 'abertura_adiada';
+
+  -- 8. O esquecido leva a linha dele; o dito sai em 30 dias, o que espera, nunca.
   SELECT count(*) INTO n FROM ml.avisos_do_resumo WHERE contato_id = k[5];
   ASSERT n = 1, 'a linha do contato';
+  DELETE FROM ml.mensagens WHERE contato_id = k[5];
   DELETE FROM ml.contatos WHERE id = k[5];
   ASSERT NOT EXISTS (SELECT 1 FROM ml.avisos_do_resumo WHERE contato_id = k[5]), 'o esquecido ficou';
   UPDATE ml.avisos_do_resumo SET criado_em = now() - interval '60 days', dito_em = dito_em - interval '31 days';
