@@ -20,6 +20,7 @@ mandava os eventos, e o texto da cobrança usava marcadores que o código não c
   não existe no arquivo da RXSync, e todas as faturas saem do mesmo endereço.
 - **Quando:** a DEC-266 e o plano diziam uma vez, aos 5 dias de atraso. Continua uma vez por cobrança, mas aos 5 dias a RXSync já manda o
   e-mail. Ela escreve no dia útil seguinte ao do e-mail, a partir das 8h, e nunca do 5º dia dele em diante, quando a RXSync pode suspender.
+  Só em dia útil, também quando a confirmação atrasa ou a mensagem ficou na fila: no sábado e no feriado, espera.
 - **Só com a RXSync confirmando** que o atraso continua, há até 45 minutos e daquela clínica (o `rxsync.estado`). Sem a resposta, espera; no
   fim do prazo, o Jean sabe que ela não saiu. Antes, sem a resposta, a cobrança seguia.
 - **A retenção é uma pergunta só,** sem oferta de nada, nem de ajuda, e sem pedir para ficar. O banco confere o texto: o que foge disso não

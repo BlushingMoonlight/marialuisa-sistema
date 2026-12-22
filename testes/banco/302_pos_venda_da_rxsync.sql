@@ -137,6 +137,18 @@ BEGIN
   PERFORM pg_temp.em('2027-03-10 08:10-03'); PERFORM pg_temp.evento(11, 'cobranca.atrasada', pg_temp.cobranca('https://www.asaas.com/i/caso11'));
   PERFORM pg_temp.em('2027-03-15 08:30-03'); PERFORM pg_temp.situacao(11, 'no_ar', false);
   ASSERT pg_temp.rodada(11) = 'aviso:sem_confirmar' AND pg_temp.na_fila(11) IS NULL, 'saiu no 5º dia';
+  -- Só em dia útil (também quando a confirmação só chega depois): nem no sábado, nem no feriado de 21/4, com a mensagem na fila ou não.
+  PERFORM pg_temp.em('2027-03-11 08:10-03'); PERFORM pg_temp.evento(13, 'cobranca.atrasada', pg_temp.cobranca('https://www.asaas.com/i/caso13'));
+  PERFORM pg_temp.em('2027-03-13 09:30-03'); PERFORM pg_temp.situacao(13, 'no_ar', false);
+  ASSERT pg_temp.rodada(13) = 'nada' AND pg_temp.na_fila(13) IS NULL AND (pg_temp.vez(13)).estado = 'ativa', 'saiu no sábado';
+  PERFORM pg_temp.em('2027-03-15 09:30-03'); PERFORM pg_temp.situacao(13, 'no_ar', false); ASSERT pg_temp.rodada(13) = 'aviso:saiu', 'não saiu na segunda';
+  PERFORM pg_temp.em('2027-04-19 08:10-03'); PERFORM pg_temp.evento(14, 'cobranca.atrasada', pg_temp.cobranca('https://www.asaas.com/i/caso14')); PERFORM pg_temp.evento(15, 'cobranca.atrasada', pg_temp.cobranca('https://www.asaas.com/i/caso15'));
+  PERFORM pg_temp.em('2027-04-20 17:30-03'); PERFORM pg_temp.situacao(15, 'no_ar', false); ASSERT pg_temp.rodada(15) = 'aviso:saiu', 'a 15 não saiu na terça';
+  m := pg_temp.na_fila(15); PERFORM pg_temp.em('2027-04-21 09:30-03'); PERFORM pg_temp.situacao(14, 'no_ar', false); PERFORM pg_temp.situacao(15, 'no_ar', false);
+  ASSERT pg_temp.rodada(14) = 'nada' AND pg_temp.na_fila(14) IS NULL, 'saiu no feriado';
+  ASSERT NOT ml.reservar_envio(m), 'a que estava na fila saiu no feriado'; ASSERT (pg_temp.vez(15)).passo = 0 AND (pg_temp.vez(15)).estado = 'ativa', 'a vez se gastou no feriado';
+  PERFORM pg_temp.em('2027-04-22 09:30-03'); PERFORM pg_temp.situacao(14, 'no_ar', false); PERFORM pg_temp.situacao(15, 'no_ar', false);
+  ASSERT (SELECT count(*) = 2 AND bool_and(f.detalhe::jsonb->>'cobranca_saiu' = 'true') FROM ml.retomadas_a_fazer(20) f WHERE f.contato_id IN (pg_temp.k(14), pg_temp.k(15))), 'não saíram na quinta';
   -- A situação de outra clínica do mesmo dono não serve de confirmação.
   PERFORM pg_temp.em('2027-03-10 08:10-03'); PERFORM pg_temp.evento(12, 'cobranca.atrasada', pg_temp.cobranca('https://www.asaas.com/i/caso12'));
   UPDATE ml.contatos SET ref_clinica = 'CLI-999' WHERE id = pg_temp.k(12);

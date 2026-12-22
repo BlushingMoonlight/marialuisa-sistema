@@ -871,7 +871,7 @@ flowchart TD
 
 | Quem | Recebe | Quando |
 | --- | --- | --- |
-| A clínica com a mensalidade em aberto | o e-mail da RXSync; o WhatsApp da Maria; o e-mail da suspensão | o e-mail aos 5 dias de atraso; o WhatsApp no dia útil seguinte, no máximo até o 4º dia depois do e-mail; a suspensão, do 5º dia dele em diante |
+| A clínica com a mensalidade em aberto | o e-mail da RXSync; o WhatsApp da Maria; o e-mail da suspensão | o e-mail aos 5 dias de atraso; o WhatsApp no dia útil seguinte, só em dia útil e no máximo até o 4º dia depois do e-mail; a suspensão, do 5º dia dele em diante |
 | A que pagou, a que paga por fora do Asaas, a suspensa e a de saída | nada da Maria | |
 | A que confirmou o cancelamento | uma pergunta sobre o motivo | na janela, até 2 dias depois do pedido |
 | A que chegou a 14 dias sem mensagens | uma pergunta, se está tudo bem | na janela, até 2 dias depois do aviso |

@@ -61,6 +61,16 @@ $fn$;
 COMMENT ON FUNCTION ml.texto_da_cobranca(text, jsonb, text) IS 'A cobrança atrasada: só o texto do modelo de alto risco do conhecimento da marca com "- aprovado: sim", com o primeiro nome, o vencimento (dia/mês) e o link da fatura do Asaas, vindos do evento; senão, nulo, e nada sai (trava 85, DEC-555).';
 REVOKE ALL ON FUNCTION ml.texto_da_cobranca(text, jsonb, text) FROM PUBLIC;
 
+CREATE OR REPLACE FUNCTION ml.dia_util_da_cobranca(p_dia date)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(extract(isodow FROM p_dia) < 6 AND NOT ml.feriado_nacional(p_dia) AND NOT ml.dia_sem_iniciativa(p_dia), false);
+$fn$;
+COMMENT ON FUNCTION ml.dia_util_da_cobranca(date) IS 'Se a cobrança pode sair no dia: de segunda a sexta, fora o feriado nacional e os dias sem iniciativa (DEC-555, trava 85).';
+REVOKE ALL ON FUNCTION ml.dia_util_da_cobranca(date) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.dia_da_cobranca(p_evento_em timestamptz)
 RETURNS timestamptz
 LANGUAGE plpgsql STABLE
@@ -71,7 +81,7 @@ BEGIN
   IF v_dia IS NULL THEN RETURN NULL; END IF;
   FOR i IN 1..15 LOOP
     v_dia := v_dia + 1;
-    EXIT WHEN extract(isodow FROM v_dia) < 6 AND NOT ml.feriado_nacional(v_dia) AND NOT ml.dia_sem_iniciativa(v_dia);
+    EXIT WHEN ml.dia_util_da_cobranca(v_dia);
   END LOOP;
   RETURN (v_dia + time '08:00') AT TIME ZONE 'America/Sao_Paulo';
 END
@@ -170,6 +180,8 @@ BEGIN
   IF r.gatilho = 'cobranca.atrasada' THEN
     -- No 5º dia depois do e-mail, a RXSync já pode ter suspendido: o texto não vale mais.
     IF (now() AT TIME ZONE 'America/Sao_Paulo')::date >= (r.evento_em AT TIME ZONE 'America/Sao_Paulo')::date + 5 THEN RETURN 'nao_cabe'; END IF;
+    -- Só em dia útil, também quando a confirmação da RXSync atrasa ou a mensagem ficou na fila: no sábado e no feriado, espera.
+    IF NOT ml.dia_util_da_cobranca((now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN RETURN 'espera'; END IF;
     -- Só com a RXSync dizendo agora, daquela clínica, que o atraso continua: sem o rxsync.estado ou sem a resposta, espera.
     IF s.contato_id IS NULL OR s.em_dia IS NULL OR ml.codigo_na_rxsync(k.id) IS DISTINCT FROM r.detalhe->>'ref' THEN RETURN 'espera'; END IF;
     IF s.em_dia THEN RETURN 'pagou'; END IF;
@@ -184,7 +196,7 @@ BEGIN
   RETURN 'vai';
 END
 $fn$;
-COMMENT ON FUNCTION ml.pos_venda_decide(bigint) IS 'Se o caso do pós-venda (o cancelamento, a parada, a cobrança) pode sair agora: vai, espera (a cobrança sem a confirmação da RXSync) ou por que não sai (saiu, respondeu, com_o_jean, pagou, nao_cabe, ja_perguntou); os outros casos, sempre vai (DEC-555, trava 85).';
+COMMENT ON FUNCTION ml.pos_venda_decide(bigint) IS 'Se o caso do pós-venda (o cancelamento, a parada, a cobrança) pode sair agora: vai, espera (a cobrança fora do dia útil ou sem a confirmação da RXSync) ou por que não sai (saiu, respondeu, com_o_jean, pagou, nao_cabe, ja_perguntou); os outros casos, sempre vai (DEC-555, trava 85).';
 REVOKE ALL ON FUNCTION ml.pos_venda_decide(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.pergunta_da_retencao(p_texto text)
@@ -504,7 +516,7 @@ BEGIN
         AND NOT (r.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k.id)))
         AND k.ativo AND k.pausado_em IS NULL AND mi.estado = 'em_andamento' AND mi.pausada_pela IS NULL
         AND (r.marca <> 'rxsync' OR ml.situacao_pronta(k.id))
-        -- O pós-venda (DEC-555): só com tudo conferido; a cobrança espera a RXSync confirmar o atraso.
+        -- O pós-venda (DEC-555): só com tudo conferido; a cobrança espera o dia útil e a RXSync confirmar o atraso.
         AND ml.pos_venda_decide(r.id) = 'vai'
         AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
         -- Nada da pessoa na fila, em qualquer contato dela na marca (DEC-285).

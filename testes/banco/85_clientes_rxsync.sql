@@ -5,6 +5,8 @@
 -- a cobrança só com o texto aprovado e o link oficial, sem a IA (trava 85); o whatsapp.voltou fecha a queda; o contexto
 -- leva o manual de clientes; a retomada do site continua igual. Dados inventados.
 BEGIN;
+-- O dia em que a CI roda não muda o resultado: o dia útil da cobrança (DEC-555) tem teste próprio, o 302.
+CREATE OR REPLACE FUNCTION ml.dia_util_da_cobranca(p_dia date) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 DO $t$
 DECLARE
   r jsonb; x record; mp bigint; k bigint; k2 bigint; c_wa bigint; c_go bigint; c_co bigint; n integer;

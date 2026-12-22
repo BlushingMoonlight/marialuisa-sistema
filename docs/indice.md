@@ -618,7 +618,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 82 | Os papéis não vazam: o pedido à IA leva só o manual do papel e o conhecimento da marca; as leituras filtram por marca e papel | n8n, banco |
 | 83 | A falha técnica isolada nunca vai ao Jean, e o alarme do sistema vai por e-mail e WhatsApp: com o touch point ligado, o técnico vai ao registro técnico | n8n, banco |
 | 84 | A mensagem à clínica cliente vai ao WhatsApp do dono, nunca ao que a assistente da clínica atende, e nunca leva dado de paciente | n8n, banco |
-| 85 | Cobrança só com o texto que o Jean aprovou, o link da fatura e a RXSync confirmando o atraso, uma vez por cobrança e nunca no dia do e-mail de atraso; retenção (…) | banco, n8n, Git |
+| 85 | Cobrança só com o texto que o Jean aprovou, o link da fatura e a RXSync confirmando o atraso, uma vez por cobrança, só em dia útil e nunca no dia do e-mail de (…) | banco, n8n, Git |
 | 86 | Os pedidos de melhoria e o registro técnico sem dado de terceiro; o token só lê, cria e comenta Issue | n8n, GitHub |
 | 87 | Touch point desligado: nada daquela função sai; o n8n confere o estado antes de cada envio; cada função nova nasce desligada | n8n, banco |
 | 88 | Nada entra sozinho no código: os pedidos de melhoria da Maria são só Issue ou comentário, e o orquestrador decide o que vai ao próximo PR | Git, n8n |
