@@ -354,8 +354,9 @@ const TIPOS_GATILHO = ['n8n-nodes-base.webhook', '@n8n/n8n-nodes-langchain.mcpTr
 // Todo nó com caminho e webhookId conta como gatilho (o Webhook, o MCP Server Trigger, o formulário...).
 export const ehGatilhoComCaminho = n => !!n && (TIPOS_GATILHO.includes(n.type) || (!!n.webhookId && typeof (n.parameters || {}).path === 'string'));
 // O 00 e o 03 (as Actions do GitHub) e as portas da API dos negócios (90 a 92, ADR 0014): o endereço é fixo e público; quem
-// entra é decidido pela chave, conferida no banco (DEC-256).
-export const caminhoFixo = w => /^(0[03]|9[0-2]) - /.test(String((w && w.name) || ''));
+// entra é decidido pela chave, conferida no banco (DEC-256). O 33 (o e-mail da AVX) também: quem entra é decidido pela
+// assinatura do Resend, conferida no banco (DEC-529).
+export const caminhoFixo = w => /^(0[03]|33|9[0-2]) - /.test(String((w && w.name) || ''));
 // Um caminho novo, longo e aleatório; nunca o webhookId do nó (que vai para o git).
 export function novoCaminho() { return 'ml-' + randomBytes(24).toString('hex'); }
 

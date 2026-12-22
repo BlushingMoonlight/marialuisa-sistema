@@ -1,0 +1,510 @@
+{
+  "name": "33 - Avisos - E-mail da AVX",
+  "active": true,
+  "nodes": [
+    {
+      "id": "6c384b40-4bd1-5739-ba88-064b2008c4b6",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -260
+      ],
+      "parameters": {
+        "content": "## E-mail da AVX (33)\n\nO e-mail que chega nas caixas da AVX (o sac@, o privacidade@ e as outras) fica no Resend. O webhook do Resend avisa este workflow, e o Jean recebe um aviso pelo 30 (DEC-529, trava 161).\n\n- **Receber:** a assinatura do Resend é conferida no banco, sobre o corpo cru (ml.avx_email_receber); o segredo nunca passa por aqui. O que não é da AVX sai sem guardar nada: a conta do Resend é uma só, e o webhook recebe os e-mails de todos os domínios dela. Fica só a caixa, o domínio de quem mandou, o tipo e se tem anexo, por 30 dias. O endereço, o assunto e o texto nunca são guardados, nunca vão ao aviso nem à IA, e o e-mail não é aberto.\n- **Avisar:** a cada minuto (ml.avx_emails_da_rodada). O de pessoa sai na hora, no máximo um aviso a cada 30 minutos, com todos os que chegaram; o que parece cobrança falsa, propaganda ou aviso automático vai junto, uma vez por dia, a partir das 18h. Só fica avisado depois de o 30 voltar bem.\n- **Se o banco cair:** responde 500, e o Resend tenta de novo.\n\nO caminho é fixo e público, como o do 90 a 92: quem entra é decidido pela assinatura. Nasce desligado (avx.email); liga quando o Jean guarda o segredo.",
+        "height": 620,
+        "width": 600
+      }
+    },
+    {
+      "id": "9054e610-9b05-5519-b4f3-26f936b6e84c",
+      "name": "Webhook (e-mail da AVX)",
+      "webhookId": "3937ba3c-9f4f-5ac2-bc8d-5daa926d17dc",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "avx/email-recebido",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "3efa6936-efec-52f7-9a59-f8f42133d46a",
+      "name": "Preparar a assinatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O Resend assina cada aviso (svix-id, svix-timestamp e svix-signature) sobre o corpo como ele chegou (a opção \"Raw Body\"\n// do Webhook). A conta é do banco, onde está o segredo (DEC-529, trava 161). Aqui nada do e-mail é lido.\nconst h = ($input.first().json || {}).headers || {};\nconst cab = k => (typeof h[k] === 'string' ? h[k] : '').trim().slice(0, 1000);\nlet corpo = '';\ntry { corpo = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('base64'); } catch (e) { corpo = ''; }\nreturn [{ json: { id: cab('svix-id'), hora: cab('svix-timestamp'), assinatura: cab('svix-signature'), corpo } }];\n"
+      }
+    },
+    {
+      "id": "2e499277-b860-58f4-99a8-622f13d425d5",
+      "name": "Conferir e guardar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Confere a assinatura, joga fora o que não é da AVX e guarda uma vez, sem o endereço, o assunto nem o texto (DEC-529).\nSELECT ml.avx_email_receber($1, $2, $3, $4) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.hora, $json.corpo, $json.assinatura ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "255c1579-a921-5401-8fd3-dc085e9fab88",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -80
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: Number($json.r.codigo) === 200 }) }}",
+        "options": {
+          "responseCode": "={{ $json.r.codigo }}"
+        }
+      }
+    },
+    {
+      "id": "669ce759-53ca-518a-b96e-2bce7dcafce8",
+      "name": "Responder (tente de novo)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        140
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      }
+    },
+    {
+      "id": "18608949-69ab-5882-b8fc-58235be116b8",
+      "name": "Parar com a falha do banco",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        960,
+        140
+      ],
+      "parameters": {
+        "errorMessage": "Um e-mail da AVX não foi guardado. O Resend tenta de novo sozinho."
+      }
+    },
+    {
+      "id": "d484268a-2718-5cc0-85ab-8aa8f0a7a25a",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        420
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2fcc0675-8063-5514-aa45-2cbb3282597d",
+      "name": "Ler os e-mails",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        420
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT lote, detalhe FROM ml.avx_emails_da_rodada();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7c78c58d-6c3d-57d0-844f-2a85a3f7da89",
+      "name": "Algum e-mail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4ff9e993-3067-505e-9be4-8ee8af7f5cc2",
+              "leftValue": "={{ !!$json.detalhe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "12af71bc-0fbd-5b31-8ac3-c56be331c652",
+      "name": "Avisar o Jean (30)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        720,
+        400
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'email_avx' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ $json.detalhe }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a0d0d83a-0742-5732-8c79-c9a7bbfd25e3",
+      "name": "Marcar como avisado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        320
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O 30 voltou bem: só agora a rodada fica avisada (DEC-529).\nSELECT ml.avx_emails_avisados($1, true) AS avisados;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler os e-mails').first().json.lote ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "743818f1-f7b2-5724-bf45-851e1270b7c4",
+      "name": "Devolver a rodada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        540
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O 30 falhou: a rodada volta para o minuto seguinte (DEC-529).\nSELECT ml.avx_emails_avisados($1, false) AS voltaram;",
+        "options": {
+          "queryReplacement": "={{ [ $('Ler os e-mails').first().json.lote ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2d9a86aa-ddd5-5ab0-850b-61bd4779a5a2",
+      "name": "Parar com a falha do 30",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        540
+      ],
+      "parameters": {
+        "errorMessage": "O 30 falhou com o aviso do e-mail da AVX. A rodada volta no minuto seguinte."
+      }
+    },
+    {
+      "id": "9dbe0c0d-2f44-5d1c-b869-7a0c24bf6889",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        200
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(33::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Webhook (e-mail da AVX)\",\"Preparar a assinatura\",\"Conferir e guardar\",\"Responder\",\"A cada minuto\",\"Ler os e-mails\",\"Algum e-mail?\",\"Avisar o Jean (30)\",\"Marcar como avisado\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Responder (tente de novo)\",\"Parar com a falha do banco\",\"Devolver a rodada\",\"Parar com a falha do 30\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (e-mail da AVX)": {
+      "main": [
+        [
+          {
+            "node": "Preparar a assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar a assinatura": {
+      "main": [
+        [
+          {
+            "node": "Conferir e guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir e guardar": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder (tente de novo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder (tente de novo)": {
+      "main": [
+        [
+          {
+            "node": "Parar com a falha do banco",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler os e-mails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os e-mails": {
+      "main": [
+        [
+          {
+            "node": "Algum e-mail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Algum e-mail?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (30)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean (30)": {
+      "main": [
+        [
+          {
+            "node": "Marcar como avisado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver a rodada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar como avisado": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver a rodada": {
+      "main": [
+        [
+          {
+            "node": "Parar com a falha do 30",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}
