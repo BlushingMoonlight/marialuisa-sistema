@@ -178,6 +178,7 @@ BEGIN
   END LOOP;
   -- Conectou: o 3º dia não sai.
   k2 := pg_temp.pessoa('k', 'Kika Inventada', false); UPDATE ml.contatos SET ref_clinica = 'CLI-282' WHERE id = k2; UPDATE ml.contatos SET ref_clinica = NULL WHERE id = k;
+  UPDATE ml.mensagens SET criada_em = criada_em - interval '1 day' WHERE contato_id = k2;
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, texto_fixo, texto_fixo_em, texto_fixo_ref, detalhe)
   VALUES (k2, 'rxsync', 'texto.retorno', now(), now(), 'infinity', 'ativa', 'conta_3_dia', now(), 'CLI-282', jsonb_build_object('de', 'conta', 'base', now()));
   ASSERT pg_temp.confirma(k2, 'Em teste', true) = 'ja_voltou' AND pg_temp.fim(k2) = 'parada resolvido' AND pg_temp.minuto(k2) = '', 'quem conectou recebeu';

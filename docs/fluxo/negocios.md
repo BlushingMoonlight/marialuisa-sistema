@@ -2208,6 +2208,10 @@ flowchart TD
   esse outro número, e o código da clínica fica só na vez (`ml.retomadas.texto_fixo_ref`). Isto vale no Merge, com ou sem o touch point.
 - **A confirmação:** a conta e o fim do teste usam a pergunta da seção 3.22, na hora de mandar. O `rxsync.estado` precisa estar
   ligado; desligado, esses dois não saem.
+- **Quem já conversava** (DEC-539): o cadastro concluído de quem conversou com ela nos últimos 7 dias também abre a vez da conta sem o
+  WhatsApp, menos para quem está numa missão do Jean. O texto espera 24 horas sem mensagem de nenhum dos lados e o que estiver
+  pendente (a pergunta ao Jean, a ajuda, a promessa), dentro do prazo: 2 dias do cadastro concluído, ou 5 do aviso da RXSync. O que
+  a pessoa escreve antes do texto é conversa; o não e a data combinada param. Os outros três momentos não mudam.
 - **O que fica como antes:** o contrato parado há 15 dias ou mais, quem parou antes de chegar ao WhatsApp, o pedido de
   demonstração e o chat.
 - **O teste que acaba no fim de semana ou no feriado:** se o último dia passar sem um dia útil no meio, o texto não sai, porque a
@@ -2273,6 +2277,7 @@ flowchart TD
 - **As datas:** contam do link, ou da conta criada; entre um texto e o outro, pelo menos 2 dias, e antes do último, 4. O que cai no
   fim de semana, no feriado ou num dia sem iniciativa sai no próximo dia útil. O que espera mais de 10 dias não sai.
 - **A resposta** para tudo, e a conversa segue com a IA. O "ok, obrigado" logo depois do link não conta como resposta.
+- **Os dois da conta** esperam também 24 horas sem mensagem de nenhum dos lados e o que estiver pendente com a pessoa (DEC-539).
 - **O retorno do CRM** espera enquanto um destes está marcado. Depois do 7º dia, nenhum sai; a pessoa que escrever é atendida.
 - **O aviso da RXSync de que a conta continua parada** não abre mais nada depois do 7º dia, a não ser no contrato já pago.
 - **Precisa também:** para a conta, do `rxsync.textos_fixos`, do `rxsync.onboarding`, do `rxsync.conhecimento` e do
