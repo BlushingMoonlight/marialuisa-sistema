@@ -64,7 +64,13 @@ caso('o 30: com a conversa parada, o aviso diz que ela não responde, o porquê 
   const e = aviso({ marca: 'AVX', nome: 'Pessoa', final: '0894', contato: 43, parada: 'erro_da_ia', sem_resposta: true });
   assert.match(e.texto, /ficou sem resposta, porque a IA deu erro/);
   assert.match(e.texto, /diga o recado e o contato 43\./);
-  for (const a of [p, q, m, s, e]) assert.doesNotMatch(a.texto, /:/);
+  // Na empresa de agentes (DEC-518): o freio diz a frente, e a parada geral não manda retomar a missão.
+  const f = aviso({ marca: 'RXSync', nome: 'Pessoa', final: '0895', contato: 44, parada: 'frente_freada', frente: 3, sem_resposta: true });
+  assert.match(f.texto, /porque a frente 3 está parada pelo freio/);
+  const g = aviso({ marca: 'RXSync', nome: 'Pessoa', final: '0895', contato: 44, parada: 'empresa_parada', sem_resposta: true });
+  assert.match(g.texto, /parada também para respostas/);
+  for (const a of [f, g]) assert.doesNotMatch(a.texto, /sigo a conversa|retome a missão/);
+  for (const a of [p, q, m, s, e, f, g]) assert.doesNotMatch(a.texto, /:/);
   // O motivo fora da lista não muda nada: ela segue, como antes.
   assert.match(aviso({ marca: 'AVX', nome: 'Pessoa', final: '0894', contato: 43, parada: 'inventado' }).texto, /Eu sigo a conversa/);
 });

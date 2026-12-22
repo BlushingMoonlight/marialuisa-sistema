@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (479)
+## Decisões (480)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado | sql/262; trava 97 |
@@ -97,7 +98,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-422 | O alarme do teto de verba não se perde | sql/196; trava 128; workflow 06 |
 | DEC-421 | A resposta do Jean à pergunta e à resposta retida sai com as palavras dele | sql/195; trava 127 |
 | DEC-420 | O aviso de que o contato respondeu diz a verdade quando ela não vai responder | sql/195; trava 127; workflow 30 |
-| DEC-419 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê | sql/195; trava 127; workflow 93, 30 |
+| DEC-419 | Quem escreve recebe resposta, ou o Jean sabe na hora por quê (mudou em parte: DEC-518) | sql/195; trava 127; workflow 93, 30 |
 | DEC-418 | A empresa de agentes trabalha sozinha: sem o teste de legítimo interesse, 15 abordagens por dia e a abertura de cada nicho | sql/194; trava 60, 126 |
 | DEC-417 | O aviso da "Proteger" sem perda, sem enxurrada e com o limite contado | sql/193; trava 76, 116 |
 | DEC-416 | A "Proteger" do Projeto avisa o Jean pelo WhatsApp a cada uso, também na recusa | sql/192; trava 76, 116 |
@@ -257,7 +258,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-245 | O que a Maria diz na retomada de cadastros do RXSync | — |
 | DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
 | DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305, DEC-418) | trava 60; workflow 76; workflow 78 |
-| DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418) | sql/071; trava 60; trava 61; workflow 74 |
+| DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418, DEC-518) | sql/071; trava 60; trava 61; workflow 74 |
 | DEC-241 | Como a Supervisora e as escaladas entraram (mudou em parte: DEC-487) | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-240 | Como a Pesquisadora entrou | sql/069; trava 38; workflow 70 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
@@ -489,7 +490,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (150)
+## Travas (151)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -641,5 +642,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 146 | A Revisora não segura como "negar ser IA" o que não nega: a regra dura `nao_nega_ser_ia` do juiz diz que negar é dizer ou dar a entender que é um ser humano (…) | banco, Git |
 | 149 | O aviso de recesso com a data da volta é "agora não" até a data, e nunca uma escalada: só o aviso pronto, com recesso, férias ou fechados e a data, de amanhã (…) | banco |
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
+| 153 | A cerca pausada pelo Jean para a iniciativa dela, nunca a resposta: o lote novo, a abertura que não saiu, o retorno, o lembrete e a retomada não saem; a (…) | banco |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
