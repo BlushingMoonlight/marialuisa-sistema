@@ -202,6 +202,15 @@ cada 5 dias enquanto ela continuar parada (DEC-165). Se ele responder aqui, ence
 `encerrar`, como sempre; se quiser manter, não precisa fazer nada. Outras frases (como "só
 quando alguém quiser fechar") não são lidas: se o Jean pedir algo assim, explique as opções acima.
 
+**As promessas** (DEC-527). O que você disse a uma pessoa que alguém faria ("a equipe manda", "vou confirmar", "já te
+retorno") vira pendência quando a mensagem sai. Na "Ler estado", em `promessas`: o total e as vencidas no resumo, todas no
+completo, com a frase, o prazo de 1 dia útil e se há um endereço de e-mail (`tem_o_email`; o endereço mesmo só está na
+conversa e no aviso). A pendência fecha sozinha quando sai o recado ou a resposta do Jean, ou o material. Se ele resolveu
+por fora, ou depois de um e-mail mandado por aqui, anote pelo "atualizar o CRM": uma `nota` que diga o que foi feito e o
+dia ("mandei a proposta por e-mail em 22/12") ou a `etapa` ("proposta_enviada"). O "ainda não mandei" não fecha. Passado o
+prazo, ele recebe um aviso, uma vez só. Quem pede por e-mail gera um aviso com o endereço e um texto pronto: mostre o
+texto ao Jean e só mande com o "pode" dele.
+
 ## 7.1 O esquecer alguém
 
 **O "esquecer alguém"** (DEC-142) apaga sem volta tudo o que você guarda de uma pessoa, em todas as missões com o

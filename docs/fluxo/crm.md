@@ -234,6 +234,7 @@ missão (DEC-178). O CRM acrescenta, só na hora, e só isto:
 - o fim dos retornos de um lead;
 - o retorno vencido que não pode sair, uma vez por retorno, com o motivo (DEC-512, trava 148): quem é, por que não saiu
   e o que destrava;
+- a promessa dela que passou de 1 dia útil, uma vez, e o pedido por e-mail, com o endereço (DEC-527, seção 5.1);
 - uma pergunta dela que trava um passo (DEC-185).
 - todo aviso de um contato começa por quem é a pessoa e o que já aconteceu, só com fatos do banco, e só então a
   novidade (DEC-375, desde 11/12/2026);
@@ -257,6 +258,37 @@ Feriado conta como dia útil (o servidor não tem a lista dos feriados), então 
 fila de perguntas. A mesma pergunta não volta; uma reunião nova pergunta de novo. O que o Jean conta daquela relação
 (o comando 60: a etapa, o próximo passo, os retornos) dá a pergunta como respondida, e o que ele contou depois da
 data da pergunta já a evita; a nota não responde. Se o aviso não chegar ao Jean, a pergunta não volta.
+
+### 5.1 O que ela prometeu vira pendência (DEC-527, trava 160)
+
+```mermaid
+flowchart TD
+  M["Sai uma mensagem dela"] --> P{"Promete algo? a equipe manda, vou confirmar, já te retorno"}
+  P -->|"não: oferta, pergunta, condição, o que já vai na mensagem"| N["Nada"]
+  P -->|"sim"| A["Abre a pendência do contato: a frase dela e o prazo de 1 dia útil"]
+  A --> E{"A pessoa pediu por e-mail?"}
+  E -->|"sim, com o endereço"| J1["Aviso ao Jean: quem é, o endereço e o texto pronto"]
+  E -->|"sim, sem o endereço"| ES["Espera o endereço chegar na conversa"] --> J1
+  A --> F{"Foi cumprida?"}
+  J1 --> F
+  F -->|"saiu o recado, a resposta do Jean ou o material; ou o Jean contou ao CRM"| X["Fecha"]
+  F -->|"passou o prazo"| J2["Um aviso ao Jean, uma vez, na hora comercial"] --> F
+```
+
+- **O que entra:** só a mensagem que saiu. A da fila, a retida e a descartada não prometem nada.
+- **O que não é promessa:** a oferta ("se quiser, eu te mostro"), a pergunta, o que depende da pessoa ("assim que você me
+  passar"), o "não vou", o que já foi feito, o que vai na própria mensagem ("te mando o link aqui"), o que a assistente do
+  produto faz e a equipe da clínica. Na dúvida, não conta.
+- **Uma por tipo:** a de responder, a de mandar e a de mandar por e-mail. Repetir a promessa não muda a data da primeira.
+- **O que fecha:** o recado do Jean, todas; a resposta dele numa escalada, a de responder e a de mandar; o material, a de
+  mandar; a nota ou o próximo passo do Jean que conta o feito ("mandei a proposta em 22/12"), todas; a etapa que ele dá: a
+  proposta enviada fecha as de mandar, a reunião fecha a de responder, o ganho e o perdido fecham todas. Quem pede para sair
+  fecha; quem é esquecido leva a pendência junto.
+- **O e-mail:** no WhatsApp ela não manda; diz que a equipe manda. O aviso leva o endereço que a pessoa passou e um texto
+  pronto, que só sai pelo Projeto, com o "pode" do Jean. O endereço fica só na pendência aberta e no aviso.
+- **As mensagens do Jean:** nenhuma nova; para fechar o que ele resolveu por fora, uma, a que ele já manda ao CRM.
+- **O que lê e grava:** lê `mensagens`, `contatos`, `lotes` e `escaladas`; grava `ml.promessas`. Aparece na "Ler estado":
+  o total e as vencidas no resumo, todas no completo.
 
 ## 6. O Jean conta e o Jean pergunta
 
