@@ -82,7 +82,7 @@ caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 3
   assert.deepEqual(e.to, ['jean@exemplo.com']);
   assert.match(e.subject, /falha no workflow dos avisos/);
   assert.match(e.text, /^Deu uma falha no 30, o workflow que avisa você \(NodeApiError:500\) no nó Mandar pelo WhatsApp \(25\)\./);
-  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Aviso de novo ele falhar/);
+  assert.match(texto({ workflow_nome: '30 - Avisos - Avisar o Jean', tipo: 'Erro', no: '' }, true).text, /\(Erro e o banco não respondeu\)\. Enquanto ele falhar/);
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });
