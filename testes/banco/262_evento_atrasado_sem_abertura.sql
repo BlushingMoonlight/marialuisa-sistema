@@ -51,7 +51,7 @@ BEGIN
   v := pg_temp.manda(1, 'chat.iniciado', '17 hours', '001', 'Pessoa Inventada Um', 'CHAT-2621', NULL);
   ASSERT pg_temp.vezes('001') = 0 AND v = 'ja_em_conversa', 'o chat atrasado abriu a vez: ' || v;
   ASSERT EXISTS (SELECT 1 FROM ml.notas_pessoa n JOIN ml.contatos x ON x.pessoa_id = n.pessoa_id
-                 WHERE x.id = k AND n.texto = 'No chat do site: Uma dúvida inventada?'), 'a dúvida não ficou no contato';
+                 WHERE x.id = k AND n.texto = 'Perguntou no chat do site: “Uma dúvida inventada?”'), 'a dúvida não ficou no contato';
   ASSERT (SELECT count(*) FROM ml.leads_novos WHERE entrada = 'chat' AND frase LIKE 'Uma dúvida%') = 1, 'o aviso do lead ao Jean não ficou na fila';
   -- 2. A abertura já enviada: também não, nem na lista do 93 nem na do 61.
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k;

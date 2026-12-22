@@ -384,8 +384,8 @@ flowchart TD
 
 - **O chat e a implantação parada que chegam atrasados (DEC-513):** não abrem a vez de quem já conversa na marca, se o
   evento tem mais de 1 hora, nem de quem já teve uma mensagem (na fila, enviada ou recebida) ou uma missão do Jean
-  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota, e vai ao Jean
-  no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
+  depois do evento, mesmo que a missão já esteja encerrada. A dúvida do chat fica no contato, como nota ("Perguntou no
+  chat do site: “...”", com "…" quando foi cortada, DEC-528), e vai ao Jean no aviso do lead. Na regra de mais de 1 hora, a conversa por outro número do mesmo cadastro (o mesmo código ou o mesmo
   e-mail) também conta.
 - **O aviso do lead de quem já está em conversa (DEC-513)** diz "Já estou em conversa com essa pessoa; não mando outra
   abertura", no lugar do "Já vou falar com a pessoa"; no resumo de muitos leads, eles contam à parte dos que ela chama.
