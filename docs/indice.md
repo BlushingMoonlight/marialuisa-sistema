@@ -5,17 +5,20 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (517)
+## Decisões (520)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
+| DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
+| DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada | sql/298; trava 104, 159; workflow 21 |
 | DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |
+| DEC-549 | Na demonstração do site da AVX, a ordem para a casa sai da leitura, e o que serve às duas coisas avisa o Jean | sql/296; trava 147; workflow 30 |
 | DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
 | DEC-545 | O check-in que cai no fim de semana, no feriado ou no recesso sai no primeiro horário útil, uma vez só | sql/293; trava 169; workflow 21 |
-| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima | sql/291; trava 159; workflow 10 |
+| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima (mudou em parte: DEC-551) | sql/291; trava 159; workflow 10 |
 | DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
@@ -218,7 +221,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-327 | Quem só pediu a resposta e pede para ser chamado depois recebe aquele retorno, e só ele | sql/122; trava 107 |
 | DEC-326 | O "pode" no meio da frase confirma; a negação, a dúvida e o adiar não | trava 29; workflow 17 |
 | DEC-325 | A busca da frente lê as páginas seguintes e se renova, dentro da verba da cerca | sql/121; trava 106; workflow 70, 07 |
-| DEC-323 | Segurar a conversa na hora, pela leitura do Projeto | sql/120; trava 104; workflow 18 |
+| DEC-323 | Segurar a conversa na hora, pela leitura do Projeto (mudou em parte: DEC-551) | sql/120; trava 104; workflow 18 |
 | DEC-322 | Nada de desdizer sozinha: a correção espera o "pode" do Jean (mudou em parte: DEC-345, DEC-346) | sql/119; trava 103 |
 | DEC-321 | O combinado pelo Jean vale como fato na conversa | sql/119; trava 102 |
 | DEC-320 | No orçamento e na secretária comum, ela continua falando em nome do Jean | — |

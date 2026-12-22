@@ -42,7 +42,8 @@ Os nichos da AVX, na lista dos nichos da empresa, com o negócio `avx`: `escrito
 `escritorios de design de interiores` e `construtoras e incorporadoras`. Cada um tem o seu roteiro e a sua primeira
 rodada. O de arquitetura já tem o teste de legítimo interesse
 ([`docs/juridico/legitimo-interesse-arquitetura.md`](../juridico/legitimo-interesse-arquitetura.md)); os de design
-de interiores e de construtoras e incorporadoras não têm, e a parte 4 escreve os dois, no mesmo molde. A ordem: arquitetura primeiro, depois design de interiores, depois construtoras e incorporadoras.
+de interiores e de construtoras e incorporadoras saíram na parte 4, no mesmo molde. A versão aprovada pelo Jean e a data ficam na
+lista (a `ml.testes_li`, DEC-553), só como registro: nada sai por causa dela. A ordem: arquitetura primeiro, depois design de interiores, depois construtoras e incorporadoras.
 
 ## 3. A abertura, o roteiro e a primeira rodada
 

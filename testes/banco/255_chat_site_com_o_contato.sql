@@ -487,6 +487,12 @@ BEGIN
         AND NOT EXISTS (SELECT 1 FROM ml.retomadas WHERE contato_id = k AND estado IN ('esperando', 'ativa')), 'a preferência não passou para a conversa nova';
     END IF;
   END LOOP;
+  -- A frase que na demonstração seria ambígua, dita à Maria, é a preferência de hora, também no aviso ao Jean (DEC-549).
+  UPDATE ml.chat_site_conversas SET avisar_pedido = false, pedido = NULL, pedido_frase = NULL, pedido_avisos = 0, parar_em = NULL WHERE id = cv2;
+  ASSERT ml.chat_site_anotar_pedido(cv2, 'não precisa ligar, pode ser à noite') IS NULL, 'a preferência de hora segurou';
+  v := ml.chat_site_avisos();
+  ASSERT jsonb_array_length(v) = 1 AND (v->0->>'detalhe')::jsonb->>'tipo' = 'preferencia' AND (v->0->>'detalhe')::jsonb->>'frase' = 'não precisa ligar, pode ser à noite', 'a conversa com a Maria saiu como a da demonstração: ' || v::text;
+  UPDATE ml.chat_site_conversas SET pedido_frase = 'não me ligue antes das 9h' WHERE id = cv2;
   -- O aviso que espera não se perde com o que ela diz depois.
   UPDATE ml.chat_site_conversas SET avisar_pedido = true, pedido = 'preferencia', pedido_avisos = 3, parar_em = NULL, vez_ate = NULL WHERE id = cv2;
   ASSERT ml.chat_site_anotar_pedido(cv2, 'me chamem no WhatsApp, não me liguem') IS NULL, 'o whatsapp segurou';

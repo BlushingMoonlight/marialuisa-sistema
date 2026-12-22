@@ -3,7 +3,8 @@
 O teste de balanceamento do nicho de as construtoras e incorporadoras na prospecção da AVX, no modelo do Anexo II do guia de
 legítimo interesse da ANPD (`LEIA-ME.md`), no mesmo molde do teste dos escritórios de arquitetura
 ([legitimo-interesse-arquitetura.md](legitimo-interesse-arquitetura.md)). Escrito com a DEC-464. **Revisto e aprovado pelo
-Jean em 17/12/2026, como está** (DEC-218, DEC-464).
+Jean em 17/12/2026, como está** (DEC-218, DEC-464), e confirmado por ele em 22/12/2026, a data gravada na `ml.testes_li`
+(DEC-553).
 
 ## Cabeçalho
 
