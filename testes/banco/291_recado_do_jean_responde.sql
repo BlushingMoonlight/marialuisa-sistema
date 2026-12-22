@@ -343,4 +343,97 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND (SELECT visto_ate IS NULL FROM ml.lotes WHERE id = (r->>'lote_id')::bigint), '15: a hora de fora valeu: ' || r::text;
 END
 $t$;
+-- 22 a 25. Nunca duas respostas à mesma mensagem: a consulta inteira do "Pegar a fila" do 22, e as duas camadas.
+CREATE FUNCTION pg_temp.consulta(k bigint) RETURNS text LANGUAGE sql AS $f$
+  SELECT COALESCE(string_agg(f.acao || ':' || f.motivo, ' | '), '(nada)')
+  FROM (SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(5, ARRAY['', ''])) f
+  WHERE f.contato_id = k AND f.acao <> 'enviar' $f$;
+DO $t$
+DECLARE k bigint; e bigint; o bigint; o2 bigint; i bigint; v text; c text; r jsonb; n int := 170; mi bigint;
+BEGIN
+  -- 22. A conversa segurada, o recado que falha, fica incerto ou sai sem ter visto a pergunta, e a conversa solta: uma chamada.
+  FOREACH c IN ARRAY ARRAY['falhou', 'incerto', 'saiu', 'viu', 'dois baloes'] LOOP
+    n := n + 1; k := pg_temp.novo(n::text); SELECT missao_id INTO mi FROM ml.contatos WHERE id = k;
+    e := pg_temp.fala(k, 'Aceita cartão?', CASE WHEN c IN ('viu') THEN 9 ELSE 5 END); UPDATE ml.contatos SET segurada_em = now() WHERE id = k;
+    o := pg_temp.recado(k, CASE WHEN c = 'dois baloes' THEN E'Fica 200 reais\nme chama' ELSE 'Fica 200 reais' END, 4);
+    IF c = 'falhou' THEN UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
+    ELSIF c = 'incerto' THEN UPDATE ml.mensagens SET estado = 'retida', motivo = 'envio_incerto' WHERE id = o;
+    ELSIF c = 'dois baloes' THEN PERFORM pg_temp.sai(o); e := pg_temp.fala(k, 'E pix?', 2);
+    ELSE PERFORM pg_temp.saiu(o); END IF;
+    ASSERT pg_temp.consulta(k) = '(nada)', format('22 (%s): chamou com a conversa segurada', c);
+    PERFORM ml.soltar_conversas(mi, NULL);
+    v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
+    ASSERT v = CASE WHEN c = 'viu' THEN '(nada) / (nada)' ELSE 'reescrever:depois_do_recado / (nada)' END, format('22 (%s): duas chamadas, ou nenhuma: %s', c, v);
+  END LOOP;
+
+  -- 23. O lead quente, com a resposta à espera da releitura.
+  FOREACH c IN ARRAY ARRAY['nao viu', 'viu', 'falhou'] LOOP
+    n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', CASE WHEN c = 'viu' THEN 9 ELSE 5 END); i := pg_temp.ia(k, 'Aceita sim', 4.8);
+    UPDATE ml.mensagens SET reler = true, reler_desde = i, sai_depois_de = now() - interval '1 minute' WHERE id = i;
+    o := pg_temp.recado(k, 'Fica 200 reais', 4);
+    ASSERT pg_temp.consulta(k) = '(nada)' AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = i), format('23 (%s): a releitura não esperou o recado', c);
+    IF c = 'falhou' THEN UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o; ELSE PERFORM pg_temp.saiu(o); END IF;
+    v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
+    ASSERT v = CASE WHEN c = 'nao viu' THEN 'reescrever:depois_do_recado / (nada)' ELSE '(nada) / (nada)' END, format('23 (%s): %s', c, v);
+    -- A que valia segue para sair; a que o Jean respondeu, ou que foi trocada, não.
+    ASSERT (SELECT estado = 'na_fila' AND NOT reler FROM ml.mensagens WHERE id = i) = (c = 'falhou'), format('23 (%s): a resposta velha ficou no estado errado', c);
+  END LOOP;
+
+  -- 24. A proteção de fundo: duas execuções do 21 para a mesma mensagem gravam uma resposta só; a trocada, os balões, o texto aprovado e a
+  -- mensagem nova não contam, e o "libera" passa.
+  k := pg_temp.novo('190'); e := pg_temp.fala(k, 'Aceita cartão?', 5);
+  r := ml.gravar_resposta(e, k, E'Aceita sim\n\nquer o link?', NULL, NULL, NULL, 'respondeu'); ASSERT (r->>'ok')::boolean, '24: a primeira não entrou: ' || r::text;
+  ASSERT (SELECT count(*) = 2 FROM ml.mensagens WHERE contato_id = k AND lote_id IS NULL AND direcao = 'saida' AND estado = 'na_fila'), '24: os balões da resposta não entraram';
+  ASSERT ml.gravar_resposta(e, k, 'Sim, aceita', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', '24: duas respostas com a primeira na fila';
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND estado = 'na_fila';
+  ASSERT ml.gravar_resposta(e, k, 'Sim, aceita', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', '24: duas respostas com a primeira enviada';
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', 'aceita só débito', now());
+  ASSERT (ml.gravar_resposta(e, k, 'Só no débito', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, '24: o libera do Jean não passou';
+  ASSERT ml.gravar_resposta(e, k, 'Só no débito mesmo', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', '24: o libera passou duas vezes';
+  e := pg_temp.fala(k, 'E pix?', 0);
+  ASSERT (ml.gravar_resposta(e, k, 'Pix também', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, '24: a mensagem nova ficou sem resposta';
+  -- A trocada, a retida e o texto aprovado (iniciativa) não calam a pessoa.
+  FOREACH c IN ARRAY ARRAY['descartada', 'retida', 'iniciativa'] LOOP
+    n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', 5); i := pg_temp.ia(k, 'Uma mensagem inventada', 4);
+    IF c = 'iniciativa' THEN PERFORM ml.marcar_iniciativa(i, 'retomada'); ELSE UPDATE ml.mensagens SET estado = c, motivo = 'substituida' WHERE id = i; END IF;
+    ASSERT (ml.gravar_resposta(e, k, 'Aceita sim', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, format('24 (%s): a pessoa ficou calada', c);
+  END LOOP;
+
+  -- O "libera" que a IA não usou (ela falhou), com uma pergunta nova e um recado que não a viu: a conferência não espera por ele sem fim.
+  k := pg_temp.novo('192'); e := pg_temp.fala(k, 'Qual o valor?', 30);
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', '200 reais', now() - interval '20 minutes');
+  e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Já te respondo', 4); PERFORM pg_temp.saiu(o);
+  ASSERT pg_temp.consulta(k) = 'reescrever:depois_do_recado', '24: o libera parado calou a pessoa';
+  UPDATE ml.escaladas SET liberada_em = now() - interval '1 minute' WHERE contato_id = k; UPDATE ml.mensagens SET baloes_conferidos_em = NULL WHERE id = o;
+  ASSERT pg_temp.consulta(k) = '(nada)' AND (SELECT baloes_conferidos_em IS NULL FROM ml.mensagens WHERE id = o), '24: a conferência não esperou a IA que escreve pelo libera';
+
+  -- O "libera" depois de dois recados, e a IA falhou: uma chamada só.
+  k := pg_temp.novo('193'); e := pg_temp.fala(k, 'Qual o valor?', 20); o := pg_temp.recado(k, 'Já te respondo', 16); o2 := pg_temp.recado(k, 'Um minuto', 14); PERFORM pg_temp.saiu(o); PERFORM pg_temp.saiu(o2);
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', '200 reais', now() - interval '10 minutes');
+  ASSERT pg_temp.consulta(k) = 'reescrever:depois_do_recado', '24: dois recados e o libera chamaram duas vezes, ou nenhuma';
+  -- A resposta do "libera", segurada antes de sair e solta depois: a ordem do Jean continua valendo.
+  k := pg_temp.novo('194'); SELECT missao_id INTO mi FROM ml.contatos WHERE id = k; e := pg_temp.fala(k, 'Qual o valor?', 20); o := pg_temp.recado(k, 'Já te respondo', 16); PERFORM pg_temp.saiu(o);
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', '200 reais', now() - interval '10 minutes');
+  ASSERT (ml.gravar_resposta(e, k, 'Fica 200 reais', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, '24: o libera não gravou';
+  UPDATE ml.contatos SET segurada_em = now() WHERE id = k; UPDATE ml.mensagens SET estado = 'retida', motivo = 'segurada' WHERE contato_id = k AND estado = 'na_fila';
+  PERFORM ml.soltar_conversas(mi, NULL);
+  v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
+  ASSERT v ~ '^reescrever:[a-z_]+ / \(nada\)$', '24: a resposta do libera, segurada e solta, sumiu ou foi pedida duas vezes: ' || v;
+
+  k := pg_temp.novo('195'); SELECT missao_id INTO mi FROM ml.contatos WHERE id = k; e := pg_temp.fala(k, 'Qual o valor?', 20); o := pg_temp.recado(k, 'Já te respondo', 16);
+  UPDATE ml.mensagens SET estado = 'retida', motivo = 'envio_incerto' WHERE id = o;
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', '200 reais', now() - interval '10 minutes');
+  PERFORM ml.gravar_resposta(e, k, 'Fica 200 reais', NULL, NULL, NULL, 'respondeu');
+  UPDATE ml.contatos SET segurada_em = now() WHERE id = k; UPDATE ml.mensagens SET estado = 'retida', motivo = 'segurada' WHERE contato_id = k AND estado = 'na_fila';
+  PERFORM ml.soltar_conversas(mi, NULL);
+  v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
+  ASSERT v = 'reescrever:conversa_solta / (nada)', '24: a releitura e a conferência devolveram a mesma mensagem: ' || v;
+
+  -- 25. O recado retido na conferência de saída (o emoji, o "sou uma pessoa"): o aviso diz que ela responde à pessoa.
+  k := pg_temp.novo('191'); e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Aceita sim 🙂', 2);
+  SELECT x.motivo INTO v FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k AND x.acao = 'retida';
+  ASSERT v LIKE '%tinha emoji%eu respondo a ela enquanto isso. Essa não sai assim', '25: o aviso do recado retido: ' || COALESCE(v, '(nada)');
+  ASSERT pg_temp.consulta(k) = 'reescrever:depois_do_recado', '25: o aviso prometeu, e a pessoa ficou calada';
+END
+$t$;
 ROLLBACK;

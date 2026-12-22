@@ -69,7 +69,7 @@ BEGIN
   ASSERT (SELECT estado FROM ml.contatos WHERE id = ks[1]) = 'interessado', 'não ficou interessado';
   ASSERT ml.gravar_resposta(e, ks[1], '', NULL, NULL, NULL, 'proposta_recebida') IS NOT NULL
      AND (SELECT estado FROM ml.contatos WHERE id = ks[1]) = 'interessado', 'aceitou um estado do orçamento na prospecção';
-  r := ml.gravar_resposta(e, ks[1], 'Combinado, vou avisar o responsável.', NULL, NULL, NULL, 'lead');
+  r := ml.gravar_resposta(e, ks[1], '', NULL, NULL, NULL, 'lead');
   ASSERT r->>'aviso' = 'lead' AND (SELECT estado FROM ml.contatos WHERE id = ks[1]) = 'lead', 'o lead não avisou: ' || r::text;
   PERFORM ml.gravar_resposta(e, ks[1], '', NULL, NULL, NULL, 'respondeu');
   ASSERT (SELECT estado FROM ml.contatos WHERE id = ks[1]) = 'lead', 'a IA rebaixou o lead';
@@ -89,9 +89,9 @@ BEGIN
   ASSERT (SELECT to_jsonb(array_agg(versao ORDER BY id)) FROM ml.contatos WHERE missao_id = m) = vs, 'a rodada nova mudou as versões';
   ASSERT (SELECT versao FROM ml.roteiros WHERE id = (SELECT roteiro_id FROM ml.missoes WHERE id = m)) = 1, 'a rodada nova mudou o roteiro';
   -- Quem mudou de ideia sai da lista do não.
-  PERFORM ml.gravar_resposta(e, ks[2], 'Que bom.', NULL, NULL, NULL, 'interessado');
+  PERFORM ml.gravar_resposta(e, ks[2], '', NULL, NULL, NULL, 'interessado');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.sem_interesse WHERE numero_hmac = (SELECT x FROM h WHERE n = 2)), 'quem mudou de ideia ficou na lista do não';
-  PERFORM ml.gravar_resposta(e, ks[2], 'Tudo bem.', NULL, NULL, NULL, 'sem_interesse');
+  PERFORM ml.gravar_resposta(e, ks[2], '', NULL, NULL, NULL, 'sem_interesse');
   -- Sem lembrete na prospecção.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar() x JOIN ml.contatos kk ON kk.id = x.contato_id WHERE kk.missao_id = m), 'lembrete na prospecção';
   -- Os números por versão.

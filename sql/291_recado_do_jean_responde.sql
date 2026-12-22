@@ -13,9 +13,11 @@
 --   4. Enquanto a IA não pode escrever (a conversa segurada ou pausada, a missão pausada), a conferência espera, sem perder nada.
 --   5. A mensagem de mais de 24 horas, ou com uma automática depois dela, não é respondida sozinha: o Jean é avisado. O recado preso é retido, com o aviso.
 --   6. A ordem do Jean para a IA responder (o "libera") passa. A abertura com resposta automática (DEC-515) não muda.
+--   7. Nunca duas respostas: a releitura do 22 (ml.reler_quentes) deixa para a conferência a mensagem que ela vai olhar; e, para
+--      qualquer caso que ninguém pensou, a ml.gravar_resposta não grava a segunda resposta da IA à mesma mensagem.
 --   A tabela de casos está na DEC-544, e é o teste.
 -- Funções recriadas a partir da última versão: fila_para_enviar (270), contexto_da_resposta (052), retomar_sem_resposta_ia (050),
---   confirmar_ultima_ordem (256), criar_missao_pelo_comando (266) e aviso_da_retida (279).
+--   confirmar_ultima_ordem (256), criar_missao_pelo_comando (266), aviso_da_retida (279), reler_quentes (120) e gravar_resposta (272).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -60,19 +62,21 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   -- Vale até quando o Jean tinha visto a conversa, e não a hora do "pode" nem a do balão: o que chegou depois, ele não viu.
   -- A ordem das letras é a que vale: "saiu" vence "saindo", que vence "depois".
-  SELECT max(CASE WHEN e.criada_em <= COALESCE(s.visto_ate, s.criada_em - CASE WHEN s.motivo = 'do_aparelho' THEN interval '0' ELSE interval '2 minutes' END)
+  SELECT max(CASE WHEN s.id > e.id AND e.criada_em <= COALESCE(s.visto_ate, s.criada_em - CASE WHEN s.motivo = 'do_aparelho' THEN interval '0' ELSE interval '2 minutes' END)
                        AND s.situacao <> 'falhou' THEN s.situacao
                   -- Também o que falhou, até a conferência: só ela chama a IA, uma vez.
-                  WHEN s.baloes_conferidos_em IS NULL THEN 'depois' END)
+                  -- E os balões por conferir, também para a mensagem que chegou depois deles: seguram o 21, e a conferência a devolve.
+                  WHEN s.baloes_conferidos_em IS NULL AND (s.id > e.id OR EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = s.id)) THEN 'depois' END)
   FROM ml.mensagens e CROSS JOIN LATERAL (
-    SELECT o.criada_em, o.motivo, o.baloes_conferidos_em, l.visto_ate, ml.situacao_do_recado(o.id) AS situacao
+    SELECT o.id, o.criada_em, o.motivo, o.baloes_conferidos_em, l.visto_ate, ml.situacao_do_recado(o.id) AS situacao
     FROM ml.contatos ke JOIN ml.contatos kr ON kr.id = ke.id OR (kr.numero_hmac = ke.numero_hmac AND kr.marca = ke.marca)
-         JOIN ml.mensagens o ON o.contato_id = kr.id AND o.direcao = 'saida' AND o.lote_id IS NOT NULL AND o.parte_de IS NULL AND o.id > e.id
+         JOIN ml.mensagens o ON o.contato_id = kr.id AND o.direcao = 'saida' AND o.lote_id IS NOT NULL AND o.parte_de IS NULL
                             AND o.id IS DISTINCT FROM p_fora
          JOIN ml.lotes l ON l.id = o.lote_id
     WHERE ke.id = e.contato_id
-      -- O Jean mandou a IA responder depois do recado (o "libera", com ou sem orientação): a ordem dele vale.
-      AND NOT EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = e.contato_id AND x.estado = 'liberada' AND x.liberada_em >= o.criada_em)) s
+      -- O Jean mandou a IA responder depois do recado (o "libera", com ou sem orientação, já usado ou não): a ordem dele vale.
+      AND NOT EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = e.contato_id AND x.estado IN ('liberada', 'usada')
+                        AND x.liberada_em >= o.criada_em AND x.liberada_em >= e.criada_em)) s
   WHERE e.id = p_entrada AND e.direcao = 'entrada' AND s.situacao IS NOT NULL;
 $fn$;
 COMMENT ON FUNCTION ml.jean_ja_respondeu(bigint, bigint) IS 'A mensagem da pessoa e o recado do Jean que veio depois dela: saiu (respondida), saindo (o recado está na fila), depois (ele não a tinha visto, ou o recado falhou, e a conferência ainda não olhou) ou vazio (nenhum, já conferido, ou o Jean mandou a IA responder). O p_fora deixa um recado de fora da conta (DEC-544, trava 159).';
@@ -111,9 +115,10 @@ AS $fn$
     WHEN k.estado = 'saiu' OR k.apagado_em IS NOT NULL OR k.esquecido_em IS NOT NULL
          OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
          OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac) THEN 'nao'
-    -- O "libera" ainda não usado: a IA já está escrevendo pela ordem do Jean.
+    -- O "libera" de agora há pouco, ainda não usado: a IA está escrevendo pela ordem do Jean. Passados 5 minutos, ela falhou, e a
+    -- conferência segue, com a orientação dele.
     WHEN k.segurada_em IS NOT NULL OR k.pausado_em IS NOT NULL OR mi.estado = 'pausada'
-         OR EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = k.id AND x.estado = 'liberada') THEN 'espera'
+         OR EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = k.id AND x.estado = 'liberada' AND x.liberada_em > now() - interval '5 minutes') THEN 'espera'
     WHEN e.depois_da_missao OR (mi.estado = 'em_andamento' AND k.ativo) THEN 'sim'
     WHEN mi.estado = 'encerrada' OR NOT k.ativo THEN 'nao'
     ELSE 'espera' END
@@ -128,7 +133,7 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 #variable_conflict use_column
-DECLARE h ml.mensagens; e ml.mensagens; k ml.contatos; v_preso boolean; v_troca boolean; v_auto boolean; v_fila bigint[]; v_pode text;
+DECLARE h ml.mensagens; e ml.mensagens; k ml.contatos; v_preso boolean; v_troca boolean; v_auto boolean; v_fila bigint[]; v_pode text; v_feitas bigint[] := '{}';
 BEGIN
   -- 1 minuto depois de escrito, para a resposta que a IA já estava escrevendo chegar à fila.
   FOR h IN SELECT x.* FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id
@@ -145,15 +150,11 @@ BEGIN
     -- A última mensagem da pessoa, fora a que a resposta fixa atendeu e a automática.
     SELECT x.* INTO e FROM ml.mensagens x WHERE x.direcao = 'entrada' AND ml.mesma_conversa(x.contato_id, h.contato_id)
       AND NOT ml.tratada_pela_fixa(x.id) AND x.automatica IS NULL ORDER BY x.id DESC LIMIT 1;
-    CONTINUE WHEN NOT FOUND;
+    CONTINUE WHEN NOT FOUND OR e.id = ANY (v_feitas);
     -- A que chegou depois do recado de um balão só é do 21, que não esperou por ele.
     CONTINUE WHEN e.id > h.id AND NOT EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = h.id);
     -- Um recado que o Jean escreveu depois de ver a mensagem a respondeu; e, com outro recado ainda por conferir, é ele que decide.
     CONTINUE WHEN ml.jean_ja_respondeu(e.id, CASE WHEN v_preso THEN h.id END) IS NOT NULL;
-    -- Também quando a mensagem chegou depois dos dois: o outro, em balões, ainda segura o 21 e vai devolvê-la.
-    CONTINUE WHEN EXISTS (SELECT 1 FROM ml.mensagens o WHERE o.id <> h.id AND o.direcao = 'saida' AND o.lote_id IS NOT NULL AND o.parte_de IS NULL
-                            AND o.baloes_conferidos_em IS NULL AND ml.mesma_conversa(o.contato_id, h.contato_id)
-                            AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE p.parte_de = o.id) AND ml.situacao_do_recado(o.id) IS NOT NULL);
     -- As respostas que a IA escreveu e que ainda não começaram a sair.
     v_fila := ARRAY(SELECT x.id FROM ml.mensagens x WHERE x.contato_id = e.contato_id AND x.id > e.id AND x.estado = 'na_fila' AND ml.resposta_da_ia(x.id)
                       AND x.tentou_em IS DISTINCT FROM 'infinity'::timestamptz AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes'));
@@ -190,10 +191,14 @@ BEGIN
     v_troca := EXISTS (SELECT 1 FROM ml.mensagens o JOIN ml.mensagens p ON p.id = o.id OR p.parte_de = o.id
                        WHERE o.id > e.id AND o.parte_de IS NULL AND ml.mesma_conversa(o.contato_id, e.contato_id)
                          AND (p.estado = 'enviada' OR (p.estado = 'retida' AND p.motivo = 'envio_incerto')) AND ml.situacao_do_recado(o.id) IS NOT NULL);
-    CONTINUE WHEN cardinality(v_fila) > 0 AND (v_auto OR NOT v_troca);
+    IF cardinality(v_fila) > 0 AND (v_auto OR NOT v_troca) THEN
+      UPDATE ml.mensagens SET reler = false WHERE id = ANY (v_fila) OR parte_de = ANY (v_fila);
+      CONTINUE;
+    END IF;
     UPDATE ml.mensagens SET estado = 'descartada', motivo = 'substituida' WHERE (id = ANY (v_fila) OR parte_de = ANY (v_fila)) AND estado = 'na_fila';
     -- A que a IA não conseguiu responder antes é respondida por aqui, e o 05 não a chama também.
     UPDATE ml.mensagens SET estado = 'recebida' WHERE id = e.id AND estado = 'sem_resposta_ia';
+    v_feitas := v_feitas || e.id;
     RETURN QUERY SELECT h.id, 'reescrever'::text, NULL::text, NULL::text, 'depois_do_recado'::text, k.missao_id, k.id, e.id;
   END LOOP;
 END
@@ -759,7 +764,7 @@ RETURNS text
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE m ml.mensagens; k ml.contatos; v_cab bigint; v_txt text; v_msg text; v_pode boolean := false;
+DECLARE m ml.mensagens; k ml.contatos; v_cab bigint; v_txt text; v_msg text; v_resp text := ''; v_pode boolean := false;
 BEGIN
   SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem;
   IF NOT FOUND THEN RETURN p_motivo; END IF;
@@ -794,6 +799,10 @@ BEGIN
     WHEN 'recado_preso' THEN 'porque o seu recado ficou 2 horas sem conseguir sair, e eu vou responder à pessoa enquanto isso'
     WHEN 'situacao_desmente' THEN 'porque falava da situação da clínica, e a RXSync não confirma isso agora'
     ELSE 'porque a conferência segurou (' || COALESCE(p_motivo, 'sem motivo') || ')' END;
+  -- O recado do Jean que ficou retido não responde à pessoa: a conferência a devolve à IA (DEC-544).
+  IF p_motivo <> 'recado_preso' AND ml.situacao_do_recado(v_cab) IS NOT NULL THEN
+    v_resp := '. Se a pessoa estiver esperando uma resposta, eu respondo a ela enquanto isso';
+  END IF;
   -- O "pode" solta o que pode sair: não o "sou uma pessoa" nem o emoji (os limites ficam), nem o que já ficou velho.
   IF NOT ml.nao_se_solta(p_motivo)
      AND NOT EXISTS (SELECT 1 FROM ml.mensagens x WHERE (x.id = v_cab OR x.parte_de = v_cab) AND x.estado = 'retida' AND ml.nao_se_solta(x.motivo))
@@ -801,9 +810,243 @@ BEGIN
     v_pode := ml.esperar_o_pode('soltar_mensagem', jsonb_build_object('missao_id', k.missao_id::text, 'mensagem_id', v_cab::text));
   END IF;
   RETURN 'para ' || COALESCE(ml.texto_do_aviso(k.nome, 80), 'um contato') || ', ' || v_txt
-    || '. A mensagem era esta, ' || COALESCE(ml.texto_do_aviso(v_msg, 300), '(vazia)')
+    || '. A mensagem era esta, ' || COALESCE(ml.texto_do_aviso(v_msg, 300), '(vazia)') || v_resp
     || CASE WHEN v_pode THEN '. Se puder sair assim, me responda pode'
             WHEN ml.nao_se_solta(p_motivo) THEN '. Essa não sai assim'
             ELSE '. Pelo Projeto, ela sai com o comando de pausa, a ação soltar_mensagem, mensagem ' || v_cab END;
+END
+$fn$;
+
+-- ---------- 7. Nunca duas respostas ----------
+CREATE OR REPLACE FUNCTION ml.reler_quentes()
+RETURNS TABLE (mensagem_id bigint, acao text, destino text, texto text, motivo text, missao_id bigint, contato_id bigint,
+               entrada_id bigint)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+DECLARE m ml.mensagens; k ml.contatos; v_andou boolean; v_entrada bigint; v_jean text;
+BEGIN
+  FOR k IN SELECT * FROM ml.contatos x WHERE x.responder_ao_soltar IS NOT NULL AND x.segurada_em IS NULL
+             ORDER BY x.id LIMIT 20 FOR UPDATE SKIP LOCKED LOOP
+    UPDATE ml.contatos SET responder_ao_soltar = NULL, relido_ate = (SELECT max(y.id) FROM ml.mensagens y WHERE y.contato_id = k.id)
+    WHERE id = k.id;
+    -- A que um recado do Jean respondeu, ou que a conferência dele vai olhar, não volta por aqui (DEC-544).
+    IF ml.jean_ja_respondeu(k.responder_ao_soltar) IS NULL AND NOT EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = k.id AND s.direcao = 'saida'
+                     AND s.id > k.responder_ao_soltar AND s.estado IN ('na_fila', 'enviada')) THEN
+      -- Os recados que já terminaram contam como conferidos: a mensagem volta à IA por aqui, e não duas vezes (DEC-544).
+      UPDATE ml.mensagens x SET baloes_conferidos_em = now()
+      WHERE x.contato_id = k.id AND x.lote_id IS NOT NULL AND x.parte_de IS NULL AND x.estado <> 'na_fila' AND x.baloes_conferidos_em IS NULL AND ml.situacao_do_recado(x.id) IS NOT NULL;
+      RETURN QUERY SELECT k.responder_ao_soltar, 'reescrever'::text, NULL::text, NULL::text, 'conversa_solta'::text,
+        k.missao_id, k.id, k.responder_ao_soltar;
+    END IF;
+  END LOOP;
+  FOR m IN SELECT * FROM ml.mensagens x WHERE x.reler AND x.estado = 'na_fila' AND x.direcao = 'saida' AND x.parte_de IS NULL
+             AND (x.sai_depois_de IS NULL OR x.sai_depois_de <= now()) ORDER BY x.id LIMIT 20 FOR UPDATE SKIP LOCKED LOOP
+    IF m.lote_id IS NOT NULL THEN
+      UPDATE ml.mensagens SET reler = false WHERE (id = m.id OR parte_de = m.id) AND estado = 'na_fila';
+      CONTINUE;
+    END IF;
+    -- Com um recado do Jean depois da mensagem dela (DEC-544): respondida, esta sai da fila; por conferir, a conferência decide.
+    v_jean := ml.jean_ja_respondeu((SELECT max(e.id) FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada'
+                                      AND NOT ml.tratada_pela_fixa(e.id) AND e.automatica IS NULL));
+    IF v_jean = 'saiu' THEN
+      UPDATE ml.mensagens SET estado = 'descartada', motivo = 'jean_respondeu', reler = false WHERE (id = m.id OR parte_de = m.id) AND estado = 'na_fila';
+    END IF;
+    CONTINUE WHEN v_jean IS NOT NULL;
+    SELECT * INTO k FROM ml.contatos WHERE id = m.contato_id;
+    SELECT max(e.id) INTO v_entrada FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada';
+    v_andou := EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = m.contato_id AND e.direcao = 'entrada'
+                         AND e.id > COALESCE(m.reler_desde, m.id))
+            OR EXISTS (SELECT 1 FROM ml.mensagens s JOIN ml.lotes l ON l.id = s.lote_id
+                       WHERE s.contato_id = m.contato_id AND s.direcao = 'saida' AND l.tipo = 'recado' AND l.liberado
+                         AND s.id > GREATEST(COALESCE(m.reler_desde, m.id), COALESCE(k.relido_ate, 0))
+                         AND s.estado IN ('na_fila', 'enviada'));
+    IF v_andou THEN
+      UPDATE ml.mensagens SET estado = 'descartada', motivo = 'conversa_andou', reler = false
+      WHERE (id = m.id OR parte_de = m.id) AND estado = 'na_fila';
+      -- O recado até aqui já vai estar no pedido novo: não conta de novo (senão, o 21 reescreveria sem fim).
+      UPDATE ml.contatos SET relido_ate = (SELECT max(y.id) FROM ml.mensagens y WHERE y.contato_id = m.contato_id)
+      WHERE id = m.contato_id;
+      -- Os recados que já terminaram contam como conferidos: a mensagem volta à IA por aqui, e não duas vezes (DEC-544).
+      UPDATE ml.mensagens x SET baloes_conferidos_em = now()
+      WHERE x.contato_id = k.id AND x.lote_id IS NOT NULL AND x.parte_de IS NULL AND x.estado <> 'na_fila' AND x.baloes_conferidos_em IS NULL AND ml.situacao_do_recado(x.id) IS NOT NULL;
+      IF v_entrada IS NOT NULL THEN
+        RETURN QUERY SELECT m.id, 'reescrever'::text, NULL::text, NULL::text, 'conversa_andou'::text,
+          k.missao_id, m.contato_id, v_entrada;
+      END IF;
+    ELSE
+      UPDATE ml.mensagens SET reler = false WHERE (id = m.id OR parte_de = m.id) AND estado = 'na_fila';
+    END IF;
+  END LOOP;
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION ml.ia_ja_respondeu(p_entrada bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- Uma resposta depois desta mensagem, que o 21 só escreve à mais nova. Não contam os balões dela, o retorno, a iniciativa (os
+  -- textos aprovados), o chat do site, a resposta fixa, a frase do roteiro da retida nem o que é do Jean.
+  SELECT EXISTS (SELECT 1 FROM ml.mensagens e JOIN ml.mensagens s ON s.contato_id = e.contato_id AND s.id > e.id
+                 WHERE e.id = p_entrada AND s.estado IN ('na_fila', 'enviada') AND s.direcao = 'saida' AND s.lote_id IS NULL AND s.tipo = 'texto'
+                   AND s.parte_de IS NULL AND NOT s.retorno AND s.iniciativa IS NULL AND s.chamada_em IS NULL AND NOT s.palavras_do_jean
+                   AND NOT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas f WHERE f.mensagem_id = s.id)
+                   AND NOT EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = e.contato_id AND x.estado = 'liberada'));
+$fn$;
+COMMENT ON FUNCTION ml.ia_ja_respondeu(bigint) IS 'A IA já respondeu a esta mensagem, e a resposta está na fila ou saiu; falso enquanto houver um "libera" do Jean por usar (DEC-544).';
+REVOKE ALL ON FUNCTION ml.ia_ja_respondeu(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.gravar_resposta(p_mensagem bigint, p_contato bigint, p_texto text, p_preco text, p_prazo text, p_condicoes text, p_estado text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  k        ml.contatos;
+  mi       ml.missoes;
+  v_preco  numeric;
+  v_prazo  date;
+  v_cond   text := NULLIF(left(btrim(COALESCE(p_condicoes, '')), 200), '');
+  v_texto  text := NULLIF(btrim(COALESCE(p_texto, '')), '');
+  v_aviso  text;
+  v_fila   bigint;
+  v_teto   boolean := false;
+  v_acomp  jsonb;
+  v_nao    boolean := false;
+  v_claro  boolean := false;
+  v_precisa boolean := false;
+BEGIN
+  SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
+  SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
+  -- Nunca duas respostas à mesma mensagem (DEC-544): se a IA já respondeu a ela, e a resposta está na fila ou saiu, a segunda não
+  -- entra. A trocada já saiu da fila antes; a ordem do Jean (o "libera") passa.
+  IF p_mensagem IS NOT NULL AND v_texto IS NOT NULL AND ml.ia_ja_respondeu(p_mensagem) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'ja_respondida');
+  END IF;
+  -- Quem trouxe uma necessidade concreta não vira perdido (DEC-523, trava 156): o "sem interesse" da IA vale como pergunta
+  -- ao Jean, e a relação fica em lead. O "não" claro da pessoa não passa na ml.necessidade_aberta.
+  IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND p_estado = 'sem_interesse' AND ml.e_contato_de_venda(k.id)
+     AND ml.necessidade_aberta(k.id, p_mensagem) IS NOT NULL THEN
+    p_estado := 'precisa_do_jean';
+    v_precisa := true;
+  END IF;
+  -- Depois do "não tenho interesse" (DEC-515, trava 150): ela agradece e para, sem outra pergunta. Vale quando a IA marca,
+  -- quando a pessoa acabou de dizer com clareza e enquanto o contato estiver em "sem interesse": aí ela responde ao que a
+  -- pessoa perguntar, sem perguntar de volta, e o contato não volta a "respondeu". O interesse de novo e o recado do Jean
+  -- depois do "não" devolvem a conversa de sempre.
+  IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND COALESCE(p_estado, '') NOT IN ('interessado', 'lead') THEN
+    v_nao := k.estado = 'sem_interesse' AND NOT ml.recado_depois_do_nao(k.id);
+    -- O que a pessoa escreveu desde a última mensagem que saiu, até a que está sendo respondida: o "não" vale se depois dele
+    -- só veio cortesia ("Não tenho interesse", "Obrigada").
+    v_claro := mi.papel = 'prospeccao' AND EXISTS (
+      SELECT 1 FROM (SELECT string_agg(e.texto, '. ') OVER (ORDER BY e.id ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS sobra
+                     FROM ml.mensagens e
+                     WHERE e.contato_id = k.id AND e.direcao = 'entrada' AND e.id <= p_mensagem
+                       AND (e.id = p_mensagem OR e.criada_em > COALESCE((SELECT max(o.enviada_em) FROM ml.mensagens o
+                              WHERE o.contato_id = k.id AND o.direcao = 'saida' AND o.estado = 'enviada'), '-infinity'::timestamptz))) y
+      WHERE ml.disse_sem_interesse(y.sobra));
+    IF v_nao OR v_claro OR p_estado = 'sem_interesse' THEN v_texto := ml.sem_pergunta_no_nao(v_texto); END IF;
+    -- O "não" claro com a IA no "respondeu" (ou sem estado) vale como o "sem interesse" dela: o estado, os 6 meses e os
+    -- retornos parados. O que ela marcar além disso (agora não, precisa do Jean, quer fechar) continua valendo.
+    IF v_claro AND COALESCE(p_estado, '') IN ('', 'respondeu') THEN p_estado := 'sem_interesse';
+    ELSIF v_nao AND p_estado = 'respondeu' THEN p_estado := NULL; END IF;
+  END IF;
+  -- Quem volta depois da missão (DEC-178): só a resposta curta e, se a pessoa trouxe algo novo, o aviso ao Jean. Nada
+  -- de preço, estado, recado nem ficha: a missão acabou.
+  IF mi.id IS NOT NULL AND p_mensagem IS NOT NULL AND k.estado <> 'saiu'
+     AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.id = p_mensagem AND e.contato_id = k.id AND e.direcao = 'entrada' AND e.depois_da_missao) THEN
+    -- O acompanhamento aberto, ou quem volta mostrando interesse num negócio, segue como na missão (DEC-184).
+    IF ml.acompanhamento_aberto(k.id) IS NOT NULL
+       OR (p_estado IN ('interessado', 'lead') AND COALESCE((SELECT t.funil FROM ml.tipos_crm t WHERE t.chave = ml.tipo_do_contato(k.id)), false)) THEN
+      v_acomp := ml.gravar_acompanhamento(p_mensagem, k.id, v_texto, p_prazo, p_estado);
+      IF (v_acomp->>'ok')::boolean THEN
+        PERFORM ml.parar_pelo_nao(k.id, p_estado);
+        IF v_precisa THEN PERFORM ml.mover_etapa_pela_conversa(k.id, 'lead'); END IF;
+        PERFORM ml.fechar_volta(k.id, p_estado);
+        IF v_acomp->>'aviso' IS NULL AND p_estado IS DISTINCT FROM 'sem_interesse' AND ml.avisar_que_voltou(k.id) THEN v_acomp := v_acomp || jsonb_build_object('aviso', 'lead'); END IF;
+      END IF;
+      RETURN v_acomp;
+    END IF;
+    RETURN ml.gravar_depois_da_missao(p_mensagem, k.id, v_texto, p_estado);
+  END IF;
+  IF mi.id IS NULL OR NOT k.ativo OR k.estado = 'saiu' OR mi.estado <> 'em_andamento' THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'fora_de_missao');
+  END IF;
+  -- O lembrete (sem a mensagem) só vale para quem nunca escreveu: se o contato escreveu enquanto a IA pensava, o
+  -- lembrete não entra, e a mensagem dele é respondida pelo caminho de sempre (DEC-093).
+  IF p_mensagem IS NULL AND EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = k.id AND e.direcao = 'entrada') THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'contato_escreveu');
+  END IF;
+  -- Chegou outra mensagem enquanto a IA respondia: vale só a resposta à mais nova (DEC-083).
+  IF p_mensagem IS NOT NULL AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = k.id AND x.direcao = 'entrada' AND x.id > p_mensagem
+                                     AND NOT ml.tratada_pela_fixa(x.id)) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'mais_nova');
+  END IF;
+  IF p_mensagem IS NOT NULL THEN
+    UPDATE ml.mensagens SET estado = 'recebida' WHERE id = p_mensagem AND contato_id = k.id AND estado = 'sem_resposta_ia';
+  END IF;
+  IF length(v_texto) > 4000 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'resposta_longa'); END IF;
+  -- O teto de respostas (DEC-115), de novo aqui: a resposta que a IA escreveu enquanto o contato passava do teto não sai.
+  -- O aviso do teto vai no fim, só se não houver outro (o "quer fechar" vem antes, e o do teto sai na vez seguinte).
+  IF v_texto IS NOT NULL AND ml.passou_do_teto(k.id) THEN
+    v_texto := NULL;
+    v_teto := true;
+  END IF;
+  IF v_texto IS NOT NULL THEN v_fila := ml.enfileirar_resposta(k.id, v_texto, 'texto'); END IF;
+
+  -- Os campos (trava 10): só o que veio certo; o resto fica como estava.
+  IF replace(btrim(COALESCE(p_preco, '')), ',', '.') ~ '^[0-9]{1,12}(\.[0-9]{1,2})?$' THEN
+    v_preco := replace(btrim(p_preco), ',', '.')::numeric;
+  END IF;
+  IF btrim(COALESCE(p_prazo, '')) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN
+    BEGIN v_prazo := btrim(p_prazo)::date; EXCEPTION WHEN others THEN v_prazo := NULL; END;
+  END IF;
+  -- Na prospecção, o prazo é a data do "agora não" (DEC-189), e não vai aos campos; o preço e as condições, sim.
+  IF mi.papel = 'prospeccao' THEN v_prazo := NULL; END IF;
+  IF p_mensagem IS NOT NULL AND (v_preco IS NOT NULL OR v_prazo IS NOT NULL OR v_cond IS NOT NULL) THEN
+    INSERT INTO ml.campos_extraidos (contato_id, preco, prazo, condicoes) VALUES (k.id, v_preco, v_prazo, v_cond)
+    ON CONFLICT (contato_id) DO UPDATE SET preco = COALESCE(EXCLUDED.preco, ml.campos_extraidos.preco),
+      prazo = COALESCE(EXCLUDED.prazo, ml.campos_extraidos.prazo),
+      condicoes = COALESCE(EXCLUDED.condicoes, ml.campos_extraidos.condicoes), atualizado_em = now();
+  END IF;
+
+  -- O estado, de uma lista fixa por papel; a IA nunca marca "saiu" nem "sem resposta" e nunca rebaixa: "quer fechar",
+  -- "precisa do Jean" e "lead" só o Jean tira, e "proposta recebida" e "interessado" não voltam a "respondeu".
+  IF p_mensagem IS NOT NULL AND p_estado <> k.estado
+     AND ((mi.papel = 'prospeccao' AND p_estado IN ('respondeu', 'interessado', 'lead', 'sem_interesse', 'precisa_do_jean', 'agora_nao'))
+          OR (mi.papel = 'secretaria' AND p_estado IN ('respondeu', 'precisa_do_jean'))
+          -- Na secretária, quem chegou por indicação para um negócio também vira lead (DEC-141).
+          OR (mi.papel = 'secretaria' AND p_estado = 'lead' AND k.negocio_interesse IS NOT NULL)
+          OR (mi.papel = 'orcamento' AND p_estado IN ('respondeu', 'proposta_recebida', 'quer_fechar', 'precisa_do_jean')))
+     AND NOT (k.estado IN ('quer_fechar', 'precisa_do_jean', 'lead') AND p_estado IN ('respondeu', 'proposta_recebida', 'interessado', 'sem_interesse', 'agora_nao'))
+     AND NOT (k.estado IN ('proposta_recebida', 'interessado') AND p_estado = 'respondeu') THEN
+    UPDATE ml.contatos SET estado = p_estado WHERE id = k.id;
+    IF p_estado IN ('quer_fechar', 'precisa_do_jean', 'lead') THEN v_aviso := p_estado; END IF;
+    -- Mudou de ideia (interessado ou lead depois de dizer não): sai da lista do não.
+    IF p_estado IN ('interessado', 'lead') AND mi.negocio IS NOT NULL THEN
+      DELETE FROM ml.sem_interesse WHERE numero_hmac = k.numero_hmac AND negocio = mi.negocio;
+    END IF;
+    -- "Não tenho interesse" não volta numa prospecção do mesmo negócio por 6 meses (DEC-103).
+    IF p_estado = 'sem_interesse' AND mi.negocio IS NOT NULL THEN
+      INSERT INTO ml.sem_interesse (numero_hmac, negocio, ate) VALUES (k.numero_hmac, mi.negocio, now() + interval '6 months')
+      ON CONFLICT (numero_hmac, negocio) DO UPDATE SET ate = EXCLUDED.ate;
+    END IF;
+  END IF;
+  -- O "agora não" com a data que a pessoa deu (DEC-189): ela volta na data.
+  IF p_mensagem IS NOT NULL AND mi.papel = 'prospeccao' AND p_estado = 'agora_nao' THEN PERFORM ml.anotar_volta(k.id, p_prazo); END IF;
+  -- O "não" para os retornos também de quem já era lead no CRM, e o interesse de novo os devolve (DEC-515).
+  IF p_mensagem IS NOT NULL AND mi.papel = 'prospeccao' THEN PERFORM ml.parar_pelo_nao(k.id, p_estado); END IF;
+  -- O contato que espera o Jean e mostra interesse de novo: o estado dele fica, e a relação perdida por ela volta a lead.
+  IF p_mensagem IS NOT NULL AND ml.e_contato_de_venda(k.id)
+     AND (v_precisa OR (p_estado IN ('interessado', 'lead') AND ml.perdida_por_ela(k.id))) THEN
+    PERFORM ml.mover_etapa_pela_conversa(k.id, 'lead');
+  END IF;
+  -- A IA leu a mensagem de quem voltou: o "sem interesse" desfaz a volta, sem aviso; o interesse confirma.
+  IF p_mensagem IS NOT NULL THEN PERFORM ml.fechar_volta(k.id, p_estado); END IF;
+  IF p_mensagem IS NOT NULL AND v_aviso IS NULL AND p_estado IS DISTINCT FROM 'sem_interesse' AND ml.avisar_que_voltou(k.id) THEN v_aviso := 'lead'; END IF;
+  IF v_teto AND v_aviso IS NULL AND ml.avisar_teto(k.id) THEN v_aviso := 'teto_de_respostas'; END IF;
+  RETURN jsonb_build_object('ok', true, 'missao_id', mi.id, 'na_fila', v_fila, 'aviso', v_aviso);
 END
 $fn$;
