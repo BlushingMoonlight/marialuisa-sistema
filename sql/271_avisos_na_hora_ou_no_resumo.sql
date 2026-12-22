@@ -7,6 +7,7 @@
 -- O que é:
 --   - ml.avisos_do_resumo: o aviso que não vai na hora vira uma linha, só com o tipo e os números (o contato, a missão, a
 --     escalada), nunca texto de conversa; sai no resumo do dia e só conta como dito quando o resumo saiu de verdade.
+--   - ml.avisos_na_hora: de quem o Jean já soube na hora, para a mesma conversa não voltar no resumo.
 --   - ml.aviso_para_o_resumo: a regra, num lugar só. O que ela não reconhece vai na hora.
 --   - ml.so_resposta_automatica e ml.escalada_so_automatica: a escalada que nasceu só de resposta automática.
 --   - ml.novidades_do_resumo: o que está guardado, agrupado por tipo, com o total.
@@ -46,6 +47,43 @@ COMMENT ON COLUMN ml.avisos_do_resumo.criado_em IS 'Quando o aviso aconteceu.';
 COMMENT ON COLUMN ml.avisos_do_resumo.resumo_em IS 'Quando entrou num resumo do dia que ia sair.';
 COMMENT ON COLUMN ml.avisos_do_resumo.dito_em IS 'Quando esse resumo saiu de verdade (o 30 anotou); vazio, volta no próximo.';
 
+CREATE TABLE IF NOT EXISTS ml.avisos_na_hora (
+  id         bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  evento     text        NOT NULL CHECK (evento ~ '^[a-z_0-9]{1,40}$'),
+  contato_id bigint      NOT NULL REFERENCES ml.contatos(id) ON DELETE CASCADE,
+  em         timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS avisos_na_hora_contato ON ml.avisos_na_hora (contato_id, em DESC);
+COMMENT ON TABLE  ml.avisos_na_hora IS 'De quem o Jean foi avisado na hora (DEC-522, trava 155), para a mesma conversa não aparecer de novo no resumo do dia. Só o tipo do aviso e o contato. Sai em 30 dias.';
+COMMENT ON COLUMN ml.avisos_na_hora.evento IS 'O evento do 30.';
+COMMENT ON COLUMN ml.avisos_na_hora.contato_id IS 'De quem é; o esquecido leva a linha junto.';
+COMMENT ON COLUMN ml.avisos_na_hora.em IS 'Quando foi.';
+
+CREATE OR REPLACE FUNCTION ml.contato_do_aviso(p_evento text, p_detalhe text)
+RETURNS bigint
+LANGUAGE plpgsql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE d jsonb; v_ids bigint[];
+BEGIN
+  IF p_evento IN ('escalada', 'contato_pausado') THEN
+    RETURN (SELECT e.contato_id FROM ml.escaladas e WHERE e.id = substring(p_detalhe FROM '^escalada ([0-9]{1,9}) ')::bigint);
+  END IF;
+  BEGIN d := p_detalhe::jsonb; EXCEPTION WHEN OTHERS THEN RETURN NULL; END;
+  IF jsonb_typeof(d) IS DISTINCT FROM 'object' THEN RETURN NULL; END IF;
+  IF COALESCE(d->>'escalada', '') ~ '^[0-9]{1,18}$' THEN RETURN (SELECT e.contato_id FROM ml.escaladas e WHERE e.id = (d->>'escalada')::bigint); END IF;
+  IF COALESCE(d->>'contato', '') ~ '^[0-9]{1,18}$' THEN RETURN (SELECT k.id FROM ml.contatos k WHERE k.id = (d->>'contato')::bigint); END IF;
+  -- O lead novo, o quer fechar e parecidos trazem o final, o nome e a marca: só quando um contato só bate com os três.
+  IF COALESCE(d->>'final', '') !~ '^[0-9]{4}$' OR COALESCE(btrim(d->>'nome'), '') = '' THEN RETURN NULL; END IF;
+  v_ids := ARRAY(SELECT k.id FROM ml.contatos k JOIN ml.marcas ma ON ma.marca = k.marca
+                 WHERE k.ativo AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND ma.nome = d->>'marca'
+                   AND right(regexp_replace(COALESCE(k.numero, ''), '[^0-9]', '', 'g'), 4) = d->>'final'
+                   AND (ml.simplificar(split_part(btrim(k.nome), ' ', 1)) = ml.simplificar(split_part(btrim(d->>'nome'), ' ', 1))) LIMIT 2);
+  RETURN CASE WHEN cardinality(v_ids) = 1 THEN v_ids[1] END;
+END
+$fn$;
+COMMENT ON FUNCTION ml.contato_do_aviso(text, text) IS 'De que contato é o aviso, pelo número da escalada, do contato ou pelo final, o nome e a marca juntos (DEC-522); na dúvida, nenhum.';
+
 CREATE OR REPLACE FUNCTION ml.resumo_do_dia_ligado()
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -57,28 +95,28 @@ $fn$;
 COMMENT ON FUNCTION ml.resumo_do_dia_ligado() IS 'O geral.resumo_dia está ligado e construído? Sem ele, nenhum aviso é guardado para o resumo (DEC-522).';
 
 -- ---------- 2. A escalada que nasceu só de resposta automática ----------
-CREATE OR REPLACE FUNCTION ml.so_resposta_automatica(p_contato bigint, p_supervisora text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION ml.so_resposta_automatica(p_contato bigint)
 RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- Todas as mensagens que chegaram do contato, e ao menos uma. Áudio, imagem e texto vazio contam como de pessoa.
+  -- Todas as mensagens que chegaram do contato, e ao menos uma, cada uma pelo próprio texto: o que a Supervisora escreveu
+  -- sobre a conversa nunca basta. Áudio, imagem e texto vazio contam como de pessoa.
   -- O "não sei" (NULL) conta como de pessoa: o bool_and o pularia.
   SELECT COALESCE(bool_and(COALESCE(
     e.automatica IS NOT NULL
     OR (e.tipo = 'texto' AND btrim(COALESCE(e.texto, '')) <> '' AND NOT COALESCE(ml.pessoa_leu_a_abertura(e.texto), true)
-        AND (ml.resposta_automatica(e.texto) IS NOT NULL
-             -- A saudação pronta que chegou antes de uma pessoa conseguir escrever.
-             OR (ml.cara_de_saudacao(e.texto) AND EXISTS (
-                   SELECT 1 FROM ml.mensagens s
-                   WHERE s.contato_id = e.contato_id AND s.direcao = 'saida' AND s.estado = 'enviada' AND s.enviada_em <= e.criada_em
-                     AND ml.rapido_demais(e.texto, extract(epoch FROM e.criada_em - s.enviada_em)::numeric)))
-             -- Ou a Supervisora disse que era automática, sem negar.
-             OR (ml.texto_plano(p_supervisora) ~ '\mautomatic[ao]s?\M'
-                 AND ml.texto_plano(p_supervisora) !~ '\m(nao|nem|sem|depois|apos|alem)\M[^.]{0,60}\mautomatic[ao]s?\M'))), false)), false)
+        -- Só o texto pronto, sem nada além dele; ou a fórmula de empresa que chegou antes de uma pessoa conseguir escrever.
+        AND (ml.so_texto_pronto(e.texto)
+             OR (ml.texto_plano(e.texto) ~ ('\m(bem ?-? ?vind[oa]s?|agradecemos|obrigad[oa]s? (por|pel[oa]) (entrar|seu contato|sua mensagem|contato|mensagem)|recebemos (a )?sua mensagem'
+                     || '|(assim|logo) que (possivel|puder\w*|pudermos)|em (breve|instantes)|aguarde|(retornamos|retornaremos|retornarei|responderemos|responderei|entraremos em contato)'
+                     || '|(resposta|mensagem) automatica|(informe|digite|escolha|selecione) (o|a|seu|sua|uma|um)|horario de (atendimento|funcionamento)|estamos (em recesso|de ferias|fechad[oa]s))\M')
+                 AND EXISTS (SELECT 1 FROM ml.mensagens s
+                             WHERE s.contato_id = e.contato_id AND s.direcao = 'saida' AND s.estado = 'enviada' AND s.enviada_em <= e.criada_em
+                               AND ml.rapido_demais(e.texto, extract(epoch FROM e.criada_em - s.enviada_em)::numeric))))), false)), false)
   FROM ml.mensagens e WHERE e.contato_id = p_contato AND e.direcao = 'entrada';
 $fn$;
-COMMENT ON FUNCTION ml.so_resposta_automatica(bigint, text) IS 'Tudo o que chegou deste contato é resposta automática (DEC-522, trava 155)? A marcada, o texto pronto, a saudação rápida demais para uma pessoa ou, na exceção, o que a Supervisora disse; na dúvida, é pessoa.';
+COMMENT ON FUNCTION ml.so_resposta_automatica(bigint) IS 'Tudo o que chegou deste contato é resposta automática (DEC-522, trava 155)? Cada mensagem pelo próprio texto: a marcada, a que só tem texto pronto ou a fórmula de empresa rápida demais para uma pessoa; na dúvida, é pessoa.';
 
 CREATE OR REPLACE FUNCTION ml.escalada_so_automatica(p_escalada bigint)
 RETURNS boolean
@@ -87,7 +125,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   -- O preço, o desconto, a LGPD, a resposta hostil e o risco de bloqueio vão sempre na hora.
   SELECT COALESCE((SELECT e.tipo IN ('excecao', 'interessado_quente', 'pergunta', 'retida')
-                     AND ml.so_resposta_automatica(e.contato_id, CASE WHEN e.tipo = 'excecao' THEN e.frase END)
+                     AND ml.so_resposta_automatica(e.contato_id)
                    FROM ml.escaladas e WHERE e.id = p_escalada), false);
 $fn$;
 COMMENT ON FUNCTION ml.escalada_so_automatica(bigint) IS 'A escalada nasceu só de resposta automática, sem nenhuma pessoa na conversa (DEC-522, trava 155)? Quando uma pessoa escreve, deixa de ser.';
@@ -152,7 +190,22 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE d jsonb; v_contato bigint; v_esc bigint; v_rel bigint; v_det text := ''; x record;
 BEGIN
-  IF NOT ml.aviso_para_o_resumo(p_evento, p_missao, p_detalhe) THEN RETURN false; END IF;
+  IF NOT ml.aviso_para_o_resumo(p_evento, p_missao, p_detalhe) THEN
+    -- Vai na hora: a conversa dessa pessoa não entra de novo no resumo do dia.
+    IF ml.resumo_do_dia_ligado() AND ml.aviso_vai_agora(p_evento, p_missao) THEN
+      DELETE FROM ml.avisos_na_hora WHERE em < now() - interval '30 days';
+      IF p_evento = 'escaladas_esperando' THEN
+        BEGIN
+          INSERT INTO ml.avisos_na_hora (evento, contato_id)
+          SELECT p_evento, e.contato_id FROM jsonb_array_elements(p_detalhe::jsonb->'escaladas') i JOIN ml.escaladas e ON e.id::text = i->>'esc';
+        EXCEPTION WHEN OTHERS THEN NULL; END;
+      ELSE
+        v_contato := ml.contato_do_aviso(p_evento, p_detalhe);
+        IF v_contato IS NOT NULL THEN INSERT INTO ml.avisos_na_hora (evento, contato_id) VALUES (p_evento, v_contato); END IF;
+      END IF;
+    END IF;
+    RETURN false;
+  END IF;
   DELETE FROM ml.avisos_do_resumo WHERE dito_em < now() - interval '30 days';
   BEGIN d := p_detalhe::jsonb; EXCEPTION WHEN OTHERS THEN d := NULL; END;
   IF jsonb_typeof(d) IS DISTINCT FROM 'object' THEN d := '{}'; END IF;
@@ -174,6 +227,9 @@ BEGIN
               WHERE a.tipo = 'pergunta' AND a.relacao_id IS NOT NULL AND a.texto = left('Perguntei ao Jean: ' || p_detalhe, 200)
               ORDER BY a.id DESC LIMIT 1);
     IF v_rel IS NULL THEN RETURN false; END IF;
+  ELSIF p_evento = 'resposta_retida' THEN
+    -- Por que saiu da hora, guardado agora: depois, uma pessoa pode ter escrito.
+    v_det := CASE WHEN COALESCE(btrim(d->>'resposta_pronta'), '') <> '' OR COALESCE(btrim(d->>'frase_roteiro'), '') <> '' THEN 'outra_no_lugar' ELSE '' END;
   ELSIF p_evento = 'fim_dos_retornos' THEN
     v_det := CASE WHEN COALESCE(d->>'preso', '') ~ '^[a-z_]{1,40}$' THEN 'preso ' || (d->>'preso')
                   WHEN COALESCE(d->>'missao_encerrada', '') = 'true' THEN 'missao_encerrada' ELSE '' END;
@@ -195,24 +251,42 @@ RETURNS jsonb
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  WITH a AS (
-    SELECT v.id, v.missao_id, v.contato_id, v.escalada_id, v.relacao_id, v.detalhe,
-           CASE WHEN v.evento = 'contato_respondeu' THEN 'respondeu'
-                WHEN v.evento = 'fim_dos_retornos' AND v.detalhe LIKE 'preso %' THEN 'preso'
-                WHEN v.evento = 'fim_dos_retornos' AND v.detalhe = 'missao_encerrada' THEN 'fim_encerrada'
-                WHEN v.evento = 'fim_dos_retornos' THEN 'fim'
-                -- A retida resolvida sozinha não é a que nasceu de resposta automática.
-                WHEN v.evento = 'resposta_retida' AND NOT ml.escalada_so_automatica(v.escalada_id) THEN 'resolvida'
-                WHEN v.evento IN ('escalada', 'contato_pausado', 'pergunta_ao_jean', 'resposta_retida', 'escaladas_esperando') THEN 'automatica'
-                ELSE v.evento END AS grupo,
-           k.nome, k.tipo AS tipo_contato, (SELECT m.nome FROM ml.marcas m WHERE m.marca = k.marca AND m.marca <> 'jean') AS marca
+  -- O que é da conversa de uma pessoa diz como ela está agora, e não como estava quando o aviso foi guardado.
+  WITH b AS (
+    SELECT v.*, k.nome, k.tipo AS tipo_contato, (SELECT m.nome FROM ml.marcas m WHERE m.marca = k.marca AND m.marca <> 'jean') AS marca,
+           v.evento IN ('contato_respondeu', 'escalada', 'contato_pausado', 'pergunta_ao_jean', 'resposta_retida', 'escaladas_esperando') AS da_conversa,
+           ml.so_resposta_automatica(v.contato_id) AS so_robo,
+           -- Parada: pausada, segurada, na missão pausada ou com uma escalada que espera o Jean.
+           ml.por_que_nao_responde(v.contato_id) IS NOT NULL
+             OR EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = v.contato_id AND e.estado = 'esperando') AS parada,
+           EXISTS (SELECT 1 FROM ml.mensagens s WHERE s.contato_id = v.contato_id AND s.direcao = 'saida'
+                   AND s.estado IN ('na_fila', 'enviando', 'enviada') AND s.criada_em > v.criado_em - interval '5 minutes') AS saiu_outra
     FROM ml.avisos_do_resumo v LEFT JOIN ml.contatos k ON k.id = v.contato_id
     WHERE v.dito_em IS NULL AND k.esquecido_em IS NULL AND k.apagado_em IS NULL),
+  c AS (
+    SELECT b.id, b.missao_id, b.contato_id, b.escalada_id, b.relacao_id, b.detalhe, b.nome, b.tipo_contato, b.marca, b.da_conversa,
+           CASE WHEN b.evento = 'fim_dos_retornos' AND b.detalhe LIKE 'preso %' THEN 'preso'
+                WHEN b.evento = 'fim_dos_retornos' AND b.detalhe = 'missao_encerrada' THEN 'fim_encerrada'
+                WHEN b.evento = 'fim_dos_retornos' THEN 'fim'
+                WHEN NOT b.da_conversa THEN b.evento
+                WHEN b.evento = 'resposta_retida' AND b.detalhe = 'outra_no_lugar' AND b.saiu_outra AND NOT b.parada THEN 'resolvida'
+                WHEN b.evento <> 'contato_respondeu' AND b.detalhe <> 'outra_no_lugar' AND b.so_robo THEN 'automatica'
+                WHEN b.parada THEN 'conversa_parada'
+                WHEN b.evento = 'contato_respondeu' OR b.detalhe <> 'outra_no_lugar' THEN 'respondeu'
+                ELSE 'retida' END AS grupo
+    FROM b
+    -- A conversa de quem o Jean já soube na hora, até um dia antes ou depois, não entra de novo. O fim dos retornos e o
+    -- resto são outra notícia, e entram.
+    WHERE NOT (b.da_conversa AND EXISTS (SELECT 1 FROM ml.avisos_na_hora h WHERE h.contato_id = b.contato_id AND h.em > b.criado_em - interval '1 day'))),
+  -- Uma linha por conversa: a que mais pede o Jean.
+  a AS (
+    SELECT c.* FROM c WHERE NOT c.da_conversa OR c.id = (
+      SELECT o.id FROM c o WHERE o.da_conversa AND o.contato_id IS NOT DISTINCT FROM c.contato_id AND (c.contato_id IS NOT NULL OR o.id = c.id)
+      ORDER BY array_position(ARRAY['conversa_parada', 'retida', 'automatica', 'resolvida', 'respondeu'], o.grupo), o.id DESC LIMIT 1)),
   -- A mesma coisa duas vezes conta uma: o contato que respondeu duas vezes, a escalada e o lembrete dela.
   u AS (
     SELECT DISTINCT ON (a.grupo, chave) a.*, chave
     FROM a CROSS JOIN LATERAL (SELECT CASE
-      WHEN a.grupo IN ('automatica', 'resolvida') THEN COALESCE('e' || a.escalada_id, 'k' || a.contato_id, 'i' || a.id)
       WHEN a.grupo IN ('missao_parada', 'parecer_pronto') THEN COALESCE('m' || a.missao_id, 'i' || a.id)
       WHEN a.grupo IN ('sem_receber', 'abertura_adiada', 'plano', 'analise', 'parte_da_verba', 'frente_voltou', 'esquecido', 'recado') THEN 'i' || a.id
       WHEN a.grupo = 'pergunta_crm' THEN 'r' || a.relacao_id
@@ -228,7 +302,7 @@ AS $fn$
          'missao', CASE WHEN u.contato_id IS NULL AND u.missao_id IS NOT NULL THEN ml.nome_da_missao(u.missao_id) END,
          'pergunta', CASE WHEN u.grupo = 'pergunta_crm' THEN (SELECT regexp_replace(t.texto, '^Perguntei ao Jean: ', '') FROM ml.atividades t
                           WHERE t.relacao_id = u.relacao_id AND t.tipo = 'pergunta' ORDER BY t.id DESC LIMIT 1) END,
-         'detalhe', CASE WHEN u.grupo NOT IN ('sem_receber', 'abertura_adiada', 'fim_encerrada') THEN NULLIF(u.detalhe, '') END)) ORDER BY u.id))[1:10] AS itens
+         'detalhe', CASE WHEN u.grupo NOT IN ('sem_receber', 'abertura_adiada', 'fim_encerrada', 'resolvida', 'retida', 'conversa_parada') THEN NULLIF(u.detalhe, '') END)) ORDER BY u.id))[1:10] AS itens
     FROM u GROUP BY u.grupo)
   SELECT jsonb_build_object('total', COALESCE(sum(g.n), 0),
     'grupos', COALESCE(jsonb_agg(jsonb_build_object('grupo', g.grupo, 'n', g.n, 'itens', to_jsonb(g.itens)) ORDER BY g.grupo), '[]'::jsonb)) FROM g;
@@ -361,7 +435,8 @@ $fn$;
 COMMENT ON FUNCTION ml.escaladas_para_lembrar(timestamptz) IS 'Workflow 93: as escaladas que esperam o Jean desde um dia anterior, uma vez por dia, entre 9h e 18h de Brasília (DEC-426, trava 130); as que nasceram só de resposta automática, à parte, para o resumo do dia (DEC-522).';
 
 REVOKE ALL ON FUNCTION ml.resumo_do_dia_ligado() FROM PUBLIC;
-REVOKE ALL ON FUNCTION ml.so_resposta_automatica(bigint, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.contato_do_aviso(text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION ml.so_resposta_automatica(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.escalada_so_automatica(bigint) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.aviso_para_o_resumo(text, bigint, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION ml.guardar_para_o_resumo(text, bigint, text) FROM PUBLIC;

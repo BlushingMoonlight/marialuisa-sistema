@@ -198,10 +198,15 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | O resto do alarme do sistema | `ia_claude_falhou`, `ia_reserva`, `ia_voltou`, `ia_parada`, `ia_destravou`, `teto_do_dia`, `teto_do_mes`, `chat_site_teto`, `agenda_sem_ler`, `audio_sem_arquivo`, `mensagem_sem_numero`, `falha_no_envio`, `envio_incerto`, `parecer_nao_saiu`, `comandos_demais`, `protecao_sem_aviso` | por e-mail e no registro técnico, nunca no WhatsApp |
 | Os próprios resumos | `resumo`, `resumo_dia`, `resumo_semana`, `relatorio_empresa` | na hora deles |
 
-**Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto: a mensagem já marcada, o
-aviso de ausência, a saudação longa que chega em segundos ou, na exceção, o que a Supervisora disse ser automático. Uma
-pergunta, um áudio ou qualquer dúvida conta como pessoa e vai na hora. Se uma pessoa escreve depois e fica sem resposta,
-o aviso é na hora.
+**Só resposta automática** quer dizer que tudo o que chegou daquele contato é texto pronto, cada mensagem pelo próprio texto: a
+já marcada, a que só tem o aviso de ausência ou a fórmula de empresa que chega em segundos. O que a Supervisora escreveu
+sobre a conversa nunca basta. Uma pergunta, um áudio ou qualquer dúvida conta como pessoa e vai na hora. Se uma pessoa
+escreve depois e fica sem resposta, o aviso é na hora.
+
+**O resumo diz como a conversa está quando ele sai.** Quem está pausado, segurado ou esperando o Jean aparece como conversa
+parada, nunca como "eu sigo as conversas"; a automática em que uma pessoa escreveu depois deixa de dizer que ninguém escreveu; a
+resposta segurada só diz que outra saiu no lugar se saiu. Cada conversa entra uma vez, e a de quem o Jean já soube na hora, até um
+dia antes ou depois, não entra de novo (`ml.avisos_na_hora`). O fim dos retornos é outra notícia, e entra.
 
 **A preferência da missão manda** ("mudar avisos"): "só no resumo" leva ao resumo do dia também o quer fechar, o precisa de
 você, o lead, o recado comum, a mensagem depois do parecer e o parecer pronto; "não me avise" segura esses e não os põe em

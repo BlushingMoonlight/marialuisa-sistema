@@ -47,6 +47,8 @@ escaladas). Testes: `testes/banco/271_avisos_na_hora_ou_no_resumo.sql` e `testes
   falha que perde lead seguem as decisões delas (DEC-341, DEC-514, DEC-519); o parecer pronto e a pergunta do CRM vão ao resumo.
 - **Na dúvida, na hora:** o evento que a regra não conhece, o detalhe que não se lê, o banco fora do ar e a conversa em que pode
   haver uma pessoa.
+- **Só o próprio texto diz que é automático:** a frase da Supervisora não basta. O resumo diz como a conversa está quando sai, e a de
+  quem o Jean já soube na hora não entra de novo.
 - **Nada some:** o que espera fica guardado sem texto de conversa e só conta como dito quando o resumo saiu; se ele falhar, volta
   no próximo. Com o `geral.resumo_dia` desligado, nada é guardado, e tudo vai na hora.
 - **A preferência da missão manda:** "só no resumo" e "não me avise" valem como o Jean disse, e entrou o "me avise na hora".

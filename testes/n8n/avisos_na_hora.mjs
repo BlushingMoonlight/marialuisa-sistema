@@ -44,13 +44,13 @@ caso('o resumo do dia: uma linha por tipo, com o total e os primeiros nomes', ()
     'O resto está no Projeto.']);
 });
 caso('o resumo do dia: muitos tipos não viram um textão, e nenhum some', () => {
-  const tipos = ['quer_fechar', 'lead', 'precisa_do_jean', 'mensagem_depois_do_parecer', 'recado', 'parecer_pronto', 'respondeu', 'preso', 'fim', 'fim_encerrada',
+  const tipos = ['quer_fechar', 'lead', 'precisa_do_jean', 'mensagem_depois_do_parecer', 'recado', 'parecer_pronto', 'respondeu', 'conversa_parada', 'retida', 'preso', 'fim', 'fim_encerrada',
     'missao_parada', 'pergunta_crm', 'automatica', 'retomada', 'resolvida', 'sem_receber', 'abertura_adiada', 'plano', 'analise', 'parte_da_verba', 'frente_voltou', 'esquecido', 'tipo_novo'];
-  const t = resumo({ marcas: [], novidades: { total: 46, grupos: tipos.map(grupo => ({ grupo, n: 2, itens: [] })) } });
+  const t = resumo({ marcas: [], novidades: { total: 50, grupos: tipos.map(grupo => ({ grupo, n: 2, itens: [] })) } });
   const l = t.split('\n');
   assert.equal(l.length, 10, t);
   assert.match(l[8], /^Teve também .*2 avisos de outros tipos\.$/);
-  assert.equal((t.match(/\b2 /g) || []).length, 23, 'um tipo sumiu: ' + t);
+  assert.equal((t.match(/\b2 /g) || []).length, 25, 'um tipo sumiu: ' + t);
   assert.ok(!/undefined|\(\)|[:—–]/.test(t), t);
 });
 caso('o resumo do dia: o nome que é rótulo não vira nome, o texto do contato não vira linha, e sem novidades nada muda', () => {
