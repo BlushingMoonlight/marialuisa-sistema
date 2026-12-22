@@ -1,14 +1,9 @@
 {
-  "id": "Rp99RespOfic1a2B",
+  "id": "xP4cjuvBZY7qK8uU",
   "name": "99 - API - PR das respostas oficiais",
   "active": false,
   "nodes": [
     {
-      "parameters": {
-        "width": 760,
-        "height": 640,
-        "content": "## O PR automático das respostas oficiais (99)\n\nA resposta que o Jean deu \"pra todos\" (ml.respostas_oficiais) vai ao maria/conhecimento.md do negócio por um PR, e o \"tira a resposta oficial N\" dele abre o PR que a tira (seção 3.4 de docs/fluxo/negocios.md; DEC-507; travas 74 e 79). Nada age com o geral.respostas_oficiais desligado ou não construído, nem com o parar tudo.\n\n1. **De meia em meia hora**, o banco entrega uma por vez (ml.resposta_oficial_a_abrir), só com o \"pode\" do Jean ao texto exato e conferida de novo: o repositório vem da marca, fixo, e cada passo tem até 3 tentativas.\n2. **O que já existe:** o ramo é fixo por resposta e ação; o 99 procura o PR dele antes de criar. O PR que já existe só é guardado; o tirar espera o PR que inclui, se ele está aberto.\n3. **O PR:** lê a main e o arquivo, põe a entrada nova ou tira a entrada achada pela origem \"(a resposta oficial nº N)\", cria o ramo (ou usa o que sobrou de uma tentativa), grava só o maria/conhecimento.md nele e abre o PR. Nunca entra sozinho: o orquestrador revisa e dá o Merge.\n4. O banco que responde ok falso para o workflow com erro.\n\nO token (\"Token das respostas oficiais (GitHub)\") só lê e escreve o conteúdo e os PRs dos dois repositórios de negócio; o regras_n8n.mjs só deixa os endereços e os corpos fixos deste workflow. Até o Jean criar o token, os nós do GitHub ficam sem credencial, e o workflow, desligado."
-      },
       "id": "8e3ae2e3-b7ca-4afc-9f8c-de6f6bf9980e",
       "name": "Leia-me",
       "type": "n8n-nodes-base.stickyNote",
@@ -16,9 +11,22 @@
       "position": [
         -260,
         -760
-      ]
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 640,
+        "content": "## O PR automático das respostas oficiais (99)\n\nA resposta que o Jean deu \"pra todos\" (ml.respostas_oficiais) vai ao maria/conhecimento.md do negócio por um PR, e o \"tira a resposta oficial N\" dele abre o PR que a tira (seção 3.4 de docs/fluxo/negocios.md; DEC-507; travas 74 e 79). Nada age com o geral.respostas_oficiais desligado ou não construído, nem com o parar tudo.\n\n1. **De meia em meia hora**, o banco entrega uma por vez (ml.resposta_oficial_a_abrir), só com o \"pode\" do Jean ao texto exato e conferida de novo: o repositório vem da marca, fixo, e cada passo tem até 3 tentativas.\n2. **O que já existe:** o ramo é fixo por resposta e ação; o 99 procura o PR dele antes de criar. O PR que já existe só é guardado; o tirar espera o PR que inclui, se ele está aberto.\n3. **O PR:** lê a main e o arquivo, põe a entrada nova ou tira a entrada achada pela origem \"(a resposta oficial nº N)\", cria o ramo (ou usa o que sobrou de uma tentativa), grava só o maria/conhecimento.md nele e abre o PR. Nunca entra sozinho: o orquestrador revisa e dá o Merge.\n4. O banco que responde ok falso para o workflow com erro.\n\nO token (\"Token das respostas oficiais (GitHub)\") só lê e escreve o conteúdo e os PRs dos dois repositórios de negócio; o regras_n8n.mjs só deixa os endereços e os corpos fixos deste workflow. Até o Jean criar o token, os nós do GitHub ficam sem credencial, e o workflow, desligado."
+      }
     },
     {
+      "id": "e1f267aa-de2c-431f-aa14-a1ddcb902ce2",
+      "name": "De meia em meia hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -28,22 +36,9 @@
             }
           ]
         }
-      },
-      "id": "e1f267aa-de2c-431f-aa14-a1ddcb902ce2",
-      "name": "De meia em meia hora",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        0
-      ]
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Uma por vez, nada com o geral.respostas_oficiais desligado ou o parar tudo (DEC-507, travas 79 e 87).\nSELECT * FROM ml.resposta_oficial_a_abrir();",
-        "options": {}
-      },
       "id": "f10786f6-bc0a-45ed-87ac-36bfae7b21c5",
       "name": "Ler a próxima resposta",
       "type": "n8n-nodes-base.postgres",
@@ -52,6 +47,11 @@
         220,
         0
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Uma por vez, nada com o geral.respostas_oficiais desligado ou o parar tudo (DEC-507, travas 79 e 87).\nSELECT * FROM ml.resposta_oficial_a_abrir();",
+        "options": {}
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -60,9 +60,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O pedido do banco, conferido de novo antes de ir ao GitHub (trava 79): só os dois repositórios de negócio, só\n// incluir ou tirar, e o número só com algarismos (o ramo e a busca do PR são montados com ele).\nconst j = $input.first().json || {};\nif (!['rxsync-sistema', 'avxautomacao'].includes(j.repo)) throw new Error('repositorio_fora_da_lista');\nif (!['incluir', 'tirar'].includes(j.acao)) throw new Error('acao_desconhecida');\nif (!/^[0-9]{1,12}$/.test(String(j.id))) throw new Error('id_invalido');\nif (j.acao === 'incluir' && !String(j.texto || '').trim()) throw new Error('resposta_vazia');\nreturn [{ json: { id: String(j.id), acao: j.acao, repo: j.repo, texto: j.acao === 'incluir' ? String(j.texto) : '', data: String(j.data || ''),\n  maior_r: Math.max(0, Number(j.maior_r) || 0) } }];\n"
-      },
       "id": "03bc47ad-3f2d-4332-a21f-5881b0dea880",
       "name": "Conferir o pedido",
       "type": "n8n-nodes-base.code",
@@ -70,9 +67,20 @@
       "position": [
         440,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do banco, conferido de novo antes de ir ao GitHub (trava 79): só os dois repositórios de negócio, só\n// incluir ou tirar, e o número só com algarismos (o ramo e a busca do PR são montados com ele).\nconst j = $input.first().json || {};\nif (!['rxsync-sistema', 'avxautomacao'].includes(j.repo)) throw new Error('repositorio_fora_da_lista');\nif (!['incluir', 'tirar'].includes(j.acao)) throw new Error('acao_desconhecida');\nif (!/^[0-9]{1,12}$/.test(String(j.id))) throw new Error('id_invalido');\nif (j.acao === 'incluir' && !String(j.texto || '').trim()) throw new Error('resposta_vazia');\nreturn [{ json: { id: String(j.id), acao: j.acao, repo: j.repo, texto: j.acao === 'incluir' ? String(j.texto) : '', data: String(j.data || ''),\n  maior_r: Math.max(0, Number(j.maior_r) || 0) } }];\n"
+      }
     },
     {
+      "id": "2458edd5-fffc-465f-88cb-a2c291cfbdc1",
+      "name": "Procurar o PR que inclui",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/pulls?state=all&per_page=100&head=BlushingMoonlight:maria/resposta-oficial-{{ $('Conferir o pedido').first().json.id }}-incluir",
@@ -99,17 +107,17 @@
             }
           }
         }
-      },
-      "id": "2458edd5-fffc-465f-88cb-a2c291cfbdc1",
-      "name": "Procurar o PR que inclui",
+      }
+    },
+    {
+      "id": "0673bb79-f43f-4ea4-b254-b2360ac2bad9",
+      "name": "Procurar o PR que tira",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        880,
         0
-      ]
-    },
-    {
+      ],
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/pulls?state=all&per_page=100&head=BlushingMoonlight:maria/resposta-oficial-{{ $('Conferir o pedido').first().json.id }}-tirar",
@@ -136,20 +144,9 @@
             }
           }
         }
-      },
-      "id": "0673bb79-f43f-4ea4-b254-b2360ac2bad9",
-      "name": "Procurar o PR que tira",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        880,
-        0
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O que já existe no GitHub para esta resposta, pelo ramo fixo dela (DEC-507): uma tentativa que caiu no meio não abre\n// outro PR, e o tirar depende do que houve com o PR que inclui.\nconst p = $('Conferir o pedido').first().json;\nconst lista = n => { let b = ($(n).first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b); if (!Array.isArray(b)) throw new Error('lista_de_prs_invalida'); return b; };\n// Só o PR do ramo pedido; o que entrou vale mais que o aberto, e o aberto, mais que o fechado sem o Merge.\nconst doRamo = (n, acao) => {\n  const ramo = 'maria/resposta-oficial-' + p.id + '-' + acao;\n  const l = lista(n).filter(x => x && x.head && x.head.ref === ramo && Number(x.number) > 0);\n  return l.find(x => x.merged_at) || l.find(x => x.state === 'open') || l[0] || null;\n};\nconst fim = (acao, pr, rId) => [{ json: { seguir: false, id: p.id, acao, pr: pr ? String(pr.number) : '', r_id: rId || '' } }];\nconst inclui = doRamo('Procurar o PR que inclui', 'incluir');\nif (p.acao === 'incluir') {\n  if (inclui) return fim('incluir', inclui, (String(inclui.title || '').match(/\\bR-[0-9]{3,4}\\b/) || [''])[0]);\n  return [{ json: { seguir: true } }];\n}\nconst tira = doRamo('Procurar o PR que tira', 'tirar');\nif (tira) return fim('tirar', tira);\nif (!inclui) return fim('sem_entrada');\nif (inclui.merged_at) return [{ json: { seguir: true, pr_inclui: String(inclui.number) } }];\nreturn inclui.state === 'open' ? fim('esperar', inclui) : fim('sem_entrada', inclui);\n"
-      },
       "id": "88a0c5cf-3ffa-4f99-aaaa-a200c629bcdf",
       "name": "Decidir o passo",
       "type": "n8n-nodes-base.code",
@@ -157,9 +154,20 @@
       "position": [
         1100,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O que já existe no GitHub para esta resposta, pelo ramo fixo dela (DEC-507): uma tentativa que caiu no meio não abre\n// outro PR, e o tirar depende do que houve com o PR que inclui.\nconst p = $('Conferir o pedido').first().json;\nconst lista = n => { let b = ($(n).first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b); if (!Array.isArray(b)) throw new Error('lista_de_prs_invalida'); return b; };\n// Só o PR do ramo pedido; o que entrou vale mais que o aberto, e o aberto, mais que o fechado sem o Merge.\nconst doRamo = (n, acao) => {\n  const ramo = 'maria/resposta-oficial-' + p.id + '-' + acao;\n  const l = lista(n).filter(x => x && x.head && x.head.ref === ramo && Number(x.number) > 0);\n  return l.find(x => x.merged_at) || l.find(x => x.state === 'open') || l[0] || null;\n};\nconst fim = (acao, pr, rId) => [{ json: { seguir: false, id: p.id, acao, pr: pr ? String(pr.number) : '', r_id: rId || '' } }];\nconst inclui = doRamo('Procurar o PR que inclui', 'incluir');\nif (p.acao === 'incluir') {\n  if (inclui) return fim('incluir', inclui, (String(inclui.title || '').match(/\\bR-[0-9]{3,4}\\b/) || [''])[0]);\n  return [{ json: { seguir: true } }];\n}\nconst tira = doRamo('Procurar o PR que tira', 'tirar');\nif (tira) return fim('tirar', tira);\nif (!inclui) return fim('sem_entrada');\nif (inclui.merged_at) return [{ json: { seguir: true, pr_inclui: String(inclui.number) } }];\nreturn inclui.state === 'open' ? fim('esperar', inclui) : fim('sem_entrada', inclui);\n"
+      }
     },
     {
+      "id": "ed9b228e-09dc-4373-ab3c-caeb8e80098c",
+      "name": "Mexer no arquivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -183,17 +191,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "ed9b228e-09dc-4373-ab3c-caeb8e80098c",
-      "name": "Mexer no arquivo?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1320,
-        0
-      ]
+      }
     },
     {
+      "id": "f7cf0e2f-9c9f-472e-b765-ab2e60470d3b",
+      "name": "Ler a main",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        -160
+      ],
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/git/ref/heads/main",
@@ -220,17 +228,17 @@
             }
           }
         }
-      },
-      "id": "f7cf0e2f-9c9f-472e-b765-ab2e60470d3b",
-      "name": "Ler a main",
+      }
+    },
+    {
+      "id": "0b2ffda3-bdbe-4220-b198-bff74ec05d4a",
+      "name": "Ler o arquivo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1760,
         -160
-      ]
-    },
-    {
+      ],
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/contents/maria/conhecimento.md",
@@ -257,20 +265,9 @@
             }
           }
         }
-      },
-      "id": "0b2ffda3-bdbe-4220-b198-bff74ec05d4a",
-      "name": "Ler o arquivo",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1760,
-        -160
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O arquivo do negócio com a entrada nova (incluir) ou sem a entrada (tirar), e o texto do PR (DEC-507, trava 79).\n// A resposta vai como o Jean escreveu, numa linha só, sem o que o arquivo entenderia como comentário ou marcador. O\n// arquivo é público e vai à Maria: nada do nome do Jean nem do nome deste repositório nele (o verificar do site da AVX\n// confere); o assunto em forma geral e a pergunta em maria/perguntas.json são do orquestrador, antes do Merge.\nconst p = $('Conferir o pedido').first().json;\nconst corpoDe = n => { const b = ($(n).first().json || {}).body; return (typeof b === 'string' ? JSON.parse(b) : b) || {}; };\nconst main = String((corpoDe('Ler a main').object || {}).sha || ''), arq = corpoDe('Ler o arquivo');\nif (!/^[0-9a-f]{40}$/.test(main)) throw new Error('sem_a_main');\nif (arq.encoding !== 'base64' || !arq.content) throw new Error('sem_o_arquivo');\nconst texto = Buffer.from(String(arq.content), 'base64').toString('utf8');\nif (!/\\n## As respostas\\n/.test(texto) || !/\\n## O que ela nunca diz\\n/.test(texto)) throw new Error('arquivo_fora_do_modelo');\n// A entrada desta resposta, achada só pela linha de origem \"(a resposta oficial nº N)\": o R-NNN pode mudar ou se\n// repetir entre dois PRs. A origem pode ter sido quebrada em duas linhas.\nconst linhas = texto.split('\\n');\nconst secao = linhas.indexOf('## As respostas');\nconst fimSecao = linhas.findIndex((l, k) => k > secao && /^## /.test(l));\nconst marca = '(a resposta oficial nº ' + p.id + ')';\nconst achadas = [];\nfor (let k = secao + 1; k < fimSecao; k++) {\n  if (!/^### /.test(linhas[k])) continue;\n  let f = k + 1; while (f < fimSecao && !/^### /.test(linhas[f])) f++;\n  const origem = linhas.slice(k + 1, f).join('\\n').split(/^- origem:/m).slice(1).pop();\n  if (origem && origem.replace(/\\s+/g, ' ').includes(marca)) achadas.push([k, f]);\n}\nif (achadas.length > 1) throw new Error('mais_de_uma_entrada');\nconst NEG = { 'rxsync-sistema': 'RXSync', avxautomacao: 'AVX' };\nconst base = { id: p.id, acao: p.acao, sha_main: main };\nconst avisoFim = 'O PR foi aberto pela Maria Luísa (o workflow 99, DEC-507 do marialuisa-sistema; trava 79) e só mexe no `maria/conhecimento.md`. Nada entra sozinho: o orquestrador revisa e dá o Merge.';\nif (p.acao === 'incluir') {\n  if (achadas.length) throw new Error('ja_esta_no_arquivo');\n  // O próximo id: o maior do arquivo e dos que o banco já deu a PRs que ainda não entraram.\n  const ids = [...texto.matchAll(/^- id: R-([0-9]{3,4})\\s*$/gm)].map(x => Number(x[1]));\n  const rId = 'R-' + String(Math.max(0, p.maior_r, ...ids) + 1).padStart(3, '0');\n  // O texto que o Jean aprovou vai igual: o banco já o deixou numa linha e segurou o que não pode ir.\n  const resposta = p.texto;\n  if (/[\\r\\n]|<!--|-->|\\{\\{|\\}\\}/.test(resposta) || resposta.trim() !== resposta || !resposta) throw new Error('texto_fora_do_formato');\n  const revisar = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);\n  const entrada = '### Resposta oficial nº ' + p.id + ' (' + p.data + ')\\n- id: ' + rId + '\\n- resposta: ' + resposta\n    + '\\n- site: não\\n- revisar em: ' + revisar + '\\n- origem: o PR automático da Maria, ' + p.data + ' (a resposta oficial nº ' + p.id + ')\\n\\n';\n  const novo = texto.replace(/\\n## O que ela nunca diz\\n/, () => '\\n' + entrada + '## O que ela nunca diz\\n');\n  const titulo = 'Maria: a resposta oficial nº ' + p.id + ' entra como a ' + rId + ' (' + NEG[p.repo] + ')';\n  const corpo = ['## O que muda', '', 'A resposta que o Jean deu \"pra todos\" pelo WhatsApp em ' + p.data + ' entra em `maria/conhecimento.md` como a **' + rId + '**, com \"site: não\", no fim de \"As respostas\". O texto é o dele, como ele escreveu.', '',\n    '## O que o orquestrador faz antes do Merge', '', '- Troca o título da entrada (\"Resposta oficial nº ' + p.id + '\") pelo assunto em forma geral, sem nome, telefone nem trecho da conversa.',\n    '- Mantém a linha \"origem\" com \"(a resposta oficial nº ' + p.id + ')\": é por ela que a Maria acha a entrada se o Jean mandar tirar.',\n    '- Põe em `maria/perguntas.json` pelo menos uma pergunta anonimizada para a ' + rId + ' (a CI cobra).',\n    '- Confere que ela não repete o assunto de outra resposta (uma por assunto: a nova substitui a antiga) e não contradiz o preço oficial, o CFM nem uma trava.', '', avisoFim].join('\\n');\n  return [{ json: { ...base, mudar: true, r_id: rId, titulo, corpo, conteudo: Buffer.from(novo, 'utf8').toString('base64') } }];\n}\n// Tirar: só o bloco da entrada com a origem desta resposta.\nif (!achadas.length) return [{ json: { ...base, mudar: false } }];\nconst [ini, fim] = achadas[0];\nconst rId = (linhas.slice(ini, fim).join('\\n').match(/^- id: (R-[0-9]{3,4})\\s*$/m) || [])[1] || '';\nconst prInclui = $('Decidir o passo').first().json.pr_inclui;\nconst novo = [...linhas.slice(0, ini), ...linhas.slice(fim)].join('\\n');\nconst titulo = 'Maria: tira a resposta oficial nº ' + p.id + (rId ? ' (' + rId + ', ' : ' (') + NEG[p.repo] + ')';\nconst corpo = ['## O que muda', '', 'O Jean pediu para tirar a resposta oficial nº ' + p.id + ' (do PR #' + prInclui + '): a entrada ' + (rId ? '**' + rId + '** ' : '') + 'sai de `maria/conhecimento.md`.', '',\n  '## O que o orquestrador faz antes do Merge', '', '- Tira de `maria/perguntas.json` as perguntas que apontam para ' + (rId ? 'a ' + rId : 'ela') + ' (a CI cobra).', '', avisoFim].join('\\n');\nreturn [{ json: { ...base, mudar: true, r_id: rId, titulo, corpo, conteudo: Buffer.from(novo, 'utf8').toString('base64') } }];\n"
-      },
       "id": "321ad706-cfed-43ca-9307-a832a4e0879c",
       "name": "Montar o arquivo",
       "type": "n8n-nodes-base.code",
@@ -278,9 +275,20 @@
       "position": [
         1980,
         -160
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O arquivo do negócio com a entrada nova (incluir) ou sem a entrada (tirar), e o texto do PR (DEC-507, trava 79).\n// A resposta vai como o Jean escreveu, numa linha só, sem o que o arquivo entenderia como comentário ou marcador. O\n// arquivo é público e vai à Maria: nada do nome do Jean nem do nome deste repositório nele (o verificar do site da AVX\n// confere); o assunto em forma geral e a pergunta em maria/perguntas.json são do orquestrador, antes do Merge.\nconst p = $('Conferir o pedido').first().json;\nconst corpoDe = n => { const b = ($(n).first().json || {}).body; return (typeof b === 'string' ? JSON.parse(b) : b) || {}; };\nconst main = String((corpoDe('Ler a main').object || {}).sha || ''), arq = corpoDe('Ler o arquivo');\nif (!/^[0-9a-f]{40}$/.test(main)) throw new Error('sem_a_main');\nif (arq.encoding !== 'base64' || !arq.content) throw new Error('sem_o_arquivo');\nconst texto = Buffer.from(String(arq.content), 'base64').toString('utf8');\nif (!/\\n## As respostas\\n/.test(texto) || !/\\n## O que ela nunca diz\\n/.test(texto)) throw new Error('arquivo_fora_do_modelo');\n// A entrada desta resposta, achada só pela linha de origem \"(a resposta oficial nº N)\": o R-NNN pode mudar ou se\n// repetir entre dois PRs. A origem pode ter sido quebrada em duas linhas.\nconst linhas = texto.split('\\n');\nconst secao = linhas.indexOf('## As respostas');\nconst fimSecao = linhas.findIndex((l, k) => k > secao && /^## /.test(l));\nconst marca = '(a resposta oficial nº ' + p.id + ')';\nconst achadas = [];\nfor (let k = secao + 1; k < fimSecao; k++) {\n  if (!/^### /.test(linhas[k])) continue;\n  let f = k + 1; while (f < fimSecao && !/^### /.test(linhas[f])) f++;\n  const origem = linhas.slice(k + 1, f).join('\\n').split(/^- origem:/m).slice(1).pop();\n  if (origem && origem.replace(/\\s+/g, ' ').includes(marca)) achadas.push([k, f]);\n}\nif (achadas.length > 1) throw new Error('mais_de_uma_entrada');\nconst NEG = { 'rxsync-sistema': 'RXSync', avxautomacao: 'AVX' };\nconst base = { id: p.id, acao: p.acao, sha_main: main };\nconst avisoFim = 'O PR foi aberto pela Maria Luísa (o workflow 99, DEC-507 do marialuisa-sistema; trava 79) e só mexe no `maria/conhecimento.md`. Nada entra sozinho: o orquestrador revisa e dá o Merge.';\nif (p.acao === 'incluir') {\n  if (achadas.length) throw new Error('ja_esta_no_arquivo');\n  // O próximo id: o maior do arquivo e dos que o banco já deu a PRs que ainda não entraram.\n  const ids = [...texto.matchAll(/^- id: R-([0-9]{3,4})\\s*$/gm)].map(x => Number(x[1]));\n  const rId = 'R-' + String(Math.max(0, p.maior_r, ...ids) + 1).padStart(3, '0');\n  // O texto que o Jean aprovou vai igual: o banco já o deixou numa linha e segurou o que não pode ir.\n  const resposta = p.texto;\n  if (/[\\r\\n]|<!--|-->|\\{\\{|\\}\\}/.test(resposta) || resposta.trim() !== resposta || !resposta) throw new Error('texto_fora_do_formato');\n  const revisar = new Date(Date.now() + 180 * 864e5).toISOString().slice(0, 10);\n  const entrada = '### Resposta oficial nº ' + p.id + ' (' + p.data + ')\\n- id: ' + rId + '\\n- resposta: ' + resposta\n    + '\\n- site: não\\n- revisar em: ' + revisar + '\\n- origem: o PR automático da Maria, ' + p.data + ' (a resposta oficial nº ' + p.id + ')\\n\\n';\n  const novo = texto.replace(/\\n## O que ela nunca diz\\n/, () => '\\n' + entrada + '## O que ela nunca diz\\n');\n  const titulo = 'Maria: a resposta oficial nº ' + p.id + ' entra como a ' + rId + ' (' + NEG[p.repo] + ')';\n  const corpo = ['## O que muda', '', 'A resposta que o Jean deu \"pra todos\" pelo WhatsApp em ' + p.data + ' entra em `maria/conhecimento.md` como a **' + rId + '**, com \"site: não\", no fim de \"As respostas\". O texto é o dele, como ele escreveu.', '',\n    '## O que o orquestrador faz antes do Merge', '', '- Troca o título da entrada (\"Resposta oficial nº ' + p.id + '\") pelo assunto em forma geral, sem nome, telefone nem trecho da conversa.',\n    '- Mantém a linha \"origem\" com \"(a resposta oficial nº ' + p.id + ')\": é por ela que a Maria acha a entrada se o Jean mandar tirar.',\n    '- Põe em `maria/perguntas.json` pelo menos uma pergunta anonimizada para a ' + rId + ' (a CI cobra).',\n    '- Confere que ela não repete o assunto de outra resposta (uma por assunto: a nova substitui a antiga) e não contradiz o preço oficial, o CFM nem uma trava.', '', avisoFim].join('\\n');\n  return [{ json: { ...base, mudar: true, r_id: rId, titulo, corpo, conteudo: Buffer.from(novo, 'utf8').toString('base64') } }];\n}\n// Tirar: só o bloco da entrada com a origem desta resposta.\nif (!achadas.length) return [{ json: { ...base, mudar: false } }];\nconst [ini, fim] = achadas[0];\nconst rId = (linhas.slice(ini, fim).join('\\n').match(/^- id: (R-[0-9]{3,4})\\s*$/m) || [])[1] || '';\nconst prInclui = $('Decidir o passo').first().json.pr_inclui;\nconst novo = [...linhas.slice(0, ini), ...linhas.slice(fim)].join('\\n');\nconst titulo = 'Maria: tira a resposta oficial nº ' + p.id + (rId ? ' (' + rId + ', ' : ' (') + NEG[p.repo] + ')';\nconst corpo = ['## O que muda', '', 'O Jean pediu para tirar a resposta oficial nº ' + p.id + ' (do PR #' + prInclui + '): a entrada ' + (rId ? '**' + rId + '** ' : '') + 'sai de `maria/conhecimento.md`.', '',\n  '## O que o orquestrador faz antes do Merge', '', '- Tira de `maria/perguntas.json` as perguntas que apontam para ' + (rId ? 'a ' + rId : 'ela') + ' (a CI cobra).', '', avisoFim].join('\\n');\nreturn [{ json: { ...base, mudar: true, r_id: rId, titulo, corpo, conteudo: Buffer.from(novo, 'utf8').toString('base64') } }];\n"
+      }
     },
     {
+      "id": "779cb56e-a9db-48ae-af17-d2d3fac833e2",
+      "name": "Tem o que mudar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        -160
+      ],
       "parameters": {
         "conditions": {
           "options": {
@@ -304,17 +312,17 @@
           "combinator": "and"
         },
         "options": {}
-      },
-      "id": "779cb56e-a9db-48ae-af17-d2d3fac833e2",
-      "name": "Tem o que mudar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2200,
-        -160
-      ]
+      }
     },
     {
+      "id": "75e750eb-ab9e-48d7-a431-e75cd27832da",
+      "name": "Criar o ramo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        -260
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/git/refs",
@@ -345,20 +353,9 @@
             }
           }
         }
-      },
-      "id": "75e750eb-ab9e-48d7-a431-e75cd27832da",
-      "name": "Criar o ramo",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2420,
-        -260
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O ramo novo (201) ou o que uma tentativa que caiu no meio deixou (422, \"Reference already exists\"): os dois servem,\n// porque o arquivo é gravado por cima. Outra resposta é erro.\nconst r = $input.first().json || {};\nconst msg = typeof r.body === 'string' ? r.body : JSON.stringify(r.body || {});\nif (Number(r.statusCode) !== 201 && !(Number(r.statusCode) === 422 && /Reference already exists/i.test(msg))) throw new Error('ramo_nao_criado_' + (Number(r.statusCode) || 'sem_resposta'));\nreturn [{ json: { ok: true } }];\n"
-      },
       "id": "71f90baf-811e-406a-8123-d3ded52d1450",
       "name": "Conferir o ramo",
       "type": "n8n-nodes-base.code",
@@ -366,9 +363,20 @@
       "position": [
         2640,
         -260
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O ramo novo (201) ou o que uma tentativa que caiu no meio deixou (422, \"Reference already exists\"): os dois servem,\n// porque o arquivo é gravado por cima. Outra resposta é erro.\nconst r = $input.first().json || {};\nconst msg = typeof r.body === 'string' ? r.body : JSON.stringify(r.body || {});\nif (Number(r.statusCode) !== 201 && !(Number(r.statusCode) === 422 && /Reference already exists/i.test(msg))) throw new Error('ramo_nao_criado_' + (Number(r.statusCode) || 'sem_resposta'));\nreturn [{ json: { ok: true } }];\n"
+      }
     },
     {
+      "id": "86d0f109-faeb-47df-ac68-c9c4cad27374",
+      "name": "Ler o arquivo do ramo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        -260
+      ],
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/contents/maria/conhecimento.md?ref=maria/resposta-oficial-{{ $('Conferir o pedido').first().json.id }}-{{ $('Conferir o pedido').first().json.acao }}",
@@ -395,17 +403,17 @@
             }
           }
         }
-      },
-      "id": "86d0f109-faeb-47df-ac68-c9c4cad27374",
-      "name": "Ler o arquivo do ramo",
+      }
+    },
+    {
+      "id": "8d9ce34f-7fee-45af-acf7-e29a12e950f6",
+      "name": "Gravar o arquivo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2860,
+        3080,
         -260
-      ]
-    },
-    {
+      ],
       "parameters": {
         "method": "PUT",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/contents/maria/conhecimento.md",
@@ -435,17 +443,17 @@
             }
           }
         }
-      },
-      "id": "8d9ce34f-7fee-45af-acf7-e29a12e950f6",
-      "name": "Gravar o arquivo",
+      }
+    },
+    {
+      "id": "e94666e9-eafc-45d4-b9fc-42bb0d24ec9d",
+      "name": "Abrir o PR",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3080,
+        3300,
         -260
-      ]
-    },
-    {
+      ],
       "parameters": {
         "method": "POST",
         "url": "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao' : 'rxsync-sistema' }}/pulls",
@@ -475,20 +483,9 @@
             }
           }
         }
-      },
-      "id": "e94666e9-eafc-45d4-b9fc-42bb0d24ec9d",
-      "name": "Abrir o PR",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3300,
-        -260
-      ]
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O PR que o GitHub confirmou, para guardar no banco.\nconst m = $('Montar o arquivo').first().json;\nlet b = ($input.first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b);\nif (!(Number((b || {}).number) > 0)) throw new Error('pr_sem_numero');\nreturn [{ json: { id: m.id, acao: m.acao, pr: String(b.number), r_id: m.acao === 'incluir' ? m.r_id : '' } }];\n"
-      },
       "id": "5fc2136d-25fa-47d1-a69d-d7ae0352b1bf",
       "name": "Ler o PR aberto",
       "type": "n8n-nodes-base.code",
@@ -496,12 +493,12 @@
       "position": [
         3520,
         -260
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O PR que o GitHub confirmou, para guardar no banco.\nconst m = $('Montar o arquivo').first().json;\nlet b = ($input.first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b);\nif (!(Number((b || {}).number) > 0)) throw new Error('pr_sem_numero');\nreturn [{ json: { id: m.id, acao: m.acao, pr: String(b.number), r_id: m.acao === 'incluir' ? m.r_id : '' } }];\n"
+      }
     },
     {
-      "parameters": {
-        "jsCode": "// O PR que inclui entrou, mas a entrada com a origem desta resposta não está no arquivo: o orquestrador vê, e a\n// Maria diz isso ao Jean na lista.\nreturn [{ json: { id: $('Montar o arquivo').first().json.id, acao: 'nao_achada', pr: '', r_id: '' } }];\n"
-      },
       "id": "4398ce3b-dbda-475e-812f-e2be153f9c12",
       "name": "Dizer que não achou",
       "type": "n8n-nodes-base.code",
@@ -509,16 +506,12 @@
       "position": [
         2420,
         -60
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O PR que inclui entrou, mas a entrada com a origem desta resposta não está no arquivo: o orquestrador vê, e a\n// Maria diz isso ao Jean na lista.\nreturn [{ json: { id: $('Montar o arquivo').first().json.id, acao: 'nao_achada', pr: '', r_id: '' } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- O PR que inclui ou que tira, a espera ou o que não há a tirar (DEC-507).\nSELECT ml.resposta_oficial_aberta(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::integer, NULLIF($4, '')) AS r;",
-        "options": {
-          "queryReplacement": "={{ [ String($json.id), $json.acao, String($json.pr || ''), String($json.r_id || '') ] }}"
-        }
-      },
       "id": "6ea5dbce-3cdb-40be-97f7-f0b88d90a414",
       "name": "Guardar o PR",
       "type": "n8n-nodes-base.postgres",
@@ -527,6 +520,13 @@
         3740,
         0
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O PR que inclui ou que tira, a espera ou o que não há a tirar (DEC-507).\nSELECT ml.resposta_oficial_aberta(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::integer, NULLIF($4, '')) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id), $json.acao, String($json.pr || ''), String($json.r_id || '') ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -535,9 +535,6 @@
       }
     },
     {
-      "parameters": {
-        "jsCode": "// O banco que não guardou (ok falso) é erro, não sucesso: o 01 avisa, e a próxima rodada acha o PR pelo ramo.\nconst r = ($input.first().json || {}).r || {};\nif (r.ok !== true) throw new Error('nao_guardou_' + String(r.motivo || 'sem_motivo').replace(/[^a-z_]/g, ''));\nreturn [{ json: { ok: true } }];\n"
-      },
       "id": "e97b310c-c9ed-4fba-bc77-d8e3035fd793",
       "name": "Conferir o guardado",
       "type": "n8n-nodes-base.code",
@@ -545,16 +542,12 @@
       "position": [
         3960,
         0
-      ]
+      ],
+      "parameters": {
+        "jsCode": "// O banco que não guardou (ok falso) é erro, não sucesso: o 01 avisa, e a próxima rodada acha o PR pelo ramo.\nconst r = ($input.first().json || {}).r || {};\nif (r.ok !== true) throw new Error('nao_guardou_' + String(r.motivo || 'sem_motivo').replace(/[^a-z_]/g, ''));\nreturn [{ json: { ok: true } }];\n"
+      }
     },
     {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "-- Antes de criar o ramo, que é público: se a rodada cair, a lista do Jean avisa (DEC-507).\nSELECT ml.resposta_oficial_ramo(NULLIF($1, '')::bigint, $2);",
-        "options": {
-          "queryReplacement": "={{ [ String($json.id), $json.acao ] }}"
-        }
-      },
       "id": "50eea3d2-ccca-41ec-b9b5-b26f4f2a3b96",
       "name": "Anotar o ramo",
       "type": "n8n-nodes-base.postgres",
@@ -563,6 +556,13 @@
         2420,
         -420
       ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Antes de criar o ramo, que é público: se a rodada cair, a lista do Jean avisa (DEC-507).\nSELECT ml.resposta_oficial_ramo(NULLIF($1, '')::bigint, $2);",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id), $json.acao ] }}"
+        }
+      },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
@@ -571,6 +571,17 @@
       }
     },
     {
+      "id": "39c47027-f52b-44dd-97df-33e569e4d07a",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        4180,
+        0
+      ],
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(99::smallint, $1, $2);",
@@ -578,23 +589,12 @@
           "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler a próxima resposta\",\"Conferir o pedido\",\"Procurar o PR que inclui\",\"Procurar o PR que tira\",\"Decidir o passo\",\"Mexer no arquivo?\",\"Ler a main\",\"Ler o arquivo\",\"Montar o arquivo\",\"Tem o que mudar?\",\"Criar o ramo\",\"Conferir o ramo\",\"Ler o arquivo do ramo\",\"Gravar o arquivo\",\"Abrir o PR\",\"Ler o PR aberto\",\"Dizer que não achou\",\"Guardar o PR\",\"Conferir o guardado\",\"Anotar o ramo\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
-      "id": "39c47027-f52b-44dd-97df-33e569e4d07a",
-      "name": "Anotar que rodou bem",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        4180,
-        0
-      ],
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      },
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     }
   ],
   "connections": {
