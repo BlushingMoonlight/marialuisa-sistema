@@ -64,7 +64,7 @@ seção 3.7. **Completa a DEC-540 e a DEC-545.** Teste: `testes/banco/294`.
 
 ## DEC-544 — O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima
 
-22/12/2026. Recomendação do orquestrador, a quem o Jean delegou os ajustes no mesmo dia; ele foi avisado. `sql/291`; trava 159;
+22/12/2026. Pedido do orquestrador (saas-standards#88, item 237). `sql/291`; trava 159;
 workflow 10 (só passa a hora da ordem). O fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), "A abertura em balões". Testes:
 `testes/banco/291_recado_do_jean_responde.sql` e `testes/n8n/recado_avulso.mjs`. **Muda em parte a DEC-271**.
 
@@ -103,12 +103,20 @@ workflow 10 (só passa a hora da ordem). O fluxo: [`fluxo/prospeccao.md`](fluxo/
 | 23 | Do lead quente, com a resposta à espera da releitura | Está saindo, saiu ou falhou | A releitura espera; a resposta que o Jean respondeu, ou que foi trocada, sai da fila, e a outra segue |
 | 24 | Qualquer uma, com duas execuções do 21 | Qualquer | A IA grava uma resposta só; o "libera" vale uma a mais |
 | 24 | A que ele mandou a IA responder (o "libera"), e a IA falhou ou a resposta foi segurada | Terminou antes do "libera" | A ordem dele continua valendo, com uma chamada só; depois de 5 minutos sem resposta, a conferência segue |
+| 26 | A que ela disse "vou confirmar", e ele liberou a resposta | Qualquer, ou nenhum | A resposta liberada sai uma vez, também se a fila a mandar escrever de novo (a missão pausada e retomada, mais de 24 horas) ou se um texto aprovado entrar no meio |
+| 27 | Qualquer uma, com o primeiro balão da resposta já enviado | Nenhum | A segunda execução do 21 para antes de tirar o segundo balão da fila |
+| 28 | Qualquer uma já respondida, e a segunda resposta pedia o Jean | Nenhum | O texto não entra; o estado e o aviso ao Jean seguem |
+| 29 | Uma com a primeira resposta em envio incerto | Nenhum | A segunda não entra; o "libera" depois dela passa |
 | 25 | Uma pergunta à espera | Retido na saída (o emoji, o "sou uma pessoa") | O aviso ao Jean diz que ela responde à pessoa, e a mensagem volta à IA |
 
 - **Nunca duas respostas, em duas camadas:** a `ml.reler_quentes` não devolve a mensagem que um recado respondeu ou que a conferência vai
   olhar; e, para qualquer caso que ninguém pensou, a `ml.gravar_resposta` recusa a segunda resposta da IA à mesma mensagem
   (`ja_respondida`), se a primeira está na fila ou saiu. Não contam a resposta trocada, a retida, os balões, o retorno, os textos
-  aprovados, o chat do site nem o que é do Jean. O 21 só responde à mais nova, então a mensagem nova nunca é calada por ela.
+  aprovados, o chat do site nem o que ela escreveu antes de um "libera". O 21 só responde à mais nova, então a mensagem nova nunca é
+  calada por ela.
+- **O envio incerto da IA conta como resposta:** a mensagem pode ter saído, e o Jean já recebe o aviso para conferir (DEC-525). Sem contar,
+  a pessoa poderia receber duas; contando, no pior caso ele vê o aviso e decide.
+- **A recusa não cala o aviso:** se a segunda resposta marcava "precisa do Jean", "quer fechar" ou "lead", só o texto dela cai.
 
 - **O que não conta como recado do Jean:** a correção que a Maria escreveu e a confirmação ou a recusa de um horário, a mesma regra da DEC-526.
 - **O que não muda:** a abertura com resposta automática (DEC-515), a mensagem que o Jean soltou e a resposta com as palavras dele.

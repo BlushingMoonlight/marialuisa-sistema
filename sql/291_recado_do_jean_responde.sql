@@ -17,7 +17,7 @@
 --      qualquer caso que ninguém pensou, a ml.gravar_resposta não grava a segunda resposta da IA à mesma mensagem.
 --   A tabela de casos está na DEC-544, e é o teste.
 -- Funções recriadas a partir da última versão: fila_para_enviar (270), contexto_da_resposta (052), retomar_sem_resposta_ia (050),
---   confirmar_ultima_ordem (256), criar_missao_pelo_comando (266), aviso_da_retida (279), reler_quentes (120) e gravar_resposta (272).
+--   confirmar_ultima_ordem (256), criar_missao_pelo_comando (266), aviso_da_retida (279), reler_quentes (120), gravar_resposta (272) e quem_responde (147).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -160,7 +160,7 @@ BEGIN
                       AND x.tentou_em IS DISTINCT FROM 'infinity'::timestamptz AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes'));
     -- Já respondida: a resposta dela que saiu, está saindo, ou é do Jean (a que ele soltou, as palavras dele), e a correção.
     CONTINUE WHEN EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = e.contato_id AND x.direcao = 'saida' AND x.id > e.id
-                            AND x.estado IN ('na_fila', 'enviada') AND x.tipo <> 'fixa' AND NOT x.retorno AND x.iniciativa IS NULL
+                            AND (x.estado IN ('na_fila', 'enviada') OR (x.estado = 'retida' AND x.motivo = 'envio_incerto')) AND x.tipo <> 'fixa' AND NOT x.retorno AND x.iniciativa IS NULL
                             AND CASE WHEN x.lote_id IS NULL THEN NOT COALESCE(x.parte_de, x.id) = ANY (v_fila)
                                      ELSE EXISTS (SELECT 1 FROM ml.correcoes c WHERE c.lote_id = x.lote_id) END);
     v_pode := ml.ia_pode_escrever(e.id);
@@ -888,14 +888,17 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   -- Uma resposta depois desta mensagem, que o 21 só escreve à mais nova. Não contam os balões dela, o retorno, a iniciativa (os
-  -- textos aprovados), o chat do site, a resposta fixa, a frase do roteiro da retida nem o que é do Jean.
+  -- textos aprovados), o chat do site, a resposta fixa, a frase do roteiro da retida nem o que ela escreveu antes de um "libera" (o
+  -- "vou confirmar com a equipe"): a resposta que o Jean liberou nunca se perde por causa dele. As palavras do Jean contam, e o envio
+  -- incerto também: pode ter saído, e o Jean já é avisado (DEC-525).
   SELECT EXISTS (SELECT 1 FROM ml.mensagens e JOIN ml.mensagens s ON s.contato_id = e.contato_id AND s.id > e.id
-                 WHERE e.id = p_entrada AND s.estado IN ('na_fila', 'enviada') AND s.direcao = 'saida' AND s.lote_id IS NULL AND s.tipo = 'texto'
-                   AND s.parte_de IS NULL AND NOT s.retorno AND s.iniciativa IS NULL AND s.chamada_em IS NULL AND NOT s.palavras_do_jean
+                 WHERE e.id = p_entrada AND (s.estado IN ('na_fila', 'enviada') OR (s.estado = 'retida' AND s.motivo = 'envio_incerto')) AND s.direcao = 'saida' AND s.lote_id IS NULL AND s.tipo = 'texto'
+                   AND s.parte_de IS NULL AND NOT s.retorno AND s.iniciativa IS NULL AND s.chamada_em IS NULL
                    AND NOT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas f WHERE f.mensagem_id = s.id)
-                   AND NOT EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = e.contato_id AND x.estado = 'liberada'));
+                   AND NOT EXISTS (SELECT 1 FROM ml.escaladas x WHERE x.contato_id = e.contato_id
+                                     AND (x.estado = 'liberada' OR (x.estado = 'usada' AND x.liberada_em > s.criada_em))));
 $fn$;
-COMMENT ON FUNCTION ml.ia_ja_respondeu(bigint) IS 'A IA já respondeu a esta mensagem, e a resposta está na fila ou saiu; falso enquanto houver um "libera" do Jean por usar (DEC-544).';
+COMMENT ON FUNCTION ml.ia_ja_respondeu(bigint) IS 'A IA já respondeu a esta mensagem, e a resposta está na fila, saiu ou pode ter saído; o que ela escreveu antes de um "libera" do Jean não conta (DEC-544).';
 REVOKE ALL ON FUNCTION ml.ia_ja_respondeu(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.gravar_resposta(p_mensagem bigint, p_contato bigint, p_texto text, p_preco text, p_prazo text, p_condicoes text, p_estado text)
@@ -917,20 +920,23 @@ DECLARE
   v_nao    boolean := false;
   v_claro  boolean := false;
   v_precisa boolean := false;
+  v_repetida boolean := false;
 BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = p_contato FOR UPDATE;
   SELECT * INTO mi FROM ml.missoes WHERE id = k.missao_id;
-  -- Nunca duas respostas à mesma mensagem (DEC-544): se a IA já respondeu a ela, e a resposta está na fila ou saiu, a segunda não
-  -- entra. A trocada já saiu da fila antes; a ordem do Jean (o "libera") passa.
-  IF p_mensagem IS NOT NULL AND v_texto IS NOT NULL AND ml.ia_ja_respondeu(p_mensagem) THEN
-    RETURN jsonb_build_object('ok', false, 'motivo', 'ja_respondida');
-  END IF;
   -- Quem trouxe uma necessidade concreta não vira perdido (DEC-523, trava 156): o "sem interesse" da IA vale como pergunta
   -- ao Jean, e a relação fica em lead. O "não" claro da pessoa não passa na ml.necessidade_aberta.
   IF p_mensagem IS NOT NULL AND k.id IS NOT NULL AND p_estado = 'sem_interesse' AND ml.e_contato_de_venda(k.id)
      AND ml.necessidade_aberta(k.id, p_mensagem) IS NOT NULL THEN
     p_estado := 'precisa_do_jean';
     v_precisa := true;
+  END IF;
+  -- Nunca duas respostas à mesma mensagem (DEC-544): se a IA já respondeu a ela, a segunda não entra. A trocada já saiu da fila antes; a
+  -- ordem do Jean (o "libera") passa. Se a recusada pedia o Jean, só o texto cai: o estado e o aviso seguem.
+  IF p_mensagem IS NOT NULL AND v_texto IS NOT NULL AND ml.ia_ja_respondeu(p_mensagem) THEN
+    IF COALESCE(p_estado, '') NOT IN ('precisa_do_jean', 'quer_fechar', 'lead') THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_respondida'); END IF;
+    v_texto := NULL;
+    v_repetida := true;
   END IF;
   -- Depois do "não tenho interesse" (DEC-515, trava 150): ela agradece e para, sem outra pergunta. Vale quando a IA marca,
   -- quando a pessoa acabou de dizer com clareza e enquanto o contato estiver em "sem interesse": aí ela responde ao que a
@@ -1047,6 +1053,49 @@ BEGIN
   IF p_mensagem IS NOT NULL THEN PERFORM ml.fechar_volta(k.id, p_estado); END IF;
   IF p_mensagem IS NOT NULL AND v_aviso IS NULL AND p_estado IS DISTINCT FROM 'sem_interesse' AND ml.avisar_que_voltou(k.id) THEN v_aviso := 'lead'; END IF;
   IF v_teto AND v_aviso IS NULL AND ml.avisar_teto(k.id) THEN v_aviso := 'teto_de_respostas'; END IF;
+  -- Sem o "ok", o material, a reserva e a resposta fixa da repetida não entram; o aviso vai.
+  IF v_repetida THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_respondida', 'missao_id', mi.id, 'aviso', v_aviso); END IF;
   RETURN jsonb_build_object('ok', true, 'missao_id', mi.id, 'na_fila', v_fila, 'aviso', v_aviso);
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION ml.quem_responde(p_mensagem bigint)
+RETURNS jsonb
+LANGUAGE plpgsql VOLATILE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE m ml.mensagens; n ml.mensagens;
+BEGIN
+  SELECT * INTO m FROM ml.mensagens WHERE id = p_mensagem AND direcao = 'entrada';
+  IF NOT FOUND THEN RETURN jsonb_build_object('responder', false, 'motivo', 'mensagem_invalida'); END IF;
+  -- Os balões de um envio ainda saindo (DEC-271): a resposta espera o último; a fila chama o 21 depois dele.
+  IF ml.baloes_saindo(m.contato_id) THEN RETURN jsonb_build_object('responder', false, 'motivo', 'baloes_saindo'); END IF;
+  -- O áudio que chegou antes e ainda está na transcrição (DEC-357): esta execução não responde; a do áudio, quando a
+  -- linha dele entrar, responde por tudo, lendo a conversa inteira. A mensagem fica sem resposta da IA, e o 05 a pega
+  -- se o áudio nunca entrar (a ml.retomar_sem_resposta_ia a solta quando chega uma mais nova). Vale por 3 minutos.
+  IF EXISTS (SELECT 1 FROM ml.contatos k WHERE k.id = m.contato_id AND k.audio_chegou_em > now() - interval '3 minutes') THEN
+    UPDATE ml.mensagens SET estado = 'sem_resposta_ia' WHERE id = m.id AND estado = 'recebida';
+    RETURN jsonb_build_object('responder', false, 'motivo', 'audio_na_transcricao');
+  END IF;
+  -- A mais nova que a IA responde: a que recebeu a resposta fixa (a saída, o "é IA?", o fechar) já foi atendida, e não
+  -- tira a vez da anterior (DEC-145).
+  SELECT * INTO n FROM ml.mensagens x WHERE x.contato_id = m.contato_id AND x.direcao = 'entrada' AND NOT ml.tratada_pela_fixa(x.id) ORDER BY x.id DESC LIMIT 1;
+  IF NOT FOUND THEN RETURN jsonb_build_object('responder', false, 'motivo', 'mais_nova'); END IF;
+  -- A IA já respondeu a ela (DEC-544): esta execução para aqui, antes de o 21 tirar da fila o resto da resposta que está saindo.
+  IF ml.ia_ja_respondeu(n.id) THEN RETURN jsonb_build_object('responder', false, 'motivo', 'ja_respondida'); END IF;
+  IF n.id = m.id THEN
+    IF m.tipo <> 'foto' AND EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = m.contato_id AND f.direcao = 'entrada'
+                AND f.tipo = 'foto' AND f.id < m.id AND f.criada_em >= m.criada_em - interval '6 seconds'
+                AND NOT ml.tratada_pela_fixa(f.id)) THEN
+      RETURN jsonb_build_object('responder', false, 'motivo', 'a_foto_responde');
+    END IF;
+    RETURN jsonb_build_object('responder', true, 'mensagem_id', m.id, 'com_imagem', m.tipo = 'foto');
+  END IF;
+  IF m.tipo = 'foto' AND n.criada_em <= m.criada_em + interval '6 seconds'
+     AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = m.contato_id AND f.direcao = 'entrada'
+                       AND f.tipo = 'foto' AND f.id > m.id) THEN
+    RETURN jsonb_build_object('responder', true, 'mensagem_id', n.id, 'com_imagem', true);
+  END IF;
+  RETURN jsonb_build_object('responder', false, 'motivo', 'mais_nova');
 END
 $fn$;

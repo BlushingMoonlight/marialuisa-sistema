@@ -90,9 +90,9 @@ BEGIN
   ASSERT (SELECT preco FROM ml.campos_extraidos WHERE contato_id = k2) = 25 AND (SELECT estado FROM ml.contatos WHERE id = k2) = 'proposta_recebida', 'campos ou estado';
   r := ml.gravar_resposta(e, k2, '', 'uns 30', 'amanhã', NULL, 'saiu');
   ASSERT (SELECT preco FROM ml.campos_extraidos WHERE contato_id = k2) = 25 AND (SELECT estado FROM ml.contatos WHERE id = k2) = 'proposta_recebida', 'a IA marcou saiu ou apagou o preço';
-  -- Uma segunda resposta à mesma mensagem não entra (DEC-544); sem texto, os sinais valem.
-  ASSERT ml.gravar_resposta(e, k2, 'Vou ver com quem decide.', NULL, NULL, NULL, 'precisa_do_jean')->>'motivo' = 'ja_respondida', 'gravou duas respostas à mesma mensagem';
-  r := ml.gravar_resposta(e, k2, '', NULL, NULL, NULL, 'precisa_do_jean');
+  -- Uma segunda resposta à mesma mensagem não entra, e o aviso que ela trazia vai (DEC-544).
+  r := ml.gravar_resposta(e, k2, 'Vou ver com quem decide.', NULL, NULL, NULL, 'precisa_do_jean');
+  ASSERT r->>'motivo' = 'ja_respondida' AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k2 AND texto = 'Vou ver com quem decide.'), 'gravou duas respostas à mesma mensagem';
   ASSERT r->>'aviso' = 'precisa_do_jean', 'sem aviso de precisa do Jean';
   PERFORM ml.gravar_resposta(e, k2, '', NULL, NULL, NULL, 'respondeu');
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k2) = 'precisa_do_jean', 'a IA rebaixou o estado';

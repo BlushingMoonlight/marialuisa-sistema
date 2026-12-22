@@ -343,7 +343,7 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND (SELECT visto_ate IS NULL FROM ml.lotes WHERE id = (r->>'lote_id')::bigint), '15: a hora de fora valeu: ' || r::text;
 END
 $t$;
--- 22 a 25. Nunca duas respostas à mesma mensagem: a consulta inteira do "Pegar a fila" do 22, e as duas camadas.
+-- 22 a 29. Nunca duas respostas à mesma mensagem: a consulta inteira do "Pegar a fila" do 22, e as duas camadas.
 CREATE FUNCTION pg_temp.consulta(k bigint) RETURNS text LANGUAGE sql AS $f$
   SELECT COALESCE(string_agg(f.acao || ':' || f.motivo, ' | '), '(nada)')
   FROM (SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(5, ARRAY['', ''])) f
@@ -428,6 +428,53 @@ BEGIN
   PERFORM ml.soltar_conversas(mi, NULL);
   v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
   ASSERT v = 'reescrever:conversa_solta / (nada)', '24: a releitura e a conferência devolveram a mesma mensagem: ' || v;
+
+  -- 26. A resposta que o Jean liberou nunca se perde: a Maria disse "vou confirmar", ele liberou, e a resposta saiu da fila antes de
+  -- sair (a missão pausada e retomada, ou mais de 24 horas). Com as palavras dele, com a resposta dela, e com um texto aprovado no meio.
+  FOREACH c IN ARRAY ARRAY['palavras, pausa', 'maria, pausa', 'maria, 24 horas', 'maria, texto aprovado'] LOOP
+    n := n + 1; k := pg_temp.novo(n::text); SELECT missao_id INTO mi FROM ml.contatos WHERE id = k;
+    e := pg_temp.fala(k, 'Aceita cartão?', 60); i := pg_temp.ia(k, 'Vou confirmar com a equipe', 59); PERFORM pg_temp.saiu(i);
+    INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, criada_em) VALUES (k, e, 'perguntar', 'pergunta', 'esperando', now() - interval '58 minutes') RETURNING id INTO o;
+    IF c LIKE 'maria%' THEN UPDATE ml.escaladas SET pela_maria = true WHERE id = o; END IF;
+    r := ml.liberar_contato(o, 'Aceita sim, em até 3 vezes'); ASSERT (r->>'ok')::boolean AND (r->>'palavras_do_jean')::boolean = (c LIKE 'palavras%'), format('26 (%s): o libera: %s', c, r);
+    IF c = 'maria, texto aprovado' THEN PERFORM ml.marcar_iniciativa(ml.enfileirar_resposta(k, 'Um texto aprovado inventado', 'texto'), 'retomada'); END IF;
+    IF NOT (r->>'palavras_do_jean')::boolean THEN
+      ASSERT (ml.gravar_resposta(e, k, 'Aceita, em até 3 vezes', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, format('26 (%s): a resposta liberada não gravou', c);
+    END IF;
+    ASSERT ml.gravar_resposta(e, k, 'De novo', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', format('26 (%s): duas respostas com a liberada na fila', c);
+    IF c <> 'maria, texto aprovado' THEN
+      UPDATE ml.escaladas SET liberada_em = now() - interval '30 minutes', usada_em = now() - interval '29 minutes' WHERE id = o;
+      UPDATE ml.mensagens SET criada_em = now() - CASE WHEN c LIKE '%24 horas' THEN interval '25 hours' ELSE interval '29 minutes' END WHERE contato_id = k AND estado = 'na_fila';
+      IF c LIKE '%24 horas' THEN
+        UPDATE ml.mensagens SET criada_em = now() - interval '27 hours' WHERE id IN (e, i); UPDATE ml.escaladas SET liberada_em = now() - interval '26 hours', usada_em = now() - interval '25 hours' WHERE id = o;
+      ELSE UPDATE ml.missoes SET retomada_em = now() - interval '1 minute' WHERE id = mi; END IF;
+      SELECT string_agg(x.acao, ',') INTO v FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
+      ASSERT v = 'reescrever', format('26 (%s): a velha não voltou à IA: %s', c, COALESCE(v, '(nada)'));
+      ASSERT (ml.gravar_resposta(e, k, 'Aceita, em até 3 vezes', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, format('26 (%s): a resposta que o Jean liberou se perdeu calada', c);
+    END IF;
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND estado = 'na_fila';
+    ASSERT ml.gravar_resposta(e, k, 'De novo', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', format('26 (%s): duas respostas depois de a liberada sair', c);
+  END LOOP;
+
+  -- 27. Meia resposta: com o primeiro balão enviado, a segunda execução do 21 para antes de tirar o segundo da fila.
+  k := pg_temp.novo('196'); e := pg_temp.fala(k, 'Aceita cartão?', 1); i := (ml.gravar_resposta(e, k, E'Aceita sim\n\nquer o link?', NULL, NULL, NULL, 'respondeu')->>'na_fila')::bigint;
+  PERFORM pg_temp.saiu(i);
+  r := ml.quem_responde(e); IF (r->>'responder')::boolean THEN PERFORM ml.tirar_respostas_na_fila(k); END IF;
+  ASSERT r->>'motivo' = 'ja_respondida' AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE parte_de = i), '27: a pessoa ficou com meia resposta: ' || r::text;
+  e := pg_temp.fala(k, 'E pix?', 0); ASSERT (ml.quem_responde(e)->>'responder')::boolean, '27: a mensagem nova ficou sem resposta';
+
+  -- 28. A recusada que pedia o Jean: o texto não entra, e o aviso vai, uma vez.
+  k := pg_temp.novo('197'); e := pg_temp.fala(k, 'Aceita cartão?', 1); PERFORM ml.gravar_resposta(e, k, 'Aceita sim', NULL, NULL, NULL, 'respondeu');
+  r := ml.gravar_resposta(e, k, 'Vou confirmar com a equipe', NULL, NULL, NULL, 'precisa_do_jean');
+  ASSERT r->>'motivo' = 'ja_respondida' AND r->>'aviso' = 'precisa_do_jean' AND (SELECT estado = 'precisa_do_jean' FROM ml.contatos WHERE id = k), '28: o aviso ao Jean se perdeu: ' || r::text;
+  ASSERT (SELECT count(*) = 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), '28: o texto recusado entrou';
+  ASSERT ml.gravar_resposta(e, k, 'Vou confirmar', NULL, NULL, NULL, 'precisa_do_jean')->>'aviso' IS NULL, '28: avisou duas vezes';
+
+  -- 29. A primeira resposta em envio incerto conta: pode ter saído, e o Jean já é avisado; o "libera" depois dela passa.
+  k := pg_temp.novo('198'); e := pg_temp.fala(k, 'Aceita cartão?', 9); i := pg_temp.ia(k, 'Aceita sim', 8); UPDATE ml.mensagens SET estado = 'retida', motivo = 'envio_incerto' WHERE id = i;
+  ASSERT ml.gravar_resposta(e, k, 'Sim', NULL, NULL, NULL, 'respondeu')->>'motivo' = 'ja_respondida', '29: o incerto não contou, e podem chegar duas';
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k, e, 'perguntar', 'pergunta', 'liberada', 'aceita', now());
+  ASSERT (ml.gravar_resposta(e, k, 'Aceita', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, '29: o libera depois do incerto não passou';
 
   -- 25. O recado retido na conferência de saída (o emoji, o "sou uma pessoa"): o aviso diz que ela responde à pessoa.
   k := pg_temp.novo('191'); e := pg_temp.fala(k, 'Aceita cartão?', 5); o := pg_temp.recado(k, 'Aceita sim 🙂', 2);
