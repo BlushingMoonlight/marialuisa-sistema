@@ -508,8 +508,8 @@ mensagem leva dado de paciente (trava 84). Os e-mails que o RXSync já manda con
 | Teste grátis acabando | o 25 avisa 2 dias antes | `teste.acabando` | conversa sobre como foi o teste e o que falta para continuar; preço só da tabela | uma vez, no aviso; a resposta segue o jeito do RXSync |
 | WhatsApp da clínica caiu | o 23 (a vigia da conexão) | `whatsapp.caiu` | explica como reconectar com um toque, pelo caminho que existe no painel | na queda; de novo em 1 hora se não voltou; depois, aviso ao Jean |
 | Check-in depois do go-live | o 23 marca o go-live | `cliente.golive` | no 3º dia, "tá tudo certo?"; no 30º, como está indo e, se estiver bem, o link de indicação do programa (seção 7.14) | 3º e 30º dia; a indicação só com resposta boa |
-| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas há 14 dias (DEC-249) | `cliente.cancelamento` · `cliente.parou` | pergunta o motivo, uma vez, e oferece só o que o arquivo oficial tem (ajuda, configuração); avisa o Jean com a frase; sem desconto | na hora; nunca segura quem quer sair |
-| Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete amigável, com o texto aprovado pelo Jean e o link de pagamento oficial; nada fora do texto | uma vez aos 5 dias; se não resolver, aviso ao Jean |
+| Quer cancelar ou parou de usar | o pedido de cancelar (29, a conta) e a clínica sem conversas atendidas há 14 dias (DEC-249) | `cliente.cancelamento` · `cliente.parou` | uma pergunta só, sem oferta (DEC-555); avisa o Jean | na hora; nunca segura quem quer sair |
+| Cobrança atrasada | o 31 (aviso aos 5 dias, suspensão aos 10) | `cobranca.atrasada` | um lembrete, só o texto aprovado pelo Jean, com o vencimento e o link da fatura | uma vez por cobrança, no dia útil seguinte ao do e-mail de atraso (DEC-555) |
 
 **A cobrança é alto risco** (é dinheiro): o texto mora no arquivo padrão, marcado "alto risco", só muda por PR com o ok
 do Jean, e a Maria não escreve valor, prazo nem condição fora dele (trava 85).
@@ -780,9 +780,9 @@ Todos menos o `pessoa.esquecer` começam desligados; cada um liga pelo touch poi
 | `whatsapp.caiu` | RXSync, 23 | `caiu_em` | explica como reconectar | `rxsync.whatsapp_caiu` |
 | `whatsapp.voltou` | RXSync, 23 | `voltou_em` | encerra o assunto | `rxsync.whatsapp_caiu` |
 | `cliente.golive` | RXSync, 23 | `golive_em`, `plano` | agenda o check-in do 3º e do 30º dia | `rxsync.checkin` |
-| `cliente.cancelamento` | RXSync, 29 | `motivo_escolhido` | conversa de retenção, sem desconto; avisa o Jean | `rxsync.retencao` |
+| `cliente.cancelamento` | RXSync, 29 | `motivo_escolhido`, `em_teste` | uma pergunta só, sem oferta; avisa o Jean (DEC-555) | `rxsync.retencao` |
 | `cliente.parou` | RXSync, uma rotina nova de uso | `dias_sem_uso` | pergunta se está tudo bem | `rxsync.retencao` |
-| `cobranca.atrasada` | RXSync, 31 | `dias`, `link_pagamento` | o lembrete com o texto aprovado | `rxsync.cobranca` |
+| `cobranca.atrasada` | RXSync, 31 | `dias`, `vencimento`, `link_pagamento` | o lembrete com o texto aprovado (DEC-555) | `rxsync.cobranca` |
 | `orcamento.pedido` | AVX, quando houver a ficha técnica | `itens`, `prazo` | cria a missão de orçamento da AVX, para o Jean aprovar o lote | `avx.orcamento_fornecedores` |
 | `pessoa.esquecer` | o negócio, quando o titular pede a exclusão lá | nenhum | esquece a pessoa naquela marca (como o workflow 54) | sempre ligado |
 | `mensagem.pedido` | o negócio pede uma mensagem a quem já conversa com ela | `modelo` (um nome do arquivo padrão) | manda o texto do arquivo | `<marca>.mensagem_pedido` |
