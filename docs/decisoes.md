@@ -113,7 +113,8 @@ Testes: `testes/banco/292` e `testes/n8n/lembrete_de_indicacao.mjs`.
 - **O `avx.chat_site` e o `avx.mordomo_demo` passam a construídos,** e continuam desligados. Antes, o "ligar" do Jean era recusado.
 - **O mordomo** (completado em 22/12/2026, no mesmo dia): a resposta diz também se ele responde (`mordomo`, só com o `ligado` e o
   `avx.mordomo_demo`), para o site só então dizer, ao lado do campo da demonstração, que quem responde é uma IA. O contato escrito ali
-  já entrava pelo caminho do chat, mas ele não dizia nada; agora agradece e diz que a equipe da AVX vai falar com a pessoa.
+  já entrava pelo caminho do chat, mas ele não dizia nada; agora agradece e diz que a equipe da AVX vai falar com a pessoa, só quando o contato foi gravado.
+  Com número inválido, limite ou falha, ele diz que não registrou e indica o formulário.
 - **As 10 ações do mordomo** já tinham teto (DEC-468: a regra, o corte no 98 e o banco); agora o corte tem teste no 98 e no banco. O
   esquema continua sem `maxItems`, que o Claude recusa.
 - **O que ligar o `avx.conhecimento` muda também no WhatsApp da AVX** (DEC-258): a Maria passa a responder pelo arquivo oficial, com

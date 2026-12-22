@@ -27,9 +27,18 @@ assert.match(no('Ver se está no ar').query, /ml\.chat_site_ligado\('mordomo'\) 
 console.log('✅ o 98 diz se a conversa está no ar, sem gravar e sem a IA');
 
 // O contato deixado na demonstração: o mesmo caminho do chat (a "Montar o contato" não olha o modo), e o mordomo confirma.
-const pedido = new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ first: () => ({ json: n === 'Registrar a mensagem'
-  ? { r: { conversa: 'c1', mensagem: '2' }, ia: { conhecimento: 'c' }, ctx: null } : { modo: 'mordomo' } }) }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto: 'Falem comigo: [contato recebido]' }], parar: null } }) })[0].json;
-assert.match(pedido.regras, /\[contato recebido\].*a equipe da AVX vai falar com ela/); assert.match(pedido.regras, /Nunca peça contato/);
+// Só quando ele foi gravado: com número inválido, limite ou falha, ele nunca diz que a equipe recebeu, e indica o formulário.
+const regras = (texto, gravar) => new Function('$', '$input', no('Montar o pedido').jsCode)(n => ({ isExecuted: n !== 'Gravar o contato' || gravar !== undefined,
+  first: () => n === 'Gravar o contato' ? (gravar ? { json: { k: gravar } } : undefined) : { json: n === 'Registrar a mensagem'
+    ? { r: { conversa: 'c1', mensagem: '2', texto }, ia: { conhecimento: 'c' }, ctx: null } : { modo: 'mordomo' } } }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto }], parar: null } }) })[0].json.regras;
+const DEU = 'Falem comigo: [contato recebido]', RECEBEU = /já o recebeu: agradeça uma vez, diga que a equipe da AVX vai falar com ela/;
+assert.match(regras(DEU, { resultado: 'ok' }), RECEBEU); assert.match(regras(DEU, { resultado: 'ok' }), /Nunca peça contato/);
+// O número inválido nem chega à "Gravar o contato"; o null é a gravação que caiu.
+for (const g of [undefined, null, { resultado: 'erro', campo: 'evento' }, { resultado: 'limite', codigo: 'pessoa' }, { resultado: 'desligado' }]) {
+  const t = regras(DEU, g); assert.doesNotMatch(t, RECEBEU, JSON.stringify(g)); assert.match(t, /NÃO foi registrado.*formulário do site/, JSON.stringify(g));
+}
+assert.match(regras(DEU, { resultado: 'ja_recebido' }), /já tem o contato que a pessoa deixou antes.*formulário/); assert.doesNotMatch(regras(DEU, { resultado: 'ja_recebido' }), RECEBEU);
+assert.doesNotMatch(regras('acende a luz'), /já o recebeu|NÃO foi registrado/);
 assert.ok(!/modo/.test(no('Montar o contato').jsCode), 'o contato passou a depender do modo');
 console.log('✅ o contato deixado na demonstração segue o caminho do chat, e o mordomo confirma');
 
@@ -40,12 +49,14 @@ assert.ok(parou.parar === true && parou.tem_ia === false && /não vai chamar voc
 
 // A limpeza de hora em hora (DEC-547): no gatilho que o 01 já tem, e a de madrugada do 02 continua, com o alarme dela.
 const ler = f => JSON.parse(fs.readFileSync(new URL('../../n8n/' + f, import.meta.url), 'utf8'));
+const y = (w, n) => w.nodes.find(x => x.name === n).position[1];
 const w01 = ler('01 - Sistema - Falhas.json'), w02 = ler('02 - Sistema - Limpeza.json');
 const hora = w01.nodes.find(x => x.name === 'De hora em hora').parameters.rule.interval[0];
 assert.equal(hora.field, 'hours'); assert.equal(hora.hoursInterval, 1);
 assert.ok(w01.connections['De hora em hora'].main[0].some(x => x.node === 'Apagar as conversas vencidas do site'));
 assert.match(w01.nodes.find(x => x.name === 'Apagar as conversas vencidas do site').parameters.query, /SELECT ml\.chat_site_limpar\(\)/);
 assert.ok(w02.nodes.some(x => /ml\.chat_site_limpar\(\)/.test((x.parameters || {}).query || '')) && w02.settings.errorWorkflow);
+assert.ok(y(w01, 'Apagar as conversas vencidas do site') > y(w01, 'Perguntar ao banco'), 'a limpeza roda antes de o 01 perguntar ao banco');
 console.log('✅ a conversa vencida do site sai de hora em hora');
 
 const acoes = Array.from({ length: 14 }, (_, k) => ({ tipo: 'luz', comodo: 'sala', valor: k }));
