@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-544 | O recado do Jean responde ao que a pessoa escreveu antes dele, e a IA não responde por cima | sql/291; trava 159; workflow 05, 21, 22 |
+| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima | sql/291; trava 159; workflow 10 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
@@ -24,7 +24,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
-| DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele (mudou em parte: DEC-544) | sql/275; trava 159; workflow 17, 73 |
+| DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele | sql/275; trava 159; workflow 17, 73 |
 | DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás (mudou em parte: DEC-540, DEC-542) | sql/274; trava 158; workflow 22, 25, 30 |
 | DEC-524 | Quem disse não, disse que está satisfeito ou que é número errado não tem retorno marcado, em nenhum caminho | sql/273; trava 150, 157; workflow 21 |
 | DEC-523 | O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead | sql/272; trava 42, 156 |

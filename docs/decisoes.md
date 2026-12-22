@@ -7,25 +7,30 @@ número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001
 Próximo número livre: **DEC-545**. A DEC-544 é a do recado do Jean que responde à mensagem de antes (o `sql/291`); a DEC-543 é de um PR do dia. A DEC-541 é de um PR do dia. A DEC-542 é a do "Devolver o resultado" sem o "metadata". A DEC-540 é a da falha separada pelo nó e do texto conferido na hora de sair (o `sql/289`). A DEC-539 é a da conta sem WhatsApp de quem conversou (o `sql/288`). A DEC-538 é a da falha que não se repete (o `sql/287`); a DEC-537 é de um PR aberto. A DEC-536 é a dos alarmes por e-mail e WhatsApp (o `sql/285`). A DEC-532 é a do teste de abertura (o `sql/281`); a DEC-533 é a dos retornos em 1, 3 e 7 dias aos leads quentes (o `sql/282`). A DEC-530 é a da situação da clínica antes de toda iniciativa da RXSync (o `sql/279`). A DEC-524 é a do sem retorno a quem disse não (o `sql/273`). A DEC-534 é a do funil dos leads do site no resumo de sexta (o `sql/283`). A DEC-535 é a do aviso de prontidão a quem trava no teste (o `sql/284`). A DEC-526 é a das escaladas que fecham sozinhas (o `sql/275`). A DEC-525 é a da falha depois do envio (o `sql/274`). A DEC-531 é a dos textos aprovados para os leads quentes da RXSync (o `sql/280`); a DEC-532 a 534 são das partes seguintes (o `sql/281` a 283). A DEC-522 é a do que vai na hora e do que espera o resumo do dia (o `sql/271`). A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-529 é a do e-mail das caixas da AVX (o `sql/278`); a DEC-527 é a da promessa que vira pendência (o `sql/276`); a DEC-522 a 526, a 528 e a 530 são de PRs abertos em 22/12/2026. A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). A DEC-506 é a da conversa do site ligada ao contato, desligada (o `sql/255` e o `sql/269`); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503).
 
-## DEC-544 — O recado do Jean responde ao que a pessoa escreveu antes dele, e a IA não responde por cima
+## DEC-544 — O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima
 
 22/12/2026. Recomendação do orquestrador, a quem o Jean delegou os ajustes no mesmo dia; ele foi avisado. `sql/291`; trava 159;
-workflows 05, 21 e 22, sem mudar nenhum deles. O fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), "A abertura em balões". Teste:
-`testes/banco/291_recado_do_jean_responde.sql`. **Muda em parte a DEC-271** e segue a lógica da DEC-526.
+workflow 10 (só passa a hora da ordem). O fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), "A abertura em balões". Testes:
+`testes/banco/291_recado_do_jean_responde.sql` e `testes/n8n/recado_avulso.mjs`. **Muda em parte a DEC-271**.
 
 - **O que acontecia:** a DEC-271 pede que a fila chame a IA, depois do último balão, também para o que a pessoa escreveu pouco antes do
   primeiro. Fazia sentido na abertura, que não responde a ninguém; no recado do Jean, a IA podia responder por cima dele. O recado de um
   balão só tinha o mesmo problema, pelo 21: se o Jean escrevia enquanto ela esperava o silêncio ou pensava, saíam as duas respostas.
-- **A regra:** a mensagem que entrou antes de o recado ser escrito conta como respondida. O 21 não a responde, a resposta da IA que
-  ainda não começou a sair espera o recado e sai da fila quando ele sai, e o 05 não volta a ela.
-- **A hora que vale é a em que o recado foi escrito,** e não a do primeiro balão: o que chegou depois dela, o Jean não tinha visto, e
-  segue o caminho de sempre.
-- **O recado que não saiu, ou saiu só em parte,** devolve à IA a mensagem que chegou até 10 minutos antes dele, a janela da DEC-271.
+- **A regra:** o que a pessoa escreveu até onde o Jean tinha visto conta como respondido. O 21 não responde, a resposta da IA que ainda
+  não começou a sair espera o recado e sai da fila quando ele sai, e o 05 não volta a ela.
+- **Até onde o Jean tinha visto:** no WhatsApp, a hora da ordem, e não a do "pode", que pode vir 15 minutos depois. No Projeto, não há
+  essa hora: conta o que chegou até 2 minutos antes do recado. À mão pelo aparelho dela, tudo o que chegou antes: ele está na conversa.
+- **O que chegou no meio** (entre a ordem e o recado, ou nesses 2 minutos) vai à IA uma vez, 1 minuto ou mais depois de o recado ser
+  escrito e com ele já enviado: ela lê o recado como combinado (DEC-321) e completa o que faltou. A resposta que ela já tinha na fila,
+  escrita sem ler o recado, dá lugar a essa. O que chega depois do recado segue o caminho de sempre.
+- **O recado que não saiu, saiu só em parte ou ficou preso 2 horas na fila** devolve à IA a última mensagem da pessoa, se ninguém a
+  respondeu, também depois de 1 dia. Vale até 7 dias depois da mensagem, o prazo do lembrete (DEC-145): responder mais tarde seria
+  estranho. Com tudo parado (o número fora, o "parar tudo"), o recado só espera, como a IA, e sai na volta.
 - **O envio incerto não devolve:** o recado pode ter saído, e o Jean já é avisado para conferir (DEC-525).
-- **O que não conta como recado do Jean:** a correção que a Maria escreveu e a confirmação ou a recusa de um horário, como na DEC-526.
+- **A ordem do Jean para a IA responder** (o "libera", com ou sem orientação) passa, mesmo com um recado dele no meio.
+- **O que não conta como recado do Jean:** a correção que a Maria escreveu e a confirmação ou a recusa de um horário, a mesma regra da DEC-526.
 - **O que não muda:** a abertura com resposta automática (DEC-515), a mensagem que o Jean soltou e a resposta com as palavras dele.
-- **O custo aceito:** se a pessoa fez duas perguntas e o recado respondeu só uma, a IA não completa a outra. Quem escreve o recado
-  responde às duas, ou a pessoa pergunta de novo.
+- **O custo aceito:** se a pessoa fez duas perguntas que o Jean já tinha visto e o recado respondeu só uma, a IA não completa a outra.
 
 ## DEC-542 — O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa
 
