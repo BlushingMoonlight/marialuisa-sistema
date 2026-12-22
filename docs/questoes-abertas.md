@@ -15,19 +15,7 @@ Próximo número livre: **Q-196**.
 
 ## Em aberto
 
-### Q-150 — O texto do lembrete de indicação no check-in do 30º dia
-
-De: [`docs/fluxo/negocios.md`](fluxo/negocios.md), seção 3.14; DEC-397.
-
-O único papel da Maria nas indicações é um lembrete no check-in do 30º dia (DEC-397), mas o texto dele não existe no
-manual nem no conhecimento da RXSync (`maria/conhecimento.md` do `rxsync-sistema`), e a Maria não inventa. Falta o Jean
-dizer o texto (e o link de indicação que ele cita), que entra no conhecimento da RXSync por um PR de lá; só depois o
-`rxsync.indicacao` pode ser construído e ligado.
-
-**Sugestão:** um trecho curto no conhecimento da RXSync, usado só quando a clínica responde bem ao check-in, por
-exemplo: "Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel:
-quem indica ganha 1 mês grátis quando a indicada assina." (com o caminho do painel conferido na lista de caminhos da
-RXSync, e sem dizer "garante" nem prometer resultado).
+Nenhuma.
 
 ## Respondidas
 
@@ -180,6 +168,7 @@ RXSync, e sem dizer "garante" nem prometer resultado).
 - Q-147 → DEC-338 (o contato só com e-mail aparece no CRM, junta com a ficha depois e o resumo vira HMAC; construção em 14/12)
 - Q-148 → DEC-331 (a chave dos eventos da AVX é revogada depois que a ficha passar pelo endereço novo e os contatos antigos forem entregues; a do conhecimento fica)
 - Q-149 → DEC-395 (a tabela dos PRs que esperavam o ok do Jean sai no `sql/179`; o valor `ok_do_jean` das ordens saiu depois, no `sql/181`, DEC-398)
+- Q-150 → DEC-503 (o lembrete de indicação, em palavras dela, a partir dos fatos do conhecimento da RXSync; o texto de referência aprovado pelo Jean em 21/12/2026)
 - Q-151 → DEC-414 (um jeito só de dar uma falha como resolvida: o da Maria, que a RXSync já segue desde a `DEC-346` e a `DEC-349` de lá; nada muda na Maria)
 - Q-152 → DEC-406 (o que pede o "pode" quando a Maria só conversa: a tabela da seção 2.1 do `docs/fluxo/conversa.md`)
 - Q-153 → DEC-407 (o desfazer volta a última ordem direta, em até 24 horas, com o grupo do item contrário)
