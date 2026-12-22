@@ -2,10 +2,11 @@
 -- procurou depois dele, e quem já concluiu o cadastro não recebe o aviso do cadastro parado por outro número (DEC-513,
 -- trava 97).
 --
--- O que é: dois gatilhos (na ml.retomadas e na ml.api_eventos), a conferência deles e a ml.lead_do_site_no_crm.
+-- O que é: três gatilhos (um na ml.retomadas e dois na ml.api_eventos), a conferência deles, a ml.lead_do_site_no_crm,
+--   a coluna ja_em_conversa da ml.leads_novos e a ml.leads_para_avisar, que a leva ao 30.
 -- Quem usa: o 93 (a ml.api_trabalhar_eventos, pela ml.abrir_retomada e pela ml.api_evento_do_cliente), sem mudar
 --   nenhuma das duas: a conferência é um gatilho da ml.retomadas, na hora em que a vez nasceria.
--- Pode rodar de novo: sim (CREATE OR REPLACE e DROP TRIGGER IF EXISTS).
+-- Pode rodar de novo: sim (CREATE OR REPLACE, ADD COLUMN IF NOT EXISTS e DROP TRIGGER IF EXISTS).
 -- Apaga dado: não. Muda dado de produção: não; vale para a vez que nascer depois dele.
 --
 -- O porquê: a RXSync guarda o evento e reenvia por até 7 dias. Com o workflow 90 parado, o chat de um lead ficou na fila
@@ -39,6 +40,24 @@ $fn$;
 COMMENT ON FUNCTION ml.falou_depois_do_evento(bigint, text, timestamptz, boolean) IS 'A marca já falou com a pessoa (ou ela já escreveu) da hora do evento em diante, ou o Jean abriu uma missão com ela depois dele (DEC-513, trava 97).';
 REVOKE ALL ON FUNCTION ml.falou_depois_do_evento(bigint, text, timestamptz, boolean) FROM PUBLIC;
 
+-- A pessoa do contato já conversa com ela na marca (a ml.em_conversa_na_marca), por este número ou por outro número do
+-- mesmo cadastro na marca (o mesmo código ou o mesmo e-mail).
+CREATE OR REPLACE FUNCTION ml.em_conversa_no_cadastro(p_contato bigint, p_marca text)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM ml.contatos k JOIN ml.contatos x ON x.id = k.id OR x.ref_externa = k.ref_externa OR lower(x.email) = lower(k.email)
+      JOIN ml.missoes mi ON mi.id = x.missao_id
+    WHERE k.id = p_contato
+      AND (x.id = k.id OR ((x.marca = p_marca OR mi.negocio = p_marca OR x.negocio_interesse = p_marca)
+                           AND x.esquecido_em IS NULL AND x.apagado_em IS NULL))
+      AND ml.em_conversa_na_marca(p_marca, x.numero_hmac));
+$fn$;
+COMMENT ON FUNCTION ml.em_conversa_no_cadastro(bigint, text) IS 'A pessoa já conversa com ela na marca, por este número ou por outro do mesmo cadastro, com o mesmo código ou o mesmo e-mail (DEC-513, trava 97).';
+REVOKE ALL ON FUNCTION ml.em_conversa_no_cadastro(bigint, text) FROM PUBLIC;
+
 -- Antes de a vez nascer. RETURN NULL: nada é gravado, e quem chamou recebe o mesmo que na vez que já existia (a
 -- ml.abrir_retomada devolve vazio; a ml.api_evento_do_cliente, "caso_ja_aberto").
 CREATE OR REPLACE FUNCTION ml.vez_do_evento_atrasado()
@@ -51,9 +70,9 @@ BEGIN
   SELECT * INTO k FROM ml.contatos WHERE id = NEW.contato_id;
   IF NOT FOUND THEN RETURN NEW; END IF;
   -- O chat e a implantação parada: já houve conversa depois do evento; ou o evento chegou com mais de 1 hora de atraso, e
-  -- a pessoa já conversa com ela na marca (as outras entradas do site já olham isso, com atraso ou não, DEC-315).
+  -- a pessoa já conversa com ela na marca, também por outro número do mesmo cadastro (as outras entradas do site já olham isso, com atraso ou não, DEC-315).
   IF NEW.gatilho IN ('chat.iniciado', 'onboarding.parado')
-     AND NEW.evento_em < now() - interval '1 hour' AND ml.em_conversa_na_marca(NEW.marca, k.numero_hmac) THEN
+     AND NEW.evento_em < now() - interval '1 hour' AND ml.em_conversa_no_cadastro(k.id, NEW.marca) THEN
     RETURN NULL;
   END IF;
   IF NEW.gatilho IN ('chat.iniciado', 'onboarding.parado') AND ml.falou_depois_do_evento(k.id, NEW.marca, NEW.evento_em, NEW.gatilho = 'onboarding.parado') THEN
@@ -97,7 +116,7 @@ BEGIN
   WHERE k.numero_hmac = OLD.telefone_hmac AND o.marca = OLD.marca AND o.evento = 'chat.iniciado' ORDER BY o.id DESC LIMIT 1;
   v_quando := LEAST((OLD.corpo->>'ocorrido_em')::timestamptz, OLD.recebido_em);
   IF v_contato IS NULL OR NOT (ml.falou_depois_do_evento(v_contato, OLD.marca, v_quando, false)
-                               OR ml.em_conversa_na_marca(OLD.marca, OLD.telefone_hmac)) THEN RETURN NEW; END IF;
+                               OR ml.em_conversa_no_cadastro(v_contato, OLD.marca)) THEN RETURN NEW; END IF;
   NEW.motivo := 'ja_em_conversa';
   IF v_pessoa IS NOT NULL AND jsonb_typeof(OLD.corpo->'dados') = 'object' THEN
     PERFORM ml.anotar_nota(v_pessoa, 'ela', 'No chat do site: ' || ml.texto_curto(ml.frase_limpa(OLD.corpo->'dados'->>'duvida', 1000), 100));
@@ -128,7 +147,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.api_eventos e ON e.telefone_hmac = k.numero_hmac
              WHERE k.id = NEW.contato_id AND e.marca = NEW.marca AND e.tipo = NEW.evento AND e.estado = 'a_trabalhar'
                AND LEAST((e.corpo->>'ocorrido_em')::timestamptz, e.recebido_em) < now() - interval '1 hour'
-               AND ml.em_conversa_na_marca(NEW.marca, k.numero_hmac)) THEN
+               AND ml.em_conversa_no_cadastro(k.id, NEW.marca)) THEN
     RETURN NEW;
   END IF;
   IF NEW.evento IN ('chat.iniciado', 'formulario.enviado', 'ficha.iniciada', 'mini_teste.concluido') THEN
@@ -146,3 +165,123 @@ BEGIN
   RETURN NEW;
 END
 $fn$;
+
+-- O aviso do lead novo diz a verdade (DEC-513): o ela_chama vem do recebimento, antes de o 93 ver que a pessoa já está em
+-- conversa. Quando o evento é trabalhado e nenhuma vez nasce por isso, o lead leva a marca, e o 30 diz que ela não manda
+-- outra abertura. O evento seguinte da mesma pessoa, que abre a vez, tira a marca. A implantação parada não é lead.
+ALTER TABLE ml.leads_novos ADD COLUMN IF NOT EXISTS ja_em_conversa boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN ml.leads_novos.ja_em_conversa IS 'A pessoa já está em conversa com ela, e o evento não abriu outra (DEC-513): o aviso ao Jean diz isso.';
+
+CREATE OR REPLACE FUNCTION ml.lead_ja_em_conversa()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_contato bigint; v_ja boolean := false;
+BEGIN
+  IF ml.entrada_do_lead(OLD.marca, OLD.tipo) IS NULL OR OLD.telefone_hmac IS NULL THEN RETURN NULL; END IF;
+  IF NEW.motivo IN ('pessoa_registrada', 'ja_em_conversa') AND NOT EXISTS (
+      SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+      WHERE x.numero_hmac = OLD.telefone_hmac AND r.marca = OLD.marca AND r.estado IN ('esperando', 'ativa') AND NOT ml.caso_de_cliente(r.gatilho)) THEN
+    SELECT k.id INTO v_contato FROM ml.contatos k JOIN ml.origens_do_contato o ON o.contato_id = k.id
+    WHERE k.numero_hmac = OLD.telefone_hmac AND o.marca = OLD.marca AND o.evento = OLD.tipo ORDER BY o.id DESC LIMIT 1;
+    v_ja := COALESCE(ml.em_conversa_no_cadastro(v_contato, OLD.marca)
+      OR ml.falou_depois_do_evento(v_contato, OLD.marca, LEAST((OLD.corpo->>'ocorrido_em')::timestamptz, OLD.recebido_em), false), false);
+  END IF;
+  UPDATE ml.leads_novos SET ja_em_conversa = v_ja
+  WHERE chave = ml.chave_do_lead(OLD.marca, OLD.telefone_hmac) AND avisado_em IS NULL AND ja_em_conversa <> v_ja;
+  RETURN NULL;
+EXCEPTION WHEN others THEN
+  RAISE WARNING 'lead em conversa sem marca: %', SQLSTATE;
+  RETURN NULL;
+END
+$fn$;
+COMMENT ON FUNCTION ml.lead_ja_em_conversa() IS 'Gatilho da ml.api_eventos: o lead cujo evento não abriu vez, porque a pessoa já está em conversa, leva a marca para o aviso ao Jean (DEC-513, travas 91 e 97).';
+REVOKE ALL ON FUNCTION ml.lead_ja_em_conversa() FROM PUBLIC;
+DROP TRIGGER IF EXISTS lead_ja_em_conversa ON ml.api_eventos;
+CREATE TRIGGER lead_ja_em_conversa AFTER UPDATE OF estado ON ml.api_eventos
+  FOR EACH ROW WHEN (OLD.estado = 'a_trabalhar' AND NEW.estado = 'trabalhado') EXECUTE FUNCTION ml.lead_ja_em_conversa();
+
+-- A do sql/095, com o ja_em_conversa em cada lead e à parte no resumo.
+CREATE OR REPLACE FUNCTION ml.leads_para_avisar()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE l ml.leads_novos; g record; v jsonb := '[]'; v_vez jsonb;
+BEGIN
+  -- Uma rodada por vez: duas rodadas do 93 juntas mandariam o mesmo resumo duas vezes.
+  PERFORM pg_advisory_xact_lock(hashtext('leads_para_avisar'));
+  DELETE FROM ml.leads_novos WHERE recebido_em < now() - interval '30 days';
+  -- O evento que chegou depois de o 93 trabalhar os eventos desta rodada: a mesma conferência, pelo número (DEC-513). O chat
+  -- de agora segue com a resposta. Um erro aqui nunca segura o aviso.
+  BEGIN
+    UPDATE ml.leads_novos n SET ja_em_conversa = true
+    FROM ml.api_eventos e
+    WHERE n.avisado_em IS NULL AND n.ela_chama AND NOT n.ja_em_conversa AND e.estado = 'a_trabalhar' AND e.marca = n.marca
+      AND e.telefone_hmac IS NOT NULL AND ml.entrada_do_lead(e.marca, e.tipo) IS NOT NULL
+      AND ml.chave_do_lead(e.marca, e.telefone_hmac) = n.chave AND ml.em_conversa_na_marca(e.marca, e.telefone_hmac)
+      AND (e.tipo <> 'chat.iniciado' OR LEAST((e.corpo->>'ocorrido_em')::timestamptz, e.recebido_em) < now() - interval '1 hour');
+  EXCEPTION WHEN others THEN
+    RAISE WARNING 'lead em conversa sem conferir: %', SQLSTATE;
+  END;
+  FOR l IN SELECT * FROM ml.leads_novos WHERE avisado_em IS NULL AND (reservado_em IS NULL OR reservado_em < now() - interval '10 minutes')
+           ORDER BY id LIMIT 500 FOR UPDATE SKIP LOCKED LOOP
+    -- O lead do resumo vai com o grupo (parte 3).
+    CONTINUE WHEN l.resumo_de IS NOT NULL;
+    IF l.tentativas >= 5 THEN
+      UPDATE ml.leads_novos SET avisado_em = now(), nome = NULL, final = NULL, empresa = NULL, origem = NULL, frase = NULL WHERE id = l.id;
+      CONTINUE;
+    END IF;
+    -- Passou do teto: vai no resumo (parte 2).
+    CONTINUE WHEN ml.lead_passou_do_teto(l.id);
+    -- A vez da entrada aberta da mesma pessoa e marca fica presa ao lead que avisa sozinho: o aviso do começo dela não
+    -- sai de novo (DEC-285). O lead do resumo não leva vez (o resumo não diz quem é), e o começo dela avisa como antes.
+    IF l.retomada_id IS NULL THEN
+      l.retomada_id := ml.vez_do_lead(l.marca, l.chave);
+      IF l.retomada_id IS NOT NULL THEN UPDATE ml.leads_novos SET retomada_id = l.retomada_id WHERE id = l.id; END IF;
+    END IF;
+    UPDATE ml.leads_novos SET reservado_em = now(), tentativas = tentativas + 1 WHERE id = l.id;
+    v_vez := CASE WHEN l.retomada_id IS NOT NULL THEN ml.vez_no_lead(l.retomada_id) END;
+    v := v || jsonb_build_array(jsonb_build_object('evento', 'lead_novo', 'lead_id', l.id, 'detalhe', jsonb_strip_nulls(jsonb_build_object(
+      'marca', CASE l.marca WHEN 'rxsync' THEN 'RXSync' ELSE 'AVX' END, 'entrada', l.entrada, 'nome', l.nome, 'final', l.final,
+      'empresa', l.empresa, 'origem', l.origem, 'frase', l.frase, 'ela_chama', l.ela_chama OR v_vez IS NOT NULL, 'vez', v_vez,
+      -- Ela não manda outra abertura a quem já está em conversa (DEC-513): o 30 diz isso, no lugar do "já vou falar".
+      'ja_em_conversa', CASE WHEN l.ela_chama AND l.ja_em_conversa AND v_vez IS NULL THEN true END))::text));
+  END LOOP;
+  -- O resumo novo: os que passaram do teto e ainda não estão num resumo, um grupo por marca, se a marca não teve resumo
+  -- na última hora. O primeiro lead do grupo é o número do resumo.
+  FOR g IN
+    SELECT x.marca, array_agg(x.id ORDER BY x.id) AS ids FROM ml.leads_novos x
+    WHERE x.avisado_em IS NULL AND x.resumo_de IS NULL AND x.tentativas < 5 AND ml.lead_passou_do_teto(x.id)
+      AND NOT EXISTS (SELECT 1 FROM ml.leads_novos y WHERE y.marca = x.marca AND y.resumido_em > now() - interval '1 hour')
+    GROUP BY x.marca
+  LOOP
+    UPDATE ml.leads_novos SET resumo_de = g.ids[1], resumido_em = now() WHERE id = ANY (g.ids);
+  END LOOP;
+  -- Os resumos a mandar: o grupo sem reserva (ou com a reserva vencida, o 30 falhou), até 5 tentativas.
+  FOR g IN
+    SELECT x.resumo_de AS id, min(x.marca) AS marca, count(*)::int AS n, count(*) FILTER (WHERE x.ela_chama AND NOT x.ja_em_conversa)::int AS chama,
+           count(*) FILTER (WHERE x.ela_chama AND x.ja_em_conversa)::int AS em_conversa,
+           max(x.tentativas) AS tentativas
+    FROM ml.leads_novos x
+    WHERE x.avisado_em IS NULL AND x.resumo_de IS NOT NULL
+    GROUP BY x.resumo_de
+    HAVING bool_and(x.reservado_em IS NULL OR x.reservado_em < now() - interval '10 minutes')
+    ORDER BY x.resumo_de
+  LOOP
+    IF g.tentativas >= 5 THEN
+      UPDATE ml.leads_novos SET avisado_em = now(), nome = NULL, final = NULL, empresa = NULL, origem = NULL, frase = NULL WHERE resumo_de = g.id;
+      CONTINUE;
+    END IF;
+    UPDATE ml.leads_novos SET reservado_em = now(), tentativas = tentativas + 1 WHERE resumo_de = g.id AND avisado_em IS NULL;
+    v := v || jsonb_build_array(jsonb_build_object('evento', 'lead_novo', 'lead_id', g.id, 'detalhe', jsonb_build_object(
+      'resumo', true, 'marca', CASE g.marca WHEN 'rxsync' THEN 'RXSync' ELSE 'AVX' END, 'n', g.n, 'chama', g.chama, 'em_conversa', g.em_conversa,
+      'entradas', (SELECT jsonb_object_agg(e.entrada, e.n) FROM (SELECT x.entrada, count(*)::int AS n FROM ml.leads_novos x
+                   WHERE x.resumo_de = g.id AND x.avisado_em IS NULL GROUP BY x.entrada) e))::text));
+  END LOOP;
+  RETURN v;
+END
+$fn$;
+COMMENT ON FUNCTION ml.leads_para_avisar() IS 'Workflow 93: os leads novos para o aviso ao Jean pelo 30, na hora (DEC-272, trava 91), reservados por 10 minutos; até 10 por marca na hora um por um, com a vez da entrada aberta da mesma pessoa (DEC-285); o resto num resumo por marca, um por hora (DEC-285); os dados da pessoa só saem na confirmação (ml.leads_avisados); quem já está em conversa vai com o ja_em_conversa, e no resumo conta à parte (DEC-513).';
+REVOKE ALL ON FUNCTION ml.leads_para_avisar() FROM PUBLIC;

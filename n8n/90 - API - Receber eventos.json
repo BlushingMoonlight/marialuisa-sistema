@@ -59,7 +59,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;",
+        "query": "SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;",
         "options": {
           "queryReplacement": "={{ [ $json.telefone ] }}"
         }
@@ -95,7 +95,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT ml.api_receber_evento($1, NULLIF($2, '')::jsonb, NULLIF($3, '')::integer, $4) AS r;",
+        "query": "SELECT ml.api_receber_evento($1, NULLIF($2::text, '')::jsonb, NULLIF($3::text, '')::integer, $4) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.chave_hash, $json.corpo, $json.tamanho, $json.telefone_hmac ] }}"
         }

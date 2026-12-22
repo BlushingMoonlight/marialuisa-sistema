@@ -31,11 +31,11 @@ caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guar
 
 caso('a regra fica no banco: cada porta chama só a sua função', () => {
   const consultas = w => w.nodes.filter(x => x.type === 'n8n-nodes-base.postgres' && x.name !== 'Anotar que rodou bem').map(x => x.parameters.query);
-  assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_receber_evento($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer, $4) AS r;']);
-  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer) AS r;']);
-  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1, '')) AS numero;", 'SELECT ml.api_consultar($1, NULLIF($2, \'\')::jsonb, NULLIF($3, \'\')::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_receber_evento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;']);
+  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_consultar($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
   assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT t.r, ml.mesma_pessoa_do_site() AS mp FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;', 'SELECT ml.leads_para_avisar() AS l;',
-    'SELECT ml.leads_avisados(NULLIF($1, \'\')::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
+    'SELECT ml.leads_avisados(NULLIF($1::text, \'\')::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
     'SELECT ml.respostas_para_avisar() AS r;', 'SELECT ml.escaladas_para_lembrar() AS r, ml.esperas_das_retidas() AS esperas;']);
   // O "Separar os avisos" só deixa passar o pedido de orçamento (DEC-267) e a mesma pessoa da ficha do site (DEC-452).
   const separar = j => new Function('$input', no(w93, 'Separar os avisos').parameters.jsCode)({ first: () => ({ json: j }) }).map(x => x.json.evento);
@@ -78,7 +78,7 @@ caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () =
 
 caso('o 81: no MCP, só a ação e o nome, e a regra no banco', () => {
   assert.equal(w81.settings.availableInMCP, true);
-  assert.equal(no(w81, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point(NULLIF($1, \'\')::jsonb) AS r;');
+  assert.equal(no(w81, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point(NULLIF($1::text, \'\')::jsonb) AS r;');
   const r = rodar(w81, 'Preparar o pedido', { body: { acao: ' ligar ', nome: 'teste.eventos', marca: 'avx', ligado: true } })[0].json;
   assert.deepEqual(JSON.parse(r.pedido), { acao: 'ligar', nome: 'teste.eventos' });
 });

@@ -188,7 +188,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O número da Issue no pedido e no registro técnico (DEC-291).\nSELECT ml.melhoria_criada(NULLIF($1, '')::bigint, NULLIF($2, '')::integer) AS r;",
+        "query": "-- O número da Issue no pedido e no registro técnico (DEC-291).\nSELECT ml.melhoria_criada(NULLIF($1::text, '')::bigint, NULLIF($2::text, '')::integer) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.id, $json.issue ] }}"
         }
@@ -273,7 +273,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O comentário com a contagem nova saiu (DEC-291).\nSELECT ml.melhoria_comentada(NULLIF($1, '')::bigint) AS r;",
+        "query": "-- O comentário com a contagem nova saiu (DEC-291).\nSELECT ml.melhoria_comentada(NULLIF($1::text, '')::bigint) AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.id ] }}"
         }

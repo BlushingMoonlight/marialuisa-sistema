@@ -160,4 +160,76 @@ BEGIN
     ASSERT (SELECT estado FROM ml.mensagens WHERE id = x.id) = 'na_fila', 'a mensagem saiu da fila: ' || (SELECT motivo FROM ml.mensagens WHERE id = x.id);
   END LOOP;
 END $t$;
+-- 7. O aviso do lead ao Jean diz a verdade: a chave ja_em_conversa vai ao 30 só quando nenhuma abertura sai.
+CREATE FUNCTION pg_temp.avisos() RETURNS jsonb LANGUAGE sql AS $f$
+  SELECT COALESCE(jsonb_object_agg(CASE WHEN d ? 'resumo' THEN 'resumo' ELSE d->>'nome' END, d), '{}')
+  FROM (SELECT (x->>'detalhe')::jsonb AS d FROM jsonb_array_elements(ml.leads_para_avisar()) x) y $f$;
+CREATE FUNCTION pg_temp.recebe(p_n int, p_tipo text, p_quando interval, p_sufixo text, p_nome text) RETURNS void LANGUAGE plpgsql AS $f$
+DECLARE r jsonb;
+BEGIN
+  r := ml.api_receber_evento(encode(sha256(convert_to('chave-inventada-do-rxsync-262', 'UTF8')), 'hex'),
+    jsonb_build_object('versao', 1, 'evento_id', '5c7e1c2a-9d1f-4c55-8c1e-' || lpad(p_n::text, 12, '0'), 'tipo', p_tipo,
+      'ocorrido_em', to_char((now() - p_quando) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+      'pessoa', jsonb_build_object('nome', p_nome, 'telefone', '5548988' || '262' || p_sufixo),
+      'origem', '{"canal": "chat"}'::jsonb, 'consentimento', '{"whatsapp": true}'::jsonb), 500,
+    encode(sha256(convert_to('evento262' || p_sufixo, 'UTF8')), 'hex'));
+  ASSERT r->>'codigo' = '202', 'o evento não entrou: ' || r::text;
+END $f$;
+DO $t$
+DECLARE a jsonb; k bigint; k2 bigint; i int;
+BEGIN
+  DELETE FROM ml.leads_novos; DELETE FROM ml.api_eventos;  -- só os dados inventados deste teste
+  k := pg_temp.missao('201', 'Alfa Inventada');
+  PERFORM pg_temp.manda(40, 'chat.iniciado', '17 hours', '201', 'Alfa', 'CHAT-26240', NULL);
+  k := pg_temp.missao('202', 'Beta Inventada');
+  PERFORM pg_temp.manda(41, 'mini_teste.concluido', '11 hours', '202', 'Beta', 'MT-26241', NULL);
+  PERFORM pg_temp.manda(42, 'chat.iniciado', '17 hours', '203', 'Gama', 'CHAT-26242', NULL);
+  PERFORM pg_temp.manda(43, 'mini_teste.concluido', '1 minute', '204', 'Delta', 'MT-26243', NULL);
+  -- O chat atrasado de quem está em conversa e, antes do aviso, o chat de agora, que tem a resposta: a marca sai.
+  k := pg_temp.missao('205', 'Épsilon Inventada');
+  UPDATE ml.missoes SET criada_em = now() - interval '2 days' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
+  UPDATE ml.mensagens SET estado = 'enviada', criada_em = now() - interval '2 days', enviada_em = now() - interval '2 days' WHERE contato_id = k;
+  PERFORM pg_temp.manda(44, 'chat.iniciado', '17 hours', '205', 'Épsilon', 'CHAT-26244', NULL);
+  ASSERT (SELECT ja_em_conversa FROM ml.leads_novos WHERE nome = 'Épsilon'), 'o lead em conversa ficou sem a marca';
+  PERFORM pg_temp.manda(45, 'chat.iniciado', '1 minute', '205', 'Épsilon', 'CHAT-26245', NULL);
+  -- A implantação parada não é lead: sem vez e sem aviso nenhum.
+  k := pg_temp.missao('206', 'Zeta Inventada');
+  PERFORM pg_temp.manda(46, 'onboarding.parado', '19 hours', '206', 'Zeta', 'CLI-26246', NULL);
+  ASSERT pg_temp.vezes('206') = 0 AND NOT EXISTS (SELECT 1 FROM ml.leads_novos WHERE nome = 'Zeta'), 'a implantação parada virou aviso de lead';
+  -- O evento que chegou depois da rodada dos eventos: o aviso sai antes de ele ser trabalhado, e já diz a verdade.
+  k := pg_temp.missao('207', 'Eta Inventada');
+  PERFORM pg_temp.recebe(47, 'chat.iniciado', '17 hours', '207', 'Eta');
+  k := pg_temp.missao('208', 'Teta Inventada');
+  PERFORM pg_temp.recebe(48, 'chat.iniciado', '1 minute', '208', 'Teta');
+  a := pg_temp.avisos();
+  ASSERT (SELECT count(*) FROM jsonb_object_keys(a)) = 7, 'os avisos: ' || a::text;
+  ASSERT (SELECT bool_and((a->n->>'ela_chama')::boolean) FROM unnest(ARRAY['Alfa', 'Beta', 'Gama', 'Delta', 'Épsilon', 'Eta', 'Teta']) n), 'o ela_chama mudou: ' || a::text;
+  ASSERT (SELECT bool_and((a->n->>'ja_em_conversa')::boolean IS TRUE) FROM unnest(ARRAY['Alfa', 'Beta', 'Eta']) n), 'faltou o ja_em_conversa: ' || a::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM unnest(ARRAY['Gama', 'Delta', 'Épsilon', 'Teta']) n WHERE a->n ? 'ja_em_conversa'), 'o ja_em_conversa em quem ela chama: ' || a::text;
+  ASSERT a->'Delta' ? 'vez', 'a vez saiu do aviso: ' || a::text;
+
+  -- O resumo de muitos leads: quem já está em conversa sai do "chama" e conta à parte.
+  DELETE FROM ml.leads_novos; DELETE FROM ml.api_eventos;
+  FOR i IN 301..310 LOOP PERFORM pg_temp.recebe(i, 'chat.iniciado', '1 minute', i::text, 'Lead'); END LOOP;
+  k := pg_temp.missao('311', 'Iota Inventada');
+  PERFORM pg_temp.manda(311, 'chat.iniciado', '17 hours', '311', 'Iota', 'CHAT-26311', NULL);
+  PERFORM pg_temp.manda(312, 'chat.iniciado', '1 minute', '312', 'Capa', 'CHAT-26312', NULL);
+  a := pg_temp.avisos()->'resumo';
+  ASSERT (a->>'n')::int = 2 AND (a->>'chama')::int = 1 AND (a->>'em_conversa')::int = 1, 'o resumo: ' || COALESCE(a::text, 'nada');
+
+  -- 8. Mais de 1 hora de atraso e a conversa (de antes do evento) por outro número do mesmo cadastro: nada abre. O chat de
+  -- agora e o de outro cadastro seguem.
+  k := pg_temp.missao('401', 'Lambda Inventada'); k2 := pg_temp.missao('404', 'Mi Inventada');
+  UPDATE ml.missoes SET criada_em = now() - interval '2 days' WHERE id IN (SELECT missao_id FROM ml.contatos WHERE id IN (k, k2));
+  UPDATE ml.mensagens SET estado = 'enviada', criada_em = now() - interval '2 days', enviada_em = now() - interval '2 days' WHERE contato_id IN (k, k2);
+  UPDATE ml.contatos SET email = 'lambda262@exemplo.com' WHERE id = k;
+  UPDATE ml.contatos SET ref_externa = 'CLI-26404' WHERE id = k2;
+  ASSERT pg_temp.manda(401, 'chat.iniciado', '17 hours', '402', 'Outra', 'CHAT-26401', 'Lambda262@exemplo.com') = 'ja_em_conversa', 'o motivo do outro número';
+  PERFORM pg_temp.manda(402, 'onboarding.parado', '19 hours', '405', 'Outra Pessoa', 'CLI-26404', NULL);
+  ASSERT pg_temp.vezes('402') + pg_temp.vezes('405') = 0, 'o evento atrasado abriu para o outro número do mesmo cadastro';
+  ASSERT (SELECT bool_and(ja_em_conversa) FROM ml.leads_novos WHERE nome = 'Outra'), 'o aviso do outro número diria que ela vai falar';
+  PERFORM pg_temp.manda(403, 'chat.iniciado', '17 hours', '406', 'Livre', 'CHAT-26403', 'livre262@exemplo.com');
+  PERFORM pg_temp.manda(404, 'chat.iniciado', '1 minute', '402', 'Outra', 'CHAT-26405', 'lambda262@exemplo.com');
+  ASSERT pg_temp.vezes('406') = 1 AND pg_temp.vezes('402') = 1, 'o chat de outro cadastro ou o de agora ficou sem resposta';
+END $t$;
 ROLLBACK;

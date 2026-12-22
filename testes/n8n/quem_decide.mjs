@@ -32,7 +32,7 @@ caso('a IA marca a indicação só na prospecção', () => {
 });
 caso('a "Gravar a resposta" chama a ml.registrar_indicacao, com os valores', () => {
   const g = no(w21, 'Gravar a resposta').parameters;
-  assert.match(g.query, /ml\.registrar_indicacao\(\$2::bigint, NULLIF\(\$26, ''\), NULLIF\(\$27, ''\), NULLIF\(\$28, ''\), NULLIF\(\$29, ''\), \$30, \$31\)/);
+  assert.match(g.query, /ml\.registrar_indicacao\(\$2::bigint, NULLIF\(\$26::text, ''\), NULLIF\(\$27::text, ''\), NULLIF\(\$28::text, ''\), NULLIF\(\$29::text, ''\), \$30, \$31\)/);
   const valores = new Function('$', '$json', 'return ' + g.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(
     () => mk({ mensagem_id: '1', contato_id: '2', reservar: '' }), { r: { indicou_nome: 'Fulana', indicou_mensagem: 'Oi' }, ind: { normalizado: '5547', hmac: 'h' } });
   assert.equal(valores.length, 39); assert.deepEqual(valores.slice(25, 31), ['Fulana', '', '5547', 'h', '', 'Oi']);

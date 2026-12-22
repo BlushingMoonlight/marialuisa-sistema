@@ -56,7 +56,7 @@ caso('o 54: pelo 17, sempre "apagar" com os campos; pelo Projeto, "ver" ou "apag
   assert.equal(JSON.parse(rodar(js, () => null, mk({ body: { acao: 'apagar', contato_id: '12', final: 'final 98765-0701' } }))[0].json.campos).final, '0701');
   assert.ok(!('codigo' in p));
   const q = no(w54, 'Ver ou apagar').parameters.query;
-  assert.match(q, /ml\.conferir_esquecer\(NULLIF\(\$2, ''\)::jsonb\)/); assert.match(q, /ml\.esquecer\(NULLIF\(\$2, ''\)::jsonb\)/); assert.ok(!/pedir_esquecer|pelo_codigo/.test(q));
+  assert.match(q, /ml\.conferir_esquecer\(NULLIF\(\$2::text, ''\)::jsonb\)/); assert.match(q, /ml\.esquecer\(NULLIF\(\$2::text, ''\)::jsonb\)/); assert.ok(!/pedir_esquecer|pelo_codigo/.test(q));
 });
 caso('o 54: só o "apagar" do Projeto avisa o Jean, com o "esquecido"', () => {
   const se = no(w54, 'Avisar o Jean?').parameters.conditions.conditions[0].leftValue;
@@ -85,7 +85,7 @@ caso('o lote: o 10 manda o número ao 30, e o aviso diz o número', () => {
 caso('o lote: o 11 recebe o número', () => {
   const p = rodar(no(w11, 'Preparar o pedido').parameters.jsCode, () => null, mk({ body: { lote_id: '41', decisao: 'Aprovar', codigo: 'ABC123' } }))[0].json;
   assert.deepEqual(p, { lote_id: '41', decisao: 'aprovar' });
-  assert.match(no(w11, 'Aprovar ou recusar').parameters.query, /ml\.aprovar_lote\(NULLIF\(\$1, ''\)::bigint, \$2\)/);
+  assert.match(no(w11, 'Aprovar ou recusar').parameters.query, /ml\.aprovar_lote\(NULLIF\(\$1::text, ''\)::bigint, \$2\)/);
 });
 caso('o lote pelo WhatsApp: só o lote que espera; o "pode" diz o número e a missão', () => {
   const entender = (campos, ins) => rodar(no(w17, 'Entender a ordem').parameters.jsCode, nome => ({ 'Ler as instruções': ins, 'Ler a ordem': mk({ texto: 'aprova o lote' }) })[nome],

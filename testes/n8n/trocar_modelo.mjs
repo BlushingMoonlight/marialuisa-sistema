@@ -20,7 +20,7 @@ caso('o 79: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.equal(w79.settings.availableInMCP, true);
   assert.deepEqual(liga(w79, 'Receber o comando'), ['Preparar o pedido']);
   assert.deepEqual(liga(w79, 'Preparar o pedido'), ['Rodar o comando']);
-  assert.match(no(w79, 'Rodar o comando').parameters.query, /^SELECT ml\.trocar_modelo\(NULLIF\(\$1, ''\)::jsonb\) AS r;$/);
+  assert.match(no(w79, 'Rodar o comando').parameters.query, /^SELECT ml\.trocar_modelo\(NULLIF\(\$1::text, ''\)::jsonb\) AS r;$/);
   const pedir = b => JSON.parse(rodar(w79, 'Preparar o pedido', {}, mk({ body: b }))[0].json.pedido);
   assert.deepEqual(pedir({ papel: 'supervisora', empresa: 'anthropic', modelo: 'claude-haiku-5-5', extra: 'sai', mudou_por: 'sai' }),
     { papel: 'supervisora', empresa: 'anthropic', modelo: 'claude-haiku-5-5' });
@@ -43,7 +43,7 @@ caso('o 80: a cada 5 minutos, fora do MCP, testa pelo 06 com a troca e só o ban
   assert.equal(p.parameters.workflowId.value, 'nome:06 - Sistema - Perguntar à IA');
   assert.equal(p.parameters.workflowInputs.value.troca, '={{ $json.troca }}');
   assert.equal(p.onError, 'continueRegularOutput');
-  assert.match(no(w80, 'Fechar a troca').parameters.query, /ml\.fechar_troca\(NULLIF\(\$1, ''\)::bigint, NULLIF\(\$2, ''\)::jsonb, NULLIF\(\$3, ''\)\)/);
+  assert.match(no(w80, 'Fechar a troca').parameters.query, /ml\.fechar_troca\(NULLIF\(\$1::text, ''\)::bigint, NULLIF\(\$2::text, ''\)::jsonb, NULLIF\(\$3::text, ''\)\)/);
   assert.equal(no(w80, 'Avisar o Jean (30)').parameters.workflowInputs.value.evento, "={{ 'troca_modelo' }}");
   assert.doesNotMatch(JSON.stringify(w80), /ml\.modelos|UPDATE|22 - Conversas|evolution|Evolution/);
 });
@@ -51,7 +51,7 @@ caso('o 06: o modelo em teste só com a troca, e a resposta diz o modelo que res
   const t = no(w06, 'Receber o pedido').parameters.workflowInputs.values.map(v => v.name);
   assert.ok(t.includes('troca'));
   const r = no(w06, 'Ler a reserva').parameters;
-  assert.match(r.query, /COALESCE\(ml\.modelo_da_troca\(NULLIF\(\$2, ''\)::bigint, \$1\), ml\.modelo_do_papel\(\$1\)\)/);
+  assert.match(r.query, /COALESCE\(ml\.modelo_da_troca\(NULLIF\(\$2::text, ''\)::bigint, \$1\), ml\.modelo_do_papel\(\$1\)\)/);
   const repl = e => new Function('$', 'return ' + r.options.queryReplacement.replace(/^=\{\{/, '').replace(/\}\}$/, ''))(() => mk(e));
   assert.deepEqual(repl({ papel: 'revisora', troca: '12' }), ['revisora', '12']);
   assert.deepEqual(repl({ papel: 'x', troca: "1; DROP" }), ['maria', '']);
