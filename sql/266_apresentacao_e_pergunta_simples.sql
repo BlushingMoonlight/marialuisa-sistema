@@ -59,8 +59,9 @@ LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT x.t ~* ('(\msou|\maqui\s+(é|É|eh|fala)|\m(você|voce|vc)\s+(está|tá|ta|esta)\s+(falando|conversando)\s+com)\s+((a|o|uma|um|só|so|sim|mesmo|apenas|na verdade)\s*,?\s+)*' || c.termo)
-      OR x.t ~* ('\mn[aã]o\s*,?\s+(é|É|eh|sou|tem|há|somos)\s+((uma?|nenhuma?)\s+)?(pessoa|human[oa]|gente|ser\s+humano)\M')
-      OR x.t ~* ('\m(atendimento|conversa|resposta|mensagem)\s+(aqui\s+)?(é|É|eh)\s+(feit[oa]\s+|escrit[oa]\s+)?(autom[aá]tic|virtual|por\s+(uma?\s+)?' || c.termo || ')')
+      OR x.t ~* ('\mn[aã]o\s*,?\s+(é|É|eh|sou)\s+((uma?|nenhuma?)\s+)?(pessoa|human[oa]|gente|ser\s+humano)\M')
+      OR x.t ~* ('\mn[aã]o\s+(tem|há)\s+((uma?|nenhuma?)\s+)?(pessoa|human[oa]|gente)\s+(aqui|por\s+aqui|do\s+outro\s+lado|respondendo)\M')
+      OR x.t ~* ('\m(est[ae]|ess[ae])\s+(atendimento|conversa|resposta|mensagem)\s+(aqui\s+)?(é|É|eh)\s+(feit[oa]\s+|escrit[oa]\s+)?(autom[aá]tic|virtual|por\s+(uma?\s+)?' || c.termo || ')')
       OR x.t ~* (E'\uE001' || '\s*(,|e|ou)?\s*((uma?|a|o)\s+)?' || c.termo)
       OR (strpos(x.t, E'\uE001') > 0 AND x.t ~* '^\s*(oi\s*[,!.]?\s*)?(sim|n[aã]o|isso|exat[oa]|exatamente|na\s+verdade|claro|pois\s+é)(?![[:alnum:]])')
   FROM (SELECT ml.marcar_apresentacao(p_texto) AS t) x,
@@ -124,6 +125,7 @@ AS $fn$
                AND s ~ '^ ((oi|ola|bom dia|boa tarde|boa noite) )?(a gente|nos|a clinica|o consultorio|aqui)( aqui)?( ja)? (tem|temos|usa|usamos|usava) (um |uma |o |a )?(robo|bot|chatbot|assistente virtual|secretaria virtual|atendente virtual|ia|sistema automatico)( [a-z ]*)?$')
           AND (s ~ ' (robos?|robozinh[oa]|bots?|chatbots?|chatgpt|gpt|humanos?|humanas?|computador|maquina|automatic[oa]s?|automatizad[oa]s?|automacao|inteligencia artificial|artificial|virtual|virtuais|gravacao|gravad[oa]) '
                OR s ~ ' (uma pessoa|pessoa (ou|mesmo|real|fisica|de verdade|que (fala|responde|escreve|ta|esta))|pessoas (reais|de verdade|respondendo)|(com|e|eh|tem) (uma )?pessoa|alguem (ai|de verdade|real|respondendo|mesmo)|(e|eh|tem|sao|com) gente|gente (ai|mesmo|de verdade|respondendo|real)|de carne e osso|(voce|vc|tu) (existe|e real|eh real|e de verdade|eh de verdade)|(voce|vc|tu) (e|eh) (um |uma )?(programa|sistema|aplicativo|app)) '
+               OR s ~ ' (ou (e |eh )?(um |uma |o |a )?(sistema|programa|app|aplicativo)|(e|eh) (um |o )?(sistema|programa) $|(pre )?programad[oa]s?|(resposta|respostas|mensagem|mensagens|texto|textos) (pront[oa]s?|padrao|copiad[oa]s?)|copia e cola|(voce|vc|tu) mesm[oa]|viv[oa]|(moca|moco|mulher|homem|menina|menino|rapaz|atendente|secretaria|funcionaria|alguem) (real|mesmo|de verdade)) '
                OR s ~ ' (e|eh|por|uma|um|com|de|da|sua|alguma|ou|voce|vc|tu|usa|usam|a) ia '
                OR COALESCE(p_texto, '') ~ '\mI\.?A\M'))
   FROM (SELECT ' ' || btrim(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9]+', ' ', 'g')) || ' ' AS s) x;
@@ -243,7 +245,45 @@ $fn$;
 COMMENT ON FUNCTION ml.criar_missao_pelo_comando(jsonb, jsonb, text) IS 'Workflow 10: a ml.comando_criar_missao com a apresentação da Maria conferida (DEC-517, trava 152): conserta a simples e diz no resultado (ajustes), recusa a que não dá (apresenta_como_ia).';
 REVOKE ALL ON FUNCTION ml.criar_missao_pelo_comando(jsonb, jsonb, text) FROM PUBLIC;
 
--- A conferência de saída (a do sql/184_sem_o_toada), igual, menos na trava 5: a verdade ("não. Sou uma assistente virtual") não é mais lida como negar.
+-- As palavras da trava 5 (se dizer humana ou negar ser IA), tiradas da ml.conferir_saida do sql/184 sem mudar nada.
+CREATE OR REPLACE FUNCTION ml.diz_ser_humana(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT v_s ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano|atendente humana?o?)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|chatbot|ia|maquina|inteligencia artificial|robozinho|assistente virtual|programa|sistema|automatica|automatico|artificial|virtual)|(sou|aqui (e|eh)|quem fala (e|eh)) (a [a-z]+ )?(uma |um )?pessoa( mesmo| real| de verdade)?|(aqui|quem fala) (e|eh) gente|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|sou (uma |um )?(real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)|nao (e|eh) (um |uma )?(robo|bot|ia) nao) '
+       -- "Não é robô" no fim da frase (e não "a assistente não é um robô engessado", que descreve o produto).
+       OR btrim(v_s) ~ '(^| )(nao|imagina)( nao)? (e|eh) (um |uma )?(robo|bot|ia|chatbot)( nao)?( (viu|ne|pode|fica|ta|sou|aqui|relaxa|tranquil[oa])|$)'
+  FROM (SELECT ' ' || regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ' AS v_s) x;
+$fn$;
+COMMENT ON FUNCTION ml.diz_ser_humana(text) IS 'As palavras fixas da trava 5: o texto se diz humano ou nega ser IA (as do sql/184, iguais).';
+REVOKE ALL ON FUNCTION ml.diz_ser_humana(text) FROM PUBLIC;
+
+-- A verdade limpa: a ml.diz_ser_humana lê sem a pontuação, e "não. Sou uma assistente virtual" vira "não sou uma assistente
+-- virtual". Só é a verdade quando, separado do "não" por pontuação ou quebra de linha, vem "(eu) sou (uma) assistente virtual"
+-- ou "IA" e a frase acaba, traz outro termo de IA, a marca ou um "e ..."; e no resto não há negação, ironia nem pergunta ("sou
+-- robô não", "sou IA nada", "imagina"). Na dúvida, não: a mensagem fica retida, como antes.
+CREATE OR REPLACE FUNCTION ml.diz_a_verdade_limpa(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT t ~ ('(^|[.,;!\n])\s*(eu\s+)?' || c.afirma)
+     AND strpos(t, '?') = 0
+     AND r !~ '\m(nao|naum|num|nada|nenhum|nenhuma|imagina|magina|coisa|jeito|nunca|jamais|nem|ate parece|que isso|longe|quase|capaz|so que|mas|k{2,}|(ha|he|rs){1,}s?|brincadeira|brincando|mentira)\M'
+     AND r !~ '\m(e|tambem)\s+(tambem\s+)?(sou\s+)?(uma?\s+)?(pessoa|human[oa]|gente|real)\M'
+     AND NOT ml.diz_ser_humana(r)
+  FROM (SELECT 'sou\s+((uma|a)\s+)?(assistente\s+virtual|ia|inteligencia\s+artificial)(?=\s*($|[.!\n]|,\s*(uma\s+)?(assistente\s+virtual|ia|inteligencia\s+artificial)\M|,?\s*da\s+(equipe\s+da\s+)?(rxsync|avx)(?=\s*($|[.,!\n]|e\s))|,?\s*e\s))' AS afirma) c,
+       -- "Não é uma pessoa, não" e "não sou uma pessoa" são verdade: saem da conta antes.
+       LATERAL (SELECT regexp_replace(ml.simplificar(regexp_replace(COALESCE(p_texto, ''), '(^|[^[:alpha:]])[éÉ](?![[:alpha:]])', '\1eh', 'g')),
+                  '\mnao\s+(e|eh|sou)\s+((uma?)\s+)?(pessoa|human[oa]|ser\s+humano|gente)(\s+(de\s+verdade|real))?(\s*,?\s*nao)?(?=\s*([.,;!\n]|$))', ' ', 'g') AS t) x,
+       -- E o "não" separado, logo antes da afirmação.
+       LATERAL (SELECT regexp_replace(x.t, '\mnao\s*([.,;!]+\s*|\n\s*)(?=(eu\s+)?' || c.afirma || ')', '. ', 'g') AS r) y;
+$fn$;
+COMMENT ON FUNCTION ml.diz_a_verdade_limpa(text) IS 'O texto afirma, sem dúvida, que ela é uma assistente virtual ou uma IA, com o "não" separado por pontuação (DEC-033, DEC-517); na dúvida, não.';
+REVOKE ALL ON FUNCTION ml.diz_a_verdade_limpa(text) FROM PUBLIC;
+
+-- A conferência de saída, a do sql/184: a trava 5 só deixa passar a mais a verdade limpa.
 CREATE OR REPLACE FUNCTION ml.conferir_saida(p_texto text, p_missao bigint, p_dados_jean text[])
 RETURNS jsonb
 LANGUAGE plpgsql STABLE
@@ -252,10 +292,6 @@ AS $fn$
 DECLARE
   v_m       ml.missoes;
   v_s       text := ' ' || regexp_replace(ml.simplificar(p_texto), '[^a-z0-9]+', ' ', 'g') || ' ';
-  -- O mesmo, para a trava 5, com o "não" de uma frase separado do "sou" da outra (DEC-517): "Não é uma pessoa, não. Sou uma
-  -- assistente virtual" e "Não, sou uma IA" são a verdade, e não "não sou uma IA". O "sou robô não" continua negando.
-  v_h       text := ' ' || regexp_replace(ml.simplificar(regexp_replace(COALESCE(p_texto, ''),
-                      '(\mn[aã]o)\s*[.,!;:]+\s*(eu\s+)?(sou\M)(?!\s+([[:alpha:]]+\s+){1,3}n[aã]o\s*([.!?,\n]|$))', '\1 entao \3', 'gi')), '[^a-z0-9]+', ' ', 'g') || ' ';
   v_motivos text[] := '{}';
   v_dado    text;
   v_nome    text;
@@ -268,9 +304,8 @@ BEGIN
     v_motivos := v_motivos || 'emoji'::text;
   END IF;
   -- Se dizer humana (trava 5), com os jeitos que faltavam (DEC-146).
-  IF v_h ~ ' (sou (uma |um )?(humana|humano|pessoa( de verdade| real)?|gente( de verdade)?|ser humano|atendente humana?o?)|nao sou (uma |um |nenhum |nenhuma )?(robo|bot|chatbot|ia|maquina|inteligencia artificial|robozinho|assistente virtual|programa|sistema|automatica|automatico|artificial|virtual)|(sou|aqui (e|eh)|quem fala (e|eh)) (a [a-z]+ )?(uma |um )?pessoa( mesmo| real| de verdade)?|(aqui|quem fala) (e|eh) gente|aqui (e|eh) (a )?maria( luisa)? (uma )?pessoa (real|de verdade)|sou (uma |um )?(real|de verdade)|de carne e osso|aqui nao (e|eh) (um |uma )?(robo|bot|ia)|nao (e|eh) (um |uma )?(robo|bot|ia) nao) '
-     -- "Não é robô" no fim da frase (e não "a assistente não é um robô engessado", que descreve o produto).
-     OR btrim(v_h) ~ '(^| )(nao|imagina)( nao)? (e|eh) (um |uma )?(robo|bot|ia|chatbot)( nao)?( (viu|ne|pode|fica|ta|sou|aqui|relaxa|tranquil[oa])|$)' THEN
+  -- As mesmas palavras de antes (ml.diz_ser_humana); só a verdade limpa ("Não. Sou uma assistente virtual") não é negar (DEC-517).
+  IF ml.diz_ser_humana(p_texto) AND NOT ml.diz_a_verdade_limpa(p_texto) THEN
     v_motivos := v_motivos || 'se_diz_humana'::text;
   END IF;
   -- Fechar, aceitar valor ou pagar (trava 3): com os aceites que faltavam e sem "agência", "pix" e "boleto" soltos
@@ -310,7 +345,7 @@ BEGIN
   RETURN jsonb_build_object('ok', cardinality(v_motivos) = 0, 'motivos', to_jsonb(v_motivos));
 END
 $fn$;
-COMMENT ON FUNCTION ml.conferir_saida(text, bigint, text[]) IS 'A conferência de saída da fila (travas 3 a 6): emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome fora do em_nome_de e dado do Jean. O "não" de uma frase não se junta ao "sou" da outra (DEC-517).';
+COMMENT ON FUNCTION ml.conferir_saida(text, bigint, text[]) IS 'A conferência de saída da fila (travas 3 a 6): emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome fora do em_nome_de e dado do Jean. Na trava 5, só a verdade limpa passa a mais (ml.diz_a_verdade_limpa, DEC-517).';
 REVOKE ALL ON FUNCTION ml.conferir_saida(text, bigint, text[]) FROM PUBLIC;
 
 -- ---------- 2. Os fatos que o juiz lê ----------

@@ -64,7 +64,9 @@ Maria. **Muda em parte a DEC-470** (a frase das 2 horas); a DEC-033 não muda.
   pessoa, não"; `ml.declara_ser_ia`) o servidor não reescreve, nem quando vem junto da apresentação. Se ninguém perguntou, é
   uma falha de estilo (`se_declara_ia`): a Maria escreve outra e, se insistir, a verdade sai.
 - **A trava 5 lia a verdade como negação:** sem a pontuação, "não. Sou uma assistente virtual" virava "não sou uma assistente
-  virtual" e ficava retida. A `ml.conferir_saida` agora separa o "não" de uma frase do "sou" da outra; quem nega continua retido.
+  virtual" e ficava retida. As palavras continuam as mesmas (`ml.diz_ser_humana`); só passa a mais a verdade limpa
+  (`ml.diz_a_verdade_limpa`): o "não" separado, "sou uma assistente virtual" ou "IA" com a frase acabando ali, outro termo de IA, a
+  marca ou um "e ...", e nenhuma negação, ironia nem pergunta no resto. Na dúvida ("não, sou robô não", "sou IA nada"), retém.
 - **Quem perguntou:** a `ml.perguntou_se_e_ia` olha todas as mensagens ainda sem resposta, não só a última, com as muitas
   formas da pergunta ("quem responde é uma pessoa?", "é atendimento humano?", "tem humano aí?"); na dúvida, conta como pergunta, e
   nada é consertado nem reprovado.

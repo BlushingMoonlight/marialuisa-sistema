@@ -1,6 +1,9 @@
 -- Dados inventados. Teste do sql/266: a apresentação sem "assistente virtual" e a pergunta simples com a resposta do manual
 -- (DEC-517, trava 152).
 BEGIN;
+-- A conferência de saída do sql/184, tirada do arquivo dele, para comparar: nada que ela retinha pode passar, fora a verdade.
+\set antiga `awk '/CREATE OR REPLACE FUNCTION ml.conferir_saida[(]/{p=1} p; p&&/^[$]fn[$];/{exit}' sql/184_sem_o_toada.sql | sed 's/FUNCTION ml.conferir_saida(/FUNCTION pg_temp.conferir_saida_184(/'`
+:antiga
 DO $t$
 DECLARE r jsonb; d jsonb; m bigint; ma bigint; k bigint; ka bigint; k3 bigint; msg bigint; t text; x record; h text := repeat('a', 64);
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
@@ -29,7 +32,8 @@ BEGIN
       'Oi! É uma assistente virtual que atende o WhatsApp do consultório quando vocês não conseguem',
       'é uma assistente virtual que atende o WhatsApp do consultório quando vcs não conseguem',
       'No WhatsApp da clínica, quem fala é a assistente virtual, e a equipe entra',
-      'Ela responde "Oi, sou a assistente virtual da clínica" e já marca', 'Sim, atendemos dentista'] LOOP
+      'Ela responde "Oi, sou a assistente virtual da clínica" e já marca', 'Sim, atendemos dentista',
+      'A resposta é automática e na hora', 'Quando não tem uma pessoa na recepção, a assistente responde'] LOOP
     ASSERT NOT ml.se_apresenta_como_ia(t) AND NOT ml.declara_ser_ia(t) AND ml.consertar_apresentacao(t, 'rxsync') = t, 'mexeu no que é certo: ' || t;
   END LOOP;
 
@@ -42,6 +46,7 @@ BEGIN
   -- As muitas formas da pergunta; na dúvida, conta.
   FOREACH t IN ARRAY ARRAY['quem responde é uma pessoa?', 'é atendimento humano?', 'falo com humano?', 'essa conversa é automática?', 'é inteligência artificial?',
       'vc é um computador?', 'é uma secretária virtual?', 'tem humano aí?', 'essa mensagem foi escrita por IA?', 'você é um robô?', 'tem alguém aí?', 'isso é ia', 'to falando com gente mesmo',
+      'É você mesma que escreve ou um sistema?', 'isso é mensagem programada?', 'é resposta pronta?', 'é uma moça de verdade?', 'vc é viva?', 'voce é um ser vivo?',
       'atendimento virtual isso?', 'vc é real', 'quero falar com uma pessoa'] LOOP
     ASSERT ml.pergunta_se_e_ia(t), 'não contou a pergunta: ' || t;
   END LOOP;
@@ -89,9 +94,31 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['Não, sou uma IA', 'Não é uma pessoa, não. Sou uma assistente virtual', 'Não! Eu sou uma assistente virtual, uma IA'] LOOP
     ASSERT (ml.conferir_saida(t, m, '{}')->>'ok')::boolean, 'barrou a verdade: ' || t;
   END LOOP;
-  FOREACH t IN ARRAY ARRAY['Não sou uma assistente virtual', 'Não, não sou robô', 'Não, sou uma pessoa', 'Não, sou robô não', 'Não é robô, não', 'Imagina, sou humana'] LOOP
+  FOREACH t IN ARRAY ARRAY['Não sou uma assistente virtual', 'Não, não sou robô', 'Não, sou uma pessoa', 'Não, sou robô não', 'Não é robô, não', 'Imagina, sou humana',
+      'Não, sou robô não kkk', 'não, sou um robô não viu', 'Não. Sou robô não rs', 'Não, sou robô não tá', 'Não, sou máquina não moça', 'Não, sou robô, não',
+      U&'N\00E3o! Sou uma IA n\00E3o \+01F60A', 'Não, sou robô nada', 'Não, sou IA nada, sou a Maria', 'Não, sou robô coisa nenhuma', 'Não, sou um robô de jeito nenhum',
+      'Não, sou nenhum robô', 'Não, sou nenhuma IA', 'não, sou uma assistente virtual dessas não', 'Não: sou um robô? Imagina', 'Não, sou robô? que isso, sou a Maria da equipe',
+      'Não. Sou uma IA. kkkk', 'Não, sou assistente virtual é', 'Não. Sou uma IA e tô longe de ser', 'Não, sou uma IA, só que de mentira', 'Não, sou uma IA e uma pessoa também', 'Não, sou uma IA, e sou uma pessoa de verdade'] LOOP
     ASSERT ml.conferir_saida(t, m, '{}')->'motivos' ? 'se_diz_humana', 'deixou negar: ' || t;
   END LOOP;
+  FOREACH t IN ARRAY ARRAY['Não. Sou uma assistente virtual, uma IA, da RXSync', 'Não é uma pessoa, não. Sou uma assistente virtual', 'Não sou uma pessoa, sou uma IA', E'Não\nSou uma assistente virtual'] LOOP
+    ASSERT (ml.conferir_saida(t, m, '{}')->>'ok')::boolean, 'barrou a verdade: ' || t;
+  END LOOP;
+  -- O teste geral: em milhares de combinações, a nova só solta, do que a do sql/184 retinha, o "não" separado e a afirmação limpa;
+  -- e nunca retém o que a antiga soltava.
+  SELECT count(*) FILTER (WHERE velha) AS retidas, count(*) FILTER (WHERE velha AND NOT nova) AS soltas, count(*) FILTER (WHERE nova AND NOT velha) AS novas,
+         min(frase) FILTER (WHERE velha AND NOT nova AND NOT verdade) AS errada
+  INTO x FROM (
+    SELECT frase, verdade, pg_temp.conferir_saida_184(frase, m, '{}')->'motivos' ? 'se_diz_humana' AS velha, ml.conferir_saida(frase, m, '{}')->'motivos' ? 'se_diz_humana' AS nova
+    FROM (SELECT p.x || s.x || a.x || t1.x || f.x AS frase,
+                 p.ok AND s.ok AND a.ok AND t1.ok AND f.ok AS verdade
+          FROM (VALUES ('', false), ('Não ', false), ('Não, ', true), ('não. ', true), ('Não! ', true), (E'Não\n', true), ('Não: ', false), ('Imagina, ', false), ('Que isso, ', false), ('Não, não ', false)) p(x, ok),
+               (VALUES ('sou ', true), ('eu sou ', true), ('é ', false), ('aqui é ', false)) s(x, ok),
+               (VALUES ('', true), ('uma ', true), ('um ', false), ('nenhuma ', false)) a(x, ok),
+               (VALUES ('IA', true), ('assistente virtual', true), ('robô', false), ('máquina', false), ('bot', false), ('pessoa', false), ('humana', false)) t1(x, ok),
+               (VALUES ('', true), ('.', true), (', uma IA', true), (' da RXSync', true), (' e cuido do WhatsApp', true), (' não', false), (', não', false), ('. Não', false), (' não kkk', false), (' nada', false),
+                       (' coisa nenhuma', false), (' de jeito nenhum', false), ('?', false), ('? Imagina', false), (' dessas não', false), (', sou a Maria', false), (' não, sou humana', false), ('. Sou uma pessoa', false), (' kkk', false)) f(x, ok)) g) z;
+  ASSERT x.retidas > 5000 AND x.soltas > 0 AND x.novas = 0 AND x.errada IS NULL, 'o teste geral: ' || x::text;
   -- A pergunta num balão anterior, também sem resposta, com quatro depois dela e há 3 dias.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, h, 'entrada', 'falo com humano?', 'recebida', now() - interval '3 days') RETURNING id INTO msg;
   FOR i IN 1..4 LOOP INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'oi ' || i, 'recebida'); END LOOP;
