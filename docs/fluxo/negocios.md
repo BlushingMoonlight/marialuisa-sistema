@@ -98,6 +98,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes do teste acabando e da cobrança (seção 3.22, DEC-439) | construído e desligado (DEC-440); liga pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
+
+| `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10, DEC-534) | construído e desligado (`sql/283`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
@@ -1083,6 +1085,31 @@ está, porque é do papel 4; o resumo do dia só diz quantas frentes andaram.
 da semana são agrupados pela IA, e só o assunto curto chega ao Jean. Os pedidos de melhoria entraram no resumo do dia, com
 o `geral.melhorias` ligado (DEC-291); as clínicas acompanhadas e o "hoje eu pedi isto e entrou isto" entram quando
 existirem.
+
+**Os leads do site da RXSync, na sexta (DEC-534),** com o `rxsync.funil` ligado: seis linhas, só números, de quem deixou o contato
+na semana e em 30 dias. Vão no resumo da semana ou, com ele desligado, no do dia da sexta.
+
+| Passo | O que lê | O que grava |
+| --- | --- | --- |
+| Deixou o contato | `ml.origens_do_contato` (o cadastro, o formulário, o mini teste e o chat) | nada |
+| Respondeu | `ml.mensagens`, sem a resposta automática | nada |
+| Criou a conta, conectou, pagou | o `ficha.concluida`, o `cliente.golive` e o `cliente.pagou` da RXSync | `ml.passos_do_lead`: o passo e a data |
+
+```mermaid
+flowchart TD
+  A[o evento da RXSync chega] --> B[(o passo do contato: conta, conectou, pagou)]
+  C["sexta, 17h40"] --> D{"rxsync.funil ligado?"}
+  D -- não --> Z[nada]
+  D -- sim --> E{"o resumo da semana está ligado?"}
+  E -- sim --> F[os números vão no da semana]
+  E -- não --> G["os números vão no do dia, às 17h50"]
+```
+
+A semana vai de sexta 17h40 a sexta 17h40. O teste nosso fica fora pela nota do Jean no CRM ("não conta, é teste nosso"; "volta a
+contar" desfaz), que marca `ml.contatos.nao_conta_em`, e quem está nos "Números que ela não responde" também.
+
+Para ligar, o Jean manda "liga rxsync.funil" e o "pode"; nada sai a ninguém além dele. O passo que a RXSync ainda não contou
+aparece como "a RXSync ainda não me contou".
 
 ### 3.11 Quem quer reunião
 
