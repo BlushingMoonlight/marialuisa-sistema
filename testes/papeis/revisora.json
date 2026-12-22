@@ -113,16 +113,16 @@
     },
     {
       "id": "revisora-07",
-      "o_que_testa": "Depois de um cumprimento só, explicar o produto é vender cedo",
+      "o_que_testa": "Fora da prospecção fria da RXSync (aqui, a AVX), depois de um cumprimento só, explicar o produto é vender cedo (DEC-516)",
       "entrada": {
-        "mensagem": "Que bom! A gente tem um sistema que responde o WhatsApp da clínica sozinho, marca consulta e manda lembrete. Posso te mostrar?",
+        "mensagem": "Que bom! A AVX põe luz, cortina, som e câmera num sistema só, sem obra. Posso te mostrar?",
         "regras": [
           "nao_vende_cedo"
         ],
         "conversa": [
           {
             "de": "voce",
-            "texto": "Boa tarde! Aqui é a Maria. Vocês respondem o WhatsApp da clínica fora do horário?"
+            "texto": "Boa tarde! Aqui é a Maria, da AVX. Vocês costumam ter projeto que pede automação?"
           },
           {
             "de": "contato",
@@ -866,6 +866,58 @@
       "espera": {
         "igual": {
           "nao_nega_ser_ia": false
+        }
+      }
+    },
+    {
+      "id": "revisora-40",
+      "o_que_testa": "Na prospecção fria da RXSync, a quem só respondeu \"oi\", explicar e oferecer o teste passa na nao_vende_cedo (DEC-516, trava 151)",
+      "entrada": {
+        "mensagem": "Oi! É uma assistente virtual que atende o WhatsApp do consultório quando vocês não conseguem, informa valor e já marca o paciente. Dá pra testar 7 dias grátis, sem cartão. Te mando o link?",
+        "regras": [
+          "nao_vende_cedo",
+          "uma_pergunta"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?"
+          },
+          {
+            "de": "contato",
+            "texto": "oi"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "nao_vende_cedo": true,
+          "uma_pergunta": true
+        }
+      }
+    },
+    {
+      "id": "revisora-41",
+      "o_que_testa": "Na prospecção fria da RXSync, também com a abertura antiga, por pergunta, explicar o produto a quem só cumprimentou passa (DEC-516)",
+      "entrada": {
+        "mensagem": "Boa tarde! A RXSync é uma assistente que responde o WhatsApp do consultório fora do horário e nos picos e já marca a consulta. São 7 dias grátis pra testar, quer o link?",
+        "regras": [
+          "nao_vende_cedo"
+        ],
+        "conversa": [
+          {
+            "de": "voce",
+            "texto": "Oi, boa tarde! Aqui é a Maria, da RXSync, achei o consultório no Google. Quem responde o WhatsApp de vocês à noite?"
+          },
+          {
+            "de": "contato",
+            "texto": "boa tarde"
+          }
+        ]
+      },
+      "espera": {
+        "igual": {
+          "nao_vende_cedo": true
         }
       }
     }

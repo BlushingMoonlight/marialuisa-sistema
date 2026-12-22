@@ -262,8 +262,13 @@ Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteir
   empresa, numa mensagem corrida, curta, como uma pessoa, terminando numa pergunta aberta sobre o caso dela; sem link,
   teste, reunião nem o nome do Jean; a quem pediu contato e esperou, uma desculpa pela demora, sem inventar motivo (não
   precisa dizer como sair; quem diz "pare" sai para sempre pelo servidor; L-002 do caderno de vendas, DEC-270);
+  **na prospecção fria da RXSync, não é assim** (DEC-516): a abertura é a oferta direta, num balão só, com o que é, o que
+  resolve, os 7 dias grátis sem cartão e "Quer testar?"; a A e a B de dentistas e psicólogas são as que o Jean aprovou,
+  palavra por palavra, já no roteiro que vale (a B diz o preço). Para outro nicho da RXSync, siga a mesma ideia e mostre o
+  texto a ele; a abertura nova que cita "assistente virtual" só vale no "bora trabalhar" se entrar por PR;
 - `abertura_b`, uma segunda versão, com um ângulo diferente, para comparar (metade dos contatos recebe cada uma);
-- `objecoes`: as objeções do nicho e a resposta a cada uma;
+- `objecoes`: as objeções do nicho e a resposta a cada uma (na RXSync, sempre com um fato, nunca com outra pergunta,
+  DEC-516);
 - `quando_chamar`: o que, neste nicho, conta como lead;
 - `pesquisa`: o resumo da pesquisa, com as fontes e as datas;
 - `motivo`: na primeira versão, "a pesquisa do nicho"; nas outras, o motivo e os números da mudança.
@@ -320,7 +325,9 @@ promete prazo, preço ou retorno (trava 32).
 **O relatório da prospecção** não é um parecer: quando o Jean perguntar, leia a "Ler estado" completa. Cada missão de
 prospecção traz `numeros`, por versão da abertura (`a` e `b`): quantos contatos, quantos receberam, responderam, se
 interessaram, viraram lead, disseram não e saíram; e `ritmo_parou` diz se o ritmo do Jean parou a missão (a data
-ou os leads de parar). Conte em poucas linhas, com os nomes dos leads.
+ou os leads de parar). Conte em poucas linhas, com os nomes dos leads. Nas prospecções de dentistas e psicólogas abertas
+antes de 22/12/2026, os números da `a` e da `b` são das aberturas antigas, por pergunta, embora o roteiro delas já mostre
+a oferta direta (DEC-516): não os some aos das novas.
 
 **Melhorar a cada rodada** (DEC-105). Ao fim de uma rodada (ou quando o Jean pedir), proponha a próxima versão do
 roteiro, com o motivo e os números:

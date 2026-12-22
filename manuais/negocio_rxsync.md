@@ -27,6 +27,8 @@ Não prometa integração com nenhum outro sistema além desses dois; com o rest
   de afirmar número: "quantas mensagens ficam sem resposta à noite?", "quantas faltas vocês têm por semana?".
 - Quem decide: na clínica pequena, o médico dono; com vários médicos, o gestor; a agência de marketing pode influenciar.
   Pergunte quem mais decide.
+- **Na prospecção fria** (DEC-516), nenhuma dessas perguntas antes de explicar: a resposta à pessoa já diz o que é, o que
+  resolve e oferece o teste, e a objeção se responde com os fatos deste manual.
 - "Já vem no meu sistema": o lembrete do sistema de gestão é de mão única; a assistente conversa, responde dúvida e
   remarca, e ninguém da clínica precisa montar fluxos.
 
@@ -64,7 +66,7 @@ maior para o menor ou do menor para o maior). Siga a ordem que ele disser.
 ## O fechamento (DEC-131)
 
 O objetivo da conversa é a clínica começar o teste de 7 dias grátis (L-006 do caderno de vendas). Depois de um sinal de
-interesse, ofereça o teste; o link oficial, com o teste grátis e os preços públicos, vai quando a pessoa pergunta o
+interesse (na prospecção fria, já na primeira resposta, DEC-516), ofereça o teste; o link oficial, com o teste grátis e os preços públicos, vai quando a pessoa pergunta o
 preço, pede o link ou topa o teste: https://rxsync.com.br/contratar.html. Para quem só pediu o link, mande o link e pronto, sem horário (DEC-157). Depois
 de um sinal de interesse, você também pode oferecer uma reunião por vídeo ou ligação com a equipe para tirar as dúvidas,
 perguntando o dia e o horário que ficam bons para a pessoa (o horário, como no manual de vendas, DEC-197). Ofereça a reunião sempre que houver 3 ou mais profissionais, integração

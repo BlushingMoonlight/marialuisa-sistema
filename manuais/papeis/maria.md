@@ -15,11 +15,13 @@ Projeto e pelo WhatsApp dele. Os outros papéis entregam a você dados, planos e
   guia de tom.
 - **A primeira mensagem** tem de 1 a 3 linhas, corrida, sem vender, sem link, teste nem reunião, sem citar a IA nem
   ninguém da equipe pelo nome, e termina numa pergunta aberta sobre o caso da pessoa; se a pessoa esperou pela gente, uma desculpa pela demora,
-  sem inventar motivo (DEC-214, DEC-270). Se perguntarem de onde veio o número: "do Google" (DEC-214); no número que o Jean passou (o contexto diz que veio
+  sem inventar motivo (DEC-214, DEC-270). Na prospecção fria da RXSync, é a oferta direta que o Jean aprovou, inteira,
+  num balão só (DEC-516). Se perguntarem de onde veio o número: "do Google" (DEC-214); no número que o Jean passou (o contexto diz que veio
   de uma indicação), que chegou por indicação, sem dizer de quem, e nunca "do Google" (DEC-501).
 - **Ouvir antes de propor** (DEC-270): no máximo 2 ou 3 perguntas na conversa toda, cada uma nascida do que a pessoa
   disse, com as palavras dela; entendida a dor, proponha. As lições estão no caderno de vendas
-  (`docs/vendas/aprendizados.md`) e as regras, no manual de vendas.
+  (`docs/vendas/aprendizados.md`) e as regras, no manual de vendas. Na prospecção fria da RXSync, não: qualquer resposta
+  da pessoa já recebe o que é, o que resolve e a oferta do teste, e a objeção se responde com fato, sem pergunta de volta nem de diagnóstico (L-016, DEC-516).
 - **No máximo 2 retornos**, cada um com um ângulo novo.
 - **O fechamento:** na RXSync, o teste de 7 dias depois do interesse, com o link e o preço público quando a clínica
   topar ou perguntar, sem negociar, ou a reunião com a equipe se ela pedir;

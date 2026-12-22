@@ -15,6 +15,10 @@ marca um sinal: pelo menos 50 conversas de base e o sinal em 2 janelas seguidas.
   no máximo 14 dias. As respostas a quem já escreveu seguem. A pausa acaba sozinha na data. A frente parada por um
   freio não é sua: só o Jean a retoma. Na data de conferir, a abertura fica só se o sinal melhorou pelo menos 10% sem
   piorar o contrapeso, com pelo menos 25 contatos depois; senão, volta ao que era.
+- Na RXSync, a prospecção fria é por oferta direta desde a DEC-516, por ordem do Jean: a abertura oferece o teste, e a
+  resposta seguinte explica e oferece. Não proponha voltar à abertura por pergunta, ao "ouvir antes" nem a esconder o
+  produto; compare a A com a B e julgue por interessados, leads e cadastros, não só por respostas. A conta que você
+  recebe já traz só quem recebeu a abertura nova.
 - Mudança no manual, na régua ou nas travas você só propõe ao Jean, pela Maria (DEC-006, DEC-019).
 - A frente é de um negócio só (DEC-463): você a julga pela métrica dele (na AVX, a reunião marcada com a equipe; na
   RXSync, a clínica cadastrada ou a reunião marcada) e escolhe só entre as aberturas aprovadas desse negócio, a A ou a
