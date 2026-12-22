@@ -100,7 +100,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
 | `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529); liga quando o Jean guarda o segredo do webhook |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529): falta vaga de webhook no plano do Resend; enquanto isso, o Jean recebe um aviso na Central, pelo workflow 41 da RXSync, e a resposta se lê no Resend |
 | `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
 | `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
@@ -1992,7 +1992,7 @@ flowchart TD
   F --> G{"o Resend diz entregue?"}
   G -- sim --> H["conta ao Jean e anota no CRM, sem o endereço"]
   G -- não --> I["conta a falha e não repete sem ele"]
-  H --> J["na AVX, avisa que ninguém é avisado das respostas<br/>e oferece um lembrete"]
+  H --> J["na AVX, diz que o Jean recebe um aviso na Central,<br/>e a resposta se lê no Resend"]
 ```
 
 - **O que lê e grava:** o Resend (o enviado e, só se o Jean pedir, aquele recebido, como texto de terceiro) e a `nota` do CRM,
@@ -2001,8 +2001,12 @@ flowchart TD
 
 ### 3.28 O e-mail que chega nas caixas da AVX (DEC-529)
 
-O `sac@` e o `privacidade@` da AVX recebem pelo Resend, e o e-mail ficava só lá. Agora o Jean é avisado. A AVX não tem
-servidor (DEC-331), e a entrada dela já é da Maria: o webhook do Resend vai direto ao 33, no n8n dela.
+**Desligado por falta de vaga** (22/12/2026): o plano do Resend só aceita um webhook, e ele é o da RXSync. Por escolha do
+Jean, sem custo, o workflow 41 da RXSync o avisa na Central, e a resposta se lê no Resend (rxsync-sistema, DEC-445). O 33 fica pronto
+para quando houver um segundo webhook; o "Como ligar", abaixo, só vale nesse dia, e o aviso da RXSync sai junto.
+
+O `sac@` e o `privacidade@` da AVX recebem pelo Resend. A AVX não tem servidor (DEC-331), e a entrada dela já é da Maria: o
+webhook do Resend iria direto ao 33, no n8n dela.
 
 ```mermaid
 flowchart TD
@@ -2033,7 +2037,7 @@ flowchart TD
 - **Desligado** (`avx.email`): o e-mail continua no Resend, e nada é guardado nem avisado.
 - **Mensagens do Jean:** nenhuma. Para ligar, uma vez, ele guarda no banco o segredo do webhook ("Como ligar", abaixo).
 
-**Como ligar** (uma vez, depois do Merge):
+**Como ligar** (uma vez, quando o plano do Resend aceitar mais um webhook):
 
 1. No Resend, em **Webhooks**, criar um webhook só com o evento `email.received`, no endereço
    `https://ml-n8nwithpostgres-002353-187-127-49-110.sslip.io/webhook/avx/email-recebido`. O orquestrador cria pelo
