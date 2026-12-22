@@ -213,6 +213,20 @@ flowchart TD
   | "Agora não" | agora não | na data, se veio uma (DEC-189) | o da cadência |
 
   Nenhum sai no dia seguinte: o primeiro vence 2 dias úteis depois da última mensagem dela.
+- **Em 24, 25 e 31/12 e 1º/01, nada por iniciativa dela** (DEC-521, trava 154), em todos os anos e marcas:
+
+  ```mermaid
+  flowchart TD
+    M["Uma mensagem dela, num desses dias"] --> Q{"Responde a quem escreveu, ou a quem pediu o contato pelo formulário do site?"}
+    Q -->|"sim"| S["Sai na hora"]
+    Q -->|"não"| J{"É recado do Jean ou agradecimento?"}
+    J -->|"sim"| S
+    J -->|"não"| E["Espera: a data passa ao próximo dia útil, na mesma hora"]
+    E --> L["Sai com os limites de sempre (10 retornos por dia), os mais quentes primeiro"]
+  ```
+
+  Vale para a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a mensagem pedida. Lê o calendário
+  (`ml.dia_sem_iniciativa`) e grava só a data nova (`relacoes.retorno_em`, `retomadas.proximo_em`). O Jean não faz nada.
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
   anterior, sem cobrar, sem prometer pelo Jean.
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
