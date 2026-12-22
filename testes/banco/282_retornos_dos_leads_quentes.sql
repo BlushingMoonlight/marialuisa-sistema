@@ -5,6 +5,8 @@
 -- pausada não manda. Dados inventados.
 BEGIN;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
+-- A janela padrão aberta o dia todo: o teste não pode depender da hora em que a CI roda.
+CREATE OR REPLACE FUNCTION ml.janela_padrao() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $j$ SELECT '{"dias":[1,2,3,4,5,6,7]}'::jsonb $j$;
 CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
 CREATE FUNCTION pg_temp.h(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$ SELECT encode(sha256(convert_to('ret282-' || p, 'UTF8')), 'hex') $f$;
 -- Uma pessoa que já conversa com ela, com a relação do CRM em lead.

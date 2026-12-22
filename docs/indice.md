@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (516)
+## Decisões (517)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
+| DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |
 | DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
@@ -18,10 +19,10 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
-| DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
+| DEC-540 | A falha que pode ter deixado alguém para trás é uma por nó, e o texto aprovado é conferido na hora de sair (mudou em parte: DEC-550) | sql/289; trava 125, 158, 163, 165, 167; workflow 01, 30, 98 |
 | DEC-539 | Quem conversou com ela e criou a conta também recebe os textos da conta sem o WhatsApp (mudou em parte: DEC-540) | sql/288; trava 97; trava 97, 163, 165 |
 | DEC-538 | A falha aberta que não se repete fecha sozinha, sem esconder a que continua | sql/287; trava 125; workflow 01, 21, 30, 98 |
-| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540) | sql/285; trava 167; workflow 01, 30, 34 |
+| DEC-536 | O alarme do sistema chega ao Jean por e-mail e pelo WhatsApp, uma vez, e outra quando volta (mudou em parte: DEC-540, DEC-550) | sql/285; trava 167; workflow 01, 30, 34 |
 | DEC-535 | O Jean de prontidão quando alguém em teste ou configurando a RXSync pede ajuda ou trava | sql/284; trava 166; workflow 21, 30 |
 | DEC-534 | Na sexta, o Jean vê até onde foram os leads do site da RXSync, em números | sql/283; workflow 30 |
 | DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540) | sql/282; trava 165; trava 75 |

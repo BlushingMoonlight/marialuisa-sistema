@@ -15,7 +15,7 @@ const w01 = ler('01 - Sistema - Falhas'), w30 = ler('30 - Avisos - Avisar o Jean
 caso('o 01 roda de hora em hora e manda ao 30 cada aviso que o banco devolve', () => {
   assert.equal(no(w01, 'De hora em hora').type, 'n8n-nodes-base.scheduleTrigger');
   assert.equal(w01.connections['De hora em hora'].main[0][0].node, 'Ver as falhas e os comandos');
-  assert.match(no(w01, 'Ver as falhas e os comandos').parameters.query, /ml\.vigiar_falhas_e_comandos\(\)/);
+  assert.match(no(w01, 'Ver as falhas e os comandos').parameters.query, /ml\.vigiar_e_por_na_fila\(\)/);
   assert.equal(w01.connections['Ver as falhas e os comandos'].main[0][0].node, 'Avisar o Jean (de hora em hora)');
   const av = no(w01, 'Avisar o Jean (de hora em hora)');
   assert.equal(av.parameters.mode, 'each');
