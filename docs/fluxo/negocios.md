@@ -99,6 +99,7 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
 | `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
 | `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.32, DEC-532) | construído e desligado (`sql/281`); liga pelo Jean, com o "pode" |
+| `rxsync.retornos_fixos` | RXSync | os retornos aprovados pelo Jean, em 1, 3 e 7 dias, a quem recebeu o link do teste ou não conectou o WhatsApp (seção 3.33, DEC-533) | construído e desligado (`sql/282`); liga pelo Jean, com o "pode" |
 
 | `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10, DEC-534) | construído e desligado (`sql/283`); liga pelo Jean, com o "pode" |
 | `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
@@ -2223,6 +2224,38 @@ flowchart TD
 - **A confirmação e a hora:** quem conecta à noite ou no fim de semana recebe no próximo dia útil, às 8h, até 5 dias depois.
 - **Como ligar:** "liga rxsync.teste_abertura" e o "pode". *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga
   rxsync.teste_abertura"; o que estava na fila sai dela.
+- **Mensagens do Jean:** 2 para ligar; nenhuma depois.
+
+### 3.33 Os retornos dos leads quentes, em 1, 3 e 7 dias (DEC-533)
+
+Com o `rxsync.retornos_fixos` ligado, quem recebeu o link do teste e quem criou a conta sem conectar o WhatsApp recebem até três
+mensagens aprovadas pelo Jean, e nada depois. Segue as regras da seção 3.30. Trava 165.
+
+```mermaid
+flowchart TD
+  A["ela mandou o link do teste a quem já tinha escrito"] --> A1["1 dia depois: o 1º retorno"]
+  A1 --> A3["3º dia: o 2º retorno"] --> A7["7º dia: o último"]
+  B["saiu o texto da conta sem o WhatsApp (seção 3.30)"] --> B3["3º dia, com a RXSync confirmando"] --> B7["7º dia, com a RXSync confirmando: o último"]
+  A1 -. "respondeu, disse não, combinou outra data ou criou a conta" .-> P[para, sem mensagem]
+  A3 -.-> P
+  B3 -. "respondeu, disse não, combinou outra data ou conectou" .-> P
+  A7 --> F["a relação do CRM fecha, sem mais mensagem"]
+  B7 --> F
+```
+
+- **O que lê e grava:** lê a conversa, o contato, a relação do CRM, o pedido de retorno da pessoa e, na conta, a resposta da RXSync;
+  grava em `ml.retomadas` (o gatilho `texto.retorno`), em `ml.mensagens` e, no CRM, a data do próximo retorno.
+- **As datas:** contam do link, ou da conta criada; entre um texto e o outro, pelo menos 2 dias, e antes do último, 4. O que cai no
+  fim de semana, no feriado ou num dia sem iniciativa sai no próximo dia útil. O que espera mais de 10 dias não sai.
+- **A resposta** para tudo, e a conversa segue com a IA. O "ok, obrigado" logo depois do link não conta como resposta.
+- **O retorno do CRM** espera enquanto um destes está marcado. Depois do 7º dia, nenhum sai; a pessoa que escrever é atendida.
+- **O aviso da RXSync de que a conta continua parada** não abre mais nada depois do 7º dia, a não ser no contrato já pago.
+- **Precisa também:** para a conta, do `rxsync.textos_fixos`, do `rxsync.onboarding`, do `rxsync.conhecimento` e do
+  `rxsync.estado`; para o link, de nenhum outro.
+- **Como ligar:** "liga rxsync.retornos_fixos" e o "pode". Nada sai na hora: só conta o link ou o texto que sair depois.
+  *Confere:* a "Ler estado" mostra ligado. *Para voltar:* "desliga rxsync.retornos_fixos"; os marcados acabam, também o da fila.
+- **O retorno que a situação desmente** (seção 3.31) volta no próximo dia útil no máximo 2 vezes; na 3ª, acaba. Vale com o Merge,
+  também com tudo desligado.
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
 ## Mensagens do Jean

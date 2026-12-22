@@ -212,6 +212,7 @@ flowchart TD
   | "Não é comigo", sem o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); o sinal `nao_e_comigo` da IA grava a indicação sem número (DEC-386), e o número que vier depois ainda vale | o mesmo |
   | "Não é comigo", com o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); a pessoa indicada vai pelo lote da DEC-196, menos quem já é lead, terminou o cadastro ou conversou com ela nas últimas 2 semanas | o mesmo |
   | Caiu num robô que não passou a uma pessoa | conversando | nenhum enquanto só o robô responde (DEC-370); quando uma pessoa responde, no mesmo número ou noutro da mesma ficha, com ficha no CRM ou sem, os retornos voltam, menos os que o Jean parou (a marca dele na relação, DEC-385) | o mesmo |
+  | Lead da RXSync que recebeu o link do teste ou não conectou o WhatsApp, com o `rxsync.retornos_fixos` ligado | interessado em diante | os textos aprovados de 1, 3 e 7 dias, no lugar do retorno (DEC-533) | depois do 7º dia, como na linha de baixo, sem mais mensagem |
   | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, aviso ao Jean |
   | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido; quem já era lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
   | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |
