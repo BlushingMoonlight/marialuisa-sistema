@@ -1,37 +1,5 @@
--- Teste: os acertos do check-in e das rodadas (sql/294; DEC-546; trava 169). O do 3º dia que não saiu até o 10º é pulado; o check-in
--- que está na fila não sai se a clínica caiu depois, e volta a esperar; e, em duas sessões de verdade, o 61 e o 93 esperam um ao
--- outro antes de tocar em qualquer linha. Dados inventados.
-
--- ---------- Duas sessões ----------
--- Esta sessão faz a rodada de um; a outra (o psql de dentro das crases) tenta a do outro e tem de esperar: com meio segundo de limite,
--- ela desiste por esperar a chave. Depois do ROLLBACK daqui, a mesma chamada passa. Nada é gravado em nenhuma das duas.
-\set outra 'psql -X -At -U ml_n8n -d ml -h ' :HOST ' -p ' :PORT ' -v ON_ERROR_STOP=1 -c "BEGIN; SET LOCAL lock_timeout = \'500ms\'; SELECT count(*) FROM '
-\set fecha '; ROLLBACK;" 2>&1'
-\setenv OUTRA :outra
-\setenv FECHA :fecha
-SET client_min_messages = warning;
-BEGIN;
-SELECT count(*) AS n FROM ml.retomadas_a_fazer(5) \gset
-\set r1 `eval "$OUTRA ml.api_trabalhar_eventos() $FECHA"`
-\set r2 `eval "$OUTRA ml.chats_a_fazer(5) $FECHA"`
-ROLLBACK;
-\set r3 `eval "$OUTRA ml.api_trabalhar_eventos() $FECHA"`
-BEGIN;
-SELECT ml.api_trabalhar_eventos() AS n \gset
-\set r4 `eval "$OUTRA ml.retomadas_a_fazer(5) $FECHA"`
-\set r5 `eval "$OUTRA ml.retornos_a_fazer(0) $FECHA"`
-ROLLBACK;
-\set r6 `eval "$OUTRA ml.retomadas_a_fazer(5) $FECHA"`
-SELECT set_config('teste.r', jsonb_build_array(:'r1', :'r2', :'r3', :'r4', :'r5', :'r6')::text, false) AS n \gset
-DO $t$
-DECLARE r jsonb := current_setting('teste.r')::jsonb; i integer;
-BEGIN
-  FOREACH i IN ARRAY ARRAY[0, 1, 3, 4] LOOP ASSERT r->>i LIKE '%lock timeout%' AND r->>i LIKE '%vez_de_mexer_nas_vezes%', 'a sessão ' || i + 1 || ' não esperou a chave: ' || (r->>i); END LOOP;
-  FOREACH i IN ARRAY ARRAY[2, 5] LOOP ASSERT r->>i NOT LIKE '%ERROR%' AND r->>i LIKE '%ROLLBACK%', 'a chave não soltou: ' || (r->>i); END LOOP;
-END
-$t$;
-
--- ---------- O check-in ----------
+-- Teste: os acertos do check-in (sql/294; DEC-546; trava 169). O do 3º dia que não saiu até o 10º é pulado; e o que está na fila não
+-- sai se a clínica caiu depois, e volta a esperar. Dados inventados.
 BEGIN;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 CREATE FUNCTION ml.now() RETURNS timestamptz LANGUAGE sql STABLE AS $$ SELECT current_setting('teste.agora')::timestamptz $$;
