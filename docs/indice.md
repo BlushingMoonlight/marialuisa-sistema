@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (496)
+## Decisões (498)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
+| DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele | sql/275; trava 159; workflow 17, 73 |
+| DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás | sql/274; trava 158; workflow 22, 25, 30 |
 | DEC-523 | O lead com necessidade concreta não é encerrado, o preço que o Jean aprovou fica gravado e quem volta com interesse volta a lead | sql/272; trava 42, 156 |
 | DEC-522 | O que chega ao WhatsApp do Jean na hora e o que espera o resumo do dia | sql/271; trava 155; workflow 30, 31, 93 |
 | DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154; workflow 30 |
@@ -506,7 +508,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (159)
+## Travas (161)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -669,3 +671,5 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 148 | Nada some em silêncio: a mensagem que a ordem do Jean pôs na fila e que nunca poderia sair é descartada na hora, com o motivo, e o comando volta não feito (…) | banco e n8n |
 | 156 | O lead com necessidade concreta não é encerrado, e quem volta com interesse volta a lead: quem pediu uma tarefa, um período ou um volume nunca vira perdido (…) | banco e n8n |
 | 160 | O que ela promete a uma pessoa não se perde: a mensagem dela que saiu com uma promessa abre uma pendência do contato, com o prazo de 1 dia útil; a da fila, a (…) | banco e n8n |
+| 158 | A falha depois de a Evolution aceitar o envio nunca manda a mensagem de novo nem a deixa sem registro, e o aviso ao Jean só afirma o que aconteceu: só a recusa (…) | n8n, banco |
+| 159 | A escalada só espera o Jean quando uma pessoa espera por ele: a pergunta e a resposta retida fecham quando um recado dele, ou o que ele escreveu à mão pelo (…) | banco |

@@ -37,6 +37,23 @@ COMMENT ON COLUMN ml.passos_do_lead.em IS 'Quando o evento chegou.';
 ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS nao_conta_em timestamptz;
 COMMENT ON COLUMN ml.contatos.nao_conta_em IS 'Desde quando este contato fica fora das contas dos leads, porque o Jean anotou que é teste nosso; não muda mais nada (DEC-534).';
 
+-- "Não conta" só vale sozinho, entre as vírgulas e os pontos: "não conta os pacientes por dia" é sobre a clínica. E "está em
+-- teste" é a clínica no teste grátis, não um teste nosso.
+CREATE OR REPLACE FUNCTION ml.diz_que_nao_conta(p_texto text)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(bool_or(
+    t ~ '^((essa|esta|esse|este|a|o) (pessoa|contato|lead|numero|conta) |ela |ele |isso |isto |esse |essa )?nao (conta|contar|contem|conte)( (mais|como lead|na conta|nas contas|nos numeros|nos leads|no resumo|no relatorio))*$'
+    OR t ~ '\m(teste nosso|nosso teste|testes nossos|nossos testes)\M'
+    OR t ~ '^((essa|esta|esse|este|a|o) (pessoa|contato|lead|numero|conta|cadastro) |ela |ele |isso |isto |esse |essa |porque |pois )*(e|era|foi) (so |apenas )?(um |uma |de )?(conta de |contato de |cadastro de |lead de )?teste( (meu|minha|do jean|interno|da equipe))?$'
+    OR t ~ '^(conta|contato|cadastro|lead|numero) de teste$'), false)
+  FROM (SELECT ml.texto_plano(x) AS t FROM regexp_split_to_table(COALESCE(p_texto, ''), '[,.;:!()\n]+') x) y;
+$fn$;
+COMMENT ON FUNCTION ml.diz_que_nao_conta(text) IS 'Se a nota do Jean diz que a pessoa é teste nosso ou não conta como lead (DEC-534); "não conta os pacientes por dia" e "está em teste" não dizem.';
+REVOKE ALL ON FUNCTION ml.diz_que_nao_conta(text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.nota_que_nao_conta()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -46,13 +63,13 @@ DECLARE t text := ml.texto_plano(NEW.texto);
 BEGIN
   -- Só a nota do Jean; a dela e o texto de terceiro nunca tiram ninguém da conta.
   IF NEW.quem IS DISTINCT FROM 'jean' THEN RETURN NULL; END IF;
-  IF t ~ '\m(volta a contar|conta de novo|conta sim|pode contar|nao e (mais )?teste)\M' THEN
+  IF t ~ '\m(volta a contar|volta pras? contas?|volta para as? contas?|conta de novo|pode contar de novo|nao e (mais )?teste)\M' THEN
     UPDATE ml.contatos SET nao_conta_em = NULL WHERE pessoa_id = NEW.pessoa_id AND nao_conta_em IS NOT NULL;
     -- A nota antiga sai, para o Jean poder anotar de novo o contrário.
-    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.texto_plano(texto) ~ '\m(nao conta|teste nosso|nosso teste)\M';
-  ELSIF t ~ '\m(nao conta(r)?( como lead| nas? contas?| nos numeros)?|(e|foi) (um )?teste nosso|nosso teste)\M' AND t !~ '\mnao conta(r)? (pra|para|com|isso|que|nada|o|a)\M' THEN
+    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.diz_que_nao_conta(texto);
+  ELSIF ml.diz_que_nao_conta(NEW.texto) THEN
     UPDATE ml.contatos SET nao_conta_em = now() WHERE pessoa_id = NEW.pessoa_id AND nao_conta_em IS NULL;
-    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.texto_plano(texto) ~ '\m(volta a contar|conta de novo|pode contar)\M';
+    DELETE FROM ml.notas_pessoa WHERE pessoa_id = NEW.pessoa_id AND id <> NEW.id AND quem = 'jean' AND ml.texto_plano(texto) ~ '\m(volta a contar|conta de novo|pode contar de novo|nao e (mais )?teste)\M';
   END IF;
   RETURN NULL;
 END

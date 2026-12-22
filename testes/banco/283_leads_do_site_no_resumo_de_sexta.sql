@@ -21,6 +21,18 @@ BEGIN
   UPDATE ml.api_eventos SET estado = 'trabalhado', ref_externa = NULL, telefone_hmac = NULL, corpo = NULL, trabalhado_em = now() WHERE estado = 'a_trabalhar';
 END
 $f$;
+DO $n$
+DECLARE x text;
+BEGIN
+  FOREACH x IN ARRAY ARRAY['Não conta, é teste nosso', 'teste nosso', 'Isso é teste', 'não conta', 'Esse contato não conta', 'Ela não conta como lead', 'Contato de teste', 'é teste meu', 'Não conta nas contas. Teste nosso'] LOOP
+    ASSERT ml.diz_que_nao_conta(x), 'devia tirar: ' || x;
+  END LOOP;
+  FOREACH x IN ARRAY ARRAY['Não conta os pacientes por dia', 'não conta mais com secretária', 'não conta ninguém no horário de almoço', 'Não conta para o sócio o preço', 'está em teste', 'a clínica está em teste até sexta',
+      'gostou do teste', 'quer teste de 7 dias', 'quem decide é o sócio', 'o teste é dele', ''] LOOP
+    ASSERT NOT ml.diz_que_nao_conta(x), 'não devia tirar: ' || x;
+  END LOOP;
+END
+$n$;
 DO $t$
 DECLARE a bigint; b bigint; c bigint; d bigint; e bigint; f jsonb; sexta date := '2026-12-18'; s18 timestamptz := '2026-12-18 18:00-03'; q18 timestamptz := '2026-12-17 18:00-03'; j jsonb;
 BEGIN
