@@ -9,8 +9,10 @@
 --   2. Os três textos da conta esperam 24 horas sem mensagem de nenhum dos lados, dentro do prazo de cada um, e o que estiver
 --      pendente com a pessoa: a pergunta ao Jean, a ajuda e a promessa.
 --   3. O que a pessoa escreve antes do 1º texto é conversa, e ele espera; depois dele, é resposta, e nada mais sai.
+--   4. O 1º texto vale 5 dias (eram 2), para as 24 horas caberem no fim de semana; o 3º e o 7º dia contam do 1º texto que saiu.
 --   Para todo o resto, a trava 97 é a mesma: os 7 dias, a missão do Jean aberta e as 72 horas do evento atrasado.
--- Funções recriadas a partir da última versão: vez_do_evento_atrasado (262) e textos_fixos_a_enfileirar (282).
+-- Funções recriadas a partir da última versão: vez_do_evento_atrasado (262) e, do 282, abrir_retornos_fixos,
+--   texto_fixo_da_vez e textos_fixos_a_enfileirar.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -108,7 +110,7 @@ BEGIN
   FOR x IN
     SELECT r.id FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id
     WHERE r.texto_fixo = 'conta_sem_whatsapp' AND r.passo = 0 AND r.estado = 'parada' AND r.motivo = 'respondeu'
-      AND now() <= ml.prazo_sem_os_dias_parados(r.evento_em, ml.prazo_do_caso(r.gatilho))
+      AND now() <= ml.prazo_sem_os_dias_parados(r.evento_em, interval '5 days')
       AND ml.para_o_retorno_fixo(k.id, r.texto_fixo) IS NULL
       -- Outra vez da pessoa já aberta (a do chat, ou o aviso mais novo da conta) vale no lugar dela.
       AND NOT EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id
@@ -170,6 +172,188 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.vez_do_evento_atrasado() IS 'Gatilho da ml.retomadas: o chat e a implantação parada não abrem vez se já houve conversa depois do evento, e o cadastro parado não escreve a quem concluiu por outro número (DEC-513, trava 97).';
 REVOKE ALL ON FUNCTION ml.vez_do_evento_atrasado() FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.abrir_retornos_fixos()
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_ligado_em timestamptz; x record;
+BEGIN
+  SELECT mudado_em INTO v_ligado_em FROM ml.touch_points WHERE nome = 'rxsync.retornos_fixos' AND ligado AND construido;
+  IF NOT FOUND THEN RETURN; END IF;
+  -- O link do teste que saiu depois de ligar, a quem já tinha escrito a ela. Uma sequência por pessoa: a que já mandou um
+  -- texto não abre outra.
+  FOR x IN
+    SELECT DISTINCT ON (k.numero_hmac) k.id, m.enviada_em
+    FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
+    WHERE m.direcao = 'saida' AND m.estado = 'enviada' AND m.enviada_em > GREATEST(v_ligado_em, now() - interval '1 day')
+      AND m.texto ~* '\mrxsync\.com\.br/contratar' AND k.marca = 'rxsync' AND k.numero IS NOT NULL AND k.ativo AND k.estado <> 'saiu'
+      AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND mi.estado = 'em_andamento'
+      AND EXISTS (SELECT 1 FROM ml.mensagens e JOIN ml.contatos c ON c.id = e.contato_id
+                  WHERE c.numero_hmac = k.numero_hmac AND c.marca = k.marca AND e.direcao = 'entrada' AND e.automatica IS NULL AND e.criada_em <= m.enviada_em)
+      AND NOT EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos c ON c.id = r.contato_id
+                      WHERE (c.numero_hmac = k.numero_hmac OR c.pessoa_id = k.pessoa_id) AND c.marca = k.marca AND r.gatilho = 'texto.retorno'
+                        AND (r.passo > 0 OR r.estado IN ('esperando', 'ativa') OR r.evento_em >= m.enviada_em))
+      AND NOT ml.so_responder_na_marca(k.id) AND NOT ml.respondeu_ao_texto(k.id, 'link_1_dia', m.enviada_em)
+      AND ml.para_o_retorno_fixo(k.id, 'link_1_dia') IS NULL
+    ORDER BY k.numero_hmac, m.enviada_em DESC
+  LOOP
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, texto_fixo, texto_fixo_em, detalhe)
+    VALUES (x.id, 'rxsync', 'texto.retorno', x.enviada_em, x.enviada_em + interval '1 day', 'infinity', 'ativa', 'link_1_dia', x.enviada_em + interval '1 day',
+            jsonb_build_object('de', 'link', 'base', x.enviada_em))
+    ON CONFLICT DO NOTHING;
+  END LOOP;
+  -- O texto que saiu sem resposta abre o seguinte: o 3º e o 7º dia contam do link ou, na conta, do 1º texto que saiu (DEC-539), com
+  -- pelo menos 2 e 4 dias desde o de antes.
+  FOR x IN
+    SELECT r.contato_id, r.texto_fixo_ref, m.enviada_em, b.base, n.proximo, n.de,
+           CASE WHEN n.proximo LIKE '%\_7\_dia' THEN GREATEST(b.base + interval '7 days', m.enviada_em + interval '4 days')
+                ELSE GREATEST(b.base + interval '3 days', m.enviada_em + interval '2 days') END AS em
+    FROM ml.retomadas r JOIN ml.mensagens m ON m.id = r.texto_fixo_mensagem JOIN ml.contatos k ON k.id = r.contato_id
+      JOIN (VALUES ('link_1_dia', 'link_3_dia', 'link'), ('link_3_dia', 'link_7_dia', 'link'),
+                   ('conta_sem_whatsapp', 'conta_3_dia', 'conta'), ('conta_3_dia', 'conta_7_dia', 'conta')) n(antes, proximo, de) ON n.antes = r.texto_fixo
+      CROSS JOIN LATERAL (SELECT CASE WHEN r.texto_fixo = 'conta_sem_whatsapp' THEN m.enviada_em ELSE COALESCE((r.detalhe->>'base')::timestamptz, r.evento_em) END AS base) b
+    WHERE r.marca = 'rxsync' AND r.passo > 0 AND r.estado = 'fim' AND r.motivo = 'tres_contatos' AND m.estado = 'enviada'
+      AND m.enviada_em > GREATEST(v_ligado_em, now() - interval '10 days')
+      AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+      AND NOT EXISTS (SELECT 1 FROM ml.retomadas q JOIN ml.contatos c ON c.id = q.contato_id
+                      WHERE (c.numero_hmac = k.numero_hmac OR c.pessoa_id = k.pessoa_id) AND c.marca = k.marca AND q.gatilho = 'texto.retorno'
+                        AND (q.estado IN ('esperando', 'ativa') OR q.evento_em >= m.enviada_em
+                             -- O texto que a pessoa já recebeu, ou um depois dele, não sai de novo.
+                             OR (q.passo > 0 AND q.texto_fixo IN (n.proximo, n.de || '_7_dia'))))
+      AND NOT ml.respondeu_ao_texto(k.id, n.proximo, m.enviada_em) AND ml.para_o_retorno_fixo(k.id, n.proximo) IS NULL
+    ORDER BY r.id
+  LOOP
+    INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, estado, texto_fixo, texto_fixo_em, texto_fixo_ref, detalhe)
+    VALUES (x.contato_id, 'rxsync', 'texto.retorno', x.enviada_em, x.em, 'infinity', 'ativa', x.proximo, x.em, x.texto_fixo_ref,
+            jsonb_build_object('de', x.de, 'base', x.base))
+    ON CONFLICT DO NOTHING;
+  END LOOP;
+  -- Enquanto um retorno aprovado espera, o do CRM fica para depois dele: nunca os dois. Quem respondeu volta à conta de sempre.
+  UPDATE ml.relacoes c SET retorno_em = r.texto_fixo_em + interval '10 days'
+  FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id, ml.tipos_crm t
+  WHERE r.gatilho = 'texto.retorno' AND r.estado IN ('esperando', 'ativa') AND c.pessoa_id = k.pessoa_id AND t.chave = c.tipo AND t.negocio = 'rxsync'
+    AND c.aberta AND NOT c.retornos_parados AND c.retorno_em < r.texto_fixo_em + interval '2 days'
+    AND NOT ml.respondeu_ao_texto(k.id, r.texto_fixo, r.evento_em) AND ml.para_o_retorno_fixo(k.id, r.texto_fixo) IS NULL;
+  -- O 7º dia é o último: os retornos do CRM contam como feitos, e a data de sempre fecha a conversa, sem mais mensagem.
+  FOR x IN
+    SELECT DISTINCT c.id FROM ml.retomadas r JOIN ml.mensagens m ON m.id = r.texto_fixo_mensagem JOIN ml.contatos k ON k.id = r.contato_id
+      JOIN ml.relacoes c ON c.pessoa_id = k.pessoa_id JOIN ml.tipos_crm t ON t.chave = c.tipo AND t.negocio = 'rxsync'
+    WHERE r.texto_fixo IN ('link_7_dia', 'conta_7_dia') AND m.estado = 'enviada' AND m.enviada_em > now() - interval '30 days'
+      AND c.aberta AND NOT c.retornos_parados AND c.retornos_feitos < ml.retornos_maximos(c.id)
+      AND NOT ml.respondeu_ao_texto(k.id, r.texto_fixo, m.enviada_em)
+      -- A data combinada e a ordem do Jean depois do 7º texto valem mais: ele fica com a relação.
+      -- A data de antes do 7º texto já passou, e não segura nada.
+      AND (c.volta_em IS NULL OR c.volta_em < (m.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date) AND ml.retorno_pedido_aberto(k.id) IS NULL
+      AND NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = c.id AND a.tipo = 'jean_contou' AND a.quando >= m.enviada_em
+                        AND a.texto NOT LIKE 'Próximo passo do Jean%')
+  LOOP
+    UPDATE ml.relacoes SET retornos_feitos = ml.retornos_maximos(id) WHERE id = x.id;
+    PERFORM ml.agendar_retorno(x.id);
+  END LOOP;
+EXCEPTION WHEN others THEN
+  -- Um erro aqui nunca segura os outros textos aprovados.
+  RAISE WARNING 'retornos aprovados não abertos: %', SQLSTATE;
+END
+$fn$;
+COMMENT ON FUNCTION ml.abrir_retornos_fixos() IS 'Chamada pela ml.textos_fixos_a_enfileirar (DEC-533, trava 165): abre o 1º, o 3º e o 7º dia de quem recebeu o link ou não conectou, só do que saiu depois de ligar; segura o retorno do CRM enquanto isso e o encerra no 7º dia.';
+REVOKE ALL ON FUNCTION ml.abrir_retornos_fixos() FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.texto_fixo_da_vez()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE k ml.contatos; v_dias integer;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    -- A vez marcada nunca volta ao caminho da IA, venha a mudança de onde vier (o 97, por exemplo, solta a espera).
+    IF NEW.texto_fixo IS NOT NULL THEN NEW.proximo_em := 'infinity'; END IF;
+    -- O fim do teste vale até o último dia do teste, e não pelas 48 horas do caso, que o 61 fecha como 'fim' e 'prazo'.
+    IF NEW.texto_fixo = 'teste_acabando' AND NEW.estado = 'fim' AND NEW.motivo = 'prazo' AND OLD.estado IN ('esperando', 'ativa')
+       AND left(NEW.detalhe->>'termina_em', 10)::date >= (now() AT TIME ZONE 'America/Sao_Paulo')::date THEN
+      NEW.estado := OLD.estado; NEW.motivo := OLD.motivo; NEW.acabou_em := OLD.acabou_em;
+    END IF;
+    -- O 1º texto da conta sem o WhatsApp vale 5 dias, e não os 2 das boas-vindas, para as 24 horas de silêncio caberem no fim de
+    -- semana (DEC-539).
+    IF NEW.texto_fixo = 'conta_sem_whatsapp' AND NEW.estado = 'fim' AND NEW.motivo = 'prazo' AND OLD.estado IN ('esperando', 'ativa')
+       AND now() <= ml.prazo_sem_os_dias_parados(NEW.evento_em, interval '5 days') THEN
+      NEW.estado := OLD.estado; NEW.motivo := OLD.motivo; NEW.acabou_em := OLD.acabou_em;
+    END IF;
+    -- O "ok, obrigado" ao link e a resposta automática não param os retornos aprovados (DEC-533), que o 61 pararia.
+    IF NEW.gatilho = 'texto.retorno' AND NEW.motivo = 'respondeu' AND OLD.estado IN ('esperando', 'ativa')
+       AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = NEW.contato_id AND m.direcao = 'entrada' AND m.criada_em >= NEW.evento_em)
+       AND NOT ml.respondeu_ao_texto(NEW.contato_id, NEW.texto_fixo, NEW.evento_em) THEN
+      NEW.estado := OLD.estado; NEW.motivo := OLD.motivo; NEW.acabou_em := OLD.acabou_em;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.marca <> 'rxsync' THEN RETURN NEW; END IF;
+  SELECT * INTO k FROM ml.contatos WHERE id = NEW.contato_id;
+  -- O número da assistente da clínica: quem responde é ela. Só a resposta ao chat do site segue.
+  IF NEW.gatilho <> 'chat.iniciado' AND EXISTS (SELECT 1 FROM ml.contatos x WHERE x.marca = NEW.marca AND x.numero_hmac = k.numero_hmac AND x.numero_da_assistente_em IS NOT NULL) THEN
+    RETURN NULL;
+  END IF;
+  -- O teste de abertura já nasce marcado, com a hora dele (DEC-532).
+  IF NEW.gatilho IN ('teste.abertura', 'texto.retorno') THEN RETURN NEW; END IF;
+  -- Depois do último retorno da conta sem o WhatsApp, o aviso de que ela continua parada não abre mais nada (DEC-533); o do
+  -- contrato já pago, sim.
+  IF NEW.gatilho = 'onboarding.parado' AND COALESCE(NEW.detalhe->>'etapa', '') NOT IN ('em_implantacao', 'pago')
+     AND EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+                 WHERE r.texto_fixo = 'conta_7_dia' AND r.passo > 0 AND r.marca = NEW.marca
+                   AND (x.numero_hmac = k.numero_hmac OR r.texto_fixo_ref = k.ref_clinica)) THEN RETURN NULL; END IF;
+  IF NOT ml.touch_point_ligado('rxsync.textos_fixos') THEN RETURN NEW; END IF;
+  IF NEW.gatilho = 'ficha.concluida' THEN
+    -- No lugar das boas-vindas, 1 hora depois do cadastro concluído.
+    NEW.texto_fixo := 'conta_sem_whatsapp';
+    NEW.comeca_em := NEW.evento_em + interval '1 hour';
+  ELSIF NEW.gatilho = 'mini_teste.concluido' THEN
+    -- Quem já criou a conta não recebe a pergunta do mini teste.
+    IF EXISTS (SELECT 1 FROM ml.origens_do_contato o JOIN ml.contatos x ON x.id = o.contato_id
+               WHERE o.marca = NEW.marca AND o.evento = 'ficha.concluida' AND x.numero_hmac = k.numero_hmac) THEN RETURN NULL; END IF;
+    NEW.texto_fixo := 'mini_teste';
+  ELSIF NEW.gatilho = 'ficha.iniciada' THEN
+    NEW.texto_fixo := 'cadastro_parado';
+  ELSIF NEW.gatilho = 'onboarding.parado' THEN
+    IF NEW.detalhe->>'etapa' = 'conectar_whatsapp' THEN
+      -- Quem concluiu pouco antes de o touch point ligar já recebeu, ou vai receber, as boas-vindas: um dos dois só.
+      IF EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+                 WHERE r.gatilho = 'ficha.concluida' AND r.texto_fixo IS NULL AND r.marca = NEW.marca AND r.criada_em > now() - interval '7 days'
+                   AND (r.passo > 0 OR r.estado IN ('esperando', 'ativa')) AND x.numero_hmac = k.numero_hmac) THEN RETURN NULL; END IF;
+      -- O aviso da RXSync de que ela não conectou: vale no lugar da vez que ainda espera; se o texto já foi, nada.
+      IF EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+                 WHERE r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.passo > 0 AND r.criada_em > now() - interval '30 days'
+                   AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica)) THEN RETURN NULL; END IF;
+      UPDATE ml.retomadas r SET estado = 'parada', motivo = 'resolvido', acabou_em = now()
+      FROM ml.contatos x
+      WHERE x.id = r.contato_id AND r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.estado IN ('esperando', 'ativa')
+        AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica);
+      NEW.texto_fixo := 'conta_sem_whatsapp';
+    ELSE
+      -- O aviso do 3º dia de quem já recebeu (ou vai receber) o texto da conta sem o WhatsApp não sai em dobro. O do
+      -- contrato parado (15 dias ou mais) e o de quem parou antes de conectar seguem como antes.
+      v_dias := CASE WHEN NEW.detalhe->>'dias_parado' ~ '^[0-9]{1,3}$' THEN (NEW.detalhe->>'dias_parado')::integer ELSE 0 END;
+      IF v_dias < 15 AND EXISTS (SELECT 1 FROM ml.retomadas r JOIN ml.contatos x ON x.id = r.contato_id
+                                 WHERE r.texto_fixo = 'conta_sem_whatsapp' AND r.marca = NEW.marca AND r.criada_em > now() - interval '30 days'
+                                   AND (x.numero_hmac = k.numero_hmac OR x.ref_clinica = k.ref_clinica)) THEN RETURN NULL; END IF;
+      RETURN NEW;
+    END IF;
+  ELSIF NEW.gatilho = 'teste.acabando' AND NEW.detalhe->>'termina_em' ~ '^\d{4}-\d{2}-\d{2}' THEN
+    NEW.texto_fixo := 'teste_acabando';
+  ELSE
+    RETURN NEW;
+  END IF;
+  NEW.texto_fixo_em := COALESCE(NEW.comeca_em, now());
+  NEW.proximo_em := 'infinity';
+  NEW.texto_fixo_ref := NULLIF(current_setting('ml.ref_da_clinica', true), '');
+  -- A pergunta à RXSync sai na hora de mandar, e não agora.
+  NEW.estado_rxsync := NULL;
+  RETURN NEW;
+END
+$fn$;
+COMMENT ON FUNCTION ml.texto_fixo_da_vez() IS 'Gatilho da ml.retomadas (DEC-531, trava 163): com o rxsync.textos_fixos ligado, a vez que abre num dos quatro momentos manda o texto aprovado, fora do caminho da IA; as boas-vindas e o aviso repetido da conta parada não abrem. Nada abre, ligado ou não, para o número da assistente de uma clínica.';
+REVOKE ALL ON FUNCTION ml.texto_fixo_da_vez() FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.textos_fixos_a_enfileirar()
 RETURNS integer

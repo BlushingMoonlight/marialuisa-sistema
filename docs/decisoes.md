@@ -15,6 +15,9 @@ nestes três textos, e **completa a DEC-531 e a DEC-533**.
 
 - **A regra:** para o texto de 1 hora e os de 3 e 7 dias da conta sem o WhatsApp, em vez de 7 dias sem conversa, 24 horas sem
   mensagem de nenhum dos lados. O texto que cai nessas 24 horas espera e sai depois, dentro do prazo dele.
+- **O prazo do 1º texto passa de 2 para 5 dias** do cadastro concluído: com 2, a conversa de sexta à noite o perdia no fim de semana. As
+  boas-vindas da IA, com o touch point desligado, continuam com 2.
+- **O 3º e o 7º dia contam do 1º texto que saiu,** e não mais da conta criada, com pelo menos 4 dias entre os dois.
 - **Antes do 1º texto,** o que a pessoa escreve ("criei a conta") é conversa, e o texto espera; depois dele, é resposta, e para.
 - **O que também segura:** a pergunta ao Jean, a conversa segurada ou pausada, a ajuda sem resposta, quem quer falar com uma pessoa e
   a promessa aberta. O não, a data combinada, o WhatsApp conectado e o número da assistente param.

@@ -3,7 +3,14 @@
 -- para; e a trava 97 igual para todo o resto. Desligado, nada muda, e ligar não manda nada a quem já criou a conta. Dados inventados.
 BEGIN;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
-CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
+-- O fim de semana do caso 8, no calendário de verdade: de sexta à noite até a manhã de segunda, nenhum texto pode sair.
+DO $t$
+BEGIN
+  ASSERT NOT ml.hora_do_texto_fixo('2027-03-05 20:00-03') AND NOT ml.hora_do_texto_fixo('2027-03-06 20:00-03') AND NOT ml.hora_do_texto_fixo('2027-03-07 20:00-03')
+     AND NOT ml.hora_do_texto_fixo('2027-03-08 07:59-03') AND ml.hora_do_texto_fixo('2027-03-08 08:00-03'), 'o fim de semana';
+END
+$t$;
+CREATE OR REPLACE FUNCTION ml.hora_do_texto_fixo(p_quando timestamptz) RETURNS boolean LANGUAGE sql STABLE AS 'SELECT COALESCE(current_setting(''teste.fechado'', true), '''') <> ''sim''';
 CREATE FUNCTION pg_temp.h(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$ SELECT encode(sha256(convert_to('conta288-' || p, 'UTF8')), 'hex') $f$;
 CREATE SEQUENCE pg_temp.n288;
 CREATE FUNCTION pg_temp.evento(p_tipo text, p text, p_dados jsonb DEFAULT '{}', p_ha interval DEFAULT '0') RETURNS text LANGUAGE plpgsql AS $f$
@@ -34,7 +41,8 @@ CREATE FUNCTION pg_temp.fala(k bigint, p_direcao text, p_texto text, p_ha interv
 CREATE FUNCTION pg_temp.passa(k bigint, p interval) RETURNS void LANGUAGE plpgsql AS $f$
 BEGIN
   UPDATE ml.mensagens SET criada_em = criada_em - p, enviada_em = enviada_em - p WHERE contato_id = k;
-  UPDATE ml.retomadas SET evento_em = evento_em - p, comeca_em = comeca_em - p, texto_fixo_em = texto_fixo_em - p, criada_em = criada_em - p, texto_fixo_perguntado_em = texto_fixo_perguntado_em - p WHERE contato_id = k;
+  UPDATE ml.retomadas SET evento_em = evento_em - p, comeca_em = comeca_em - p, texto_fixo_em = texto_fixo_em - p, criada_em = criada_em - p, texto_fixo_perguntado_em = texto_fixo_perguntado_em - p,
+    detalhe = CASE WHEN detalhe ? 'base' THEN detalhe || jsonb_build_object('base', (detalhe->>'base')::timestamptz - p) ELSE detalhe END WHERE contato_id = k;
 END
 $f$;
 -- O 93 e o 61 rodam; devolve se a RXSync foi perguntada pela pessoa.
@@ -84,7 +92,7 @@ BEGIN
   PERFORM pg_temp.passa(k, '23 hours'); ASSERT NOT pg_temp.pergunta(k), 'saiu antes de 24 horas da última mensagem dela';
   PERFORM pg_temp.passa(k, '1 hour'); ASSERT pg_temp.pergunta(k), 'depois de 24 horas, não perguntou à RXSync: ' || pg_temp.vez(k);
   ASSERT pg_temp.confirma(k, false) LIKE 'Oi Ana, %Sua conta tá pronta e falta conectar o WhatsApp da clínica.%', 'o texto da conta';
-  ASSERT pg_temp.vez(k) = 'conta_3_dia ativa', 'o 3º dia não abriu';
+  ASSERT pg_temp.vez(k) = 'conta_3_dia ativa' AND (SELECT texto_fixo_em = now() + interval '3 days' FROM ml.retomadas WHERE contato_id = k AND texto_fixo = 'conta_3_dia'), 'o 3º dia não conta do 1º texto';
   -- O 3º dia também espera 24 horas da mensagem dela; depois do 1º texto, a palavra da pessoa é resposta, e para.
   PERFORM pg_temp.passa(k, '49 hours'); UPDATE ml.retomadas SET texto_fixo_em = now() WHERE contato_id = k AND estado = 'ativa';
   m := pg_temp.fala(k, 'saida', 'Um recado inventado', '3 hours'); ASSERT NOT pg_temp.pergunta(k), 'o 3º dia no meio da conversa';
@@ -97,7 +105,7 @@ BEGIN
   -- 3. Conectou nesse tempo: nada. O prazo passou esperando: nada.
   k := pg_temp.pessoa('c'); PERFORM pg_temp.evento('ficha.concluida', 'c'); PERFORM pg_temp.passa(k, '25 hours');
   ASSERT pg_temp.pergunta(k) AND pg_temp.confirma(k, true) = '' AND pg_temp.vez(k) = 'conta_sem_whatsapp parada resolvido', 'quem conectou recebeu';
-  k := pg_temp.pessoa('d'); PERFORM pg_temp.evento('ficha.concluida', 'd'); PERFORM pg_temp.passa(k, '47 hours'); PERFORM pg_temp.fala(k, 'entrada', 'Ainda vou ver', '1 hour'); PERFORM pg_temp.pergunta(k);
+  k := pg_temp.pessoa('d'); PERFORM pg_temp.evento('ficha.concluida', 'd'); PERFORM pg_temp.passa(k, '119 hours'); PERFORM pg_temp.fala(k, 'entrada', 'Ainda vou ver', '1 hour'); PERFORM pg_temp.pergunta(k);
   PERFORM pg_temp.passa(k, '24 hours'); ASSERT NOT pg_temp.pergunta(k) AND pg_temp.vez(k) ~ '^conta_sem_whatsapp (fim|parada)', 'passou do prazo e seguiu: ' || pg_temp.vez(k);
 
   -- 4. O que segura: a conversa segurada, a pergunta ao Jean, a ajuda sem resposta, quem quer uma pessoa e a promessa.
@@ -148,7 +156,24 @@ BEGIN
   UPDATE ml.retomadas SET estado = 'fim', motivo = 'tres_contatos', passo = 1, acabou_em = now() WHERE contato_id = k AND gatilho = 'chat.iniciado';
   PERFORM ml.textos_fixos_a_enfileirar(); ASSERT pg_temp.vez(k) = 'conta_sem_whatsapp ativa', 'a vez da conta não voltou';
 
-  -- 8. Desligar para tudo.
+  -- 8. A conta criada na sexta às 19h e a última mensagem às 20h: passa o fim de semana, e o texto sai na segunda às 8h, 61 horas depois
+  -- do cadastro. Os seguintes contam da segunda: quinta e a outra segunda, um de cada vez.
+  k := pg_temp.pessoa('m'); PERFORM pg_temp.evento('ficha.concluida', 'm'); PERFORM pg_temp.passa(k, '1 hour'); PERFORM pg_temp.fala(k, 'entrada', 'Criei, amanhã eu mexo', '0');
+  PERFORM set_config('teste.fechado', 'sim', true);
+  FOREACH x IN ARRAY ARRAY['24 hours', '24 hours', '11 hours'] LOOP
+    PERFORM pg_temp.passa(k, x::interval);
+    ASSERT NOT pg_temp.pergunta(k) AND pg_temp.vez(k) !~ 'prazo', 'no fim de semana, saiu ou perdeu a vez: ' || pg_temp.vez(k);
+  END LOOP;
+  PERFORM set_config('teste.fechado', '', true); PERFORM pg_temp.passa(k, '1 hour');
+  ASSERT pg_temp.pergunta(k) AND pg_temp.confirma(k, false) LIKE '%Sua conta tá pronta%', 'não saiu na segunda: ' || pg_temp.vez(k);
+  PERFORM pg_temp.passa(k, '71 hours'); ASSERT NOT pg_temp.pergunta(k), 'o 3º dia antes da hora';
+  PERFORM pg_temp.passa(k, '1 hour'); ASSERT pg_temp.pergunta(k) AND pg_temp.confirma(k, false) LIKE '%fotos das páginas%', 'o 3º dia';
+  ASSERT (SELECT texto_fixo_em = now() + interval '4 days' FROM ml.retomadas WHERE contato_id = k AND texto_fixo = 'conta_7_dia'), 'o 7º dia não conta do 1º texto';
+  PERFORM pg_temp.passa(k, '95 hours'); ASSERT NOT pg_temp.pergunta(k), 'o 7º dia antes da hora';
+  PERFORM pg_temp.passa(k, '1 hour'); ASSERT pg_temp.pergunta(k) AND pg_temp.confirma(k, false) LIKE '%Se não for a hora%', 'o 7º dia';
+
+  -- 9. Desligar para tudo.
+  k := (SELECT id FROM ml.contatos WHERE numero_hmac = pg_temp.h('l'));
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.textos_fixos'; PERFORM ml.textos_fixos_a_enfileirar(); PERFORM pg_temp.passa(k, '25 hours');
   ASSERT NOT pg_temp.pergunta(k) AND pg_temp.vez(k) = 'conta_sem_whatsapp parada desligada', 'desligado, seguiu: ' || pg_temp.vez(k);
 END
