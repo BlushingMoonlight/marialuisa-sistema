@@ -38,6 +38,8 @@ ALTER TABLE ml.respostas_oficiais ADD COLUMN IF NOT EXISTS tentativas smallint N
 ALTER TABLE ml.respostas_oficiais ADD COLUMN IF NOT EXISTS tentada_em timestamptz;
 ALTER TABLE ml.respostas_oficiais ADD COLUMN IF NOT EXISTS segurada text CHECK (segurada IN ('jean', 'sistema', 'contato', 'nome', 'sinais', 'preco', 'desconto', 'excecao'));
 ALTER TABLE ml.respostas_oficiais ADD COLUMN IF NOT EXISTS aprovada_em timestamptz;
+ALTER TABLE ml.respostas_oficiais ADD COLUMN IF NOT EXISTS ramo text CHECK (ramo ~ '^maria/resposta-oficial-[0-9]+-(incluir|tirar)$');
+COMMENT ON COLUMN ml.respostas_oficiais.ramo IS 'O ramo público que o 99 foi criar no repositório do negócio e que ainda não tem PR guardado: sem o PR, a lista do Jean avisa que ele pode ter sobrado, para o orquestrador apagar (DEC-507).';
 COMMENT ON COLUMN ml.respostas_oficiais.segurada IS 'Por que o texto não pode ir ao repositório público (o tipo, nunca o dado): o Jean reescreve com "publica a resposta oficial N, o texto novo" (DEC-507).';
 COMMENT ON COLUMN ml.respostas_oficiais.aprovada_em IS 'Quando o Jean disse "pode" ao texto exato que vai a público; vazio, o 99 não o pega (DEC-507).';
 COMMENT ON COLUMN ml.respostas_oficiais.estado IS 'esperando_pr (o 99 ainda não abriu o PR), recusada (preço, desconto ou exceção) ou pr_aberto (o PR existe; a resposta vale para todos só depois do Merge, trava 74).';
@@ -60,16 +62,16 @@ COMMENT ON FUNCTION ml.repositorio_da_marca(text) IS 'O repositório do negócio
 REVOKE ALL ON FUNCTION ml.repositorio_da_marca(text) FROM PUBLIC;
 
 -- ---------- 3. O que nunca vai a público ----------
--- O texto como vai ao arquivo e como o Jean o lê: numa linha, sem emoji. Nada mais muda nele.
+-- O texto como vai ao arquivo e como o Jean o lê: numa linha, com o acento junto da letra. Nada é tirado dele: o que não
+-- apareceria igual ao Jean é segurado (os "sinais", abaixo).
 CREATE OR REPLACE FUNCTION ml.texto_publico(p_texto text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT NULLIF(btrim(regexp_replace(regexp_replace(COALESCE(p_texto, ''),
-    '[\U0001F000-\U0001FAFF\U000E0020-\U000E007F\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]', '', 'g'), '[[:cntrl:][:space:]\u2028\u2029]+', ' ', 'g')), '');
+  SELECT NULLIF(btrim(regexp_replace(normalize(COALESCE(p_texto, ''), NFC), '[ \t\r\n\v\f\u0085\u00A0\u2028\u2029]+', ' ', 'g')), '');
 $fn$;
-COMMENT ON FUNCTION ml.texto_publico(text) IS 'A resposta "pra todos" como vai ao arquivo público do negócio e como o Jean a lê antes do "pode": numa linha, sem emoji (DEC-507).';
+COMMENT ON FUNCTION ml.texto_publico(text) IS 'A resposta "pra todos" como vai ao arquivo público do negócio e como o Jean a lê antes do "pode": numa linha, sem tirar nada (DEC-507).';
 REVOKE ALL ON FUNCTION ml.texto_publico(text) FROM PUBLIC;
 
 -- O motivo de segurar, ou vazio. Os nomes são os do contato da escalada: cada palavra de 3 letras ou mais do nome dele e
@@ -86,7 +88,12 @@ BEGIN
   IF plano LIKE '% jean %' THEN RETURN 'jean'; END IF;
   IF t ~ '-\s*sistema\M' THEN RETURN 'sistema'; END IF;
   IF t ~ '\[(e-mail|numero)\]' OR t ~ '@' OR t ~ '\+?[0-9][0-9 ().-]{6,}[0-9]' THEN RETURN 'contato'; END IF;
-  IF t ~ '(<!--|-->|\{\{|\}\})' THEN RETURN 'sinais'; END IF;
+  -- Só passa o que o Jean vê igual no WhatsApp: a lista do que pode (as letras do português e da Europa ocidental, os
+  -- algarismos, a pontuação). Fica de fora todo o resto: o emoji e os símbolos que o 17 tira (®, ™, ↔, ⌚, ‼), os
+  -- invisíveis (U+200B, U+202E, U+00AD), os outros alfabetos, a letra de negrito, itálico e riscado do WhatsApp e o
+  -- começo de item ou de citação. O testes/n8n/respostas_oficiais.mjs compara esta lista com o "Tirar os sinais" do 17.
+  IF ml.texto_publico(p_texto) !~ '^[ !-)+-_a-}\u00A1-\u00A8\u00AA-\u00AC\u00AF-\u017F\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20AC]*$'
+     OR ml.texto_publico(p_texto) ~ '(^[-•>#]|(^|[^[:alnum:]])_|_([^[:alnum:]]|$)|<!--|-->|\{\{|\}\})' THEN RETURN 'sinais'; END IF;
   SELECT ARRAY[k.nome, p.nome], ARRAY[k.empresa_site, e.nome] INTO v_nomes, v_empresas
   FROM ml.escaladas s JOIN ml.contatos k ON k.id = s.contato_id
   LEFT JOIN ml.pessoas p ON p.id = k.pessoa_id LEFT JOIN ml.empresas e ON e.id = p.empresa_id
@@ -108,7 +115,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.segurar_resposta_oficial(text, bigint) IS 'Por que o texto não pode ir ao arquivo público do negócio: o Jean, um repositório -sistema, e-mail ou telefone, os sinais do arquivo, o nome do contato da escalada, o preço, o desconto ou a exceção; vazio quando passa. Só o tipo, nunca o dado (DEC-507, travas 74 e 79).';
+COMMENT ON FUNCTION ml.segurar_resposta_oficial(text, bigint) IS 'Por que o texto não pode ir ao arquivo público do negócio: o Jean, um repositório -sistema, e-mail ou telefone, os sinais que o Jean não veria igual ou que o arquivo não aceita, o nome do contato da escalada, o preço, o desconto ou a exceção; vazio quando passa. Só o tipo, nunca o dado (DEC-507, travas 74 e 79).';
 REVOKE ALL ON FUNCTION ml.segurar_resposta_oficial(text, bigint) FROM PUBLIC;
 
 -- Na entrada (a ml.liberar_contato grava a linha): já com o motivo, enquanto o contato ainda está no cadastro.
@@ -147,14 +154,17 @@ COMMENT ON COLUMN ml.ordens_pendentes.comando IS 'O comando pedido (a lista da C
 -- "publica a resposta oficial N" (o texto guardado) ou "publica a resposta oficial N, o texto novo" (o Jean reescreve):
 -- confere e guarda a ordem com o texto exato, que o Jean lê inteiro antes do "pode". Depois de uma tentativa do 99, o
 -- texto não muda mais (o PR pode existir): só tenta de novo.
+-- O que vai a público é o último texto mostrado ao Jean e aprovado por ele: todo pedido, também o recusado, descarta a
+-- ordem que esperava; e o pedido com outro texto tira a aprovação do anterior, se o 99 ainda não o tentou.
 CREATE OR REPLACE FUNCTION ml.pedir_publicar_resposta_oficial(p_id bigint, p_texto text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE r ml.respostas_oficiais; v_texto text; v_motivo text; v_novo boolean := NULLIF(btrim(COALESCE(p_texto, '')), '') IS NOT NULL;
+DECLARE r ml.respostas_oficiais; v_texto text; v_motivo text; v_novo boolean := NULLIF(btrim(COALESCE(p_texto, '')), '') IS NOT NULL; v_tirou jsonb := '{}';
 BEGIN
-  SELECT * INTO r FROM ml.respostas_oficiais WHERE id = p_id;
+  PERFORM ml.descartar_pendentes();
+  SELECT * INTO r FROM ml.respostas_oficiais WHERE id = p_id FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_achei', 'id', p_id); END IF;
   IF ml.repositorio_da_marca(r.marca) IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_arquivo', 'id', r.id); END IF;
   IF r.tirar IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_pedida', 'id', r.id); END IF;
@@ -162,14 +172,18 @@ BEGIN
   IF r.estado = 'recusada' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'recusada', 'id', r.id); END IF;
   IF v_novo AND r.tentada_em IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_tentada', 'id', r.id); END IF;
   IF r.aprovada_em IS NOT NULL AND NOT v_novo AND r.tentativas < 3 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_aprovada', 'id', r.id); END IF;
+  IF v_novo AND r.aprovada_em IS NOT NULL THEN
+    UPDATE ml.respostas_oficiais SET aprovada_em = NULL WHERE id = r.id;
+    v_tirou := '{"tirou_aprovacao": true}';
+  END IF;
   v_texto := ml.texto_publico(CASE WHEN v_novo THEN p_texto ELSE r.texto END);
-  IF v_texto IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'vazia', 'id', r.id); END IF;
-  IF length(v_texto) > 500 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'longa', 'id', r.id); END IF;
+  IF v_texto IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'vazia', 'id', r.id) || v_tirou; END IF;
+  IF length(v_texto) > 500 THEN RETURN jsonb_build_object('ok', false, 'motivo', 'longa', 'id', r.id) || v_tirou; END IF;
   -- O texto que ele não trocou leva também o motivo guardado na entrada (o contato pode já ter saído do cadastro).
   v_motivo := COALESCE(ml.segurar_resposta_oficial(v_texto, r.escalada_id), CASE WHEN NOT v_novo THEN r.segurada END);
-  IF v_motivo IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'segurada', 'segurada', v_motivo, 'id', r.id); END IF;
+  IF v_motivo IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'segurada', 'segurada', v_motivo, 'id', r.id) || v_tirou; END IF;
   RETURN ml.criar_ordem_pendente('publicar_resposta_oficial', jsonb_build_object('resposta_id', r.id, 'texto', v_texto))
-    || jsonb_build_object('id', r.id, 'marca', r.marca, 'texto', v_texto, 'publicar', true);
+    || jsonb_build_object('id', r.id, 'marca', r.marca, 'texto', v_texto, 'publicar', true) || v_tirou;
 END
 $fn$;
 COMMENT ON FUNCTION ml.pedir_publicar_resposta_oficial(bigint, text) IS 'Workflow 17: o "publica a resposta oficial N" (com o texto novo, se o Jean reescreveu) confere o texto e guarda a ordem que espera o "pode", com o texto exato que vai ao arquivo público (trava 29, DEC-507).';
@@ -198,6 +212,91 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.publicar_resposta_oficial(bigint, text) IS 'Workflow 17: depois do "pode", grava o texto exato que o Jean leu e aprovou; só então o 99 abre o PR (DEC-507).';
 REVOKE ALL ON FUNCTION ml.publicar_resposta_oficial(bigint, text) FROM PUBLIC;
+
+-- O "pode" do texto público vale só para o último texto mostrado: a ml.confirmar_ultima_ordem do sql/100, com o que muda no
+-- publicar_resposta_oficial.
+CREATE OR REPLACE FUNCTION ml.confirmar_ultima_ordem(p_forte boolean DEFAULT true, p_reacao_a text DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE o ml.ordens_pendentes;
+BEGIN
+  -- A última ordem, qualquer que seja: se foi descartada (por uma mensagem nova do Jean ou uma ordem nova), não há o que
+  -- confirmar.
+  SELECT * INTO o FROM ml.ordens_pendentes ORDER BY id DESC LIMIT 1 FOR UPDATE;
+  IF NOT FOUND OR o.descartada THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nada_esperando'); END IF;
+  IF o.usada_em IS NOT NULL THEN
+    IF o.usada_em <= now() - interval '30 minutes' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nada_esperando'); END IF;
+    RETURN jsonb_build_object('ok', false, 'comando', o.comando, 'motivo', 'ja_confirmada',
+                              'situacao', ml.ordem_repetida(o.comando, o.campos));
+  END IF;
+  IF o.expira_em < now() THEN
+    UPDATE ml.ordens_pendentes SET descartada = true WHERE id = o.id;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'vencida', 'comando', o.comando);
+  END IF;
+  -- A mensagem já saiu (ou está para sair) enquanto a ordem esperava (trava 35): não roda de novo.
+  IF ml.ordem_repetida(o.comando, o.campos) IS NOT NULL THEN
+    UPDATE ml.ordens_pendentes SET descartada = true WHERE id = o.id;
+    RETURN jsonb_build_object('ok', false, 'comando', o.comando, 'motivo', 'repetida', 'situacao', ml.ordem_repetida(o.comando, o.campos));
+  END IF;
+  -- O texto que vai a público (DEC-507): qualquer sim só vale se o texto mostrado foi a última mensagem dela ao Jean.
+  -- Depois de outra mensagem (o áudio que ela não entendeu, uma recusa, um aviso), a ordem cai, e ela mostra de novo.
+  IF o.comando = 'publicar_resposta_oficial' AND NOT ml.pode_foi_a_ultima(o.criada_em) THEN
+    UPDATE ml.ordens_pendentes SET descartada = true WHERE id = o.id;
+    RETURN jsonb_build_object('ok', false, 'comando', o.comando, 'motivo', 'mostrar_de_novo', 'resposta_id', o.campos->'resposta_id');
+  END IF;
+  -- O esquecer não tem volta: só o sim forte escrito ("pode", "manda", "sim", "confirmo") o confirma; o sim fraco e o
+  -- joinha, digitado ou como reação, nunca, nem logo depois do "Pode?". Ela pede o "pode", e a ordem continua esperando
+  -- (DEC-171).
+  IF o.comando = 'esquecer' AND (NOT COALESCE(p_forte, true) OR p_reacao_a IS NOT NULL) THEN
+    RETURN jsonb_build_object('ok', false, 'comando', o.comando, 'motivo', 'so_sim_forte');
+  END IF;
+  -- O sim fraco ("ok", "beleza", "certo", "show", o joinha) só confirma se o "Pode?" desta ordem foi a última mensagem
+  -- dela ao Jean; senão ela pergunta de novo, e a ordem continua esperando (DEC-154, DEC-155).
+  -- A reação de joinha só vale na própria mensagem do "Pode?" (DEC-155): a outra mensagem, ela pergunta de novo.
+  IF (NOT COALESCE(p_forte, true) AND NOT ml.pode_foi_a_ultima(o.criada_em))
+     OR (p_reacao_a IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ml.ultima_ao_jean u WHERE u.um = 1 AND u.msg_id = p_reacao_a)) THEN
+    RETURN jsonb_build_object('ok', false, 'comando', o.comando, 'motivo', 'perguntar_de_novo');
+  END IF;
+  UPDATE ml.ordens_pendentes SET usada_em = now() WHERE id = o.id;
+  RETURN jsonb_build_object('ok', true, 'comando', o.comando, 'campos', o.campos);
+END
+$fn$;
+COMMENT ON FUNCTION ml.confirmar_ultima_ordem(boolean, text) IS 'Workflow 17: o sim confirma a última ordem que espera, em 15 minutos; o sim fraco, só se o "Pode?" foi a última mensagem dela ao Jean, e a reação, só na mensagem do "Pode?"; o esquecer, só o sim forte; o publicar uma resposta oficial, só se o texto mostrado foi a última mensagem, senão a ordem cai; a vencida diz o comando (DEC-097, DEC-124, DEC-154, DEC-155, DEC-170, DEC-171, DEC-294, DEC-507).';
+REVOKE ALL ON FUNCTION ml.confirmar_ultima_ordem(boolean, text) FROM PUBLIC;
+
+-- O pedido de mudança em conversa ("sim, mas tira o nome", "tira o nome", ou um "não"): com o texto esperando o "pode", a
+-- ordem cai; logo depois do "pode" (a última mensagem dela foi a resposta a ele), a aprovação cai, se o 99 ainda não
+-- tentou. Ela pede o texto novo inteiro; a IA não reescreve o que vai a público. Vazio quando a mensagem não é disso.
+CREATE OR REPLACE FUNCTION ml.mudar_resposta_oficial()
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE o ml.ordens_pendentes; r ml.respostas_oficiais;
+BEGIN
+  SELECT * INTO o FROM ml.ordens_pendentes ORDER BY id DESC LIMIT 1 FOR UPDATE;
+  IF NOT FOUND OR o.comando <> 'publicar_resposta_oficial' OR o.descartada THEN RETURN NULL; END IF;
+  IF o.usada_em IS NULL THEN
+    IF o.expira_em < now() THEN RETURN NULL; END IF;
+    UPDATE ml.ordens_pendentes SET descartada = true WHERE id = o.id;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'ajuste', 'id', o.campos->'resposta_id');
+  END IF;
+  IF o.usada_em <= now() - interval '30 minutes'
+     OR EXISTS (SELECT 1 FROM ml.ultima_ao_jean u WHERE u.em > o.usada_em + interval '2 minutes')
+     OR EXISTS (SELECT 1 FROM ml.avisos a WHERE a.canal = 'whatsapp' AND a.enviado_em > o.usada_em) THEN RETURN NULL; END IF;
+  SELECT * INTO r FROM ml.respostas_oficiais WHERE id = (o.campos->>'resposta_id')::bigint FOR UPDATE;
+  IF NOT FOUND OR r.tirar IS NOT NULL THEN RETURN NULL; END IF;
+  IF r.estado = 'pr_aberto' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_no_pr', 'id', r.id, 'pr', r.pr_numero); END IF;
+  IF r.tentada_em IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_tentada', 'id', r.id); END IF;
+  IF r.aprovada_em IS NULL THEN RETURN NULL; END IF;
+  UPDATE ml.respostas_oficiais SET aprovada_em = NULL WHERE id = r.id;
+  RETURN jsonb_build_object('ok', false, 'motivo', 'ajuste', 'id', r.id, 'tirou_aprovacao', true);
+END
+$fn$;
+COMMENT ON FUNCTION ml.mudar_resposta_oficial() IS 'Workflow 17: o pedido de mudança ou o "não" do Jean ao texto que vai a público descarta a ordem que espera, ou tira a aprovação que acabou de dar, se o 99 ainda não tentou; ela pede o texto novo, sem a IA (DEC-507).';
+REVOKE ALL ON FUNCTION ml.mudar_resposta_oficial() FROM PUBLIC;
 
 -- O que o 73 devolve ao 17 depois do "pra todos", para a Maria dizer ao Jean o próximo passo ou por que segurou. Não é
 -- STABLE: lê a linha que a ml.liberar_contato gravou no mesmo comando.
@@ -236,7 +335,7 @@ BEGIN
       AND (x.tirar IN ('esperando_pr', 'esperando_inclusao')
            OR (x.estado = 'esperando_pr' AND x.tirar IS NULL AND x.aprovada_em IS NOT NULL
                AND NOT EXISTS (SELECT 1 FROM ml.respostas_oficiais y WHERE y.marca = x.marca AND y.id <> x.id AND y.estado = 'esperando_pr'
-                                 AND y.tirar IS NULL AND y.tentativas < 3
+                                 AND y.tirar IS NULL AND y.aprovada_em IS NOT NULL AND y.tentativas < 3
                                  AND (y.tentada_em, y.id) < (COALESCE(x.tentada_em, 'infinity'::timestamptz), x.id))))
     ORDER BY x.tentada_em NULLS FIRST, (x.tirar IS NOT NULL) DESC, x.id
     LIMIT 1 FOR UPDATE SKIP LOCKED;
@@ -257,6 +356,20 @@ COMMENT ON FUNCTION ml.resposta_oficial_a_abrir() IS 'Workflow 99: a próxima re
 REVOKE ALL ON FUNCTION ml.resposta_oficial_a_abrir() FROM PUBLIC;
 
 -- ---------- 6. O que o 99 fez ----------
+-- Antes de criar o ramo, que é público: se a rodada cair antes do PR, a lista do Jean diz que ele pode ter sobrado.
+CREATE OR REPLACE FUNCTION ml.resposta_oficial_ramo(p_id bigint, p_acao text)
+RETURNS void
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  UPDATE ml.respostas_oficiais SET ramo = 'maria/resposta-oficial-' || p_id || '-' || p_acao WHERE id = p_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'resposta_oficial_nao_achada'; END IF;
+END
+$fn$;
+COMMENT ON FUNCTION ml.resposta_oficial_ramo(bigint, text) IS 'Workflow 99: anota o ramo público que vai criar; sai quando o PR dele é guardado (DEC-507).';
+REVOKE ALL ON FUNCTION ml.resposta_oficial_ramo(bigint, text) FROM PUBLIC;
+
 -- p_acao: incluir ou tirar (com o PR; o R-NNN pode faltar se o orquestrador mudou o título do PR), esperar (o PR que
 -- inclui está aberto), sem_entrada (ele foi fechado sem o Merge, ou nunca existiu) ou nao_achada (entrou, mas a linha de
 -- origem não está no arquivo).
@@ -272,17 +385,17 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'motivo', 'invalido', 'id', p_id);
   END IF;
   IF p_acao = 'incluir' THEN
-    UPDATE ml.respostas_oficiais SET estado = 'pr_aberto', pr_numero = p_pr, r_id = p_r_id, tentativas = 0, tentada_em = NULL
+    UPDATE ml.respostas_oficiais SET estado = 'pr_aberto', pr_numero = p_pr, r_id = p_r_id, tentativas = 0, tentada_em = NULL, ramo = NULL
     WHERE id = p_id AND estado = 'esperando_pr';
   ELSIF p_acao = 'tirar' THEN
-    UPDATE ml.respostas_oficiais SET tirar = 'pr_aberto', pr_tirar_numero = p_pr, tentativas = 0, tentada_em = NULL
+    UPDATE ml.respostas_oficiais SET tirar = 'pr_aberto', pr_tirar_numero = p_pr, tentativas = 0, tentada_em = NULL, ramo = NULL
     WHERE id = p_id AND tirar IN ('esperando_pr', 'esperando_inclusao');
   ELSIF p_acao = 'esperar' THEN
     -- Continua na fila, sem contar a tentativa: a hora fica, e ele volta na próxima rodada.
-    UPDATE ml.respostas_oficiais SET tirar = 'esperando_inclusao', estado = 'pr_aberto', pr_numero = p_pr, tentativas = 0
+    UPDATE ml.respostas_oficiais SET tirar = 'esperando_inclusao', estado = 'pr_aberto', pr_numero = p_pr, tentativas = 0, ramo = NULL
     WHERE id = p_id AND tirar IN ('esperando_pr', 'esperando_inclusao');
   ELSE
-    UPDATE ml.respostas_oficiais SET tirar = p_acao, tentativas = 0, tentada_em = NULL
+    UPDATE ml.respostas_oficiais SET tirar = p_acao, pr_numero = COALESCE(p_pr, pr_numero), tentativas = 0, tentada_em = NULL
     WHERE id = p_id AND tirar IN ('esperando_pr', 'esperando_inclusao');
   END IF;
   GET DIAGNOSTICS n = ROW_COUNT;
@@ -305,7 +418,7 @@ AS $fn$
     'total', (SELECT count(*) FROM ml.respostas_oficiais),
     'lista', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', r.id, 'marca', r.marca, 'estado', r.estado, 'motivo', r.motivo,
         'segurada', r.segurada, 'aprovada', r.aprovada_em IS NOT NULL, 'com_arquivo', ml.repositorio_da_marca(r.marca) IS NOT NULL,
-        'r_id', r.r_id, 'pr', r.pr_numero, 'tirar', r.tirar, 'pr_tirar', r.pr_tirar_numero, 'parou', r.tentativas >= 3,
+        'r_id', r.r_id, 'pr', r.pr_numero, 'tirar', r.tirar, 'pr_tirar', r.pr_tirar_numero, 'ramo', r.ramo, 'tentada', r.tentada_em IS NOT NULL, 'parou', r.tentativas >= 3,
         'texto', left(r.texto, 160), 'data', to_char(r.criada_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM')) ORDER BY r.id DESC)
       FROM (SELECT * FROM ml.respostas_oficiais ORDER BY id DESC LIMIT 10) r), '[]'::jsonb));
 $fn$;
@@ -320,6 +433,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE r ml.respostas_oficiais;
 BEGIN
+  PERFORM ml.descartar_pendentes();
   SELECT * INTO r FROM ml.respostas_oficiais WHERE id = p_id;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_achei', 'id', p_id); END IF;
   IF r.estado = 'recusada' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'recusada', 'id', r.id); END IF;

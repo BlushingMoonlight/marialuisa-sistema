@@ -565,6 +565,11 @@ flowchart TD
   B2 -- passa --> G[a Maria mostra o texto exato que vai a público e pergunta: pode?]
   G -- pode --> H[(aprovada, com o texto que ele leu)]
   G -- não, ou 15 minutos --> I[(fica no banco, sem sair)]
+  G -- outra mensagem no meio, e depois o pode --> G2[a ordem cai: a Maria pede para mostrar de novo]
+  G2 --> F
+  G -- sim, mas tira o nome, ou qualquer mudança --> G3[a ordem cai, sem a IA: a Maria pede o texto novo inteiro]
+  G3 --> E
+  H -- o Jean muda de ideia antes da tentativa do 99 --> G3
   H --> J{o 99, de meia em meia hora: ligado, construído, sem o parar tudo, e passa na conferência?}
   J -- sim --> K{já existe um PR do ramo desta resposta?}
   K -- sim --> N
@@ -593,14 +598,17 @@ flowchart TD
 | --- | --- | --- |
 | A entrada (`ml.conferir_resposta_oficial`) e o aviso pelo 73 (`ml.resposta_oficial_da_escalada`) | o texto, o nome do contato da escalada | o motivo de segurar, só o tipo |
 | "publica a resposta oficial N" (`ml.pedir_publicar_resposta_oficial`) | a resposta, ou o texto novo | a ordem pendente, com o texto exato |
-| O "pode" (`ml.publicar_resposta_oficial`) | a ordem | o texto e a hora da aprovação |
+| O "pode" (`ml.publicar_resposta_oficial`) | a ordem, e se o texto foi a última mensagem dela | o texto e a hora da aprovação; ou a ordem descartada |
+| A mudança ou o "não" (`ml.mudar_resposta_oficial`) | a última ordem | a ordem descartada, ou a aprovação tirada |
 | O 99 pega a próxima (`ml.resposta_oficial_a_abrir`) | o touch point, o "parar tudo", a resposta, o maior `R-NNN` já dado | a tentativa; ou o motivo de segurar, e volta ao Jean |
-| O 99 no GitHub | os PRs do ramo, a `main`, o `maria/conhecimento.md` | o ramo, o arquivo no ramo, o PR (nunca a `main`) |
+| O 99 no GitHub | os PRs do ramo, a `main`, o `maria/conhecimento.md` | o nome do ramo no banco, antes de criá-lo; o ramo, o arquivo no ramo, o PR (nunca a `main`) |
 | O que o 99 fez (`ml.resposta_oficial_aberta`) | o PR, o `R-NNN` | o estado, o PR, ou como ficou o tirar |
-| "respostas oficiais" (`ml.respostas_oficiais_do_jean`) | as 10 mais novas, sem a frase da pessoa | nada |
+| "respostas oficiais" (`ml.respostas_oficiais_do_jean`) | as 10 mais novas, sem a frase da pessoa, e o ramo público que pode ter sobrado sem PR | nada |
 | "tira a resposta oficial N" e o "pode" | a resposta | a ordem pendente; depois, apaga a nunca tentada ou marca o pedido |
 
-O nome de um terceiro que não está no cadastro o código não reconhece: é por isso que o Jean lê o texto inteiro antes do
+O que vai a público é exatamente o último texto mostrado ao Jean e aprovado por ele: todo pedido de mudança mata a
+aprovação anterior, se o 99 ainda não tentou. Só passa o texto que ele vê igual no WhatsApp (sem emoji, invisível nem
+formatação). O nome de um terceiro que não está no cadastro o código não reconhece: é por isso que o Jean lê o texto inteiro antes do
 "pode". O assunto em forma geral e a pergunta de teste são do orquestrador, antes do Merge. A resposta vale para todos só
 depois do Merge (trava 74).
 

@@ -148,7 +148,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// O que já existe no GitHub para esta resposta, pelo ramo fixo dela (DEC-507): uma tentativa que caiu no meio não abre\n// outro PR, e o tirar depende do que houve com o PR que inclui.\nconst p = $('Conferir o pedido').first().json;\nconst lista = n => { let b = ($(n).first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b); if (!Array.isArray(b)) throw new Error('lista_de_prs_invalida'); return b; };\n// Só o PR do ramo pedido; o que entrou vale mais que o aberto, e o aberto, mais que o fechado sem o Merge.\nconst doRamo = (n, acao) => {\n  const ramo = 'maria/resposta-oficial-' + p.id + '-' + acao;\n  const l = lista(n).filter(x => x && x.head && x.head.ref === ramo && Number(x.number) > 0);\n  return l.find(x => x.merged_at) || l.find(x => x.state === 'open') || l[0] || null;\n};\nconst fim = (acao, pr, rId) => [{ json: { seguir: false, id: p.id, acao, pr: pr ? String(pr.number) : '', r_id: rId || '' } }];\nconst inclui = doRamo('Procurar o PR que inclui', 'incluir');\nif (p.acao === 'incluir') {\n  if (inclui) return fim('incluir', inclui, (String(inclui.title || '').match(/\\bR-[0-9]{3,4}\\b/) || [''])[0]);\n  return [{ json: { seguir: true } }];\n}\nconst tira = doRamo('Procurar o PR que tira', 'tirar');\nif (tira) return fim('tirar', tira);\nif (!inclui) return fim('sem_entrada');\nif (inclui.merged_at) return [{ json: { seguir: true, pr_inclui: String(inclui.number) } }];\nreturn inclui.state === 'open' ? fim('esperar', inclui) : fim('sem_entrada');\n"
+        "jsCode": "// O que já existe no GitHub para esta resposta, pelo ramo fixo dela (DEC-507): uma tentativa que caiu no meio não abre\n// outro PR, e o tirar depende do que houve com o PR que inclui.\nconst p = $('Conferir o pedido').first().json;\nconst lista = n => { let b = ($(n).first().json || {}).body; if (typeof b === 'string') b = JSON.parse(b); if (!Array.isArray(b)) throw new Error('lista_de_prs_invalida'); return b; };\n// Só o PR do ramo pedido; o que entrou vale mais que o aberto, e o aberto, mais que o fechado sem o Merge.\nconst doRamo = (n, acao) => {\n  const ramo = 'maria/resposta-oficial-' + p.id + '-' + acao;\n  const l = lista(n).filter(x => x && x.head && x.head.ref === ramo && Number(x.number) > 0);\n  return l.find(x => x.merged_at) || l.find(x => x.state === 'open') || l[0] || null;\n};\nconst fim = (acao, pr, rId) => [{ json: { seguir: false, id: p.id, acao, pr: pr ? String(pr.number) : '', r_id: rId || '' } }];\nconst inclui = doRamo('Procurar o PR que inclui', 'incluir');\nif (p.acao === 'incluir') {\n  if (inclui) return fim('incluir', inclui, (String(inclui.title || '').match(/\\bR-[0-9]{3,4}\\b/) || [''])[0]);\n  return [{ json: { seguir: true } }];\n}\nconst tira = doRamo('Procurar o PR que tira', 'tirar');\nif (tira) return fim('tirar', tira);\nif (!inclui) return fim('sem_entrada');\nif (inclui.merged_at) return [{ json: { seguir: true, pr_inclui: String(inclui.number) } }];\nreturn inclui.state === 'open' ? fim('esperar', inclui) : fim('sem_entrada', inclui);\n"
       },
       "id": "88a0c5cf-3ffa-4f99-aaaa-a200c629bcdf",
       "name": "Decidir o passo",
@@ -550,9 +550,32 @@
     {
       "parameters": {
         "operation": "executeQuery",
+        "query": "-- Antes de criar o ramo, que é público: se a rodada cair, a lista do Jean avisa (DEC-507).\nSELECT ml.resposta_oficial_ramo(NULLIF($1, '')::bigint, $2);",
+        "options": {
+          "queryReplacement": "={{ [ String($json.id), $json.acao ] }}"
+        }
+      },
+      "id": "50eea3d2-ccca-41ec-b9b5-b26f4f2a3b96",
+      "name": "Anotar o ramo",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2420,
+        -420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(99::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler a próxima resposta\",\"Conferir o pedido\",\"Procurar o PR que inclui\",\"Procurar o PR que tira\",\"Decidir o passo\",\"Mexer no arquivo?\",\"Ler a main\",\"Ler o arquivo\",\"Montar o arquivo\",\"Tem o que mudar?\",\"Criar o ramo\",\"Conferir o ramo\",\"Ler o arquivo do ramo\",\"Gravar o arquivo\",\"Abrir o PR\",\"Ler o PR aberto\",\"Dizer que não achou\",\"Guardar o PR\",\"Conferir o guardado\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Ler a próxima resposta\",\"Conferir o pedido\",\"Procurar o PR que inclui\",\"Procurar o PR que tira\",\"Decidir o passo\",\"Mexer no arquivo?\",\"Ler a main\",\"Ler o arquivo\",\"Montar o arquivo\",\"Tem o que mudar?\",\"Criar o ramo\",\"Conferir o ramo\",\"Ler o arquivo do ramo\",\"Gravar o arquivo\",\"Abrir o PR\",\"Ler o PR aberto\",\"Dizer que não achou\",\"Guardar o PR\",\"Conferir o guardado\",\"Anotar o ramo\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "id": "39c47027-f52b-44dd-97df-33e569e4d07a",
@@ -696,7 +719,7 @@
       "main": [
         [
           {
-            "node": "Criar o ramo",
+            "node": "Anotar o ramo",
             "type": "main",
             "index": 0
           }
@@ -803,6 +826,17 @@
         [
           {
             "node": "Guardar o PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar o ramo": {
+      "main": [
+        [
+          {
+            "node": "Criar o ramo",
             "type": "main",
             "index": 0
           }

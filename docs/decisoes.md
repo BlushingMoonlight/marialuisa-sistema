@@ -40,10 +40,18 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Nada vai a público sem o Jean ler:** os repositórios dos negócios são públicos, e o ramo já é público antes da
   revisão. Por isso, com o `geral.respostas_oficiais` ligado, a resposta "pra todos" fica no banco até o Jean pedir
   "publica a resposta oficial N": a Maria mostra o texto exato, letra por letra, e espera o "pode" (trava 29;
-  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com uma vírgula e outro texto, ele reescreve.
+  `ml.pedir_publicar_resposta_oficial`, `ml.publicar_resposta_oficial`). Com outro texto depois do número (com vírgula,
+  ponto, dois-pontos ou quebra de linha), ele reescreve.
+- **O que vai a público é exatamente o último texto mostrado ao Jean e aprovado por ele.** Todo pedido novo, também o
+  recusado, descarta a ordem que esperava; o pedido com outro texto tira a aprovação do anterior, se o 99 ainda não
+  tentou. O "pode" só vale se o texto foi a última mensagem dela: depois de outra, a ordem cai, e ela mostra de novo. O
+  "sim, mas tira o nome", o "tira o nome" e o "não", com o texto esperando ou logo depois do "pode", derrubam a ordem ou
+  a aprovação e pedem o texto novo inteiro, sem a IA (`ml.mudar_resposta_oficial`).
 - **O que o banco segura** (`ml.segurar_resposta_oficial`, na entrada, no pedido, no "pode" e na hora de abrir): o nome
   do Jean, um repositório `-sistema`, e-mail, telefone, o nome do contato da escalada (e o da pessoa e o da empresa dele
-  no CRM), os sinais que o arquivo não aceita, e preço, desconto ou exceção. O Jean ouve o motivo pelo tipo, sem o dado.
+  no CRM), os sinais que ele não veria igual no WhatsApp ou que o arquivo não aceita, e preço, desconto ou exceção. O Jean ouve o motivo pelo tipo, sem o dado.
+  Dos sinais, só passa uma lista fechada (as letras do português e da Europa ocidental, os algarismos, a pontuação):
+  emoji, ®, ™, os invisíveis, outros alfabetos e a formatação do WhatsApp ficam de fora, e nada é tirado calado.
   **O limite:** o nome de quem não está no cadastro o código não reconhece; quem garante é o Jean, no "pode".
 - **O workflow 99**, de meia em meia hora, leva uma por vez (`ml.resposta_oficial_a_abrir`), só da RXSync
   (`rxsync-sistema`) e da AVX (`avxautomacao`), até 3 tentativas por passo; nada com o touch point desligado, não
@@ -51,9 +59,10 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   daqui a 180 dias, o texto aprovado sem mudar nada), sem o nome do Jean, sem `-sistema` e sem a frase da pessoa.
 - **Sem PR em dobro:** o ramo é fixo por resposta e ação (`maria/resposta-oficial-N-incluir` ou `-tirar`). O 99 procura
   o PR dele antes de criar, em qualquer estado, e só guarda o que já existe; o ramo que sobrou de uma tentativa é usado.
-  O banco que responde ok falso para o 99 com erro.
-- **O `R-NNN`:** o próximo conta também os ids já dados a PRs que não entraram, e uma inclusão no meio segura as outras
-  da mesma marca. Mesmo assim, o tirar acha a entrada só pela linha de origem "(a resposta oficial nº N)", que o PR
+  O banco que responde ok falso para o 99 com erro. O ramo é anotado antes de ser criado: se ele pode ter sobrado sem PR,
+  a lista do Jean diz o nome dele, para o orquestrador apagar (o token não apaga).
+- **O `R-NNN`:** o próximo conta também os ids já dados a PRs que não entraram, e uma inclusão aprovada e no meio segura as
+  outras da mesma marca (a segurada, não). Mesmo assim, o tirar acha a entrada só pela linha de origem "(a resposta oficial nº N)", que o PR
   pede ao orquestrador para manter; achar duas é erro.
 - **O "tira a resposta oficial N"** espera o "pode" (trava 29). A que o 99 nunca tentou sai do banco. A tentada nunca é
   apagada: o 99 vê o PR que a inclui. Aberto, espera (`esperando_inclusao`), sem segurar a fila; fechado sem o Merge, ou
