@@ -48,7 +48,7 @@ DECLARE
   -- A lista fechada das ordens inequívocas: saem da leitura e da rede; só o pedaço, nunca o resto da frase.
   c_ordem constant text := '(nao )?me (tir(a|e|ar)|avis[a-z]*) ((voces|vcs) )?(d[aeo]s?|dess[ae]|dest[ae]|quando) ' || c_art || '?' || c_aparelho
     || '|me deix(a|e) em paz com ' || c_art || '?' || c_aparelho
-    || '|(nao )?lig(a|ue) (pra|para) mim ' || c_art || c_aparelho
+    || '|(nao )?lig(a|ue) (pra|para) mim ' || c_art || c_aparelho || '(?= $)'
     || '|(nao (fale|fala)|par(a|e) de falar) comigo (no|na|pelo|pela) ' || c_aparelho
     || '|(par(a|e) de|nao) me respond(a|e|er) assim|(nao )?lig(a|ar|ue) (o|a|esse|este|essa|esta) (celular|telefone)';
   -- O que é da pessoa e da equipe: com isto, o trecho fica, mesmo falando da casa ("não me liguem para falar da casa").
@@ -56,16 +56,18 @@ DECLARE
     || '|(apag|tir|remov|exclu|delet|esquec|risc|risqu)[a-z]* (o )?meu (telefone|celular|nome)|(falar|conversar) (mais )?com ninguem|par(a|e|em|ar) de falar comigo'
     || '|((perturb|incomod|importun)[a-z]*|em paz) (mais )?' || c_tema || '|me (mand|envi)[a-z]+ (mais )?(nada|propagandas?|ofertas?|promoc[a-z]*) ' || c_tema || ')';
   r text[]; s text; x text; p text; v_resto text := ''; v_rede text := ''; v_ambiguo boolean := false; v text;
-  -- "Quero sair" com uma ordem para a casa na mensagem é sair de casa.
-  v_saindo constant boolean := ml.simplificar(COALESCE(p_texto, '')) ~ '\m(apag|fech|deslig|acend|tranc|abr|ativ|arm|prepar|lig)(a|e|ue) (a|o|as|os|tudo)\M|\msa(ir|indo) (de casa|cedo|agora|hoje|amanha)\M';
+  -- "Quero sair" só é sair de casa com "de casa" ou com a ordem para a casa logo depois, e nunca se a mensagem falar da equipe ou dos dados.
+  v_msg constant text := ' ' || btrim(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9]+', ' ', 'g')) || ' ';
+  v_saindo constant boolean := v_msg ~ (' (sair|saindo) (de casa|((agora|hoje|ja|mesmo|logo|e) )*(apag|fech|deslig)(a|e|ue) (tudo|' || c_art || '?' || c_casa || ')) ')
+    AND v_msg !~ ' (cadastr|list|contat|numer|telefon|celular|mensag|msg|dado|voces|vcs|equipe|remov|descadastr)';
 BEGIN
   FOR r IN SELECT regexp_matches(ml.simplificar(COALESCE(p_texto, '')), '([^.!?,;:\n]+)([.!?,;:\n]*)', 'g') LOOP
     s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' ';
     p := COALESCE(NULLIF(left(r[2], 1), ''), ',');
     s := regexp_replace(s, ' (' || c_ordem || ')(?= )', '', 'g');
     CONTINUE WHEN btrim(s) = '';
-    -- Sair de casa não é sair da lista: na rede, só com uma ordem para a casa na mesma mensagem.
-    x := regexp_replace(s, ' (eu )?(quero|queria|vou|preciso|estou|to) (sair|saindo)(?= )(?! (d[aeo]s?|dess[ae]s?|dest[ae]s?) (lista|cadastro|grupo|base|sistema|contatos) )', '', 'g');
+    -- Sair de casa não é sair da lista: na rede, só com a ordem inequívoca (v_saindo).
+    x := regexp_replace(s, ' (eu )?(quero|queria|vou|preciso|estou|to) (sair|saindo)( de casa)?(?= )(?! ((agora|hoje|ja|mesmo|logo) )*(d[aeo]s?|dess[ae]s?|dest[ae]s?) (listas?|cadastros?|grupos?|base|sistema|contatos?) )', '', 'g');
     v_rede := v_rede || CASE WHEN v_saindo THEN x ELSE s END || p;
     s := x;
     -- "Sobre a casa" e "por causa da demonstração" são o assunto, não uma ordem.
@@ -81,6 +83,8 @@ BEGIN
   v := CASE WHEN ml.chat_site_fala_de_contato(v_resto) THEN ml.chat_site_ler_pedido(v_resto) ELSE 'nada' END;
   IF v NOT IN ('nada', 'convite') THEN RETURN v; END IF;
   -- A rede: o que saiu como "da casa", mas, lido inteiro, seria um pedido, nunca some calado. O pior erro é um aviso a mais.
+  -- Com o "quero sair" sem a ordem inequívoca, a rede lê a mensagem inteira, sem dispensa nenhuma.
+  IF v_msg ~ ' (sair|saindo) ' AND NOT v_saindo THEN v_rede := p_texto; END IF;
   IF v_ambiguo OR ml.chat_site_fala_de_contato(v_rede) AND ml.chat_site_ler_pedido(v_rede) IN ('parar', 'duvida') THEN RETURN 'ambiguo'; END IF;
   RETURN v;
 END

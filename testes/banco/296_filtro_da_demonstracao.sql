@@ -11,7 +11,8 @@ BEGIN
       'apaguem meu telefone da demonstração','tirem meu celular da demonstração','removam meu telefone desta demonstração','apaguem meu telefone que deixei na demonstração','tirem meu nome da demonstração',
       'não quero mais falar com ninguém sobre a minha casa','não quero conversar com ninguém sobre a nossa casa','não quero falar com ninguém por causa da demonstração','não quero falar com ninguém sobre o projeto da casa','parem de falar comigo sobre a minha casa','parem de falar comigo por causa da casa',
       'não me perturbe mais com essa demonstração','não me incomode com a casa','me deixem em paz com essa demonstração','não me perturbe da demonstração','me deixa em paz da demonstração','não me mandem propaganda da casa','não me mandem mais nada da demonstração',
-      'me tira da sala e não me chamem mais','me tira dessa cena e apaga meu número'] LOOP
+      'me tira da sala e não me chamem mais','me tira dessa cena e apaga meu número',
+      'quero sair agora do cadastro','quero sair hoje dos cadastros de vocês','quero sair dos contatos de vocês','não me chamem vou sair de casa'] LOOP
     v := ml.chat_site_ler_na_demonstracao(f); ASSERT v IN ('parar', 'duvida'), 'escapou: ' || f || ' -> ' || v;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['quero sair, fecha tudo pra mim','quero sair fecha tudo pra mim','me tira dessa cena','não liga pra mim o ar','me deixa em paz com essa música','não me avise da cortina','para de me responder assim','não ligue o celular','não me responda assim','vou sair, desliga tudo','me tira do modo cinema','não me liga a luz','não me liga o ar','parem a música','parem o som','não mandem música na sala','não liguem a luz','não liguem o ar','pare','Para!','chega','parar','sair','stop','cancela','não ligue','não liga','não chame','não quero mais','pare a música','chega de música','para de tocar','não toque mais','desliga tudo','quero sair de casa','apaga a luz do meu quarto','me acorda com a cortina','não ligue o ar','liga o ar às 9h','me deixa no escuro','me avisa quando a cortina fechar','não quero luz','pode ligar a TV depois das 20h','cinema','boa noite','não precisa ligar o ar','pare de ligar a luz',
@@ -23,10 +24,12 @@ BEGIN
   FOREACH f IN ARRAY ARRAY['pare de ligar','para de ligar','Pare de ligar!','não precisa ligar','não precisa mais ligar','não precisa ligar, obrigada','apaga a luz, não precisa ligar',
       'não mande nada','não mande mais nada','não envie nada','pare de chamar','para de mandar','pare de insistir','não precisa chamar','não ligue mais','Não ligue mais, por favor',
       -- A rede: o que saiu como da casa, mas lido inteiro seria um pedido.
-      'não me responda mais','me tirem da demonstração','quero sair, me ajuda','me deixem em paz com essa música','não me perturbe com essa música','não me mande nada na TV'] LOOP
+      'não me responda mais','me tirem da demonstração','quero sair, me ajuda','me deixem em paz com essa música','não me perturbe com essa música','não me mande nada na TV','quero sair, me ajuda, liga o ar','quero sair agora, não ligue o celular','quero sair, me avisa quando a cortina fechar'] LOOP
     v := ml.chat_site_ler_na_demonstracao(f); ASSERT v = 'ambiguo', 'não ficou ambíguo: ' || f || ' -> ' || v;
   END LOOP;
-  v := ml.chat_site_ler_na_demonstracao('quero sair dos contatos de vocês'); ASSERT v <> 'nada', 'escapou: quero sair dos contatos';
+  FOREACH f IN ARRAY ARRAY['quero sair, apaga o número que deixei','quero sair agora, vocês podem me remover?','não ligue para mim as cortinas já comprei'] LOOP
+    v := ml.chat_site_ler_na_demonstracao(f); ASSERT v NOT IN ('nada', 'convite', 'whatsapp'), 'sumiu calado: ' || f || ' -> ' || v;
+  END LOOP;
 
   -- A lei da rede: o que o sql/295 seguraria (fala de contato e a leitura inteira dá parar ou duvida) nunca vira "nada" nem "convite",
   -- fora a lista fechada das ordens para a casa. As frases são geradas: cada pedido, com cada jeito de citar a casa.
@@ -42,6 +45,16 @@ BEGIN
     CONTINUE WHEN x <> f AND NOT (ml.chat_site_fala_de_contato(x) AND ml.chat_site_ler_pedido(x) IN ('parar', 'duvida'));
     n := n + 1; v := ml.chat_site_ler_na_demonstracao(f);
     ASSERT v NOT IN ('nada', 'convite'), 'a lei da rede: sumiu calado: ' || f || ' -> ' || v;
+  END LOOP;
+  -- A família do "quero sair": só a ordem inequívoca para a casa, sem a equipe nem os dados na mensagem, dispensa a rede.
+  FOR f IN SELECT a || q || t FROM unnest(ARRAY['quero sair','eu quero sair','queria sair','vou sair']) a, unnest(ARRAY['',' agora',' hoje',' logo',' já']) q,
+    unnest(ARRAY[' do cadastro',' da lista',' dos contatos de vocês',' desse grupo',', apaga o número que deixei',', apaga meu telefone',', vocês podem me remover?',', me remove',', me ajuda',', me ajuda, liga o ar',', apaga tudo de mim no cadastro',
+      ', apaga a luz e me descadastra',', fecha a cortina e não usem meus dados',', desliga tudo, equipe',' de casa, me tirem da lista',' e não quero contato',' me esqueçam',', abre a cortina pra mim',
+      ', apaga a luz pra mim',', fecha tudo pra mim',' de casa, me acorda cedo']) t LOOP
+    CONTINUE WHEN NOT (ml.chat_site_fala_de_contato(f) AND ml.chat_site_ler_pedido(f) IN ('parar', 'duvida'));
+    CONTINUE WHEN f ~ '(, apaga a luz pra mim|, fecha tudo pra mim| de casa, me acorda cedo)$';
+    n := n + 1; v := ml.chat_site_ler_na_demonstracao(f);
+    ASSERT v NOT IN ('nada', 'convite'), 'a lei da rede, quero sair: sumiu calado: ' || f || ' -> ' || v;
   END LOOP;
   RAISE NOTICE 'a lei da rede: % frases', n;
   ASSERT n >= 300, 'a lei conferiu poucas frases: ' || n;

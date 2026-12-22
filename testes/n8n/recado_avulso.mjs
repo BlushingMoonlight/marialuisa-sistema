@@ -55,6 +55,10 @@ caso('o 10 marca por onde veio o recado: o Projeto ou o WhatsApp, nunca pelo ped
   // Pelo 17.
   const do17 = rodar(js, nome => (nome === 'Receber do 17' ? mk({}) : undefined), mk({ pedido: JSON.stringify({ ...campos, contatos: [{ ...campos.contatos[0], via: 'projeto' }] }) }))[0].json;
   assert.equal(do17.contatos[0].via, 'whatsapp');
+  // A hora da ordem (DEC-544) só vale pelo 17: o Projeto não a escolhe.
+  const comHora = { ...campos, briefing: { ...campos.briefing, ordem_em: '2026-12-22T18:20:00+00:00' } };
+  assert.equal(rodar(js, nome => (nome === 'Receber do 17' ? mk({}) : undefined), mk({ pedido: JSON.stringify(comHora) }))[0].json.briefing.ordem_em, '2026-12-22T18:20:00+00:00');
+  assert.equal('ordem_em' in rodar(js, () => undefined, mk({ body: comHora }))[0].json.briefing, false);
   // No n8n, o nó que não rodou vem com isExecuted false (ou dá erro): é o Projeto.
   assert.equal(rodar(js, () => ({ isExecuted: false }), mk({ body: pedido }))[0].json.contatos[0].via, 'projeto');
   assert.equal(rodar(js, () => { throw new Error('não rodou'); }, mk({ body: pedido }))[0].json.contatos[0].via, 'projeto');
