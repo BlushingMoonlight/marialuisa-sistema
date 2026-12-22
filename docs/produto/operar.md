@@ -140,12 +140,12 @@ Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309.
 | resultado da troca de modelo | conferir; falhou, nada muda |
 
 **Técnico: registro técnico.** Uma Issue por problema no GitHub do `marialuisa-sistema`, com a etiqueta "registro
-técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entram aqui a falha de workflow, a IA na reserva, o
-vigia e o erro do Claude. **O mesmo alarme também vai por e-mail para você** (DEC-300, DEC-309): o registro guarda
-junto, não no lugar.
+técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entra aqui, e só aqui, a falha
+técnica isolada, que se resolve sozinha. O que é alarme (a lista abaixo) também fica guardado no registro, mas chega a você.
 
-**Alarmes por e-mail, nunca no WhatsApp** (DEC-300): o número dela caiu, voltou ou foi trocado; o teto de verba;
-o freio pelo número caído. Número caído: nada sai até ele voltar. O passo a passo da reconexão está na seção 3.9 de `docs/fluxo/negocios.md`. Teto de verba: veja a seção 6.
+**Alarmes por e-mail e WhatsApp, uma vez, e outra quando volta** (DEC-536): o número dela caiu, voltou ou foi trocado; o teto
+de verba; a IA parada; o banco fora; a mensagem que não saiu; a falha que pode ter deixado alguém para trás. A tabela inteira:
+`docs/fluxo/negocios.md`, seção 1.4. Número caído: nada sai até ele voltar; o e-mail chega na hora, e o WhatsApp, na volta. O passo a passo da reconexão está na seção 3.9 de `docs/fluxo/negocios.md`. Teto de verba: veja a seção 6.
 
 ## 6. O teto de gasto da IA
 
