@@ -173,7 +173,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só o começo e o fim (trava 56); troca os anteriores e vence as reservas sem resposta.\nSELECT aviso, missao_id, detalhe FROM ml.gravar_agenda(NULLIF($1, '')::jsonb);",
+        "query": "-- Só o começo e o fim (trava 56); troca os anteriores e vence as reservas sem resposta.\nSELECT aviso, missao_id, detalhe FROM ml.gravar_agenda(NULLIF($1::text, '')::jsonb);",
         "options": {
           "queryReplacement": "={{ [ $json.ocupados ] }}"
         }

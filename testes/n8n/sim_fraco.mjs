@@ -27,7 +27,7 @@ caso('o joinha é o sim fraco, sozinho ou junto de um sim, com ou sem o tom de p
 });
 caso('o sim vai ao banco dizendo se é forte', () => {
   const c = no(w17, 'Conferir o pode').parameters;
-  assert.match(c.query, /ml\.confirmar_ultima_ordem\(NULLIF\(\$1, ''\)::boolean, NULLIF\(\$2, ''\)\)/);
+  assert.match(c.query, /ml\.confirmar_ultima_ordem\(NULLIF\(\$1::text, ''\)::boolean, NULLIF\(\$2::text, ''\)\)/);
   assert.match(c.options.queryReplacement, /reacao_a/);
   assert.match(c.options.queryReplacement, /forte === true/);
 });
@@ -58,7 +58,7 @@ caso('o "pode" no meio da frase confirma como sim forte; a negação, a dúvida 
   assert.equal(ordem('pode esperar').acao, 'ia');
   // Com o verbo, só confirma a ordem daquele tipo: o banco confere a que espera; sem ela, vai à IA como ordem nova.
   assert.equal(ordem('claro, pode encerrar').comandos, 'encerrar_missao');
-  assert.equal(ordem('sim, pode apagar').comandos, 'esquecer,tirar_material,nao_responder');
+  assert.equal(ordem('sim, pode apagar').comandos, 'esquecer,tirar_material,nao_responder,tirar_resposta_oficial');
   assert.equal(ordem('sim, pode apagar').texto, 'sim, pode apagar');
   for (const t of ['pode sim', 'isso, pode seguir', 'ok pode mandar', 'pode continuar']) assert.equal(ordem(t).comandos, undefined, t);
   const c = no(w17, 'Conferir o pode').parameters;
@@ -90,7 +90,7 @@ caso('a mensagem ao Jean é anotada depois de sair, sem o texto, e se era o "Pod
   assert.deepEqual(w17.connections['Mandar ao Jean (25)'].main[0].map(x => x.node), ['Saiu ao Jean?']);
   assert.deepEqual(w17.connections['Saiu ao Jean?'].main[0].map(x => x.node), ['Anotar a mensagem ao Jean']);
   const a = no(w17, 'Anotar a mensagem ao Jean');
-  assert.match(a.parameters.query, /ml\.anotar_ao_jean\(NULLIF\(\$1, ''\)::boolean, NULLIF\(\$2, ''\)\)/);
+  assert.match(a.parameters.query, /ml\.anotar_ao_jean\(NULLIF\(\$1::text, ''\)::boolean, NULLIF\(\$2::text, ''\)\)/);
   // A expressão de verdade, com o resto de mentira: a recusa do "Pedir o pode" não conta como "Pode?".
   const expr = a.parameters.options.queryReplacement.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
   const avaliar = (nos, json) => new Function('$', '$json', 'return ' + expr)(nome => nos[nome] || { isExecuted: false, first: () => ({ json: {} }) }, json).slice(0, 2);

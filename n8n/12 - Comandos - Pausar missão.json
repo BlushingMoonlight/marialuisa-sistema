@@ -58,7 +58,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- tirar_marca e trocar_briefing (DEC-345), soltar_mensagem e soltar_conversa (DEC-346): a ml.comando_ajustar_missao;\n-- o resto, a de sempre.\nSELECT CASE WHEN $2 IN ('tirar_marca', 'trocar_briefing', 'soltar_mensagem', 'soltar_conversa')\n            THEN ml.comando_ajustar_missao(NULLIF($1, '')::bigint, $2, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4, '')::jsonb)::bigint), $5)\n            ELSE ml.comando_pausar_missao(NULLIF($1, '')::bigint, $2, NULLIF($3, '')::boolean, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4, '')::jsonb)::bigint), $5) END AS r;",
+        "query": "-- tirar_marca e trocar_briefing (DEC-345), soltar_mensagem e soltar_conversa (DEC-346): a ml.comando_ajustar_missao;\n-- o resto, a de sempre.\nSELECT CASE WHEN $2 IN ('tirar_marca', 'trocar_briefing', 'soltar_mensagem', 'soltar_conversa')\n            THEN ml.comando_ajustar_missao(NULLIF($1::text, '')::bigint, $2, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4::text, '')::jsonb)::bigint), $5)\n            ELSE ml.comando_pausar_missao(NULLIF($1::text, '')::bigint, $2, NULLIF($3::text, '')::boolean, ARRAY(SELECT jsonb_array_elements_text(NULLIF($4::text, '')::jsonb)::bigint), $5) END AS r;",
         "options": {
           "queryReplacement": "={{ [ $json.missao_id, $json.acao, $json.agradecer, $json.escolhidos, $json.mensagem ] }}"
         }

@@ -45,7 +45,7 @@ caso('cada resposta da IA entra no diário, e a falha da gravação para o passo
   assert.equal(v80[7], 'troca', 'o teste de uma troca (o 80) vai marcado');
   assert.match(s.parameters.query, /CASE WHEN \$8 = 'troca' THEN 'teste_de_troca' ELSE 'ok' END/);
   assert.ok(!s.onError || s.onError === 'stopWorkflow', 'a gravação do diário não pode seguir com o erro');
-  assert.match(s.parameters.query, /NULLIF\(\$6, ''\)::bigint/);
+  assert.match(s.parameters.query, /NULLIF\(\$6::text, ''\)::bigint/);
   assert.match(s.parameters.options.queryReplacement, /contato_id/);
   const p21 = no(ler('21 - Conversas - Responder'), 'Perguntar à IA (06)');
   assert.match(p21.parameters.workflowInputs.value.contato_id, /contato_id/, 'o 21 passa o contato ao 06');

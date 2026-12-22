@@ -33,7 +33,7 @@ caso('o 21: a resposta ao lead quente espera e fica para reler, com a mensagem q
 });
 caso('o 21: a conversa segurada para na "Ler a supervisão", antes da IA', () => {
   const q = no(w21, 'Ler a supervisão').parameters.query;
-  assert.match(q, /SELECT CASE WHEN ml\.contato_segurado\(NULLIF\(\$2, ''\)::bigint\)\s+THEN jsonb_build_object\('caminho', 'parar', 'avisar', false, 'motivo', 'contato_segurado'\)\s+ELSE ml\.supervisao\(/);
+  assert.match(q, /SELECT CASE WHEN ml\.contato_segurado\(NULLIF\(\$2::text, ''\)::bigint\)\s+THEN jsonb_build_object\('caminho', 'parar', 'avisar', false, 'motivo', 'contato_segurado'\)\s+ELSE ml\.supervisao\(/);
 });
 caso('o 22: relê a resposta ao lead quente antes da fila, e o "reescrever" volta ao 21', () => {
   const q = no(w22, 'Pegar a fila').parameters.query;

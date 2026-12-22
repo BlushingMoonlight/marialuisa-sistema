@@ -37,6 +37,14 @@ caso('na OpenAI, o pedido recusado abre a falha sem parar a IA; o erro de rede t
   assert.equal(verO({ error: { message: 'ECONNRESET' } }, 1).resultado, 'parou');
   assert.equal(verO({ statusCode: 429, body: { error: { code: 'insufficient_quota' } } }, 0).resultado, 'parou');
 });
+caso('o gasto da OpenAI: a leitura e a escrita no cache saem da entrada e vão à parte (DEC-509)', () => {
+  const uso = usage => { const r = new Function('$input', '$runIndex', '$', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(
+    mk({ statusCode: 200, body: { choices: [{ message: { content: '{"resposta":"oi"}' } }], usage } }), 0, montados)[0].json;
+    return [r.entrada, r.cache, r.escrita, r.saida]; };
+  assert.deepEqual(uso({ prompt_tokens: 15000, completion_tokens: 80, prompt_tokens_details: { cached_tokens: 11000, cache_write_tokens: 3000 } }), ['1000', '11000', '3000', '80']);
+  // Sem o detalhe, tudo é entrada: a conta não quebra.
+  assert.deepEqual(uso({ prompt_tokens: 500, completion_tokens: 10 }), ['500', '0', '0', '10']);
+});
 caso('a recusa do Claude não vai à OpenAI: abre a falha', () => {
   assert.throws(() => ver({ statusCode: 200, body: { stop_reason: 'refusal', content: [] } }, 1), /claude_recusou/);
 });

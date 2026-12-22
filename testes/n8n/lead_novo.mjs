@@ -31,7 +31,7 @@ caso('o 93: o ramo dos leads roda depois dos eventos e só passa o lead_novo', (
   assert.ok(!no(w93, 'Avisar o Jean do lead').onError, 'o aviso do lead segue depois de falhar');
   const cf = no(w93, 'Confirmar os leads avisados');
   assert.equal(cf.executeOnce, true);
-  assert.match(cf.parameters.query, /ml\.leads_avisados\(NULLIF\(\$1, ''\)::jsonb\)/);
+  assert.match(cf.parameters.query, /ml\.leads_avisados\(NULLIF\(\$1::text, ''\)::jsonb\)/);
   const ids = new Function('$', 'return ' + cf.parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(
     () => ({ all: () => [{ json: { lead_id: '7' } }, { json: { lead_id: '9' } }] }));
   assert.deepEqual(ids, ['["7","9"]']);
@@ -165,6 +165,25 @@ caso('o 30: o fim da retomada diz o comando que existe e o que ele para (DEC-443
     { nome: 'o atendimento da RXSync' })[0].json.texto;
   assert.match(t, /Para eu não chamar mais quem faz o mini teste, me diga desliga o mini teste do RXSync\.$/);
   assert.doesNotMatch(t, /Se não quiser, desligue/);
+});
+
+caso('o 30: quem já está em conversa não recebe outra abertura, e o aviso diz isso (DEC-513)', () => {
+  const JA = /Já estou em conversa com essa pessoa; não mando outra abertura\.$/;
+  for (const entrada of ['chat', 'mini_teste', 'cadastro', 'demonstracao', 'suporte']) {
+    const t = aviso({ marca: 'RXSync', entrada, nome: 'Pessoa', final: '0004', ela_chama: true, ja_em_conversa: true }).texto;
+    assert.match(t, JA, entrada);
+    assert.doesNotMatch(t, /Já vou falar|entrada está desligada|Respondo pelo manual|:|\n/, entrada);
+  }
+  // Sem a chave, com a vez aberta ou com a entrada desligada, o texto de antes.
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0004', ela_chama: true }).texto, /Já vou falar com a pessoa/);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'mini_teste', nome: 'Pessoa', final: '0004', ela_chama: true, ja_em_conversa: true,
+    vez: { gatilho: 'mini_teste.concluido', vezes: 2 } }).texto, /Chamo já, na próxima meia hora/);
+  assert.match(aviso({ marca: 'RXSync', entrada: 'chat', nome: 'Pessoa', final: '0004', ela_chama: false, ja_em_conversa: true }).texto, /essa entrada está desligada/);
+  // O resumo: quem ela chama e com quem já conversa, separados.
+  const r = d => aviso({ resumo: true, marca: 'RXSync', n: 5, entradas: { chat: 5 }, ...d }).texto;
+  assert.match(r({ chama: 3, em_conversa: 2 }), /e eu chamo 3 deles, os que chegaram por uma entrada ligada\. Com 2 deles já estou em conversa, e não mando outra abertura\. Os próximos/);
+  assert.match(r({ chama: 0, em_conversa: 1 }), /Todos ficaram registrados\. Com 1 deles já estou em conversa, e não mando outra abertura\. Os próximos/);
+  assert.doesNotMatch(r({ chama: 5, em_conversa: 0 }), /já estou em conversa/);
 });
 
 console.log(`${n} casos do lead novo passaram.`);

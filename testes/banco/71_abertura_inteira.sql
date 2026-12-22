@@ -25,7 +25,7 @@ BEGIN
 
   -- A abertura sai em balões (DEC-271): a saudação agora, a pergunta na fila.
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar';
-  ASSERT f.contato_id = k AND f.texto = 'Bom dia! Sou a Maria, do Exemplo', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
+  ASSERT f.contato_id = k AND f.texto = ml.saudacao_da_hora('Bom dia! Sou a Maria, do Exemplo', now()), 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   a1 := f.mensagem_id;
   PERFORM ml.marcar_enviada(a1, NULL, NULL);
   -- A pessoa (ou o robô dela) responde 10 segundos depois (DEC-346): a IA responde na hora, a pergunta que faltava não

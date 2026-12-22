@@ -35,7 +35,7 @@ caso('o 17: a IA conhece o "ler_crm", que vai à leitura, sem o "pode"', () => {
   assert.deepEqual(w17.connections['Ler o CRM'].main[0], [{ node: 'Montar a leitura do CRM', type: 'main', index: 0 }]);
   assert.deepEqual(w17.connections['Montar a leitura do CRM'].main[0], [{ node: 'Perguntar à IA (06), a leitura', type: 'main', index: 0 }]);
   assert.ok(w17.connections['Entender a ordem'].main[0].some(c => c.node === 'Ler o CRM?'));
-  assert.equal(no(w17, 'Ler o CRM').parameters.query, "SELECT ml.ler_crm(NULLIF($1, ''), NULLIF($2, '')) AS crm;");
+  assert.equal(no(w17, 'Ler o CRM').parameters.query, "SELECT ml.ler_crm(NULLIF($1::text, ''), NULLIF($2::text, '')) AS crm;");
 });
 caso('o 17: o registro do CRM vai marcado, sem a marca imitada, e a IA não faz nada', () => {
   const p = rodar(no(w17, 'Montar a leitura do CRM').parameters.jsCode, nome => ({ 'Ler a ordem': mk({ texto: 'e a clínica X?' }) })[nome],

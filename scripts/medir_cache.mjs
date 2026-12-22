@@ -4,7 +4,7 @@
 //
 // O prefixo é o que o cache da Anthropic lê: o modelo, o esquema e os blocos das instruções até o último ponto de
 // cache, inclusive. Um prefixo igual a um já pedido antes (em qualquer workflow, com o mesmo modelo) é uma leitura
-// (0,05 da entrada no Claude Opus 5.5 e no Claude Sonnet 5.5, 0,1 nos outros); o primeiro é uma escrita (1,25); abaixo de 512 tokens não há cache (1,0). As instruções depois do
+// (0,05 da entrada no Claude Opus e no Claude Sonnet 5.5 e 5.6, 0,1 nos outros); o primeiro é uma escrita (1,25); abaixo de 512 tokens não há cache (1,0). As instruções depois do
 // ponto pagam 1,0 sempre. A conta é só da parte das instruções (o pedido com a conversa é igual antes e depois) e os
 // tokens são estimados (letras / 3,5); o ensaio roda em minutos, então a validade de 5 minutos do cache não conta aqui.
 // A OpenAI faz o cache sozinha e não entra na conta; aparece só o número de chamadas.
@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 
 const MINIMO = 512, ESCRITA = 1.25;
-const leitura = modelo => (/^claude-(opus|sonnet)-5-5/.test(String(modelo)) ? 0.05 : 0.1);
+const leitura = modelo => (/^claude-(opus|sonnet)-5-[56]/.test(String(modelo)) ? 0.05 : 0.1);
 const tokens = t => Math.round(String(t || '').length / 3.5);
 
 function ler(arquivos) {

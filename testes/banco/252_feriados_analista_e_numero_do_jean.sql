@@ -15,8 +15,8 @@ BEGIN
   ASSERT ml.feriado_nacional('2026-04-03') AND ml.feriado_nacional('2027-03-26'), 'a Sexta-feira da Paixão';
   ASSERT ml.feriado_nacional('2026-12-25') AND ml.feriado_nacional('2027-01-01') AND ml.feriado_nacional('2026-11-20')
      AND ml.feriado_nacional('2026-09-07') AND ml.feriado_nacional('2026-11-02'), 'os fixos';
-  ASSERT NOT ml.feriado_nacional('2026-12-22') AND NOT ml.feriado_nacional('2026-02-16') AND NOT ml.feriado_nacional('2026-06-04')
-     AND NOT ml.feriado_nacional(NULL), 'o dia comum, o Carnaval e o Corpus Christi não são feriado nacional';
+  -- O Carnaval e o Corpus Christi passaram a contar no sql/254 (DEC-505), testados no 254.
+  ASSERT NOT ml.feriado_nacional('2026-12-22') AND NOT ml.feriado_nacional(NULL), 'o dia comum não é feriado nacional';
   ASSERT ml.horario_de_abordagem('2026-12-25 10:00-03') IS NULL AND ml.horario_de_abordagem('2026-04-03 15:00-03') IS NULL,
     'o feriado teve horário de abordagem';
   ASSERT ml.horario_de_abordagem('2026-12-22 10:00-03') = 'manha', 'o dia útil sem horário';

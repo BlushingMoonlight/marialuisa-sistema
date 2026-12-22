@@ -110,17 +110,42 @@ flowchart TD
   H --> I["3. o lote novo: até 5 abordagens por horário"]
   I --> K["4. o relatório"]
   E --> L{"Jean pausa ou para tudo?"}
-  L -->|sim| M["Cerca desligada:<br/>nada novo sai"]
+  L -->|"pausa a cerca"| M["Cerca pausada:<br/>nada novo sai,<br/>quem escreve é respondido"]
+  L -->|"para tudo"| N["Nada sai,<br/>nem a resposta"]
 ```
 
 Sem a cerca aprovada, nenhuma mensagem sai. Fora do "bora trabalhar", tudo fica como hoje (DEC-003, DEC-004).
 
 Como entrou (DEC-242): a cerca é a `ml.cerca`, gravada só pelo comando 74 (ligar, pausar, retomar, retomar uma frente
 e mudar a verba e a meta), com a aprovação do Jean no app. A missão da empresa só anda com a cerca ligada e a frente
-dela ativa; senão, fica pausada. O "parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
+dela ativa; senão, fica pausada (menos com a cerca pausada pelo Jean, em que ela só responde, DEC-518, abaixo). O
+"parar tudo" pausa a cerca. A cerca, as frentes e os freios aparecem na "Ler
 estado". Desde a DEC-331, a cerca recusava a frente da AVX (`avx_so_site`), as frentes da AVX ficaram "fora" e as
 aberturas da AVX saíram dela. Desde a DEC-461 (`sql/222`), a recusa é a `avx_prospeccao_desligada`: a frente da AVX
 entra com o `avx.prospeccao` ligado, e o nicho novo de um roteiro da AVX entra na lista com o negócio dele.
+
+**A cerca pausada pelo Jean só responde (DEC-518, trava 153).** Pausar o "bora trabalhar" para o que é iniciativa dela, e
+não o atendimento:
+
+| Com a cerca pausada pelo Jean | O que acontece |
+| --- | --- |
+| O lote novo, a sondagem | não abre |
+| A abertura que ainda não saiu | espera na fila; volta com o "retomar" |
+| O retorno, o lembrete, a retomada, a mensagem pedida | não é escrito; o que já estava na fila espera e, na volta, é escrito de novo |
+| A resposta a quem escreve (no WhatsApp ou no chat do site), a resposta fixa e o recado do Jean | saem na hora, com as conferências e o teto de verba de sempre |
+| O contato segurado ou pausado, quem saiu | nada sai; se escrever, o Jean é avisado (quem saiu, não) |
+
+Continuam parando também a resposta: o "parar tudo" (e a cerca que ele pausou, até o "retomar"), o número fora do ar, a
+missão pausada à mão, a frente freada, a frente fora da cerca e o `avx.prospeccao` desligado. Quem escreve nesses casos
+vira aviso ao Jean, pelo 93 e pelo 30, também na empresa. A missão fica `em_andamento` com `pausada_pela = 'cerca'`, e a
+`ml.reservar_envio`, a última conferência antes de mandar, só deixa passar a resposta (a `ml.responde_a_quem_escreveu`) e
+o recado. Na volta, nada sai em dobro: a abertura de quem já conversou com ela na pausa é descartada (`ja_em_conversa`), e
+o contato segurado continua segurado.
+
+| Passo | Lê | Grava |
+| --- | --- | --- |
+| Pausar ou retomar (o 74, a `ml.ajustar_missoes_da_empresa`) | `cerca`, `frentes`, `estado_geral`, `touch_points` | `missoes.estado`, `pausada_pela` e `retomada_em` |
+| A fila e a saída (o 22) | `missoes.pausada_pela`, `cerca`, `mensagens` | nada na que espera (`cerca_pausada`); `ja_em_conversa` na abertura de quem já conversa |
 
 Como mudou (DEC-418): a cerca não pede mais o teste de legítimo interesse do nicho nem as aberturas. O nicho de uma
 frente é o da lista dos nichos (a `ml.testes_li`, com o teste opcional) ou, novo, o de um roteiro da RXSync que o Jean
@@ -145,7 +170,8 @@ gasto e as outras travas.
   nenhuma abordagem nova; a janela do Jean mais curta corta junto (vale a mais estreita). O feriado nacional não é
   dia útil (DEC-501): os fixos (1º/1, 21/4, 1º/5, 7/9, 12/10, 2/11, 15/11, 20/11 e 25/12) e a Sexta-feira da Paixão,
   calculada pela Páscoa (`ml.feriado_nacional`); nele, nenhuma abordagem nova sai, nenhuma cabe no dia e nenhuma frente
-  pesquisa nem abre o lote. Carnaval e Corpus Christi são ponto facultativo e contam como dia útil (Q-193).
+  pesquisa nem abre o lote. A segunda e a terça de Carnaval e o Corpus Christi, ponto facultativo, contam como feriado
+  também, pela mesma conta da Páscoa (a resposta do Jean de 21/12/2026, DEC-505); a quarta-feira de Cinzas é dia útil.
 - O banco confere antes de cada primeira mensagem: a `ml.liberar_envio` segura a que não tem cota no horário
   (`cota_do_horario`, e ela vai ao fim da fila sem prender as outras), e a `ml.reservar_envio` conta na hora de sair
   (`ml.contar_abordagem`, com uma trava para dois envios ao mesmo tempo); a mesma mensagem conta uma vez. A primeira
