@@ -5,11 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (488)
+## Decisões (489)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154 |
+| DEC-521 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido | sql/270; trava 154; workflow 30 |
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
@@ -24,6 +24,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-509 | Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo | sql/258; trava 62; workflow 06, 20 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
+| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp | sql/255; sql/269; trava 147; workflow 98, 21 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-503 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |

@@ -4,12 +4,12 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-522**. A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). Reservada enquanto o PR não entra: a DEC-506 (com o `sql/255`, #322); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-522**. A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). A DEC-506 é a da conversa do site ligada ao contato, desligada (o `sql/255` e o `sql/269`); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503).
 
 ## DEC-521 — Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, e quem escreve é atendido
 
-22/12/2026. Decisão do Jean. `sql/270` (travado); trava 154. O fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 4. Teste:
+22/12/2026. Decisão do Jean. `sql/270` (travado); trava 154; workflow 30 (dois textos). O fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 4. Teste:
 `testes/banco/270_dias_sem_iniciativa.sql`.
 
 - **O que não sai, em todos os anos e marcas:** a abertura, o retorno (também o que a pessoa pediu para um desses dias), o
@@ -20,7 +20,12 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Para quando vai:** o próximo dia útil, na mesma hora, sem os feriados. Em 2026, o de 24 e 25/12 vai a 28/12, e o de 31/12 e
   1º/01, a 04/01. Ao voltar, vale o limite de sempre: 10 retornos por dia, no ritmo da missão, e até 5 retomadas por
   rodada de meia hora.
-- **Nada se perde:** o prazo da retomada, o da mensagem pedida e a janela do lembrete crescem os dias parados.
+- **Os prazos crescem:** o da retomada, o da mensagem pedida e a janela do lembrete ganham os dias parados. O que se perde: a
+  mensagem que já estava na fila quando o dia parado começou e passou de 24 horas nela sai da fila (`iniciativa_velha`, a
+  regra de sempre, DEC-277); o retorno, depois de 20 horas, é escrito de novo na volta.
+- **O aviso ao Jean não espera:** o do WhatsApp de clínica que caiu e não voltou em 1 hora e o da mensalidade em aberto nasciam
+  junto com a mensagem à clínica. Nesses dias, saem no próprio dia, uma vez por caso, e dizem que a mensagem à clínica
+  fica para o próximo dia útil (workflow 30, `dia_parado`).
 - **Onde a regra mora:** na porta de saída (a `ml.liberar_envio` e a `ml.reservar_envio`), em quem escreve essas mensagens e
   em dois gatilhos de data, para valer também num caminho novo.
 - **No Merge:** o que já estava marcado para esses dias se remarca pela mesma regra. Nada é apagado nem mandado.
@@ -422,6 +427,55 @@ caminho dela; a IA não fica mais de fora.
   `scripts/regras_n8n.mjs` só deixa os 8 pedidos fixos do 99, com o método, o endereço e o corpo por extenso: o
   repositório é um dos dois, e o ramo começa sempre por `maria/`; nada de Merge, de apagar nem de outro arquivo.
 - **Fora daqui:** o "desfaz a última" (que suspende a resposta no banco dela) continua só desenhado na seção 3.4.
+
+## DEC-506 — Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp
+
+21/12/2026. A construção do fluxo da DEC-504 (seção 4.1 de [`fluxo/chat-site-avx.md`](fluxo/chat-site-avx.md)), que o
+Jean aprovou hoje. **Completa a DEC-504 e a DEC-456.** `sql/255` e `sql/269`; workflows 98 e 21; trava 147 (construída); teste
+`testes/banco/255_chat_site_com_o_contato.sql`. O `avx.chat_site` continua desligado: nada muda no que roda hoje.
+
+- **O vínculo, só pelo motor:** a `ml.api_trabalhar_eventos` (o 93), logo depois de trabalhar o `formulario.enviado` da
+  AVX, chama a `ml.chat_site_ligar`, que liga a conversa que gerou o evento (o `evento_id`) ao contato da marca AVX que
+  o evento criou ou juntou, na mesma transação. O gatilho `chat_site_so_pelo_motor` recusa gravar o vínculo por outro
+  caminho e com um contato de outra marca. Evento recusado ou sem contato da AVX: sem vínculo.
+- **O que fica e quanto tempo:** a `ml.chat_site_limpar` nova. Sem vínculo, a conversa sai 24 horas depois da última
+  mensagem (até 3 dias com o evento ainda na fila do motor). O que fica, em 24 horas, perde a fala do mordomo e as ações
+  dele, o retrato da casa, os contextos antigos (fica o último do simulador) e os hashes do endereço e do contato; o
+  texto da pessoa e a fala da Maria ficam. A ligada sai 6 meses depois da última conversa do contato na AVX, do último
+  envio pelo site ou da última mensagem no chat, e já com o contato esquecido, apagado ou removido (o gatilho
+  `contatos_chat_site_esquecer` e a chave do contato).
+- **Quem lê:** a `ml.chat_site_da_conversa` (só para um contato da AVX: a conversa mais recente, os últimos 10 turnos da
+  pessoa e da Maria, sem o contato no texto, e o último contexto do simulador). O 21 a recebe na "Ler o contexto" e a
+  põe no bloco `<conversa_no_site>`, à parte da conversa do WhatsApp, como texto de terceiro; a `ml.ler_conversa` (o
+  18 e a leitura pela pessoa do 17) traz a parte do site à parte e se a conversa está segurada, junto do motivo da
+  descartada e da retida (DEC-512). Ela fica no `sql/269`, e não no 255, porque o `sql/261` também a refez.
+- **O que a pessoa diz sobre ser chamada:** uma leitura só, da mensagem inteira, em ordem (`ml.chat_site_ler_pedido`): 1.
+  o que fala da casa sai ("não ligue a luz"), e a fala ao mordomo nem entra; 2. o convite ou só um limite de hora ou de
+  meio; 3. o pedido. O que a conferência do "pare" do WhatsApp (`ml.conferir_entrada`) reconhece e fala da pessoa sempre
+  segura. Lida pelo 98 depois do contato, também com o limite ou a verba estourados (a `ml.chat_site_mensagem`):
+  - **o pedido claro** ("não me chamem", "não perturbe", "não tenho interesse em receber ligações", "sem interesse em
+    contato") põe a marca da "Segurar a conversa" (`segurada_em`) no
+    contato, ou o motor põe ao ligar; nada sai por iniciativa dela, só o "retomar" do Jean solta, sem o bloqueio da trava
+    1. A Maria responde só "Entendi. A equipe da AVX não vai chamar você.", sem a IA;
+  - **na dúvida** ("não me mande mais mensagem, me ligue") segura do mesmo jeito e avisa o Jean (`chat_site_pedido`, pelo
+    93 e pelo 30, com o apelido e a frase, até 3 por conversa), para o contato não ficar esquecido; a fala é "Entendi. Vou
+    passar isso para a equipe da AVX.";
+  - **a preferência** ("não me ligue antes das 9h", "prefiro e-mail") não segura. A resposta uma vez da ficha, que é
+    automática e pelo WhatsApp, não sai (a vez para), e o Jean é avisado com a frase e chama na hora e pelo meio certos. A
+    frase fica na conversa e chega ao 21 e à "Ler conversa". Quem só troca a ligação pelo WhatsApp recebe a resposta
+    normal, sem perder a hora que tenha dito antes (as duas frases ficam juntas);
+  - **a segunda leitura:** regra de texto sozinha não fecha. A IA do 98, na mesma resposta da fala, diz em `sobre_chamar`
+    (nenhum, parar, preferencia, duvida) o que a pessoa quer; a `ml.chat_site_ouvir_a_ia` só soma: se a regra não achou e a
+    IA achou o pedido, segura e avisa; a IA nunca solta. Sem a IA (teto, falha, limite), vale a regra;
+  - **a resposta que já estava sendo escrita:** a `ml.gravar_retomada` confere o pedido e a preferência na hora de gravar,
+    na mesma transação e com a mesma trava por contato, e recusa (`preferencia_do_site`). As duas travam primeiro o
+    contato e depois o chat, para uma não ficar esperando a outra.
+- **Quem ela é no chat:** "Você é a Maria, da AVX". Sem ninguém perguntar, ela não se apresenta como assistente virtual, IA
+  ou robô; perguntada a sério, diz que é uma IA (DEC-033).
+- **O telefone sem o DDD** sai do texto da conversa ligada (`ml.chat_site_tirar_numero`, ao ligar e em cada mensagem
+  nova), sem mexer em medida, preço, data ou faixa.
+- **Sem mudar:** nada do chat entra em `ml.mensagens`, nos lotes nem nas filas do 22; a resposta uma vez da ficha
+  (DEC-331, trava 108), o funil e as contagens do resumo continuam como estão.
 
 ## DEC-505 — Carnaval e Corpus Christi contam como feriado na empresa de agentes
 

@@ -227,6 +227,8 @@ flowchart TD
 
   Vale para a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a mensagem pedida. Lê o calendário
   (`ml.dia_sem_iniciativa`) e grava só a data nova (`relacoes.retorno_em`, `retomadas.proximo_em`). O Jean não faz nada.
+  Nesses dias, o aviso a ele de que o WhatsApp de uma clínica não voltou, ou de que a mensalidade está em aberto, sai no
+  próprio dia, uma vez por caso; só a mensagem à clínica espera.
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
   anterior, sem cobrar, sem prometer pelo Jean.
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
