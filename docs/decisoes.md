@@ -19,6 +19,34 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Nada usa ainda.** Quem publica sem os dois campos continua igual, e nenhuma mensagem muda. Quem recebe entra antes de quem envia: a
   RXSync só manda depois deste Merge.
 
+## DEC-574 — A situação antes da iniciativa vale para a clínica inteira, e não só para o número
+
+23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, um número de uma clínica recebeu às 16h que tinha concluído o cadastro e, às 17h30, o outro
+número recebeu que o cadastro ficou no meio do caminho. `sql/319`; trava 162; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31.
+Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, pela função da DEC-570.
+
+- **A prova:** a DEC-530 só impedia isso quando os dois números tinham o mesmo código da clínica (e, no cadastro parado, o mesmo e-mail). Nas
+  outras ligações, todas as iniciativas que supõem que falta algo saíam, qualquer que fosse o número criado primeiro.
+
+| O que liga os dois números | Antes | Agora |
+| --- | --- | --- |
+| o mesmo código da clínica | não saía | não sai |
+| a mesma pessoa ou o mesmo e-mail, sem dois códigos | saía, menos a do cadastro parado com o mesmo e-mail | não sai |
+| a mesma empresa, dita pelo Jean | saía | não sai |
+| a mesma pessoa com dois códigos, ou só a empresa da busca (dúvida) | saía | fica retida, com o aviso e o "pode" |
+| as unidades de uma rede, com um código cada | saía | sai: cada unidade é uma clínica |
+| nada em comum no sistema | saía | sai |
+
+- **O que passa a valer pela clínica, só com o `sim`:** o código que ela pergunta à RXSync, o cadastro concluído e o evento mais novo, que
+  envelhece a resposta guardada.
+- **Na dúvida:** ela pergunta à RXSync também pelo outro número. Se ele está mais adiante, ou se tem conta e a RXSync não respondeu, a mensagem
+  que supõe que falta algo não sai: o Jean recebe o aviso com o motivo, e só o "pode" dele a solta.
+- **As que supõem que falta algo:** o cadastro parado, a implantação parada, a 2ª e a 3ª vez do mini teste e do formulário, os retornos do link e
+  da conta, e a frase que diz que o cadastro ficou no meio ou que não há plano, em qualquer iniciativa.
+- **O check-in, o teste acabando, o WhatsApp que caiu e a cobrança** não ficam na dúvida: falam da conta do próprio código, que a RXSync confirma.
+- **O "são a mesma empresa" do Jean** fica escrito também quando a busca já as tinha juntado, e tira a dúvida.
+- **O limite:** dois números sem nada em comum no sistema, só com o nome parecido, não são reconhecidos. O Jean os junta com o "são a mesma empresa".
+
 ## DEC-572 — A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui
 
 23/12/2026. Pedido do Jean (tudo entre ela, a RXSync e a AVX sempre por API, nunca o código de uma dentro da outra), pelo ADR 0026 do
@@ -36,6 +64,25 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Limite do conferidor:** ele acha o que as regras descrevem (os preços de hoje, os nomes e as frases conhecidas). Preço novo ou fato
   novo pede regra nova; o revisor continua olhando.
 - As regras (`scripts/fronteira.json`) e o conferidor ficam travados.
+
+## DEC-570 — Uma função só diz se dois contatos são da mesma clínica
+
+23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, dois números da mesma clínica receberam mensagens contrárias. `sql/316`; trava 162; o fluxo:
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/316_mesma_clinica.sql`.
+
+- **A função:** `ml.mesma_clinica(a, b)` responde `sim`, `duvida` ou `nao`, igual nos dois sentidos; a `ml.contatos_da_clinica(contato)` traz a lista,
+  com a certeza. Só na marca RXSync, e só leem: sozinhas, não mudam nada.
+
+| O que os dois têm em comum | Resposta |
+| --- | --- |
+| O mesmo código da clínica (CLI) | sim |
+| A mesma pessoa, o mesmo número ou o mesmo e-mail, sem dois códigos | sim |
+| A mesma empresa do CRM, dita pelo Jean, sem dois códigos | sim |
+| A mesma pessoa com dois códigos: dois negócios, ou o cadastro refeito | duvida |
+| Só a empresa achada na busca (o site ou o lugar), sem o código dos dois: pode ser uma rede | duvida |
+| Dois códigos diferentes e só a empresa em comum: as unidades de uma rede | nao |
+
+- **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
 
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 
@@ -265,7 +312,6 @@ seção 3.18. Teste: `testes/banco/304_pergunta_velha_avisa.sql`. **Muda em part
   quem perguntou há menos de 24 horas, escreveu de novo ou teve o "libera" de hoje. O Jean recebe 2 avisos, com 28 conversas: o da retomada e, depois
   do 05, o do resto. Antes, saíam 43 respostas, 20 delas a perguntas de 1 a 20 dias, e nenhum aviso.
 - **O que não muda:** a abertura, o lote, o retorno e a prospecção.
-
 
 ## DEC-556 — A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa
 

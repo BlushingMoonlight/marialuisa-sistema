@@ -2429,9 +2429,16 @@ programa de indicação são confirmadas com o Jean no PR 17c.
 Antes de toda retomada, caso de clínica, check-in, retorno, lembrete e rodada com um contato da RXSync, ela pergunta como a
 clínica está **agora**, e a mensagem não diz o que a situação desmente. Usa a porta da seção 3.22. Trava 162.
 
+**A mesma clínica em dois números (DEC-570):** quem diz se dois contatos são da mesma clínica é uma função só, a `ml.mesma_clinica` (sim, dúvida ou
+não), pelo código da clínica, pela pessoa, pelo e-mail e pela empresa. As unidades de uma rede, com um código cada, não são a mesma.
+
+**A situação vale para a clínica inteira (DEC-574):** com o sim, o código, o cadastro concluído e o evento mais novo de um número valem para os
+outros. Na dúvida, ela pergunta também pelo outro número, e a mensagem que supõe que falta algo não sai se ele já está mais adiante, ou se a
+RXSync não respondeu sobre ele.
+
 ```mermaid
 flowchart TD
-  A[a iniciativa vence: a vez da retomada, o caso, o check-in ou o retorno] --> C{o contato tem código na RXSync?}
+  A[a iniciativa vence: a vez da retomada, o caso, o check-in ou o retorno] --> C{o contato, ou a mesma clínica noutro número, tem código na RXSync?}
   C -- não --> D[situação desconhecida]
   C -- sim --> P[o 97 pergunta, só com o tipo e o código; espera no máximo 15 minutos]
   P -- respondeu --> S[(a situação numa chave fixa, por 45 minutos)]
@@ -2445,7 +2452,9 @@ flowchart TD
   F -- "passou de 45 minutos" --> P
   F -- "não, e a IA escreveu" --> Y[sai da fila, sem gastar a vez; outra fica para depois]
   F -- "não, e o Jean aprovou a rodada" --> R[fica retida, com o aviso e o pode]
-  F -- sim --> G[sai]
+  F -- sim --> V{outro número, que pode ser da mesma clínica, está mais adiante, e o texto supõe que falta algo?}
+  V -- sim --> R
+  V -- não --> G[sai]
 ```
 
 | O que entra | O que sai | O que lê | O que grava |
@@ -2473,5 +2482,6 @@ flowchart TD
   prazo dele, sempre fora do caminho da IA.
 - **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
 - **O check-in que para** não volta sozinho quando a conta volta.
-- **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou ficar retida.
+- **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou, ou a que está na dúvida da clínica, ficar retida. O "são a mesma
+  empresa", que já existia, tira a dúvida de vez.
 
