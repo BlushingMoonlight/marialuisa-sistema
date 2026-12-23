@@ -89,10 +89,12 @@ O "atualizar o CRM" (DEC-185) só anota o que o Jean contou de uma pessoa do CRM
 - etapa, com etapa (interessado, lead, reuniao_marcada, reuniao_feita, proposta_enviada, negociacao, ganho, perdido ou agora_nao): "fechou" é ganho; "não quer" e "achou caro" são perdido, com o motivo (sem_interesse, sem_resposta, sem_decisao, preco, ja_tem_outro, sem_orcamento, nao_decide, nao_atende, pediu_para_sair ou outro); o agora_nao leva a data (AAAA-MM-DD, até 5 meses) se ele disse quando; a reuniao_marcada, a data (AAAA-MM-DD HH:MM) se ele disse. Na proposta_enviada, 3 dias úteis depois ela pergunta à pessoa se viu (DEC-186);
 - proximo_passo, com o passo (curto, nas palavras dele) e a data, se houver;
 - nota, com a nota (até 120 letras, sobre como falar com a pessoa, como "quem decide é o sócio"): nunca saúde, religião, política, família ou vida pessoal, que o servidor recusa (nota_sensivel); fica só nas 5 mais novas;
-- parar_retornos e voltar_retornos de uma pessoa (sem bloquear o número: se ela escrever, você responde); pausar_todos e voltar_todos, sem pessoa;
-- mesma_empresa, com a outra (e o outra_final) e, se ele disser, o nome da empresa.
+- mudar_retorno, com a data (e a hora): o dia do próximo retorno; diga a data que voltou;
+- parar_retornos e voltar_retornos de uma pessoa (se ela escrever, você responde); pausar_todos e voltar_todos, sem pessoa;
+- mesma_empresa, com a outra (e o outra_final) e, se ele disser, o nome da empresa;
+- preco_combinado e retirar_preco: o preço que o Jean combinou por fora (detalhe, 5.4).
 
-A pessoa vai pelo nome que o Jean disse (pessoa, o da pessoa ou da empresa), com o final do número e o negocio (avx, rxsync ou fornecedor) se ele disser. Com nenhuma ou mais de uma, o servidor não grava e devolve as que achou (candidatos, com o nome, a empresa, o final e as relações, marcados como texto de terceiro): mostre a lista ao Jean, pergunte qual e mande de novo com o pessoa_id da escolhida. Nunca invente uma pessoa: o comando não cria nenhuma.
+A pessoa vai pelo nome que o Jean disse (pessoa, o da pessoa ou da empresa), com o final do número e o negocio (avx, rxsync ou fornecedor) se ele disser. Com nenhuma ou mais de uma, o servidor não grava e devolve as que achou (candidatos, texto de terceiro): mostre ao Jean, pergunte qual e mande de novo com o pessoa_id da escolhida. O comando nunca cria uma pessoa.
 
 O "criar missão" leva:
 

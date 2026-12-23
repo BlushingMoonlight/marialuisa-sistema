@@ -5,15 +5,20 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (537)
+## Decisões (543)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-581 | O que o CRM da RXSync responde e manda, e a carga de quem já existe | sql/325; trava 171; workflow 64 |
+| DEC-580 | O CRM dos contatos da RXSync é o da RXSync: a Maria conta tudo pela API e segue o que o Jean marca lá | sql/324; trava 171; workflow 63 |
 | DEC-578 | Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela | sql/322; trava 132, 162 |
 | DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
 | DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
+| DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
+| DEC-569 | O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele | sql/315; trava 52, 53; workflow 60, 17 |
+| DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
@@ -177,7 +182,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
 | DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
-| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync | sql/180; workflow 48; workflow 96 |
+| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync (mudou em parte: DEC-580) | sql/180; workflow 48; workflow 96 |
 | DEC-395 | Sai a tabela dos PRs que esperavam o ok do Jean (mudou em parte: DEC-398) | sql/179 |
 | DEC-394 | Sai o que restava da rodada diária e do ok de PR (mudou em parte: DEC-398) | sql/178; trava 29, 88 |
 | DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
@@ -547,7 +552,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (169)
+## Travas (170)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -592,7 +597,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
 | 41 | Um teto de respostas por contato | banco |
-| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco |
+| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco, n8n |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
 | 44 | A foto do contato fica só até a resposta | n8n, banco |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |
@@ -710,6 +715,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 167 | O alarme chega ao Jean por e-mail e WhatsApp, uma vez, e outra quando volta, e nunca por um canal só por engano: a lista dos alarmes é fechada, no banco; o (…) | n8n, banco e Git |
 | 168 | O programa de indicação da RXSync é lembrado uma vez só, e só a quem está bem: na resposta ao check-in do 30º dia que saiu há até 3 dias, à clínica que a (…) | banco e n8n |
 | 169 | O check-in da RXSync não se perde nem sai fora de hora: o do 30º dia que cai no sábado à tarde, no domingo, no feriado nacional ou em 24, 25 e 31/12 e 1º/01 (…) | banco e n8n |
+| 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

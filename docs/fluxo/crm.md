@@ -259,6 +259,20 @@ flowchart TD
     "precisa do Jean" sai quando ele responde ao contato (DEC-345).
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes (interessado, se já tinha sido;
   senão, conversando), e a conversa segue (o perdido que o Jean deu fica).
+- **Como o Jean escolhe o dia** (DEC-569): "o retorno da V passa para 5 de janeiro", pelo "atualizar o CRM".
+  - **O dia:** de hoje em diante, até 5 meses, no horário de Brasília; sem a hora, às 10h. Num dia ou horário em que ela
+    não escreve (o feriado nacional, o dia sem iniciativa, fora da janela da missão ou da empresa), fica o primeiro
+    horário seguinte, e a resposta diz qual ficou.
+  - **Vale a data dele** no lugar da conta da regra. Se os dois conversarem depois, o retorno também espera o intervalo
+    da regra, e nunca sai antes da data dele.
+  - **Continua um retorno só** (DEC-364). O fim conta o intervalo de sempre a partir do dia em que ele saiu.
+  - **O já escrito, na fila,** sai dela, e o texto nasce de novo no dia. O que está saindo naquele momento não muda.
+  - **A data acaba** quando o retorno sai ou cai, quando os retornos param, quando o Jean muda a etapa ou quando a pessoa
+    dá outra data.
+  - **Não solta nada:** a conversa segurada, a missão pausada e o "pausa os retornos" continuam valendo, e a resposta diz.
+- **O recesso da clínica ainda não chega a ela** (DEC-569): a consulta de estado da RXSync não traz a agenda. Falta, no
+  contrato dela, o primeiro dia de atendimento quando a clínica está fechada. Até lá, quem sabe do recesso é o Jean, que
+  dá a data.
 - **Como o Jean segura:** "para de falar com a U" (uma pessoa) e "pausa os retornos" (todos), pelo "atualizar o CRM"
   (DEC-185).
 
@@ -343,14 +357,37 @@ Uma frase, no WhatsApp (o 17) ou no Projeto, vira o comando 60. Ele só anota, n
 | "a W não quer, achou caro" | Perdido, motivo preço |
 | "a V pediu para falar em fevereiro" | Agora não, com a data |
 | "para de falar com a U" | Os retornos param para ela, sem bloquear o número |
+| "o retorno da V passa para 5 de janeiro" | A data do próximo retorno, e a resposta diz o dia que ficou (DEC-569) |
 | "pausa os retornos" / "volta os retornos" | Todos os retornos param ou voltam |
 | "a A e a B são a mesma empresa" | As duas pessoas na mesma empresa |
 | "anota que na X quem decide é o sócio" | A nota |
+| "combinei com a X, por e-mail, R$ 250 por unidade" (só no Projeto) | O preço combinado, sem mandar mensagem (DEC-567) |
 
 - **Qual pessoa:** o comando acha a pessoa pelo nome. Se acha nenhuma, ou mais de uma, não grava: ela pergunta qual e
   lista as que achou. Nunca cria uma pessoa pelo que o Jean contou.
 - **Mensagens do Jean:** 1, quando a pessoa é uma só; 2, quando ela precisa perguntar qual.
 - **Mandar algo à pessoa** continua sendo o recado de hoje, com o "pode" (DEC-061, DEC-097).
+
+### O preço combinado fora do WhatsApp (DEC-567)
+
+```mermaid
+flowchart TD
+  J["O Jean combina um preço por e-mail ou telefone"] --> P["O Projeto mostra os campos e pede o sim"]
+  P --> C["O 60, com a aprovação do Jean a cada uso"]
+  C --> G["ml.precos_aprovados: o texto montado pelo servidor; nenhuma mensagem sai"]
+  G --> Q{"A pessoa pergunta quanto fica"}
+  Q -->|"o preço vale"| R["Ela responde a condição combinada"]
+  Q -->|"passou da validade"| E["Ela diz que vê com a equipe, e o Jean é chamado"]
+  Q -->|"não está no combinado"| T["A regra de sempre: a tabela ou a equipe"]
+```
+
+- **Entra:** o contato, o valor, por mês ou por unidade, o que inclui, a duração, as condições e a validade. **Sai:** o texto montado,
+  para o Jean conferir. **Grava:** `ml.precos_aprovados`, a linha do tempo e o registro do comando (quem e quando). **Mensagens do Jean:** 2
+  (o pedido e o sim).
+- **A mesma clínica** (a `ml.contatos_da_clinica`, do `sql/316`): com a certeza "sim", os outros números herdam o preço, também os que
+  chegarem depois. Na dúvida, não herdam: o Projeto mostra quais são e grava para cada número que o Jean confirmar.
+- **Corrigir** é gravar de novo o mesmo plano; **retirar** deixa a linha guardada, com a data. O de um recado sai pelo número dele.
+- **A conferência** (trava 42) aceita o combinado e barra outro valor, e também a tabela do mesmo plano quando o combinado não está ao lado.
 
 ### O Jean pergunta: o resumo
 
@@ -384,8 +421,8 @@ Calculada na leitura, sem pontos:
 - **As notas** (`ml.notas_pessoa`): até 5 por pessoa, curtas (até 120 letras), da IA ou do Jean, sobre como falar com
   ela ("quem decide é o sócio"). Nunca dado sensível (saúde, religião, política, vida pessoal): o banco recusa as
   palavras dessa lista. A nota da IA é texto de terceiro e nunca vira instrução (trava 23).
-- **A nota não vai à IA que responde à pessoa.** O preço que o Jean aprovou para ela vale pelo recado, em
-  `ml.precos_aprovados` (DEC-523, trava 42; o [`negocios.md`](negocios.md), seção 3.17).
+- **A nota não vai à IA que responde à pessoa.** O preço que o Jean aprovou para ela vale pelo recado ou pelo
+  `preco_combinado` do comando 60, em `ml.precos_aprovados` (DEC-523, DEC-567, trava 42; o [`negocios.md`](negocios.md), seção 3.17).
 - **O fornecedor:** a relação de fornecedor guarda, na linha do tempo, o que ele cotou em cada missão (o preço, o prazo,
   o frete), tirado do registro do preço (DEC-175). A próxima missão de orçamento vê quem respondeu bem.
 
@@ -600,6 +637,60 @@ Consultadas em 16/12/2026. Fato: o que cada página diz; opinião: o que fica pa
 - Salesforce, "Merging Records" (Apex): <https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_dml_examples_merge.htm>
 - WhatsApp, "About changing phone numbers": <https://whatsapp.com/faq/en/general/28030001>
 - Nubank, "Golpe do novo número": <https://blog.nubank.com.br/golpe-do-novo-numero/>
+
+## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581)
+
+Para os contatos da RXSync, a lista que vale é a da Central dela: quem é, em que etapa está, quem cuida e qual é a próxima ação. Ela conta tudo pela
+API e guarda só o último retrato. Para a AVX e para o que é do Jean, vale o CRM das seções de cima. Trava 171. Construído e **desligado**.
+
+```mermaid
+flowchart TD
+  M[ela escreveu, a pessoa respondeu, disse não, foi ao Jean, ou o Jean combinou um preço] --> Q{quem é a pessoa?}
+  Q -- "a AVX, o pessoal do Jean, um teste nosso, a lista do não, quem saiu" --> F[fica de fora, sempre]
+  Q -- veio até nós --> C1{rxsync.crm ligado?}
+  Q -- "ela procurou, ou não dá para saber" --> C2{rxsync.crm e rxsync.crm_procurados ligados?}
+  C1 & C2 -- não --> N[nada entra na fila]
+  C1 & C2 -- sim --> R{a RXSync já deu o código LEAD-?}
+  R -- não --> P["crm.contato: o nome, o telefone, a clínica e de onde veio"]
+  R -- sim --> A["crm.atividade: o que aconteceu e a próxima ação, sem o texto"]
+  P --> A
+  A --> V[(o retrato que volta, só se a versão for maior)]
+  J[o Jean muda na Central] --> E["crm.mudou"] --> V
+  V --> S{o Jean cuida, está em perdidos ou o código é desconhecido?}
+  S -- sim --> H[a iniciativa dela espera; quem escreve é atendido]
+  S -- não --> D[a data marcada lá vira a do retorno que ela já ia fazer, com todas as travas]
+```
+
+| Passo | O que entra | O que sai | O que lê e grava |
+| --- | --- | --- | --- |
+| Contar (o 63, de minuto em minuto) | a mensagem que saiu ou chegou, o estado da conversa, a escalada, o fim dos retornos, o preço combinado | `crm.contato`, `crm.atividade`, `crm.adiada` ou `crm.preco` | lê o contato, a relação e a retomada; grava `ml.crm_fila` e `ml.crm_pessoas` |
+| Ler (o 64, de 10 em 10 minutos) | as ações dela que venceram; uma vez por dia, os códigos e as versões | a pergunta, sem dado de pessoa | grava só o retrato |
+| Ouvir (o 90 e o 93) | `crm.mudou` e `crm.saiu` | nada | o retrato; no `crm.saiu`, o bloqueio, e a pessoa é apagada |
+
+- **A próxima ação** que ela conta é a que ela já tem: o retorno, a volta combinada, a retomada, o que espera o Jean ou, em quem não respondeu, o dia de
+  encerrar. Ela não toma de volta o que o Jean pegou para si.
+- **Vencer não autoriza a escrever.** Com a prospecção pausada, a ação fica na Central como parada, com o motivo: `crm.adiada`, uma vez por ação e
+  motivo (a pausa, o horário, o recesso, o limite do dia, a conversa segurada, o "parar tudo" ou o número da assistente).
+- **Uma ação, uma mensagem:** a mensagem que faz a ação leva o número dela, uma vez só.
+- **A resposta automática** não conta como resposta: o fato espera 5 minutos, até ela ver se foi um robô.
+- **O "pare" e o "esquecer"** apagam dos dois lados. Daqui, o aviso vai pelo `pessoa.saiu` (seção 3.16 de [`negocios.md`](negocios.md)), com o código LEAD-.
+- **Se a RXSync cair,** a fila espera e tenta de novo (1, 2, 4... até 60 minutos, por 7 dias), sem perder nem repetir. O Jean só é avisado se passar de meia
+  hora. O que o contrato recusa não se repete e avisa.
+- **A conferência do dia:** a versão diferente pede o registro de novo, e a resposta traz o retrato de agora. O código que sumiu lá volta a ser
+  registrado; o de quem não fala com ela há 5 meses sai daqui, porque lá já saiu no prazo.
+- **O "não chamar" que não diz de quem é** (os códigos levam a dois números, ou a quem já tem outro LEAD-) não apaga ninguém: o Jean recebe o aviso
+  com o código, e resolve pelo "esquecer" ou pelo "não responde".
+
+**Como ligar** (o detalhe; a lista é a saas-standards#88). Antes: o servidor do CRM no ar na RXSync, com a `crm_maria` ligada lá, por um PR dela.
+
+1. No WhatsApp: "liga rxsync.crm" e o "pode". *Confere:* na "Ler estado", ligado; a próxima conversa aparece em Leads. *Se não der certo:* em meia hora
+   chega o aviso dizendo o que falta. *Para voltar:* "desliga rxsync.crm".
+2. A carga de quem já existia, no terminal do banco: `SELECT ml.crm_carga_simular();` só conta. Depois, `SELECT ml.crm_carga_comecar('veio');`. O
+   andamento é o `SELECT ml.crm_andamento();`. *Confere:* o total de "registrada" igual ao da simulação.
+3. Só com a Política nova da RXSync no ar e a `crm_procurados` ligada lá, por um PR dela: "liga rxsync.crm_procurados", o "pode" e
+   `SELECT ml.crm_carga_comecar('procurada');`.
+
+- **Mensagens do Jean:** 2 para cada chave, e as linhas da carga, uma vez; nenhuma depois.
 
 ## Questões respondidas
 

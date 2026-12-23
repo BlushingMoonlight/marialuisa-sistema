@@ -170,6 +170,8 @@ jobs:
         run: node testes/n8n/saida_negocio.mjs
       - name: Testar o lead.atualizado à RXSync (DEC-396)
         run: node testes/n8n/lead_negocio.mjs
+      - name: O CRM dos leads da RXSync (DEC-580, DEC-581, trava 171)
+        run: node testes/n8n/crm_rxsync.mjs
       - name: Testar a noção de tempo (DEC-139)
         run: node testes/n8n/tempo.mjs
       - name: Testar quem volta (DEC-140)

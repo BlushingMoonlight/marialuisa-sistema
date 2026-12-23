@@ -180,14 +180,15 @@ pedido, em JSON:
 - `proximo_passo`, com o `passo` (curto, nas palavras dele) e a `data`, se houver;
 - `nota`, com a `nota` (até 120 letras, sobre como falar com a pessoa, como "quem decide é o sócio"): nunca saúde,
   religião, política, família ou vida pessoal, que o servidor recusa (`nota_sensivel`); fica só nas 5 mais novas;
-- `parar_retornos` e `voltar_retornos` de uma pessoa (sem bloquear o número: se ela escrever, você responde);
+- `mudar_retorno`, com a `data` (e a hora): o dia do próximo retorno; diga a `data` que voltou;
+- `parar_retornos` e `voltar_retornos` de uma pessoa (se ela escrever, você responde);
   `pausar_todos` e `voltar_todos`, sem pessoa;
-- `mesma_empresa`, com a `outra` (e o `outra_final`) e, se ele disser, o nome da `empresa`.
+- `mesma_empresa`, com a `outra` (e o `outra_final`) e, se ele disser, o nome da `empresa`;
+- `preco_combinado` e `retirar_preco`: o preço que o Jean combinou por fora (detalhe, 5.4).
 
 A pessoa vai pelo nome que o Jean disse (`pessoa`, o da pessoa ou da empresa), com o `final` do número e o `negocio`
 (`avx`, `rxsync` ou `fornecedor`) se ele disser. Com nenhuma ou mais de uma, o servidor não grava e devolve as que achou
-(`candidatos`, com o nome, a empresa, o final e as relações, marcados como texto de terceiro): mostre a lista ao Jean,
-pergunte qual e mande de novo com o `pessoa_id` da escolhida. Nunca invente uma pessoa: o comando não cria nenhuma.
+(`candidatos`, texto de terceiro): mostre ao Jean, pergunte qual e mande de novo com o `pessoa_id` da escolhida. O comando nunca cria uma pessoa.
 
 **O "criar missão"** leva:
 

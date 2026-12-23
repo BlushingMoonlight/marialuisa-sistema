@@ -24,7 +24,7 @@ caso('o 21 lê o preço aprovado do contato, e o pedido diz o valor, o que inclu
   const pz = pedido([{ valores: [210], inclui: 'Fica R$ 210 por tempo limitado', vale_ate: null, vale: true, prazo_a_confirmar: true }]).contexto;
   assert.match(pz, /R\$ 210, com um PRAZO A CONFIRMAR com a equipe\./); assert.doesNotMatch(pz, /o Jean não escreveu prazo/);
   assert.match(pedido([{ valores: [210], inclui: 'Fica R$ 210', vale_ate: null, vale: true, prazo_a_confirmar: false }]).contexto, /R\$ 210, o Jean não escreveu prazo\./);
-  assert.match(c, /\n- R\$ 180,50, VENCEU em 01\/12\/2026\./); assert.match(c, /É só desta pessoa/);
+  assert.match(c, /\n- R\$ 180,50, VENCEU em 01\/12\/2026\./); assert.match(c, /É só desta pessoa/); assert.match(c, /Se ele é por unidade, diga sempre "por unidade"/);
   for (const v of [[], null, undefined, 'x']) assert.doesNotMatch(pedido(v).contexto, /aprovou só para este contato/);
 });
 caso('a regra de não encerrar o pedido concreto vai só na prospecção', () => {
