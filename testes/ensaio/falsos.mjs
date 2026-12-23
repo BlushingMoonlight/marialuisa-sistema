@@ -192,6 +192,8 @@ export function servicosFalsos(opcoes = {}) {
       return { status: 201, body: { number: 1, html_url: 'https://github.invalid/ensaio/1' } }; }
     // A porta de leitura da RXSync (o POST /webhook/maria/estado do n8n de lá, DEC-439): o caso escolhe a resposta (o.estado); sem ele, 503 (desligada).
     if (/n8n/.test(h) && /maria\/estado/.test(url.pathname)) { enviados.negocios.push({ host: h, caminho: url.pathname, corpo: p.corpo });
+      // A prova do dia (DEC-562): a RXSync não conhece esse código, e é isso que prova o caminho.
+      if ((p.corpo || {}).ref === 'prova-do-caminho') return { status: 404, body: { erro: 'desconhecido' } };
       return o.estado ? o.estado(p.corpo) : { status: 503, body: { erro: 'desligado' } }; }
     if (/n8n/.test(h) && /maria\/saida/.test(url.pathname)) { enviados.negocios.push({ host: h, corpo: p.corpo }); return { status: 202, body: { ok: true } }; }
     enviados.outros.push(p);
