@@ -3,6 +3,7 @@
 -- IA, uma vez; só a saudação, o nome e a data mudam; sem as boas-vindas e sem o aviso de conta parada em dobro; e tudo o que
 -- segura a iniciativa dela segura os textos. Dados inventados.
 BEGIN;
+\ir textos_publicados.psql
 -- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
 CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
   SELECT (r - 'etapa') || CASE r->>'etapa'

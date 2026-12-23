@@ -2,6 +2,7 @@
 -- 165): só depois de 24 horas sem mensagem de nenhum dos lados, dentro do prazo e com a RXSync confirmando; o que segura e o que
 -- para; e a trava 97 igual para todo o resto. Desligado, nada muda, e ligar não manda nada a quem já criou a conta. Dados inventados.
 BEGIN;
+\ir textos_publicados.psql
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 -- O fim de semana do caso 8, no calendário de verdade: de sexta à noite até a manhã de segunda, nenhum texto pode sair.
 DO $t$

@@ -97,6 +97,12 @@ caso('o 01 e o 30: o alarme que veio da fila diz o mesmo que o direto (DEC-559)'
   assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /SELECT evento, detalhe, missao_id FROM/); assert.match(no(w01, 'Avisar o Jean (falhas juntas)').parameters.workflowInputs.value.missao_id, /\$json\.missao_id/);
   for (const w of ['01 - Sistema - Falhas', '30 - Avisos - Avisar o Jean']) assert.doesNotMatch(JSON.stringify(ler(w)), /falhas_para_avisar/);
 });
+caso('o 30: o texto aprovado que falta no que a RXSync publicou, e a volta (DEC-579)', () => {
+  assert.equal(aviso('textos_faltando', '1'), 'Falta 1 dos textos aprovados no que a RXSync publicou para mim. Quem ia receber um deles espera, e nada sai no lugar. Quem me escreve continua atendido. Peça ao orquestrador para publicar de novo o conhecimento da RXSync.');
+  assert.match(aviso('textos_faltando', '10'), /^Faltam 10 dos textos aprovados no que/); assert.match(aviso('textos_faltando', 'x'), /^Faltam alguns textos aprovados no que/);
+  assert.equal(aviso('textos_voltaram'), 'Os textos aprovados da RXSync voltaram. Quem esperava um deles, e ainda está no prazo, recebe.');
+  assert.match(aviso('textos_voltaram', 'juntas ' + JSON.stringify(['0b9f3c1e-2a4d-4e6f-8a1b-3c5d7e9f0a1b:0', { d: '', v: { fora: 'das 14h02 às 14h31 de 22/12' } }])), /^Os textos aprovados da RXSync faltaram das 14h02 às 14h31 de 22\/12 e já voltaram\. /);
+});
 caso('o 30: a volta da falha que o Jean ainda não soube diz desde quando foi e o que ela deixou para trás (DEC-564)', () => {
   const J = x => 'juntas ' + JSON.stringify(x), v = { fora: 'das 14h02 às 15h31 de 22/12', ficou: ['lead'] }, d = '90 - API - Receber eventos (Erro) no nó Gravar o evento';
   assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d, v }])), aviso('falha_voltou', d, { fechou: 'caminho' }) + ' Ela deu problema das 14h02 às 15h31 de 22/12. Um lead pode não ter chegado.');

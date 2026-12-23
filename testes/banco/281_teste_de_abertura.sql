@@ -2,6 +2,7 @@
 -- aprovado 15 minutos depois de conectar, uma vez, só com a RXSync confirmando; a conta com um número só recebe pelo outro
 -- número da pessoa ou conta no resumo; e o "não respondeu", também o "não" sozinho, avisa o Jean na hora, uma vez. Dados inventados.
 BEGIN;
+\ir textos_publicados.psql
 -- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
 CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
   SELECT (r - 'etapa') || CASE r->>'etapa'

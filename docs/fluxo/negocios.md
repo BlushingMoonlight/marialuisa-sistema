@@ -250,6 +250,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | A falha técnica que não se resolveu sozinha em 6 horas | `falha_continua` | 01 | `falha_voltou` |
 | A falha do próprio 30 | direto do 01 | 01, sem o 30 | não tem |
 | A agenda que ela não lê há 6 horas | `agenda_sem_ler` | 09 | `agenda_voltou`, do 01, das 7h às 21h |
+| O texto aprovado que falta no que a RXSync publicou, com a função dele ligada (DEC-579) | `textos_faltando`, com a quantidade | 01, de hora em hora | `textos_voltaram`, com os 12 lá |
 | O parecer que não saiu | `parecer_nao_saiu` | 40 | uma vez só |
 | Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
 | A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
@@ -2289,6 +2290,10 @@ certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada e
 2 e o 4), 503 é o segredo que falta. *Para trocar o segredo*, os passos 2 a 4 de novo.
 
 ### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
+
+**De onde vem o texto (DEC-579):** do que a RXSync publicou, na versão que vale, palavra por palavra. O Jean aprova e muda no PR do
+repositório dela. O que já está na fila sai como entrou. Se um texto faltar no que ela publicou, a vez
+espera por ele no prazo de sempre, nada sai no lugar, e o Jean é avisado uma vez e outra na volta. Vale também para as seções 3.32 e 3.33 e para a oferta direta.
 
 Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
 seções 3.1, 3.2, 3.6 e 3.7. Trava 163.

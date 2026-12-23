@@ -19,7 +19,8 @@ do `saas-standards`; aqui, a DEC-572.
 No contrato, as duas do site aparecem como `/site/ficha` e `/site/chat`: o endereço de verdade não fica neste repositório.
 
 O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. Os
-dois são opcionais e, por enquanto, só ficam guardados. Cada publicação manda tudo: o que não vier não vale na versão nova.
+12 textos da RXSync são os que ela manda (DEC-579), e a versão sem um deles é recusada. Os fatos são opcionais e, por enquanto, só ficam
+guardados.
 
 ## O que ela chama
 

@@ -208,9 +208,7 @@ const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith
 // Os números pulados: os que ficaram sem uso e os reservados para um PR aberto. O que entrou sai desta lista.
 const sqlReservados = new Set([137, 138, 139, 142, 143, 144, 148, 149, 153, 154, 157, 158, 159, 167, 168, 169, 173, 174, 228, 229, 238, 239, 242, 246, 249, 260,
   // 22/12/2026: o sql/299 é da DEC-552, reservada.
-  299,
-  // 23/12/2026: o sql/323 é da DEC-579 (os textos lidos do que a RXSync publicou), num PR aberto.
-  323]);
+  299]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
