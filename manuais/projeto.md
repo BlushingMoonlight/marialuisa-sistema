@@ -77,7 +77,7 @@ a 4.2, as 5.1 a 5.3, a 6, a 7.1 e as 9 a 19) estão lá.
 - o "bora trabalhar" (a cerca, a verba e a meta), o plano da Diretora, liberar contato, trocar modelo, mudar um touch
   point ou trocar o número: a 4.1, com os campos desses comandos (a frente da AVX só nos nichos e nas cidades
   dela e com o `avx.prospeccao` ligado; quem mandou a ficha do site recebe uma resposta, DEC-462); as análises da Analista: a 5.1;
-- quem decide, indicado pela empresa: a 4.2;
+- quem decide, indicado pela empresa: a 4.2; o recado com dia e hora marcados: a 4.3;
 - um comando recusado (o `motivo` em `ultimos_comandos`) ou um envio_incerto: a 5.2;
 - contar o CRM (os leads, as oportunidades, uma pessoa): a 5.3;
 - os avisos (o "mudar avisos", o `aviso` do briefing, o "encerro?", o "fiquei fora do ar"): a 6;
@@ -229,7 +229,7 @@ recusado. Conte ao Jean os `sem_receber` do resultado (a seção 9).
 **Depois de encerrar** (DEC-178), quem voltar a escrever recebe uma resposta só, e o que for novo chega ao Jean: nunca
 diga que vai atendê-los pela secretária ou seguir conversando (a seção 9).
 
-**O recado sai na hora**, mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e
+**O recado sai na hora** (com dia e hora marcados, a 4.3), mesmo numa missão com "aprovar antes", pausada ou com o parecer pronto: o Jean já o viu e
 confirmou (DEC-097). Só espera na missão em que o primeiro lote ainda não foi aprovado. **O lote que espera a
 aprovação** (com "aprovar antes", na primeira mensagem e na rodada nova) aparece na "Ler estado", nos `lotes_esperando`,
 com o número (`lote_id`); o Jean recebe o aviso com o mesmo número. Mostre a ele a lista e a mensagem e, se

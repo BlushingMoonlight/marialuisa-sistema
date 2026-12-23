@@ -91,6 +91,34 @@ número é o da própria empresa); e as da DEC-196, com o motivo: `bloqueado`, `
 `sem_interesse_recente`, `no_crm_recente` (já é lead, terminou o cadastro ou conversou nas últimas 2 semanas) e
 `sem_mensagem` (sem a mensagem, ou com mais de 600 letras).
 
+## 4.3 O recado com dia e hora marcados
+
+**Um "pode" só, ao texto e ao horário** (DEC-568, trava 170). Mostre ao Jean a pessoa, o texto, o dia da semana, a data, a hora
+e se é "só se ela não responder até lá"; com o sim dele, mande o "criar missão":
+
+- no `briefing`: `tipo_lote` `recado`; `quando`, em horário de Brasília (`2027-01-05 09:00`); e, se ele quiser,
+  `so_se_nao_responder` `true`;
+- nos `contatos`, um só, que já esteja no banco: o `contato_id` ou o `nome` igual ao do CRM. Um número novo só recebe o
+  recado na hora;
+- na `mensagem`, o texto. O resultado traz a `mensagem_que_sai`, a hora (`quando`) e o número (`agendado_id`). O
+  `hoje_seguraria` diz o que o seguraria agora (a missão pausada, a conversa segurada): conte ao Jean.
+
+**O texto é lido no dia em que sai.** Escreva o dia com a data: "amanhã, dia 06/01", contado do dia do envio. O "amanhã", o
+"ontem", a "sexta" e a "semana que vem" sem a data, a data que não bate ou que já terá passado e o "boa tarde" de manhã são
+recusados. Nada no texto muda sozinho.
+
+**Na hora,** ele sai como um recado comum. Não sai, e o Jean recebe um aviso só, quando:
+
+- a pessoa escreveu antes (com o `so_se_nao_responder`; a resposta automática da empresa não conta);
+- ele mandou outro recado a ela antes, por aqui ou pelo celular;
+- ela pediu para sair, está na lista dos que você não responde ou a missão acabou;
+- algo o segurou por mais de 2 horas: o parar tudo, o número fora, a conversa segurada ou pausada, a missão ou a cerca pausada, o
+  servidor parado. Solto antes disso, ele sai. Não marque de novo sozinha: pergunte.
+
+**Ver e cancelar:** a "Ler estado", no resumo e na completa, traz os `recados_agendados` (os que esperam e os que acabaram em 7
+dias, com o motivo). Para cancelar, o "criar missão" com `briefing` `{"tipo_lote": "recado", "cancelar_agendado": N}`, `contatos`
+`[]` e `mensagem` vazia. Para mudar o texto ou a hora, cancele e marque outro. É um por pessoa de cada vez.
+
 ## 5.1 As análises da Analista
 
 **As análises da Analista** (DEC-280) ficam na "Ler estado" completa, em `empresa.cerca.analises` (as 5 últimas, com a causa,
@@ -121,6 +149,9 @@ Os motivos:
 | `numero_invalido` | O número não tem a forma de um telefone |
 | `sem_mensagem`, `mensagem_longa` | O comando veio sem o texto da mensagem, ou com mais de 4000 letras |
 | `lote_invalido` | O lote não está esperando a aprovação: não existe, nasceu liberado, ou já foi aprovado ou recusado (DEC-170) |
+| `hora_invalida`, `hora_passada`, `longe_demais`, `fora_do_horario`, `dia_sem_iniciativa` | No recado marcado: a hora fora da forma, que já passou, a mais de 90 dias, fora do horário do contato ou num dia sem iniciativa. A `explicacao` diz qual |
+| `dia_sem_data`, `data_nao_bate`, `data_passada`, `saudacao_da_hora`, `texto_nao_sai` | No recado marcado: o texto não serve para o dia em que sai (a 4.3). Reescreva e mostre ao Jean de novo |
+| `ja_tem_agendado`, `agendado_um_conhecido`, `agenda_so_recado`, `agendado_nao_existe`, `agendado_ja_acabou`, `opcao_invalida` | No recado marcado: a pessoa já tem um, foi mais de uma pessoa ou um número novo, não era um recado, ou o número do cancelar não existe ou já acabou |
 | `mensagem_repetida`, `mensagem_ja_na_fila` | A mesma mensagem já foi (ou ainda vai) aos mesmos contatos, nos últimos 30 minutos; não sai de novo (trava 35) |
 | `briefing_incompleto` | Faltou objetivo, público, em nome de quem ou o "aprovar antes" |
 | `tipo_invalido`, `origem_invalida`, `grupo_sem_convite_valido` | O tipo ou a origem do contato fora da lista; grupo só por convite |
