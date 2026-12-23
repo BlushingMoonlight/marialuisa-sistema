@@ -16,7 +16,7 @@ const pedido = numero_do_jean => rodar(no(w21, 'Montar o pedido').parameters.jsC
   'Receber o pedido': mk({ modo: 'responder', mensagem_id: '1' }) })[nome], mk({}))[0].json;
 
 caso('o 21 lê se o número veio do Jean', () => {
-  assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.numero_que_o_jean_passou\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS numero_do_jean\n/);
+  assert.match(no(w21, 'Ler o contexto').parameters.query, /ml\.numero_que_o_jean_passou\(NULLIF\(x\.c->>'contato_id', ''\)::bigint\) AS numero_do_jean,\n/);
 });
 caso('o pedido diz que veio de uma indicação, sem dizer de quem, e nunca do Google', () => {
   const p = pedido(true);

@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (556)
+## Decisões (557)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
 | DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
@@ -566,7 +567,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (171)
+## Travas (172)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -731,6 +732,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 169 | O check-in da RXSync não se perde nem sai fora de hora: o do 30º dia que cai no sábado à tarde, no domingo, no feriado nacional ou em 24, 25 e 31/12 e 1º/01 (…) | banco e n8n |
 | 170 | O recado com dia e hora marcados sai com o texto e na hora que o Jean aprovou, ou não sai: o pedido com hora errada, fora do horário do contato, num dia sem (…) | banco e n8n |
 | 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
+| 172 | A agenda de papel em foto: enquanto a clínica espera, a foto, o PDF, o documento e o vídeo dela entram só como recebidos, sem a imagem e sem a legenda na IA (…) | n8n, banco |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

@@ -40,7 +40,7 @@ caso('o 22 e o 30: as mensagens que pararam em sequência viram um aviso só, co
 caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o banco (DEC-540)', () => {
   assert.deepEqual(no(w01, 'De 20 em 20 segundos').parameters.rule.interval, [{ field: 'seconds', secondsInterval: 20 }]);
   assert.deepEqual(liga(w01, 'De 20 em 20 segundos'), ['Juntar as falhas em sequência']); assert.deepEqual(liga(w01, 'Juntar as falhas em sequência'), ['Algum aviso?']); assert.deepEqual(liga(w01, 'Algum aviso?'), ['Avisar o Jean (falhas juntas)']);
-  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.avisos_da_rodada\(\);$/);
+  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.avisos_da_rodada\(\) WHERE a\.n IS NOT NULL\) r;$/);
   // A que o banco já tratou não passa pelo 30; a nova sem isso, e a do banco fora, vão direto.
   const decidir = (g, workflow_nome = '21 - Conversas - Responder', est = {}) => new Function('$input', '$', '$getWorkflowStaticData', no(w01, 'Decidir o aviso').parameters.jsCode)(mk(g), () => mk({ workflow_nome }), () => est)[0].json;
   assert.deepEqual(decidir({ r: { nova: true, tratada: true } }), { avisar: false }); assert.deepEqual(decidir({ r: { nova: true, tratada: false } }), { avisar: true, banco_fora: false });
@@ -94,7 +94,7 @@ caso('o 01 e o 30: o alarme que veio da fila diz o mesmo que o direto (DEC-559)'
   assert.match(com('teto_voltou', 'teto_do_dia'), /^O teto de verba do dia segurou a IA das .* e já não segura\. Volto/); assert.match(com('agenda_voltou'), /^Fiquei sem ler a sua agenda das .* e já voltei a ler\. Os/);
   assert.match(com('acao_voltou', 'backup'), / ficou falhando das .* e já voltou a rodar bem\.$/); assert.equal(com('ia_destravou', '', { fora: 'x' }), aviso('ia_destravou'));
   assert.match(com('ia_destravou', '', { fora: 'das 23h10 de 21/12 às 07h05 de 22/12' }), /das 23h10 de 21\/12 às 07h05 de 22\/12/);
-  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /SELECT evento, detalhe, missao_id FROM/); assert.match(no(w01, 'Avisar o Jean (falhas juntas)').parameters.workflowInputs.value.missao_id, /\$json\.missao_id/);
+  assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /SELECT r\.evento, r\.detalhe, r\.missao_id FROM/); assert.match(no(w01, 'Avisar o Jean (falhas juntas)').parameters.workflowInputs.value.missao_id, /\$json\.missao_id/);
   for (const w of ['01 - Sistema - Falhas', '30 - Avisos - Avisar o Jean']) assert.doesNotMatch(JSON.stringify(ler(w)), /falhas_para_avisar/);
 });
 caso('o 30: o texto aprovado que falta no que a RXSync publicou, e a volta (DEC-579)', () => {

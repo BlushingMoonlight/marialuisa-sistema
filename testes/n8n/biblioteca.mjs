@@ -29,9 +29,8 @@ caso('o 20: o documento e o vídeo, com o arquivo, só do Jean', () => {
   assert.equal(lerMsg({ videoMessage: {}, base64: 'A'.repeat(22400001) })[0].json.arquivo, '', 'o vídeo grande demais');
   assert.equal(lerMsg({ documentMessage: {}, base64: 'A'.repeat(14000001) })[0].json.arquivo, '', 'o PDF grande demais');
   assert.equal(lerMsg({ conversation: 'oi' })[0].json.arquivo, '', 'o texto com arquivo');
-  // O do contato fica de fora, como antes; o do Jean segue.
-  assert.deepEqual(hmac(pdf, OUTRO), []);
-  assert.deepEqual(hmac({ ...video, grupo: false }, OUTRO), []);
+  // O do contato segue só com o tipo, para o aviso (DEC-596): nunca o arquivo; o do Jean, para a biblioteca.
+  for (const x of [pdf, { ...video, grupo: false }]) { const r = hmac(x, OUTRO)[0].json; assert.equal(r.eh_jean, false); assert.ok(!('arquivo' in r) && !('base64' in r)); }
   assert.equal(hmac(pdf, JEAN)[0].json.eh_jean, true);
   const ordem = no(w20, 'Ordem do Jean (17)').parameters.workflowInputs;
   assert.match(ordem.value.arquivo, /\['foto', 'documento', 'video'\]\.includes/);

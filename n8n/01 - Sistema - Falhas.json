@@ -519,7 +519,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- As falhas que podem ter deixado alguém para trás, as que continuam e as que voltaram, em sequência, num aviso só (DEC-540): 2 minutos\n-- sem outra, 10 no máximo. Um aviso por vez, sem marcar: a marca vem depois do envio confirmado (DEC-550).\n-- Os outros alarmes também, um por um: o número e a IA parada na frente, os comuns um por minuto (DEC-559).\nSELECT evento, detalhe, missao_id FROM ml.avisos_da_rodada();",
+        "query": "-- As falhas que podem ter deixado alguém para trás, as que continuam e as que voltaram, em sequência, num aviso só (DEC-540): 2 minutos\n-- sem outra, 10 no máximo. Um aviso por vez, sem marcar: a marca vem depois do envio confirmado (DEC-550).\n-- Os outros alarmes também, um por um: o número e a IA parada na frente, os comuns um por minuto (DEC-559).\n-- Antes, a leva de fotos e arquivos que um contato acabou de mandar entra na fila, como um aviso só (DEC-596).\nSELECT r.evento, r.detalhe, r.missao_id FROM (SELECT ml.avisar_arquivos() AS n OFFSET 0) a CROSS JOIN LATERAL (SELECT * FROM ml.avisos_da_rodada() WHERE a.n IS NOT NULL) r;",
         "options": {}
       },
       "credentials": {
