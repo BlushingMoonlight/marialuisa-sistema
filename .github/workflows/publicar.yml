@@ -35,9 +35,9 @@ jobs:
     # Só na main: o "Run workflow" num ramo publicaria os arquivos daquele ramo.
     if: ${{ github.ref == 'refs/heads/main' && !(github.event_name == 'push' && github.event.head_commit.author.name == 'ml-backup' && startsWith(github.event.head_commit.message, '[backup]')) }}
     runs-on: ubuntu-latest
-    # A publicação não cancela (só enfileira, ADR 0016); a mais longa até hoje levou 4 minutos. Com o n8n fora do ar, um
-    # passo espera até 8 minutos pelas novas tentativas (DEC-444) e mais até 30 s por tentativa de conexão: 4 + 8 + 4 e a
-    # folga dão os 30 minutos. O passo que esgota as tentativas falha, e os seguintes não rodam.
+    # A publicação não cancela (só enfileira, ADR 0016); a mais longa até hoje levou 10 minutos (22/12/2026, com o SQL conferido um a um). Com o n8n fora do ar, um
+    # passo espera até 8 minutos pelas novas tentativas (DEC-444) e mais até 30 s por tentativa de conexão. O que esgota
+    # as tentativas falha, e os seguintes não rodam, menos o 4 depois do 3 (DEC-565): 10 + 8 + 8 cabem nos 30 minutos.
     timeout-minutes: 30
     outputs: &saidas
       conectou: ${{ steps.conexao.outputs.conectou }}
@@ -106,14 +106,16 @@ jobs:
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --todos --infra --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
       - name: 2. Aplicar os SQL novos no banco
+        id: sql
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/aplicar_sql.mjs
       # Logo depois do SQL, e nunca antes (DEC-565): em 22/12/2026 o 01 novo rodou 6 e 7 minutos sem a função dele, e falhou 40 vezes.
       - name: 3. Publicar o 01 e quem ele chama (o que falta ou está diferente)
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         run: node scripts/publicar_n8n.mjs --todos --falhas --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
+      # Também com o 3 vermelho, desde que o SQL tenha entrado: senão ficaria o banco novo com todos os workflows velhos. O job segue vermelho.
       - name: 4. Publicar os outros workflows (o que falta ou está diferente)
-        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
+        if: ${{ !cancelled() && steps.conexao.outputs.conectou == 'sim' && steps.sql.outcome == 'success' }}
         run: node scripts/publicar_n8n.mjs --todos --resto --trocar /tmp/trocar.txt $([ "$PUBLICAR_TODOS" = "true" ] || echo --diferentes --alterados /tmp/alterados.txt)
       # Os manuais vão todos, sempre (DEC-138): publicar de novo um manual igual só regrava a mesma cópia, e assim nenhum
       # manual fica para trás (o "Run workflow" sem o commit de antes, um push cancelado na fila).

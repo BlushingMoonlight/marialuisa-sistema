@@ -61,7 +61,8 @@ if (!arquivos.length && filtro !== 'infra') { console.log('Nenhum workflow para 
 exigirConfig();
 const vivos = await listarWorkflows();
 // Na instalação do zero, o 00 precisa do workflow de erro: o que falta da etapa do 01 vai com ele. Não há versão no ar para quebrar.
-if (filtro === 'infra') arquivos.push(...antesDoFiltro.filter(f => etapa(f) === 'falhas' && !vivos.some(v => v.name === path.basename(f, '.json'))));
+// Pelo id do arquivo ou pelo nome: o renomeado já está no ar, com o nome velho, e espera o SQL como os outros.
+if (filtro === 'infra') arquivos.push(...antesDoFiltro.filter(f => { const w = JSON.parse(fs.readFileSync(f, 'utf8')); return etapa(f) === 'falhas' && !vivos.some(v => v.id === w.id || v.name === w.name); }));
 if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
 const iTrocar = args.indexOf('--trocar');
 const trocar = new Set(iTrocar >= 0 && fs.existsSync(args[iTrocar + 1])
