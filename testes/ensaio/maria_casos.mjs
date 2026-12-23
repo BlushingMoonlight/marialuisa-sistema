@@ -695,7 +695,7 @@ export async function casos(c) {
     let antes = para(LEAD).length;
     m.ajustar('2026-12-23T18:00:00Z');   // quarta, 15h
     let kia = falsos.enviados.ia.length;
-    exigir(m.sql('SELECT bool_or(r.retorno_em <= now()) AS v FROM ml.relacoes r WHERE r.contato_id = $1', [kc])[0].v !== false, 'a cadência ainda não venceu: o caso não prova nada');
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.relacoes WHERE contato_id = $1 AND aberta AND retorno_em <= now()', [kc])[0].n === 1, 'a cadência ainda não venceu: o caso não prova nada');
     await retornos();
     exigir(para(LEAD).length === antes, 'saiu um retorno sem o pedido: ' + JSON.stringify(para(LEAD).slice(antes)));
     exigir(escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno sem o pedido foi escrito (ou pedido à IA)');
