@@ -259,6 +259,20 @@ flowchart TD
     "precisa do Jean" sai quando ele responde ao contato (DEC-345).
 - **Quem a cadência deu como perdido e volta a escrever** volta à etapa de antes (interessado, se já tinha sido;
   senão, conversando), e a conversa segue (o perdido que o Jean deu fica).
+- **Como o Jean escolhe o dia** (DEC-569): "o retorno da V passa para 5 de janeiro", pelo "atualizar o CRM".
+  - **O dia:** de hoje em diante, até 5 meses, no horário de Brasília; sem a hora, às 10h. Num dia ou horário em que ela
+    não escreve (o feriado nacional, o dia sem iniciativa, fora da janela da missão ou da empresa), fica o primeiro
+    horário seguinte, e a resposta diz qual ficou.
+  - **Vale a data dele** no lugar da conta da regra. Se os dois conversarem depois, o retorno também espera o intervalo
+    da regra, e nunca sai antes da data dele.
+  - **Continua um retorno só** (DEC-364). O fim conta o intervalo de sempre a partir do dia em que ele saiu.
+  - **O já escrito, na fila,** sai dela, e o texto nasce de novo no dia. O que está saindo naquele momento não muda.
+  - **A data acaba** quando o retorno sai ou cai, quando os retornos param, quando o Jean muda a etapa ou quando a pessoa
+    dá outra data.
+  - **Não solta nada:** a conversa segurada, a missão pausada e o "pausa os retornos" continuam valendo, e a resposta diz.
+- **O recesso da clínica ainda não chega a ela** (DEC-569): a consulta de estado da RXSync não traz a agenda. Falta, no
+  contrato dela, o primeiro dia de atendimento quando a clínica está fechada. Até lá, quem sabe do recesso é o Jean, que
+  dá a data.
 - **Como o Jean segura:** "para de falar com a U" (uma pessoa) e "pausa os retornos" (todos), pelo "atualizar o CRM"
   (DEC-185).
 
@@ -343,6 +357,7 @@ Uma frase, no WhatsApp (o 17) ou no Projeto, vira o comando 60. Ele só anota, n
 | "a W não quer, achou caro" | Perdido, motivo preço |
 | "a V pediu para falar em fevereiro" | Agora não, com a data |
 | "para de falar com a U" | Os retornos param para ela, sem bloquear o número |
+| "o retorno da V passa para 5 de janeiro" | A data do próximo retorno, e a resposta diz o dia que ficou (DEC-569) |
 | "pausa os retornos" / "volta os retornos" | Todos os retornos param ou voltam |
 | "a A e a B são a mesma empresa" | As duas pessoas na mesma empresa |
 | "anota que na X quem decide é o sócio" | A nota |
