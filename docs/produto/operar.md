@@ -129,6 +129,8 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.retencao` | a pergunta a quem quer cancelar ou parou de usar | desligada | "liga rxsync.retencao" |
 | `rxsync.cobranca` | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | "liga rxsync.cobranca" |
 | `rxsync.lead` | o que ela fez com cada lead do site, de volta à Central da RXSync | **ligada** desde 11/12 | "desliga rxsync.lead" |
+| `rxsync.crm` | contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá | desligada | "liga rxsync.crm" |
+| `rxsync.crm_procurados` | o mesmo com quem ela procurou | desligada | "liga rxsync.crm_procurados" |
 | `rxsync.estado` | perguntar à RXSync o estado da clínica antes de toda iniciativa | **ligada** desde 16/12 | "desliga rxsync.estado" |
 | `rxsync.funil` | contar ao Jean, na sexta, até onde foram os leads do site, em números | **ligada** desde 22/12 | "desliga rxsync.funil" |
 | `rxsync.como_chegou` | perguntar como a pessoa chegou e gravar só a chave | **ligada** desde 18/12 | "desliga rxsync.como_chegou" |

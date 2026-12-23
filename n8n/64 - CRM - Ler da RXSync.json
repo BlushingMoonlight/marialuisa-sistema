@@ -1,0 +1,251 @@
+{
+  "name": "64 - CRM - Ler da RXSync",
+  "active": true,
+  "nodes": [
+    {
+      "id": "75965f09-364c-52a9-a30f-194fcb282ff8",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 620,
+        "content": "## Ler o CRM da RXSync (API da RXSync)\n\nDe 10 em 10 minutos, com o `rxsync.crm` ligado, pergunta ao webhook `/webhook/maria/crm/agenda` (o 43 de lá) as ações dela que venceram; uma vez por dia, a partir das 5h, confere os códigos e as versões (DEC-581, trava 171).\n\n- a chave de leitura vai no cabeçalho `x-ml-chave`, pela credencial (a mesma do 97);\n- a `ml.crm_respostas` só guarda o retrato. **Vencer uma ação não autoriza a escrever:** quem escreve são os retornos de sempre, com todas as travas; o que uma trava segura volta à RXSync como `crm.adiada`, pelo 63;\n- a versão diferente só vira aviso se continuar no dia seguinte;\n- a falha tenta de novo na rodada seguinte; depois de 6 seguidas (1 hora), este workflow para com erro, e o 01 avisa, no máximo uma vez a cada 6 horas."
+      }
+    },
+    {
+      "id": "01e1d863-fff7-5fd3-ad27-2802614d4ec8",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "88f2459c-06b0-5386-a1db-72e933cd81b0",
+      "name": "Ler as perguntas do CRM",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- O que perguntar ao CRM da RXSync agora (DEC-581): as ações dela que venceram e, uma vez por dia, os códigos e as versões. Vazia, com a chave desligada.\nSELECT ml.crm_perguntas() AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "91866e46-0395-5519-ad93-6179e56e10d1",
+      "name": "Separar as perguntas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Um item por pergunta, com o corpo que o banco montou (DEC-581); nada, se não houver.\nconst s = $input.first().json.s;\nreturn (Array.isArray(s) ? s : []).filter(a => a && ['agenda', 'conferir'].includes(a.id) && a.corpo && a.corpo.tipo === a.id).map(a => ({ json: { id: a.id, corpo: a.corpo } }));"
+      }
+    },
+    {
+      "id": "44c0bd2b-11d2-564d-abcf-b6794e471777",
+      "name": "Perguntar à RXSync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/maria/crm/agenda",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hDb2vLo47gIT06gF",
+          "name": "Estado da RXSync (x-ml-chave de leitura)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fafd3171-d4c0-5ceb-af9c-5e5e5e4ab0b2",
+      "name": "Gravar as respostas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1500,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP e a resposta de cada um, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só o retrato (DEC-581, trava 171).\nSELECT ml.crm_respostas(NULLIF($1::text, '')::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar as perguntas').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' && !Array.isArray(r.body) && JSON.stringify(r.body).length <= 65536 ? r.body : null; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: b }; })) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "6c9dd875-5bbc-5553-ac2c-e808ed015d0e",
+      "name": "Conferir as respostas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Só a falha que continua para com erro, e o 01 avisa (DEC-581): o texto é do banco, só com contagens. A rodada que ainda espera uma\n// resposta termina aqui, sem contar como sucesso.\nconst r = $input.first().json.r || {};\nif (r.alerta) throw new Error(String(r.alerta));\nreturn r.bem === true ? [{ json: {} }] : [];"
+      }
+    },
+    {
+      "id": "61d65a7f-3be4-5ed3-a06d-1cb3ea86e436",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1940,
+        200
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(64::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada 10 minutos\",\"Ler as perguntas do CRM\",\"Separar as perguntas\",\"Perguntar à RXSync\",\"Gravar as respostas\",\"Conferir as respostas\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Ler as perguntas do CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as perguntas do CRM": {
+      "main": [
+        [
+          {
+            "node": "Separar as perguntas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as perguntas": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à RXSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à RXSync": {
+      "main": [
+        [
+          {
+            "node": "Gravar as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar as respostas": {
+      "main": [
+        [
+          {
+            "node": "Conferir as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir as respostas": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

@@ -117,6 +117,8 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.retencao` | RXSync | a pergunta a quem quer cancelar ou parou de usar | desligada | DEC-266, DEC-555 |
 | `rxsync.cobranca` | RXSync | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | precisa também do `rxsync.estado` (DEC-266, DEC-555) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | **ligada** desde 11/12 | DEC-396 |
+| `rxsync.crm` | RXSync | contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá ([`crm.md`](crm.md), seção 12) | desligada | precisa do servidor do CRM ligado na RXSync (DEC-580) |
+| `rxsync.crm_procurados` | RXSync | o mesmo com quem ela procurou ([`crm.md`](crm.md), seção 12) | desligada | só com o `rxsync.crm` ligado e a Política nova da RXSync no ar (DEC-580) |
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31) | **ligada** desde 16/12 | DEC-439, DEC-530 |
 | `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10) | **ligada** desde 22/12 | DEC-534 |
 | `rxsync.como_chegou` | RXSync | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
@@ -415,6 +417,7 @@ flowchart TD
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
 | O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | construído (DEC-503, DEC-543) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
+| O CRM dos leads na Central da RXSync ([`crm.md`](crm.md), seção 12) | concluído (DEC-580, DEC-581, `sql/324`, `sql/325`, o 63 e o 64) | `rxsync.crm` e `rxsync.crm_procurados` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
 
@@ -1462,7 +1465,8 @@ mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 2
 
 Quando a pessoa diz "pare" (o bloqueio, para sempre) ou o Jean manda esquecê-la (o comando 54), ela avisa o negócio de
 onde a pessoa veio, para ele parar de pedir mensagens a ela. Vai só a quem conhece a pessoa: o contato daquela marca
-com o código do negócio (`ref_externa`). O contato da prospecção, sem código, não gera nada. O `pessoa.esquecer` que
+com o código do negócio (`ref_externa`). O contato da prospecção, sem código, só gera o aviso se já estiver no CRM da RXSync, pelo
+código LEAD- (DEC-580). O `pessoa.esquecer` que
 vem do próprio negócio não volta a ele e tira da fila o aviso que ainda ia para ele (o "pare" com o webhook dele fora
 do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o aviso não sai.
 
@@ -1756,7 +1760,8 @@ flowchart TD
 ### 3.21 O que ela fez com o lead, de volta à Central da RXSync (DEC-396)
 
 A Central da RXSync sabe o que a Maria fez com cada lead que veio do site dela (o contrato do `rxsync-sistema#447`, o
-workflow 48 de lá). Trava 113.
+workflow 48 de lá). Trava 113. Com o `rxsync.crm` ligado, isto para: o mesmo fato vai pelo `crm.atividade` (DEC-580, seção 12 de
+[`crm.md`](crm.md)).
 
 ```mermaid
 flowchart TD
