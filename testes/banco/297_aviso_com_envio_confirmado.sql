@@ -2,7 +2,7 @@
 -- (DEC-550, travas 125 e 167); sql/297. As duas rodadas ao mesmo tempo ficam em testes/banco/297_duas_rodadas.sh.
 BEGIN;
 -- O que o 01 faz numa rodada: pega um aviso.
-CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text) LANGUAGE sql AS $f$ SELECT evento, detalhe FROM ml.falhas_da_rodada(now() + p_em) $f$;
+CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text) LANGUAGE sql AS $f$ SELECT evento, detalhe FROM ml.avisos_da_rodada(now() + p_em) $f$;
 CREATE FUNCTION pg_temp.lote(p_det text) RETURNS ml.falhas_a_avisar LANGUAGE sql AS $f$ SELECT x FROM ml.falhas_a_avisar x WHERE x.lote = ml.lote_do_aviso(p_det) ORDER BY id LIMIT 1 $f$;
 CREATE FUNCTION pg_temp.limpa() RETURNS void LANGUAGE sql AS $f$ DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.alarmes_guardados; DELETE FROM ml.comandos $f$;
 DO $t$
@@ -92,9 +92,10 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila() v WHERE v.evento LIKE 'falha%'), 'passou pelo 30';
   ASSERT (SELECT count(*) = 2 AND bool_and(x.fechou = 'caminho') FROM ml.falhas_a_avisar x WHERE x.evento = 'falha_voltou'), 'a volta';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.registro_tecnico WHERE resolvido_em IS NULL), 'a volta não fechou o registro';
-  -- O resto continua indo ao 30.
+  -- O resto também entra na fila, desde a DEC-559.
   INSERT INTO ml.comandos (comando, feito) SELECT 'teste', true FROM generate_series(1, 21);
-  ASSERT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila() v WHERE v.evento = 'comandos_demais'), 'os comandos demais';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_e_por_na_fila()), 'os comandos demais pelo 30';
+  ASSERT (SELECT count(*) = 1 FROM ml.falhas_a_avisar WHERE evento = 'comandos_demais'), 'os comandos demais';
 
   -- 7. O número dela fora: o e-mail, e uma vez só na lista da volta, também com novas tentativas.
   PERFORM pg_temp.limpa(); UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; PERFORM ml.registrar_falha('90 - API - Receber eventos', 'Gravar o evento', e);
