@@ -226,8 +226,9 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
 | O WhatsApp no lugar da ligação | livre | sai | o aviso do lead, como sempre |
 
 - **O pedido sobre os dados pessoais (DEC-554):** vale igual com a Maria e com o mordomo, também no limite, e também dito antes do
-  contato, na mesma conversa. A pergunta ("vocês usam meus dados para quê?") e a ordem para a casa ("apaga os dados da câmera") não
-  contam. O primeiro sempre avisa, mesmo com o teto de avisos gasto. Sem contato nenhum, a conversa sai em 24 horas, como sempre.
+  contato, na mesma conversa. A pergunta ("vocês usam meus dados para quê?", "vocês apagam se eu pedir?"), a negação ("não quero apagar
+  meus dados") e a ordem para a casa ("apaga os dados da câmera") não contam: a Maria responde como sempre. O apagar que não se lê com
+  certeza ("vocês vão apagar meus dados?") é dúvida: segura e avisa (DEC-600). O primeiro sempre avisa, mesmo com o teto de avisos gasto. Sem contato nenhum, a conversa sai em 24 horas, como sempre.
 - **A segunda leitura, da IA:** na mesma resposta da fala, sem outra chamada, a IA diz o que a mensagem quer sobre ser
   chamada (nenhum, parar, preferencia, duvida). Ela só soma à regra: se achou o pedido que a regra não achou, segura e avisa
   o Jean; nunca solta. Sem a IA (o teto, a falha, o limite), vale a regra, que não depende dela.
@@ -297,8 +298,9 @@ está no `sql/121`) e o desenho no `docs/mapa/site.md`, seção "40: mini teste 
 Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia` ou `verba`), sem chamar a IA; a frase
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala da Maria
 segue o teto de saída de sempre; ao Claude vão só os últimos 10 turnos. O mordomo chama o 06 com o papel `mordomo` (a linha dele na
-tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens, que cabe a fala de uma ou duas
-frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468).
+tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens no Claude, que cabe a fala de uma ou duas
+frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468). Na
+reserva, o limite é de 25.000 tokens nos dois, porque o raciocínio da OpenAI gasta o mesmo limite (DEC-600).
 
 ## 6. Os avisos ao Jean
 

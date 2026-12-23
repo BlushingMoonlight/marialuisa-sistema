@@ -64,8 +64,8 @@ caso('o mordomo do site da AVX (DEC-468): o 98 chama com o papel mordomo, o 06 a
   const pedir = p => new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(
     () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', papel: p }), mk({ ia_reserva: false, m }))[0].json;
   const mo = pedir('mordomo');
-  assert.equal(mo.claude.max_tokens, 600); assert.equal(mo.openai.max_completion_tokens, 600);
-  for (const p of ['maria', 'revisora', '']) { const r = pedir(p); assert.equal(r.claude.max_tokens, 4000, p); assert.equal(r.openai.max_completion_tokens, 4000, p); }
+  assert.equal(mo.claude.max_tokens, 600);
+  for (const p of ['maria', 'revisora', '']) { const r = pedir(p); assert.equal(r.claude.max_tokens, 4000, p); }
   // O teto do 98: "até 10 ações" nas regras e o corte por código; o esquema NÃO leva maxItems (o Claude recusa, DEC-468).
   const c98 = no(w98, 'Montar o pedido').parameters.jsCode;
   assert.match(c98, /até 10 ações/); assert.ok(!/maxItems/.test(c98), 'o esquema do mordomo sem maxItems');
@@ -74,5 +74,26 @@ caso('o mordomo do site da AVX (DEC-468): o 98 chama com o papel mordomo, o 06 a
   const sql = fs.readFileSync('sql/226_papel_mordomo.sql', 'utf8');
   assert.match(sql, /\('mordomo', 'anthropic', 'claude-haiku-5-5', 'gpt-6-luna', 'low', false\)/);
   assert.ok(!fs.existsSync('testes/papeis/mordomo.json') && !fs.existsSync('manuais/papeis/mordomo.md'));
+});
+caso('a reserva da OpenAI tem folga para o raciocínio, que gasta o mesmo limite da resposta (DEC-600)', () => {
+  // A documentação da OpenAI pede ao menos 25.000 tokens para o raciocínio e a resposta; abaixo disso, a resposta pode voltar vazia.
+  for (const papel of ['mordomo', 'maria', 'revisora']) for (const m of [{ empresa: 'anthropic', modelo: 'claude-haiku-5-5', reserva: 'gpt-6-luna' }, { empresa: 'openai', modelo: 'gpt-6.2-sol', reserva: null }]) {
+    const r = new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(() => mk({ regras: 'r', manual: 'm', pedido: 'p', esquema: '{}', papel }), mk({ ia_reserva: true, m }))[0].json;
+    assert.ok(r.openai.max_completion_tokens >= 25000, papel);
+  }
+  // A resposta cortada (vazia ou com o JSON pela metade) nunca passa como resposta.
+  const ver = ch => new Function('$input', '$runIndex', '$', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(
+    mk({ statusCode: 200, body: { choices: [ch], usage: {} } }), 0, () => mk({ openai: { model: 'gpt-6-luna' } }));
+  assert.throws(() => ver({ finish_reason: 'length', message: { content: '' } }), /openai_resposta_cortada/);
+  assert.throws(() => ver({ finish_reason: 'length', message: { content: '{"a":' } }), /openai_resposta_cortada/);
+  assert.throws(() => ver({ finish_reason: 'stop', message: { content: '' } }), /openai_resposta_invalida/);
+  assert.equal(ver({ finish_reason: 'stop', message: { content: '{"a":1}' } })[0].json.resultado, 'ok');
+  // O teste do 05: a mesma folga, e só a resposta com texto desliga a parada.
+  const w05 = JSON.parse(fs.readFileSync('n8n/05 - Sistema - Voltar à IA.json', 'utf8'));
+  const expr = (t, j) => new Function('$json', 'return ' + t.replace(/^=\{\{|\}\}$/g, ''))(j);
+  assert.ok(JSON.parse(expr(no(w05, 'Tentar a OpenAI').parameters.jsonBody, {})).max_completion_tokens >= 25000);
+  const voltou = j => expr(no(w05, 'A OpenAI respondeu?').parameters.conditions.conditions[0].leftValue, j);
+  assert.equal(voltou({ choices: [{ finish_reason: 'stop', message: { content: 'ok' } }] }), true);
+  for (const j of [{ choices: [{ finish_reason: 'length', message: { content: '' } }] }, { choices: [] }, { error: { message: 'x' } }, {}]) assert.equal(voltou(j), false, JSON.stringify(j));
 });
 console.log(`A tabela de modelos: ${n} casos certos.`);
