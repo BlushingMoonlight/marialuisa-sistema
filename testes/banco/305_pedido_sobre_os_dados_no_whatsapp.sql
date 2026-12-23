@@ -5,14 +5,16 @@ BEGIN;
 ALTER TABLE ml.missoes DISABLE TRIGGER missoes_da_cerca;
 DO $t$
 DECLARE f text; r jsonb; v jsonb; e boolean; i int := 0; mi bigint; k bigint; k2 bigint; s bigint; m bigint; n bigint; h text; ini timestamptz;
-  c_claro text[] := ARRAY['não usem meu número','não quero que usem meus dados','quero que apaguem tudo sobre mim','apaguem meu nome','apaguem meu número','Boa tarde, por favor apaguem meus dados',
+  c_claro text[] := ARRAY['se não apagarem meus dados vou processar','se vocês não apagarem meus dados, vou no Procon','apaguem meus dados e mandem a confirmação por e-mail',
+      'não usem meu número','não quero que usem meus dados','quero que apaguem tudo sobre mim','apaguem meu nome','apaguem meu número','Boa tarde, por favor apaguem meus dados',
       'apaguem, por favor, meus dados','podem excluir meus dados?','não autorizo o uso dos meus dados','quem passou meu número? apaguem meu contato','solicito a exclusão dos meus dados, com base na LGPD','apaga meu número por favor',
       'não guardem meus dados','parem de usar meu telefone','exijo a remoção do meu telefone','não compartilhem meus dados','não tenho interesse, apaguem meus dados','quero apagar meus dados',
       'quero excluir todos os meus dados','apaguem tudo sobre mim','gostaria que meus dados fossem apagados','excluam qualquer dado meu','apaguem meu telefone do cadastro de vocês','excluam meu número do sistema de vocês',
       'já fechei com outra empresa, apaguem meus dados','removam minhas informações','deletem meus dados pessoais','não usem mais meu número','apaguem todos os meus dados do sistema','não vendam meus dados',
       'apaguem meu nome e meu telefone','sou paciente e quero que apaguem meus dados','quero meus dados apagados','apaga meus dados','vcs podem apagar meus dados?','não quero mais nada, excluam meu contato',
       'parem de usar meus dados','não quero que fiquem com meus dados'];
-  c_duvida text[] := ARRAY['esqueçam que deixei meu número','esse número não é meu, apaguem','passei o número errado, apaga por favor','quero que meu número suma do sistema de vocês','quero ser esquecido','apaguem tudo o que eu disse',
+  c_duvida text[] := ARRAY['não usem meu número, liguem na recepção','não use meu telefone, fale com a secretária','não usem meu telefone, prefiro e-mail','não usem meu whatsapp, mandem no e-mail','não usem meu whatsapp, mandem no email','não usem meu contato. falem com o Dr. Paulo','não usem meu número, falem com a minha secretária','não usem meu número, chamem pela clínica','não consigo apagar meus dados','deu erro ao apagar meus dados','cliquei no botão de apagar meus dados','a tela de excluir meus dados não abre','preenchi tudo, apaga meus dados','estou testando, apaga meus dados','apaguem meu número antigo e o novo também',
+      'esqueçam que deixei meu número','esse número não é meu, apaguem','passei o número errado, apaga por favor','quero que meu número suma do sistema de vocês','quero ser esquecido','apaguem tudo o que eu disse',
       'joguem fora meu número','não têm minha permissão pra usar meus dados','me apaguem do sistema de vocês','não passem meu telefone pra ninguém','retiro meu consentimento','apaguem essa conversa e meu número',
       'como faço para apagar meus dados?','podem excluir meu cadastro de vocês?','não quero meu número com vocês','quero que esqueçam de mim','caso não feche, excluam meus dados','tirem meu nome do cadastro de vocês',
       'quero exercer meu direito ao esquecimento','passei meu número errado, apaguem'];
@@ -45,7 +47,8 @@ DECLARE f text; r jsonb; v jsonb; e boolean; i int := 0; mi bigint; k bigint; k2
       'não passa meu contato pro técnico hoje','se não der, apaga meu cadastro','caso não feche, excluam meus dados','só apaguem meus dados se eu não assinar','primeiro me responde, depois apaga meus dados','amanhã apaguem meus dados',
       'ainda não apaguem meus dados','apaguem meus dados depois do teste','não usem meu número agora, estou em consulta','não liguem no meu número agora','usem meus dados só no contrato','não usem meus dados errados',
       'apaguem meu número errado','não usem meu número, usem o da recepção','não use meu número para o teste','tira meus dados desse orçamento','não coloquem meus dados no anúncio','não quero que meu número apareça na tela',
-      'exclui meu contato duplicado','apaga meu número repetido','não compartilhem meu número com a paciente'];
+      'exclui meu contato duplicado','apaga meu número repetido','não compartilhem meu número com a paciente',
+      'se não apagarem meus dados, tudo bem','apaguem meu número antigo e o novo é este','apaga meu número antigo e coloca o novo'];
 BEGIN
   -- 0. O leitor do chat do site, com os jeitos de pedir achados na revisão da DEC-554.
   FOREACH f IN ARRAY ARRAY['gostaria que meus dados fossem apagados','esse número não é meu, apaguem','passei o número errado, apaga por favor','não têm minha permissão pra usar meus dados','excluam qualquer dado meu','quero que meu número suma do sistema de vocês','quero ser esquecido','quero excluir minha conta','apaguem tudo o que eu disse','joguem fora meu número','quero sair, apaga tudo que eu te passei','quero sair, apaga a demonstração e meu nome','passei meu número errado, apaguem','esse telefone é de outra pessoa, tirem da lista','vocês não têm autorização para usar meu número','apaguem a conversa e meus dados','queria que meu cadastro fosse excluído','deletem todos os dados meus','apaguem tudo que eu falei aqui','esse contato não é meu, exclui por favor'] LOOP
@@ -124,14 +127,18 @@ BEGIN
     ASSERT r->>'acao' = 'nada' AND r->>'aviso' = 'escalada', 'quem já saiu: ' || r::text;
   END LOOP;
 
-  -- 3. A dúvida avisa uma vez por conversa por dia; no dia seguinte, de novo.
+  -- 3. A dúvida avisa uma vez por conversa por dia, e uma segunda só com a frase de apagar ou esquecer; no dia seguinte, de novo.
   h := encode(sha256('dados305d'::bytea), 'hex');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio)
   VALUES (mi, 'empresa', 'Clínica Inventada', '5511934305990', h, 'pesquisa', 'teste', 'teste', 'contatado', true, 'rxsync', 4) RETURNING id INTO k;
   r := ml.receber_e_atender(h, h, false, 'não passem meu telefone pra ninguém', 'texto', '{}', '', 'Pessoa');
   ASSERT r->>'acao' = 'ia' AND r->>'aviso' = 'chat_site_pedido' AND (r->>'detalhe')::jsonb->>'marca' = 'RXSync', 'a dúvida: ' || r::text;
-  r := ml.receber_e_atender(h, h, false, 'quero que esqueçam de mim', 'texto', '{}', '', 'Pessoa');
+  r := ml.receber_e_atender(h, h, false, 'não passem meu contato pra ninguém', 'texto', '{}', '', 'Pessoa');
   ASSERT r->>'acao' = 'ia' AND COALESCE(r->>'aviso', '') = '', 'a dúvida avisou duas vezes no dia: ' || r::text;
+  r := ml.receber_e_atender(h, h, false, 'quero que esqueçam de mim', 'texto', '{}', '', 'Pessoa');
+  ASSERT r->>'acao' = 'ia' AND r->>'aviso' = 'chat_site_pedido', 'o pedido de esquecer se escondeu atrás do limite: ' || r::text;
+  r := ml.receber_e_atender(h, h, false, 'como faço para apagar meus dados?', 'texto', '{}', '', 'Pessoa');
+  ASSERT r->>'acao' = 'ia' AND COALESCE(r->>'aviso', '') = '', 'passou do segundo aviso do dia: ' || r::text;
   UPDATE ml.contatos SET duvida_dados_em = duvida_dados_em - 1 WHERE id = k;
   ASSERT ml.receber_e_atender(h, h, false, 'quero que esqueçam de mim', 'texto', '{}', '', 'Pessoa')->>'aviso' = 'chat_site_pedido', 'no dia seguinte, calou';
 

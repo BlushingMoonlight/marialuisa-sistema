@@ -6,7 +6,8 @@
 -- O que é:
 --   1. ml.leitura_sobre_os_dados_no_whatsapp: claro, duvida ou nada. Só o claro pausa sozinho.
 --   2. ml.entrada_sobre_os_dados: na chegada, em qualquer conversa individual com contato; o claro abre a escalada de LGPD de sempre
---      (a ml.escalar_contato); a dúvida só avisa, uma vez por conversa por dia. Um erro nela nunca perde a mensagem.
+--      (a ml.escalar_contato); a dúvida só avisa, uma vez por conversa por dia (duas, se a segunda for de apagar
+--      ou esquecer). Um erro nela nunca perde a mensagem.
 --   3. Enquanto a escalada espera, a iniciativa para o mesmo número, por outra conversa, também não sai.
 --   4. A despedida do "esquecer alguém" sai também para quem estava pausado ou segurado.
 --   5. O leitor do chat do site: mais jeitos de pedir, e sem a lentidão da mensagem cheia de vírgulas (com a ml.chat_site_ler_pedido).
@@ -363,9 +364,15 @@ BEGIN
   -- A mensagem escrita errada e o cancelamento do serviço não são sobre os dados.
   t := regexp_replace(t, '\m((o|a|os|as|ess[ea]s?|est[ea]s?|ultim[ao]) )*(minhas? |noss[ao]s? )?(ultim[ao] )?(mensage(m|ns)|msgs?|pergunta|resposta|audio|foto)\M', 'coisa', 'g');
   t := regexp_replace(t, '\mcancel(a|e|em|ar|arem|o)\M', 'encerrar', 'g');
-  -- O sinal de correção, de adiamento, de condição ou de recado de outra pessoa: nunca pausa sozinho.
+  -- "Se não apagarem meus dados, vou processar" é o pedido, com a ameaça; sem ela, o "se não" continua condição.
+  IF t ~ '\m(process(ar|o)|justica|procon|anpd|advogad[oa]|denunci[a-z]*|reclame aqui)\M' THEN
+    t := regexp_replace(t, '\m(se|caso) (voces )?nao (apagarem|excluirem|deletarem|removerem|eliminarem)\M', 'apaguem', 'g');
+  END IF;
+  -- O sinal de correção, de adiamento, de condição, de outro canal, de suporte ou de recado de outra pessoa: nunca pausa sozinho.
   v_sinal := regexp_replace(t, '\m(outr[oa]s?) (empresa|sistema|fornecedor|solucao|opcao|lugar|marca)\M', '', 'g')
     ~ ('\m(errad[oa]s?|errei|engan[a-z]*|sem querer|corrig[a-z]*|correc[a-z]*|corret[oa]|certo|nov[oa]s?|outr[oa]s?|antig[oa]s?|velh[oa]|anterior(es)?|atual(iz[a-z]*)?|refaz[a-z]*|troc[a-z]*|troqu[a-z]*|mudei|mudou|no lugar|em vez|ess[ea] aqui|est[ea] aqui|e ess[ea]|e est[ea]|ess[ea] (e|eh)|est[ea] (e|eh)|us(a|e|em) (o|a|ess[ea]|est[ea])|criar|recriar'
+    || '|(lig|cham|fal|mand|envi|escrev|us)(a|e|ue|uem|em|am|ar) (so |direto )?(n[ao]|com|pel[ao]|pr[ao]|para) ((o|a|meu|minha|noss[oa]) ){0,2}(clinica|recepcao|recepcionista|secretari[ao]|consultorio|escritorio|dr|dra|doutora?|e ?-?mail)|prefir[oa]'
+    || '|nao consigo|erros?|botao|a tela|preenchi|coloquei|recebi|testando'
     || '|ainda|por enquanto|depois|antes|quando|enquanto|ate|amanha|mais tarde|por (h?ora)|esper[ae][a-z]*|primeiro|agora nao|a nao ser|senao|caso|so (se|para|pra|quando|depois)|se (eu|voces|nao|for|der|precisar|quiser)|eu (ligo|chamo|falo|mando|passo)|mas (podem?|pode ser|me)'
     || '|(pacientes?|clientes?|ela|ele|mae|pai|marido|esposa|funcionari[oa]|alguem) (me )?(pediu|pediram|disse|falou|mandou|perguntou|escreveu|quer|quis))\M');
   -- "Não apaguem meus dados" é o contrário do pedido; "não quero passar meu telefone" é da própria pessoa.
@@ -394,6 +401,8 @@ BEGIN
   IF v_claro AND NOT v_sinal THEN RETURN 'claro'; END IF;
   IF v_claro THEN RETURN 'duvida'; END IF;
 
+  -- "Apaguem meu número antigo e o novo também": os dois, não uma correção.
+  IF t ~ ('\m' || c_apagar || ' (o )?meu (numero|telefone|celular|contato|whats|whatsapp|zap|e-?mail)( (antigo|velho|anterior|atual|novo))? e (tambem )?(o )?(novo|atual|outro|antigo|velho)\M(?! (e|eh|fica|ta|esta)\M)') THEN RETURN 'duvida'; END IF;
   -- A dúvida: a leitura larga do chat, sem quem corrige ou adia o próprio número, e sem o uso do painel da RXSync.
   IF t ~ '\m(nao e|nao eh) (o )?(meu|minha)\M' AND t ~ '\m(us(a|e|em)|anot(a|e|em)|salv(a|e|em)|cham(a|e|em)|lig(a|ue|uem)) ' THEN RETURN 'nada'; END IF;
   IF v_sinal AND t !~ '\m(numero|telefone|celular|contato|whats|whatsapp) ((ta|esta|e|foi) )*(errado|trocado|nao e meu|nao eh meu)\M'
@@ -406,11 +415,13 @@ BEGIN
   RETURN CASE WHEN ml.chat_site_pede_sobre_os_dados(t) THEN 'duvida' ELSE 'nada' END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(text, boolean) IS 'O pedido sobre os dados pessoais no WhatsApp (DEC-558, travas 59 e 69): claro (apagar, excluir ou parar de usar os dados, as informações ou o número da pessoa, sem sinal de correção, adiamento ou mensagem errada), que pausa e vai ao Jean; duvida, que só avisa o Jean; ou nada.';
+COMMENT ON FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(text, boolean) IS 'O pedido sobre os dados pessoais no WhatsApp (DEC-558, travas 59 e 69): claro (apagar, excluir ou parar de usar os dados, as informações ou o número da pessoa, sem sinal de correção, adiamento, outro canal, suporte ou mensagem errada), que pausa e vai ao Jean; duvida, que só avisa o Jean; ou nada.';
 REVOKE ALL ON FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(text, boolean) FROM PUBLIC;
 
 ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS duvida_dados_em date;
-COMMENT ON COLUMN ml.contatos.duvida_dados_em IS 'O dia do último aviso ao Jean de que a conversa pode ter um pedido sobre os dados pessoais: um por conversa por dia (DEC-558, trava 59).';
+ALTER TABLE ml.contatos ADD COLUMN IF NOT EXISTS duvida_dados_avisos smallint NOT NULL DEFAULT 0;
+COMMENT ON COLUMN ml.contatos.duvida_dados_em IS 'O dia do último aviso ao Jean de que a conversa pode ter um pedido sobre os dados pessoais (DEC-558, trava 59).';
+COMMENT ON COLUMN ml.contatos.duvida_dados_avisos IS 'Quantos avisos desses saíram naquele dia: um, e um segundo só quando a frase é de apagar ou esquecer (DEC-558, trava 59).';
 
 -- Na chegada (o 20). O que a pessoa recebe não muda de texto. Um erro aqui nunca perde a mensagem: volta o resultado de sempre.
 CREATE OR REPLACE FUNCTION ml.entrada_sobre_os_dados(p_r jsonb, p_hmac_conversa text, p_grupo boolean, p_texto text)
@@ -439,9 +450,12 @@ BEGIN
       RETURN v_r || jsonb_build_object('acao', CASE WHEN v_acao = 'confirmar_saida' THEN v_acao ELSE 'nada' END);
     END IF;
     IF v = 'duvida' THEN
-      -- Na dúvida, a conversa segue como sempre, e o Jean fica sabendo, uma vez por dia; o aviso que já ia sair vai primeiro.
+      -- Na dúvida, a conversa segue como sempre, e o Jean fica sabendo, uma vez por dia, e uma segunda só quando a frase é de apagar
+      -- ou esquecer; o aviso que já ia sair vai primeiro.
       IF COALESCE(p_r->>'aviso', '') <> '' THEN RETURN p_r; END IF;
-      UPDATE ml.contatos SET duvida_dados_em = v_hoje WHERE id = k.id AND duvida_dados_em IS DISTINCT FROM v_hoje;
+      UPDATE ml.contatos SET duvida_dados_avisos = CASE WHEN duvida_dados_em = v_hoje THEN duvida_dados_avisos + 1 ELSE 1 END, duvida_dados_em = v_hoje
+      WHERE id = k.id AND (duvida_dados_em IS DISTINCT FROM v_hoje
+        OR duvida_dados_avisos < 2 AND ml.simplificar(p_texto) ~ '\m(apag|exclu|delet|remov|elimin|esquec)');
       IF NOT FOUND THEN RETURN p_r; END IF;
       RETURN p_r || jsonb_build_object('aviso', 'chat_site_pedido', 'missao_id', k.missao_id, 'detalhe', jsonb_strip_nulls(jsonb_build_object(
         'apelido', ml.apelido_do_contato(k.id), 'tipo', 'dados_talvez', 'marca', (SELECT ma.nome FROM ml.marcas ma WHERE ma.marca = k.marca AND ma.marca <> 'jean'),
@@ -464,7 +478,7 @@ BEGIN
   RETURN v_r;
 END
 $fn$;
-COMMENT ON FUNCTION ml.entrada_sobre_os_dados(jsonb, text, boolean, text) IS 'Workflow 20 (DEC-558, travas 59 e 69): o pedido claro sobre os dados pessoais abre a escalada de LGPD e pausa o contato, sem a IA; na dúvida, a conversa segue e o Jean recebe um aviso, um por conversa por dia; um erro na leitura devolve o resultado de sempre e fica registrado.';
+COMMENT ON FUNCTION ml.entrada_sobre_os_dados(jsonb, text, boolean, text) IS 'Workflow 20 (DEC-558, travas 59 e 69): o pedido claro sobre os dados pessoais abre a escalada de LGPD e pausa o contato, sem a IA; na dúvida, a conversa segue e o Jean recebe um aviso, um por conversa por dia, e um segundo se a frase for de apagar ou esquecer; um erro na leitura devolve o resultado de sempre e fica registrado.';
 REVOKE ALL ON FUNCTION ml.entrada_sobre_os_dados(jsonb, text, boolean, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.receber_e_atender(p_hmac_pessoa text, p_hmac_conversa text, p_grupo boolean, p_texto text,
