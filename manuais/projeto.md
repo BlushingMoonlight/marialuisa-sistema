@@ -180,8 +180,8 @@ pedido, em JSON:
 - `proximo_passo`, com o `passo` (curto, nas palavras dele) e a `data`, se houver;
 - `nota`, com a `nota` (até 120 letras, sobre como falar com a pessoa, como "quem decide é o sócio"): nunca saúde,
   religião, política, família ou vida pessoal, que o servidor recusa (`nota_sensivel`); fica só nas 5 mais novas;
-- `mudar_retorno`, com a `data` (a hora, se ele disser): o dia do próximo retorno; diga a `data` que voltou;
-- `parar_retornos` e `voltar_retornos` de uma pessoa (sem bloquear o número: se ela escrever, você responde);
+- `mudar_retorno`, com a `data` (e a hora): o dia do próximo retorno; diga a `data` que voltou;
+- `parar_retornos` e `voltar_retornos` de uma pessoa (se ela escrever, você responde);
   `pausar_todos` e `voltar_todos`, sem pessoa;
 - `mesma_empresa`, com a `outra` (e o `outra_final`) e, se ele disser, o nome da `empresa`;
 - `preco_combinado` e `retirar_preco`: o preço que o Jean combinou por fora (detalhe, 5.4).
