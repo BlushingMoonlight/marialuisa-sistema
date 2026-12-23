@@ -1,12 +1,12 @@
 -- 330_fim_da_espera_do_lead_quente.sql — Os restos da espera e da releitura do lead quente, que acabaram na DEC-346 (DEC-587; trava 105).
 -- Quem usa: o 22 (ml.reler_quentes e ml.fila_para_enviar) e o 17 (ml.soltar_mensagem).
 -- Pode rodar de novo: sim.
--- Apaga dado: só as colunas reler e reler_desde das mensagens, marcas da releitura que nenhuma função gravava como verdadeira desde a DEC-346.
+-- Apaga dado: não. As colunas reler e reler_desde das mensagens ficam sem uso, com o comentário que diz isso: nenhuma função as lê nem grava.
 -- O que é: saem a ml.lead_quente (só um teste a usava), a ml.esperas_das_retidas (devolvia sempre 0, sem quem a chamasse), o laço da releitura na
---   ml.reler_quentes, que nunca achava nada, e as duas colunas. A ml.reler_quentes fica: ela avisa o Jean das perguntas antigas e responde à
+--   ml.reler_quentes, que nunca achava nada, e o uso das duas colunas. A ml.reler_quentes fica: ela avisa o Jean das perguntas antigas e responde à
 --   conversa solta. A ml.esperar_o_lead_quente também fica por enquanto: o 21 só deixa de a chamar na publicação deste PR, depois do SQL. Ela sai
 --   no sql/332.
--- Funções recriadas a partir da última versão: reler_quentes (304), conferir_recados_do_jean (328), fila_para_enviar (291), soltar_mensagem (155).
+-- Funções recriadas a partir da última versão: reler_quentes (304), conferir_recados_do_jean (328), fila_para_enviar (319), soltar_mensagem (155).
 -- Sai de propósito: reler_quentes — o laço da releitura não tinha mais o que reler.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -403,6 +403,8 @@ BEGIN
                                             WHERE (p.id = COALESCE(m.parte_de, m.id) OR p.parte_de = COALESCE(m.parte_de, m.id))
                                               AND p.estado IN ('na_fila', 'enviada'))
                                       ELSE m.texto END, k.missao_id, k.id);
+    -- Pode ser a mesma clínica de outro número, que já está mais adiante (DEC-574): na dúvida, não sai, e o Jean decide.
+    IF ml.duvida_da_clinica(m.id) THEN v_venda := v_venda || 'duvida_da_clinica'::text; END IF;
     IF v_jean THEN
       v_venda := '{}';
       cs := CASE WHEN COALESCE(cs->'motivos', '[]'::jsonb) ?| ARRAY['se_diz_humana', 'emoji']
@@ -478,7 +480,8 @@ $fn$;
 
 DROP FUNCTION IF EXISTS ml.lead_quente(bigint);
 DROP FUNCTION IF EXISTS ml.esperas_das_retidas();
-ALTER TABLE ml.mensagens DROP COLUMN IF EXISTS reler;
-ALTER TABLE ml.mensagens DROP COLUMN IF EXISTS reler_desde;
+-- As duas colunas ficam: apagar dado em produção pede o ok do Jean.
+COMMENT ON COLUMN ml.mensagens.reler IS 'Sem uso desde a DEC-587: era a marca da releitura do lead quente, que acabou na DEC-346. Nada lê nem grava; sai só com o ok do Jean.';
+COMMENT ON COLUMN ml.mensagens.reler_desde IS 'Sem uso desde a DEC-587: era a mensagem com que a releitura do lead quente comparava. Nada lê nem grava; sai só com o ok do Jean.';
 
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA ml FROM PUBLIC;

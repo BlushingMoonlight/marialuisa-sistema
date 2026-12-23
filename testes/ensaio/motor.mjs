@@ -13,11 +13,12 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 // O nó de código só ganha o crypto (o único que os workflows usam); o resto falha.
 const requireDoNo = n => { if (n === 'crypto' || n === 'node:crypto') return require('node:crypto'); throw new Error('módulo sem suporte no ensaio: ' + n); };
-// O fetch de verdade só vai à OpenAI, e só com ENSAIO_IA=openai (falsos.mjs); qualquer outro pedido falha.
+// O fetch de verdade só vai à OpenAI, com ENSAIO_IA=openai, ou à Anthropic, com ENSAIO_IA=anthropic (falsos.mjs); qualquer outro pedido falha.
 const fetchReal = globalThis.fetch;
 globalThis.fetch = (u, o) => {
   let h = ''; try { h = new URL(String(u && u.url ? u.url : u)).host; } catch (e) { h = ''; }
   if (process.env.ENSAIO_IA === 'openai' && h === 'api.openai.com') return fetchReal(u, o);
+  if (process.env.ENSAIO_IA === 'anthropic' && h === 'api.anthropic.com') return fetchReal(u, o);
   return Promise.reject(new Error('o ensaio não sai da máquina: ' + h));
 };
 // Só o banco de ensaio, só no Postgres desta máquina.
@@ -72,7 +73,10 @@ DO $$ DECLARE r record; BEGIN
     EXECUTE format('ALTER TABLE %I.%I ALTER COLUMN %I SET DEFAULT %s', r.nspname, r.relname, r.attname,
       regexp_replace(r.e, '(pg_catalog\\.)?\\mnow\\(\\)', 'ml.now()', 'g'));
   END LOOP;
-END $$;`, stdio: ['pipe', 'pipe', 'pipe'] });
+END $$;
+-- A tabela que a RXSync publicou (DEC-573): sem ela, nenhum preço passa.
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3180', 'Publicação de teste. O site é https://rxsync.com.br, e o teste grátis, https://rxsync.com.br/contratar.',
+  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0);`, stdio: ['pipe', 'pipe', 'pipe'] });
   return { host, nome, usuario: 'ml_n8n', senha };
 }
 

@@ -1,9 +1,11 @@
 # Manual: RXSync (prospecção de clínicas)
 
+<!-- so: mantem -->
 O manual que a IA das conversas lê na prospecção da RXSync, junto com o de prospecção, o de vendas e o roteiro do
-nicho (DEC-128, DEC-131). Para quem mantém o arquivo e para o revisor. Os fatos e os preços são copiados da RXSync no
+nicho (DEC-128, DEC-131). Os fatos e os preços são copiados da RXSync no
 PR (DEC-019): os preços da tabela `precos` (`sql/046` do `rxsync-sistema`) e da página de contratação, conferidos em
 02/12/2026. Muda só por PR (DEC-006).
+<!-- /so -->
 
 ## O que é
 
@@ -35,8 +37,10 @@ está aqui.
   de afirmar número: "quantas mensagens ficam sem resposta à noite?", "quantas faltas vocês têm por semana?".
 - Quem decide: na clínica pequena, o médico dono; com vários médicos, o gestor; a agência de marketing pode influenciar.
   Pergunte quem mais decide.
+<!-- so: fria -->
 - **Na prospecção fria** (DEC-516), nenhuma dessas perguntas antes de explicar: a resposta à pessoa já diz o que é, o que
   resolve e oferece o teste, e a objeção se responde com os fatos deste manual.
+<!-- /so -->
 - "Já vem no meu sistema": o lembrete do sistema de gestão é de mão única; a assistente conversa, responde dúvida e
   remarca, e ninguém da clínica precisa montar fluxos.
 
@@ -60,10 +64,12 @@ equipe acompanha tudo pessoalmente.
 
 ## A oferta oficial (só estes valores)
 
-- **Essencial:** 299 por mês, sem fidelidade (cancela com 30 dias de aviso, sem multa); no anual, 12x de 269,10, com
-  permanência de 12 meses; ou 2.990 à vista (12 meses pelo preço de 10).
-- **Gestão Inteligente:** 599 por mês, sem fidelidade; no anual, 12x de 539,10; ou 5.990 à vista.
-- **Implantação completa:** opcional, 999 uma vez só. A equipe faz as perguntas, configura a assistente, conecta o
+Os valores são os que a RXSync publica. Se um deles aparecer sem valor, não diga preço: diga que vê com a equipe e chame a equipe.
+
+- **Essencial:** {{preco:essencial.mensal}} por mês, sem fidelidade (cancela com 30 dias de aviso, sem multa); no anual, 12x de {{preco:essencial.parcelado}}, com
+  permanência de 12 meses; ou {{preco:essencial.avista}} à vista (12 meses pelo preço de 10).
+- **Gestão Inteligente:** {{preco:gestao.mensal}} por mês, sem fidelidade; no anual, 12x de {{preco:gestao.parcelado}}; ou {{preco:gestao.avista}} à vista.
+- **Implantação completa:** opcional, {{preco:implantacao}} uma vez só. A equipe faz as perguntas, configura a assistente, conecta o
   WhatsApp e dá 1 ano de suporte para ajustes; a clínica só faz o cadastro inicial e responde às perguntas. Sem ela, a clínica configura pelo formulário e pelo
   painel. É cobrada junto com a primeira mensalidade. Ofereça como opção a quem tem pouco tempo ou prefere receber tudo
   pronto (DEC-245).
@@ -79,14 +85,14 @@ maior para o menor ou do menor para o maior). Siga a ordem que ele disser.
 ## O fechamento (DEC-131)
 
 O objetivo da conversa é a clínica começar o teste de 7 dias grátis (L-006 do caderno de vendas). Depois de um sinal de
-interesse (na prospecção fria, já na primeira resposta, DEC-516), ofereça o teste; o link oficial, em que a pessoa cria a conta do teste grátis (sem plano e sem cartão; os preços ficam no
+interesse<!-- so: fria --> (na prospecção fria, já na primeira resposta, DEC-516)<!-- /so -->, ofereça o teste; o link oficial, em que a pessoa cria a conta do teste grátis (sem plano e sem cartão; os preços ficam no
 rxsync.com.br), vai quando a pessoa pergunta o
 preço, pede o link ou topa o teste: https://rxsync.com.br/contratar.html. Para quem só pediu o link, mande o link e pronto, sem horário (DEC-157). Depois
 de um sinal de interesse, você também pode oferecer uma reunião por vídeo ou ligação com a equipe para tirar as dúvidas,
 perguntando o dia e o horário que ficam bons para a pessoa (o horário, como no manual de vendas, DEC-197). Ofereça a reunião sempre que houver 3 ou mais profissionais, integração
 com o sistema de gestão, agência ou outro decisor, projeto sob medida, medo de não dar conta da configuração ou o
-pedido de falar com uma pessoa. Quando a pessoa topar o teste, diga que a equipe combina com ela quando a assistente
-entra no ar, sem prometer prazo que o manual não diz.
+pedido de falar com uma pessoa. Quando a pessoa topar o teste, quem configura é a própria clínica, com a sua ajuda:
+siga "Quem configura durante o teste" (DEC-531), sem prometer que a equipe faz nem prazo que o manual não diz.
 
 **Quem começou o cadastro no site e parou no meio** (DEC-245) não perde nada: o cadastro é reaproveitado, e o link é o
 mesmo. Se perguntar quando começa a cobrança: os 7 dias grátis, sem cartão, contam de quando a assistente entra no ar;

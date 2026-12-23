@@ -8,7 +8,7 @@
 --   avisar_abertura_adiada (061), chats_a_fazer (096), como_chegou_sem_perguntar (216), conferir_troca (265), contato_do_recado (141),
 --   guardar_para_o_jean (307), ia_pode_escrever (291), jean_escreveu_do_aparelho (133), mesma_pessoa_fora (209), mesma_pessoa_outro_numero
 --   (146), outro_numero_da_pessoa (281), pos_venda_decide (302), quantos_sem_receber (055), recuperar_paradas (327), resposta_pronta (266),
---   respostas_para_avisar (267), retomadas_a_fazer (302), retorno_preso (267), retorno_vale (270), retornos_a_fazer (307), revisar_codigo
+--   respostas_para_avisar (267), retomadas_a_fazer (319), retorno_preso (267), retorno_vale (270), retornos_a_fazer (319), revisar_codigo
 --   (248), textos_fixos_a_enfileirar (288), vez_do_suporte_respondida (183).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -806,6 +806,8 @@ BEGIN
         AND (r.marca <> 'rxsync' OR ml.situacao_pronta(k.id))
         -- O pós-venda (DEC-555): só com tudo conferido; a cobrança espera o dia útil e a RXSync confirmar o atraso.
         AND ml.pos_venda_decide(r.id) = 'vai'
+        -- A que supõe que falta algo não escreve outra vez enquanto a anterior está retida na dúvida da clínica (DEC-574).
+        AND NOT (r.gatilho IN ('ficha.iniciada', 'onboarding.parado', 'mini_teste.concluido', 'formulario.enviado') AND ml.espera_a_duvida(k.id))
         AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
         -- Nada da pessoa na fila, em qualquer contato dela na marca (DEC-285).
         AND NOT ml.numero_tem_fila(k.id)
@@ -821,7 +823,9 @@ BEGIN
                           -- O check-in que espera o feriado passar ou o WhatsApp voltar não segura a vez de outro caso (DEC-545).
                           AND NOT (r3.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k3.id)))
                           -- Nem a cobrança que espera a confirmação (DEC-555).
-                          AND ml.pos_venda_decide(r3.id) = 'vai')
+                          AND ml.pos_venda_decide(r3.id) = 'vai'
+                          -- Nem a que espera a dúvida da clínica (DEC-574).
+                          AND NOT (r3.gatilho IN ('ficha.iniciada', 'onboarding.parado', 'mini_teste.concluido', 'formulario.enviado') AND ml.espera_a_duvida(k3.id)))
       ORDER BY r.proximo_em, r.id LIMIT GREATEST(COALESCE(p_limite, 5), 0) FOR UPDATE OF r SKIP LOCKED
     ), u AS (
       UPDATE ml.retomadas r SET passo = r.passo + 1, ultima_vez_em = now(),
@@ -974,6 +978,8 @@ BEGIN
   (SELECT c.id, 'fim'::text, c.kid, c.mid FROM c WHERE c.acabou ORDER BY c.id)
   UNION ALL
   (SELECT c.id, 'retorno'::text, c.kid, c.mid FROM c WHERE NOT c.acabou AND c.na_janela AND c.pode AND ml.situacao_pronta(c.kid)
+     -- O retido na dúvida da clínica espera o Jean: nenhum outro é escrito no lugar (DEC-574).
+     AND NOT ml.espera_a_duvida(c.kid)
      -- Os dias sem iniciativa (DEC-521, trava 154): o que venceu espera o próximo dia, com o mesmo limite de 10.
      AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)
    ORDER BY ml.ordem_da_etapa(c.etapa) DESC, c.ultima_resposta_em DESC NULLS LAST, c.id

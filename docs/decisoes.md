@@ -4,8 +4,25 @@ Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para que
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o
 número. Em assunto transversal, o ADR do `saas-standards` vence a DEC (ADR 0001).
 
-Próximo número livre: **DEC-589**. A DEC-588 é a do estado nos documentos de fluxo e da pergunta única (o `sql/331`). A DEC-587 é a do fim da espera do lead quente (o `sql/330` e o `sql/332`). A DEC-586 é a das sobras sem uso (o `sql/329`). A DEC-585 é a da CI que acusa a correção perdida (sem SQL). A DEC-584 é a do "encerro?" fora da empresa e das consultas leves da fila (o `sql/328`). A DEC-583 é a da mensagem que o 21 deixou no meio (o `sql/327`). A DEC-582 é a dos avisos que não se perdem no meio do caminho (o `sql/326`); a DEC-572 a 581 (o `sql/318` a 325) são de outros PRs do mesmo dia. A DEC-571 é a da Issue que o 85 criaria de novo (o `sql/317`); a DEC-567 a 570 (o `sql/313` a 316) são de outros PRs do mesmo dia. A DEC-566 é a do "libera" com só uma automática depois (o `sql/312`). A DEC-565 é a da falha do próprio 01 e da ordem da publicação (sem SQL). A DEC-563 é a da data que envelhece na fila (o `sql/310`). A DEC-564 é a da volta da falha que encerra a nova (o `sql/311`). A DEC-559 é a dos outros alarmes com o envio confirmado (o `sql/306`). A DEC-562 é a da prova diária do caminho até o estado na RXSync (o `sql/309`); a DEC-561 é a de quem deixa só o e-mail no site da AVX (o `sql/308`); a DEC-558 é a do pedido sobre os dados no WhatsApp (o `sql/305`); a DEC-560 é a do texto velho que espera o "pode" (o `sql/307`). A DEC-557 é a da pergunta de mais de 24 horas que vai ao Jean (o `sql/304`). A DEC-556 é a da conexão com o n8n que passa a outra máquina do GitHub (o `sql/303`); a DEC-555 é a do pós-venda da RXSync pronto e desligado (o `sql/302`). A DEC-554 é a do pedido sobre os dados no chat do site da AVX (o `sql/301`). A DEC-553 é a da versão aprovada dos testes de legítimo interesse da AVX (o `sql/300`); a DEC-552 (o `sql/299`) está reservada. A DEC-551 é a da resposta liberada que não se perde (o `sql/298`). A DEC-550 é a do aviso da falha que só conta com o envio confirmado (o `sql/297`); a DEC-549 é a do filtro do "não me chamem" na demonstração (o `sql/296`). A DEC-548 é a do "não me chamem" na demonstração do site da AVX (o `sql/295`). A DEC-547 é a da limpeza do chat do site de hora em hora (sem SQL). A DEC-546 é a do check-in na fila com a clínica fora do ar (o `sql/294`). A DEC-545 é a do check-in no primeiro horário útil (o `sql/293`); a DEC-544 é a do recado do Jean que responde ao que ele tinha visto (o `sql/291`). A DEC-543 é a do lembrete de indicação construído (o `sql/292`). A DEC-541 é a do chat do site da AVX pronto para ligar (o `sql/290`). A DEC-542 é a do "Devolver o resultado" sem o "metadata". A DEC-540 é a da falha separada pelo nó e do texto conferido na hora de sair (o `sql/289`). A DEC-539 é a da conta sem WhatsApp de quem conversou (o `sql/288`). A DEC-538 é a da falha que não se repete (o `sql/287`); a DEC-537 é de um PR aberto. A DEC-536 é a dos alarmes por e-mail e WhatsApp (o `sql/285`). A DEC-532 é a do teste de abertura (o `sql/281`); a DEC-533 é a dos retornos em 1, 3 e 7 dias aos leads quentes (o `sql/282`). A DEC-530 é a da situação da clínica antes de toda iniciativa da RXSync (o `sql/279`). A DEC-524 é a do sem retorno a quem disse não (o `sql/273`). A DEC-534 é a do funil dos leads do site no resumo de sexta (o `sql/283`). A DEC-535 é a do aviso de prontidão a quem trava no teste (o `sql/284`). A DEC-526 é a das escaladas que fecham sozinhas (o `sql/275`). A DEC-525 é a da falha depois do envio (o `sql/274`). A DEC-531 é a dos textos aprovados para os leads quentes da RXSync (o `sql/280`); a DEC-532 a 534 são das partes seguintes (o `sql/281` a 283). A DEC-522 é a do que vai na hora e do que espera o resumo do dia (o `sql/271`). A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-529 é a do e-mail das caixas da AVX (o `sql/278`); a DEC-527 é a da promessa que vira pendência (o `sql/276`); a DEC-522 a 526, a 528 e a 530 são de PRs abertos em 22/12/2026. A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). A DEC-506 é a da conversa do site ligada ao contato, desligada (o `sql/255` e o `sql/269`); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
+Próximo número livre: **DEC-590**. Do terceiro lote do mesmo dia: a DEC-578 é a da relação e da etapa em código (o `sql/322`); a 580 e a 581, as do CRM dos leads na RXSync, desligado (o `sql/324` e o `sql/325`); e a 589, a do retorno que espera o recesso (o `sql/333`). Do segundo lote de 23/12/2026: a DEC-582 é a dos avisos que não se perdem no meio do caminho (o `sql/326`); a 583, a da mensagem que o 21 deixou no meio (o `sql/327`); a 584, a do "encerro?" fora da empresa e das consultas leves da fila (o `sql/328`); a 585, a da CI que acusa a correção perdida (sem SQL); a 586, a das sobras sem uso (o `sql/329`); a 587, a do fim da espera do lead quente (o `sql/330` e o `sql/332`); a 588, a do estado nos documentos de fluxo e da pergunta única (o `sql/331`); a 578 a 581 e a 589 são de outros PRs do mesmo dia. Do lote de 23/12/2026: a DEC-567 é a do preço combinado fora do WhatsApp (o `sql/313`); a 568, a do recado com hora marcada (o `sql/314`); a 569, a da data do próximo retorno (o `sql/315`); a 570, a da mesma clínica (o `sql/316`); a 571, a da Issue que o 85 criaria de novo (o `sql/317`); a 572, a do contrato da API (sem SQL); a 573, a do preço só publicado (o `sql/318`); a 574, a da situação da clínica inteira (o `sql/319`); a 575, a do pedido de reunião num aviso só (o `sql/320`); a 576, a do texto fixo sem repetição (sem SQL); a 577, a dos textos pela API (o `sql/321`). A DEC-566 é a do "libera" com só uma automática depois (o `sql/312`). A DEC-565 é a da falha do próprio 01 e da ordem da publicação (sem SQL). A DEC-563 é a da data que envelhece na fila (o `sql/310`). A DEC-564 é a da volta da falha que encerra a nova (o `sql/311`). A DEC-559 é a dos outros alarmes com o envio confirmado (o `sql/306`). A DEC-562 é a da prova diária do caminho até o estado na RXSync (o `sql/309`); a DEC-561 é a de quem deixa só o e-mail no site da AVX (o `sql/308`); a DEC-558 é a do pedido sobre os dados no WhatsApp (o `sql/305`); a DEC-560 é a do texto velho que espera o "pode" (o `sql/307`). A DEC-557 é a da pergunta de mais de 24 horas que vai ao Jean (o `sql/304`). A DEC-556 é a da conexão com o n8n que passa a outra máquina do GitHub (o `sql/303`); a DEC-555 é a do pós-venda da RXSync pronto e desligado (o `sql/302`). A DEC-554 é a do pedido sobre os dados no chat do site da AVX (o `sql/301`). A DEC-553 é a da versão aprovada dos testes de legítimo interesse da AVX (o `sql/300`); a DEC-552 (o `sql/299`) está reservada. A DEC-551 é a da resposta liberada que não se perde (o `sql/298`). A DEC-550 é a do aviso da falha que só conta com o envio confirmado (o `sql/297`); a DEC-549 é a do filtro do "não me chamem" na demonstração (o `sql/296`). A DEC-548 é a do "não me chamem" na demonstração do site da AVX (o `sql/295`). A DEC-547 é a da limpeza do chat do site de hora em hora (sem SQL). A DEC-546 é a do check-in na fila com a clínica fora do ar (o `sql/294`). A DEC-545 é a do check-in no primeiro horário útil (o `sql/293`); a DEC-544 é a do recado do Jean que responde ao que ele tinha visto (o `sql/291`). A DEC-543 é a do lembrete de indicação construído (o `sql/292`). A DEC-541 é a do chat do site da AVX pronto para ligar (o `sql/290`). A DEC-542 é a do "Devolver o resultado" sem o "metadata". A DEC-540 é a da falha separada pelo nó e do texto conferido na hora de sair (o `sql/289`). A DEC-539 é a da conta sem WhatsApp de quem conversou (o `sql/288`). A DEC-538 é a da falha que não se repete (o `sql/287`); a DEC-537 é de um PR aberto. A DEC-536 é a dos alarmes por e-mail e WhatsApp (o `sql/285`). A DEC-532 é a do teste de abertura (o `sql/281`); a DEC-533 é a dos retornos em 1, 3 e 7 dias aos leads quentes (o `sql/282`). A DEC-530 é a da situação da clínica antes de toda iniciativa da RXSync (o `sql/279`). A DEC-524 é a do sem retorno a quem disse não (o `sql/273`). A DEC-534 é a do funil dos leads do site no resumo de sexta (o `sql/283`). A DEC-535 é a do aviso de prontidão a quem trava no teste (o `sql/284`). A DEC-526 é a das escaladas que fecham sozinhas (o `sql/275`). A DEC-525 é a da falha depois do envio (o `sql/274`). A DEC-531 é a dos textos aprovados para os leads quentes da RXSync (o `sql/280`); a DEC-532 a 534 são das partes seguintes (o `sql/281` a 283). A DEC-522 é a do que vai na hora e do que espera o resumo do dia (o `sql/271`). A DEC-521 é a dos dias sem iniciativa (o `sql/270`). A DEC-529 é a do e-mail das caixas da AVX (o `sql/278`); a DEC-527 é a da promessa que vira pendência (o `sql/276`); a DEC-522 a 526, a 528 e a 530 são de PRs abertos em 22/12/2026. A DEC-520 é a do e-mail pelo Resend no Projeto (sem SQL). A DEC-519 é a da falha do 20 e do 21 no WhatsApp do Jean (o `sql/268`); a DEC-518 é a da cerca pausada que só responde (o `sql/267`); a DEC-516 é a da oferta direta na prospecção fria da RXSync (o `sql/265`), e a DEC-517 é a da apresentação e da pergunta simples (o `sql/266`). A DEC-515 é a da abertura inteira e do número errado (o `sql/264`), a DEC-514 é a da falha que pode perder um lead (o `sql/263`) e a DEC-512 é a da mensagem descartada com o motivo (o `sql/261`). A DEC-511 é a do valor do n8n que vira texto antes do NULLIF e a DEC-513 é a do evento atrasado (o `sql/262`). A DEC-506 é a da conversa do site ligada ao contato, desligada (o `sql/255` e o `sql/269`); a DEC-510 é a do texto público que a ordem junto derruba (o `sql/259`); a DEC-508 é a da geração 5.6 da Anthropic (o `sql/257`) e a DEC-507 é a do PR automático das respostas "pra todos" (o `sql/256` e o workflow 99). A DEC-505 é a do Carnaval e do Corpus Christi como feriado na empresa (o `sql/254`) e a DEC-504 é a do fluxo da conversa do site com o contato; a DEC-503 é a do lembrete de indicação (o #225). A DEC-500 é a da resposta automática sem a IA (o `sql/251`); a DEC-501 é a do `sql/252` (o feriado, a Analista pelo roteiro e o número que o Jean passou); a DEC-502 é do chat do site no resumo e da correção que vence (o `sql/253`). A DEC-497 é da sessão em paralelo de 19/12/2026 (com o `sql/248`); a DEC-498 é do valor vazio nas consultas do n8n (o `sql/249` ficou sem uso); a DEC-499 é a do resumo do painel pelo WhatsApp (o `sql/250`). A DEC-483 e a DEC-486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12/2026 usaram a 481, a 482, a 484, a 485, a 487 a 492), como o `sql/238`, o `sql/239`, o `sql/242` e o `sql/246`. A DEC-471 ficou sem uso (a faixa 468 a 471 da sessão em paralelo de 17/12/2026 usou só a 468 a 470), como o `sql/228` e o `sql/229`. As DEC-461 a 465 já entraram: as 461 a 464 são as partes 1 a 4 da construção da prospecção da AVX ([`fluxo/prospeccao-avx.md`](fluxo/prospeccao-avx.md), seção 13), com o `sql/222` a `sql/224` e as travas 138 a 141; a 465 é a indicação pelo Jean (o `sql/221`). O 466 é do conserto do 21 (a resposta que falhava). O 467 é a marca das prospecções antigas (o `sql/225`). A DEC-436 é do #225, aberto; a DEC-348, a 349, a 359 a 362, a 366, a 388, a 389 e a 413
 ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 passou da 413 para a 436 e, em 19/12/2026, para a 503).
+
+## DEC-589 — O retorno e o check-in esperam a clínica voltar do recesso
+
+23/12/2026. Pedido do Jean pelo Projeto: um retorno estava marcado para o meio do recesso de uma clínica. `sql/333`; travas 52, 162 e 169; o
+fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/333`. **Completa a DEC-530 e a DEC-545.** Depende do
+`agenda_volta_em` da RXSync (a DEC-489 de lá, o contrato 1.1.0); sem o campo, tudo segue como antes.
+
+- **O que ela lê:** o dia em que a clínica fechada por recesso, férias ou feriado volta a atender, na mesma resposta que ela já pede antes de
+  cada iniciativa. Guarda só o dia.
+- **O que muda:** o retorno do CRM e o check-in que vencem com a clínica fechada vão para o dia da volta, às 10h ou no primeiro horário em
+  que ela escreve. Saem uma vez só, e a vez não se gasta. A linha do tempo diz que o retorno espera, e até quando.
+- **Os prazos do check-in continuam:** o do 3º dia que passa do 10º é pulado; o do 30º conta da volta, no máximo até o 40º dia.
+- **O que já estava na fila** é conferido na hora de sair e também espera.
+- **Valem mais que o recesso:** a data que a própria pessoa deu, também com o retorno dela já na fila, e a que o Jean marcou. O recado do Jean e a resposta a quem escreveu não passam
+  por aqui.
+- **O que não espera:** o WhatsApp que caiu, a cobrança, o teste acabando e os textos aprovados, que têm prazo próprio.
+- **Alternativa recusada:** guardar o recesso com antecedência. A agenda muda, e a pergunta na hora já dá a resposta certa.
 
 ## DEC-588 — Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só
 
@@ -13,7 +30,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **Os fluxos** do painel pelo WhatsApp, da prospecção da AVX, da consulta livre e do chat do site diziam "a construir" do que já foi construído. O
   `negocios.md` dizia que nenhum fluxo mandava mensagem ainda.
-- **A regra:** o documento diz se está construído. O que está ligado sai da tabela de touch points, que muda sem PR.
+- **A regra:** o documento diz se está construído. O que está ligado sai da tabela de touch points, que muda sem PR; o retrato dela nos documentos é o
+  [`funcoes.json`](funcoes.json), gerado da produção (DEC-575).
 - **As Issues 308 e 309** eram o mesmo problema, consertado na DEC-466: a contagem de vezes entrava na chave. Isso também já estava certo desde a
   DEC-519 (`sql/268`), que tirou as vezes da chave e juntou as linhas antigas: nada a mudar no 85.
 - **"Pediu para sair, ou está na lista de quem ela não responde?"** estava escrita com as duas buscas em dezenas de funções. Em 23 delas, onde o par
@@ -30,11 +48,12 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 23/12/2026. Pedido do orquestrador (o pente fino, achado C1). `sql/330`; workflow 21; trava 105; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md),
 seção 3.18. Testes: `testes/banco/123`, `testes/banco/291` e `testes/n8n/segurar.mjs`. **Completa a DEC-346.**
 
-- **O que sai:** a `ml.lead_quente` e a `ml.esperas_das_retidas`, o laço da `ml.reler_quentes` que procurava uma marca que ninguém gravava, e as
-  colunas `reler` e `reler_desde` das mensagens. O 21 deixa de chamar a `ml.esperar_o_lead_quente`, que devolvia sempre 0.
+- **O que sai:** a `ml.lead_quente` e a `ml.esperas_das_retidas`, o laço da `ml.reler_quentes` que procurava uma marca que ninguém gravava, e o
+  uso das colunas `reler` e `reler_desde` das mensagens. O 21 deixa de chamar a `ml.esperar_o_lead_quente`, que devolvia sempre 0.
 - **O que fica:** a `ml.reler_quentes`, com o que ela faz de verdade: o aviso das perguntas antigas e a resposta à conversa solta.
-- **Em duas etapas:** o SQL entra antes dos workflows, e o 21 no ar ainda chama a `ml.esperar_o_lead_quente` por alguns minutos. Ela sai no `sql/332`,
-  num PR que só entra depois de a publicação deste ficar verde.
+- **As duas colunas ficam no banco,** sem uso e com um comentário que diz isso: apagar dado em produção pede o ok do Jean.
+- **Em duas etapas:** o SQL entra antes dos workflows, e o 21 no ar ainda chamaria a `ml.esperar_o_lead_quente` por alguns minutos. Por isso ela saiu
+  depois, no `sql/332`, com o 21 sem ela já publicado.
 - **Nada muda para ninguém:** a ordem dos passos do "Gravar a resposta" (DEC-477) é a mesma, conferida no plano pelo `testes/banco/234`.
 
 ## DEC-586 — Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista
@@ -119,6 +138,166 @@ DEC-165.**
 - **O resumo do dia e o da semana:** se nenhum canal o aceitou em 15 minutos, ele sai de novo, até 3 vezes.
 - **A falha desses cinco workflows avisa o Jean** ("um aviso a você pode não ter chegado"), uma vez, e outra quando volta.
 
+## DEC-581 — O que o CRM da RXSync responde e manda, e a carga de quem já existe
+
+23/12/2026. A outra metade da DEC-580. `sql/325`; o workflow 64; a trava 171; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 12. Testes:
+`testes/banco/325` e `testes/n8n/crm_rxsync.mjs`. Desligado.
+
+- **Dois eventos novos na porta dela** (o contrato dela passa à 1.3.0): o `crm.mudou`, com o retrato inteiro, e o `crm.saiu`, quando o Jean marca
+  "Pediu para não chamar" na Central. O `crm.saiu` bloqueia o número e apaga a conversa e o CRM daqui, também com a chave desligada e com o
+  "parar tudo": é um pedido da pessoa. Se os códigos levam a dois números, ou a quem aqui já tem outro LEAD-, ela não adivinha: não apaga ninguém,
+  e o Jean recebe o aviso com o código.
+- **A leitura:** de 10 em 10 minutos, as ações dela que venceram; uma vez por dia, os códigos e as versões. A versão diferente
+  pede o registro de novo, que traz o retrato de agora, e só vira aviso se continuar. O código que a RXSync não tem mais volta a ser registrado;
+  o de quem não fala com ela há 5 meses sai daqui, porque a RXSync o apagou no prazo de 6 meses e o registro se repetiria todo dia.
+- **Vencer uma ação não autoriza a escrever.** Nenhuma mensagem nasce do CRM: a data que o Jean marca lá muda o retorno que ela já ia fazer, pela
+  mesma função do "atualizar o CRM" (DEC-569), e ele sai com todas as travas de sempre. O que uma trava segura vai à Central com o motivo.
+- **A carga vai pela API, nunca de banco para banco:** primeiro a simulação, que só conta; depois, a de quem veio e a de quem ela procurou, cada uma
+  só com a chave dela ligada, até 20 envios por minuto, com as datas verdadeiras. Pode rodar de novo sem repetir.
+
+## DEC-580 — O CRM dos contatos da RXSync é o da RXSync: a Maria conta tudo pela API e segue o que o Jean marca lá
+
+23/12/2026. Pedido do Jean: todo mundo com quem ela interage tem de estar na aba Leads da Central, sempre pela API. É o lado dela da DEC-459 do
+`rxsync-sistema`. `sql/324`; o workflow 63; a trava 171; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 12. Testes: `testes/banco/324` e
+`testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-396:** com a chave ligada, o `lead.atualizado` para, e o mesmo fato vai pelo `crm.atividade`.
+
+- **A fonte da verdade é a RXSync.** Aqui ficam só o último retrato, com a versão, e a fila do que falta contar. O CRM dela continua inteiro para a
+  AVX e para o que é do Jean.
+- **Duas chaves, desligadas:** o `rxsync.crm` (quem veio até nós) e o `rxsync.crm_procurados` (quem ela procurou), que espera a Política nova da
+  RXSync no ar e só vale com a primeira também ligada. As duas pedem o `rxsync.saida` ligado: sem ele, o "pare" não chegaria lá.
+- **Ficam de fora:** o número do Jean e a lista dos que ela não responde, a secretária e os orçamentos, a AVX, os grupos, os testes nossos, o número
+  da assistente da clínica, quem saiu e quem foi esquecido.
+- **O que vai:** o nome, o telefone, a clínica, a cidade e a especialidade, uma vez, no registro; depois, só o código, o que aconteceu, a próxima ação
+  com a data e o preço que o Jean combinou. O texto da conversa nunca vai. Na dúvida se a pessoa veio ou foi procurada, conta como procurada.
+- **A mesma clínica** (a `ml.mesma_clinica`, só no "sim") vai com o código da primeira pessoa: a conta do dinheiro usa só uma.
+- **O que ela mesma passa ao Jean não é um "Eu cuido":** quando a conversa anda, volta a ser dela, também se foi a RXSync que criou a ação.
+- **O que o Jean marca lá segura a iniciativa dela:** quem ele pegou para si, quem ele deu por perdido e o código que ela não conhece. Quem escreve
+  continua atendido, sempre.
+- **O "pare" e o "esquecer" apagam dos dois lados.** O registro que ficou sem resposta espera a RXSync dizer o código, por até 7 dias, só para apagar lá.
+  Basta uma tentativa ter ficado sem resposta: o erro que vier depois não apaga isso.
+- **A falha da API** tenta de novo sozinha, na ordem e com o mesmo id, e só vira aviso quando passa de meia hora ou o contrato recusa, no máximo um a
+  cada 6 horas, só com contagens e, no "não chamar" que não foi aplicado, o código LEAD-. A chave errada também espera: nada se perde enquanto o Jean a conserta.
+- **O "parar tudo" não para a contagem:** contar não manda mensagem a ninguém, e parar perderia o que as pessoas escrevessem.
+
+## DEC-578 — Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela
+
+23/12/2026. Pelo ADR 0026 do `saas-standards` e pela regra do Jean: cliente é só quem já paga, e quem decide isso é a RXSync. `sql/322`;
+travas 132 e 162; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seções 3.22 e 3.31. Teste: `testes/banco/322`. **Muda em parte a DEC-441 e a DEC-530.** Depende do
+`rxsync-sistema#590` no ar.
+
+- **O que ela lê:** a `relacao` (`cliente` ou `lead`), o `etapa_codigo` e os fatos da resposta (o fim do teste, desde quando está no ar, a
+  cobrança, o cancelamento). A `etapa` por extenso não decide mais nada. A tradução para as chaves dela mora em duas funções só.
+- **Código que ela não conhece é "não sei":** nenhuma frase afirma a situação, o texto que depende da confirmação não sai, o caso do teste
+  acabando, da cobrança ou da queda para, e o 97 avisa. Antes, seguia calado.
+- **O que muda de verdade:** a clínica suspensa ou congelada que já paga não recebe mais o "teste acabando"; a que já contratou e ainda
+  preenche os dados continua com a ajuda da implantação, também depois de passar à etapa seguinte, porque os códigos não separam as duas.
+- **"É cliente nova" saiu** da instrução das boas-vindas (o 21): quem concluiu o cadastro está no teste, e só vira cliente quando paga.
+- **O limite:** a clínica que nunca pagou, suspensa por outro motivo que não o atraso, chega como "fechando" e é lida como no ar.
+
+## DEC-577 — O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa
+
+23/12/2026. Pelo ADR 0026 do `saas-standards`: o texto que sai pela marca e o fato do produto são do negócio, e chegam pela API.
+`sql/321`; o contrato: [`api/maria.v1.json`](api/maria.v1.json), 1.1.0. Teste: `testes/banco/321`.
+
+- **O que entra:** no `/conhecimento`, dois campos opcionais. `textos`: o id, o momento, o texto e o dia em que o Jean aprovou, um por
+  momento. `fatos`: frases curtas, por chave. Ficam na mesma versão do arquivo e dos preços, com o commit.
+- **O que é recusado, com a publicação inteira:** formato diferente, momento repetido, valor em reais ou desconto escrito, marcador que não
+  existe ou sem preço na tabela, o nome do Jean. A versão de antes segue valendo.
+- **Nada usa ainda.** Quem publica sem os dois campos continua igual, e nenhuma mensagem muda. Quem recebe entra antes de quem envia: a
+  RXSync só manda depois deste Merge.
+
+## DEC-576 — O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde
+
+23/12/2026. Pedido do Jean pelo orquestrador. Workflow 21 e os manuais das conversas; sem SQL e sem trava nova. Testes:
+`testes/n8n/texto_fixo.mjs` e, com o modelo de verdade, `testes/ensaio/corte.mjs`. **Muda em parte a DEC-270** (o jeito de conversar sai das regras do
+21 quando o manual de vendas vai junto, porque está nele).
+
+- **O que sai do pedido, e não do git:** o parágrafo de quem mantém o manual, os números das decisões, as linhas "origem", "revisar em" e "site" do
+  conhecimento, o parágrafo que já veio igual noutro manual, e o trecho de outro tipo de conversa.
+- **O trecho de cada conversa** leva a marca `<!-- so: fria -->`, `prospeccao`, `secretaria` ou `mantem` (nunca vai), e fecha com `<!-- /so -->`. Marca
+  desconhecida vai: na dúvida, a regra fica.
+- **O tamanho:** 14% a menos para quem vem do site da RXSync, 23% para quem vem do site da AVX com o conhecimento ligado, 12% na prospecção fria.
+- **A prova sem o modelo:** toda frase dos manuais que vale para a conversa continua no pedido, e as regras que protegem alguém também. **Com o
+  modelo:** a Action "Ensaio do texto da IA", só à mão, com o segredo `ENSAIO_ANTHROPIC_API_KEY`.
+- **O que ficou:** os 16 guias do site no conhecimento da RXSync. Não são repetição, são fatos; tirá-los é outra decisão.
+
+## DEC-575 — Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só
+
+23/12/2026. Pedido do Jean: ele recebe mensagem demais. `sql/320`; workflows 21 e 30; travas 32 e 111; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md),
+seções 1.3 e 1.4. Testes: `testes/n8n/vendas.mjs`, `testes/n8n/falhas.mjs`, `testes/n8n/alarmes.mjs` e `testes/banco/320`. **Muda em parte a DEC-137**
+(o checklist sai do aviso) **e a DEC-234** (o nó da falha sai do texto ao Jean).
+
+- **O defeito:** a mesma resposta podia abrir três avisos no mesmo minuto: o lead, a ficha e a reserva. O 21 passa a juntar os três; quem é, a
+  frase, a ficha, o horário e o número do lote vão num só. O quer fechar, a pergunta ao Jean e os outros não esperam nem se juntam.
+- **Mais curtos:** saem o checklist repetido, o "A conversa está no Projeto" do fim e o que a pessoa não disse ("não sei", "nenhuma").
+- **Sem termo técnico:** a falha diz a parte que falhou e quem pode ter ficado sem resposta. O tipo do erro e o nó continuam no registro técnico e
+  na "Ler estado"; com o banco fora, em que não há registro, o aviso leva tudo.
+- **O estado das funções:** o `docs/funcoes.json`, lido em produção, gera as tabelas do `negocios.md` e do `operar.md`
+  (`scripts/funcoes.mjs`), e o `verificar.mjs` acusa a função do `sql/` que faltar. Os dois diziam que funções ligadas estavam desligadas.
+- **O manual da RXSync** já não promete que a equipe combina a entrada no ar: no teste, quem configura é a clínica (DEC-531).
+
+## DEC-574 — A situação antes da iniciativa vale para a clínica inteira, e não só para o número
+
+23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, um número de uma clínica recebeu às 16h que tinha concluído o cadastro e, às 17h30, o outro
+número recebeu que o cadastro ficou no meio do caminho. `sql/319`; trava 162; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31.
+Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, pela função da DEC-570.
+
+- **A prova:** a DEC-530 só impedia isso quando os dois números tinham o mesmo código da clínica (e, no cadastro parado, o mesmo e-mail). Nas
+  outras ligações, todas as iniciativas que supõem que falta algo saíam, qualquer que fosse o número criado primeiro.
+
+| O que liga os dois números | Antes | Agora |
+| --- | --- | --- |
+| o mesmo código da clínica | não saía | não sai |
+| a mesma pessoa ou o mesmo e-mail, sem dois códigos | saía, menos a do cadastro parado com o mesmo e-mail | não sai |
+| a mesma empresa, dita pelo Jean | saía | não sai |
+| a mesma pessoa com dois códigos, ou só a empresa da busca (dúvida) | saía | fica retida, com o aviso e o "pode" |
+| as unidades de uma rede, com um código cada | saía | sai: cada unidade é uma clínica |
+| nada em comum no sistema | saía | sai |
+
+- **O que passa a valer pela clínica, só com o `sim`:** o código que ela pergunta à RXSync, o cadastro concluído e o evento mais novo, que
+  envelhece a resposta guardada.
+- **Na dúvida:** ela pergunta à RXSync também pelo outro número. Se ele está mais adiante, ou se tem conta e a RXSync não respondeu, a mensagem
+  que supõe que falta algo não sai: o Jean recebe o aviso com o motivo, e só o "pode" dele a solta. Enquanto ela está
+  retida, o 61 não escreve outro retorno nem outra vez da retomada a esse contato (`ml.espera_a_duvida`): acaba quando o Jean a solta, dá outra data ou
+  diz que são a mesma empresa, ou quando a pessoa escreve.
+- **As que supõem que falta algo:** o cadastro parado, a implantação parada, a 2ª e a 3ª vez do mini teste e do formulário, os retornos do link e
+  da conta, e a frase que diz que o cadastro ficou no meio ou que não há plano, em qualquer iniciativa.
+- **O check-in, o teste acabando, o WhatsApp que caiu e a cobrança** não ficam na dúvida: falam da conta do próprio código, que a RXSync confirma.
+- **O "são a mesma empresa" do Jean** fica escrito também quando a busca já as tinha juntado, e tira a dúvida. Vale só para as duas do
+  mesmo comando.
+- **O limite:** dois números sem nada em comum no sistema, só com o nome parecido, não são reconhecidos. O Jean os junta com o "são a mesma empresa".
+
+## DEC-573 — O preço de tabela é só o que a RXSync publicou pela API
+
+23/12/2026. Pedido do orquestrador, pela auditoria das APIs. `sql/318`; trava 42; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.17. Teste:
+`testes/banco/318`. **Muda em parte a DEC-146 e a DEC-517.**
+
+- **O problema:** 9 valores da RXSync estavam escritos na conferência, 2 na resposta pronta e 7 no manual. Batiam com a tabela, mas, no dia em que ela
+  mudasse, o preço velho continuaria passando.
+- **A regra:** vale só a publicação atual (`ml.conhecimento`), com o total das 12 parcelas calculado, e o que o Jean disse ou combinou com o contato.
+- **Sem publicação, nenhum preço sai:** a mensagem fica retida e o Jean é chamado; a resposta pronta de preço não existe; o manual manda ver com a equipe.
+- **O manual do negócio** leva o marcador `{{preco:...}}`, o mesmo do conhecimento, trocado na leitura.
+- **A abertura de um roteiro** que cita um preço que saiu da tabela para de autorizar esse valor, e ela mesma fica retida. O texto aprovado pelo Jean não
+  muda sozinho: preço novo na abertura B pede um texto novo, aprovado por ele.
+
+## DEC-572 — A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui
+
+23/12/2026. Pedido do Jean (tudo entre ela, a RXSync e a AVX sempre por API, nunca o código de uma dentro da outra), pelo ADR 0026 do
+`saas-standards`. Sem SQL e sem mudar workflow: nada muda para quem conversa com ela.
+
+- **O contrato:** [`api/maria.v1.json`](api/maria.v1.json) (OpenAPI), com as 5 portas que existem: os eventos (90), a consulta de leads
+  (92), o conhecimento (91) e as duas do site da AVX (95 e 98). Diz o que o código faz hoje. Quem usa e como ler:
+  [`api/LEIA-ME.md`](api/LEIA-ME.md).
+- **Dentro da v1 só se acrescenta.** Tirar, renomear, exigir campo novo ou apertar um limite pede a v2, com as duas no ar. Quem recebe
+  aceita o campo novo antes de quem envia mandar.
+- **O conferidor** (`scripts/fronteira.mjs`, na Action "Verificar"): o contrato bate com o workflow e com os campos que o banco aceita;
+  não quebra o da base; e preço, texto aprovado, fato do produto, etapa ou banco dos negócios não entram aqui.
+- **O que já existia** está em `scripts/fronteira_conhecidas.json` e só diminui: quem tira uma roda `node scripts/fronteira.mjs --gravar` no
+  mesmo PR. No SQL, conta a última definição de cada função, porque arquivo aplicado não se edita.
+- **Limite do conferidor:** ele acha o que as regras descrevem (os preços de hoje, os nomes e as frases conhecidas). Preço novo ou fato
+  novo pede regra nova; o revisor continua olhando.
+- As regras (`scripts/fronteira.json`) e o conferidor ficam travados.
+
 ## DEC-571 — O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso
 
 23/12/2026. Pedido do Jean, pelo Projeto: a causa da falha do 85 de 22/12, às 7h. `sql/317`; workflow 85; travas 86 e 125. Testes:
@@ -130,6 +309,83 @@ DEC-165.**
 - **Guardar tenta 3 vezes:** uma piscada do banco depois de a Issue sair já bastava para repeti-la.
 - **O dia sem nada a mandar:** o 85 parava antes do "Anotar que rodou bem". Agora conta como sucesso dos nós que rodaram. A falha do "Guardar a
   Issue" fecha quando ele guardar outra ou, pelo outro caminho, com 8 dias sem se repetir (DEC-538).
+
+## DEC-570 — Uma função só diz se dois contatos são da mesma clínica
+
+23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, dois números da mesma clínica receberam mensagens contrárias. `sql/316`; trava 162; o fluxo:
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/316_mesma_clinica.sql`.
+
+- **A função:** `ml.mesma_clinica(a, b)` responde `sim`, `duvida` ou `nao`, igual nos dois sentidos; a `ml.contatos_da_clinica(contato)` traz a lista,
+  com a certeza. Só na marca RXSync, e só leem: sozinhas, não mudam nada.
+
+| O que os dois têm em comum | Resposta |
+| --- | --- |
+| O mesmo código da clínica (CLI) | sim |
+| A mesma pessoa, o mesmo número ou o mesmo e-mail, sem dois códigos | sim |
+| A mesma empresa do CRM, dita pelo Jean para estas duas pessoas no mesmo comando, sem dois códigos | sim |
+| A mesma pessoa com dois códigos: dois negócios, ou o cadastro refeito | duvida |
+| Só a empresa achada na busca (o site ou o lugar), sem o código dos dois: pode ser uma rede | duvida |
+| Dois códigos diferentes e só a empresa em comum: as unidades de uma rede | nao |
+
+- **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
+
+## DEC-569 — O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele
+
+23/12/2026. Pedido do Jean pelo Projeto: um retorno marcado para 28/12, no recesso de uma clínica, devia ir para a primeira semana de janeiro.
+`sql/315`; travas 52 e 53; workflows 60 e 17; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seções 4 e 6. Testes: `testes/banco/315` e
+`testes/n8n/atualizar_crm.mjs`. **Completa a DEC-182 e a DEC-185.**
+
+- **A ação nova** do "atualizar o CRM", `mudar_retorno`, com a `data`: até 5 meses, no horário de Brasília; sem a hora, às 10h. A aprovação é
+  a de sempre.
+- **Acertada ou recusada:** no feriado nacional, no dia sem iniciativa ou fora da janela, fica o primeiro horário em que ela escreve, e a
+  resposta traz a data que ficou, a pedida e a de antes. A do passado, a de mais de 5 meses e a de quem não tem retorno por vir são recusadas.
+- **Sem repetir nem pular:** é o mesmo retorno, noutro dia. O que estava na fila sai dela. O fim conta o intervalo da regra a partir do dia em
+  que o retorno saiu. Se os dois conversarem depois, vale o mais tarde entre a data do Jean e a da regra.
+- **Não solta nada nem manda nada:** a conversa segurada, a missão pausada e os retornos parados continuam; a resposta diz o que segura.
+- **Os retornos aprovados de 1, 3 e 7 dias** (DEC-533) tratam a data do Jean como a data combinada (`ml.para_o_retorno_fixo`): a sequência acaba,
+  o texto que já estava na fila sai dela, e nada sai antes do dia dele.
+- **O recesso da clínica: falta no contrato.** A `rx_maria_estado` da RXSync devolve a etapa, o plano, o WhatsApp, a cobrança e o cancelamento,
+  e nada da agenda. O check-in (DEC-545 e DEC-546) também não lê a agenda: respeita a janela, o horário da empresa, o feriado e o WhatsApp fora
+  do ar. A RXSync já tem os bloqueios e as férias (usa nos dias sem uso, na `rx_maria_dias_sem_uso`). Para o retorno esperar sozinho, falta ela
+  devolver um campo, como `agenda_volta_em`: o primeiro dia de atendimento, se hoje a clínica está fechada. Aqui, ele entraria na
+  `ml.situacoes_rxsync` e seria conferido antes do retorno. Fica para um par de PRs; até lá, vale a data que o Jean der.
+- **Alternativa recusada:** ler o recesso no texto da conversa. A data errada pareceria certa.
+
+## DEC-568 — O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário
+
+23/12/2026. Pedido do Jean, pelo Projeto da Maria. `sql/314`; workflows 10, 17, 22 e 30; trava 170; o fluxo:
+[`fluxo/orcamento.md`](fluxo/orcamento.md), seção 3.1. Testes: `testes/banco/314` e `testes/n8n/recado_marcado.mjs`.
+
+- **O pedido:** o "criar missão" com recado aceita o `quando` (Brasília) e o `so_se_nao_responder`. Vai a uma pessoa que já está no banco.
+- **A lista é à parte da fila.** Na fila, o recado do Jean conta como resposta dele e calaria a conversa até a hora marcada.
+- **Na hora, é um recado comum,** pela mesma função do comando. Antes, porém, vale o que segura a iniciativa dela: o horário do contato, os dias
+  sem iniciativa, o parar tudo, o número fora, a conversa segurada ou pausada, a missão e a cerca pausadas.
+- **O atraso máximo é de 2 horas.** Depois, ele não sai mais, e o Jean recebe o porquê. Vale também para o servidor parado.
+- **O texto é lido no dia em que sai** e nunca muda. O "amanhã" sem a data, a data que não bate ou que já terá passado e a saudação de outra
+  hora são recusados ao marcar, com a explicação.
+- **A pessoa escreveu antes** (com a opção): não sai, com um aviso só. A automática da empresa não conta.
+- **O Jean mandou outro recado antes,** pelo Projeto, pelo WhatsApp ou à mão: o marcado não sai, e ele é avisado. Na dúvida, não mandar.
+- **Um por pessoa:** o segundo é recusado com o número do primeiro. Ver é na "Ler estado"; cancelar, no mesmo comando.
+- **Pedido com hora e algo errado nunca sai na hora.** Pelo WhatsApp do Jean, ela diz que é pelo Projeto.
+
+## DEC-567 — O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem
+
+23/12/2026. Pedido do Jean, pelo Projeto. `sql/313`, workflows 60 e 21; travas 42 e 53; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 6. Testes:
+`testes/banco/313`, `testes/n8n/atualizar_crm.mjs` e o caso "preço combinado" do ensaio. **Completa a DEC-523 e a DEC-185.**
+
+- **O problema:** o preço aprovado só era gravado quando saía num recado. A oferta feita por e-mail, com o ok do Jean, não chegava à conversa: se a
+  pessoa perguntasse, ela passava a tabela e desdizia o Jean.
+- **O jeito:** o "atualizar o CRM" (o 60) ganha o `preco_combinado` e o `retirar_preco`. A lista fechada de comandos do ADR 0009 é a mesma; só pelo
+  Projeto, com a aprovação do Jean a cada uso. O 17 não aceita, porque lá o 60 roda sem o "pode". Nada é mandado a ninguém.
+- **O texto é do servidor**, montado com os campos. O que inclui e as condições não levam outro valor, porcentagem, link, telefone nem o nome do Jean,
+  porque o que está ali autoriza o que ela diz.
+- **Os outros números da mesma clínica** herdam o preço só com certeza (a `ml.contatos_da_clinica`, do `sql/316`). Na dúvida, o Projeto mostra e grava para
+  cada um. As unidades com cadastros diferentes são clínicas diferentes. O preço de um recado continua só do número que o recebeu.
+- **A tabela do mesmo plano**, sem o combinado ao lado, é barrada como preço errado. Os valores dela vêm do conhecimento que a RXSync publicou; sem
+  publicação, essa conferência a mais não roda, e as outras seguem.
+- **Corrigir** é gravar de novo o mesmo plano. Com um preço de outro plano (ou sem plano) em vigor, nada é gravado até o Jean dizer qual ele
+  corrige (`preco_id`) ou que os dois valem (`0`): trocar o plano não deixa dois preços valendo. O pago uma vez é à parte.
+- **Retirar** guarda a linha com a data. Sem `vale_ate`, vale até o Jean retirar; vencido, ela chama a equipe.
 
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 
@@ -359,7 +615,6 @@ seção 3.18. Teste: `testes/banco/304_pergunta_velha_avisa.sql`. **Muda em part
   quem perguntou há menos de 24 horas, escreveu de novo ou teve o "libera" de hoje. O Jean recebe 2 avisos, com 28 conversas: o da retomada e, depois
   do 05, o do resto. Antes, saíam 43 respostas, 20 delas a perguntas de 1 a 20 dias, e nenhum aviso.
 - **O que não muda:** a abertura, o lote, o retorno e a prospecção.
-
 
 ## DEC-556 — A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa
 

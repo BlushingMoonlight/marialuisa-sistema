@@ -2,6 +2,14 @@
 -- A vez da retomada, o check-in e o retorno esperam a pergunta; o caso que a situação desmente para; o texto que afirma o
 -- que a RXSync não confirma não sai; desconhecida ou velha, nenhuma afirmação sai; a resposta e o recado não mudam.
 BEGIN;
+-- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
+CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
+  SELECT (r - 'etapa') || CASE r->>'etapa'
+    WHEN 'Em teste' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2099-01-01"}' WHEN 'Teste encerrado' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2020-01-01"}'
+    WHEN 'No ar' THEN '{"relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}' WHEN 'Em implantação' THEN '{"relacao": "lead", "etapa_codigo": "fechando"}'
+    WHEN 'Aguardando dados' THEN '{"relacao": "lead", "etapa_codigo": "chegou"}' WHEN 'Suspensa' THEN '{"relacao": "cliente", "etapa_codigo": "suspensa"}' WHEN 'Congelada' THEN '{"relacao": "cliente", "etapa_codigo": "congelada"}'
+    WHEN 'Cancelada' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}' WHEN 'Dados apagados' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}'
+    ELSE '{"relacao": "lead", "etapa_codigo": "codigo_novo"}' END::jsonb || (r - 'etapa') $f$;
 -- A prova do dia já deu certo (o 309 a testa): aqui, só as perguntas de verdade.
 INSERT INTO ml.estado_workflows (workflow, chave, valor) VALUES (97, 'prova_do_estado', jsonb_build_object('estado', 'boa', 'em', now() + interval '1 day')::text)
 ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor;
@@ -33,7 +41,7 @@ BEGIN
   ASSERT ml.rxsync_a_consultar() @> '[{"corpo": {"tipo": "lead", "ref": "teste-ensaio-972"}}]', 'o lead não foi como lead';
   -- 3. O erro de passagem tenta de novo; quem já está usando não recebe a mensagem do cadastro parado.
   ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 429, NULL) = 'tentar_de_novo', 'o 429';
-  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "Em teste", "whatsapp_conectado": true, "instrucao": "mande"}') = 'guardada', 'não guardou';
+  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2099-01-01", "whatsapp_conectado": true, "instrucao": "mande"}') = 'guardada', 'não guardou';
   PERFORM ml.retomadas_a_fazer(5);
   ASSERT (SELECT estado = 'parada' AND motivo = 'resolvido' AND estado_rxsync = 'ja_tem' FROM ml.retomadas WHERE id = r), 'o cadastro parado seguiu com a clínica em teste';
   DELETE FROM ml.retomadas WHERE id = r;
@@ -42,19 +50,19 @@ BEGIN
   FOR x IN SELECT * FROM (VALUES
       ('Aguardando dados', 'ficha.iniciada', NULL, 0, false), ('No ar', 'ficha.iniciada', NULL, 0, true), ('Cancelada', 'ficha.iniciada', NULL, 0, true),
       ('Em teste', 'formulario.enviado', NULL, 0, false), ('Em teste', 'formulario.enviado', NULL, 1, true), ('Aguardando dados', 'mini_teste.concluido', NULL, 1, false),
-      ('Aguardando dados', 'onboarding.parado', 'aguardando_dados', 0, false), ('Em implantação', 'onboarding.parado', 'aguardando_dados', 0, true),
+      ('Aguardando dados', 'onboarding.parado', 'aguardando_dados', 0, false), ('Em implantação', 'onboarding.parado', 'aguardando_dados', 0, false),
       ('Em implantação', 'onboarding.parado', 'em_implantacao', 0, false), ('Em teste', 'onboarding.parado', NULL, 0, false),
       ('Em teste', 'teste.acabando', NULL, 0, false), ('Teste encerrado', 'teste.acabando', NULL, 0, false), ('No ar', 'teste.acabando', NULL, 0, true),
       ('No ar', 'cliente.golive', NULL, 1, false), ('Em teste', 'cliente.golive', NULL, 0, false), ('Suspensa', 'cliente.golive', NULL, 1, true), ('Cancelada', 'cliente.golive', NULL, 1, true),
       ('Cancelada', 'cliente.cancelamento', NULL, 0, false), ('Cancelada', 'ficha.concluida', NULL, 0, true), ('Outra coisa', 'ficha.iniciada', NULL, 0, false)
     ) t(etapa, gatilho, det, feitos, para) LOOP
     UPDATE ml.situacoes_rxsync SET consultada_em = NULL, situacao = NULL WHERE contato_id = k;
-    PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-ENSAIO-971', 'etapa', x.etapa, 'whatsapp_conectado', false));
+    PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, pg_temp.em_codigo(jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-ENSAIO-971', 'etapa', x.etapa, 'whatsapp_conectado', false)));
     ASSERT ml.caso_desmentido(x.gatilho, jsonb_build_object('etapa', x.det), x.feitos, k) = x.para, format('%s com %s (%s feitas)', x.gatilho, x.etapa, x.feitos);
   END LOOP;
   -- O teste que passou da data está vencido, mesmo com a etapa "Em teste".
   UPDATE ml.situacoes_rxsync SET consultada_em = NULL WHERE contato_id = k;
-  PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "Em teste", "teste_fim": "2020-01-01"}');
+  PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2020-01-01"}');
   ASSERT (SELECT situacao FROM ml.situacoes_rxsync WHERE contato_id = k) = 'teste_vencido', 'o teste vencido';
 
   -- 5. O texto: em teste, sem o WhatsApp.
@@ -103,7 +111,7 @@ BEGIN
   DELETE FROM ml.situacoes_rxsync;
   m := ml.enfileirar_resposta(k, 'Vi que você não terminou o cadastro, posso ajudar?', 'texto'); PERFORM ml.marcar_iniciativa(m, 'retomada');
   ASSERT ml.liberar_envio(m)->>'motivo' = 'conferindo_situacao', 'não esperou: ' || ml.liberar_envio(m)::text;
-  PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "No ar", "whatsapp_conectado": true}');
+  PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01", "whatsapp_conectado": true}');
   ASSERT ml.liberar_envio(m)->>'motivo' = 'situacao_desmente', 'a contraditória saiu';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'situacao_desmente' FROM ml.mensagens WHERE id = m), 'a contraditória não caiu';
   DELETE FROM ml.situacoes_rxsync;
@@ -185,13 +193,13 @@ BEGIN
     -- A resposta nova pela porta do caso grava por cima, mesmo com uma já guardada.
     UPDATE ml.situacoes_rxsync SET consultada_em = now() - interval '1 minute', situacao = 'no_ar', whatsapp = true, em_dia = true WHERE contato_id = k;
     UPDATE ml.retomadas SET estado_rxsync = 'esperando' WHERE id = r;
-    ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "No ar", "whatsapp_conectado": false, "cobranca": "atrasada"}') = 'seguir', q || ': a resposta nova não seguiu';
+    ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01", "whatsapp_conectado": false, "cobranca": "atrasada"}') = 'seguir', q || ': a resposta nova não seguiu';
     ASSERT (SELECT NOT whatsapp AND NOT em_dia AND consultada_em = now() FROM ml.situacoes_rxsync WHERE contato_id = k), q || ': a guardada venceu a nova';
     PERFORM ml.parar_pela_situacao();
     ASSERT (SELECT estado = 'ativa' AND motivo IS NULL FROM ml.retomadas WHERE id = r), q || ': encerrou com a clínica fora do ar';
     -- E a resposta de que voltou, agora sim, encerra.
     UPDATE ml.retomadas SET estado_rxsync = NULL WHERE id = r;
-    PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "No ar", "whatsapp_conectado": true, "cobranca": "em_dia"}');
+    PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01", "whatsapp_conectado": true, "cobranca": "em_dia"}');
     PERFORM ml.parar_pela_situacao();
     ASSERT (SELECT estado = 'parada' AND motivo = 'resolvido' FROM ml.retomadas WHERE id = r), q || ': a que voltou não encerrou';
   END LOOP;
@@ -201,12 +209,12 @@ BEGIN
   PERFORM ml.pedir_situacao(k2);
   UPDATE ml.contatos SET ref_clinica = 'CLI-ENSAIO-973' WHERE id = k2;
   ASSERT ml.codigo_na_rxsync(k2) = 'CLI-ENSAIO-973', 'o código da clínica';
-  ASSERT ml.rxsync_resposta('s' || k2, 'teste-ensaio-972', 200, '{"tipo": "lead", "ref": "teste-ensaio-972", "etapa": "conversa", "tem_conta": false}') = 'ignorado', 'a resposta do código antigo valeu';
+  ASSERT ml.rxsync_resposta('s' || k2, 'teste-ensaio-972', 200, '{"tipo": "lead", "ref": "teste-ensaio-972", "relacao": "lead", "etapa_codigo": "conversa", "tem_conta": false}') = 'ignorado', 'a resposta do código antigo valeu';
   -- A resposta certa que não diz a situação (o lead com o cadastro no meio) é desconhecida, sem erro; a de outro código é erro.
   UPDATE ml.situacoes_rxsync SET consultada_em = NULL WHERE contato_id = k;
-  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "etapa": "Outra"}') = 'sem_resposta', 'a etapa nova virou erro';
+  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-971", "relacao": "lead", "etapa_codigo": "codigo_novo"}') = 'erro', 'o código novo passou sem aviso';
   UPDATE ml.situacoes_rxsync SET consultada_em = NULL WHERE contato_id = k;
-  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-OUTRA", "etapa": "No ar"}') = 'erro', 'a resposta de outra clínica valeu';
+  ASSERT ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, '{"tipo": "clinica", "ref": "CLI-OUTRA", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}') = 'erro', 'a resposta de outra clínica valeu';
   -- O 404: desconhecida, sem segurar mais.
   ASSERT ml.rxsync_resposta('s' || k2, 'CLI-ENSAIO-973', 404, '{"erro": "desconhecido"}') = 'sem_resposta', 'o 404 decidiu errado';
   ASSERT ml.situacao_pronta(k2) AND ml.situacao_para_a_ia(k2)->>'situacao' = 'desconhecida', 'o 404';
@@ -227,7 +235,7 @@ BEGIN
     PERFORM ml.textos_fixos_a_enfileirar();
     IF x.momento <> 'cadastro_parado' THEN
       ASSERT ml.rxsync_a_consultar() @> jsonb_build_array(jsonb_build_object('id', r::text)), x.momento || ': não perguntou';
-      ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}') = 'seguir', x.momento || ': a confirmação';
+      ASSERT ml.rxsync_resposta(r::text, 'CLI-ENSAIO-971', 200, pg_temp.em_codigo(x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}')) = 'seguir', x.momento || ': a confirmação';
       PERFORM ml.textos_fixos_a_enfileirar();
       -- A confirmação do texto vale mesmo sem a situação do contato.
       DELETE FROM ml.situacoes_rxsync WHERE contato_id = k;
@@ -236,7 +244,7 @@ BEGIN
     ASSERT m IS NOT NULL, x.momento || ': o texto não foi à fila';
     IF x.momento = 'cadastro_parado' THEN
       ASSERT ml.liberar_envio(m)->>'motivo' = 'conferindo_situacao', 'o cadastro parado não esperou a pergunta';
-      PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}');
+      PERFORM ml.rxsync_resposta('s' || k, 'CLI-ENSAIO-971', 200, pg_temp.em_codigo(x.corpo || '{"tipo": "clinica", "ref": "CLI-ENSAIO-971"}'));
     END IF;
     ASSERT (ml.liberar_envio(m)->>'liberar')::boolean, x.momento || ': o texto confirmado caiu: ' || (SELECT estado || ' ' || COALESCE(motivo, '') || ' ' || texto FROM ml.mensagens WHERE id = m);
     -- Sem a confirmação valendo e sem resposta: o texto não sai, e a vez espera no caminho dela, nunca no da IA.

@@ -50,7 +50,7 @@ BEGIN
   PERFORM pg_temp.em('2027-03-10 08:10-03');   -- uma quarta
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', encode(sha256(convert_to('chave-302', 'UTF8')), 'hex'), '{eventos}', 'teste 302');
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3021', arq, '{}', 1);
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3021', arq, '{}', 1);
   UPDATE ml.missoes SET janela = ml.janela_padrao() WHERE id = ml.missao_permanente('rxsync');
 
   -- 1. Nasce desligado: o evento não abre nada, e só o id e o tipo ficam.

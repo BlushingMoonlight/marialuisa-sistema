@@ -29,10 +29,10 @@ caso('o 30 tem os textos da falha que continua, da que voltou e dos comandos dem
   const js = no(w30, 'Montar o aviso').parameters.jsCode;
   const aviso = (evento, detalhe, fechou) => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento, missao_id: '', detalhe }) })[nome], mk({ nome: null, fechou }))[0].json;
   assert.match(aviso('falha', '12 - Comandos - Pausar missão (Erro:500)').texto, /Aviso de novo só quando ela se resolver/);
-  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^Uma falha não se resolveu sozinha \(12 - Comandos - Pausar missão \(Erro, 500\) 3 vezes\)\. Aviso de novo só quando ela se resolver/);
+  assert.match(aviso('falha_continua', '12 - Comandos - Pausar missão (Erro:500) 3 vezes').texto, /^Uma falha não se resolveu sozinha, Pausar missão \(Comandos, 12\), 3 vezes\. Aviso de novo só quando ela se resolver/);
   assert.match(no(w30, 'Ler o nome da missão').parameters.query, /ml\.como_fechou\(\$2, \$3\) AS fechou/);
   assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').assunto, /Voltou a funcionar/);
-  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').texto, /^O workflow rodou bem de novo depois da falha, então dou como resolvida \(12 - Comandos - Pausar missão/);
+  assert.match(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').texto, /^Rodou bem de novo depois da falha, Pausar missão \(Comandos, 12\)\.$/);
   assert.doesNotMatch(aviso('falha_voltou', '12 - Comandos - Pausar missão (Erro:500)', 'caminho').texto, /6 horas/);
   assert.match(aviso('comandos_demais', '23').texto, /Passaram de 20 comandos na última hora \(23\)/);
 });
@@ -48,14 +48,14 @@ caso('o 21: a resposta gravada sem nenhum aviso também anota que rodou bem, por
 caso('a volta só diz que rodou bem quando o caminho da falha rodou (DEC-538)', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode, d = '31 - Avisos - Resumo (NodeOperationError) no nó Um nó';
   const texto = banco => new Function('$', '$input', js)(nome => ({ 'Receber o aviso': mk({ evento: 'falha_voltou', missao_id: '', detalhe: d }) })[nome], mk(banco))[0].json;
-  assert.match(texto({ fechou: 'caminho' }).texto, /^O workflow rodou bem de novo depois da falha/);
-  assert.match(texto({ fechou: 'outro_caminho' }).texto, /^A falha não se repetiu em 8 dias; o caminho dela não rodou de novo\. .*\(31 - /);
-  assert.match(texto({ fechou: 'sem_sinal' }).texto, /^A falha não se repetiu em 2 dias; esse workflow não diz quando roda bem\./);
+  assert.match(texto({ fechou: 'caminho' }).texto, /^Rodou bem de novo depois da falha, Resumo \(Avisos, 31\)\.$/);
+  assert.match(texto({ fechou: 'outro_caminho' }).texto, /^A falha não se repetiu em 8 dias, Resumo \(Avisos, 31\)\. O caminho dela não rodou de novo\./);
+  assert.match(texto({ fechou: 'sem_sinal' }).texto, /^A falha não se repetiu em 2 dias, Resumo \(Avisos, 31\)\. Essa parte não diz quando roda bem\./);
   // Sem a regra (o banco fora), não afirma.
-  for (const b of [{ error: 'x', fechou: 'caminho' }, {}]) assert.match(texto(b).texto, /^Uma falha saiu das abertas \(31 - /);
-  for (const f of ['outro_caminho', 'sem_sinal']) assert.doesNotMatch(texto({ fechou: f }).texto + texto({ fechou: f }).assunto, /rodou bem de novo|Voltou a funcionar/);
+  for (const b of [{ error: 'x', fechou: 'caminho' }, {}]) assert.match(texto(b).texto, /^Uma falha parou, Resumo \(Avisos, 31\)\./);
+  for (const f of ['outro_caminho', 'sem_sinal']) assert.doesNotMatch(texto({ fechou: f }).texto + texto({ fechou: f }).assunto, /rodou bem de novo|Voltou a funcionar/i);
 });
-caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
+caso('a falha nova leva o nó ao registro; no texto ao Jean, só o nome da parte (DEC-575), e tudo com o banco fora', () => {
   const v = no(w01, 'Avisar o Jean').parameters.workflowInputs.value;
   const det = (f, banco_fora) => new Function('$', 'return ' + v.detalhe.slice(3, -2))(nome => ({
     'Montar a falha': mk(f), 'Decidir o aviso': mk({ banco_fora }) })[nome]);
@@ -73,16 +73,18 @@ caso('a falha nova diz o nó, e o 30 mantém o nó no texto (DEC-234)', () => {
   assert.match(aviso('falha', '21 - Conversas - Responder (Erro) no nó Avisar o Jean', 'aviso').texto, /\. Um aviso a você pode não ter chegado\. Aviso de novo/);
   // A que pode perder um lead (DEC-514) diz isso no texto do 30; o detalhe não muda, para a volta fechar a linha do registro técnico.
   assert.match(aviso('falha', '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento', 'lead').texto,
-    /\(90 - API - Receber eventos \(NodeOperationError\) no nó Gravar o evento\)\. Um lead pode não ter chegado\. Aviso de novo/);
+    /^Falhou uma parte minha, Receber eventos \(API, 90\)\. Um lead pode não ter chegado\. Aviso de novo/);
   assert.doesNotMatch(aviso('falha', '12 - Comandos - Pausar missão (NodeOperationError) no nó 20 - x').texto, /lead|sem resposta|chegado/);
   // A de receber e a de responder (DEC-519), cada uma com o seu texto; só na falha nova.
   const t20 = aviso('falha', '20 - Conversas - Receber mensagem (NodeApiError:500) no nó Gravar', 'mensagem').texto, t21 = aviso('falha', '21 - Conversas - Responder (NodeOperationError)', 'resposta').texto;
   assert.match(t20, /\. Uma mensagem pode não ter chegado a mim\. Aviso de novo/); assert.doesNotMatch(t20, /lead|sem resposta/);
-  assert.match(t21, /\(NodeOperationError\)\)\. Alguém pode estar sem resposta\. Aviso de novo/); assert.doesNotMatch(t21, /lead|chegado/);
+  assert.match(t21, /Responder \(Conversas, 21\)\. Alguém pode estar sem resposta\. Aviso de novo/); assert.doesNotMatch(t21, /lead|chegado/);
   assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError) no nó Perguntar à IA (06)', 'resposta').texto,
-    /^Deu uma falha nova num workflow \(21 - Conversas - Responder \(NodeOperationError\) no nó Perguntar à IA \(06\)\)\./);
+    /^Falhou uma parte minha, Responder \(Conversas, 21\)\. Alguém/);
+  // Com o banco fora, não há registro: o aviso leva o detalhe inteiro.
+  assert.match(aviso('falha', '21 - Conversas - Responder (NodeOperationError e o banco não respondeu) no nó Gravar a resposta').texto, /NodeOperationError e o banco não respondeu\) no nó Gravar a resposta/);
   assert.match(aviso('falha_continua', '21 - Conversas - Responder (NodeOperationError) 3 vezes, no nó Usar a revisada').texto,
-    /^Uma falha não se resolveu sozinha \(21 - Conversas - Responder \(NodeOperationError\) 3 vezes no nó Usar a revisada\)\./);
+    /^Uma falha não se resolveu sozinha, Responder \(Conversas, 21\), 3 vezes\. Aviso/);
 });
 caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 30 (DEC-402, DEC-536)', () => {
   const liga = (w, de, i = 0) => (w.connections[de]?.main[i] || []).map(x => x.node);

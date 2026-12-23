@@ -4,6 +4,14 @@
 -- situação o desmente (sql/279) volta no máximo 2 vezes e depois espera o Jean, que manda também depois do 7º dia; e a prospecção
 -- pausada não manda. Dados inventados.
 BEGIN;
+-- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
+CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
+  SELECT (r - 'etapa') || CASE r->>'etapa'
+    WHEN 'Em teste' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2099-01-01"}' WHEN 'Teste encerrado' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2020-01-01"}'
+    WHEN 'No ar' THEN '{"relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}' WHEN 'Em implantação' THEN '{"relacao": "lead", "etapa_codigo": "fechando"}'
+    WHEN 'Aguardando dados' THEN '{"relacao": "lead", "etapa_codigo": "chegou"}' WHEN 'Suspensa' THEN '{"relacao": "cliente", "etapa_codigo": "suspensa"}' WHEN 'Congelada' THEN '{"relacao": "cliente", "etapa_codigo": "congelada"}'
+    WHEN 'Cancelada' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}' WHEN 'Dados apagados' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}'
+    ELSE '{"relacao": "lead", "etapa_codigo": "codigo_novo"}' END::jsonb || (r - 'etapa') $f$;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 -- A janela padrão aberta o dia todo: o teste não pode depender da hora em que a CI roda.
 CREATE OR REPLACE FUNCTION ml.janela_padrao() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $j$ SELECT '{"dias":[1,2,3,4,5,6,7]}'::jsonb $j$;
@@ -61,7 +69,7 @@ BEGIN
   PERFORM ml.textos_fixos_a_enfileirar();
   SELECT id INTO v FROM ml.retomadas WHERE contato_id = k AND estado_rxsync = 'esperando';
   ASSERT v IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_array_elements(ml.estados_a_consultar()) j WHERE j->>'id' = v::text), 'não perguntou à RXSync';
-  RETURN ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-282', 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
+  RETURN ml.estado_rxsync_resultado(v, 200, pg_temp.em_codigo(jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-282', 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false)));
 END
 $f$;
 -- O retorno marcado vence, e o 22 o tira da fila porque a situação o desmente.
@@ -143,6 +151,26 @@ BEGIN
   k := pg_temp.pessoa('e', 'Eva Inventada'); PERFORM pg_temp.minuto(k); PERFORM pg_temp.passa(k, '1 day');
   UPDATE ml.relacoes SET volta_em = current_date + 20 WHERE contato_id = k;
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada resolvido', 'a data combinada não parou';
+  -- A data que o Jean marcou (DEC-569) vale igual: o que esperava a vez para, o que já estava na fila sai dela, nada abre antes dela, e o
+  -- retorno do CRM fica na data dele.
+  k := pg_temp.pessoa('w', 'Mila Inventada'); PERFORM pg_temp.minuto(k);
+  SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
+  ASSERT pg_temp.aberta(k) = 'link_1_dia' AND (ml.marcar_o_retorno(rel, (current_date + 14)::text)->>'ok')::boolean, 'a data do Jean não foi aceita';
+  v_em := (SELECT retorno_em FROM ml.relacoes WHERE id = rel);
+  ASSERT v_em > now() + interval '12 days' AND ml.para_o_retorno_fixo(k, 'link_1_dia') = 'resolvido' AND ml.para_o_retorno_fixo(k, 'conta_3_dia') = 'resolvido', 'a data do Jean não conta como combinada';
+  UPDATE ml.retomadas SET texto_fixo_em = now() - interval '1 minute' WHERE contato_id = k;
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada resolvido', 'o retorno aprovado saiu antes da data do Jean: ' || pg_temp.fim(k);
+  PERFORM pg_temp.link(k); PERFORM pg_temp.minuto(k);
+  ASSERT pg_temp.aberta(k) = '' AND (SELECT retorno_em = v_em FROM ml.relacoes WHERE id = rel), 'o link novo abriu, ou a data do Jean mudou';
+  k := pg_temp.pessoa('x', 'Nino Inventado'); PERFORM pg_temp.minuto(k); SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
+  UPDATE ml.retomadas SET texto_fixo_em = now() - interval '1 minute' WHERE contato_id = k; PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), 'o 1º texto não foi à fila';
+  UPDATE ml.mensagens SET enviando_em = now() WHERE contato_id = k AND estado = 'na_fila';
+  ASSERT ml.marcar_o_retorno(rel, (current_date + 14)::text)->>'motivo' = 'ja_saindo', 'mudou o que já está saindo';
+  UPDATE ml.mensagens SET enviando_em = NULL WHERE contato_id = k AND estado = 'na_fila';
+  v := ml.marcar_o_retorno(rel, (current_date + 14)::text)::text;
+  ASSERT (v::jsonb->>'ok')::boolean AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), 'o texto da fila ficou: ' || v;
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = '', 'o seguinte abriu antes da data do Jean';
   k := pg_temp.pessoa('f', 'Fabi Inventada'); PERFORM pg_temp.minuto(k);
   UPDATE ml.contatos SET estado = 'sem_interesse' WHERE id = k; PERFORM pg_temp.passa(k, '1 day');
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada sem_interesse', 'o não não parou: ' || pg_temp.fim(k);

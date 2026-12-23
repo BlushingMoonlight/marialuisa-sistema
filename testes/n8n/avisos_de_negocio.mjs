@@ -144,7 +144,7 @@ caso('o 30: o lead, o precisa de você e o quer fechar dizem de quem é, sem sup
   assert.ok(!/\n/.test(e)); assert.equal((e.match(/"/g) || []).length, 2, 'a frase escapou das aspas: ' + e);
   // Sem o detalhe (o aviso antigo na fila), um contato, sem gênero.
   const v = aviso('lead', '').texto;
-  assert.equal(v, 'Um contato quer seguir com você e virou lead. Eu disse que você vai falar com a pessoa. A conversa está no Projeto.');
+  assert.equal(v, 'Um contato quer seguir com você e virou lead. Eu disse que você vai falar com a pessoa.');
   assert.doesNotMatch(aviso('quer_fechar', '').texto + aviso('precisa_do_jean', '').texto, /\b(Ele|Ela)\b|com ele\b/);
   // Sem a frase, sem o "escreveu".
   assert.doesNotMatch(aviso('lead', JSON.stringify({ marca: 'AVX', nome: 'Bia', final: '1234', frase: '' })).texto, /escreveu/);

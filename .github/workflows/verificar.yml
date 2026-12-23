@@ -4,6 +4,7 @@ name: Verificar
 # telefone, nenhum visual em docs/fluxo/, nada da prospecção do RXSync e, quando existirem, os manuais
 # (scripts/verificar.mjs, DEC-016). No PR, confere também o travado (trava 67): o PR que muda um caminho de
 # scripts/travados.json diz "travado" no título; por isso roda de novo quando o título muda (edited).
+# Depois, o contrato da API dela e a fronteira com os negócios (scripts/fronteira.mjs, DEC-572).
 # Roda em todo PR, sem paths: é a conferência leve sempre presente (ADR 0016).
 on:
   pull_request:
@@ -33,4 +34,9 @@ jobs:
         env:
           # O título vai por variável, nunca dentro do comando (o título é texto de quem abriu o PR).
           PR_TITULO: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # O contrato da API dela e a fronteira com os negócios (ADR 0026, DEC-572).
+      - run: node scripts/fronteira_teste.mjs
+      - run: node scripts/fronteira.mjs
+        env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

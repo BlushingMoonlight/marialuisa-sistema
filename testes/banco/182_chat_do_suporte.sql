@@ -17,6 +17,7 @@ BEGIN
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('negocio_rxsync', 'MANUAL DO NEGÓCIO INVENTADO', repeat('a', 40)),
     ('vendas', 'MANUAL DE VENDAS INVENTADO', repeat('a', 40)), ('clientes_rxsync', 'MANUAL DE CLIENTES INVENTADO', repeat('a', 40))
   ON CONFLICT (papel) DO NOTHING;
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
   INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas)
   VALUES ('rxsync', 'abc1234', E'# Conhecimento da Maria: RXSync\n\n## As respostas\n### Suporte inventado\n- id: R-001\n- resposta: inventada\n', '{}', 1);
   mp := ml.missao_permanente('rxsync');
