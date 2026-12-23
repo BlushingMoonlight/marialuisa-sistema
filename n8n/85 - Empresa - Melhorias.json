@@ -15,7 +15,7 @@
       "parameters": {
         "width": 760,
         "height": 560,
-        "content": "## As melhorias no GitHub (85)\n\nO que ela nota vira só Issue ou comentário; nada entra sozinho no código: o orquestrador lê e põe no próximo prompt (seção 3.13 de negocios.md, DEC-291, DEC-382; travas 29 e 86). Nada age com o geral.melhorias desligado.\n\n1. **Todo dia às 7h.** O banco junta os sinais que se repetem (ml.ver_melhorias) e devolve o texto pronto de cada Issue a criar ou a comentar (ml.melhorias_a_criar): o modelo fixo, só com códigos e números, nunca conversa. O 85 só leva ao GitHub.\nO token (\"Token das melhorias (GitHub)\") só lê e escreve Issues deste repositório, sem Contents: não envia código nem dá Merge. O que impede o 85 de fechar ou editar um PR é a regra do regras_n8n.mjs: só GET e POST nos endereços fixos das Issues. Os endereços são fixos; o banco escreve o texto, e o que o GitHub devolve é só o número."
+        "content": "## As melhorias no GitHub (85)\n\nO que ela nota vira só Issue ou comentário; nada entra sozinho no código: o orquestrador lê e põe no próximo prompt (seção 3.13 de negocios.md, DEC-291, DEC-382; travas 29 e 86). Nada age com o geral.melhorias desligado.\n\n1. **Todo dia às 7h.** O banco junta os sinais que se repetem (ml.ver_melhorias) e devolve o texto pronto de cada Issue a criar ou a comentar (ml.melhorias_a_criar): o modelo fixo, só com códigos e números, nunca conversa. O 85 só leva ao GitHub.\nO token (\"Token das melhorias (GitHub)\") só lê e escreve Issues deste repositório, sem Contents: não envia código nem dá Merge. O que impede o 85 de fechar ou editar um PR é a regra do regras_n8n.mjs: só GET e POST nos endereços fixos das Issues. Os endereços são fixos; o banco escreve o texto, e o que o GitHub devolve é só o número.\n\nNo dia sem nada a mandar, ele também anota que rodou bem (DEC-571)."
       }
     },
     {
@@ -79,7 +79,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "2633ebbb-5cc7-5e58-80b1-c807f856b38d",
@@ -198,7 +199,10 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "id": "bd7ef379-116a-54c3-b9f8-8229346ca665",
@@ -283,7 +287,10 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     },
     {
       "id": "408ec053-3675-549c-bc2d-b66441a08a4b",
@@ -301,7 +308,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(85::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Todo dia às 7h\",\"Ver as melhorias\",\"Ler o que criar\",\"Criar ou comentar?\",\"Criar a Issue\",\"Ver as Issues criadas\",\"Guardar a Issue\",\"Comentar na Issue\",\"Ver os comentários\",\"Guardar o comentário\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Todo dia às 7h\",\"Ver as melhorias\",\"Ler o que criar\",\"Criar ou comentar?\",\"Criar a Issue\",\"Ver as Issues criadas\",\"Guardar a Issue\",\"Comentar na Issue\",\"Ver os comentários\",\"Guardar o comentário\",\"Tem o que mandar?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -309,6 +316,40 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
+      }
+    },
+    {
+      "id": "8f58c888-5d84-5613-828d-e3561ee32993",
+      "name": "Tem o que mandar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        550,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "033c23f0-b0d9-5dde-ac30-3083456e0b84",
+              "leftValue": "={{ !!$json.acao }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
     }
   ],
@@ -339,7 +380,7 @@
       "main": [
         [
           {
-            "node": "Criar ou comentar?",
+            "node": "Tem o que mandar?",
             "type": "main",
             "index": 0
           }
@@ -421,6 +462,24 @@
     },
     "Guardar o comentário": {
       "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem o que mandar?": {
+      "main": [
+        [
+          {
+            "node": "Criar ou comentar?",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Anotar que rodou bem",
