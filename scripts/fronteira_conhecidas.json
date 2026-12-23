@@ -16,7 +16,7 @@
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"iclinic","vezes":3},
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"reservio","vezes":3},
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"rxsync.com.br","vezes":2},
-    {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem cartão","vezes":3},
+    {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem cartão","vezes":2},
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem fidelidade","vezes":3},
     {"regra":"fato-da-marca","onde":"manuais/prospeccao.md","achado":"7 dias grátis","vezes":1},
     {"regra":"fato-da-marca","onde":"manuais/vendas.md","achado":"7 dias grátis","vezes":1},

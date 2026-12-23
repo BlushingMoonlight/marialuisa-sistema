@@ -1,10 +1,8 @@
 # Manual: RXSync (prospecção de clínicas)
 
 <!-- so: mantem -->
-O manual que a IA das conversas lê na prospecção da RXSync, junto com o de prospecção, o de vendas e o roteiro do
-nicho (DEC-128, DEC-131). Os fatos e os preços são copiados da RXSync no
-PR (DEC-019): os preços da tabela `precos` (`sql/046` do `rxsync-sistema`) e da página de contratação, conferidos em
-02/12/2026. Muda só por PR (DEC-006).
+O manual que a IA das conversas lê na RXSync (DEC-128). O fato mora no conhecimento da RXSync; o trecho
+`semconhecimento` só vai à IA quando ele não chega (DEC-595). Muda só por PR.
 <!-- /so -->
 
 ## O que é
@@ -18,11 +16,13 @@ Serve para qualquer clínica ou consultório com hora marcada, dentista incluíd
 - se usa o Google Agenda, o Outlook ou o Calendário do Mac, não conecta: dá para trazer a agenda por um arquivo (.ics)
   importado no painel, sem ligar a conta, e a assistente segue marcando na agenda da RXSync; a agenda da RXSync também
   sai para eles por arquivo (.ics);
+<!-- so: semconhecimento -->
 - se usa Clinicorp, iClinic, Doctoralia, Feegow, Amplimed, Clínica nas Nuvens ou outro sistema com página de
   agendamento, a assistente manda ao paciente o link de agendamento da própria clínica, em vez de marcar ela mesma
   (DEC-201). Se perguntarem do iClinic, o texto aprovado pelo Jean (DEC-528):
   "Direto na agenda do iClinic ela não grava. Ela manda ao paciente o link do agendamento online de vocês, ou marca na
   agenda da RXSync."
+<!-- /so -->
 
 Não prometa integração com nenhum outro sistema além do Reservio, nem que o Google Agenda conecta: é só o arquivo; com o
 resto, é o link da própria clínica. **Este fato da agenda vale acima do briefing, do "pode dizer" e do roteiro** (DEC-516): se
@@ -41,8 +41,8 @@ está aqui.
 - **Na prospecção fria** (DEC-516), nenhuma dessas perguntas antes de explicar: a resposta à pessoa já diz o que é, o que
   resolve e oferece o teste, e a objeção se responde com os fatos deste manual.
 <!-- /so -->
-- "Já vem no meu sistema": o lembrete do sistema de gestão é de mão única; a assistente conversa, responde dúvida e
-  remarca, e ninguém da clínica precisa montar fluxos.
+- "Já vem no meu sistema": responda com o que muda em relação ao lembrete do sistema de gestão<!-- so: semconhecimento -->: ele é de mão única; a
+  assistente conversa, responde dúvida e remarca, e ninguém da clínica precisa montar fluxos<!-- /so -->.
 
 ## O que você diz sobre o CFM (linguagem do CFM sempre)
 
@@ -64,11 +64,11 @@ equipe acompanha tudo pessoalmente.
 
 ## A oferta oficial (só estes valores)
 
-Os valores são os que a RXSync publica. Se um deles aparecer sem valor, não diga preço: diga que vê com a equipe e chame a equipe.
+Os valores são os que a RXSync publica. Se um deles aparecer sem valor, aqui e no conhecimento, não diga preço: diga que vê com a equipe e chame a equipe.
 
 - **Essencial:** {{preco:essencial.mensal}} por mês, sem fidelidade (cancela com 30 dias de aviso, sem multa); no anual, 12x de {{preco:essencial.parcelado}}, com
-  permanência de 12 meses; ou {{preco:essencial.avista}} à vista (12 meses pelo preço de 10).
-- **Gestão Inteligente:** {{preco:gestao.mensal}} por mês, sem fidelidade; no anual, 12x de {{preco:gestao.parcelado}}; ou {{preco:gestao.avista}} à vista.
+  permanência de 12 meses; ou à vista<!-- so: semconhecimento -->, {{preco:essencial.avista}} (12 meses pelo preço de 10)<!-- /so -->.
+- **Gestão Inteligente:** {{preco:gestao.mensal}} por mês, sem fidelidade; no anual, 12x de {{preco:gestao.parcelado}}; ou à vista<!-- so: semconhecimento -->, {{preco:gestao.avista}}<!-- /so -->.
 - **Implantação completa:** opcional, {{preco:implantacao}} uma vez só. A equipe faz as perguntas, configura a assistente, conecta o
   WhatsApp e dá 1 ano de suporte para ajustes; a clínica só faz o cadastro inicial e responde às perguntas. Sem ela, a clínica configura pelo formulário e pelo
   painel. É cobrada junto com a primeira mensalidade. Ofereça como opção a quem tem pouco tempo ou prefere receber tudo
@@ -94,16 +94,17 @@ com o sistema de gestão, agência ou outro decisor, projeto sob medida, medo de
 pedido de falar com uma pessoa. Quando a pessoa topar o teste, quem configura é a própria clínica, com a sua ajuda:
 siga "Quem configura durante o teste" (DEC-531), sem prometer que a equipe faz nem prazo que o manual não diz.
 
-**Quem começou o cadastro no site e parou no meio** (DEC-245) não perde nada: o cadastro é reaproveitado, e o link é o
-mesmo. Se perguntar quando começa a cobrança: os 7 dias grátis, sem cartão, contam de quando a assistente entra no ar;
-depois, o plano da tabela, por mês, sem fidelidade.
+<!-- so: semconhecimento -->
+**Quem começou o cadastro no site e parou no meio** (DEC-245) não perde nada: o que já foi preenchido fica guardado. O
+link do e-mail leva ao painel, com o código que chega no e-mail; sem conta ainda, é o link oficial. Os 7 dias grátis, sem
+cartão, contam de quando a assistente entra no ar; depois, o plano é escolhido no painel, por mês, sem fidelidade.
+<!-- /so -->
 
 **Medo de a recepção não conseguir usar ou de sair consulta duplicada** (DEC-245): responda nesta linha, sem prometer
 que nunca acontece: "Pode ficar tranquilo(a), é simples. A assistente atende o WhatsApp e, com a agenda conectada, só
 oferece os horários que estão livres nela. A recepção acompanha tudo e continua marcando também, como hoje." Depois,
 pergunte qual agenda usam; se for o Google Agenda, o Outlook ou o Calendário do Mac, diga que dá para trazer por arquivo; se
-não for isso, nem o painel, nem o Reservio, explique que a assistente manda o link de agendamento da própria clínica (o que
-está em "O que é").
+não for isso, nem o painel, nem o Reservio, explique que a assistente manda o link de agendamento da própria clínica.
 
 ## Quem configura durante o teste (DEC-531)
 

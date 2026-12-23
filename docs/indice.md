@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (555)
+## Decisões (556)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
 | DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
 | DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
@@ -22,7 +23,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-579 | Os textos aprovados da RXSync saem do que ela publicou, e a cópia daqui sai | sql/323; sql/334; trava 151, 163, 164, 165, 167; workflow 30 |
 | DEC-578 | Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela | sql/322; trava 132, 162 |
 | DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa (mudou em parte: DEC-579) | sql/321 |
-| DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
+| DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde (mudou em parte: DEC-595) | — |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
 | DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
@@ -330,7 +331,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
-| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528) | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595) | — |
 | DEC-244 | Como a troca de modelo entrou | sql/073; trava 63; trava 62; trava 23 |
 | DEC-243 | Como a Diretora, o plano e o trabalho do dia entraram (mudou em parte: DEC-304, DEC-305, DEC-418) | trava 60; workflow 76; workflow 78 |
 | DEC-242 | Como a cerca e os freios entraram (mudou em parte: DEC-418, DEC-518) | sql/071; trava 60; trava 61; workflow 74 |
@@ -373,7 +374,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-204 | A Maria Luísa vira uma empresa de agentes | — |
 | DEC-203 | O material também vai a quem volta depois do fim da missão | sql/059; trava 57 |
 | DEC-202 | A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto | trava 56; workflow 55 |
-| DEC-201 | Os sistemas de agenda citados no manual do RXSync são os do site | — |
+| DEC-201 | Os sistemas de agenda citados no manual do RXSync são os do site (mudou em parte: DEC-595) | — |
 | DEC-200 | Quem decide, pela Receita, sai | trava 26 |
 | DEC-199 | A biblioteca de material | — |
 | DEC-198 | A revisão das conversas pelo Projeto | trava 34 |
