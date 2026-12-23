@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (538)
+## Decisões (539)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
 | DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |
 | DEC-585 | A CI acusa a correção perdida ao recriar uma função do banco, e as duas travas sem teste ganham o caso delas | trava 52, 163 |
 | DEC-584 | Ela não pergunta "encerro?" da missão da empresa, e duas consultas da fila ficam leves | sql/328; trava 27 |

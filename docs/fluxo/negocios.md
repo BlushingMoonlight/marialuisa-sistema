@@ -1588,7 +1588,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
   outro lado." (DEC-480); o resto do aviso e o "pode" ficam iguais.
 - **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
 
-### 3.18 Segurar a conversa na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
+### 3.18 Segurar a conversa na hora (DEC-323)
 
 Também do incidente de 07/12/2026: a pausa pedida pelo Projeto esperou a aprovação do `execute_workflow`, e a
 resposta à contato que tinha acabado de aceitar saiu em menos de dois minutos, sem reler a conversa. Vale em toda
@@ -1601,19 +1601,13 @@ flowchart TD
     C --> D["Só o recado do Jean sai"]
     C --> E["Só o retomar do comando 12<br/>(com a aprovação) solta"]
     E --> E2["O lote e o texto que o Jean liberou voltam para a fila;<br/>a última mensagem dele volta ao 21,<br/>com o libera do Jean valendo"]
-    F["O contato quente escreve<br/>(quer testar, pede o link, responde ao recado)"] --> G["A resposta do 21 espera 3 minutos"]
-    G --> H{"A conversa andou depois da mensagem<br/>que ela responde? (mensagem nova<br/>ou recado do Jean)"}
-    H -->|não| I["Sai como estava"]
-    H -->|sim| J["Sai da fila e volta ao 21<br/>(com o recado no combinado)"]
 ```
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | Segurar | o número do contato (o `contato_id`), pelo Projeto | quantas ficaram retidas e o que já estava saindo, ou a recusa (anotada) | o contato, a fila dele e os comandos da última hora (até 10) | a marca `segurada_em` no contato; a fila dele como `segurada`, menos o recado do Jean (`ml.segurar_conversa`) |
 | Soltar | o "retomar" do comando 12, com os contatos (ou sem, numa missão em andamento ou da empresa) | quantos foram soltos, quantas voltaram para a fila e quantos vão ter resposta | os contatos com a marca | a marca tirada; o lote de volta para a fila, com o texto que o Jean liberou e o balão que faltava, se a conversa não andou (DEC-551); a resposta velha descartada, e o "libera" que a gerou valendo de novo; a última mensagem sem resposta em `responder_ao_soltar` (`ml.soltar_conversas`) |
-| O lead quente | o contato | sim ou não | o estado, as mensagens dele de 2 horas, os recados de 48 horas (`ml.lead_quente`) | nada |
-| Esperar | a resposta que entrou na fila e a mensagem que ela responde | a resposta com 3 minutos a mais | o lead quente | `reler`, `reler_desde` e a hora de sair (`ml.esperar_o_lead_quente`) |
-| Reler | a conversa solta e as respostas quentes que já podem sair | `reescrever`, com a última mensagem do contato, ou nada | as mensagens e os recados depois da mensagem respondida (o recado que já foi ao pedido novo não conta, `relido_ate`) | a resposta descartada (`conversa_andou`) ou o `reler` tirado (`ml.reler_quentes`); a fila não manda a que ainda vai ser relida |
+| Responder à solta | a conversa solta que ficou sem resposta | `reescrever`, com a mensagem que esperava, ou nada | as mensagens e os recados depois dela | a marca tirada (`ml.reler_quentes`, no 22) |
 
 - **Segurar só protege:** não manda, não solta, não apaga. O recado do Jean continua saindo (DEC-241), e a pausa da
   Supervisora e a da escalada não mudam. A marca é própria: a `ml.liberar_contato` não a tira.
@@ -1626,12 +1620,10 @@ flowchart TD
   as que voltaram juntas, em vez de resposta (DEC-557).
 - **A pausa da missão** (o comando 12, aprovado) já segura a fila na hora; pelo WhatsApp do Jean (o 17), a pausa
   espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
-- **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
-  não pede nada a ele.
+- **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude).
 
-**Desde a DEC-346** a resposta ao lead quente não espera mais 3 minutos nem é relida: quando a pessoa escreve depois
-de um balão dela, o resto sai da fila e a resposta seguinte já lê o que ela disse (seção 3.20). Segurar e soltar a
-conversa continuam; soltar também pelo `soltar_conversa` do 12, sem mexer na missão.
+**O lead quente não espera** (DEC-346, DEC-587): a espera de 3 minutos e a releitura da DEC-324 saíram. Quando a pessoa escreve depois de um balão, o resto
+sai da fila, e a resposta seguinte já lê o que ela disse (seção 3.20). Soltar a conversa vale também pelo `soltar_conversa` do 12, sem mexer na missão.
 
 ### 3.19 Quem só pediu a resposta e pede para ser chamado depois (DEC-327)
 

@@ -575,7 +575,7 @@ export async function casos(c) {
   // A resposta da IA que ainda espera na fila (sem lote): a fila anda um minuto por vez até ela entrar (o 21 espera a
   // pessoa terminar de escrever), sem deixar sair.
   const respostaNaFila = async kc => {
-    const q = () => m.sql(`SELECT id, reler FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
+    const q = () => m.sql(`SELECT id FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
     for (let i = 0; i < 5 && !q(); i++) await fila(1);
     return q();
   };
