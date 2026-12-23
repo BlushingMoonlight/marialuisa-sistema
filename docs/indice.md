@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (524)
+## Decisões (525)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
 | DEC-560 | O texto que ficou velho numa pausa espera o "pode" do Jean e sai com a data de hoje, sem rajada | sql/307; trava 30, 159; workflow 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |

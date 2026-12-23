@@ -16,9 +16,19 @@ caso('o 97: a clínica e o lead, só o tipo e o código; o resto não vira pergu
   const separar = s => new Function('$input', no(w97, 'Separar as perguntas').parameters.jsCode)(mk({ s })).map(x => x.json);
   const boas = [{ id: '7', corpo: { tipo: 'clinica', ref: 'CLI-ENSAIO-1' } }, { id: 's8', corpo: { tipo: 'lead', ref: 'teste-ensaio-2' } }];
   assert.deepEqual(separar([...boas, { id: 'x9', corpo: boas[0].corpo }, { id: '9', corpo: { tipo: 'paciente', ref: 'a' } }, { id: '9', corpo: { tipo: 'lead', ref: 'a', nome: 'b' } }]), boas);
+  // A prova do dia (DEC-562): passa com o id fixo, e só com ele.
+  const prova = { id: 'prova', corpo: { tipo: 'lead', ref: 'prova-do-caminho' } };
+  assert.deepEqual(separar([prova, { ...prova, id: 'prova2' }]), [prova]);
   const g = no(w97, 'Gravar a decisão').parameters;
   assert.match(g.query, /ml\.rxsync_resposta\(x->>'id', x->>'ref', \(x->>'codigo'\)::integer, x->'corpo'\)/);
   assert.match(g.options.queryReplacement, /ref: l\.json\.corpo\.ref/);
+});
+
+caso('o 97: a prova do dia que falhou para com erro, sem o código; a boa e a que tenta de novo, não (DEC-562)', () => {
+  const conferir = (...e) => new Function('$input', no(w97, 'Conferir a decisão').parameters.jsCode)({ all: () => e.map(estado => ({ json: { estado } })) });
+  assert.throws(() => conferir('guardada', 'prova_falhou'), /A prova do dia não recebeu o "desconhecido"/);
+  assert.throws(() => conferir('erro', 'prova_boa'), /deu erro em 1 caso/);
+  assert.deepEqual(conferir('guardada', 'prova_boa'), []); assert.deepEqual(conferir('tentar_de_novo'), []);
 });
 
 const montar = (modo, situacao, c = {}) => new Function('$', '$input', no(w21, 'Montar o pedido').parameters.jsCode)(x => ({
