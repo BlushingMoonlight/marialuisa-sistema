@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (527)
+## Decisões (528)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
 | DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
 | DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
 | DEC-559 | Os outros alarmes também só contam como avisados depois de o envio ser confirmado, com o urgente na frente | sql/306; trava 167; workflow 01, 22, 30 |
