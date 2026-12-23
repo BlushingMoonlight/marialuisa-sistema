@@ -48,17 +48,16 @@ caso('o 74: no MCP, o pedido só com o que o banco confere, e a regra no banco',
   assert.deepEqual(pedir({ acao: 'pausar', cerca: {} }), { acao: 'pausar' });
   assert.doesNotMatch(JSON.stringify(w74), /22 - Conversas|evolution|Evolution/);
 });
-caso('o 75: a cada minuto, só lê os freios e avisa pelo 30, fora do MCP', () => {
+caso('o 75: a cada minuto, só lê os freios e os põe na fila do aviso, fora do MCP', () => {
   assert.equal(w75.settings.availableInMCP, false);
   assert.deepEqual(liga(w75, 'A cada minuto'), ['Ler os freios']);
   assert.match(no(w75, 'Ler os freios').parameters.query, /ml\.freios_a_avisar\(\)/);
-  assert.deepEqual(liga(w75, 'Algum freio?'), ['Avisar o Jean (30)']);
-  assert.deepEqual(liga(w75, 'Algum freio?', 1), ['Anotar que rodou bem']);
-  const av = no(w75, 'Avisar o Jean (30)').parameters;
-  assert.equal(av.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
+  // O aviso entra na fila do envio confirmado na mesma gravação que o marca como dado (DEC-582, trava 167).
+  assert.match(no(w75, 'Ler os freios').parameters.query, /ml\.por_na_fila\(x\.evento, x\.detalhe\)/);
+  assert.deepEqual(liga(w75, 'Ler os freios'), ['Anotar que rodou bem']);
+  assert.ok(!w75.nodes.some(x => x.type === 'n8n-nodes-base.executeWorkflow'), 'o 75 ainda chama outro workflow depois de marcar');
   // A volta sozinha (DEC-472): a mesma leitura traz as frentes que voltaram, e o evento vem de cada linha.
   assert.match(no(w75, 'Ler os freios').parameters.query, /v\.evento FROM ml\.frentes_voltam_com_o_numero\(\)[\s\S]*UNION ALL[\s\S]*ml\.freios_a_avisar\(\)/);
-  assert.equal(av.workflowInputs.value.evento, "={{ ['frente_voltou', 'frente_nao_voltou'].includes($json.evento) ? $json.evento : 'freio' }}");
 });
 caso('o 30: o freio diz a frente, o motivo e como retomar, sem dois-pontos', () => {
   const js = no(w30, 'Montar o aviso').parameters.jsCode;

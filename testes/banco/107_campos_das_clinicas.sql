@@ -22,7 +22,7 @@ DECLARE
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234', arq, '{}', 1);
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234', arq, '{}', 1);
   UPDATE ml.touch_points SET ligado = true
    WHERE nome IN ('rxsync.tudo', 'rxsync.conhecimento', 'rxsync.onboarding', 'rxsync.teste_acabando', 'rxsync.whatsapp_caiu',
                   'rxsync.checkin', 'rxsync.retencao', 'rxsync.cobranca');

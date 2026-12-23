@@ -44,8 +44,8 @@ const trocar = (arq, noHttp, k, url) => {
 const W94 = '94 - API - Avisar a saída', W96 = '96 - API - Contar o lead', W97 = '97 - API - Ler estado da RXSync';
 
 caso('a lista: a leitura só no /webhook/maria/estado e no 97; a escrita só na saída e no lead, no 94 e no 96', () => {
-  assert.deepEqual(LEITURA.caminhos, ['/webhook/maria/estado']); assert.deepEqual(LEITURA.workflows, ['97']);
-  assert.deepEqual(ESCRITA.caminhos, ['/webhook/maria/saida', '/webhook/maria/lead']); assert.deepEqual(ESCRITA.workflows, ['94', '96']);
+  assert.deepEqual(LEITURA.caminhos, ['/webhook/maria/estado', '/webhook/maria/crm/agenda']); assert.deepEqual(LEITURA.workflows, ['97', '64']);
+  assert.deepEqual(ESCRITA.caminhos, ['/webhook/maria/saida', '/webhook/maria/lead', '/webhook/maria/crm']); assert.deepEqual(ESCRITA.workflows, ['94', '96', '63']);
 });
 
 caso('os três como estão passam', () => {

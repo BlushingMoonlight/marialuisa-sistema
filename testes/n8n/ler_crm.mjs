@@ -46,14 +46,12 @@ caso('o 17: o registro do CRM vai marcado, sem a marca imitada, e a IA não faz 
   assert.match(p.regras, /"agora não" de 90 dias, que é ele quem decide/);
   assert.equal(JSON.parse(p.esquema).required[0], 'resposta');
 });
-caso('o 62: uma vez por dia útil, pergunta ao Jean pelo 30 e não manda nada à pessoa', () => {
+caso('o 62: uma vez por dia útil, põe a pergunta na fila do aviso e não manda nada à pessoa', () => {
   assert.equal(no(w62, 'Todo dia útil às 9h40').parameters.rule.interval[0].expression, '40 9 * * 1-5');
-  assert.match(no(w62, 'Ver o que trava').parameters.query, /FROM ml\.perguntas_do_dia\(\);/);
-  const av = no(w62, 'Perguntar ao Jean');
-  assert.equal(av.parameters.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
-  assert.equal(av.parameters.workflowInputs.value.evento, "={{ 'pergunta_crm' }}");
+  // A pergunta entra na fila do envio confirmado (ou no resumo do dia) na mesma gravação que a marca (DEC-582, trava 167).
+  assert.match(no(w62, 'Ver o que trava').parameters.query, /ml\.por_na_fila\('pergunta_crm', p\.pergunta\)\) AS na_fila FROM ml\.perguntas_do_dia\(\) p;/);
   assert.ok(!w62.nodes.some(x => /httpRequest|evolution/i.test(x.type)), 'o 62 manda algo direto');
-  assert.ok(!w62.nodes.some(x => x.type === 'n8n-nodes-base.executeWorkflow' && !/nome:30 /.test(x.parameters.workflowId.value)), 'o 62 chama outro workflow');
+  assert.ok(!w62.nodes.some(x => x.type === 'n8n-nodes-base.executeWorkflow'), 'o 62 chama outro workflow depois de marcar');
   assert.equal(w62.settings.saveDataSuccessExecution, 'none'); assert.equal(w62.settings.availableInMCP, false);
   assert.ok(!('id' in w62) || /^[A-Za-z0-9]{16}$/.test(w62.id), 'o id do 62 é o do n8n (a cópia diária o grava)'); assert.deepEqual(perigos(w62), []);
 });

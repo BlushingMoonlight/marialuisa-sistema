@@ -54,7 +54,7 @@ BEGIN
   r := ml.resumo_do_dia(date '2026-12-05');
   ASSERT (r->'marcas'->0->>'retomadas')::int = 0 AND (r->'marcas'->0->'site') = '{}'::jsonb AND (r->'marcas'->0->>'perguntas')::int = 1, 'o sábado: ' || r::text;
   -- 3. A semana: a pergunta conta como chamada e como sem resposta; as respostas vencidas do arquivo oficial.
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234',
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234',
     E'# Conhecimento da Maria: RXSync\n\n## As respostas\n### Integração com agenda\n- id: R-001\n- resposta: inventada\n- revisar em: 2026-11-01\n\n'
     || E'### Teste grátis\n- id: R-002\n- resposta: inventada\n- revisar em: 2027-03-01\n\n### Data errada\n- id: R-003\n- revisar em: 2026-02-30\n\n'
     || E'## O que ela nunca diz\n### Não é resposta\n- revisar em: 2020-01-01\n', '{}', 3);
@@ -67,6 +67,8 @@ BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('geral.resumo_dia', 'geral.resumo_semana');
   ASSERT (SELECT array_agg(tipo) FROM ml.resumos_a_mandar(sexta_1745)) = ARRAY['resumo_semana'], 'sexta 17h45';
   ASSERT (SELECT array_agg(tipo) FROM ml.resumos_a_mandar(sexta_1755)) = ARRAY['resumo_dia'], 'sexta 17h55';
+  -- Os dois saíram (o 30 anotou): de novo, nada; o que não saiu volta, e está no 326 (DEC-582).
+  INSERT INTO ml.avisos (evento, canal, enviado_em) VALUES ('resumo_semana', 'whatsapp', sexta_1755), ('resumo_dia', 'whatsapp', sexta_1755);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.resumos_a_mandar(sexta_1755 + interval '10 minutes')), 'repetiu';
   -- Sábado e antes da hora: nada; segunda às 18h, o do dia.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.resumos_a_mandar(sabado_1800)), 'no sábado';

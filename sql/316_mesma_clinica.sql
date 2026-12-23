@@ -50,9 +50,12 @@ BEGIN
     -- Dois códigos: a mesma pessoa pode ter dois negócios, ou ter refeito o cadastro; só a empresa em comum é uma rede.
     WHEN x.cli IS NOT NULL AND k.cli IS NOT NULL THEN CASE WHEN x.dono = k.dono OR x.email = k.email THEN 'duvida' END
     WHEN x.dono = k.dono OR x.email = k.email
-      -- O Jean disse no CRM que são a mesma empresa: a certeza é dele.
-      OR x.empresa = k.empresa AND (SELECT count(DISTINCT a.pessoa_id) = 2 FROM ml.atividades a WHERE a.pessoa_id IN (x.pessoa_id, k.pessoa_id)
-           AND a.quem = 'jean' AND a.tipo = 'jean_contou' AND a.texto LIKE '%é a mesma empresa de outra pessoa do CRM%')
+      -- O Jean disse no CRM que são a mesma empresa: a certeza é dele, e só vale para as duas da mesma palavra (o comando grava as duas
+      -- linhas na mesma hora). Duas palavras dele, cada uma sobre outra pessoa, não juntam estas duas.
+      OR x.empresa = k.empresa AND EXISTS (SELECT 1 FROM ml.atividades a JOIN ml.atividades b ON b.quando = a.quando
+           WHERE a.pessoa_id = x.pessoa_id AND b.pessoa_id = k.pessoa_id
+             AND a.quem = 'jean' AND a.tipo = 'jean_contou' AND a.texto LIKE '%é a mesma empresa de outra pessoa do CRM%'
+             AND b.quem = 'jean' AND b.tipo = 'jean_contou' AND b.texto LIKE '%é a mesma empresa de outra pessoa do CRM%')
       -- A pessoa com mais de um código: não dá para saber de qual clínica é o contato sem código.
       THEN CASE WHEN x.varios OR k.varios THEN 'duvida' ELSE 'sim' END
     WHEN x.empresa = k.empresa THEN 'duvida' END AS certeza) r

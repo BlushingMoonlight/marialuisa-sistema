@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da Maria",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "x-dono": "marialuisa-sistema",
     "description": "O que a RXSync e a AVX podem pedir à Maria (ADR 0014 e ADR 0026 do saas-standards; DEC-572). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O caminho começa no endereço do n8n dela, que cada negócio guarda. As portas de saída dela (94, 96 e 97) seguem o contrato da RXSync; o 33 (Resend) e o 99 (GitHub) não são portas dos negócios."
   },
@@ -493,7 +493,9 @@
               "orcamento.pedido",
               "contato.importacao",
               "pessoa.esquecer",
-              "mensagem.pedido"
+              "mensagem.pedido",
+              "crm.mudou",
+              "crm.saiu"
             ],
             "x-por-marca": {
               "rxsync": [
@@ -512,7 +514,9 @@
                 "cliente.pagou",
                 "cobranca.atrasada",
                 "pessoa.esquecer",
-                "mensagem.pedido"
+                "mensagem.pedido",
+                "crm.mudou",
+                "crm.saiu"
               ],
               "avx": [
                 "formulario.enviado",
@@ -667,6 +671,14 @@
               ],
               "mensagem.pedido": [
                 "modelo"
+              ],
+              "crm.mudou": [
+                "retrato",
+                "refs"
+              ],
+              "crm.saiu": [
+                "motivo",
+                "refs"
               ]
             }
           }
@@ -678,7 +690,7 @@
           "ocorrido_em"
         ],
         "additionalProperties": false,
-        "description": "O envelope único. O pessoa.esquecer leva o código ou o telefone."
+        "description": "O envelope único. O pessoa.esquecer leva o código ou o telefone. O crm.mudou e o crm.saiu levam na ref_externa o código LEAD- do CRM da RXSync; o retrato é o do contrato dela, inteiro, e só a versão maior vale."
       },
       "Recebido": {
         "type": "object",

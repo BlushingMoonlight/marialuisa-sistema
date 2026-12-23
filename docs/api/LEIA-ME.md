@@ -26,7 +26,7 @@ guardados.
 
 | Porta | De quem | Workflow |
 | --- | --- | --- |
-| a pessoa saiu, o lead andou, o estado da clínica | a RXSync; o contrato é dela, no `rxsync-sistema` | 94, 96, 97 |
+| a pessoa saiu, o lead andou, o estado da clínica, o CRM dos leads (contar e ler) | a RXSync; o contrato é dela, no `rxsync-sistema` | 94, 96, 97, 63, 64 |
 | o PR das respostas oficiais | o GitHub (ADR 0014, item 5) | 99 |
 
 O 93 é por dentro (trabalha a fila dos eventos). O 33 recebe do Resend, não de um negócio.

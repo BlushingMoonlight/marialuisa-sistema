@@ -46,6 +46,23 @@ export async function casos(c) {
     semFalha(k);
   });
 
+  // 2b. O n8n reiniciou no meio (DEC-583): a mensagem entrou, e o 21 não respondeu. O 05 a recupera, e a resposta sai uma vez.
+  await caso('resposta que parou no meio: o 05 a recupera, uma vez só', async k => {
+    const h = hmacDe(NOVO);
+    const r = m.sql('SELECT ml.receber_e_atender($1, $1, false, $2, $3, ARRAY[]::text[], NULL, NULL) AS r', [h, 'E vocês atendem no sábado?', 'texto'])[0].r;
+    exigir(r.acao === 'ia', 'a mensagem não foi à IA: ' + JSON.stringify(r));
+    const antes = para(NOVO).length;
+    m.avancar(9 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(3);
+    exigir(para(NOVO).length === antes, 'respondeu antes de 15 minutos');
+    m.avancar(4 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(4);
+    exigir(para(NOVO).length === antes + 1, 'a que parou no meio ficou sem resposta: ' + (para(NOVO).length - antes));
+    // A execução velha que acorda e a rodada seguinte do 05: nada em dobro.
+    await m.tentar('21 - Conversas - Responder', { itens: [{ modo: 'nova', mensagem_id: String(r.mensagem_id), contato_id: String(r.contato_id), imagem: '', imagem_tipo: '' }] });
+    m.avancar(20 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(4);
+    exigir(para(NOVO).length === antes + 1, 'respondeu duas vezes');
+    semFalha(k);
+  });
+
   // 3. O recado ao Jean pela secretária: a pessoa fica sabendo que o recado vai, e o Jean recebe no WhatsApp.
   await caso('recado: a secretária anota e o Jean recebe pelo WhatsApp', async k => {
     responder({ resposta: 'Anotei, vou passar para ele', estado: 'respondeu', recado_assunto: 'Quer um orçamento de automação para a sala', recado_nome: 'Carla Inventada' });
@@ -75,6 +92,8 @@ export async function casos(c) {
     exigir(m.sql(`SELECT count(*)::int AS n FROM ml.lembretes`)[0].n === 1, 'o lembrete não foi gravado: ' + JSON.stringify(ultimaParaJean(k)));
     m.avancar(2 * 3600e3 + 60e3);
     await m.tentar('52 - Secretária - Lembrar o Jean', { gatilho: 'A cada minuto' });
+    // O lembrete entra na fila do envio confirmado, e o 01 o manda (DEC-582).
+    await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' });
     exigir(ultimaParaJean(k2).some(t => /contador/i.test(t)), 'o lembrete não chegou: ' + JSON.stringify(ultimaParaJean(k2)));
     semFalha(k);
   });
@@ -556,7 +575,7 @@ export async function casos(c) {
   // A resposta da IA que ainda espera na fila (sem lote): a fila anda um minuto por vez até ela entrar (o 21 espera a
   // pessoa terminar de escrever), sem deixar sair.
   const respostaNaFila = async kc => {
-    const q = () => m.sql(`SELECT id, reler FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
+    const q = () => m.sql(`SELECT id FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
     for (let i = 0; i < 5 && !q(); i++) await fila(1);
     return q();
   };
@@ -798,7 +817,7 @@ export async function casos(c) {
     await fila(10);
     exigir(para(MORADOR).slice(antes).some(x => /interruptor físico funciona sempre/.test(x.texto)), 'a resposta não saiu: ' + JSON.stringify(para(MORADOR).slice(antes)));
     const pedResp = falsos.enviados.ia.slice(kia).filter(p => textoDe(p).includes('O interruptor continua funcionando'));
-    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara \(DEC-392\)/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
+    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
     exigir(!ultimaParaJean(k).some(t => /me responda pode|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(ultimaParaJean(k)));
     semFalha(k);
   });
@@ -1112,6 +1131,29 @@ export async function casos(c) {
     await fila(6);
     exigir(!para(OUTRA).some(x => /210/.test(x.texto)), 'o preço vazou para outra pessoa');
     exigir(!falsos.enviados.ia.slice(kia2).some(p => /só para este contato/.test(JSON.stringify(p))), 'a IA leu o preço de outra pessoa');
+  });
+
+  await caso('preço combinado por fora: o 60 grava sem mandar nada, e quem pergunta ouve o combinado, nunca a tabela (DEC-567)', async k => {
+    const LEAD = num('5548984', '550304');
+    const kc = await abrir(LEAD, 'Clínica Combinada Inventada', '2027-02-08T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    const antes = para(LEAD).length;
+    await m.tentar('60 - CRM - Atualizar o CRM', { gatilho: 'Receber o comando', itens: [{ headers: {}, body: { acao: 'preco_combinado', contato_id: String(kc), valor: '250',
+      por: 'unidade', plano: 'gestao', duracao_meses: '12', inclui: 'tudo do plano Gestão Inteligente', condicoes: 'depois dos 7 dias grátis, sem fidelidade, sem multa' } }] });
+    await fila(5);
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.precos_aprovados WHERE contato_id = $1 AND combinado IS NOT NULL', [kc])[0].n === 1, 'o 60 não gravou');
+    exigir(para(LEAD).length === antes, 'o comando mandou mensagem');
+    const kia = falsos.enviados.ia.length;
+    responder({ resposta: 'Pra vocês fica R$ 250 por mês, por unidade, com tudo do Gestão Inteligente', estado: 'lead' });
+    await chega(LEAD, 'Quanto fica?');
+    await fila(6);
+    exigir(/só para este contato[^]*Fica R\$ 250 por mês, por unidade, durante 12 meses/.test(falsos.enviados.ia.slice(kia).map(p => JSON.stringify(p)).join('')), 'a IA não leu o combinado');
+    exigir(para(LEAD).slice(antes).some(x => /R\$ 250 por mês, por unidade/.test(x.texto)), 'o combinado não saiu: ' + JSON.stringify(para(LEAD).slice(antes).map(x => x.texto)));
+    const depois = para(LEAD).length;
+    responder({ resposta: 'Fica R$ 230 por mês', estado: 'lead' });
+    await chega(LEAD, 'E consegue melhorar?');
+    await fila(6);
+    exigir(!para(LEAD).slice(depois).some(x => /230/.test(x.texto)), 'outro valor saiu');
   });
 
   await caso('recesso com data: "agora não" até a data, a pergunta sai, sem IA e sem escalada', async k => {

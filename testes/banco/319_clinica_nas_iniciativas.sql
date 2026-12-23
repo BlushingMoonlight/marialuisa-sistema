@@ -70,6 +70,11 @@ BEGIN
           ASSERT ml.mesma_clinica(a, b) = 'duvida', 'só a busca já dava certeza';
           PERFORM ml.comando_atualizar_crm(jsonb_build_object('acao', 'mesma_empresa', 'negocio', 'rxsync', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = a), 'outra_id', (SELECT pessoa_id FROM ml.contatos WHERE id = b)));
           ASSERT ml.mesma_clinica(a, b) = 'sim', 'a palavra do Jean não tirou a dúvida';
+          -- Uma delas já dita com uma terceira, noutra hora: o comando grava o par, e não só a linha que faltava.
+          UPDATE ml.atividades SET quando = now() - interval '2 days' WHERE pessoa_id = (SELECT pessoa_id FROM ml.contatos WHERE id = a) AND tipo = 'jean_contou';
+          ASSERT ml.mesma_clinica(a, b) = 'duvida', 'duas palavras de horas diferentes valeram pelo par';
+          PERFORM ml.comando_atualizar_crm(jsonb_build_object('acao', 'mesma_empresa', 'negocio', 'rxsync', 'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = b), 'outra_id', (SELECT pessoa_id FROM ml.contatos WHERE id = a)));
+          ASSERT ml.mesma_clinica(a, b) = 'sim', 'o comando repetido não gravou o par';
         END IF;
       END IF;
       FOREACH caso IN ARRAY ARRAY['ficha.iniciada', 'ficha.iniciada 2', 'onboarding.parado', 'mini_teste.concluido 2', 'formulario.enviado 2', 'retorno', 'lembrete'] LOOP
@@ -119,6 +124,31 @@ BEGIN
   END LOOP;
   ASSERT x.acao = 'retida' AND x.motivo LIKE '%outro número, que pode ser da mesma clínica%' AND x.motivo LIKE '%me responda pode', 'a fila: ' || COALESCE(to_jsonb(x)::text, 'nada');
   ASSERT (SELECT estado = 'retida' AND motivo = 'duvida_da_clinica' FROM ml.mensagens WHERE id = m), 'não ficou retida';
+  -- Enquanto ela está retida, o 61 não escreve outra: nem o retorno, nem a vez seguinte da retomada, em nenhuma rodada.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) SELECT a, numero_hmac, 'entrada', 'Queria testar, inventada', 'recebida', now() - interval '6 days' FROM ml.contatos WHERE id = a;
+  UPDATE ml.contatos SET estado = 'lead' WHERE id = a;
+  INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, contato_id, aberta, retorno_base_em) SELECT pessoa_id, 'venda_rxsync', 'lead', a, true, now() - interval '5 days' FROM ml.contatos WHERE id = a
+  ON CONFLICT (pessoa_id, tipo) DO UPDATE SET etapa = 'lead', contato_id = a, aberta = true, retorno_base_em = now() - interval '5 days';
+  SELECT id INTO e FROM ml.relacoes WHERE contato_id = a;
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute', retornos_feitos = 0, retornos_parados = false WHERE id = e;
+  UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute', texto_fixo = NULL WHERE contato_id = a;   -- pelo caminho da IA
+  FOR ordem IN 1..3 LOOP
+    PERFORM ml.pedir_situacoes(); PERFORM pg_temp.responder();
+    ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = e AND f.acao = 'retorno'), 'o 61 escreveu outro retorno com um retido na dúvida';
+    ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(10) f WHERE f.contato_id = a AND f.acao = 'contato'), 'o 61 escreveu outra vez com uma retida na dúvida';
+  END LOOP;
+  ASSERT ml.espera_a_duvida(a) AND NOT ml.espera_a_duvida(b), 'quem espera a dúvida';
+  -- A pessoa escreveu: a retida não segura mais nada.
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) SELECT a, numero_hmac, 'entrada', 'Oi, inventada', 'recebida', now() + interval '1 second' FROM ml.contatos WHERE id = a RETURNING id INTO n;
+  ASSERT NOT ml.espera_a_duvida(a), 'a resposta da pessoa não soltou';
+  DELETE FROM ml.mensagens WHERE id = n;
+  -- Sem a retida (o controle), o retorno e a vez saem: é ela que segura.
+  UPDATE ml.mensagens SET motivo = 'data_velha' WHERE id = m;
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute', retornos_parados = false, aberta = true WHERE id = e;
+  UPDATE ml.contatos SET estado = 'lead' WHERE id = a;
+  PERFORM ml.pedir_situacoes(); PERFORM pg_temp.responder();
+  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = e AND f.acao = 'retorno'), 'o controle: o retorno não sairia de todo jeito';
+  ASSERT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(10) f WHERE f.contato_id = a AND f.acao = 'contato'), 'o controle: a vez não sairia de todo jeito';
   UPDATE ml.mensagens SET liberada_pelo_jean = true, estado = 'na_fila', motivo = NULL WHERE id = m;
   ASSERT NOT ml.duvida_da_clinica(m) AND ml.conferir_situacao(m) = 'ok', 'a solta pelo Jean voltou a prender';
 

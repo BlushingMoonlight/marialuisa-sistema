@@ -69,9 +69,9 @@ BEGIN
   -- As frases do roteiro passam na conferência de saída e de venda.
   ASSERT NOT EXISTS (SELECT 1 FROM ml.roteiros ro, jsonb_each_text(ro.frases_por_momento) e, ml.missoes mi
     WHERE ro.aprovada_em IS NOT NULL AND mi.objetivo = 'Teste 265'
-      AND ((ml.conferir_saida(e.value, mi.id, '{}')->>'ok')::boolean IS NOT TRUE OR ml.conferir_venda(e.value, mi.id) <> '{}')), 'uma frase não passa na saída';
+      AND ((ml.conferir_saida(e.value, mi.id, '{}')->>'ok')::boolean IS NOT TRUE OR ml.conferir_venda(e.value, mi.id, NULL) <> '{}')), 'uma frase não passa na saída';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.missoes mi, unnest(ARRAY[a, b]) t WHERE mi.objetivo = 'Teste 265'
-      AND ((ml.conferir_saida(t, mi.id, '{}')->>'ok')::boolean IS NOT TRUE OR ml.conferir_venda(t, mi.id) <> '{}')), 'a abertura não passa na saída';
+      AND ((ml.conferir_saida(t, mi.id, '{}')->>'ok')::boolean IS NOT TRUE OR ml.conferir_venda(t, mi.id, NULL) <> '{}')), 'a abertura não passa na saída';
 
   -- A fila: o mesmo estado, o mesmo motivo e a conversa segurada como estava; só o texto mudou, metade A e metade B.
   ASSERT NOT EXISTS (SELECT 1 FROM antes x JOIN ml.mensagens m ON m.id = x.id JOIN ml.contatos k ON k.id = x.contato_id

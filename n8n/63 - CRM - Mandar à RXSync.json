@@ -1,0 +1,253 @@
+{
+  "name": "63 - CRM - Mandar à RXSync",
+  "active": true,
+  "nodes": [
+    {
+      "id": "d4afd51c-dd96-549b-a275-ee9ebc77e48e",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 620,
+        "content": "## Mandar ao CRM da RXSync (API da RXSync)\n\nDe minuto em minuto: cada pessoa da RXSync com quem ela fala, o que aconteceu, o próximo passo e o preço combinado vão ao webhook `/webhook/maria/crm` (o 42 de lá), só com as chaves `rxsync.crm` e `rxsync.crm_procurados` ligadas (DEC-580, trava 171).\n\n- a fila é do banco: a `ml.crm_a_enviar` devolve até 20 envios, um por pessoa e em ordem, com o corpo pronto, e já marca a próxima tentativa (1, 2, 4... até 60 minutos);\n- o nome e o telefone vão só no registro da pessoa; o texto da conversa nunca vai, e o número do Jean (`ML_JEAN_WHATSAPP`) também não;\n- a chave da Maria vai no cabeçalho `x-ml-chave`, pela credencial (a mesma do 94);\n- a `ml.crm_resultados` decide pelo código e guarda o retrato que volta: a resposta é dado, nunca ordem, e nenhuma mensagem nasce dela;\n- a falha tenta de novo sozinha; este workflow só para com erro, e o 01 avisa, quando ela continua por mais de meia hora ou o contrato recusa, no máximo uma vez a cada 6 horas, só com contagens.\n\nCom as chaves desligadas, só sai o que apaga na RXSync quem já saiu daqui."
+      }
+    },
+    {
+      "id": "f1a91fd3-5a1e-56b5-a81e-10e51fe4db29",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "927f06d9-92db-5cd2-a6cf-a5c5bb495037",
+      "name": "Ler a fila do CRM",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {
+          "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP ] }}"
+        },
+        "query": "-- O que falta contar ao CRM da RXSync, um por pessoa e em ordem, com o corpo pronto (DEC-580): a lista vazia, com as chaves desligadas.\nSELECT ml.crm_a_enviar(20, $1::text) AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "e5ff59f8-da20-57cb-aa15-7cf862970c3d",
+      "name": "Separar os envios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Um item por envio, com o id e o corpo que o banco montou (DEC-580). Sem envio, a falha que continua para aqui com erro, e o 01 avisa.\nconst s = $input.first().json.s || {};\nconst lista = (Array.isArray(s.envios) ? s.envios : []).filter(a => a && /^[pf][0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');\nif (!lista.length && s.alerta) throw new Error(String(s.alerta));\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo } }));"
+      }
+    },
+    {
+      "id": "8b37a3f4-9ae0-59b6-acf2-09a5e6027eee",
+      "name": "Mandar à RXSync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/maria/crm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Q2sD8W1mz44MKY4O",
+          "name": "Saída para o RXSync (x-ml-chave)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "cb9586b3-cd4b-523e-a82f-aced73a23a48",
+      "name": "Gravar as respostas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1500,
+        200
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP e a resposta de cada um, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só o retrato (DEC-580, trava 171).\nSELECT ml.crm_resultados(NULLIF($1::text, '')::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar os envios').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' && !Array.isArray(r.body) && JSON.stringify(r.body).length <= 4096 ? r.body : null; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: b }; })) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "6c3172ba-b767-5e86-acac-17f92a4d087a",
+      "name": "Conferir as respostas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Só a falha que continua para com erro, e o 01 avisa (DEC-580): o texto é do banco, só com contagens. A rodada que ainda espera uma\n// resposta termina aqui, sem contar como sucesso.\nconst r = $input.first().json.r || {};\nif (r.alerta) throw new Error(String(r.alerta));\nreturn r.bem === true ? [{ json: {} }] : [];"
+      }
+    },
+    {
+      "id": "e4cdd289-1225-5b91-a212-df97507d0913",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1940,
+        200
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(63::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Ler a fila do CRM\",\"Separar os envios\",\"Mandar à RXSync\",\"Gravar as respostas\",\"Conferir as respostas\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler a fila do CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a fila do CRM": {
+      "main": [
+        [
+          {
+            "node": "Separar os envios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os envios": {
+      "main": [
+        [
+          {
+            "node": "Mandar à RXSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar à RXSync": {
+      "main": [
+        [
+          {
+            "node": "Gravar as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar as respostas": {
+      "main": [
+        [
+          {
+            "node": "Conferir as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir as respostas": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

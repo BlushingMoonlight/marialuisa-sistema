@@ -8,10 +8,12 @@
 --      ml.contatos_da_clinica com sim).
 --   2. Na dúvida (a mesma pessoa com dois códigos, ou só a empresa da busca), a mensagem que supõe que falta algo não sai: fica retida,
 --      com o aviso ao Jean e o "pode".
+--      Enquanto uma está retida assim, o 61 não escreve outra ao mesmo contato.
 --   3. O "são a mesma empresa" do Jean fica escrito também quando a busca já as tinha juntado, e tira a dúvida.
 -- Funções recriadas a partir da última versão: concluiu_o_cadastro (sql/279), codigo_na_rxsync (sql/279), situacao_vale (sql/279),
 --   caso_desmentido (sql/282), parar_pela_situacao (sql/279), conferir_situacao (sql/282),
---   aviso_da_retida (sql/310), fila_para_enviar (sql/291), comando_atualizar_crm (sql/177).
+--   aviso_da_retida (sql/310), fila_para_enviar (sql/291), comando_atualizar_crm (sql/315),
+--   retornos_a_fazer (sql/307), retomadas_a_fazer (sql/302).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -224,6 +226,293 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.conferir_situacao(bigint) IS 'Na hora de sair (DEC-530, trava 162): ok, esperar (a pergunta à RXSync, no máximo 15 minutos), desmente (o motivo do caso acabou) ou texto (a mensagem afirma o que a situação não confirma).';
 REVOKE ALL ON FUNCTION ml.conferir_situacao(bigint) FROM PUBLIC;
+
+-- O 61 não escreve outra no lugar da que ficou retida na dúvida: sem isto, a cada meia hora nascia mais uma, retida, com mais um aviso.
+CREATE OR REPLACE FUNCTION ml.espera_a_duvida(p_contato bigint)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- Acaba quando o Jean solta ou dá outra data, quando a pessoa escreve, ou quando a dúvida se resolve ("são a mesma empresa").
+  SELECT EXISTS (SELECT 1 FROM ml.mensagens m
+                 WHERE m.contato_id = p_contato AND m.direcao = 'saida' AND m.estado = 'retida' AND m.motivo = 'duvida_da_clinica'
+                   AND NOT EXISTS (SELECT 1 FROM ml.mensagens e WHERE e.contato_id = p_contato AND e.direcao = 'entrada' AND e.automatica IS NULL AND e.criada_em > m.criada_em))
+     AND EXISTS (SELECT 1 FROM ml.contatos_da_clinica(p_contato) c WHERE c.certeza = 'duvida');
+$fn$;
+COMMENT ON FUNCTION ml.espera_a_duvida(bigint) IS 'Há uma mensagem deste contato retida na dúvida da clínica, à espera do Jean: o 61 não escreve outra (DEC-574, trava 162).';
+REVOKE ALL ON FUNCTION ml.espera_a_duvida(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.retornos_a_fazer(p_limite integer)
+RETURNS TABLE(relacao_id bigint, acao text, contato_id bigint, missao_id bigint)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+DECLARE g ml.estado_geral; v_hoje integer; v_resta integer;
+BEGIN
+  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'retorno_velho'
+  WHERE retorno AND estado = 'na_fila' AND criada_em < now() - interval '20 hours'
+    -- o da missão pausada espera a volta, e o que já espera o "pode" do Jean espera por ele (DEC-560)
+    AND lote_id IS NULL AND NOT EXISTS (SELECT 1 FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+                                        WHERE k.id = ml.mensagens.contato_id AND (mi.estado = 'pausada' OR (mi.estado <> 'encerrada' AND mi.pausada_pela IS NOT NULL)));
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR g.retornos_pausados OR NOT g.numero_no_ar THEN RETURN; END IF;
+  -- A situação da clínica antes do retorno (DEC-530, trava 162).
+  PERFORM ml.pedir_situacoes();
+  PERFORM ml.parar_pela_situacao();
+  v_hoje := (SELECT count(*) FROM ml.mensagens m WHERE m.retorno AND m.parte_de IS NULL AND m.estado IN ('na_fila', 'enviada')
+             AND (m.criada_em AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date);
+  v_resta := LEAST(GREATEST(COALESCE(p_limite, 10), 0), GREATEST(10 - v_hoje, 0));
+  RETURN QUERY
+  WITH c AS (
+    SELECT r.id, k.id AS kid, k.missao_id AS mid, r.etapa, r.ultima_resposta_em,
+           r.retornos_feitos >= ml.retornos_maximos(r.id) AS acabou,
+           ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now()) AS na_janela,
+           -- Quem só pediu a resposta (DEC-312, DEC-327): só o retorno que a pessoa pediu, vencido.
+           (NOT ml.so_responder_na_marca(k.id)
+            OR EXISTS (SELECT 1 FROM ml.retornos_pedidos p WHERE p.id = ml.retorno_pedido_aberto(k.id) AND p.para_em <= now())) AS pode
+    FROM ml.relacoes r
+    JOIN ml.tipos_crm t ON t.chave = r.tipo AND t.retornos
+    JOIN ml.contatos k ON k.id = r.contato_id
+    JOIN ml.missoes mi ON mi.id = k.missao_id
+    -- Na prospecção encerrada (DEC-434, DEC-437), o fim não espera a data de um retorno que não vem mais: vem depois da
+    -- janela de silêncio de sempre, contada da última mensagem (trava 52).
+    WHERE r.aberta AND (r.retorno_em <= now() OR ml.fim_da_prospeccao_encerrada(r.id)) AND NOT r.retornos_parados
+      -- Quem espera o Jean (precisa do Jean, quer fechar) não recebe retorno: o silêncio é dele.
+      AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id
+      AND mi.estado <> 'pausada' AND mi.pausada_pela IS NULL
+      AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+      AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac)
+      -- Só um robô respondeu, neste contato ou em outro da pessoa (DEC-370): nada mais a frio.
+      AND NOT ml.so_robo_na_pessoa(k.id)
+      -- O número numa outra missão aberta: a conversa é a dela, e o retorno espera.
+      AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo AND x.id <> k.id)
+      -- Algo dela ainda na fila: o retorno espera.
+      AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.estado = 'na_fila')
+  )
+  (SELECT c.id, 'fim'::text, c.kid, c.mid FROM c WHERE c.acabou ORDER BY c.id)
+  UNION ALL
+  (SELECT c.id, 'retorno'::text, c.kid, c.mid FROM c WHERE NOT c.acabou AND c.na_janela AND c.pode AND ml.situacao_pronta(c.kid)
+     -- O retido na dúvida da clínica espera o Jean: nenhum outro é escrito no lugar (DEC-574).
+     AND NOT ml.espera_a_duvida(c.kid)
+     -- Os dias sem iniciativa (DEC-521, trava 154): o que venceu espera o próximo dia, com o mesmo limite de 10.
+     AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)
+   ORDER BY ml.ordem_da_etapa(c.etapa) DESC, c.ultima_resposta_em DESC NULLS LAST, c.id
+   LIMIT v_resta);
+END
+$fn$;
+REVOKE ALL ON FUNCTION ml.retornos_a_fazer(integer) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.retomadas_a_fazer(p_limite integer)
+RETURNS TABLE(retomada_id bigint, acao text, contato_id bigint, missao_id bigint, detalhe text)
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+#variable_conflict use_column
+DECLARE g ml.estado_geral; x record; v_txt text; v_fila bigint; v_porque text;
+BEGIN
+  -- A situação da clínica antes de cada vez (DEC-530, trava 162): pergunta, e para o caso que ela desmente.
+  PERFORM ml.pedir_situacoes();
+  PERFORM ml.parar_pela_situacao();
+  PERFORM ml.preparar_os_checkins();
+  -- O que para: quem saiu (o "pare" vale para todas as marcas, trava 1), foi esquecido, respondeu depois do evento (menos
+  -- o check-in, que continua até o 30º dia), tem reunião (a retomada), passou do prazo, ou o touch point desligou.
+  -- A clínica que quer cancelar ou parou de usar e respondeu: o Jean é avisado (a conversa fica na "Ler conversa").
+  FOR x IN
+    WITH u AS (
+  UPDATE ml.retomadas r SET estado = CASE WHEN s.motivo IN ('prazo', 'tres_contatos') THEN 'fim' ELSE 'parada' END, motivo = s.motivo, acabou_em = now()
+  FROM (SELECT r2.id, CASE
+          WHEN k.id IS NULL OR k.estado = 'saiu' OR k.esquecido_em IS NOT NULL OR k.apagado_em IS NOT NULL
+            OR EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
+            OR EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac) THEN 'saiu'
+          WHEN r2.gatilho <> 'cliente.golive'
+            AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = k.id AND m.direcao = 'entrada' AND m.criada_em >= r2.evento_em) THEN 'respondeu'
+          WHEN NOT ml.caso_de_cliente(r2.gatilho)
+            AND EXISTS (SELECT 1 FROM ml.reservas v WHERE v.contato_id = k.id AND (v.estado = 'confirmada' OR (v.estado = 'esperando' AND v.vence_em > now()))) THEN 'reuniao'
+          -- O check-in do 30º dia espera o primeiro horário útil (DEC-545); os outros, o prazo de sempre.
+          WHEN now() > ml.prazo_sem_os_dias_parados(r2.evento_em, ml.prazo_do_caso(r2.gatilho))
+            AND NOT (r2.gatilho = 'cliente.golive' AND r2.passo = 1 AND now() <= COALESCE(ml.prazo_do_checkin(r2.id), '-infinity')) THEN 'prazo'
+          -- A vez que já escreveu o que pode (o <marca>.retomada desligado depois da 1ª) acaba aqui (DEC-276).
+          WHEN r2.passo >= ml.vezes_do_caso(r2.marca, r2.gatilho) THEN 'tres_contatos'
+          WHEN NOT ml.retomada_ligada(r2.marca, r2.gatilho) THEN 'desligada'
+        END AS motivo
+        FROM ml.retomadas r2 LEFT JOIN ml.contatos k ON k.id = r2.contato_id
+        WHERE r2.estado IN ('esperando', 'ativa')) s
+  WHERE r.id = s.id AND s.motivo IS NOT NULL
+      RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe, r.motivo
+    )
+    SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id
+    WHERE (u.motivo = 'respondeu' AND u.gatilho IN ('cliente.cancelamento', 'cliente.parou'))
+       -- A cobrança que não saiu, porque a clínica escreveu antes ou a RXSync não confirmou o atraso (DEC-555).
+       OR (u.motivo IN ('respondeu', 'prazo') AND u.gatilho = 'cobranca.atrasada') ORDER BY u.id
+  LOOP
+    retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+    detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, NULL, CASE WHEN x.gatilho = 'cobranca.atrasada' THEN false END)
+                || CASE WHEN x.motivo = 'respondeu' THEN '{"respondeu": true, "porque": "respondeu"}' ELSE '{"porque": "sem_confirmar"}' END::jsonb)::text;
+    RETURN NEXT;
+  END LOOP;
+  DELETE FROM ml.retomadas WHERE acabou_em < now() - interval '6 months';
+  SELECT * INTO g FROM ml.estado_geral WHERE id;
+  IF g.parado OR NOT g.numero_no_ar THEN RETURN; END IF;
+  -- O contato da missão permanente que esperava a outra conversa do número acabar volta a ficar ativo quando o número
+  -- fica livre (DEC-031): a outra conversa da permanente fica inativa depois de 7 dias sem mensagem (ml.limpar_permanente).
+  UPDATE ml.contatos k SET ativo = true
+  FROM ml.retomadas r, ml.missoes mi
+  WHERE r.contato_id = k.id AND r.estado IN ('esperando', 'ativa') AND mi.id = k.missao_id AND mi.permanente AND NOT k.ativo
+    AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.numero_hmac = k.numero_hmac AND x.ativo AND x.id <> k.id);
+  -- O começo: o aviso ao Jean, na hora (fora da janela também; o contato espera a janela), nos casos que avisam. A vez
+  -- que já foi no aviso do lead novo da mesma pessoa e marca (ou vai, com o lead ainda na fila) não avisa de novo: o
+  -- Jean recebe um aviso por pessoa (DEC-285). A avisada_em fica marcada nos dois casos.
+  FOR x IN
+    WITH c AS (
+      SELECT r.id FROM ml.retomadas r
+      WHERE r.estado = 'esperando' AND r.comeca_em <= now() AND ml.retomada_ligada(r.marca, r.gatilho)
+      ORDER BY r.id FOR UPDATE SKIP LOCKED
+    ), u AS (
+      UPDATE ml.retomadas r SET estado = 'ativa',
+        avisada_em = CASE WHEN r.gatilho IN ('onboarding.parado', 'teste.acabando', 'whatsapp.caiu', 'cliente.golive', 'cobranca.atrasada',
+                                             'ficha.concluida', 'chat.iniciado')
+                          THEN NULL ELSE now() END
+      FROM c WHERE r.id = c.id
+      RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe, r.avisada_em
+    )
+    SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero, k.ativo AS k_ativo
+    FROM u JOIN ml.contatos k ON k.id = u.contato_id WHERE u.avisada_em IS NOT NULL AND NOT ml.vez_no_aviso_do_lead(u.id) ORDER BY u.id
+  LOOP
+    retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+    -- Quantas vezes ela vai escrever (1 só com a entrada; 3 com a retomada), para o aviso dizer o certo (DEC-276).
+    detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, NOT x.k_ativo, NULL)
+                || jsonb_build_object('vezes', ml.vezes_do_caso(x.marca, x.gatilho)))::text;
+    -- O cancelamento e a parada a quem ela não vai escrever (DEC-555): o aviso diz por quê, e o caso acaba logo abaixo.
+    v_porque := ml.pos_venda_decide(x.id);
+    IF v_porque IN ('com_o_jean', 'ja_perguntou') THEN detalhe := (detalhe::jsonb || jsonb_build_object('porque', v_porque))::text; END IF;
+    RETURN NEXT;
+  END LOOP;
+  -- O pós-venda que não deve sair (DEC-555, trava 85): a conversa está com o Jean, já houve a pergunta, a clínica pagou ou a
+  -- situação mudou. O caso acaba; na cobrança, o Jean sabe que ela não saiu.
+  FOR x IN
+    WITH d AS MATERIALIZED (
+      SELECT r.id, ml.pos_venda_decide(r.id) AS v FROM ml.retomadas r
+      WHERE r.estado = 'ativa' AND r.passo = 0 AND r.proximo_em <= now() AND r.gatilho IN ('cliente.cancelamento', 'cliente.parou', 'cobranca.atrasada')
+      ORDER BY r.id FOR UPDATE OF r SKIP LOCKED
+    ), u AS (
+      UPDATE ml.retomadas r SET estado = 'parada', acabou_em = now(),
+        motivo = CASE WHEN d.v IN ('respondeu', 'saiu', 'com_o_jean') THEN d.v ELSE 'resolvido' END
+      FROM d WHERE r.id = d.id AND d.v NOT IN ('vai', 'espera')
+      RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe, d.v
+    )
+    SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id
+    WHERE u.gatilho = 'cobranca.atrasada' AND u.v IN ('com_o_jean', 'respondeu', 'nao_cabe') ORDER BY u.id
+  LOOP
+    retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+    detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, false) || jsonb_build_object('porque', x.v))::text;
+    RETURN NEXT;
+  END LOOP;
+  -- Nos dias sem iniciativa (DEC-521), só a mensagem à clínica espera: o Jean sabe no dia, uma vez por caso, do WhatsApp
+  -- que caiu e não voltou em 1 hora e da mensalidade em aberto. O 97 já tem de ter dito que o caso continua (DEC-439).
+  IF ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+    FOR x IN
+      WITH u AS (
+        UPDATE ml.retomadas r SET detalhe = r.detalhe || '{"avisado_no_dia_parado": true}'
+        FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
+        WHERE k.id = r.contato_id AND r.estado = 'ativa' AND r.passo < ml.vezes_do_caso(r.marca, r.gatilho)
+          AND (r.gatilho = 'cobranca.atrasada' OR (r.gatilho = 'whatsapp.caiu' AND r.evento_em <= now() - interval '1 hour'))
+          AND NOT r.detalhe ? 'avisado_no_dia_parado' AND r.estado_rxsync IS DISTINCT FROM 'esperando'
+          AND ml.retomada_ligada(r.marca, r.gatilho) AND mi.estado = 'em_andamento'
+          AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
+        RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe
+      )
+      SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id ORDER BY u.id
+    LOOP
+      retomada_id := x.id; acao := 'aviso'; contato_id := x.contato_id; missao_id := x.k_missao;
+      detalhe := (ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, NULL) || '{"dia_parado": true}')::text;
+      RETURN NEXT;
+    END LOOP;
+  END IF;
+  -- As vezes: na janela da missão e do contato, com o contato ativo (o número que conversa noutra marca espera), sem nada
+  -- da pessoa na fila nem pausa; a vez conta no momento em que sai daqui. A cobrança vai à fila aqui, sem a IA.
+  FOR x IN
+    WITH c AS (
+      SELECT r.id FROM ml.retomadas r
+        JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
+      WHERE r.estado = 'ativa' AND r.passo < ml.vezes_do_caso(r.marca, r.gatilho) AND r.proximo_em <= now()
+        AND ml.retomada_ligada(r.marca, r.gatilho)
+        -- O chat do site tem a vez dele, de minuto em minuto e fora da janela (ml.chats_a_fazer, o 93, DEC-284).
+        AND r.gatilho <> 'chat.iniciado'
+        -- Os dias sem iniciativa (DEC-521, trava 154): só a primeira vez de quem pediu o contato pelo formulário.
+        AND (NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR (r.gatilho = 'formulario.enviado' AND r.passo = 0))
+        -- O check-in não sai em feriado nacional nem com o WhatsApp da clínica fora do ar (DEC-545); os outros casos, como antes.
+        AND NOT (r.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k.id)))
+        AND k.ativo AND k.pausado_em IS NULL AND mi.estado = 'em_andamento' AND mi.pausada_pela IS NULL
+        AND (r.marca <> 'rxsync' OR ml.situacao_pronta(k.id))
+        -- O pós-venda (DEC-555): só com tudo conferido; a cobrança espera o dia útil e a RXSync confirmar o atraso.
+        AND ml.pos_venda_decide(r.id) = 'vai'
+        -- A que supõe que falta algo não escreve outra vez enquanto a anterior está retida na dúvida da clínica (DEC-574).
+        AND NOT (r.gatilho IN ('ficha.iniciada', 'onboarding.parado', 'mini_teste.concluido', 'formulario.enviado') AND ml.espera_a_duvida(k.id))
+        AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
+        -- Nada da pessoa na fila, em qualquer contato dela na marca (DEC-285).
+        AND NOT ml.numero_tem_fila(k.id)
+        -- Uma vez por pessoa na rodada (o número dentro da marca, DEC-285): a outra fica para a próxima (a primeira põe
+        -- algo na fila). A vez do chat não conta aqui (DEC-285, correção): ela não sai por esta lista, e antes podia
+        -- segurar a vez de outra entrada da pessoa até acabar.
+        AND NOT EXISTS (SELECT 1 FROM ml.retomadas r3 JOIN ml.contatos k3 ON k3.id = r3.contato_id
+                        WHERE k3.numero_hmac = k.numero_hmac AND k3.marca IS NOT DISTINCT FROM k.marca
+                          AND r3.id <> r.id AND r3.estado = 'ativa'
+                          AND r3.proximo_em <= now() AND (r3.proximo_em, r3.id) < (r.proximo_em, r.id)
+                          AND r3.passo < ml.vezes_do_caso(r3.marca, r3.gatilho) AND ml.retomada_ligada(r3.marca, r3.gatilho)
+                          AND r3.gatilho <> 'chat.iniciado'
+                          -- O check-in que espera o feriado passar ou o WhatsApp voltar não segura a vez de outro caso (DEC-545).
+                          AND NOT (r3.gatilho = 'cliente.golive' AND (ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) OR ml.whatsapp_da_clinica_fora(k3.id)))
+                          -- Nem a cobrança que espera a confirmação (DEC-555).
+                          AND ml.pos_venda_decide(r3.id) = 'vai'
+                          -- Nem a que espera a dúvida da clínica (DEC-574).
+                          AND NOT (r3.gatilho IN ('ficha.iniciada', 'onboarding.parado', 'mini_teste.concluido', 'formulario.enviado') AND ml.espera_a_duvida(k3.id)))
+      ORDER BY r.proximo_em, r.id LIMIT GREATEST(COALESCE(p_limite, 5), 0) FOR UPDATE OF r SKIP LOCKED
+    ), u AS (
+      UPDATE ml.retomadas r SET passo = r.passo + 1, ultima_vez_em = now(),
+        estado = CASE WHEN r.passo + 1 >= ml.vezes_do_caso(r.marca, r.gatilho) THEN 'fim' ELSE r.estado END,
+        motivo = CASE WHEN r.passo + 1 >= ml.vezes_do_caso(r.marca, r.gatilho) THEN 'tres_contatos' END,
+        acabou_em = CASE WHEN r.passo + 1 >= ml.vezes_do_caso(r.marca, r.gatilho) THEN now() END,
+        -- A retomada e o onboarding: o 2º no dia útil seguinte; o 3º, o último, no 4º dia depois do evento. O WhatsApp:
+        -- o 2º 1 hora depois. O check-in: o 2º no 30º dia do go-live.
+        proximo_em = CASE WHEN r.gatilho = 'whatsapp.caiu' THEN now() + interval '1 hour'
+                          WHEN r.gatilho = 'cliente.golive' THEN r.evento_em + interval '30 days'
+                          ELSE CASE r.passo + 1 WHEN 1 THEN ml.somar_dias_uteis(now(), 1)
+                                                WHEN 2 THEN GREATEST(ml.somar_dias_uteis(now(), 1), r.evento_em + interval '3 days') END END
+      FROM c WHERE r.id = c.id
+      RETURNING r.id, r.contato_id, r.marca, r.gatilho, r.detalhe, r.passo
+    )
+    SELECT u.*, k.missao_id AS k_missao, k.nome AS k_nome, k.numero AS k_numero FROM u JOIN ml.contatos k ON k.id = u.contato_id ORDER BY u.id
+  LOOP
+    retomada_id := x.id; contato_id := x.contato_id; missao_id := x.k_missao;
+    IF x.gatilho = 'cobranca.atrasada' THEN
+      -- A cobrança: só o texto aprovado, sem a IA (trava 85); sem ele, nada sai e o Jean é avisado.
+      v_txt := ml.texto_da_cobranca(x.marca, x.detalhe, x.k_nome);
+      IF v_txt IS NULL THEN
+        UPDATE ml.retomadas SET estado = 'parada', motivo = 'sem_texto', acabou_em = now() WHERE id = x.id;
+      ELSE
+        v_fila := ml.enfileirar_resposta(x.contato_id, v_txt, 'texto');
+        PERFORM ml.marcar_iniciativa(v_fila, 'cobranca');
+      END IF;
+      -- O Jean já soube no dia parado: de novo, só se a cobrança não saiu (DEC-521).
+      CONTINUE WHEN v_txt IS NOT NULL AND x.detalhe ? 'avisado_no_dia_parado';
+      acao := 'aviso';
+      detalhe := ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, v_txt IS NOT NULL)::text;
+      RETURN NEXT;
+      CONTINUE;
+    END IF;
+    acao := 'contato'; detalhe := NULL;
+    RETURN NEXT;
+    -- O WhatsApp que não voltou depois da 2ª vez: o aviso ao Jean, junto.
+    IF x.gatilho = 'whatsapp.caiu' AND x.passo >= 2 AND NOT x.detalhe ? 'avisado_no_dia_parado' THEN
+      acao := 'aviso';
+      detalhe := ml.detalhe_do_aviso(x.marca, x.gatilho, x.detalhe, x.k_nome, x.k_numero, false, NULL)::text;
+      RETURN NEXT;
+    END IF;
+  END LOOP;
+END
+$fn$;
+REVOKE ALL ON FUNCTION ml.retomadas_a_fazer(integer) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.aviso_da_retida(p_mensagem bigint, p_motivo text)
 RETURNS text
@@ -601,9 +890,9 @@ $fn$;
 REVOKE ALL ON FUNCTION ml.fila_para_enviar(integer, text[]) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.comando_atualizar_crm(p_pedido jsonb)
-RETURNS jsonb
-LANGUAGE plpgsql
-SET search_path = ml, pg_catalog, pg_temp
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 DECLARE
   v_acao   text := lower(btrim(COALESCE(p_pedido->>'acao', '')));
@@ -627,7 +916,7 @@ DECLARE
   -- Acha uma pessoa pelo id que o Jean escolheu ou pelo nome e o final; devolve os ids achados.
 BEGIN
   IF v_acao NOT IN ('etapa', 'proximo_passo', 'nota', 'parar_retornos', 'voltar_retornos', 'pausar_todos', 'voltar_todos',
-                    'mesma_empresa') THEN
+                    'mesma_empresa', 'mudar_retorno') THEN
     RETURN ml.recusar_comando('atualizar_crm', NULL, 'acao_invalida');
   END IF;
 
@@ -697,10 +986,13 @@ BEGIN
     END IF;
     SELECT * INTO v_outra FROM ml.pessoas WHERE id = v_ids[1] FOR UPDATE;
     IF v_pes.empresa_id IS NOT NULL AND v_pes.empresa_id = v_outra.empresa_id THEN
-      -- Já eram, pela busca: agora com a palavra do Jean, que tira a dúvida da ml.mesma_clinica (DEC-574).
+      -- Já eram, pela busca ou por outra palavra: agora com a do Jean sobre estas duas, que tira a dúvida da ml.mesma_clinica (DEC-574). As
+      -- duas linhas vão juntas, na mesma hora: é assim que a palavra vale para o par.
       INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto)
       SELECT u.id, 'jean', 'jean_contou', 'O Jean contou: é a mesma empresa de outra pessoa do CRM' FROM unnest(ARRAY[v_pes.id, v_outra.id]) u(id)
-      WHERE NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.pessoa_id = u.id AND a.quem = 'jean' AND a.texto = 'O Jean contou: é a mesma empresa de outra pessoa do CRM');
+      WHERE NOT EXISTS (SELECT 1 FROM ml.atividades a JOIN ml.atividades b ON b.quando = a.quando
+                        WHERE a.pessoa_id = v_pes.id AND b.pessoa_id = v_outra.id AND a.quem = 'jean' AND b.quem = 'jean'
+                          AND a.texto = 'O Jean contou: é a mesma empresa de outra pessoa do CRM' AND b.texto = a.texto);
       PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
       RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'outra', left(v_outra.nome, 80), 'ja_era', true);
     END IF;
@@ -735,7 +1027,7 @@ BEGIN
   IF v_tipo IS NULL THEN
     v_lista := ARRAY(SELECT r2.tipo FROM ml.relacoes r2 JOIN ml.tipos_crm t ON t.chave = r2.tipo
                      WHERE r2.pessoa_id = v_pes.id AND (t.funil OR v_acao IN ('parar_retornos', 'voltar_retornos', 'proximo_passo')) ORDER BY r2.id);
-    IF cardinality(v_lista) > 1 AND v_acao IN ('parar_retornos', 'voltar_retornos') THEN
+    IF cardinality(v_lista) > 1 AND v_acao IN ('parar_retornos', 'voltar_retornos', 'mudar_retorno') THEN
       v_lista := ARRAY(SELECT r2.tipo FROM ml.relacoes r2 JOIN ml.tipos_crm t ON t.chave = r2.tipo
                        WHERE r2.pessoa_id = v_pes.id AND t.retornos ORDER BY r2.id);
     END IF;
@@ -778,6 +1070,11 @@ BEGIN
   IF NOT FOUND THEN
     PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'sem_relacao');
     RETURN jsonb_build_object('ok', false, 'motivo', 'sem_relacao', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+  END IF;
+
+  -- A data do próximo retorno (DEC-569).
+  IF v_acao = 'mudar_retorno' THEN
+    RETURN ml.marcar_o_retorno(r.id, p_pedido->>'data') || jsonb_build_object('acao', v_acao, 'pessoa', left(v_pes.nome, 80));
   END IF;
 
   -- O próximo passo do Jean (até 120 letras) e, se ele disse, a data.
@@ -835,7 +1132,8 @@ BEGIN
     volta_em = CASE WHEN v_etapa = 'agora_nao' THEN (v_data AT TIME ZONE 'America/Sao_Paulo')::date END,
     -- A etapa dada pelo Jean recomeça a contagem dos retornos a partir de agora (DEC-186: a proposta enviada; o "agora
     -- não" com data, até a volta): reabrir uma relação parada nunca faz um retorno ou o fim sair na hora (trava 53).
-    retorno_base_em = now(), retornos_feitos = 0, ultimo_retorno_em = NULL
+    -- A data que ele tinha marcado para o retorno sai junto (DEC-569): vale a etapa nova.
+    retorno_base_em = now(), retornos_feitos = 0, ultimo_retorno_em = NULL, retorno_marcado_em = NULL, retorno_marcado_no = NULL
   WHERE id = r.id;
   PERFORM ml.ajustar_acompanhamento(r.id);
   INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
@@ -849,5 +1147,5 @@ BEGIN
     'data', CASE WHEN v_etapa IN ('reuniao_marcada', 'agora_nao') THEN to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END);
 END
 $fn$;
-COMMENT ON FUNCTION ml.comando_atualizar_crm(jsonb) IS 'Workflow 60 (DEC-185): o Jean conta e ela anota a etapa, o próximo passo, a reunião, a nota, os retornos parados ou voltando e a mesma empresa. Nunca manda mensagem e nunca cria pessoa; com nenhuma ou várias pessoas, devolve as achadas para ela perguntar qual (trava 53).';
+COMMENT ON FUNCTION ml.comando_atualizar_crm(jsonb) IS 'Workflow 60 (DEC-185): o Jean conta e ela anota a etapa, o próximo passo, a reunião, a nota, os retornos parados ou voltando e a mesma empresa. Nunca manda mensagem e nunca cria pessoa; com nenhuma ou várias pessoas, devolve as achadas para ela perguntar qual (trava 53). A data do próximo retorno: DEC-569.';
 REVOKE ALL ON FUNCTION ml.comando_atualizar_crm(jsonb) FROM PUBLIC;

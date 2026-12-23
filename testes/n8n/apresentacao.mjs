@@ -39,7 +39,7 @@ caso('o 21 põe a resposta pronta inteira no lugar da retida', () => {
   assert.equal(rodar(w21, 'Voltar à resposta', { 'Segurar a saída': mk({ r: { resposta: '', estado: 'respondeu' } }), 'Registrar a retida': mk({ q: { espera: t } }) }, {}).r.resposta, t);
 });
 caso('o 10 confere a mensagem do comando, e o 17 diz o ajuste e a recusa', () => {
-  assert.match(no(w10, 'Criar a missão').parameters.query, /SELECT ml\.criar_missao_pelo_comando\(NULLIF\(\$1::text, ''\)::jsonb, NULLIF\(\$2::text, ''\)::jsonb, \$3\) AS r;$/);
+  assert.match(no(w10, 'Criar a missão').parameters.query, /SELECT ml\.criar_missao_ou_agendar\(NULLIF\(\$1::text, ''\)::jsonb, NULLIF\(\$2::text, ''\)::jsonb, \$3\) AS r;$/);
   const js = no(w17, 'Contar ao Jean').parameters.jsCode;
   assert.match(js, /apresenta_como_ia: /); assert.match(js, /apresentacao_ajustada/);
 });

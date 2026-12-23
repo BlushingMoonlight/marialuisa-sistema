@@ -11,6 +11,8 @@
 --      abertura do nicho não vale.
 --   4. O 91 recusa a versão da RXSync sem um dos 12 momentos.
 -- Função recriada a partir da última versão: api_publicar_conhecimento (321).
+-- Sai de propósito: texto_aprovado_do_momento — os textos vêm da publicação.
+-- Sai de propósito: oferta_direta_texto — os textos vêm da publicação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -50,8 +52,8 @@ REVOKE ALL ON FUNCTION ml.momentos_da_marca(text) FROM PUBLIC;
 DO $do$
 DECLARE m text; v_hoje text; v_novo text; v_ruins text[] := '{}';
 BEGIN
-  -- O banco de teste nasce sem publicação nenhuma; o de verdade sempre tem uma.
-  IF NOT EXISTS (SELECT 1 FROM ml.conhecimento WHERE marca = 'rxsync' AND atual) THEN
+  -- O banco de teste nasce sem publicação e sem ninguém. O de verdade, com contatos e sem a publicação, para aqui: a troca deixaria tudo vazio.
+  IF NOT EXISTS (SELECT 1 FROM ml.conhecimento WHERE marca = 'rxsync' AND atual) AND NOT EXISTS (SELECT 1 FROM ml.contatos) THEN
     RAISE NOTICE 'sem o conhecimento da RXSync: nada a comparar'; RETURN;
   END IF;
   FOREACH m IN ARRAY ml.momentos_da_marca('rxsync') LOOP

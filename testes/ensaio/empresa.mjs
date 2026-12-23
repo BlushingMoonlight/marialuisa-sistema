@@ -242,7 +242,7 @@ function corpoEvolution(numero, texto) {
 }
 const chega = (numero, texto) => m.tentar('20 - Conversas - Receber mensagem', { itens: [{ body: corpoEvolution(numero, texto), headers: {} }] });
 async function fila(minutos = 5) {
-  for (let i = 0; i < minutos; i++) { m.avancar(60e3); await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' }); await m.tentar('75 - Empresa - Avisar os freios', { tipo: 'scheduleTrigger' }); }
+  for (let i = 0; i < minutos; i++) { m.avancar(60e3); await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' }); await m.tentar('75 - Empresa - Avisar os freios', { tipo: 'scheduleTrigger' }); await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' }); }
 }
 const numeroDe = contato => um('SELECT numero FROM ml.contatos WHERE id = $1', [contato]).numero;
 
@@ -385,7 +385,7 @@ async function passar(minutos, { respostas } = {}) {
     const passo = naJanela() ? 1 : Math.min(minutos - feitos, 5 - (d0.getUTCMinutes() % 5) || 5);
     m.avancar(passo * 60e3); feitos += passo;
     const d = brt(); const mi = d.getUTCMinutes(); const h = d.getUTCHours();
-    { await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' }); await m.tentar('75 - Empresa - Avisar os freios', { tipo: 'scheduleTrigger' }); }
+    { await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' }); await m.tentar('75 - Empresa - Avisar os freios', { tipo: 'scheduleTrigger' }); await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' }); }
     if (mi % 15 === 0) { await m.tentar('78 - Empresa - Trabalho do dia', { tipo: 'scheduleTrigger' }); await m.tentar('71 - Empresa - Ler as pesquisas', { tipo: 'scheduleTrigger' }); }
     if (mi % 30 === 0) { await m.tentar('86 - Empresa - Sondar o mercado', { tipo: 'scheduleTrigger' }); await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' }); }
     if (mi === 0) { await m.tentar('76 - Empresa - Diretora', { gatilho: 'De hora em hora' }); await m.tentar('83 - Empresa - Analista', { gatilho: 'De hora em hora' }); await m.tentar('85 - Empresa - Melhorias', { gatilho: 'De hora em hora' }); }

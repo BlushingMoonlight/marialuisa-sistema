@@ -195,7 +195,7 @@ flowchart TD
 - **Só um robô respondeu** (DEC-370): quando a resposta do contato é automática (mensagem de ausência, menu de
   atendimento, robô de outra empresa), o 21 marca o sinal e o banco grava a data no contato; dali em diante, nada mais a
   frio para ele por iniciativa dela: os retornos dela param e o retorno que estava na fila sai. A missão que o Jean
-  criar e o recado dele seguem valendo (DEC-342). A escolha dos retornos confere a marca pela pessoa (o mesmo número ou a mesma ficha do CRM), e a `ml.so_robo_respondeu` deixa outras partes conferirem o sinal.
+  criar e o recado dele seguem valendo (DEC-342). A escolha dos retornos confere a marca pela pessoa (o mesmo número ou a mesma ficha do CRM).
 - **Quando uma pessoa responde depois** (DEC-372), a marca sai de toda a pessoa e os retornos que o robô parou voltam,
   com data nova; o que o Jean parou continua parado. **O robô seguido** (DEC-373): na conversa já aberta, ela responde
   à primeira mensagem automática e, da segunda seguida em diante, a resposta não sai (o recado do Jean sai), até uma
@@ -282,7 +282,7 @@ flowchart TD
   LE --> AC{"Disse o dia e a hora?"}
   AC -->|"sim"| FI[("A ficha de passagem: a dor, o orçamento, quem decide, as objeções, o próximo passo")]
   LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
-  FI --> AF["Aviso ao Jean, sempre na hora: a ficha e o checklist da reunião; ele confirma"]
+  FI --> AF["Um aviso só ao Jean, sempre na hora: o lead, a ficha e a reserva (DEC-575); ele confirma"]
   AC -->|"não"| AV
   IN --> Q
 ```

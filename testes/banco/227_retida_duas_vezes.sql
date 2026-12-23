@@ -35,7 +35,7 @@ BEGIN
   r := ml.registrar_retida(ko, msgo, 'revisora_reteve', '', 'tem sim, 10% hoje', 'nao_fecha', NULL);
   ASSERT r->>'espera' <> '' AND NOT ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'fora da prospecção: ' || r::text;
   -- A assinatura antiga continua.
-  ASSERT ml.registrar_retida(k, NULL, 'revisora_reteve', '', 'x', 'longa')->>'evento' = 'revisora_reteve', 'a de 6 argumentos';
+  ASSERT ml.registrar_retida(k, NULL, 'revisora_reteve', '', 'x', 'longa', NULL)->>'evento' = 'revisora_reteve', 'a de 6 argumentos';
 
   -- 2. O "pode" com o modo: só na retida; o responder pede a informação.
   r := ml.pedir_liberar_contato(esc, '', 'soltar');

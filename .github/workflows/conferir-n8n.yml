@@ -20,10 +20,9 @@ on:
       - 'scripts/hosts_permitidos.json'
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
-      - 'manuais/papeis/**'
-      - 'manuais/projeto.md'
-      - 'manuais/projeto_detalhe.md'
+      - 'manuais/**'
       - 'testes/papeis/**'
+      - 'testes/ensaio/corte.mjs'
       - 'docs/vendas/**'
       - 'scripts/conferir_no_ar.mjs'
       - 'scripts/publicar_n8n.mjs'
@@ -40,6 +39,7 @@ on:
       - 'scripts/lead_negocio.mjs'
       - 'scripts/verificar.mjs'
       - 'scripts/travados.json'
+      - 'scripts/versoes_das_funcoes.mjs'
   workflow_dispatch:
 
 permissions:
@@ -68,10 +68,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      # A função recriada num sql/ novo sai da última versão (DEC-585). A diferença de cada uma contra a de antes fica no resumo desta rodada.
+      - name: Nenhuma correção perdida ao recriar uma função do banco (DEC-585)
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/versoes_das_funcoes.mjs --base "$BASE_SHA"
+      - name: Testar a conferência das versões das funções (DEC-585)
+        run: node testes/n8n/versoes_das_funcoes.mjs
       - name: Cada credencial da RXSync só no caminho e nos workflows dela (DEC-445)
         run: node testes/n8n/credenciais.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
@@ -170,6 +180,8 @@ jobs:
         run: node testes/n8n/saida_negocio.mjs
       - name: Testar o lead.atualizado à RXSync (DEC-396)
         run: node testes/n8n/lead_negocio.mjs
+      - name: O CRM dos leads da RXSync (DEC-580, DEC-581, trava 171)
+        run: node testes/n8n/crm_rxsync.mjs
       - name: Testar a noção de tempo (DEC-139)
         run: node testes/n8n/tempo.mjs
       - name: Testar quem volta (DEC-140)
@@ -282,6 +294,8 @@ jobs:
         run: node testes/n8n/memoria.mjs
       - name: O combinado pelo Jean vale como fato, e a resposta que desdiz espera o pode (DEC-321, DEC-322)
         run: node testes/n8n/combinado.mjs
+      - name: O recado com dia e hora marcados nunca sai na hora por engano (DEC-568)
+        run: node testes/n8n/recado_marcado.mjs
       - name: O número que o Jean passou é uma indicação na conversa, nunca do Google (DEC-501)
         run: node testes/n8n/numero_do_jean.mjs
       - name: Segurar a conversa pelo Projeto na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
@@ -292,6 +306,8 @@ jobs:
         run: node testes/n8n/soltar_quem_saiu.mjs
       - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
         run: node testes/n8n/cache_prefixo.mjs
+      - name: O corte do texto fixo que vai à IA, sem perder regra (DEC-576)
+        run: node testes/n8n/texto_fixo.mjs
       - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
         run: node testes/n8n/ler_o_manual.mjs
       - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)

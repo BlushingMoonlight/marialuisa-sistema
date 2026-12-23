@@ -366,19 +366,6 @@ BEGIN
     ASSERT v = CASE WHEN c = 'viu' THEN '(nada) / (nada)' ELSE 'reescrever:depois_do_recado / (nada)' END, format('22 (%s): duas chamadas, ou nenhuma: %s', c, v);
   END LOOP;
 
-  -- 23. O lead quente, com a resposta à espera da releitura.
-  FOREACH c IN ARRAY ARRAY['nao viu', 'viu', 'falhou'] LOOP
-    n := n + 1; k := pg_temp.novo(n::text); e := pg_temp.fala(k, 'Aceita cartão?', CASE WHEN c = 'viu' THEN 9 ELSE 5 END); i := pg_temp.ia(k, 'Aceita sim', 4.8);
-    UPDATE ml.mensagens SET reler = true, reler_desde = i, sai_depois_de = now() - interval '1 minute' WHERE id = i;
-    o := pg_temp.recado(k, 'Fica 200 reais', 4);
-    ASSERT pg_temp.consulta(k) = '(nada)' AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = i), format('23 (%s): a releitura não esperou o recado', c);
-    IF c = 'falhou' THEN UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o; ELSE PERFORM pg_temp.saiu(o); END IF;
-    v := pg_temp.consulta(k) || ' / ' || pg_temp.consulta(k);
-    ASSERT v = CASE WHEN c = 'nao viu' THEN 'reescrever:depois_do_recado / (nada)' ELSE '(nada) / (nada)' END, format('23 (%s): %s', c, v);
-    -- A que valia segue para sair; a que o Jean respondeu, ou que foi trocada, não.
-    ASSERT (SELECT estado = 'na_fila' AND NOT reler FROM ml.mensagens WHERE id = i) = (c = 'falhou'), format('23 (%s): a resposta velha ficou no estado errado', c);
-  END LOOP;
-
   -- 24. A proteção de fundo: duas execuções do 21 para a mesma mensagem gravam uma resposta só; a trocada, os balões, o texto aprovado e a
   -- mensagem nova não contam, e o "libera" passa.
   k := pg_temp.novo('190'); e := pg_temp.fala(k, 'Aceita cartão?', 5);

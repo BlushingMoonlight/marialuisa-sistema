@@ -152,6 +152,26 @@ BEGIN
   k := pg_temp.pessoa('e', 'Eva Inventada'); PERFORM pg_temp.minuto(k); PERFORM pg_temp.passa(k, '1 day');
   UPDATE ml.relacoes SET volta_em = current_date + 20 WHERE contato_id = k;
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada resolvido', 'a data combinada não parou';
+  -- A data que o Jean marcou (DEC-569) vale igual: o que esperava a vez para, o que já estava na fila sai dela, nada abre antes dela, e o
+  -- retorno do CRM fica na data dele.
+  k := pg_temp.pessoa('w', 'Mila Inventada'); PERFORM pg_temp.minuto(k);
+  SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
+  ASSERT pg_temp.aberta(k) = 'link_1_dia' AND (ml.marcar_o_retorno(rel, (current_date + 14)::text)->>'ok')::boolean, 'a data do Jean não foi aceita';
+  v_em := (SELECT retorno_em FROM ml.relacoes WHERE id = rel);
+  ASSERT v_em > now() + interval '12 days' AND ml.para_o_retorno_fixo(k, 'link_1_dia') = 'resolvido' AND ml.para_o_retorno_fixo(k, 'conta_3_dia') = 'resolvido', 'a data do Jean não conta como combinada';
+  UPDATE ml.retomadas SET texto_fixo_em = now() - interval '1 minute' WHERE contato_id = k;
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada resolvido', 'o retorno aprovado saiu antes da data do Jean: ' || pg_temp.fim(k);
+  PERFORM pg_temp.link(k); PERFORM pg_temp.minuto(k);
+  ASSERT pg_temp.aberta(k) = '' AND (SELECT retorno_em = v_em FROM ml.relacoes WHERE id = rel), 'o link novo abriu, ou a data do Jean mudou';
+  k := pg_temp.pessoa('x', 'Nino Inventado'); PERFORM pg_temp.minuto(k); SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
+  UPDATE ml.retomadas SET texto_fixo_em = now() - interval '1 minute' WHERE contato_id = k; PERFORM ml.textos_fixos_a_enfileirar();
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), 'o 1º texto não foi à fila';
+  UPDATE ml.mensagens SET enviando_em = now() WHERE contato_id = k AND estado = 'na_fila';
+  ASSERT ml.marcar_o_retorno(rel, (current_date + 14)::text)->>'motivo' = 'ja_saindo', 'mudou o que já está saindo';
+  UPDATE ml.mensagens SET enviando_em = NULL WHERE contato_id = k AND estado = 'na_fila';
+  v := ml.marcar_o_retorno(rel, (current_date + 14)::text)::text;
+  ASSERT (v::jsonb->>'ok')::boolean AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila'), 'o texto da fila ficou: ' || v;
+  ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = '', 'o seguinte abriu antes da data do Jean';
   k := pg_temp.pessoa('f', 'Fabi Inventada'); PERFORM pg_temp.minuto(k);
   UPDATE ml.contatos SET estado = 'sem_interesse' WHERE id = k; PERFORM pg_temp.passa(k, '1 day');
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'parada sem_interesse', 'o não não parou: ' || pg_temp.fim(k);

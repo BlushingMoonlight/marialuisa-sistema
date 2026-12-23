@@ -6,9 +6,9 @@ constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR
 o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
 (seções 2 a 7). As travas são as 71 a 88, a 91 e a 92 de [`travas.md`](../travas.md).
 
-**O estado em 04/12/2026:** tudo isto está decidido e é construído pela ordem da seção 10 do plano, uma parte por PR,
-cada uma **desligada** até o Jean ligar o touch point dela (seção 1.3). As regras (o passo 2, DEC-255) entraram;
-nenhum fluxo daqui manda mensagem ainda. A coluna "Entra no PR" de cada parte diz onde ela é construída.
+**O estado:** os fluxos daqui estão construídos, uma parte por PR, e cada um só age com o touch point dele ligado pelo Jean (seção 1.3). O que está ligado
+agora sai da tabela de touch points (a "Ler estado" ou o "ver" do 81), e não deste texto (DEC-588). A coluna "Entra no PR" de cada parte diz onde ela
+foi construída.
 
 ## 1. O desenho
 
@@ -78,47 +78,73 @@ Os controles do Jean: ligar, desligar e mudar a direção. Uma tabela só no ban
 fixo, empresa, papel, estado, quem mudou e quando. **Cada função nova nasce como um touch point desligado**, e o n8n
 confere o estado antes de cada envio daquela função (trava 87).
 
-| Nome fixo | Empresa | O que liga | Começa |
-| --- | --- | --- | --- |
-| `geral.parar_tudo` | todas | o "parar tudo" de hoje | como está |
-| `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 3.9) | construído e desligado; o Jean liga quando precisar trocar (DEC-307) |
-| `geral.resumo_dia` · `geral.resumo_semana` | todas | os resumos (seção 3.10) | ligados pelo Jean em 06/12 (DEC-262) |
-| `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13, DEC-382) | ligado em 11/12 (DEC-294, DEC-382) |
-| `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | ligado em produção (DEC-259, DEC-309) |
-| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | ligado pelo Jean em 06/12 (DEC-298): o 84 entra como o `ml_painel` |
-| `geral.painel_whatsapp` | todas | o resumo do painel pelo WhatsApp do Jean, em números, só a ele ([`painel-whatsapp.md`](painel-whatsapp.md)) | construído e desligado (DEC-499, `sql/250`); liga pelo Jean, com o "pode" |
-| `geral.respostas_oficiais` | RXSync e AVX | o PR automático das respostas "pra todos" no `maria/conhecimento.md` do negócio (seção 3.4) | desligado e não construído (DEC-507, `sql/256`): o 99 espera o token (trava 79); o PR que liga a credencial marca o construído |
-| `geral.lead_novo` | todas | o aviso ao Jean de cada lead novo, de qualquer entrada, na hora (seção 1.4) | sempre ligado: não se desliga (DEC-272, trava 91) |
-| `jean.secretaria` · `jean.orcamento` · `jean.lembretes` | pessoal | o papel 1, como hoje | como está |
-| `rxsync.ficha` · `rxsync.mini_teste` · `rxsync.demonstracao` · `rxsync.chat` | RXSync | as entradas do site | a ficha, o mini teste e a demonstração ligados pelo PR 12 (`sql/093`, DEC-283); o chat ligado pelo Jean em 06/12 (`sql/094`, DEC-284) |
-| `rxsync.retomada` | RXSync | a retomada de quem parou no meio: a 2ª e a 3ª vez de cada entrada (DEC-276) | ligado pelo PR 12 (DEC-283) |
-| `rxsync.onboarding` · `rxsync.teste_acabando` · `rxsync.whatsapp_caiu` | RXSync | o acompanhamento das clínicas (seção 3.7) | ligados pelo Jean em 11/12 (DEC-266) |
-| `rxsync.checkin` · `rxsync.indicacao` | RXSync | o check-in do 3º e do 30º dia; o lembrete de indicação no do 30º dia, o único papel dela nas indicações (seção 3.14, DEC-397) | o check-in ligado pelo Jean em 11/12 (DEC-266); o lembrete, construído e desligado (`sql/292`, DEC-543), com os fatos do conhecimento da RXSync (DEC-503); liga pelo Jean, com o "pode" |
-| `rxsync.retencao` · `rxsync.cobranca` | RXSync | quem quer cancelar ou parou; a cobrança atrasada | construído e desligado (DEC-266, DEC-555) |
-| `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | ligado pelo Jean em 11/12 (DEC-396) |
-| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa com um contato da RXSync (seções 3.22 e 3.31, DEC-439, DEC-530) | ligado pelo Jean, com o "pode" |
-| `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30, DEC-531) | construído e desligado (`sql/280`); liga pelo Jean, com o "pode" |
-| `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.32, DEC-532) | construído e desligado (`sql/281`); liga pelo Jean, com o "pode" |
-| `rxsync.retornos_fixos` | RXSync | os retornos aprovados pelo Jean, em 1, 3 e 7 dias, a quem recebeu o link do teste ou não conectou o WhatsApp (seção 3.33, DEC-533) | construído e desligado (`sql/282`); liga pelo Jean, com o "pode" |
+<!-- funcoes: gerado por scripts/funcoes.mjs -->
+Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "touch points" no WhatsApp ou no Projeto.
 
-| `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10, DEC-534) | construído e desligado (`sql/283`); liga pelo Jean, com o "pode" |
-| `rxsync.como_chegou` · `avx.como_chegou` | RXSync e AVX | perguntar como a pessoa chegou até a gente e gravar só a chave (seção 3.23, DEC-453) | construídos e desligados (DEC-454, DEC-455, DEC-475; `sql/215`, `sql/216`, `sql/233`): a base no banco e no 21, o resumo, o CRM, o "sem perguntar", o tom no manual e a visão da consulta livre; as Políticas da RXSync e da AVX já dizem a pergunta; a chave na Central da RXSync vem depois de ligar (DEC-453) |
-| `rxsync.prospeccao` | RXSync | a frente do papel 4 (o "bora trabalhar" de hoje) | como está |
-| `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | ligado pelo Jean em 09/12 (DEC-331) |
-| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | construído e desligado (DEC-529): falta vaga de webhook no plano do Resend; enquanto isso, o Jean recebe um aviso na Central, pelo workflow 41 da RXSync, e a resposta se lê no Resend |
-| `avx.ficha` | AVX | a resposta à ficha, no tom de concierge, uma vez | ligado pelo Jean em 06/12 (DEC-267); com a ficha direto, também os dois horários de reunião (DEC-331) |
-| `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu (DEC-331): desligado e fora do ar |
-| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | construído e desligado (DEC-267) |
-| `avx.prospeccao` | AVX | a prospecção da AVX: a missão e a frente do papel 4, só empresas, só nos nichos da AVX e nas cidades do Jean ([prospeccao-avx.md](prospeccao-avx.md)) | desligado: o "criar missão" recusa a prospecção da AVX sem ele (`avx_prospeccao_desligada`) e fora dos nichos dela (`nicho_fora_da_avx`), DEC-462, trava 140; o construído e a cerca são da parte 1 da construção |
-| `rxsync.aviso_ia` · `avx.aviso_ia` | RXSync e AVX | o aviso de IA na primeira mensagem de prospecção | saiu (DEC-347): desligado e não construído; a primeira mensagem não cita a IA, e a medição e a comparação saíram |
-| `<marca>.conhecimento` | cada uma | usar o arquivo oficial publicado | construído e desligado (DEC-258): liga depois do arquivo publicado |
-| `<marca>.mensagem_pedido` | cada uma | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | construído e desligado (DEC-274) |
-| `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
-| `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
+| Nome fixo | Empresa | O que liga | Estado | Notas |
+| --- | --- | --- | --- | --- |
+| `geral.parar_tudo` | todas | o "parar tudo" | pelo comando próprio | "para tudo" |
+| `geral.lead_novo` | todas | o aviso de cada lead novo, de qualquer entrada, na hora (seção 1.4) | **ligada** desde 05/12 | sempre ligado, não se desliga (DEC-272, trava 91) |
+| `geral.avisos_de_negocio` | todas | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico (seções 3.4 e 3.5) | **ligada** desde 06/12 | DEC-259, DEC-309 |
+| `geral.resumo_dia` | todas | o resumo do dia (seção 3.10) | **ligada** desde 13/12 | DEC-262, DEC-522 |
+| `geral.resumo_semana` | todas | o resumo da semana, na sexta (seção 3.10) | desligada | DEC-262 |
+| `geral.melhorias` | todas | os pedidos de melhoria dela, só como Issue ou comentário (seção 3.13) | **ligada** desde 11/12 | DEC-294, DEC-382 |
+| `geral.painel` | todas | o painel de TV (seção 3.12, [`painel.md`](painel.md)) | **ligada** desde 06/12 | DEC-298 |
+| `geral.painel_whatsapp` | todas | o resumo do painel pelo WhatsApp do Jean ("painel", "como tá a empresa"), em números, só a ele ([`painel-whatsapp.md`](painel-whatsapp.md)) | **ligada** desde 19/12 | DEC-499 |
+| `geral.consulta_livre` | todas | a pergunta livre sobre os dados dela, só leitura ([`conversa.md`](conversa.md)) | **ligada** desde 16/12 | DEC-404 |
+| `geral.mesma_pessoa` | todas | a sugestão ao Jean quando a mesma pessoa escreve de outro número ([`crm.md`](crm.md), seção 11) | **ligada** desde 16/12 | DEC-448, DEC-450 |
+| `geral.ordens_diretas` | todas | as ordens que saem sem o "pode" ([`conversa.md`](conversa.md)) | desligada | o Jean decidiu não ligar (DEC-411, DEC-415) |
+| `geral.trocar_numero` | todas | a troca do número: o número novo na instância de sempre (seção 3.9) | desligada | liga só quando precisar trocar (DEC-307) |
+| `geral.respostas_oficiais` | RXSync e AVX | o PR automático das respostas "pra todos" no arquivo oficial do negócio (seção 3.4) | não construída | não construído: o 99 espera o token (DEC-507, trava 79) |
+| `jean.secretaria` | pessoal | a secretária | pelo comando próprio | "liga a secretária" |
+| `jean.orcamento` | pessoal | os orçamentos | pelo comando próprio | cada missão de orçamento |
+| `jean.lembretes` | pessoal | os lembretes | pelo comando próprio | "me lembra..." |
+| `jean.tudo` | pessoal | parar ou soltar tudo do papel 1, sem mexer nos outros | **ligada** desde 04/12 | desligado, segura tudo o que sai no papel 1, menos a ordem do Jean (DEC-308) |
+| `rxsync.tudo` | RXSync | parar ou soltar tudo da RXSync, sem mexer no resto | **ligada** desde 04/12 | DEC-256 |
+| `rxsync.ficha` | RXSync | a entrada de quem começa o cadastro no site | **ligada** desde 05/12 | DEC-283 |
+| `rxsync.mini_teste` | RXSync | a entrada de quem faz o mini teste | **ligada** desde 05/12 | DEC-283 |
+| `rxsync.demonstracao` | RXSync | a entrada de quem pede a demonstração | **ligada** desde 05/12 | DEC-283 |
+| `rxsync.chat` | RXSync | o chat do site | **ligada** desde 06/12 | DEC-284 |
+| `rxsync.retomada` | RXSync | a 2ª e a 3ª vez de quem parou no meio | **ligada** desde 05/12 | DEC-276, DEC-283 |
+| `rxsync.textos_fixos` | RXSync | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA (seção 3.30) | **ligada** desde 22/12 | DEC-531 |
+| `rxsync.teste_abertura` | RXSync | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado (seção 3.32) | **ligada** desde 22/12 | DEC-532 |
+| `rxsync.retornos_fixos` | RXSync | os retornos aprovados pelo Jean, em 1, 3 e 7 dias, a quem recebeu o link do teste ou não conectou o WhatsApp (seção 3.33) | **ligada** desde 22/12 | DEC-533 |
+| `rxsync.onboarding` | RXSync | o acompanhamento de quem parou na configuração (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
+| `rxsync.teste_acabando` | RXSync | a mensagem de quando o teste está acabando (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
+| `rxsync.whatsapp_caiu` | RXSync | a ajuda a quem ficou com o WhatsApp da clínica fora do ar (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
+| `rxsync.checkin` | RXSync | o check-in do 3º e do 30º dia (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
+| `rxsync.indicacao` | RXSync | o lembrete do programa de indicação, na resposta ao check-in do 30º dia (seção 3.14) | **ligada** desde 22/12 | DEC-503, DEC-543 |
+| `rxsync.retencao` | RXSync | a pergunta a quem quer cancelar ou parou de usar | desligada | DEC-266, DEC-555 |
+| `rxsync.cobranca` | RXSync | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | precisa também do `rxsync.estado` (DEC-266, DEC-555) |
+| `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | **ligada** desde 11/12 | DEC-396 |
+| `rxsync.crm` | RXSync | contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá ([`crm.md`](crm.md), seção 12) | desligada | precisa do servidor do CRM ligado na RXSync (DEC-580) |
+| `rxsync.crm_procurados` | RXSync | o mesmo com quem ela procurou ([`crm.md`](crm.md), seção 12) | desligada | só com o `rxsync.crm` ligado e a Política nova da RXSync no ar (DEC-580) |
+| `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31) | **ligada** desde 16/12 | DEC-439, DEC-530 |
+| `rxsync.funil` | RXSync | contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10) | **ligada** desde 22/12 | DEC-534 |
+| `rxsync.como_chegou` | RXSync | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
+| `rxsync.conhecimento` | RXSync | usar o arquivo oficial publicado | **ligada** desde 13/12 | DEC-258 |
+| `rxsync.mensagem_pedido` | RXSync | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | desligada | DEC-274 |
+| `rxsync.saida` | RXSync | avisar a RXSync de que a pessoa saiu, no "pare" e no "esquecer" (seção 3.16) | **ligada** desde 06/12 | DEC-279, DEC-298 |
+| `rxsync.prospeccao` | RXSync | a frente do papel 4 | pelo comando próprio | "bora trabalhar" |
+| `rxsync.aviso_ia` | RXSync | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
+| `avx.tudo` | AVX | parar ou soltar tudo da AVX, sem mexer no resto | **ligada** desde 04/12 | DEC-256 |
+| `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | **ligada** desde 09/12 | DEC-331 |
+| `avx.ficha` | AVX | a resposta à ficha do site, no tom de concierge, uma vez, com os dois horários de reunião | **ligada** desde 06/12 | DEC-267, DEC-331 |
+| `avx.chat_site` | AVX | a Maria conversando no site da AVX ([`chat-site-avx.md`](chat-site-avx.md)) | desligada | liga depois do `avx.conhecimento` e do endereço no site (DEC-541) |
+| `avx.mordomo_demo` | AVX | o mordomo da demonstração do app no site ([`chat-site-avx.md`](chat-site-avx.md)) | desligada | liga depois do `avx.conhecimento` e do endereço no site (DEC-541) |
+| `avx.conhecimento` | AVX | usar o arquivo oficial publicado | desligada | DEC-258 |
+| `avx.como_chegou` | AVX | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
+| `avx.prospeccao` | AVX | a prospecção da AVX: só empresas, só nos nichos dela e nas cidades do Jean ([`prospeccao-avx.md`](prospeccao-avx.md)) | **ligada** desde 17/12 | sem ele, o "criar missão" e o "bora trabalhar" recusam a AVX (DEC-462, trava 140) |
+| `avx.email` | AVX | o aviso ao Jean do e-mail que chega nas caixas da AVX (o workflow 33, seção 3.28) | desligada | falta vaga de webhook no Resend; enquanto isso, o aviso chega na Central da RXSync (DEC-529) |
+| `avx.orcamento_fornecedores` | AVX | o pedido de orçamento a fornecedores (seção 3.8) | desligada | DEC-267 |
+| `avx.mensagem_pedido` | AVX | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | desligada | DEC-274 |
+| `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu, não liga | DEC-331 |
+| `avx.saida` | AVX | avisar a AVX de que a pessoa saiu | saiu, não liga | DEC-331, DEC-337 |
+| `avx.aviso_ia` | AVX | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
+<!-- funcoes: fim -->
 
-O `avx.retomada` e o `avx.saida` saíram (DEC-331, DEC-337): não estão a construir e não
-ligam (o 81 recusa o que não está construído). O painel do 81 e a "Ler estado" ainda os mostram como "a construir": o "saiu" do painel (DEC-368) vale só quando o texto do touch point começa por "saiu", e o
-texto destes dois (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
+O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia` e o `avx.aviso_ia` saíram de vez (DEC-331, DEC-337, DEC-347): não ligam (o 81 recusa) e, desde a
+DEC-586, não aparecem na lista do 81 nem na "Ler estado". A linha de cada um fica no banco, por causa do registro.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
@@ -177,7 +203,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | --- | --- | --- |
 | Lead novo | `lead_novo` | na hora |
 | Quem pediu contato no chat do site da AVX, e o e-mail que chega nas caixas da AVX (seção 3.28) | `chat_site_pedido`, `email_avx` | na hora; os e-mails com cara de golpe, propaganda ou automático, juntos, uma vez por dia |
-| Quem disse sim, quer fechar ou quer reunião | `lead`, `quer_fechar`, `reuniao`, `ficha_de_passagem`, `ficha_secretaria`, `orcamento_pedido` | na hora |
+| Quem disse sim, quer fechar ou quer reunião | `lead`, `quer_fechar`, `reuniao`, `ficha_de_passagem`, `ficha_secretaria`, `orcamento_pedido` | na hora; o lead, a ficha e a reserva da mesma resposta, num aviso só (DEC-575) |
 | Pergunta de pessoa real sem resposta | `pergunta_ao_jean`, `precisa_do_jean`, `revisora_reteve`, `saida_retida`, `mensagem_depois_do_parecer`, `voltou_a_escrever`, `mensagem_de_fora`, `depois_da_missao`, `teto_de_respostas`, `recado`, `recado_urgente` | na hora |
 | Resposta retida | `resposta_retida` | na hora; no resumo quando o texto pronto ou a frase do roteiro já saiu no lugar, ou quando só um robô escreveu |
 | Preço ou exceção, dados pessoais, resposta hostil, risco de bloqueio | `escalada`, `contato_pausado` | na hora; no resumo a exceção que nasceu só de resposta automática |
@@ -224,6 +250,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | A falha técnica que não se resolveu sozinha em 6 horas | `falha_continua` | 01 | `falha_voltou` |
 | A falha do próprio 30 | direto do 01 | 01, sem o 30 | não tem |
 | A agenda que ela não lê há 6 horas | `agenda_sem_ler` | 09 | `agenda_voltou`, do 01, das 7h às 21h |
+| O texto aprovado que falta no que a RXSync publicou, com a função dele ligada (DEC-579) | `textos_faltando`, com a quantidade | 01, de hora em hora | `textos_voltaram`, com os 12 lá |
 | O parecer que não saiu | `parecer_nao_saiu` | 40 | uma vez só |
 | Comandos demais numa hora, avisos da "Proteger" sem chegar | `comandos_demais`, `protecao_sem_aviso` | 01 | uma vez cada |
 | A frente que parou porque o número caiu | `freio` | 75 | o resumo do dia diz quando ela voltou |
@@ -389,8 +416,9 @@ flowchart TD
 | Os resumos | 8, concluído (DEC-262) | `geral.resumo_dia`, `geral.resumo_semana` |
 | As fichas, o mini teste, o chat e o Chatwoot que sai (do lado dos sites) | 9 a 16 | `rxsync.*`, `avx.ficha` |
 | As clínicas do RXSync e a AVX depois da ficha | 17 e 17b | um por vez |
-| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | construído e desligado até o "pode" do Jean (DEC-503, DEC-543) | `rxsync.indicacao` |
+| O programa de indicação do RXSync: dela, só o lembrete no check-in do 30º dia (DEC-397) | construído (DEC-503, DEC-543) | `rxsync.indicacao` |
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
+| O CRM dos leads na Central da RXSync ([`crm.md`](crm.md), seção 12) | concluído (DEC-580, DEC-581, `sql/324`, `sql/325`, o 63 e o 64) | `rxsync.crm` e `rxsync.crm_procurados` |
 | O painel da TV | 18 (o fluxo e o protótipo, DEC-281, DEC-286 e DEC-288) | `geral.painel` |
 | As melhorias que ela pede (a rodada diária saiu, DEC-382 e DEC-394) | 19 a 21 | `geral.melhorias` |
 
@@ -551,7 +579,7 @@ ligado.
 O chat do site vira uma entrada curta: a dúvida, o nome e o WhatsApp. Não há caixa de consentimento: quem escreve pede
 a resposta, e a base legal é o pedido do titular (LGPD, art. 7º, V; DEC-312). A resposta vem da Maria, no WhatsApp. Na
 AVX, não há chat por enquanto (DEC-247); o chat da Maria dentro do site da AVX é o fluxo de
-[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456), a construir, desligado.
+[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456) e construído.
 
 ```mermaid
 flowchart TD
@@ -580,7 +608,7 @@ sei").
 
 Quem escreve fora do horário recebe a resposta na hora, porque foi a pessoa que chamou: o `chat.iniciado` vale como
 pedido da pessoa, com a hora gravada (a `chamada_em` da resposta), e a trava 2 tem essa exceção (DEC-284). Do lado da
-Maria (`sql/094`, construído e desligado até o Jean ligar o `rxsync.chat`):
+Maria (`sql/094`, com o `rxsync.chat`):
 
 - o pedido do titular (DEC-312, trava 95, `sql/111`): o `chat.iniciado` traz `base_legal: "pedido_do_titular"` e a
   versão do texto; a origem e o contato novo guardam "pedido do titular (art. 7º, V)", sem contar como consentimento. O
@@ -1304,6 +1332,8 @@ flowchart TD
   X --> S
 ```
 
+- No dia sem nada a mandar, o 85 só anota que rodou bem. Guardar o número da Issue criada tenta 3 vezes: sem ele, a mesma Issue sairia de novo no
+  dia seguinte (DEC-571).
 - O token só lê e escreve Issues e PRs deste repositório (Contents sem acesso): não envia código nem dá Merge. Ele
   poderia fechar ou editar um PR; quem impede é o `regras_n8n.mjs`, que só deixa o 85 chamar os endereços fixos das
   Issues, com GET e POST, e só nesses nós com o token.
@@ -1311,7 +1341,7 @@ flowchart TD
   descartada, e ela pergunta de novo amanhã.
 - Um PR por vez: enquanto a pergunta de um espera, o próximo espera a hora seguinte; uma ordem do Jean que espera o
   "pode" nunca é descartada pela pergunta.
-- O `geral.melhorias` está construído e desligado; liga com "liga geral.melhorias" no WhatsApp (com o "pode") ou pelo
+- O `geral.melhorias` liga com "liga geral.melhorias" no WhatsApp (com o "pode") ou pelo
   Projeto.
 
 **Como ficou no PR 21 (DEC-299).** A rodada é uma tarefa agendada do Claude Code, uma vez por dia, e tudo o que limita
@@ -1436,7 +1466,8 @@ mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 2
 
 Quando a pessoa diz "pare" (o bloqueio, para sempre) ou o Jean manda esquecê-la (o comando 54), ela avisa o negócio de
 onde a pessoa veio, para ele parar de pedir mensagens a ela. Vai só a quem conhece a pessoa: o contato daquela marca
-com o código do negócio (`ref_externa`). O contato da prospecção, sem código, não gera nada. O `pessoa.esquecer` que
+com o código do negócio (`ref_externa`). O contato da prospecção, sem código, só gera o aviso se já estiver no CRM da RXSync, pelo
+código LEAD- (DEC-580). O `pessoa.esquecer` que
 vem do próprio negócio não volta a ele e tira da fila o aviso que ainda ia para ele (o "pare" com o webhook dele fora
 do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o aviso não sai.
 
@@ -1568,6 +1599,8 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 |---|---|---|---|---|
 | O combinado | o contato | até 10 textos, com a data | `ml.mensagens` dos lotes de recado liberados e da primeira mensagem e da rodada nova aprovadas pelo Jean, e as orientações dele (`ml.escaladas`), 60 dias (`ml.combinados_com_o_contato`) | nada |
 | O preço aprovado (DEC-523, trava 42) | a mensagem do Jean que saiu, com um valor fora da tabela da RXSync | o bloco "O preço que o Jean aprovou só para este contato": o valor, o que inclui e até quando, ou que há um prazo a confirmar com a equipe | `ml.precos_aprovados` e as mensagens do mesmo recado; o mesmo número na mesma marca, nunca outro | `ml.precos_aprovados` (o gatilho `preco_aprovado`), sem copiar o texto; o vencido sai do combinado e da conferência |
+| O preço combinado fora do WhatsApp (DEC-567, trava 42) | o comando 60, pelo Projeto, com a aprovação do Jean | o mesmo bloco, com o texto montado pelo servidor; nenhuma mensagem | `ml.precos_aprovados`; o mesmo número e os outros da mesma clínica, só com certeza | `ml.precos_aprovados`, a linha do tempo e o registro do comando (o [`crm.md`](crm.md), seção 6) |
+| O preço de tabela (DEC-573, trava 42) | a mensagem dela com um valor da RXSync | passa só o que a RXSync publicou e o que o Jean aprovou; sem publicação, a mensagem fica retida e o Jean é chamado | `ml.conhecimento`, pela `ml.precos_publicados` (com o total das 12 parcelas); nenhum valor escrito no código | nada |
 | A Revisora | a resposta e o combinado | o veredito, sem reprovar o que repete o combinado; a reescrita, com a regra de nunca desdizer | o combinado (`ml.combinados_com_o_contato`, no 24) | o veredito, como sempre |
 | O pedido | o combinado | o bloco "O que já foi dito a este contato por ordem do Jean", a regra e o sinal `desdiz` | — | nada |
 | A resposta que espera | a resposta na fila (do 21, ou de qualquer origem, pela fila do 22), a frase (`ml.desmente`) e o sinal `desdiz`; a reescrita e a primeira depois do recado do Jean seguem sozinhas (DEC-345) | o aviso `correcao`, com o número do lote | a fila e as mensagens do contato | o lote de recado não liberado e a `ml.correcoes` (com o motivo); a correção anterior que esperava é recusada |
@@ -1587,7 +1620,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
   outro lado." (DEC-480); o resto do aviso e o "pode" ficam iguais.
 - **Mensagens do Jean:** 1 ("aprova o lote N" ou "recusa"), aqui ou no Projeto; sem resposta, nada sai.
 
-### 3.18 Segurar a conversa na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
+### 3.18 Segurar a conversa na hora (DEC-323)
 
 Também do incidente de 07/12/2026: a pausa pedida pelo Projeto esperou a aprovação do `execute_workflow`, e a
 resposta à contato que tinha acabado de aceitar saiu em menos de dois minutos, sem reler a conversa. Vale em toda
@@ -1600,19 +1633,13 @@ flowchart TD
     C --> D["Só o recado do Jean sai"]
     C --> E["Só o retomar do comando 12<br/>(com a aprovação) solta"]
     E --> E2["O lote e o texto que o Jean liberou voltam para a fila;<br/>a última mensagem dele volta ao 21,<br/>com o libera do Jean valendo"]
-    F["O contato quente escreve<br/>(quer testar, pede o link, responde ao recado)"] --> G["A resposta do 21 espera 3 minutos"]
-    G --> H{"A conversa andou depois da mensagem<br/>que ela responde? (mensagem nova<br/>ou recado do Jean)"}
-    H -->|não| I["Sai como estava"]
-    H -->|sim| J["Sai da fila e volta ao 21<br/>(com o recado no combinado)"]
 ```
 
 | Passo | Entra | Sai | Lê | Grava |
 |---|---|---|---|---|
 | Segurar | o número do contato (o `contato_id`), pelo Projeto | quantas ficaram retidas e o que já estava saindo, ou a recusa (anotada) | o contato, a fila dele e os comandos da última hora (até 10) | a marca `segurada_em` no contato; a fila dele como `segurada`, menos o recado do Jean (`ml.segurar_conversa`) |
 | Soltar | o "retomar" do comando 12, com os contatos (ou sem, numa missão em andamento ou da empresa) | quantos foram soltos, quantas voltaram para a fila e quantos vão ter resposta | os contatos com a marca | a marca tirada; o lote de volta para a fila, com o texto que o Jean liberou e o balão que faltava, se a conversa não andou (DEC-551); a resposta velha descartada, e o "libera" que a gerou valendo de novo; a última mensagem sem resposta em `responder_ao_soltar` (`ml.soltar_conversas`) |
-| O lead quente | o contato | sim ou não | o estado, as mensagens dele de 2 horas, os recados de 48 horas (`ml.lead_quente`) | nada |
-| Esperar | a resposta que entrou na fila e a mensagem que ela responde | a resposta com 3 minutos a mais | o lead quente | `reler`, `reler_desde` e a hora de sair (`ml.esperar_o_lead_quente`) |
-| Reler | a conversa solta e as respostas quentes que já podem sair | `reescrever`, com a última mensagem do contato, ou nada | as mensagens e os recados depois da mensagem respondida (o recado que já foi ao pedido novo não conta, `relido_ate`) | a resposta descartada (`conversa_andou`) ou o `reler` tirado (`ml.reler_quentes`); a fila não manda a que ainda vai ser relida |
+| Responder à solta | a conversa solta que ficou sem resposta | `reescrever`, com a mensagem que esperava, ou nada | as mensagens e os recados depois dela | a marca tirada (`ml.reler_quentes`, no 22) |
 
 - **Segurar só protege:** não manda, não solta, não apaga. O recado do Jean continua saindo (DEC-241), e a pausa da
   Supervisora e a da escalada não mudam. A marca é própria: a `ml.liberar_contato` não a tira.
@@ -1625,12 +1652,10 @@ flowchart TD
   as que voltaram juntas, em vez de resposta (DEC-557).
 - **A pausa da missão** (o comando 12, aprovado) já segura a fila na hora; pelo WhatsApp do Jean (o 17), a pausa
   espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
-- **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
-  não pede nada a ele.
+- **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude).
 
-**Desde a DEC-346** a resposta ao lead quente não espera mais 3 minutos nem é relida: quando a pessoa escreve depois
-de um balão dela, o resto sai da fila e a resposta seguinte já lê o que ela disse (seção 3.20). Segurar e soltar a
-conversa continuam; soltar também pelo `soltar_conversa` do 12, sem mexer na missão.
+**O lead quente não espera** (DEC-346, DEC-587): a espera de 3 minutos e a releitura da DEC-324 saíram. Quando a pessoa escreve depois de um balão, o resto
+sai da fila, e a resposta seguinte já lê o que ela disse (seção 3.20). Soltar a conversa vale também pelo `soltar_conversa` do 12, sem mexer na missão.
 
 ### 3.19 Quem só pediu a resposta e pede para ser chamado depois (DEC-327)
 
@@ -1736,7 +1761,8 @@ flowchart TD
 ### 3.21 O que ela fez com o lead, de volta à Central da RXSync (DEC-396)
 
 A Central da RXSync sabe o que a Maria fez com cada lead que veio do site dela (o contrato do `rxsync-sistema#447`, o
-workflow 48 de lá). Trava 113.
+workflow 48 de lá). Trava 113. Com o `rxsync.crm` ligado, isto para: o mesmo fato vai pelo `crm.atividade` (DEC-580, seção 12 de
+[`crm.md`](crm.md)).
 
 ```mermaid
 flowchart TD
@@ -2266,7 +2292,8 @@ certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada e
 ### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
 
 **De onde vem o texto (DEC-579):** do que a RXSync publicou, na versão que vale, palavra por palavra. O Jean aprova e muda no PR do
-repositório dela. O que já está na fila sai como entrou; sem o texto, nada sai. Vale também para as seções 3.32 e 3.33 e para a oferta direta.
+repositório dela. O que já está na fila sai como entrou. Se um texto faltar no que ela publicou, a vez
+espera por ele no prazo de sempre, nada sai no lugar, e o Jean é avisado uma vez e outra na volta. Vale também para as seções 3.32 e 3.33 e para a oferta direta.
 
 Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
 seções 3.1, 3.2, 3.6 e 3.7. Trava 163.
@@ -2385,6 +2412,8 @@ flowchart TD
   grava em `ml.retomadas` (o gatilho `texto.retorno`), em `ml.mensagens` e, no CRM, a data do próximo retorno.
 - **As datas:** contam do link ou, na conta, do 1º texto que saiu (DEC-539); entre um texto e o outro, pelo menos 2 dias, e antes do último, 4. O que cai no
   fim de semana, no feriado ou num dia sem iniciativa sai no próximo dia útil. O que espera mais de 10 dias não sai.
+- **A data que o Jean marca** para o próximo retorno (DEC-569) vale como a que a pessoa combina: a sequência acaba, também o texto que já
+  estava na fila, e o retorno do CRM sai no dia dele.
 - **A resposta** para tudo, e a conversa segue com a IA. O "ok, obrigado" logo depois do link não conta como resposta.
 - **Os dois da conta** esperam também 24 horas sem mensagem de nenhum dos lados e o que estiver pendente com a pessoa (DEC-539).
 - **O retorno do CRM** espera enquanto um destes está marcado. Depois do 7º dia, nenhum sai; a pessoa que escrever é atendida.
@@ -2486,6 +2515,10 @@ flowchart TD
   prazo dele, sempre fora do caminho da IA.
 - **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
 - **O check-in que para** não volta sozinho quando a conta volta.
+- **A clínica em recesso (DEC-589):** a mesma resposta traz o `agenda_volta_em`, o primeiro dia de atendimento da clínica fechada por recesso,
+  férias ou feriado. O retorno do CRM e o check-in que vencem antes dele passam para esse dia, às 10h ou no primeiro horário em que ela
+  escreve, sem gastar a vez; o que já estava na fila também espera. A data que a pessoa deu ou que o Jean marcou vale mais. Mensagens do
+  Jean: nenhuma. Grava o dia em `ml.situacoes_rxsync` e a espera na linha do tempo da pessoa.
 - **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou, ou a que está na dúvida da clínica, ficar retida. O "são a mesma
   empresa", que já existia, tira a dúvida de vez.
 

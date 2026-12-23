@@ -41,6 +41,14 @@ BEGIN
     ASSERT ml.mesma_clinica(b, a) = v, format('%s e %s: os dois sentidos diferem', x.a, x.b);
     ASSERT COALESCE((SELECT c.certeza FROM ml.contatos_da_clinica(a) c WHERE c.contato_id = b), 'nao') = x.certo, format('a lista de %s sobre %s: %s', x.a, x.b, (SELECT jsonb_agg(to_jsonb(c)) FROM ml.contatos_da_clinica(a) c));
   END LOOP;
+  -- Duas palavras do Jean, em horas diferentes, cada uma sobre outra pessoa: as duas que ele não disse juntas seguem na dúvida.
+  INSERT INTO ml.empresas (nome) VALUES ('Inventada das duas palavras') RETURNING id INTO e2;
+  UPDATE ml.pessoas SET empresa_id = e2, empresa_negocio = 'rxsync' WHERE id IN (SELECT pessoa_id FROM ml.contatos WHERE id IN ((ids->>'solta1')::bigint, (ids->>'solta2')::bigint, (ids->>'jean2')::bigint));
+  INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto, quando)
+  SELECT k.pessoa_id, 'jean', 'jean_contou', 'O Jean contou: é a mesma empresa de outra pessoa do CRM', now() - y.h
+  FROM (VALUES ('solta1', interval '3 days'), ('jean2', interval '3 days'), ('solta2', interval '1 day')) y(nome, h) JOIN ml.contatos k ON k.id = (ids->>y.nome)::bigint;
+  ASSERT ml.mesma_clinica((ids->>'solta1')::bigint, (ids->>'solta2')::bigint) = 'duvida', 'duas palavras diferentes do Jean viraram uma certeza';
+  ASSERT ml.mesma_clinica((ids->>'solta1')::bigint, (ids->>'jean2')::bigint) = 'sim', 'a mesma palavra do Jean não juntou as duas';
   -- Outro contato da mesma pessoa (outra missão, o mesmo número) é a mesma clínica; o esquecido sai.
   a := (ids->>'cod1')::bigint;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio)

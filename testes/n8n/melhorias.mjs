@@ -52,6 +52,14 @@ caso('o 85: as Issues de manhã, com o texto do banco, e nada de PR (DEC-382)', 
     assert.equal(x.onError, 'continueRegularOutput');
   }
 });
+caso('o 85: o dia sem nada a mandar também conta como sucesso, e o item vazio não chega ao GitHub (DEC-571)', () => {
+  assert.equal(no(w85, 'Ler o que criar').alwaysOutputData, true); assert.deepEqual(liga(w85, 'Ler o que criar'), ['Tem o que mandar?']);
+  assert.deepEqual([liga(w85, 'Tem o que mandar?'), liga(w85, 'Tem o que mandar?', 1)], [['Criar ou comentar?'], ['Anotar que rodou bem']]);
+  const vai = $json => new Function('$json', 'return ' + no(w85, 'Tem o que mandar?').parameters.conditions.conditions[0].leftValue.slice(3, -2))($json);
+  assert.equal(vai({}), false); assert.equal(vai({ acao: 'criar' }), true); assert.equal(vai({ acao: 'comentar' }), true);
+  // A Issue que já saiu: guardar o número dela tenta 3 vezes, porque sem ele o 85 a cria de novo no dia seguinte.
+  for (const x of ['Guardar a Issue', 'Guardar o comentário']) assert.equal(no(w85, x).retryOnFail, true, x);
+});
 caso('o 85: só guarda a Issue que o GitHub confirmou, pareadas pela ordem', () => {
   const pedidos = [{ json: { id: 7 } }, { json: { id: 8 } }];
   const criar = rodarCom(no(w85, 'Ver as Issues criadas').parameters.jsCode,
