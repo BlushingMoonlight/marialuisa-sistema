@@ -8,10 +8,10 @@ name: Vigiar o n8n
 # orquestrador cria depois de rodar o vigia à mão, logo após a primeira publicação, e ver os 00 a 03 "iguais" (DEC-075).
 # O "Run workflow" roda sempre.
 # Por que essa frequência (DEC-275, ADR 0016): o vigia é a trava 26, a única que desliga sozinha o workflow perigoso
-# (DEC-054); uma mudança perigosa fica no ar até 1 hora, de dia ou de noite, e não até 10 horas à noite. Cada rodada
-# leva uns 20 segundos, e o GitHub cobra 1 minuto: são uns 720 minutos por mês (com a DEC-269, eram 240). O GitHub às
-# vezes pula uma rodada (em 02 e 03/12, o vigia rodou uma vez pelo agendamento, DEC-172): uma rodada pulada vira até
-# 2 horas. Para conferir na hora, o "Run workflow".
+# (DEC-054); sem atraso, uma mudança perigosa fica no ar até 1 hora, de dia ou de noite. Cada rodada leva
+# uns 20 segundos, e o GitHub cobra 1 minuto: são uns 720 minutos por mês (com a DEC-269, eram 240). O GitHub
+# atrasa e pula rodadas do agendamento (de 19 a 22/12/2026, rodaram de 3 a 5 por dia, e não 24, com até 10 horas entre
+# uma e outra): conte com horas, não com 1 hora. Para conferir na hora, o "Run workflow".
 # A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
 on:
   schedule:
