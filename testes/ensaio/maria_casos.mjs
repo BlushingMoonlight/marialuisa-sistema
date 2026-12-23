@@ -75,6 +75,8 @@ export async function casos(c) {
     exigir(m.sql(`SELECT count(*)::int AS n FROM ml.lembretes`)[0].n === 1, 'o lembrete não foi gravado: ' + JSON.stringify(ultimaParaJean(k)));
     m.avancar(2 * 3600e3 + 60e3);
     await m.tentar('52 - Secretária - Lembrar o Jean', { gatilho: 'A cada minuto' });
+    // O lembrete entra na fila do envio confirmado, e o 01 o manda (DEC-582).
+    await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' });
     exigir(ultimaParaJean(k2).some(t => /contador/i.test(t)), 'o lembrete não chegou: ' + JSON.stringify(ultimaParaJean(k2)));
     semFalha(k);
   });

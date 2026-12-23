@@ -13,7 +13,7 @@
         -240
       ],
       "parameters": {
-        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/071). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o 30 manda o aviso \"freio\" na hora, sempre (como o número caiu). A frente volta pelo 74, com o \"retomar_frente\" do Jean, ou, a freada só pelo número fora, sozinha (DEC-472): com o número no ar há 10 minutos seguidos, conferido pelo 04, a ml.frentes_voltam_com_o_numero a solta, com as missões que o freio pausou, e o 30 manda o aviso \"frente_voltou\"; só a queda de até 30 minutos, sem troca do número nem outro dono, e o resto fica freado, com o aviso \"frente_nao_voltou\". O freio pelos pedidos para sair continua só com o Jean.",
+        "content": "## Avisar os freios (75)\n\nO freio por dano é conta do banco, não da IA (DEC-211, trava 61): 3 pedidos para sair entre os últimos 50 contatos de uma frente, ou o número fora do ar com a cerca ligada, param a frente na hora, pelos gatilhos da ml.bloqueios e da ml.estado_geral (sql/071). Este workflow só avisa: a cada minuto, a ml.freios_a_avisar devolve as frentes freadas que o Jean ainda não sabe, e o aviso \"freio\" entra, na mesma gravação, na fila do envio confirmado (`ml.por_na_fila`, DEC-582), que o 01 manda em até 20 segundos. A frente volta pelo 74, com o \"retomar_frente\" do Jean, ou, a freada só pelo número fora, sozinha (DEC-472): com o número no ar há 10 minutos seguidos, conferido pelo 04, a ml.frentes_voltam_com_o_numero a solta, com as missões que o freio pausou, e vai o aviso \"frente_voltou\"; só a queda de até 30 minutos, sem troca do número nem outro dono, e o resto fica freado, com o aviso \"frente_nao_voltou\". O freio pelos pedidos para sair continua só com o Jean.",
         "height": 320,
         "width": 520
       }
@@ -50,110 +50,13 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Os freios que o Jean ainda não sabe (DEC-211) e as frentes freadas pelo número fora, com o número no ar há 10 minutos\n-- seguidos (DEC-472, trava 61): as que voltaram sozinhas (frente_voltou) e as que precisam do \"retoma\" (frente_nao_voltou, a\n-- queda longa ou o número trocado). A volta roda antes, e a que ficou freada pelos pedidos para sair sai no aviso do freio.\nSELECT v.frente_id, v.detalhe, v.evento FROM ml.frentes_voltam_com_o_numero() v\nUNION ALL\nSELECT f.frente_id, f.detalhe, 'freio' AS evento FROM ml.freios_a_avisar() f;",
+        "query": "-- Os freios que o Jean ainda não sabe (DEC-211) e as frentes freadas pelo número fora, com o número no ar há 10 minutos\n-- seguidos (DEC-472, trava 61): as que voltaram sozinhas (frente_voltou) e as que precisam do \"retoma\" (frente_nao_voltou, a\n-- queda longa ou o número trocado). A volta roda antes, e a que ficou freada pelos pedidos para sair sai no aviso do freio.\n-- Cada um entra na fila do envio confirmado na mesma gravação que o marca como dado (DEC-582, trava 167).\nSELECT count(*) FILTER (WHERE ml.por_na_fila(x.evento, x.detalhe)) AS na_fila FROM (\n  SELECT v.frente_id, v.detalhe, v.evento FROM ml.frentes_voltam_com_o_numero() v\n  UNION ALL\n  SELECT f.frente_id, f.detalhe, 'freio' AS evento FROM ml.freios_a_avisar() f) x;",
         "options": {}
       },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
-        }
-      }
-    },
-    {
-      "id": "07f329cd-9fec-5a16-a5e3-4b9b4b5df3ed",
-      "name": "Algum freio?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        480,
-        0
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "0db723b2-fc69-5974-aec8-3942f8fcbf73",
-              "leftValue": "={{ !!$json.frente_id }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "3abd3bf4-931d-509b-b90e-9164e3dc29d8",
-      "name": "Avisar o Jean (30)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "alwaysOutputData": true,
-      "position": [
-        720,
-        -20
-      ],
-      "parameters": {
-        "mode": "each",
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "value": "nome:30 - Avisos - Avisar o Jean",
-          "mode": "id"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "evento": "={{ ['frente_voltou', 'frente_nao_voltou'].includes($json.evento) ? $json.evento : 'freio' }}",
-            "missao_id": "={{ '' }}",
-            "detalhe": "={{ $json.detalhe }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "evento",
-              "displayName": "evento",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "missao_id",
-              "displayName": "missao_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "detalhe",
-              "displayName": "detalhe",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {
-          "waitForSubWorkflow": true
         }
       }
     },
@@ -173,7 +76,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(75::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Ler os freios\",\"Algum freio?\",\"Avisar o Jean (30)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Ler os freios\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -197,35 +100,6 @@
       ]
     },
     "Ler os freios": {
-      "main": [
-        [
-          {
-            "node": "Algum freio?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Algum freio?": {
-      "main": [
-        [
-          {
-            "node": "Avisar o Jean (30)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Anotar que rodou bem",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar o Jean (30)": {
       "main": [
         [
           {

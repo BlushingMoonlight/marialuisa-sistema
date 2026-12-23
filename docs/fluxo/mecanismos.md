@@ -287,6 +287,10 @@ mesma gravação que as marca; a que continua sai sozinha, com o texto dela.
 mensagens que não saíram e o resto da lista da DEC-536) e o aviso das perguntas antigas, e o 01 os entrega em até 20 segundos, um por um. O
 número e a IA parada, e a volta deles, passam na frente de tudo; os comuns saem um por minuto.
 
+**Os avisos que saem uma vez só, pela mesma fila (DEC-582, trava 167):** o lembrete (o 52), o freio e a volta da frente (o 75), a pergunta do CRM (o 62) e a
+reunião ou a correção que vence (o 09) entram na fila na mesma gravação que os marca como dados. Se algo parar no meio, nada fica marcado sem sair.
+O resumo que nenhum canal aceitou em 15 minutos sai de novo, até 3 vezes. A falha desses workflows avisa o Jean.
+
 **A última notícia é sempre a certa:** a volta encerra a queda que ainda não foi confirmada e sai sozinha, dizendo de quando a quando foi; a
 queda nova encerra a volta que não saiu. A queda já confirmada não muda a volta. Só a que está sendo mandada naquele instante a segura, por 2
 minutos no máximo. Vale também para as falhas (DEC-564): a que se resolveu sai do grupo que ainda tenta, e a volta diz desde quando foi e o que
