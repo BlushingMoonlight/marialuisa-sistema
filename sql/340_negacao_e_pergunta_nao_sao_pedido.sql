@@ -10,6 +10,7 @@
 --   3. Os erros de digitação ("apagem", "esclui") e o "como apago meus dados?", no chat e no WhatsApp. No WhatsApp, nada deixa de ser dúvida.
 -- Funções recriadas a partir da última versão: chat_site_pede_sobre_os_dados, chat_site_ler_pedido e leitura_sobre_os_dados_no_whatsapp (sql/305),
 --   chat_site_anotar_leitura (sql/301), chat_site_ligar e chat_site_avisos (sql/308).
+-- Sai de propósito: chat_site_ler_pedido — o corpo dela passou inteiro para a ml.chat_site_ler_mensagem, que também faz a leitura inteira do aviso.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -203,7 +204,7 @@ AS $fn$ SELECT ml.chat_site_pede_sobre_os_dados(ml.chat_site_sem_o_que_nao_pede(
 COMMENT ON FUNCTION ml.chat_site_segura_pelos_dados(text) IS 'O chat do site da AVX (DEC-600, trava 147): o pedido sobre os dados que segura a conversa: a ml.chat_site_pede_sobre_os_dados sem o apagar negado ou só perguntado.';
 REVOKE ALL ON FUNCTION ml.chat_site_segura_pelos_dados(text) FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text, p_inteira boolean)
+CREATE OR REPLACE FUNCTION ml.chat_site_ler_mensagem(p_texto text, p_inteira boolean)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
@@ -428,14 +429,14 @@ BEGIN
   RETURN CASE WHEN v_convite THEN 'convite' ELSE 'nada' END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_ler_pedido(text, boolean) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): o que a pessoa disse sobre ser chamada, na mensagem inteira: nada, convite, whatsapp, preferencia (hora ou outro meio), parar ou duvida (seguram e avisam o Jean). Com true, a leitura inteira, sem tirar o apagar negado ou perguntado.';
-REVOKE ALL ON FUNCTION ml.chat_site_ler_pedido(text, boolean) FROM PUBLIC;
+COMMENT ON FUNCTION ml.chat_site_ler_mensagem(text, boolean) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): o que a pessoa disse sobre ser chamada, na mensagem inteira: nada, convite, whatsapp, preferencia (hora ou outro meio), parar ou duvida (seguram e avisam o Jean). Com true, a leitura inteira, sem tirar o apagar negado ou perguntado.';
+REVOKE ALL ON FUNCTION ml.chat_site_ler_mensagem(text, boolean) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
-AS $fn$ SELECT ml.chat_site_ler_pedido(p_texto, false) $fn$;
+AS $fn$ SELECT ml.chat_site_ler_mensagem(p_texto, false) $fn$;
 COMMENT ON FUNCTION ml.chat_site_ler_pedido(text) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): a leitura que decide se a conversa é segurada, sem o apagar negado ou só perguntado; o aviso ao Jean não depende dela.';
 REVOKE ALL ON FUNCTION ml.chat_site_ler_pedido(text) FROM PUBLIC;
 
@@ -483,7 +484,7 @@ BEGIN
     OR ml.leitura_sobre_os_dados_no_whatsapp(p_texto) = 'claro'
     -- O que a leitura inteira seguraria ou anotaria, e a que segura soltou.
     OR t ~ '(apag|exclu|delet|remov|tir|elimin|descart|descadastr|risc|risq|cancel|dispens|suspend|desconsid|limp)'
-       AND ml.chat_site_ler_pedido(p_texto, true) IN ('parar', 'duvida', 'preferencia') AND ml.chat_site_ler_pedido(p_texto, false) IN ('nada', 'convite', 'whatsapp');
+       AND ml.chat_site_ler_mensagem(p_texto, true) IN ('parar', 'duvida', 'preferencia') AND ml.chat_site_ler_mensagem(p_texto, false) IN ('nada', 'convite', 'whatsapp');
 END
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_cita_os_dados(text) IS 'O chat do site da AVX (DEC-600, trava 147): a mensagem cita apagar, tirar ou não usar os dados da pessoa, também em pergunta ou negação: o Jean é avisado, uma vez por conversa, mesmo sem segurar. Só a negação simples e completa fica de fora.';
