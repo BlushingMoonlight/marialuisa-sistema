@@ -16,7 +16,8 @@ BEGIN
   END LOOP;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'o outro gatilho fechou a falha do diário';
   ASSERT (SELECT sucessos_seguidos FROM ml.falhas WHERE workflow_nome LIKE '31 - %' AND resolvida_em IS NULL) = 0, 'o outro gatilho contou';
-  -- O caminho dela roda bem 3 vezes: fecha, uma vez, com o nó.
+  -- O caminho dela roda bem 3 vezes: fecha, uma vez, com o nó. A do 31 avisa o Jean (DEC-582), e por isso espera 1 hora sem se repetir (DEC-538).
+  UPDATE ml.falhas SET ultima_em = now() - interval '2 hours' WHERE workflow_nome LIKE '31 - %' AND resolvida_em IS NULL;
   FOR i IN 1..3 LOOP
     PERFORM ml.marcar_sucesso(31::smallint, 'hora-' || i, '["De hora em hora","Montar o resumo","Mandar o resumo"]');
   END LOOP;
@@ -61,8 +62,8 @@ BEGIN
   PERFORM ml.registrar_falha('41 - Parecer - Vigiar prazos', '', 'Erro');
   PERFORM ml.marcar_sucesso(41::smallint, 'p-1', '["Todo dia"]');
   -- O sinal antigo (sem os nós), enquanto a publicação não troca: conta só para a sem nó.
-  PERFORM ml.marcar_sucesso(41::smallint, 'p-2');
-  PERFORM ml.marcar_sucesso(20::smallint, 'w-10');
+  PERFORM ml.marcar_sucesso(41::smallint, 'p-2', '{}');
+  PERFORM ml.marcar_sucesso(20::smallint, 'w-10', '{}');
   ASSERT (SELECT sucessos_seguidos FROM ml.falhas WHERE workflow_nome LIKE '41 - %' AND resolvida_em IS NULL) = 2, 'a sem nó não contou pelo workflow';
   ASSERT (SELECT sucessos_seguidos FROM ml.falhas WHERE workflow_nome LIKE '20 - %' AND resolvida_em IS NULL) = 1, 'o sinal antigo contou para a falha de um caminho';
   -- A lista ruim não quebra o sinal (o workflow segue) e só conta para a sem nó.

@@ -39,6 +39,7 @@ on:
       - 'scripts/lead_negocio.mjs'
       - 'scripts/verificar.mjs'
       - 'scripts/travados.json'
+      - 'scripts/versoes_das_funcoes.mjs'
   workflow_dispatch:
 
 permissions:
@@ -67,10 +68,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node scripts/conferir_n8n.mjs
+      # A função recriada num sql/ novo sai da última versão (DEC-585). A diferença de cada uma contra a de antes fica no resumo desta rodada.
+      - name: Nenhuma correção perdida ao recriar uma função do banco (DEC-585)
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/versoes_das_funcoes.mjs --base "$BASE_SHA"
+      - name: Testar a conferência das versões das funções (DEC-585)
+        run: node testes/n8n/versoes_das_funcoes.mjs
       - name: Cada credencial da RXSync só no caminho e nos workflows dela (DEC-445)
         run: node testes/n8n/credenciais.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)

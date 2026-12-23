@@ -23,7 +23,7 @@ BEGIN
   i := 0;
   FOR f IN SELECT * FROM ml.fila_para_enviar(10, ARRAY['5548999990000', 'jean@exemplo.invalid']) LOOP
     ASSERT f.acao = 'enviar', 'primeira mensagem não liberada: ' || f.acao;
-    PERFORM ml.marcar_enviada(f.mensagem_id); i := i + 1;
+    PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL); i := i + 1;
   END LOOP;
   ASSERT i = 3, 'saíram ' || i;
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k1) = 'contatado', 'não ficou contatado';
@@ -64,7 +64,7 @@ BEGIN
     ASSERT f.acao = 'enviar', 'resposta fixa retida: ' || COALESCE(f.motivo, f.acao);
     ASSERT f.mensagem_id > e, 'a fila trocou a ordem';
     e := f.mensagem_id;
-    PERFORM ml.marcar_enviada(f.mensagem_id); i := i + 1;
+    PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL); i := i + 1;
   END LOOP;
   ASSERT i = 3, 'respostas fixas que saíram: ' || i;
 
@@ -101,7 +101,7 @@ BEGIN
   PERFORM ml.enfileirar_resposta(k2, 'Combinado 🙂', 'texto');
   UPDATE ml.mensagens SET criada_em = now() - interval '25 hours' WHERE contato_id = k2 AND estado = 'na_fila' AND texto = 'Obrigada! Qual a forma de pagamento?';
   FOR f IN SELECT * FROM ml.fila_para_enviar(10, '{}') LOOP
-    IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id); END IF;
+    IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL); END IF;
     IF f.acao = 'reescrever' THEN ASSERT f.entrada_id = e, 'reescrever sem a última mensagem'; END IF;
   END LOOP;
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE texto = 'Combinado 🙂' AND estado = 'retida' AND motivo = 'emoji'), 'emoji saiu';
@@ -112,9 +112,9 @@ BEGIN
   FOR i IN 1..3 LOOP
     UPDATE ml.mensagens SET tentou_em = NULL WHERE id = e;
     PERFORM ml.fila_para_enviar(10, '{}');
-    IF i < 3 THEN ASSERT NOT ml.falha_no_envio(e), 'reteve cedo'; END IF;
+    IF i < 3 THEN ASSERT NOT (ml.falha_no_envio(e, NULL)->>'retida')::boolean, 'reteve cedo'; END IF;
   END LOOP;
-  ASSERT ml.falha_no_envio(e), 'não reteve na terceira';
+  ASSERT (ml.falha_no_envio(e, NULL)->>'retida')::boolean, 'não reteve na terceira';
 
   -- O opt-out: grava o bloqueio, descarta a fila, confirma (fora de grupo); no grupo, para de escrever no grupo.
   PERFORM ml.enfileirar_resposta(k1, 'Mais uma', 'texto');
@@ -150,13 +150,13 @@ BEGIN
   r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',
     jsonb_build_array(jsonb_build_object('tipo','empresa','nome','A','numero','11 3456-7801','numero_hmac',(SELECT x FROM h WHERE n=1),'origem','pesquisa','origem_detalhe','site','base_legal','contato público')), 'Oi');
   SELECT id INTO k1 FROM ml.contatos WHERE numero_hmac = (SELECT x FROM h WHERE n=1);
-  PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1));
+  PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1), NULL, NULL);
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar()), 'lembrou antes de 2 dias';
   UPDATE ml.mensagens SET enviada_em = now() - interval '60 hours' WHERE contato_id = k1;
   ASSERT (SELECT contato_id FROM ml.contatos_para_lembrar()) = k1, 'não lembrou';
   ASSERT (ml.contexto_da_resposta(NULL, k1)->>'ok')::boolean, 'sem contexto para lembrar';
   r := ml.gravar_resposta(NULL, k1, 'Oi, conseguiu ver?', NULL, NULL, NULL, NULL);
-  PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1));
+  PERFORM ml.marcar_enviada((SELECT mensagem_id FROM ml.fila_para_enviar(5, '{}') LIMIT 1), NULL, NULL);
   UPDATE ml.mensagens SET enviada_em = now() - interval '60 hours' WHERE contato_id = k1;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos_para_lembrar()), 'lembrou duas vezes';
   -- Depois de 3 dias, a IA não é perguntada de novo.

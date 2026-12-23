@@ -46,6 +46,23 @@ export async function casos(c) {
     semFalha(k);
   });
 
+  // 2b. O n8n reiniciou no meio (DEC-583): a mensagem entrou, e o 21 não respondeu. O 05 a recupera, e a resposta sai uma vez.
+  await caso('resposta que parou no meio: o 05 a recupera, uma vez só', async k => {
+    const h = hmacDe(NOVO);
+    const r = m.sql('SELECT ml.receber_e_atender($1, $1, false, $2, $3, ARRAY[]::text[], NULL, NULL) AS r', [h, 'E vocês atendem no sábado?', 'texto'])[0].r;
+    exigir(r.acao === 'ia', 'a mensagem não foi à IA: ' + JSON.stringify(r));
+    const antes = para(NOVO).length;
+    m.avancar(9 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(3);
+    exigir(para(NOVO).length === antes, 'respondeu antes de 15 minutos');
+    m.avancar(4 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(4);
+    exigir(para(NOVO).length === antes + 1, 'a que parou no meio ficou sem resposta: ' + (para(NOVO).length - antes));
+    // A execução velha que acorda e a rodada seguinte do 05: nada em dobro.
+    await m.tentar('21 - Conversas - Responder', { itens: [{ modo: 'nova', mensagem_id: String(r.mensagem_id), contato_id: String(r.contato_id), imagem: '', imagem_tipo: '' }] });
+    m.avancar(20 * 60e3); await m.tentar('05 - Sistema - Voltar à IA', { gatilho: 'De 10 em 10 minutos' }); await fila(4);
+    exigir(para(NOVO).length === antes + 1, 'respondeu duas vezes');
+    semFalha(k);
+  });
+
   // 3. O recado ao Jean pela secretária: a pessoa fica sabendo que o recado vai, e o Jean recebe no WhatsApp.
   await caso('recado: a secretária anota e o Jean recebe pelo WhatsApp', async k => {
     responder({ resposta: 'Anotei, vou passar para ele', estado: 'respondeu', recado_assunto: 'Quer um orçamento de automação para a sala', recado_nome: 'Carla Inventada' });
@@ -75,6 +92,8 @@ export async function casos(c) {
     exigir(m.sql(`SELECT count(*)::int AS n FROM ml.lembretes`)[0].n === 1, 'o lembrete não foi gravado: ' + JSON.stringify(ultimaParaJean(k)));
     m.avancar(2 * 3600e3 + 60e3);
     await m.tentar('52 - Secretária - Lembrar o Jean', { gatilho: 'A cada minuto' });
+    // O lembrete entra na fila do envio confirmado, e o 01 o manda (DEC-582).
+    await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' });
     exigir(ultimaParaJean(k2).some(t => /contador/i.test(t)), 'o lembrete não chegou: ' + JSON.stringify(ultimaParaJean(k2)));
     semFalha(k);
   });
@@ -556,7 +575,7 @@ export async function casos(c) {
   // A resposta da IA que ainda espera na fila (sem lote): a fila anda um minuto por vez até ela entrar (o 21 espera a
   // pessoa terminar de escrever), sem deixar sair.
   const respostaNaFila = async kc => {
-    const q = () => m.sql(`SELECT id, reler FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
+    const q = () => m.sql(`SELECT id FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' AND estado = 'na_fila' AND lote_id IS NULL AND parte_de IS NULL ORDER BY id DESC LIMIT 1`, [kc])[0];
     for (let i = 0; i < 5 && !q(); i++) await fila(1);
     return q();
   };

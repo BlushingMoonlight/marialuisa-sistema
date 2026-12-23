@@ -164,27 +164,6 @@ BEGIN
   r := ml.permitido_para_o_juiz(k);
   ASSERT r->>'objetivo' = 'Responder direto, pelo conhecimento da RXSync.' AND r->'pode_dizer'->>0 LIKE 'O teste são 7 dias%', 'o permitido: ' || r::text;
   ASSERT (SELECT texto LIKE '%conhecimento da marca%' FROM ml.revisora_regras WHERE regra = 'sem_promessa'), 'a regra sem_promessa';
-
-  -- 8. A troca que o sql/133 fez nas missões 22 e 23, numa missão inventada igual: o objetivo sem as regras extras, o
-  -- roteiro testado, a marca fora e a conversa intacta; rodar de novo não muda nada; outra marca fica de fora.
-  INSERT INTO ml.missoes (papel, negocio, estado, objetivo, publico, em_nome_de, aprovar_antes, roteiro_id)
-  VALUES ('prospeccao', 'rxsync', 'em_andamento',
-          'Uma clínica inventada fez o teste ao vivo. Perguntar o que achou. Não oferecer nada além do pode dizer. Valor final, desconto ou qualquer exceção, não responder, dizer que confirma com a equipe e perguntar ao Jean. Qualquer pergunta sem certeza da resposta, não inventar nem chutar, dizer que vai confirmar com a equipe e já volta, e perguntar ao Jean com a pergunta exata dela. Fim do assunto quando ela criar a conta.',
-          'teste', 'RXSync', false, ro_antes) RETURNING id INTO rx2;
-  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
-  VALUES (rx2, 'empresa', 'Terceira Clínica Inventada', '5548988' || '132004', h3, 'pesquisa', 'teste', 'teste', true, 'precisa_do_jean') RETURNING id INTO k2;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k2, h3, 'entrada', 'Gostei do teste', 'texto', 'recebida');
-  r := ml.por_no_roteiro_testado(rx2);
-  ASSERT (r->>'ok')::boolean, 'a troca: ' || r::text;
-  ASSERT (SELECT objetivo !~ 'confirma(r)? com a equipe' AND objetivo !~ 'perguntar ao Jean' AND objetivo !~ 'Não oferecer nada além'
-                 AND objetivo LIKE 'Uma clínica inventada fez o teste ao vivo. Perguntar o que achou. Fim do assunto quando ela criar a conta. Responder direto,%'
-          FROM ml.missoes WHERE id = rx2), 'o objetivo: ' || (SELECT objetivo FROM ml.missoes WHERE id = rx2);
-  ASSERT (SELECT ro.objecoes LIKE 'Como conduzir. Vendedora experiente e consultiva%' AND ro.objecoes NOT LIKE '%confirmar com a equipe%'
-                 AND ro.abertura_a = 'Oi, tudo bem? Aqui é a Maria, da RXSync'
-          FROM ml.missoes mi JOIN ml.roteiros ro ON ro.id = mi.roteiro_id WHERE mi.id = rx2), 'o roteiro testado';
-  ASSERT (SELECT estado FROM ml.contatos WHERE id = k2) = 'respondeu' AND (SELECT count(*) FROM ml.mensagens WHERE contato_id = k2) = 1, 'a marca ou a conversa';
-  ASSERT ml.por_no_roteiro_testado(rx2)->>'motivo' = 'fora', 'rodou de novo';
-  ASSERT ml.por_no_roteiro_testado(rx)->>'motivo' = 'fora', 'mexeu na missão sem as regras extras';
 END
 $t$;
 ROLLBACK;

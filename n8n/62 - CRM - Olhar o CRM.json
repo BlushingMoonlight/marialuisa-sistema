@@ -13,7 +13,7 @@
         -200
       ],
       "parameters": {
-        "content": "## Olhar o CRM (62)\n\nUma vez por dia útil, às 9h40 (DEC-185, DEC-187, trava 54). Ela olha o próprio CRM e pergunta ao Jean, pelo 30 (\"pergunta_crm\"), o que trava um passo:\n- a reunião marcada cuja data passou há 1 dia útil (sem a data, 7 dias depois de marcada): \"a reunião com X aconteceu?\";\n- a reunião feita há 3 dias úteis, sem o próximo passo;\n- o lead há 2 dias úteis sem reunião marcada.\n\nAté 3 por dia, cada pergunta uma vez só (ml.perguntas_do_dia grava a pergunta e a linha do tempo). O que o Jean contar pelo comando 60 responde as perguntas daquela pessoa. Sem aviso todo dia e sem resumo às segundas: o resumo vai só quando o Jean pede (a \"Ler CRM\"). Nada vai à pessoa.",
+        "content": "## Olhar o CRM (62)\n\nUma vez por dia útil, às 9h40 (DEC-185, DEC-187, trava 54). Ela olha o próprio CRM e pergunta ao Jean (\"pergunta_crm\", pela fila do envio confirmado ou pelo resumo do dia, DEC-582) o que trava um passo:\n- a reunião marcada cuja data passou há 1 dia útil (sem a data, 7 dias depois de marcada): \"a reunião com X aconteceu?\";\n- a reunião feita há 3 dias úteis, sem o próximo passo;\n- o lead há 2 dias úteis sem reunião marcada.\n\nAté 3 por dia, cada pergunta uma vez só (ml.perguntas_do_dia grava a pergunta e a linha do tempo). O que o Jean contar pelo comando 60 responde as perguntas daquela pessoa. Sem aviso todo dia e sem resumo às segundas: o resumo vai só quando o Jean pede (a \"Ler CRM\"). Nada vai à pessoa.",
         "height": 420,
         "width": 460
       }
@@ -49,110 +49,13 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- As perguntas do dia (trava 54): só em dia útil, até 3, cada uma uma vez. Nada vai à pessoa.\nSELECT relacao_id, missao_id, pergunta FROM ml.perguntas_do_dia();",
+        "query": "-- As perguntas do dia (trava 54): só em dia útil, até 3, cada uma uma vez. Nada vai à pessoa.\n-- Cada uma entra na fila do envio confirmado, ou no resumo do dia, na mesma gravação que a marca como feita (DEC-582, trava 167).\nSELECT count(*) FILTER (WHERE ml.por_na_fila('pergunta_crm', p.pergunta)) AS na_fila FROM ml.perguntas_do_dia() p;",
         "options": {}
       },
       "credentials": {
         "postgres": {
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
-        }
-      }
-    },
-    {
-      "id": "d45a9ab1-02bc-4aa3-a821-5e58448056ec",
-      "name": "Tem pergunta?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        440,
-        300
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "507d1f53-1af7-4104-82f6-2750617fa26d",
-              "leftValue": "={{ !!$json.pergunta }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "ad984844-84ad-4a35-8d42-c1913e35b3b7",
-      "name": "Perguntar ao Jean",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "alwaysOutputData": true,
-      "position": [
-        660,
-        300
-      ],
-      "parameters": {
-        "mode": "each",
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "value": "nome:30 - Avisos - Avisar o Jean",
-          "mode": "id"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "evento": "={{ 'pergunta_crm' }}",
-            "missao_id": "={{ '' }}",
-            "detalhe": "={{ String($json.pergunta || '') }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "evento",
-              "displayName": "evento",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "missao_id",
-              "displayName": "missao_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "detalhe",
-              "displayName": "detalhe",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {
-          "waitForSubWorkflow": true
         }
       }
     },
@@ -172,7 +75,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(62::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Todo dia útil às 9h40\",\"Ver o que trava\",\"Tem pergunta?\",\"Perguntar ao Jean\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Todo dia útil às 9h40\",\"Ver o que trava\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -196,35 +99,6 @@
       ]
     },
     "Ver o que trava": {
-      "main": [
-        [
-          {
-            "node": "Tem pergunta?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tem pergunta?": {
-      "main": [
-        [
-          {
-            "node": "Perguntar ao Jean",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Anotar que rodou bem",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Perguntar ao Jean": {
       "main": [
         [
           {

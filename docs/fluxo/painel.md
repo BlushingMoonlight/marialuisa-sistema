@@ -26,8 +26,7 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
 - **Onde é o lugar natural:** a TV só mostra. Agir é no Projeto ou no WhatsApp, como sempre (o painel nunca manda
   comando, não muda nada da Maria e não lê conversa, DEC-219).
 - **Longe da TV:** os mesmos números, em resumo, chegam ao WhatsApp do Jean quando ele pergunta ("como tá o painel?"),
-  da mesma porta e pela mesma lista fixa: [`painel-whatsapp.md`](painel-whatsapp.md) (DEC-495, o fluxo aprovado pelo Jean
-  em 19/12/2026, no ar).
+  da mesma porta e pela mesma lista fixa: [`painel-whatsapp.md`](painel-whatsapp.md) (DEC-495, DEC-499).
 
 ## 2. Toques
 

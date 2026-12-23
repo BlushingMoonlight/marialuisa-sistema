@@ -17,10 +17,10 @@ BEGIN
   PERFORM ml.publicar_manual('negocio_rxsync', 'O Essencial é {{preco:essencial.mensal}} por mês e o anual à vista, {{preco:essencial.avista}}.', repeat('a', 40));
 
   FOREACH v IN ARRAY ARRAY['O Essencial é R$ 317 por mês', 'No anual fica 12x de R$ 285,50', 'O anual dá R$ 3.426 no total', 'A implantação é R$ 1.050'] LOOP
-    ASSERT ml.conferir_venda(v, mi, k) = '{}' AND ml.conferir_venda(v, mi) = '{}', 'barrou o publicado: ' || v;
+    ASSERT ml.conferir_venda(v, mi, k) = '{}' AND ml.conferir_venda(v, mi, NULL) = '{}', 'barrou o publicado: ' || v;
   END LOOP;
   FOREACH v IN ARRAY ARRAY['O Essencial é R$ 299 por mês', 'O Gestão é R$ 599 por mês', 'Fica 12x de R$ 269,10', 'A implantação é R$ 999', 'Depois é R$ 299 por mês, sem fidelidade'] LOOP
-    ASSERT ml.conferir_venda(v, mi, k) @> ARRAY['preco_fora_da_tabela'] AND ml.conferir_venda(v, mi) @> ARRAY['preco_fora_da_tabela'], 'o preço velho passou: ' || v;
+    ASSERT ml.conferir_venda(v, mi, k) @> ARRAY['preco_fora_da_tabela'] AND ml.conferir_venda(v, mi, NULL) @> ARRAY['preco_fora_da_tabela'], 'o preço velho passou: ' || v;
   END LOOP;
   ASSERT ml.valores_fora_da_tabela('Fica R$ 299 por mês', k) = '{299}' AND ml.valores_fora_da_tabela('Fica R$ 317 por mês', k) = '{}', 'a oferta fora da tabela';
   ASSERT ml.fatos_da_marca('rxsync')->>'preco' ~ 'R\$ 317 por mês.*R\$ 641', 'a resposta pronta';

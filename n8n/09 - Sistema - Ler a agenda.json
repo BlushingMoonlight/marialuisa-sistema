@@ -15,7 +15,7 @@
       "parameters": {
         "width": 620,
         "height": 420,
-        "content": "## Ler a agenda (09)\n\nDe 15 em 15 minutos (DEC-197, trava 56).\n\n1. **O endereço:** só a variável ML_AGENDA_ICAL (o endereço secreto no formato iCal da Google Agenda do Jean), que só este workflow lê. Sem ela, nada é lido.\n2. **A leitura:** um GET só de leitura, sem conta, sem OAuth e sem credencial.\n3. **Só os ocupados:** o código tira só o começo e o fim de cada compromisso que ocupa, dos próximos 30 dias. O título, a descrição, o lugar e os convidados nunca saem dele. O \"disponível\", o cancelado e o de dia inteiro não ocupam.\n4. **O banco:** ml.gravar_agenda troca os ocupados inteiros e vence as reservas sem resposta em 2 dias úteis; na falha, ml.agenda_falhou fica com a leitura anterior e avisa o Jean depois de 6 horas, uma vez por dia, só com o tipo.\n5. **Os avisos** vão pelo 30. Nada daqui chega à IA.\n\nNão guarda execuções."
+        "content": "## Ler a agenda (09)\n\nDe 15 em 15 minutos (DEC-197, trava 56).\n\n1. **O endereço:** só a variável ML_AGENDA_ICAL (o endereço secreto no formato iCal da Google Agenda do Jean), que só este workflow lê. Sem ela, nada é lido.\n2. **A leitura:** um GET só de leitura, sem conta, sem OAuth e sem credencial.\n3. **Só os ocupados:** o código tira só o começo e o fim de cada compromisso que ocupa, dos próximos 30 dias. O título, a descrição, o lugar e os convidados nunca saem dele. O \"disponível\", o cancelado e o de dia inteiro não ocupam.\n4. **O banco:** ml.gravar_agenda troca os ocupados inteiros e vence as reservas sem resposta em 2 dias úteis; na falha, ml.agenda_falhou fica com a leitura anterior e avisa o Jean depois de 6 horas, uma vez por dia, só com o tipo.\n5. **Os avisos** entram na fila do envio confirmado na mesma gravação (`ml.por_na_fila`, DEC-582); o que não for para ela vai pelo 30. Nada daqui chega à IA.\n\nNão guarda execuções."
       }
     },
     {
@@ -173,7 +173,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Só o começo e o fim (trava 56); troca os anteriores e vence as reservas sem resposta.\nSELECT aviso, missao_id, detalhe FROM ml.gravar_agenda(NULLIF($1::text, '')::jsonb);",
+        "query": "-- Só o começo e o fim (trava 56); troca os anteriores e vence as reservas sem resposta.\n-- O aviso entra na fila do envio confirmado na mesma gravação (DEC-582, trava 167); só o que ficar de fora volta para o 30.\nSELECT v.aviso, v.missao_id, v.detalhe FROM ml.gravar_agenda(NULLIF($1::text, '')::jsonb) v WHERE NOT ml.por_na_fila(v.aviso, v.detalhe, v.missao_id);",
         "options": {
           "queryReplacement": "={{ [ $json.ocupados ] }}"
         }
@@ -230,7 +230,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Fica com a leitura anterior; avisa depois de 6 horas sem leitura, uma vez por dia, só com o tipo.\nSELECT aviso, missao_id, detalhe FROM ml.agenda_falhou($1);",
+        "query": "-- Fica com a leitura anterior; avisa depois de 6 horas sem leitura, uma vez por dia, só com o tipo.\n-- O aviso entra na fila do envio confirmado na mesma gravação (DEC-582, trava 167); só o que ficar de fora volta para o 30.\nSELECT v.aviso, v.missao_id, v.detalhe FROM ml.agenda_falhou($1) v WHERE NOT ml.por_na_fila(v.aviso, v.detalhe, v.missao_id);",
         "options": {
           "queryReplacement": "={{ [ String($json.tipo || 'erro') ] }}"
         }
@@ -253,7 +253,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Sem a agenda ligada, só as reservas vencem (2 dias úteis sem resposta do Jean).\nSELECT aviso, missao_id, detalhe FROM ml.vencer_reservas();",
+        "query": "-- Sem a agenda ligada, só as reservas vencem (2 dias úteis sem resposta do Jean).\n-- O aviso entra na fila do envio confirmado na mesma gravação (DEC-582, trava 167); só o que ficar de fora volta para o 30.\nSELECT v.aviso, v.missao_id, v.detalhe FROM ml.vencer_reservas() v WHERE NOT ml.por_na_fila(v.aviso, v.detalhe, v.missao_id);",
         "options": {}
       },
       "credentials": {

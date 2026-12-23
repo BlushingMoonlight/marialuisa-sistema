@@ -83,6 +83,12 @@ BEGIN
   -- 3. O mini teste: na hora, inteiro, num balão, sem passar pela IA e uma vez só.
   PERFORM pg_temp.evento(3, 'mini_teste.concluido', '3', NULL, 'mt-3');
   ASSERT (SELECT texto_fixo = 'mini_teste' AND proximo_em = 'infinity' FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'a vez não foi marcada';
+  -- A conversa da empresa com a frente parada espera, sem perder a vez (DEC-585: sem este caso, a trava podia sumir sem ninguém notar).
+  -- Sem os gatilhos, que já pausariam a missão: aqui é a conferência de dentro.
+  ALTER TABLE ml.missoes DISABLE TRIGGER USER; UPDATE ml.missoes SET da_empresa = true WHERE id = mis;
+  ASSERT ml.textos_fixos_a_enfileirar() = 0 AND pg_temp.textos('3') = '{}', 'o texto entrou na fila com a frente parada';
+  ASSERT (SELECT estado IN ('esperando', 'ativa') FROM ml.retomadas ORDER BY id DESC LIMIT 1), 'a frente parada acabou com a vez';
+  UPDATE ml.missoes SET da_empresa = false WHERE id = mis; ALTER TABLE ml.missoes ENABLE TRIGGER USER;
   FOR i IN 1..3 LOOP PERFORM ml.textos_fixos_a_enfileirar(); END LOOP;
   ASSERT pg_temp.textos('3') = ARRAY['Oi, ' || sau || ', aqui é a Maria, da RXSync. Vi que você fez o teste no site, me conta como foi?'], 'o texto do mini teste: ' || pg_temp.textos('3')::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(50) f JOIN ml.retomadas q ON q.id = f.retomada_id WHERE f.acao = 'contato' AND q.texto_fixo IS NOT NULL), 'a vez marcada foi à IA';

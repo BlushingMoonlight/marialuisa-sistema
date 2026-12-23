@@ -5,10 +5,17 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (543)
+## Decisões (550)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
+| DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
+| DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |
+| DEC-585 | A CI acusa a correção perdida ao recriar uma função do banco, e as duas travas sem teste ganham o caso delas | trava 52, 163 |
+| DEC-584 | Ela não pergunta "encerro?" da missão da empresa, e duas consultas da fila ficam leves | sql/328; trava 27 |
+| DEC-583 | A mensagem que o 21 deixou no meio volta à IA uma vez, e a de mais de 24 horas vai ao Jean | sql/327; trava 159; workflow 05, 20, 21 |
+| DEC-582 | O lembrete, o freio, a pergunta do CRM, a reunião vencida e o resumo não se perdem no meio do caminho | sql/326; trava 167; workflow 09, 31, 52, 62, 75 |
 | DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
 | DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
@@ -397,7 +404,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-168 | Até 3 fotos da mesma sequência vão juntas à IA | sql/041; trava 44 |
 | DEC-167 | "As próximas" da busca de empresas começam de onde ela parou | sql/040; workflow 10 |
 | DEC-166 | O lembrete por iniciativa dela sai sozinho, mesmo com "aprovar antes" | — |
-| DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" (mudou em parte: DEC-522) | sql/039 |
+| DEC-165 | A missão parada há 5 dias faz o Jean receber "encerro?" (mudou em parte: DEC-522, DEC-584) | sql/039 |
 | DEC-164 | A prospecção de um negócio sem manual é recusada | sql/039 |
 | DEC-163 | O aviso dos comandos demais numa hora | sql/038; trava 27 |
 | DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (mudou em parte: DEC-405) | sql/038 |

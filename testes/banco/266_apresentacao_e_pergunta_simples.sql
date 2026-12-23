@@ -197,7 +197,7 @@ BEGIN
   ASSERT r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean AND (r->>'detalhe')::jsonb->>'frase' LIKE 'integra com%', 'retida, com o Jean na hora: ' || r::text;
   ASSERT EXISTS (SELECT 1 FROM ml.escaladas WHERE contato_id = k AND tipo = 'retida' AND estado = 'esperando'), 'a escalada';
   EXECUTE entra INTO msg USING k, h, 'que site?';
-  ASSERT ml.registrar_retida(k, msg, 'revisora_reteve', '', 'x', 'opt_out')->>'espera' = '', 'no opt-out, nada';
+  ASSERT ml.registrar_retida(k, msg, 'revisora_reteve', '', 'x', 'opt_out', NULL)->>'espera' = '', 'no opt-out, nada';
   -- 8. Às 2 horas, o Jean de novo; à pessoa, nada.
   UPDATE ml.escaladas SET retida_em = now() - interval '3 hours', espera_em = NULL WHERE contato_id = k;
   r := ml.retidas_para_lembrar();

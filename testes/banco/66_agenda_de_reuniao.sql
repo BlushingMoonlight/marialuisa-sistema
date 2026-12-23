@@ -12,22 +12,22 @@ BEGIN
   ASSERT (SELECT duracao_min = 30 AND antecedencia_min = 120 AND ate_dias = 30 FROM ml.reuniao_config), 'os números padrão';
   seg := hoje + 7; WHILE extract(isodow FROM seg) <> 1 LOOP seg := seg + 1; END LOOP;
   qui := seg + 3; ter := seg + 1;
-  ASSERT ml.cabe_na_faixa(seg, '09:00', '09:30') AND ml.cabe_na_faixa(seg, '10:30', '11:00') AND ml.cabe_na_faixa(seg, '19:30', '20:00'), 'segunda';
-  ASSERT NOT ml.cabe_na_faixa(seg, '10:45', '11:15') AND NOT ml.cabe_na_faixa(seg, '12:00', '12:30') AND NOT ml.cabe_na_faixa(seg, '13:00', '13:30'), 'o intervalo';
-  ASSERT ml.cabe_na_faixa(qui, '14:00', '14:30') AND NOT ml.cabe_na_faixa(ter, '10:00', '10:30'), 'quinta sim, terça não';
+  ASSERT ml.cabe_na_faixa(seg, '09:00', '09:30', NULL) AND ml.cabe_na_faixa(seg, '10:30', '11:00', NULL) AND ml.cabe_na_faixa(seg, '19:30', '20:00', NULL), 'segunda';
+  ASSERT NOT ml.cabe_na_faixa(seg, '10:45', '11:15', NULL) AND NOT ml.cabe_na_faixa(seg, '12:00', '12:30', NULL) AND NOT ml.cabe_na_faixa(seg, '13:00', '13:30', NULL), 'o intervalo';
+  ASSERT ml.cabe_na_faixa(qui, '14:00', '14:30', NULL) AND NOT ml.cabe_na_faixa(ter, '10:00', '10:30', NULL), 'quinta sim, terça não';
 
   -- "Quinta não posso": a quinta inteira sai.
   r := ml.mudar_agenda_reuniao(jsonb_build_object('acao', 'nao_posso', 'dia', to_char(qui, 'YYYY-MM-DD')));
   ASSERT r->>'ok' = 'true' AND (r->>'excecao_id') IS NOT NULL, 'o não posso: ' || r::text;
-  ASSERT NOT ml.cabe_na_faixa(qui, '09:00', '09:30') AND NOT ml.cabe_na_faixa(qui, '14:00', '14:30'), 'a quinta continuou';
+  ASSERT NOT ml.cabe_na_faixa(qui, '09:00', '09:30', NULL) AND NOT ml.cabe_na_faixa(qui, '14:00', '14:30', NULL), 'a quinta continuou';
   -- "Segunda só de tarde": o pedaço da manhã sai.
   r := ml.mudar_agenda_reuniao(jsonb_build_object('acao', 'nao_posso', 'dia', to_char(seg, 'YYYY-MM-DD'), 'inicio', '00:00', 'fim', '12:00'));
   ASSERT r->>'ok' = 'true', 'o pedaço';
-  ASSERT NOT ml.cabe_na_faixa(seg, '09:00', '09:30') AND ml.cabe_na_faixa(seg, '14:00', '14:30'), 'a manhã de segunda';
+  ASSERT NOT ml.cabe_na_faixa(seg, '09:00', '09:30', NULL) AND ml.cabe_na_faixa(seg, '14:00', '14:30', NULL), 'a manhã de segunda';
   -- "Na terça dá das 15h às 17h": o dia fora da faixa abre só nesse horário.
   r := ml.mudar_agenda_reuniao(jsonb_build_object('acao', 'so_neste_horario', 'dia', to_char(ter, 'YYYY-MM-DD'), 'inicio', '15:00', 'fim', '17:00'));
   ASSERT r->>'ok' = 'true', 'o só neste horário';
-  ASSERT ml.cabe_na_faixa(ter, '15:00', '15:30') AND ml.cabe_na_faixa(ter, '16:30', '17:00') AND NOT ml.cabe_na_faixa(ter, '10:00', '10:30'), 'a terça';
+  ASSERT ml.cabe_na_faixa(ter, '15:00', '15:30', NULL) AND ml.cabe_na_faixa(ter, '16:30', '17:00', NULL) AND NOT ml.cabe_na_faixa(ter, '10:00', '10:30', NULL), 'a terça';
   ex := (r->>'excecao_id')::bigint;
 
   -- O que não vale é recusado e anotado, sem mudar nada.
@@ -54,12 +54,12 @@ BEGIN
 
   -- Tirar a exceção.
   r := ml.mudar_agenda_reuniao(jsonb_build_object('acao', 'tirar_excecao', 'excecao_id', ex::text));
-  ASSERT r->>'ok' = 'true' AND NOT ml.cabe_na_faixa(ter, '15:00', '15:30'), 'tirar: ' || r::text;
+  ASSERT r->>'ok' = 'true' AND NOT ml.cabe_na_faixa(ter, '15:00', '15:30', NULL), 'tirar: ' || r::text;
 
   -- A faixa nova troca a inteira, com os números.
   r := ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": [{"dia": 2, "inicio": "08:00", "fim": "12:00"}, {"dia": 5, "inicio": "14:00", "fim": "18:00"}], "duracao_min": 45, "ate_dias": 20}');
   ASSERT r->>'ok' = 'true', 'a faixa nova: ' || r::text;
-  ASSERT ml.cabe_na_faixa(ter, '08:00', '08:45') AND NOT ml.cabe_na_faixa(seg + 7, '14:00', '14:30'), 'a faixa nova vale';
+  ASSERT ml.cabe_na_faixa(ter, '08:00', '08:45', NULL) AND NOT ml.cabe_na_faixa(seg + 7, '14:00', '14:30', NULL), 'a faixa nova vale';
   ASSERT (SELECT duracao_min = 45 AND ate_dias = 20 AND antecedencia_min = 120 FROM ml.reuniao_config), 'os números novos';
 
   -- Passado o dia, a exceção sai (o 09, pela ml.vencer_reservas).

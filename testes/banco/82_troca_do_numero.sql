@@ -13,7 +13,7 @@ BEGIN
   r := ml.situacao_do_numero();
   ASSERT (r->>'troca_construida')::boolean AND NOT (r->>'troca_ligada')::boolean AND NOT (r ? 'ativa'), 'a situação: ' || r::text;
   -- Sem troca, o 04 só anota o dono (o HMAC); o dono que não é HMAC não é anotado.
-  ASSERT ml.troca_pendente() = '' AND ml.conferir_troca('open', a)->>'acao' = 'nada', 'sem troca, o 04 fez algo';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida') AND ml.conferir_troca('open', a)->>'acao' = 'nada', 'sem troca, o 04 fez algo';
   ASSERT ml.conferir_troca('open', '5511934560' || '999')->>'acao' = 'nada' AND (SELECT dono_hmac FROM ml.estado_geral WHERE id) = a, 'o dono anotado';
   -- 2. Construída e desligada: recusa.
   ASSERT ml.pedir_troca_de_numero()->>'motivo' = 'desligado', 'desligada abriu';
@@ -27,7 +27,7 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND (r->>'espera_min')::int = 30 AND NOT (r->>'ja_pedida')::boolean AND NOT (r ? 'conectar')
          AND (r->>'antigo_conectado')::boolean, 'abrir: ' || r::text;
   ASSERT (ml.pedir_troca_de_numero()->>'troca_id') = r->>'troca_id', 'abriu outra';
-  ASSERT ml.troca_pendente() = 'principal', 'a pendente';
+  ASSERT EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida'), 'a pendente';
   ASSERT (SELECT de = 'principal' AND para = 'principal' FROM ml.trocas_de_numero WHERE estado = 'pedida'), 'a troca fora da instância de sempre';
   ASSERT (SELECT count(*) FROM ml.comandos WHERE comando = 'trocar_numero') = 4, 'os comandos anotados';
   -- As conversas: em andamento (k1), quem saiu (k2), o grupo (k3), sem mensagem há 7 dias (k4), e a missão encerrada.
@@ -70,7 +70,7 @@ BEGIN
   ASSERT ml.conferir_troca('open', a)->>'acao' = 'nada', 'o antigo de volta';
   ASSERT ml.conferir_troca('fechado', '-')->>'acao' = 'nada', 'a conta não recomeçou';
   ASSERT ml.conferir_troca('fechado', '-')->>'acao' = 'desconectou', 'não viu o antigo sair';
-  ASSERT ml.conferir_troca('fechado', '-')->>'acao' = 'nada' AND ml.troca_pendente() = 'principal', 'fechou a troca sem o novo';
+  ASSERT ml.conferir_troca('fechado', '-')->>'acao' = 'nada' AND EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida'), 'fechou a troca sem o novo';
   -- 5c. O mesmo dono de volta depois de cair é o número antigo: nada muda.
   ASSERT ml.conferir_troca('open', a)->>'acao' = 'nada', 'o antigo de volta virou o novo';
   -- A prospecção que a cerca pausada pelo Jean segura (DEC-518): segue em andamento só para responder, e quem escreveu lá
@@ -93,7 +93,7 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida' AND estado = 'na_fila' AND tipo = 'fixa' AND texto = ml.texto_do_numero_novo()) = 1, 'os avisos';
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k1 AND direcao = 'saida' AND tipo = 'fixa'), 'a conversa em andamento ficou sem o aviso';
   ASSERT ml.texto_do_numero_novo() !~ '[\U0001F300-\U0001FAFF]' AND ml.texto_do_numero_novo() NOT LIKE '%Jean%', 'o aviso com emoji ou com o Jean';
-  ASSERT ml.troca_pendente() = '' AND (ml.situacao_do_numero()->'ultima_troca'->>'estado') = 'feita', 'a troca não fechou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida') AND (ml.situacao_do_numero()->'ultima_troca'->>'estado') = 'feita', 'a troca não fechou';
   ASSERT (SELECT dono_hmac FROM ml.estado_geral WHERE id) = b, 'o dono novo';
   -- 7. O número que caiu de passagem: o Jean pede a troca, e o antigo volta sozinho; nada muda. O novo conecta: feita.
   UPDATE ml.estado_geral SET numero_no_ar = false WHERE id;
@@ -113,13 +113,13 @@ BEGIN
   ASSERT (r->>'ok')::boolean AND NOT (r->>'ja_pedida')::boolean, 'a segunda: ' || r::text;
   UPDATE ml.trocas_de_numero SET pedida_em = now() - interval '31 minutes', desconectou_em = now() - interval '30 minutes' WHERE estado = 'pedida';
   ASSERT ml.conferir_troca('open', c)->>'acao' = 'falhou', 'conectou depois do prazo';
-  ASSERT ml.troca_pendente() = '' AND (SELECT count(*) FROM ml.mensagens WHERE tipo = 'fixa' AND texto = ml.texto_do_numero_novo()) = 3, 'a falha mudou algo';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida') AND (SELECT count(*) FROM ml.mensagens WHERE tipo = 'fixa' AND texto = ml.texto_do_numero_novo()) = 3, 'a falha mudou algo';
   -- 7b. O "parar tudo" no meio da troca: ela falha, e nada muda.
   UPDATE ml.trocas_de_numero SET estado = 'falhou' WHERE estado = 'pedida';
   r := ml.pedir_troca_de_numero();
   UPDATE ml.estado_geral SET parado = true WHERE id;
   r := ml.conferir_troca('open', a);
-  ASSERT r->>'acao' = 'falhou' AND r->>'motivo' = 'desligado' AND ml.troca_pendente() = '', 'o parar tudo no meio: ' || r::text;
+  ASSERT r->>'acao' = 'falhou' AND r->>'motivo' = 'desligado' AND NOT EXISTS (SELECT 1 FROM ml.trocas_de_numero t WHERE t.estado = 'pedida'), 'o parar tudo no meio: ' || r::text;
   UPDATE ml.estado_geral SET parado = false WHERE id;
   -- 8. A troca pedida que passou do prazo não segura uma nova.
   INSERT INTO ml.trocas_de_numero (de, para, pedida_em) VALUES ('principal', 'principal', now() - interval '40 minutes');
