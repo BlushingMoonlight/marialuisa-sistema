@@ -1171,7 +1171,7 @@ desligado: o Jean liga quando precisar trocar.
 
 | Resumo | Quando | O que tem |
 | --- | --- | --- |
-| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens seguradas, as clínicas acompanhadas, a missão pausada com mensagem esperando, como chegaram pela boca deles (seção 3.23.5, DEC-455) e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
+| Do dia | dia útil, às 17h50 (DEC-247) | em primeira pessoa e por empresa: os contatos novos e a origem, as retomadas, os casos das clínicas que pararam pela resposta da RXSync (seção 3.22, DEC-441), as reuniões marcadas, as perguntas que esperam o Jean, as mensagens que a conferência segurou (não as que o Jean ou uma proteção segurou, DEC-601), as clínicas acompanhadas, a missão pausada com mensagem esperando, como chegaram pela boca deles (seção 3.23.5, DEC-455) e, a partir da fase 6, "hoje eu pedi isto e entrou isto" |
 | Da semana | sexta, às 17h40 (DEC-247) | quantas vezes chamou o Jean; quantas viraram resposta oficial; quais respostas passaram da data de revisão; os temas que voltam; o que ficou sem resposta; como chegaram pela boca deles, quantas batem com o link e a fatia de "outra" (seção 3.23.5, DEC-455); os pedidos de melhoria e o que entrou |
 
 Até 8 linhas cada, sem conversa; no do dia entra depois, em até 9 linhas, o que saiu da hora (seção 1.4, DEC-522): o total,
@@ -1295,7 +1295,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[uma vez por dia: ml.ver_melhorias] --> B{o sinal se repetiu?}
-  B -- "retida pelo mesmo motivo 3 vezes em 7 dias na marca" --> P[pedido em ml.melhorias: marca, código, contagem]
+  B -- "retida pela conferência, pelo mesmo motivo, 3 vezes em 7 dias na marca" --> P[pedido em ml.melhorias: marca, código, contagem]
   B -- "escalada pelo mesmo tipo 3 vezes em 7 dias na marca, sem o interessado quente" --> P
   B -- "técnico aberto há um dia ou com 3 avisos" --> P
   P --> T[ml.texto_da_melhoria: o modelo fixo e as etiquetas]
@@ -1312,6 +1312,8 @@ flowchart TD
 
 - O pedido nunca leva texto de conversa, nome nem número: a marca, o código do assunto (o motivo da retida, o tipo da
   escalada ou a chave do registro técnico) e a contagem. A marca de teste e o opt-out não contam.
+- O que o Jean ou uma proteção segurou de propósito também não conta (a conversa segurada, o recado preso, a data que envelheceu na fila, a dúvida da
+  clínica): não é defeito da escrita dela (DEC-601).
 - O risco alto: a retida por preço, marcador, link, pagamento ou por se dizer humana, e toda escalada; o resto é baixo.
 - O "pode" do ok do Jean passa pela mesma ordem pendente das outras ordens dele, e o pedido nunca descarta uma ordem
   que o Jean deixou esperando.
