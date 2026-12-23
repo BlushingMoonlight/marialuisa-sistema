@@ -219,7 +219,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | A "Proteger" do Projeto | `protecao` | na hora (trava 116) |
 | O lembrete que o Jean pediu | `lembrete` | na hora marcada |
 | A carga do CRM da RXSync que terminou, ou que não consegue começar inteira (DEC-597) | `carga_do_crm` | na hora, uma vez por carga, só com as quantidades |
-| Fim dos retornos e retorno que não pôde sair | `fim_dos_retornos` | no resumo; o retorno que caiu 3 vezes pela situação na RXSync, na hora (DEC-533) |
+| Fim dos retornos (menos na venda da RXSync, DEC-602) e retorno que não pôde sair | `fim_dos_retornos` | no resumo; o retorno que caiu 3 vezes pela situação na RXSync, na hora (DEC-533) |
 | Missão parada | `missao_parada` | no resumo |
 | Empresas sem a primeira mensagem ou para a próxima janela | `sem_receber`, `abertura_adiada` | no resumo |
 | Parecer pronto | `parecer_pronto` | no resumo |

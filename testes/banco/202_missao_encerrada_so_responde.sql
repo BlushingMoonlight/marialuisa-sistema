@@ -98,10 +98,10 @@ BEGIN
   ASSERT (SELECT retorno_em > now() + interval '30 days' FROM ml.relacoes WHERE id = rel2), 'o agora não perdeu a data';
   ASSERT (SELECT count(*) FROM ml.retornos_a_fazer(10) f WHERE f.acao = 'fim' AND f.relacao_id IN (rel, rel2)) = 2,
          'a relação da missão encerrada ficou esperando a data';
-  -- A proposta enviada (lead em diante): o aviso ao Jean, dizendo que a missão acabou.
+  -- A proposta enviada (lead em diante), na venda da RXSync: é ela que fecha, sem aviso (DEC-602).
   r := ml.fim_dos_retornos(rel);
-  ASSERT r->>'aviso' = 'fim_dos_retornos' AND (r->>'missao_encerrada')::boolean AND (r->>'missao_id')::bigint = m, 'o fim da proposta: ' || r::text;
-  ASSERT (SELECT NOT aberta AND fim = 'fim_dos_retornos' AND etapa = 'proposta_enviada' FROM ml.relacoes WHERE id = rel), 'a proposta não fechou como fim dos retornos';
+  ASSERT (r->>'ok')::boolean AND r->>'aviso' IS NULL, 'o fim da proposta: ' || r::text;
+  ASSERT (SELECT NOT aberta AND fim = 'sem_resposta' AND etapa = 'perdido' AND antes_do_fim->>'etapa' = 'proposta_enviada' FROM ml.relacoes WHERE id = rel), 'a proposta não fechou, ou perdeu o antes';
   ASSERT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = rel AND a.tipo = 'fim' AND a.texto LIKE '%a missão acabou%'),
          'a linha do tempo não diz que a missão acabou';
   -- O "agora não" (antes do lead): perdido, sem aviso, como no fim de sempre.

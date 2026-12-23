@@ -13,8 +13,8 @@ const rodar = (no, $input) => new Function('$input', no.parameters.jsCode)($inpu
 const exp = (t, $input, $) => new Function('$input', '$', 'return ' + t.replace(/^=\{\{/, '').replace(/\}\}$/, ''))($input, $);
 const HOST = 'https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io';
 const W = [
-  { w: ler('63 - CRM - Mandar à RXSync'), ler: 'Ler a fila do CRM', separar: 'Separar os envios', mandar: 'Mandar à RXSync', url: '/webhook/maria/crm', cred: 'Saída para o RXSync (x-ml-chave)', ver: /ml\.crm_a_enviar\(20, \$1::text\)/, grava: /ml\.crm_resultados/, minutos: 1 },
-  { w: ler('64 - CRM - Ler da RXSync'), ler: 'Ler as perguntas do CRM', separar: 'Separar as perguntas', mandar: 'Perguntar à RXSync', url: '/webhook/maria/crm/agenda', cred: 'Estado da RXSync (x-ml-chave de leitura)', ver: /ml\.crm_perguntas\(\)/, grava: /ml\.crm_respostas/, minutos: 10 },
+  { w: ler('63 - CRM - Mandar à RXSync'), ler: 'Ler a fila do CRM', separar: 'Separar os envios', mandar: 'Mandar à RXSync', url: '/webhook/maria/crm', cred: 'Saída para o RXSync (x-ml-chave)', ver: /ml\.crm_da_rodada\(\$1::text\)/, grava: /ml\.crm_resultados/, relogio: { field: 'seconds', secondsInterval: 20 } },
+  { w: ler('64 - CRM - Ler da RXSync'), ler: 'Ler as perguntas do CRM', separar: 'Separar as perguntas', mandar: 'Perguntar à RXSync', url: '/webhook/maria/crm/agenda', cred: 'Estado da RXSync (x-ml-chave de leitura)', ver: /ml\.crm_perguntas\(\)/, grava: /ml\.crm_respostas/, relogio: { field: 'minutes', minutesInterval: 10 } },
 ];
 const no = (d, nome) => { const x = d.w.nodes.find(y => y.name === nome); assert.ok(x, `${d.w.name}: sem o nó ${nome}`); return x; };
 
@@ -23,7 +23,7 @@ caso('as regras de perigo; sem execuções guardadas e fora do MCP; só estes do
     assert.deepEqual(perigos(d.w), []);
     assert.equal(d.w.settings.availableInMCP, false); assert.equal(d.w.settings.errorWorkflow, 'nome:01 - Sistema - Falhas');
     assert.equal(d.w.settings.saveDataSuccessExecution, 'none'); assert.equal(d.w.settings.saveDataErrorExecution, 'none'); assert.equal(d.w.settings.saveManualExecutions, false);
-    assert.equal(d.w.nodes.find(x => /scheduleTrigger/.test(x.type)).parameters.rule.interval[0].minutesInterval, d.minutos);
+    assert.deepEqual(d.w.nodes.find(x => /scheduleTrigger/.test(x.type)).parameters.rule.interval, [d.relogio]);
   }
   assert.equal(no(W[0], 'Ler a fila do CRM').parameters.options.queryReplacement, '={{ [ $env.ML_JEAN_WHATSAPP ] }}');
   const outros = fs.readdirSync('n8n').filter(f => f.endsWith('.json') && !/^6[34] /.test(f)).filter(f => /maria\/crm/.test(fs.readFileSync('n8n/' + f, 'utf8')));
@@ -65,11 +65,18 @@ caso('gravar: o código e a resposta na ordem; sem resposta vira 0, e a resposta
 caso('conferir: só a falha que continua para com erro; a rodada que espera não conta como sucesso', () => {
   for (const d of W) {
     const c = no(d, 'Conferir as respostas'); assert.notEqual(c.alwaysOutputData, true);
-    assert.deepEqual(rodar(c, mk([{ r: { bem: true, alerta: null } }])), [{ json: {} }]);
-    assert.deepEqual(rodar(c, mk([{ r: { bem: false, alerta: null } }])), []);
+    assert.deepEqual(rodar(c, mk([{ r: { bem: true, alerta: null } }])), [{ json: d === W[0] ? { mais: false } : {} }]);
+    assert.deepEqual(rodar(c, mk([{ r: { bem: false, alerta: null, mais: true } }])), []);
     assert.throws(() => rodar(c, mk([{ r: { bem: false, alerta: 'O CRM da RXSync não está em dia: 1 esperando' } }])), /não está em dia/);
-    assert.deepEqual(d.w.connections['Conferir as respostas'].main[0].map(x => x.node), ['Anotar que rodou bem']);
+    assert.deepEqual(d.w.connections['Conferir as respostas'].main[0].map(x => x.node), [d === W[0] ? 'Tem mais na vez?' : 'Anotar que rodou bem']);
   }
+});
+
+caso('o fato seguinte da mesma pessoa vai na mesma rodada, depois da resposta do anterior, até 5 (DEC-602)', () => {
+  const t = no(W[0], 'Tem mais na vez?'); const vale = (mais, volta) => new Function('$json', '$runIndex', 'return ' + t.parameters.conditions.conditions[0].leftValue.replace(/^=\{\{/, '').replace(/\}\}$/, ''))({ mais }, volta);
+  assert.deepEqual(rodar(no(W[0], 'Conferir as respostas'), mk([{ r: { bem: true, alerta: null, mais: true } }])), [{ json: { mais: true } }]);
+  assert.deepEqual([vale(true, 0), vale(true, 3), vale(true, 4), vale(false, 0)], [true, true, false, false]);
+  assert.deepEqual(W[0].w.connections['Tem mais na vez?'].main.map(s => s.map(x => x.node)), [['Ler a fila do CRM'], ['Anotar que rodou bem']]);
 });
 
 caso('nenhum dos dois chama a IA, a Evolution nem o 30: a ação que venceu não escreve a ninguém', () => {

@@ -115,13 +115,14 @@ BEGIN
   k := pg_temp.pessoa('b', 'BIA INVENTADA');
   SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k;
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = 'link_1_dia', 'a vez do 1º dia';
-  ASSERT (SELECT retorno_em > now() + interval '7 days' FROM ml.relacoes WHERE id = rel), 'o retorno do CRM não esperou';
+  -- Nunca os dois: o do CRM fica para depois do texto. No fim da semana ele já cai longe, e não precisa ser empurrado.
+  ASSERT (SELECT retorno_em >= (SELECT q.texto_fixo_em FROM ml.retomadas q WHERE q.contato_id = k AND q.estado IN ('esperando', 'ativa')) + interval '2 days' FROM ml.relacoes WHERE id = rel), 'o retorno do CRM não esperou';
   PERFORM pg_temp.escreve(k, 'Ok, obrigada!'); PERFORM pg_temp.escreve(k, 'No momento não estamos, retornaremos', 'texto');
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = 'link_1_dia', 'a cortesia parou o retorno: ' || pg_temp.fim(k);
   PERFORM pg_temp.passa(k, '21 hours'); ASSERT pg_temp.minuto(k) = '', 'saiu antes de 1 dia';
   PERFORM pg_temp.passa(k, '2 hours');
   ASSERT pg_temp.minuto(k) = 'Oi Bia' || sau || c1, 'o texto do 1º dia';
-  ASSERT pg_temp.aberta(k) = 'link_3_dia' AND (SELECT retorno_em > now() + interval '7 days' FROM ml.relacoes WHERE id = rel), 'depois do 1º dia';
+  ASSERT pg_temp.aberta(k) = 'link_3_dia' AND (SELECT retorno_em >= (SELECT q.texto_fixo_em FROM ml.retomadas q WHERE q.contato_id = k AND q.estado IN ('esperando', 'ativa')) + interval '2 days' FROM ml.relacoes WHERE id = rel), 'depois do 1º dia';
   PERFORM pg_temp.passa(k, '47 hours'); ASSERT pg_temp.minuto(k) = '', 'saiu antes do 3º dia';
   PERFORM pg_temp.passa(k, '2 hours');
   ASSERT pg_temp.minuto(k) = 'Oi Bia' || sau || c3, 'o texto do 3º dia';
@@ -135,7 +136,7 @@ BEGIN
     ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel AND f.acao <> 'fim'), 'o CRM voltou depois do 7º dia';
     PERFORM ml.fim_dos_retornos(rel);
   END LOOP;
-  ASSERT (SELECT NOT aberta AND fim = 'fim_dos_retornos' FROM ml.relacoes WHERE id = rel), 'a relação não fechou';
+  ASSERT (SELECT NOT aberta AND fim = 'sem_resposta' AND etapa = 'perdido' FROM ml.relacoes WHERE id = rel), 'a relação não fechou';
   -- A pessoa volta e recebe o link outra vez: a sequência não recomeça.
   PERFORM pg_temp.escreve(k, 'Me manda o link de novo?'); PERFORM pg_temp.link(k); UPDATE ml.mensagens SET enviada_em = now() - interval '61 minutes' WHERE id = (SELECT max(id) FROM ml.mensagens WHERE contato_id = k);
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = '', 'a sequência recomeçou';
