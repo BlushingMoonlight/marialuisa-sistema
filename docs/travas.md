@@ -494,7 +494,7 @@ seguem funcionando. Nos dias de reserva, o pedido à OpenAI é o mesmo: sem ferr
 marcada como conteúdo de terceiro (travas 8 e 23). **Os alertas:** o vigia (fora do n8n) avisa toda mudança fora do
 pipeline; quando os comandos passam de 20 numa hora (`ml.comandos`, de todas as origens, feitos e recusados), o 01 avisa o
 Jean, no máximo uma vez por hora
-(DEC-163). **A missão parada:** a missão sem movimento há 5 dias (fora a secretária) faz o Jean receber "encerro?",
+(DEC-163). **A missão parada:** a missão sem movimento há 5 dias (fora a secretária e, desde a DEC-584, a da empresa de agentes, que o comando não encerra) faz o Jean receber "encerro?",
 de novo a cada 5 dias enquanto continuar parada (`ml.missoes_paradas`, o 41, DEC-165); ela nunca encerra sozinha. **As falhas:** a falha aberta que continua se repetindo ganha um aviso novo a cada 6 horas (DEC-162), e ela só
 é dada como resolvida, com o "voltou a funcionar", quando o mesmo workflow roda bem depois da última falha, nunca pelo
 silêncio, só com 3 sucessos seguidos (`ml.vigiar_falhas_e_comandos`, DEC-405, trava 125).
