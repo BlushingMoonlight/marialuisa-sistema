@@ -4,6 +4,14 @@
 -- situação o desmente (sql/279) volta no máximo 2 vezes e depois espera o Jean, que manda também depois do 7º dia; e a prospecção
 -- pausada não manda. Dados inventados.
 BEGIN;
+-- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
+CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
+  SELECT (r - 'etapa') || CASE r->>'etapa'
+    WHEN 'Em teste' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2099-01-01"}' WHEN 'Teste encerrado' THEN '{"relacao": "lead", "etapa_codigo": "teste", "teste_fim": "2020-01-01"}'
+    WHEN 'No ar' THEN '{"relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}' WHEN 'Em implantação' THEN '{"relacao": "lead", "etapa_codigo": "fechando"}'
+    WHEN 'Aguardando dados' THEN '{"relacao": "lead", "etapa_codigo": "chegou"}' WHEN 'Suspensa' THEN '{"relacao": "cliente", "etapa_codigo": "suspensa"}' WHEN 'Congelada' THEN '{"relacao": "cliente", "etapa_codigo": "congelada"}'
+    WHEN 'Cancelada' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}' WHEN 'Dados apagados' THEN '{"relacao": "lead", "etapa_codigo": "perdido"}'
+    ELSE '{"relacao": "lead", "etapa_codigo": "codigo_novo"}' END::jsonb || (r - 'etapa') $f$;
 CREATE OR REPLACE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS 'SELECT false';
 -- A janela padrão aberta o dia todo: o teste não pode depender da hora em que a CI roda.
 CREATE OR REPLACE FUNCTION ml.janela_padrao() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $j$ SELECT '{"dias":[1,2,3,4,5,6,7]}'::jsonb $j$;
@@ -61,7 +69,7 @@ BEGIN
   PERFORM ml.textos_fixos_a_enfileirar();
   SELECT id INTO v FROM ml.retomadas WHERE contato_id = k AND estado_rxsync = 'esperando';
   ASSERT v IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_array_elements(ml.estados_a_consultar()) j WHERE j->>'id' = v::text), 'não perguntou à RXSync';
-  RETURN ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-282', 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
+  RETURN ml.estado_rxsync_resultado(v, 200, pg_temp.em_codigo(jsonb_build_object('tipo', 'clinica', 'ref', 'CLI-282', 'etapa', p_etapa, 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false)));
 END
 $f$;
 -- O retorno marcado vence, e o 22 o tira da fila porque a situação o desmente.

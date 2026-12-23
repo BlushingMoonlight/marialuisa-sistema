@@ -1787,7 +1787,7 @@ flowchart TD
   L -- sim --> S[o caso espera, no máximo 15 minutos]
   S --> W[o 97, de minuto em minuto: POST /webhook/maria/estado, só tipo e código, com a chave de leitura]
   W --> R{a resposta}
-  R -- 200, No ar, Aguardando dados ou Em implantação, no teste acabando --> P1[o caso para: nada sai]
+  R -- 200, cliente, ou lead que já contratou ou não tem conta, no teste acabando --> P1[o caso para: nada sai]
   R -- 200, Cancelada ou Dados apagados, no teste acabando --> P1
   R -- 200, a cobrança em dia, na cobrança --> P2[o caso para: nada sai]
   R -- 200, o WhatsApp conectado, na queda --> P3[o caso para: nada sai]
@@ -1808,10 +1808,9 @@ flowchart TD
 - **Só o papel 2 da RXSync** (trava 82): a secretária, a AVX, a prospecção e o lead não perguntam; os outros casos das
   clínicas (o onboarding, o check-in, o cancelamento, a parada) também não (DEC-441). Desde a DEC-530, a seção
   3.31 pergunta também nesses, por outra porta.
-- **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, as etapas "No ar", "Aguardando dados"
-  e "Em implantação" (já contratou) e "Cancelada" e "Dados apagados" (já saiu); na cobrança, a "em_dia"; na
-  queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). As outras etapas (Em teste,
-  Suspensa, Congelada, Teste encerrado) e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à
+- **A resposta é dado, nunca ordem:** só mudam o que acontece, no teste acabando, a `relacao`
+  `cliente` e quem já contratou, e quem já saiu (DEC-578: pelos códigos `relacao` e `etapa_codigo`, nunca pelo nome da tela); na cobrança, a "em_dia"; na
+  queda, o `whatsapp_conectado` igual a true, o campo que a RXSync já devolve (DEC-441). O teste, a suspensa que nunca pagou e o WhatsApp falso ou ausente seguem como hoje. Nada da resposta vai à
   conversa nem ao Jean (à IA, só a frase nossa da seção 3.31), e o que sai para a clínica continua sendo o do manual, pelo caminho de sempre.
 - **O Jean vê só a contagem** (DEC-441): o resumo do dia diz, na linha da RXSync, quantos casos das clínicas
   pararam hoje sem mensagem porque a RXSync disse que não precisavam mais; nada de aviso a cada vez, nem o código nem
@@ -2466,7 +2465,7 @@ flowchart TD
 | o cadastro parado | já há conta em teste, em implantação, no ar, suspensa ou encerrada, ou o cadastro foi concluído |
 | a demonstração e o mini teste | já há conta, só na 2ª e na 3ª vez; a primeira sempre sai |
 | as boas-vindas | o teste venceu, ou a conta está suspensa ou encerrada |
-| a implantação parada | a clínica passou da etapa do aviso; a do WhatsApp por conectar, quando ele conectou |
+| a implantação parada | a clínica já está no ar, em teste ou saiu; a do WhatsApp por conectar, quando ele conectou |
 | o teste acabando | já contratou ou já saiu; com o teste vencido, a mensagem segue, sem dizer que ele está acabando |
 | o WhatsApp que caiu | ele voltou, ou a clínica saiu |
 | o check-in do 3º e do 30º dia | falta algo do cadastro, o teste venceu, ou a conta está suspensa ou encerrada |
@@ -2476,6 +2475,8 @@ flowchart TD
 
 - **Desconhecida ou velha:** nenhuma frase sobre o cadastro, o teste, a conexão, o plano ou o cancelamento. O aviso da própria
   RXSync com menos de 2 horas vale como de agora.
+- **Os códigos (DEC-578):** a situação sai da `relacao` e do `etapa_codigo` da RXSync e dos fatos da resposta. Código que ela não conhece é
+  "não sei": vale como desconhecida, o caso que perguntou para, e o 97 avisa.
 - **O caso novo pergunta de novo:** a situação de antes do evento dele não vale, mesmo com menos de 45 minutos.
 - **Os textos aprovados** (seção 3.30): os da conta sem o WhatsApp e do fim do teste já saem com a RXSync confirmando, e essa
   confirmação vale aqui; o do cadastro parado espera a confirmação. Sem ela, o texto espera 1 hora e pergunta de novo, dentro do

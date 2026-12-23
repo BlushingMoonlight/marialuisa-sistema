@@ -30,7 +30,7 @@ caso('o 21: cada entrada segue a regra dela, não a da retomada', () => {
 });
 caso('o 21: as boas-vindas, uma mensagem, sem venda e sem retomar', () => {
   const t = montar({ gatilho: 'ficha.concluida' });
-  assert.match(t, /acabou de concluir o cadastro e é cliente nova/); assert.match(t, /Dê as boas-vindas/);
+  assert.match(t, /acabou de concluir o cadastro/); assert.doesNotMatch(t, /cliente nova/); assert.match(t, /Dê as boas-vindas/);
   assert.match(t, /Não venda, não fale de preço nem de plano/); assert.match(t, /Tarefa: as boas-vindas a quem concluiu o cadastro da RXSync/);
   assert.doesNotMatch(montar({ gatilho: 'ficha.concluida', numero: 2 }), /Ela ainda não respondeu/);
 });

@@ -11,9 +11,9 @@ BEGIN
   FOR x IN SELECT jsonb_array_elements(ml.rxsync_a_consultar()) LOOP
     v_ref := x->'corpo'->>'ref';
     PERFORM ml.rxsync_resposta(x->>'id', v_ref, 200, CASE
-      WHEN v_ref LIKE 'CLI-FEITA%' THEN jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'etapa', 'No ar', 'whatsapp_conectado', true, 'cobranca', 'em_dia', 'ultima_mensagem_ha_dias', 1)
-      WHEN v_ref LIKE 'CLI-%' THEN jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'etapa', 'Aguardando dados', 'whatsapp_conectado', false)
-      ELSE jsonb_build_object('tipo', 'lead', 'ref', v_ref, 'etapa', 'sem_resposta', 'tem_conta', false) END);
+      WHEN v_ref LIKE 'CLI-FEITA%' THEN jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'relacao', 'cliente', 'etapa_codigo', 'em_dia', 'no_ar_desde', '2026-01-01', 'whatsapp_conectado', true, 'cobranca', 'em_dia', 'ultima_mensagem_ha_dias', 1)
+      WHEN v_ref LIKE 'CLI-%' THEN jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'relacao', 'lead', 'etapa_codigo', 'chegou', 'whatsapp_conectado', false)
+      ELSE jsonb_build_object('tipo', 'lead', 'ref', v_ref, 'relacao', 'lead', 'etapa_codigo', 'chegou', 'tem_conta', false) END);
   END LOOP;
 END $f$;
 CREATE FUNCTION pg_temp.contato(p_nome text, p_ref text, p_mail text) RETURNS bigint LANGUAGE sql AS $f$
