@@ -254,6 +254,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `textos_publicados.psql` | Não é teste: os 12 textos, como a RXSync publica, para os testes que os usam (`\ir`) |
 | `316_mesma_clinica.sql` | A mesma clínica (DEC-570; trava 162): pelo código, pela pessoa, pelo e-mail e pela palavra do Jean; a rede, quem tem dois negócios, a AVX e o esquecido |
 | `319_clinica_nas_iniciativas.sql` | Dois números da mesma clínica nunca recebem mensagens contrárias (DEC-574; trava 162): seis ligações, nas duas ordens, em 11 iniciativas; a rede, quem tem dois negócios, a dúvida retida na fila com o "pode", e o touch point desligado |
+| `317_issue_ja_criada.sql` | O pedido cuja Issue já existe não vira outra, e os outros pedidos seguem (DEC-571; trava 86) |
 | `284_ajuda_no_teste.sql` | A ajuda no teste da RXSync (DEC-535; trava 166): o que conta e o que não conta, quem começou e quem não, um aviso por assunto, o segundo só se piorar, um aviso só quando a pergunta ao Jean já vai, sem pausar nem escalar |
 | `285_alarmes_no_whatsapp.sql` | Os alarmes (DEC-536; trava 167): os dois canais, uma vez e na volta; a falha técnica isolada só no registro, e a que não se resolve em 6 horas; o número fora, com o WhatsApp na volta; as rotinas do GitHub; as voltas só de dia |
 | `286_preco_aprovado_oferta_e_prazo.sql` | A oferta que cita a clínica, o preço de outra coisa (o concorrente, o procedimento, o aluguel, a multa) e os prazos a confirmar (DEC-523; trava 42) |

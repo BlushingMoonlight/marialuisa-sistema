@@ -96,6 +96,18 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
   novo pede regra nova; o revisor continua olhando.
 - As regras (`scripts/fronteira.json`) e o conferidor ficam travados.
 
+## DEC-571 — O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso
+
+23/12/2026. Pedido do Jean, pelo Projeto: a causa da falha do 85 de 22/12, às 7h. `sql/317`; workflow 85; travas 86 e 125. Testes:
+`testes/banco/317` e `testes/n8n/melhorias.mjs`.
+
+- **A causa:** o 85 criou a Issue #331 e, 1 segundo depois, o "Guardar a Issue" recusou o número dela. É o defeito da DEC-511 (o número sem aspas no
+  `NULLIF`), consertado às 9h19 do mesmo dia. Não foi a publicação: a mais próxima tinha acabado horas antes.
+- **O que ficou:** o pedido continuou "a criar", e o 85 criaria a mesma Issue de novo na manhã seguinte. O `sql/317` põe o número nela.
+- **Guardar tenta 3 vezes:** uma piscada do banco depois de a Issue sair já bastava para repeti-la.
+- **O dia sem nada a mandar:** o 85 parava antes do "Anotar que rodou bem". Agora conta como sucesso dos nós que rodaram. A falha do "Guardar a
+  Issue" fecha quando ele guardar outra ou, pelo outro caminho, com 8 dias sem se repetir (DEC-538).
+
 ## DEC-570 — Uma função só diz se dois contatos são da mesma clínica
 
 23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, dois números da mesma clínica receberam mensagens contrárias. `sql/316`; trava 162; o fluxo:
