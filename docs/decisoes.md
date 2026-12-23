@@ -10,7 +10,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-589 — O retorno e o check-in esperam a clínica voltar do recesso
 
 23/12/2026. Pedido do Jean pelo Projeto: um retorno estava marcado para o meio do recesso de uma clínica. `sql/333`; travas 52, 162 e 169; o
-fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/333`. **Completa a DEC-530 e a DEC-545.** Depende do
+fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/333`. **Completa a DEC-530, a DEC-545 e a DEC-569.** Depende do
 `agenda_volta_em` da RXSync (a DEC-489 de lá, o contrato 1.1.0); sem o campo, tudo segue como antes.
 
 - **O que ela lê:** o dia em que a clínica fechada por recesso, férias ou feriado volta a atender, na mesma resposta que ela já pede antes de
@@ -329,7 +329,7 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
 
 - **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
 
-## DEC-569 — O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele
+## DEC-569 — O Jean escolhe a data do próximo retorno
 
 23/12/2026. Pedido do Jean pelo Projeto: um retorno marcado para 28/12, no recesso de uma clínica, devia ir para a primeira semana de janeiro.
 `sql/315`; travas 52 e 53; workflows 60 e 17; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seções 4 e 6. Testes: `testes/banco/315` e
@@ -344,11 +344,8 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
 - **Não solta nada nem manda nada:** a conversa segurada, a missão pausada e os retornos parados continuam; a resposta diz o que segura.
 - **Os retornos aprovados de 1, 3 e 7 dias** (DEC-533) tratam a data do Jean como a data combinada (`ml.para_o_retorno_fixo`): a sequência acaba,
   o texto que já estava na fila sai dela, e nada sai antes do dia dele.
-- **O recesso da clínica: falta no contrato.** A `rx_maria_estado` da RXSync devolve a etapa, o plano, o WhatsApp, a cobrança e o cancelamento,
-  e nada da agenda. O check-in (DEC-545 e DEC-546) também não lê a agenda: respeita a janela, o horário da empresa, o feriado e o WhatsApp fora
-  do ar. A RXSync já tem os bloqueios e as férias (usa nos dias sem uso, na `rx_maria_dias_sem_uso`). Para o retorno esperar sozinho, falta ela
-  devolver um campo, como `agenda_volta_em`: o primeiro dia de atendimento, se hoje a clínica está fechada. Aqui, ele entraria na
-  `ml.situacoes_rxsync` e seria conferido antes do retorno. Fica para um par de PRs; até lá, vale a data que o Jean der.
+- **O recesso da clínica:** aqui, vale a data que o Jean der. Desde a DEC-589, o retorno também espera sozinho, quando a RXSync diz o dia em que a
+  clínica volta (`agenda_volta_em`); a data do Jean continua valendo mais.
 - **Alternativa recusada:** ler o recesso no texto da conversa. A data errada pareceria certa.
 
 ## DEC-568 — O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário
