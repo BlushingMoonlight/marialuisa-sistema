@@ -72,6 +72,10 @@ BEGIN
                 WHEN bool_or(k.pausado_em IS NOT NULL) THEN 'outro' END INTO v
     FROM ml.contatos k WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' AND k.ativo;
   END IF;
+  -- A escalada fechou sem mensagem e o estado do contato ficou: não espera mais o Jean, a menos que ela tenha passado de novo depois.
+  IF v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ml.contatos k WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' AND k.ativo AND (k.estado = 'quer_fechar' OR k.pausado_em IS NOT NULL))
+     AND EXISTS (SELECT 1 FROM (SELECT e.estado, e.fechada_em FROM ml.escaladas e JOIN ml.contatos k ON k.id = e.contato_id WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' ORDER BY e.estado = 'esperando' DESC, e.id DESC LIMIT 1) u
+                 WHERE u.estado = 'fechada' AND NOT EXISTS (SELECT 1 FROM ml.crm_fila f WHERE f.pessoa_id = p.id AND f.o_que = 'passou_ao_jean' AND f.criado_em > u.fechada_em)) THEN v := NULL; END IF;
   IF v IS NULL AND (SELECT x.fim FROM ml.relacoes x JOIN ml.contatos k ON k.id = x.contato_id WHERE k.numero_hmac = p.numero_hmac AND x.tipo = 'venda_rxsync' ORDER BY x.id DESC LIMIT 1) = 'fim_dos_retornos' THEN
     v := 'retornos_acabaram';
   END IF;
@@ -114,10 +118,11 @@ BEGIN
     -- As mensagens seguidas da pessoa, antes de o primeiro "respondeu" sair, são um fato só.
     IF p_o_que = 'respondeu' AND NOT p_carga AND EXISTS (SELECT 1 FROM ml.crm_fila f WHERE f.pessoa_id = v_pessoa AND f.o_que = 'respondeu' AND f.estado = 'pendente' AND f.corpo IS NULL
          AND f.id = (SELECT max(y.id) FROM ml.crm_fila y WHERE y.pessoa_id = v_pessoa)) THEN RETURN NULL; END IF;
+    -- A volta nunca some dentro do "passou ao Jean" que ainda não saiu: ele vai marcar, e é ela que tira a marca.
     -- O último fato que ainda não saiu já vai levar a data e a volta de agora; o não contado pelo contato e pela relação é um só.
     IF p_mensagem IS NULL AND NOT p_carga THEN
       UPDATE ml.crm_fila f SET criado_em = now() WHERE f.pessoa_id = v_pessoa AND f.estado = 'pendente' AND f.corpo IS NULL AND f.tipo = 'crm.atividade'
-        AND (f.o_que = p_o_que OR p_o_que IN ('resolvido', 'retorno_marcado')) AND f.id = (SELECT max(y.id) FROM ml.crm_fila y WHERE y.pessoa_id = v_pessoa AND y.tipo = 'crm.atividade');
+        AND (f.o_que = p_o_que OR p_o_que = 'retorno_marcado' OR (p_o_que = 'resolvido' AND f.o_que <> 'passou_ao_jean')) AND f.id = (SELECT max(y.id) FROM ml.crm_fila y WHERE y.pessoa_id = v_pessoa AND y.tipo = 'crm.atividade');
       IF FOUND THEN RETURN NULL; END IF;
     END IF;
     -- E o fato novo já leva a volta e a data que ainda não saíram: elas não ocupam a vez dele.
@@ -194,6 +199,7 @@ SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
   IF NEW.estado IS DISTINCT FROM OLD.estado AND NEW.estado IN ('sem_interesse', 'agora_nao', 'precisa_do_jean', 'quer_fechar') THEN
+    IF NEW.estado IN ('precisa_do_jean', 'quer_fechar') THEN PERFORM ml.crm_soltar_a_resposta(NEW.id); END IF;
     PERFORM ml.crm_anotar(NEW.id, CASE WHEN NEW.estado IN ('precisa_do_jean', 'quer_fechar') THEN 'passou_ao_jean' ELSE NEW.estado END, now());
   END IF;
   -- A volta: não espera mais o Jean, ou a pausa saiu. Na hora de mandar, a ml.crm_corpo confere se voltou mesmo (DEC-602).
@@ -213,7 +219,10 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 BEGIN
-  IF TG_OP = 'INSERT' THEN PERFORM ml.crm_anotar(NEW.contato_id, 'passou_ao_jean', NEW.criada_em);
+  IF TG_OP = 'INSERT' THEN
+    -- O "respondeu" que esperava não prende a escalada atrás dele; o robô continua conferido ao montar o corpo.
+    PERFORM ml.crm_soltar_a_resposta(NEW.contato_id);
+    PERFORM ml.crm_anotar(NEW.contato_id, 'passou_ao_jean', NEW.criada_em);
   ELSIF OLD.estado = 'esperando' AND NEW.estado <> 'esperando' THEN PERFORM ml.crm_anotar(NEW.contato_id, 'resolvido', now()); END IF;
   RETURN NULL;
 END
@@ -391,10 +400,15 @@ BEGIN
   END IF;
   IF v_o_que = 'escreveu' AND f.mensagem_id IS NOT NULL AND ml.crm_aceita('dados.mostrou') THEN v_mostrou := ml.crm_mostrou(f.mensagem_id); END IF;
   -- O retorno que parou sem outro no lugar: a ação dele sai de lá. Nada mudou lá: não há o que contar.
-  IF v_o_que = 'retorno_marcado' AND v_prox IS NULL THEN
-    IF p.dono = 'maria' AND p.acao IN ('retorno', 'voltar_a_falar') AND ml.crm_proxima(p.id) IS NULL THEN v_feita := p.acao_id; ELSE RETURN NULL; END IF;
+  -- A volta e o dia podem ter virado um fato só, na fila: vale o que mudou de verdade. Ainda espera o Jean: nenhum dos dois é verdade.
+  IF v_o_que IN ('resolvido', 'retorno_marcado') THEN
+    IF v_jean IS NULL AND ml.crm_precisa_jean(p.id) IS NOT NULL OR v_jean <> 'nao' THEN RETURN NULL; END IF;
+    IF v_jean = 'nao' THEN v_o_que := 'resolvido';
+    ELSIF v_prox IS NOT NULL THEN v_o_que := 'retorno_marcado';
+    ELSIF p.dono = 'maria' AND p.acao IN ('retorno', 'voltar_a_falar') AND ml.crm_proxima(p.id) IS NULL THEN v_o_que := 'retorno_marcado'; v_feita := p.acao_id;
+    ELSE RETURN NULL; END IF;
+    IF NOT ml.crm_aceita('o_que.' || v_o_que) THEN RETURN NULL; END IF;
   END IF;
-  IF v_o_que = 'resolvido' AND v_jean IS DISTINCT FROM 'nao' THEN RETURN NULL; END IF;
   IF v_o_que = 'sem_interesse' THEN
     v_motivo := COALESCE((SELECT CASE r.motivo_perda WHEN 'preco' THEN 'preco' WHEN 'sem_orcamento' THEN 'preco' WHEN 'ja_tem_outro' THEN 'ja_tem_outro' WHEN 'nao_decide' THEN 'nao_e_o_publico' WHEN 'nao_atende' THEN 'nao_e_o_publico' END
                           FROM ml.relacoes r JOIN ml.contatos k ON k.id = r.contato_id WHERE k.numero_hmac = p.numero_hmac AND r.tipo = 'venda_rxsync' ORDER BY r.id DESC LIMIT 1), 'nao_quis');
@@ -507,8 +521,8 @@ BEGIN
     RETURN 'registrar';
   ELSIF v_cod = 400 AND v_erro = 'campo' AND (p_corpo->>'campo' IN ('dados.precisa_jean', 'dados.mostrou') OR (p_corpo->>'campo' = 'dados.o_que' AND f.o_que IN ('resolvido', 'retorno_marcado', 'interesse', 'reuniao'))) THEN
     -- A RXSync ainda não conhece este campo novo (DEC-602): ele deixa de ir por um dia, e o fato vai sem ele. O fato que é todo novo é dispensado.
-    UPDATE ml.crm_estado SET recusado_em = now(), recusados = recusados || CASE p_corpo->>'campo' WHEN 'dados.o_que' THEN 'o_que.' || f.o_que ELSE p_corpo->>'campo' END WHERE id
-      AND NOT CASE p_corpo->>'campo' WHEN 'dados.o_que' THEN 'o_que.' || f.o_que ELSE p_corpo->>'campo' END = ANY (recusados);
+    UPDATE ml.crm_estado SET recusado_em = now(), recusados = recusados || CASE p_corpo->>'campo' WHEN 'dados.o_que' THEN 'o_que.' || COALESCE(f.corpo->'dados'->>'o_que', f.o_que) ELSE p_corpo->>'campo' END WHERE id
+      AND NOT CASE p_corpo->>'campo' WHEN 'dados.o_que' THEN 'o_que.' || COALESCE(f.corpo->'dados'->>'o_que', f.o_que) ELSE p_corpo->>'campo' END = ANY (recusados);
     IF p_corpo->>'campo' = 'dados.o_que' THEN UPDATE ml.crm_fila SET estado = 'dispensado', corpo = NULL, ultimo_codigo = v_cod, terminada_em = now() WHERE id = f.id;
     ELSE UPDATE ml.crm_fila SET corpo = NULL, evento_id = gen_random_uuid(), tentativas = 0, proxima_em = now(), ultimo_codigo = v_cod WHERE id = f.id; END IF;
     RETURN 'sem_o_campo';

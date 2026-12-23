@@ -14,7 +14,8 @@ Testes: `testes/banco/342` e `testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-
 
 - **Todos são dela:** sem nada marcado, ela não inventa mais o "decidir o próximo passo" do Jean. Só vai como dele o que é mesmo dele, com o motivo
   (`precisa_jean`), e a volta também é contada (`nao`). O que ele resolve pela Central não volta a ser marcado pela mesma escalada, e o que ele pegou
-  para si ela não mexe. A pausa e a escalada daqui não são soltas pela Central.
+  para si ela não mexe. A pausa e a escalada daqui não são soltas pela Central. A escalada sai na primeira rodada, sem esperar atrás da resposta da
+  pessoa, e a volta sempre vai depois dela, também com a RXSync fora do ar. A escalada que fecha sem mensagem também tira a marca.
 - **Os fatos que faltavam:** o preço ou o link dentro de qualquer mensagem (`mostrou`), o retorno marcado, mudado ou parado, o interesse, a reunião e a
   perda anotada só na relação. O nome ou a clínica descobertos depois levam o registro de novo, e lá só entra o que estava vazio. Quem já tinha
   recebido o preço antes é contado uma vez. Só códigos e datas: nunca o texto nem a nota.

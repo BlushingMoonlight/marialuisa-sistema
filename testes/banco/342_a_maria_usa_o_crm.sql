@@ -162,6 +162,48 @@ BEGIN
 END
 $t$;
 
+-- A escalada que chega com o "respondeu" ainda à espera, a volta antes do envio e a que fecha sem mensagem: a marca fica limpa dos dois lados.
+DO $t$
+DECLARE k bigint; pid bigint; e bigint; caso text; r jsonb; x jsonb; d jsonb; px jsonb; vistos text[]; v_dono text; v_acao bigint; v_lead text; v_cod integer; i integer;
+BEGIN
+  FOREACH caso IN ARRAY ARRAY['no ar', 'fora do ar', 'sem mensagem'] LOOP
+    k := pg_temp.contato('volta ' || caso); pid := pg_temp.registra(k); v_lead := (SELECT lead FROM ml.crm_pessoas WHERE id = pid); vistos := '{}'; v_dono := 'maria'; v_acao := NULL;
+    DELETE FROM ml.crm_fila; UPDATE ml.crm_estado SET limpeza_em = now(), minuto_em = now(), minuto_n = 0, mostrado_em = now();
+    UPDATE ml.crm_pessoas SET proxima_em = now() + interval '1 day' WHERE estado <> 'registrada';
+    PERFORM pg_temp.pessoa(k, 'tem desconto?'); DELETE FROM ml.crm_fila WHERE o_que <> 'respondeu'; ASSERT NOT ml.crm_tem_na_vez(), 'não esperou para ver se era robô';
+    UPDATE ml.contatos SET estado = 'precisa_do_jean' WHERE id = k; INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'desconto_ou_pagamento') RETURNING id INTO e;
+    ASSERT ml.crm_tem_na_vez(), 'a escalada ficou presa atrás da resposta: ' || caso;
+    IF caso = 'fora do ar' THEN
+      -- A RXSync não responde: o que já foi tentado espera, e o resto fica parado atrás dele.
+      FOR i IN 1..3 LOOP
+        UPDATE ml.crm_fila SET proxima_em = now(); r := ml.crm_da_rodada('55999' || '99990000')->'envios'; ASSERT jsonb_array_length(r) = 1, 'a ordem com a RXSync fora do ar';
+        PERFORM ml.crm_resultado(r->0->>'id', 503, NULL);
+      END LOOP;
+    END IF;
+    -- A volta, antes de o "passou ao Jean" sair. No último caso, a escalada fecha sozinha e o estado do contato fica.
+    IF caso = 'sem mensagem' THEN PERFORM ml.fechar_escaladas(ARRAY[e], 'so_automatica'); ASSERT (SELECT estado = 'precisa_do_jean' FROM ml.contatos WHERE id = k), 'o caso mudou';
+    ELSE UPDATE ml.escaladas SET estado = 'usada', usada_em = now() WHERE id = e; UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k; END IF;
+    ASSERT ml.crm_precisa_jean(pid) IS NULL AND EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND o_que = 'resolvido'), 'a volta foi engolida: ' || caso;
+    -- A RXSync aceita, com a regra dela: o "passou ao Jean" marca, e só o "nao" tira.
+    FOR i IN 1..8 LOOP
+      UPDATE ml.crm_fila SET proxima_em = now() WHERE estado = 'pendente' AND corpo IS NOT NULL; r := ml.crm_da_rodada('55999' || '99990000')->'envios';
+      FOR x IN SELECT q FROM jsonb_array_elements(r) q LOOP
+        d := x->'corpo'->'dados'; px := d->'proxima'; vistos := vistos || (d->>'o_que');
+        IF d->>'precisa_jean' = 'nao' THEN v_dono := 'maria'; v_acao := NULL;
+        ELSIF d ? 'precisa_jean' OR d->>'o_que' = 'passou_ao_jean' THEN v_dono := 'jean'; v_acao := 700 + i; END IF;
+        PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v_lead, (SELECT versao + 1 FROM ml.crm_pessoas WHERE id = pid)::integer, jsonb_build_object('quadro', 'leads', 'dono', v_dono,
+          'acao_id', v_acao, 'acao', CASE WHEN v_dono = 'jean' THEN 'responder' END, 'precisa_jean', CASE WHEN v_dono = 'jean' THEN 'desconto_ou_pagamento' END))));
+      END LOOP;
+    END LOOP;
+    ASSERT vistos @> ARRAY['respondeu', 'passou_ao_jean', 'resolvido'] AND v_dono = 'maria', 'a marca ficou presa na RXSync (' || caso || '): ' || vistos::text;
+    ASSERT (SELECT dono = 'maria' AND precisa_jean IS NULL FROM ml.crm_pessoas WHERE id = pid) AND NOT ml.crm_segura(k) AND NOT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND estado = 'pendente'), 'a marca ficou presa aqui: ' || caso;
+  END LOOP;
+  -- Passou de novo depois de fechada: volta a marcar.
+  UPDATE ml.escaladas SET fechada_em = now() - interval '1 hour' WHERE id = e; UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k; UPDATE ml.contatos SET estado = 'precisa_do_jean' WHERE id = k;
+  ASSERT ml.crm_precisa_jean(pid) IS NOT NULL, 'não marcou o que ela passou de novo';
+END
+$t$;
+
 -- 12. O que o Jean faz na Central vale na chegada, sem esperar o 93, e na hora de mandar.
 DO $t$
 DECLARE k bigint := (SELECT v::bigint FROM g WHERE nome = 'k'); pid bigint; v_lead text; ret bigint; resp bigint; rec bigint; l bigint; r jsonb; i integer := 0; caso jsonb; v_id uuid;
