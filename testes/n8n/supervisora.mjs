@@ -22,7 +22,7 @@ caso('o 21: a porta antes da Maria, nos dois caminhos que seguem; o que para nã
   assert.deepEqual(liga(w21, 'Seguir com a Maria?', 1), ['Supervisionar (72)']);
   assert.equal(no(w21, 'Supervisionar (72)').parameters.workflowId.value, 'nome:72 - Empresa - Supervisionar');
   assert.deepEqual(liga(w21, 'Seguir depois da Supervisora?', 0), ['Ler as fotos']);
-  assert.deepEqual(liga(w21, 'Seguir depois da Supervisora?', 1), []);
+  assert.deepEqual(liga(w21, 'Seguir depois da Supervisora?', 1), ['Dar por tratada']);
   // A mensagem é a certa depois do silêncio (DEC-122); o lembrete e o retorno vão sem mensagem.
   const expr = no(w21, 'Ler a supervisão').parameters.options.queryReplacement.replace(/^=\{\{|\}\}$/g, '');
   const args = (modo, certa) => new Function('$', '$json', 'return ' + expr)(

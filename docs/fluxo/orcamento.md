@@ -303,7 +303,7 @@ O que a construção decidiu nesta seção (DEC-083):
   é escrita de novo, com a conversa atual; se já há uma resposta nova, a velha só sai da fila (DEC-145, DEC-176).
 - O lembrete: uma vez só, a quem recebeu uma mensagem há mais de 2 dias e não respondeu, e só se a IA achar que vale.
   Ele espera a janela, mas não sai se o contato escrever antes nem depois de 7 dias (DEC-145).
-- A mensagem que fica sem a resposta da IA (a IA que falhou, a missão pausada) é retomada pelo 05 de hora em hora,
+- A mensagem que fica sem a resposta da IA (a IA que falhou, a missão pausada; e, desde a DEC-583, a que o 21 deixou no meio) é retomada pelo 05 de hora em hora,
   até 3 vezes, com a missão em andamento (DEC-145). A que a pausa pegou com a resposta no meio, e a do "libera" dado na
   pausa, também (DEC-551).
 - Com mais de 24 horas, contadas da mensagem da pessoa ou do "libera" do Jean, ela não responde sozinha, por nenhum caminho: o Jean recebe

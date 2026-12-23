@@ -32,7 +32,7 @@ caso('o 21 guarda a foto que chegou, antes de esperar o silêncio', () => {
   assert.equal(w21.connections['Tem o que fazer?'].main[0][0].node, 'Ler a supervisão');
   assert.equal(w21.connections['Seguir com a Maria?'].main[0][0].node, 'Ler as fotos');
   assert.equal(w21.connections['Seguir depois da Supervisora?'].main[0][0].node, 'Ler as fotos');
-  assert.deepEqual(w21.connections['Seguir depois da Supervisora?'].main[1], []);
+  assert.deepEqual(w21.connections['Seguir depois da Supervisora?'].main[1].map(x => x.node), ['Dar por tratada']);
   assert.equal(w21.connections['Ler as fotos'].main[0][0].node, 'Montar o pedido');
   const l = no(w21, 'Ler as fotos');
   assert.match(l.parameters.query, /ml\.tirar_fotos_da_vez/);

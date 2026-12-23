@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).\n- **O teto de verba** (DEC-225): antes de mandar de novo as mensagens que esperam, confere a verba (ml.verba_livre_agora); com o teto do dia ou do mês cortando, elas ficam, sem gastar as tentativas, e voltam na primeira hora em que a verba estiver livre. Com a reserva ligada e o Claude ainda fora, a OpenAI responde: as que esperam pelo teto também voltam por esse caminho.",
+        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069). Só faz algo com a **reserva** ligada (os créditos do Claude acabaram) ou com a **IA parada** (o Claude e a OpenAI fora):\n- tenta o Claude com uma chamada mínima ao Haiku 5.5; respondeu, desliga a reserva e a parada e avisa o Jean (30);\n- se não respondeu e a IA estava parada, tenta a OpenAI (gpt-6-luna); respondeu, desliga a parada e avisa.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta. **Ligado desde a DEC-084:** a reserva começa ligada até a chave do Claude; com o `trocar-depois`, o Claude responde que a chave não vale, e nada muda. Quando a chave entrar, em até uma hora ele desliga a reserva e avisa o Jean.\n\nCom a IA no ar (sem reserva nem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).\n- **O teto de verba** (DEC-225): antes de mandar de novo as mensagens que esperam, confere a verba (ml.verba_livre_agora); com o teto do dia ou do mês cortando, elas ficam, sem gastar as tentativas, e voltam na primeira hora em que a verba estiver livre. Com a reserva ligada e o Claude ainda fora, a OpenAI responde: as que esperam pelo teto também voltam por esse caminho.\n- **A que parou no meio** (DEC-583): de 10 em 10 minutos, a mensagem que o 21 não terminou de tratar em 15 minutos entra no mesmo caminho; a de mais de 24 horas vai ao aviso do Jean, e ela não responde sozinha.",
         "height": 340,
         "width": 460
       }
@@ -653,7 +653,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(5::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ler o estado da IA\",\"Reserva ou parada?\",\"Tentar o Claude\",\"Desligar a reserva e a parada\",\"Montar os avisos\",\"Avisar o Jean\",\"A IA está parada?\",\"Tentar a OpenAI\",\"A OpenAI respondeu?\",\"Desligar a parada\",\"A parada mudou?\",\"Avisar que a IA voltou\",\"Ler as que ficaram sem resposta\",\"Tem alguma?\",\"Responder de novo (21)\",\"Ver a verba\",\"A verba está livre?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ler o estado da IA\",\"Reserva ou parada?\",\"Tentar o Claude\",\"Desligar a reserva e a parada\",\"Montar os avisos\",\"Avisar o Jean\",\"A IA está parada?\",\"Tentar a OpenAI\",\"A OpenAI respondeu?\",\"Desligar a parada\",\"A parada mudou?\",\"Avisar que a IA voltou\",\"Ler as que ficaram sem resposta\",\"Tem alguma?\",\"Responder de novo (21)\",\"Ver a verba\",\"A verba está livre?\",\"De 10 em 10 minutos\",\"Recuperar as que pararam no meio\",\"Alguma parou?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -661,6 +661,81 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
+      }
+    },
+    {
+      "id": "c1a4d0b7-583b-4f02-8d35-6be05f0e0510",
+      "name": "De 10 em 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        520
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e7c30f52-583c-4a9b-b1d8-2f7a05c40511",
+      "name": "Recuperar as que pararam no meio",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A mensagem que o 21 deixou no meio (o n8n reiniciou, a gravação falhou) volta à IA pelo caminho das outras; a de mais de 24 horas vai ao aviso do\n-- Jean (DEC-583, trava 159).\nSELECT ml.recuperar_paradas() AS paradas;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "90b6e2a8-583d-4d6c-a7f4-5c1905d20512",
+      "name": "Alguma parou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f5a1d77-583e-4b20-93c6-8e0405e10513",
+              "leftValue": "={{ Number($json.paradas) > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
     }
   ],
@@ -913,6 +988,46 @@
     },
     "Responder de novo (21)": {
       "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "De 10 em 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Recuperar as que pararam no meio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recuperar as que pararam no meio": {
+      "main": [
+        [
+          {
+            "node": "Alguma parou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alguma parou?": {
+      "main": [
+        [
+          {
+            "node": "Ler o estado da IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [
           {
             "node": "Anotar que rodou bem",
