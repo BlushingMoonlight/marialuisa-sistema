@@ -1,4 +1,5 @@
 {
+  "id": "oEB8oWoevHLQi6h8",
   "name": "63 - CRM - Mandar à RXSync",
   "active": true,
   "nodes": [
@@ -78,6 +79,7 @@
       "name": "Mandar à RXSync",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
       "position": [
         1280,
         200
@@ -105,19 +107,18 @@
           "id": "Q2sD8W1mz44MKY4O",
           "name": "Saída para o RXSync (x-ml-chave)"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "cb9586b3-cd4b-523e-a82f-aced73a23a48",
       "name": "Gravar as respostas",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
       "position": [
         1500,
         200
       ],
-      "executeOnce": true,
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O código HTTP e a resposta de cada um, na mesma ordem da leitura (0: sem resposta); o banco decide e guarda só o retrato (DEC-580, trava 171).\nSELECT ml.crm_resultados(NULLIF($1::text, '')::jsonb) AS r;",
@@ -150,13 +151,13 @@
       "name": "Anotar que rodou bem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         1940,
         200
       ],
-      "executeOnce": true,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
       "parameters": {
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(63::smallint, $1, $2);",

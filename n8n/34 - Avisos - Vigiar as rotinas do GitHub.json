@@ -1,4 +1,5 @@
 {
+  "id": "tfMe0CQemPBSajGI",
   "name": "34 - Avisos - Vigiar as rotinas do GitHub",
   "active": true,
   "nodes": [
@@ -42,12 +43,12 @@
       "name": "Ler as rodadas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         240,
         0
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "method": "GET",
         "url": "https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100",
@@ -108,12 +109,12 @@
       "name": "Ler os passos das que falharam",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         960,
         -120
       ],
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true,
       "parameters": {
         "method": "GET",
         "url": "=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs/{{ $json.id }}/jobs?per_page=50",
