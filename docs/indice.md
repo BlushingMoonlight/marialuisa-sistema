@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (528)
+## Decisões (529)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
 | DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
 | DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
+| DEC-560 | O texto que ficou velho numa pausa espera o "pode" do Jean e sai com a data de hoje, sem rajada | sql/307; trava 30, 159; workflow 30 |
 | DEC-559 | Os outros alarmes também só contam como avisados depois de o envio ser confirmado, com o urgente na frente | sql/306; trava 167; workflow 01, 22, 30 |
 | DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa | sql/305; trava 59, 69, 147; workflow 20, 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
@@ -571,7 +572,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
 | 28 | Os números que ela não responde | n8n, banco |
 | 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha; o e-mail (…) | n8n, banco, Dokploy |
-| 30 | O ritmo da prospecção, o do Jean | n8n, banco |
+| 30 | O ritmo da prospecção, o do Jean; na volta de uma pausa, o texto de mais de 24 horas espera o "pode" do Jean, sai com a data de hoje, um a cada 10 minutos e (…) | n8n, banco |
 | 31 | Quem fala na mensagem a frio | Projeto, Git |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
 | 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto |

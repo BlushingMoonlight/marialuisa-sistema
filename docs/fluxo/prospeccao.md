@@ -233,6 +233,31 @@ flowchart TD
 - **O risco, com clareza:** as regras do WhatsApp proíbem mensagem em massa e automática, e a Evolution não é um
   cliente oficial; um bloqueio, que pode ser definitivo, leva junto o orçamento e a secretária.
 
+### 5.1 A volta de uma pausa (DEC-560)
+
+O que ficou na fila durante a pausa não sai com o texto velho, nem tudo de uma vez.
+
+```mermaid
+flowchart TD
+  A["A missão retomada, a cerca que volta<br/>a trabalhar ou a conversa solta"] --> B{"O texto tem mais<br/>de 24 horas?"}
+  B -->|não| C["Sai como sempre, no ritmo"]
+  B -->|sim| D["Vai a um lote sem aprovação:<br/>nada sai"]
+  D --> E["Um aviso só ao Jean:<br/>quantos são e de quais missões"]
+  E -->|"pode"| F["A cada 10 minutos, até 15 por dia,<br/>o próximo, com a data de hoje"]
+  E -->|não| G["Saem da fila, e a missão continua"]
+  E -->|sem resposta| D
+  F --> H{"Dá para acertar<br/>a data?"}
+  H -->|sim| C
+  H -->|não| I["Fica retido"]
+```
+
+| Entra | Sai | Lê | Grava |
+|---|---|---|---|
+| a volta da missão, da cerca ou da conversa | o aviso com quantos são e de quais missões; com o "pode", um texto por vez | `mensagens`, `lotes`, `missoes`, `contatos` | o lote novo (`lotes.velho_em`, `velho_grupo`), a data acertada (`mensagens.texto`, `texto_do_dia`) e a hora de sair |
+
+- Mensagens do Jean: 1, o "pode" (ou "aprova o lote N", aqui ou no Projeto); nenhuma, e nada sai.
+- O retorno velho não sai: com o "pode", o 61 escreve outro, com a conversa de hoje.
+
 ## 6. A conversa (no n8n)
 
 Igual à seção 4 do orçamento (as palavras fixas antes da IA, a fila, as travas, o teto de respostas e os sinais da IA,
