@@ -7,8 +7,8 @@ fluxo antes do manual e do código. **O Jean aprovou este fluxo em 11/12/2026** 
 DEC-411); cada parte entra por PR, desligada, pela ordem da seção 6. **O passo 1 está construído:** as visões do
 esquema `consulta` e o usuário `ml_consulta` saíram no `sql/187`; a conferência, os limites, o registro e o dicionário
 das visões, no `sql/188` (os parênteses equilibrados e o tipo próprio na conversa com o Jean, no `sql/189`); e a
-ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` segue
-desligado até o Jean ligar (seção 3.7). **O passo 2 saiu:** o catálogo das ordens no git
+ferramenta "Consultar os dados" no 18 e no 17, com o workflow 56 (seção 3.6). O `geral.consulta_livre` liga e desliga pelo
+Jean (seção 3.7). **O passo 2 saiu:** o catálogo das ordens no git
 (`manuais/ordens.json`, travado, publicado no banco como o manual "ordens"), o banco do grupo, do registro, do limite
 e do desfazer, no `sql/190`, e a tradução no 17, pelo WhatsApp do Jean (seção 6). **O passo 3 saiu** (`sql/191`): a
 resposta à pergunta com opções vale 15 minutos, e o Projeto ganhou a "Proteger", só para o que protege. O
@@ -423,7 +423,7 @@ senha passa pelo chat nem pelo repositório.
 
 ## 5. As travas novas
 
-As travas 115 a 124 (em [travas.md](../travas.md)), a construir pela ordem da seção 6 (o fluxo aprovado, DEC-406 a DEC-411):
+As travas 115 a 124 (em [travas.md](../travas.md)), construídas (DEC-404 a DEC-411):
 
 | # | A regra |
 | --- | --- |

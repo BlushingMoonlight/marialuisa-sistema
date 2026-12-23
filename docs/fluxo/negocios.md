@@ -6,9 +6,9 @@ constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR
 o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
 (seções 2 a 7). As travas são as 71 a 88, a 91 e a 92 de [`travas.md`](../travas.md).
 
-**O estado em 04/12/2026:** tudo isto está decidido e é construído pela ordem da seção 10 do plano, uma parte por PR,
-cada uma **desligada** até o Jean ligar o touch point dela (seção 1.3). As regras (o passo 2, DEC-255) entraram;
-nenhum fluxo daqui manda mensagem ainda. A coluna "Entra no PR" de cada parte diz onde ela é construída.
+**O estado:** os fluxos daqui estão construídos, uma parte por PR, e cada um só age com o touch point dele ligado pelo Jean (seção 1.3). O que está ligado
+agora sai da tabela de touch points (a "Ler estado" ou o "ver" do 81), e não deste texto (DEC-588). A coluna "Entra no PR" de cada parte diz onde ela
+foi construída.
 
 ## 1. O desenho
 
@@ -550,7 +550,7 @@ ligado.
 O chat do site vira uma entrada curta: a dúvida, o nome e o WhatsApp. Não há caixa de consentimento: quem escreve pede
 a resposta, e a base legal é o pedido do titular (LGPD, art. 7º, V; DEC-312). A resposta vem da Maria, no WhatsApp. Na
 AVX, não há chat por enquanto (DEC-247); o chat da Maria dentro do site da AVX é o fluxo de
-[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456), a construir, desligado.
+[`chat-site-avx.md`](chat-site-avx.md), aprovado em 17/12/2026 (DEC-456) e construído.
 
 ```mermaid
 flowchart TD

@@ -5,10 +5,9 @@ Diretora e a Maria) passa a prospectar também para a AVX, completa e natural co
 para o revisor de cada PR. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual. O que é igual à empresa
 de hoje ([empresa.md](empresa.md)) e à prospecção ([prospeccao.md](prospeccao.md)) só é citado aqui.
 
-**Estado:** aprovado pelo Jean em 17/12/2026, com as sugestões aceitas de antemão (DEC-460), e a construir, em partes
-paralelas (seção 13), e a Política da AVX já saiu (seção 11). Até a construção sair, nada muda no que roda: a AVX fica só com o site (DEC-331), não prospecta
-(DEC-336) e a cerca recusa a frente da AVX (`avx_so_site`, trava 108). A construção muda a DEC-331 e a DEC-336 só na
-prospecção: o site continua chegando direto à Maria como hoje (seção 3.8 de [negocios.md](negocios.md)).
+**Estado:** aprovado pelo Jean em 17/12/2026 (DEC-460) e construído, nas 4 partes da seção 13 (DEC-461 a DEC-464). Só prospecta com o `avx.prospeccao`
+ligado e a cerca aprovada. A construção mudou a DEC-331 e a DEC-336 só na prospecção: o site continua chegando direto à Maria (seção 3.8 de
+[negocios.md](negocios.md)).
 
 ## 1. O que muda, em uma frase
 
