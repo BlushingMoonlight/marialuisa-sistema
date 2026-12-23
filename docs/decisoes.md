@@ -10,7 +10,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-603 — Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas
 
 23/12/2026. Decisão do Jean, às 18h21. `sql/343`, workflow 21; trava 52; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 3. Testes:
-`testes/banco/343` e `testes/n8n/retornos.mjs`. **Muda em parte a DEC-364**, só na venda da RXSync.
+`testes/banco/343` e `testes/n8n/retornos.mjs`. **Muda em parte a DEC-364 e a DEC-530**, só na venda da RXSync: antes, o retorno também ia a quem já estava em teste.
 
 - **Quem:** só quem já respondeu alguma vez (o robô não conta). Quem nunca respondeu, o "agora não", a AVX e as outras vendas ficam como estavam, e também
   quem já recebeu os textos aprovados do link ou da conta depois da última resposta (DEC-533).

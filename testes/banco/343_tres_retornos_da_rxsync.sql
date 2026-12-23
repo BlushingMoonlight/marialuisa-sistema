@@ -23,9 +23,7 @@ UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.tudo', 'rxsync.s
 SELECT ml.missao_permanente('rxsync'), ml.missao_permanente('avx');
 UPDATE ml.missoes SET janela = '{"dias":[1,2,3,4,5,6,7]}', estado = 'em_andamento', pausada_pela = NULL WHERE id IN (ml.missao_permanente('rxsync'), ml.missao_permanente('avx'));
 CREATE TEMP TABLE g (nome text PRIMARY KEY, v bigint);
--- O que é de "hoje" no teste não depende do dia nem da hora em que ele roda: primeiro a função de verdade, e depois um "hoje" que o teste escolhe.
-DO $t$ BEGIN ASSERT ml.hoje_tem_retorno() = (extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo') < 6 AND NOT ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date)
-  AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)), 'o dia de hoje'; END $t$;
+-- O que é de "hoje" no teste não depende do dia nem da hora em que ele roda: o teste escolhe. A função de verdade é conferida no fim.
 CREATE OR REPLACE FUNCTION ml.hoje_tem_retorno() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT COALESCE(current_setting('teste.parado', true), '') <> 'sim' $$;
 DO $t$
 DECLARE r bigint; k bigint; v timestamptz; n integer; base timestamptz; caso text; x bigint; c jsonb; saidas bigint;
@@ -118,6 +116,10 @@ $t$;
 \ir ../../sql/343_tres_retornos_da_rxsync.sql
 DO $t$
 BEGIN
+  -- O arquivo aplicado de novo trouxe a função de verdade.
+  PERFORM set_config('teste.hoje_livre', '', true);
+  ASSERT ml.hoje_tem_retorno() = (extract(isodow FROM now() AT TIME ZONE 'America/Sao_Paulo') < 6 AND NOT ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date)
+    AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)), 'o dia de hoje';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes r JOIN antes a ON a.id = r.id WHERE r.retorno_em < a.retorno_em), 'antecipou um retorno';
   ASSERT (SELECT retorno_em >= timestamptz '2027-01-05 10:00-03' FROM ml.relacoes WHERE id = (SELECT v FROM g WHERE nome = 'longe')), 'o lead que voltou sai antes de 05/01';
   ASSERT (SELECT retorno_em >= now() + interval '6 days' FROM ml.relacoes WHERE id = (SELECT v FROM g WHERE nome = 'perto')), 'o 2º saiu no dia do fim antigo';

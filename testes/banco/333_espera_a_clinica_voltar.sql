@@ -11,8 +11,8 @@ CREATE FUNCTION pg_temp.clinica(p text) RETURNS bigint LANGUAGE sql AS $f$
   VALUES (ml.missao_permanente('rxsync'), 'pessoa', 'Clínica Inventada ' || p, '55000' || '00333' || lpad(ascii(p)::text, 3, '0'), encode(sha256(convert_to('volta333' || p, 'UTF8')), 'hex'), 'cliente', 'ensaio', 'ensaio', 'respondeu', true,
           'CLI-333-' || p, 'CLI-333-' || p, 'rxsync', 2) RETURNING id $f$;
 -- A RXSync responde a tudo o que foi perguntado: a volta, quando p_volta ainda não chegou. O teste em curso, para o retorno valer.
-CREATE FUNCTION pg_temp.responde(p_volta date) RETURNS void LANGUAGE sql AS $f$
-  SELECT ml.guardar_situacao(s.contato_id, k.ref_clinica, 200, jsonb_build_object('tipo', 'clinica', 'ref', k.ref_clinica, 'relacao', 'lead', 'etapa_codigo', 'teste', 'teste_fim', '2027-12-31',
+CREATE FUNCTION pg_temp.responde(p_volta date, p_teste_fim text DEFAULT '2027-12-31') RETURNS void LANGUAGE sql AS $f$
+  SELECT ml.guardar_situacao(s.contato_id, k.ref_clinica, 200, jsonb_build_object('tipo', 'clinica', 'ref', k.ref_clinica, 'relacao', 'lead', 'etapa_codigo', 'teste', 'teste_fim', p_teste_fim,
     'no_ar_desde', '2026-01-01', 'whatsapp_conectado', true, 'cobranca', 'sem_cobranca', 'agenda_volta_em', CASE WHEN p_volta > (ml.now() AT TIME ZONE 'America/Sao_Paulo')::date THEN p_volta END))
   FROM ml.situacoes_rxsync s JOIN ml.contatos k ON k.id = s.contato_id WHERE s.consultada_em IS NULL $f$;
 -- De meia em meia hora, com a RXSync respondendo; devolve as horas em que a vez (o check-in ou o retorno) saiu.
@@ -20,7 +20,9 @@ CREATE FUNCTION pg_temp.saidas(p_vez bigint, p_rel bigint, p_de timestamptz, p_a
 DECLARE v timestamptz := p_de; s text[] := '{}'; b boolean;
 BEGIN
   WHILE v < p_ate LOOP
-    PERFORM pg_temp.em(v); PERFORM ml.pedir_situacoes(); PERFORM pg_temp.responde(p_volta);
+    PERFORM pg_temp.em(v); PERFORM ml.pedir_situacoes();
+    -- O retorno é da venda: com o teste em andamento ele para (DEC-603), e aqui o teste já acabou.
+    PERFORM pg_temp.responde(p_volta, CASE WHEN p_vez IS NULL THEN '2026-12-10' ELSE '2027-12-31' END);
     IF p_vez IS NOT NULL THEN b := EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(20) f WHERE f.retomada_id = p_vez AND f.acao = 'contato');
     ELSE
       b := EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = p_rel AND f.acao = 'retorno');
