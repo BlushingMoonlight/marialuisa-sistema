@@ -217,9 +217,31 @@ BEGIN
   ASSERT NOT ml.crm_segura(k), 'o que mudou por fora sem ele mexer na ação segurou';
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 22, '{"dono": "jean", "acao_id": 81, "acao": "responder"}'));
   ASSERT ml.crm_segura(k), 'o Jean pegou, e ela seguiu';
-  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 23)); PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 24, '{"dono": "jean"}'));
+  -- O que ela passa num fato que não é o último vai sem a próxima ação, e é a RXSync que cria a "responder": continua sendo o que ela passou.
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 23)); DELETE FROM ml.crm_fila;
+  INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'e aí?'); PERFORM pg_temp.agora();
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
+  ASSERT r->0->'corpo'->'dados'->>'o_que' = 'passou_ao_jean' AND NOT r->0->'corpo'->'dados' ? 'proxima', 'foi com a próxima ação: ' || r::text;
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 24, '{"dono": "jean", "acao_id": 82, "acao": "responder"}')));
+  ASSERT (SELECT dono = 'jean' AND passada_acao_id = 82 FROM ml.crm_pessoas WHERE id = pid) AND NOT ml.crm_segura(k), 'o que ela passou sem a próxima ação virou "Eu cuido"';
+  -- Quando a ação já era do Jean, passar de novo não a toma dele, nem com o fato que ficou gravado (409).
+  FOREACH n IN ARRAY ARRAY[202, 409] LOOP
+    PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, n, '{"dono": "jean", "acao_id": 83, "acao": "ligar"}')); DELETE FROM ml.crm_fila;
+    INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'oi?'); PERFORM pg_temp.agora();
+    r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
+    PERFORM ml.crm_resultado(r->0->>'id', n, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v, n + 1, '{"dono": "jean", "acao_id": 84, "acao": "responder"}')));
+    ASSERT (SELECT acao_id = 84 FROM ml.crm_pessoas WHERE id = pid) AND ml.crm_segura(k), 'tomou do Jean o que era dele, no ' || n;
+  END LOOP;
+  -- E o "Eu cuido" que ela ainda não tinha lido (a ação não é a "responder" que a RXSync cria) continua dele.
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 500)); DELETE FROM ml.crm_fila;
+  INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'oi!'); PERFORM pg_temp.agora();
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 501, '{"dono": "jean", "acao_id": 85, "acao": "ligar"}')));
+  ASSERT ml.crm_segura(k), 'tomou do Jean o que ele tinha acabado de pegar';
+  DELETE FROM ml.crm_fila;
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 502)); PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 503, '{"dono": "jean"}'));
   ASSERT ml.crm_segura(k), 'o "Eu cuido" sem ação não segurou';
-  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 25, '{"etapa_codigo": "perdido", "motivo_codigo": "nao_quis"}'));
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 504, '{"etapa_codigo": "perdido", "motivo_codigo": "nao_quis"}'));
   ASSERT ml.crm_segura(k), 'escreveria a quem o Jean deu por perdido';
 
   -- 13. O "pare": o LEAD- vai à saída, e o retrato e a fila saem daqui.
@@ -245,6 +267,24 @@ BEGIN
   x := pg_temp.contato('naofoi', 'site'); PERFORM pg_temp.pessoa(x, 'oi');
   PERFORM ml.crm_a_enviar(50, '55999' || '99990000'); UPDATE ml.crm_pessoas SET ultimo_codigo = 503 WHERE contato_id = x; PERFORM ml.registrar_saida(pg_temp.h('naofoi'));
   ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('naofoi')), 'guardou o telefone sem precisar';
+
+  -- A tentativa que pode ter chegado não some com a resposta seguinte: sem resposta, com um 504 ou com a rodada que caiu no meio, e depois 503.
+  FOREACH n IN ARRAY ARRAY[0, 504, NULL] LOOP
+    v := COALESCE(n::text, 'caiu'); x := pg_temp.contato('talvez' || v, 'site'); PERFORM pg_temp.pessoa(x, 'oi');
+    FOR i IN 1..3 LOOP
+      PERFORM pg_temp.agora();
+      r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50, '55999' || '99990000')->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa talvez' || v);
+      IF i > 1 OR n IS NOT NULL THEN PERFORM ml.crm_resultado(r->0->>'id', CASE i WHEN 1 THEN n ELSE 503 END, NULL); END IF;
+    END LOOP;
+    PERFORM ml.registrar_saida(pg_temp.h('talvez' || v));
+    ASSERT (SELECT estado = 'a_sair' FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('talvez' || v)), 'o "pare" se perdeu depois de: ' || v;
+  END LOOP;
+  -- E a que está no ar depois de um 503 também pode chegar.
+  x := pg_temp.contato('noar', 'site'); PERFORM pg_temp.pessoa(x, 'oi'); PERFORM ml.crm_a_enviar(50, '55999' || '99990000');
+  PERFORM ml.crm_resultado('p' || (SELECT id FROM ml.crm_pessoas WHERE contato_id = x), 503, NULL); PERFORM pg_temp.agora(); PERFORM ml.crm_a_enviar(50, '55999' || '99990000');
+  PERFORM ml.registrar_saida(pg_temp.h('noar'));
+  ASSERT (SELECT estado = 'a_sair' FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('noar')), 'o "pare" com a tentativa no ar se perdeu';
+  DELETE FROM ml.crm_pessoas WHERE estado = 'a_sair';
 
   -- 15. O 410: apaga e nunca mais manda, sem bloquear quem está conversando.
   x := pg_temp.contato('gone', 'site'); PERFORM pg_temp.pessoa(x, 'oi'); r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50, '55999' || '99990000')->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa gone');

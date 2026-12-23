@@ -676,6 +676,10 @@ flowchart TD
 - **O "pare" e o "esquecer"** apagam dos dois lados. Daqui, o aviso vai pelo `pessoa.saiu` (seção 3.16 de [`negocios.md`](negocios.md)), com o código LEAD-.
 - **Se a RXSync cair,** a fila espera e tenta de novo (1, 2, 4... até 60 minutos, por 7 dias), sem perder nem repetir. O Jean só é avisado se passar de meia
   hora. O que o contrato recusa não se repete e avisa.
+- **A conferência do dia:** a versão diferente pede o registro de novo, e a resposta traz o retrato de agora. O código que sumiu lá volta a ser
+  registrado; o de quem não fala com ela há 5 meses sai daqui, porque lá já saiu no prazo.
+- **O "não chamar" que não diz de quem é** (os códigos levam a dois números, ou a quem já tem outro LEAD-) não apaga ninguém: o Jean recebe o aviso
+  com o código, e resolve pelo "esquecer" ou pelo "não responde".
 
 **Como ligar** (o detalhe; a lista é a saas-standards#88). Antes: o servidor do CRM no ar na RXSync, com a `crm_maria` ligada lá, por um PR dela.
 

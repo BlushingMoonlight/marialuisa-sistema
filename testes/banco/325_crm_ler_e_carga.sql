@@ -23,7 +23,7 @@ BEGIN
   RETURN (SELECT motivo FROM ml.api_eventos WHERE evento_id = e);
 END $$;
 DO $t$
-DECLARE k bigint; k2 bigint; fria bigint; mi bigint; r jsonb; v text; n integer; pid bigint; c jsonb; antes integer;
+DECLARE x bigint; y bigint; k bigint; k2 bigint; fria bigint; mi bigint; r jsonb; v text; n integer; pid bigint; c jsonb; antes integer;
 BEGIN
   UPDATE ml.estado_geral SET parado = false, numero_no_ar = true, retornos_pausados = false;
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', encode(sha256('chave-325'), 'hex'), '{eventos}', 'teste 325');
@@ -96,19 +96,46 @@ BEGIN
   PERFORM ml.crm_respostas(jsonb_build_array(jsonb_build_object('id', 'agenda', 'codigo', 200, 'corpo', '{"tipo": "agenda", "acoes": []}'::jsonb)));
   ASSERT (SELECT leitura_falhas = 0 FROM ml.crm_estado), 'não zerou';
 
-  -- 7. A conferência: a versão diferente fica marcada e só avisa no dia seguinte; o código que sumiu lá volta a ser registrado.
+  -- 7. A conferência: a versão diferente pede o registro de novo, que traz o retrato; se continuar, avisa no dia seguinte; o código que sumiu lá
+  -- volta a ser registrado, menos o de quem não fala com ela há 5 meses.
   UPDATE ml.crm_estado SET avisado_em = NULL; UPDATE ml.crm_pessoas SET mudou_em = now() - interval '2 days';
   r := ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [{"lead": "LEAD-000326", "versao": 4}], "total": 1, "mais": false}}]');
-  ASSERT r->>'alerta' IS NULL AND (SELECT diferente_desde IS NOT NULL FROM ml.crm_pessoas) AND (SELECT conferida_em IS NOT NULL FROM ml.crm_estado) AND jsonb_array_length(ml.crm_perguntas()) = 1, 'a diferença: ' || r::text;
-  UPDATE ml.crm_pessoas SET diferente_desde = now() - interval '1 day';
+  ASSERT r->>'alerta' IS NULL AND (SELECT diferente_desde IS NOT NULL AND estado = 'a_registrar' AND lead = 'LEAD-000326' FROM ml.crm_pessoas) AND (SELECT conferida_em IS NOT NULL FROM ml.crm_estado) AND jsonb_array_length(ml.crm_perguntas()) = 1, 'a diferença: ' || r::text;
+  -- O registro repetido traz o retrato de agora, também o "Eu cuido" que se perdeu no caminho.
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
+  ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->>'tipo' = 'crm.contato', 'não registrou de novo: ' || r::text;
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000326', 'novo', false, 'retrato', pg_temp.retrato('LEAD-000326', 4, '{"dono": "jean", "acao_id": 91, "acao": "outra"}')));
+  ASSERT (SELECT estado = 'registrada' AND versao = 4 AND diferente_desde IS NULL AND acao_id = 91 FROM ml.crm_pessoas) AND ml.crm_segura(k), 'o retrato de agora não entrou';
+  UPDATE ml.crm_pessoas SET diferente_desde = now() - interval '1 day', mudou_em = now() - interval '2 days';
   ASSERT ml.crm_alerta() ~ 'versão diferente', 'não avisou no dia seguinte';
-  PERFORM ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [{"lead": "LEAD-000326", "versao": 2}], "total": 1, "mais": false}}]');
+  PERFORM ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [{"lead": "LEAD-000326", "versao": 4}], "total": 1, "mais": false}}]');
   ASSERT (SELECT diferente_desde IS NULL AND estado = 'registrada' FROM ml.crm_pessoas), 'a igual continuou marcada';
   -- Uma página de cada vez: o que está depois do último da página espera a próxima.
   PERFORM ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [{"lead": "LEAD-000001", "versao": 1}], "total": 2, "mais": true}}]');
   ASSERT (SELECT estado = 'registrada' FROM ml.crm_pessoas) AND (SELECT conferir_de = 'LEAD-000001' FROM ml.crm_estado), 'a página';
   PERFORM ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [], "total": 1, "mais": false}}]');
   ASSERT (SELECT estado = 'a_registrar' AND lead IS NULL FROM ml.crm_pessoas) AND (SELECT conferir_de IS NULL FROM ml.crm_estado), 'o código que sumiu';
+  -- Quem não fala com ela há mais de 5 meses, a RXSync apagou no prazo: sai daqui, sem o registro se repetir todo dia. A que está na fila não conta.
+  x := pg_temp.contato('antiga', 'site'); PERFORM pg_temp.msg(x, 'entrada', 170);
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (x, pg_temp.h('antiga'), 'saida', 'inventado', 'descartada');
+  UPDATE ml.crm_pessoas SET estado = 'registrada', lead = 'LEAD-000326', versao = 4, mudou_em = now() - interval '2 days' WHERE contato_id = k;
+  DELETE FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('antiga');
+  INSERT INTO ml.crm_pessoas (numero_hmac, contato_id, quem, estado, lead, mudou_em) VALUES (pg_temp.h('antiga'), x, 'veio', 'registrada', 'LEAD-000170', now() - interval '2 days');
+  PERFORM ml.crm_respostas('[{"id": "conferir", "codigo": 200, "corpo": {"tipo": "conferir", "leads": [{"lead": "LEAD-000326", "versao": 4}], "total": 1, "mais": false}}]');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('antiga')) AND EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE contato_id = k), 'a antiga voltaria todo dia';
+  DELETE FROM ml.crm_fila; DELETE FROM ml.mensagens WHERE contato_id = x; DELETE FROM ml.contatos WHERE id = x;
+
+  -- O pedido de sair que não diz de quem é vai ao Jean, com o código, e não apaga ninguém: o código de quem já tem outro LEAD-, e o de dois números.
+  UPDATE ml.crm_estado SET avisado_em = NULL;
+  ASSERT pg_temp.evento('crm.saiu', 'LEAD-000555', '{"motivo": "pare", "refs": ["CHAT-325"]}') = 'esquecer_recusado', 'o LEAD- de outra pessoa apagou esta';
+  ASSERT pg_temp.evento('crm.mudou', 'LEAD-000555', jsonb_build_object('retrato', pg_temp.retrato('LEAD-000555', 99), 'refs', '["CHAT-325"]'::jsonb)) = 'desconhecido', 'o retrato de outra pessoa entrou nesta';
+  x := pg_temp.contato('dois1', 'site', 'CLI-325'); y := pg_temp.contato('dois2', 'site', 'CLI-325');
+  ASSERT pg_temp.evento('crm.saiu', 'LEAD-000556', '{"motivo": "pare", "refs": ["CLI-325"]}') = 'esquecer_recusado', 'dois números com o código, e ela disse que não conhece';
+  ASSERT (SELECT count(*) FROM ml.contatos WHERE id IN (k, x, y)) = 3 AND NOT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac IN (pg_temp.h('veio'), pg_temp.h('dois1'), pg_temp.h('dois2'))), 'apagou quem não pediu';
+  v := ml.crm_alerta();
+  ASSERT v ~ '"não chamar" da Central não foi aplicado aqui \(LEAD-000555, LEAD-000556\)' AND ml.crm_alerta() IS NULL, 'o Jean não soube: ' || COALESCE(v, 'nada');
+  UPDATE ml.crm_estado SET avisado_em = now() + interval '1 second' WHERE id;
+  DELETE FROM ml.contatos WHERE id IN (x, y);
 
   -- 8. O crm.saiu: com a chave desligada e o "parar tudo", bloqueia, apaga a conversa e o CRM, e não volta à RXSync.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.crm'; UPDATE ml.estado_geral SET parado = true;

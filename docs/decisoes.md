@@ -14,9 +14,11 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **Dois eventos novos na porta dela** (o contrato dela passa à 1.3.0): o `crm.mudou`, com o retrato inteiro, e o `crm.saiu`, quando o Jean marca
   "Pediu para não chamar" na Central. O `crm.saiu` bloqueia o número e apaga a conversa e o CRM daqui, também com a chave desligada e com o
-  "parar tudo": é um pedido da pessoa.
-- **A leitura:** de 10 em 10 minutos, as ações dela que venceram; uma vez por dia, os códigos e as versões. A diferença só vira aviso se continuar
-  no dia seguinte.
+  "parar tudo": é um pedido da pessoa. Se os códigos levam a dois números, ou a quem aqui já tem outro LEAD-, ela não adivinha: não apaga ninguém,
+  e o Jean recebe o aviso com o código.
+- **A leitura:** de 10 em 10 minutos, as ações dela que venceram; uma vez por dia, os códigos e as versões. A versão diferente
+  pede o registro de novo, que traz o retrato de agora, e só vira aviso se continuar. O código que a RXSync não tem mais volta a ser registrado;
+  o de quem não fala com ela há 5 meses sai daqui, porque a RXSync o apagou no prazo de 6 meses e o registro se repetiria todo dia.
 - **Vencer uma ação não autoriza a escrever.** Nenhuma mensagem nasce do CRM: a data que o Jean marca lá muda o retorno que ela já ia fazer, pela
   mesma função do "atualizar o CRM" (DEC-569), e ele sai com todas as travas de sempre. O que uma trava segura vai à Central com o motivo.
 - **A carga vai pela API, nunca de banco para banco:** primeiro a simulação, que só conta; depois, a de quem veio e a de quem ela procurou, cada uma
@@ -37,11 +39,13 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **O que vai:** o nome, o telefone, a clínica, a cidade e a especialidade, uma vez, no registro; depois, só o código, o que aconteceu, a próxima ação
   com a data e o preço que o Jean combinou. O texto da conversa nunca vai. Na dúvida se a pessoa veio ou foi procurada, conta como procurada.
 - **A mesma clínica** (a `ml.mesma_clinica`, só no "sim") vai com o código da primeira pessoa: a conta do dinheiro usa só uma.
+- **O que ela mesma passa ao Jean não é um "Eu cuido":** quando a conversa anda, volta a ser dela, também se foi a RXSync que criou a ação.
 - **O que o Jean marca lá segura a iniciativa dela:** quem ele pegou para si, quem ele deu por perdido e o código que ela não conhece. Quem escreve
   continua atendido, sempre.
 - **O "pare" e o "esquecer" apagam dos dois lados.** O registro que ficou sem resposta espera a RXSync dizer o código, por até 7 dias, só para apagar lá.
+  Basta uma tentativa ter ficado sem resposta: o erro que vier depois não apaga isso.
 - **A falha da API** tenta de novo sozinha, na ordem e com o mesmo id, e só vira aviso quando passa de meia hora ou o contrato recusa, no máximo um a
-  cada 6 horas, só com contagens. A chave errada também espera: nada se perde enquanto o Jean a conserta.
+  cada 6 horas, só com contagens e, no "não chamar" que não foi aplicado, o código LEAD-. A chave errada também espera: nada se perde enquanto o Jean a conserta.
 - **O "atualizar o CRM" inteiro:** o `sql/315` e o `sql/319` recriavam a mesma função, e o segundo apagava a data do retorno e o preço combinado. O `sql/324`
   a recria com os dois.
 - **O "parar tudo" não para a contagem:** contar não manda mensagem a ninguém, e parar perderia o que as pessoas escrevessem.

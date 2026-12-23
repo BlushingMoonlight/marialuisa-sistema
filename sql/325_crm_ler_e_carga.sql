@@ -28,10 +28,13 @@ BEGIN
     SELECT k.id, k.numero_hmac INTO v_contato, v_hmac FROM ml.contatos k WHERE k.marca = 'rxsync' AND k.esquecido_em IS NULL AND (k.ref_externa = ANY (v_refs) OR k.ref_clinica = ANY (v_refs)) ORDER BY k.id DESC LIMIT 1;
     SELECT * INTO p FROM ml.crm_pessoas WHERE numero_hmac = v_hmac;
   END IF;
+  -- Os códigos levaram a uma pessoa que aqui já tem outro LEAD-: não é a mesma. O pedido de não chamar vai ao Jean, sem apagar quem não pediu.
+  IF p.lead IS NOT NULL AND p.lead <> e.ref_externa THEN RETURN CASE e.tipo WHEN 'crm.saiu' THEN 'esquecer_recusado' ELSE 'desconhecido' END; END IF;
   v_hmac := COALESCE(p.numero_hmac, v_hmac);
 
   IF e.tipo = 'crm.saiu' THEN
-    IF v_hmac IS NULL THEN RETURN 'desconhecido'; END IF;
+    -- Mais de um número com os códigos: ela não sabe quem pediu, e o Jean resolve. Nenhum: não há nada a apagar aqui.
+    IF v_hmac IS NULL THEN RETURN CASE WHEN EXISTS (SELECT 1 FROM ml.contatos k WHERE k.marca = 'rxsync' AND k.esquecido_em IS NULL AND (k.ref_externa = ANY (v_refs) OR k.ref_clinica = ANY (v_refs))) THEN 'esquecer_recusado' ELSE 'desconhecido' END; END IF;
     BEGIN
       DELETE FROM ml.crm_pessoas WHERE numero_hmac = v_hmac;
       -- O "não chamar" bloqueia o número antes de apagar; o "esquecer", como o pessoa.esquecer de sempre. O motivo desconhecido bloqueia.
@@ -63,7 +66,7 @@ BEGIN
   END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_evento(ml.api_eventos) IS 'Workflow 93 (DEC-581, trava 171): o crm.mudou guarda o retrato, só o de versão maior; o crm.saiu bloqueia o número, menos no "esquecer", e apaga a pessoa e o CRM dela daqui, também com a chave desligada. Um erro aqui não para a fila dos eventos, e o crm.saiu que falha vai ao Jean.';
+COMMENT ON FUNCTION ml.crm_evento(ml.api_eventos) IS 'Workflow 93 (DEC-581, trava 171): o crm.mudou guarda o retrato, só o de versão maior; o crm.saiu bloqueia o número, menos no "esquecer", e apaga a pessoa e o CRM dela daqui, também com a chave desligada. Um erro aqui não para a fila dos eventos, e o crm.saiu que falha, ou que não diz de quem é, vai ao Jean.';
 REVOKE ALL ON FUNCTION ml.crm_evento(ml.api_eventos) FROM PUBLIC;
 
 -- ---------- 2. A leitura ----------
@@ -103,15 +106,21 @@ BEGIN
       v_de := (SELECT conferir_de FROM ml.crm_estado WHERE id);
       v_mais := COALESCE((v_corpo->>'mais')::boolean, false) AND jsonb_array_length(v_corpo->'leads') > 0;
       v_ate := CASE WHEN v_mais THEN (SELECT max((l->>'lead') COLLATE "C") FROM jsonb_array_elements(v_corpo->'leads') l) END;
-      -- A versão diferente fica marcada, e só vira aviso se continuar no dia seguinte. O código que a RXSync não tem mais volta a ser registrado
-      -- (se a pessoa saiu lá, a resposta é 410, e ela sai daqui também). O que mudou há menos de 1 hora pode ser mais novo que a resposta.
+      -- A versão diferente pede o registro de novo, que traz o retrato de agora (nenhuma outra pergunta o traz), e só vira aviso se continuar. O
+      -- código que a RXSync não tem mais volta a ser registrado (se a pessoa saiu lá, a resposta é 410, e ela sai daqui também), menos o de quem não
+      -- fala com ela há 5 meses: esse a RXSync apagou no prazo de 6 meses, e registrar de novo se repetiria todo dia. O que mudou há menos de 1 hora pode ser mais novo que a resposta.
       FOR p IN SELECT q.* FROM ml.crm_pessoas q WHERE q.estado = 'registrada' AND q.mudou_em < now() - interval '1 hour'
                  AND (v_de IS NULL OR q.lead COLLATE "C" > v_de COLLATE "C") AND (v_ate IS NULL OR q.lead COLLATE "C" <= v_ate COLLATE "C") FOR UPDATE LOOP
         a := (SELECT l FROM jsonb_array_elements(v_corpo->'leads') l WHERE l->>'lead' = p.lead LIMIT 1);
-        IF a IS NULL THEN
+        IF a IS NULL AND NOT EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync'
+             AND m.estado NOT IN ('na_fila', 'retida', 'descartada') AND COALESCE(m.enviada_em, m.criada_em) > now() - interval '5 months') THEN
+          DELETE FROM ml.crm_pessoas WHERE id = p.id;
+        ELSIF a IS NULL THEN
           UPDATE ml.crm_pessoas SET estado = 'a_registrar', lead = NULL, versao = NULL, evento_id = gen_random_uuid(), tentativas = 0, proxima_em = now(), diferente_desde = NULL, mudou_em = now() WHERE id = p.id;
+        ELSIF a->>'versao' = p.versao::text THEN
+          UPDATE ml.crm_pessoas SET diferente_desde = NULL WHERE id = p.id;
         ELSE
-          UPDATE ml.crm_pessoas SET diferente_desde = CASE WHEN a->>'versao' = p.versao::text THEN NULL ELSE COALESCE(diferente_desde, now()) END WHERE id = p.id;
+          UPDATE ml.crm_pessoas SET diferente_desde = COALESCE(diferente_desde, now()), estado = 'a_registrar', evento_id = gen_random_uuid(), tentativas = 0, proxima_em = now(), mudou_em = now() WHERE id = p.id;
         END IF;
       END LOOP;
       UPDATE ml.crm_estado SET conferir_de = v_ate, conferida_em = CASE WHEN v_mais THEN conferida_em ELSE now() END WHERE id;

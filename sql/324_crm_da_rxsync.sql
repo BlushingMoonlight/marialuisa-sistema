@@ -72,7 +72,7 @@ COMMENT ON COLUMN ml.crm_pessoas.evento_id IS 'O id do registro (crm.contato), o
 COMMENT ON COLUMN ml.crm_pessoas.corpo IS 'O registro como foi mandado, com o nome e o telefone, só até a RXSync responder: o reenvio leva o mesmo conteúdo.';
 COMMENT ON COLUMN ml.crm_pessoas.tentativas IS 'Quantas vezes o registro foi mandado.';
 COMMENT ON COLUMN ml.crm_pessoas.proxima_em IS 'Quando o registro pode ser mandado (a espera dobra, até 1 hora).';
-COMMENT ON COLUMN ml.crm_pessoas.ultimo_codigo IS 'O código HTTP da última resposta ao registro (0: sem resposta).';
+COMMENT ON COLUMN ml.crm_pessoas.ultimo_codigo IS 'O código HTTP da última resposta ao registro. 0: alguma tentativa ficou sem resposta e pode ter chegado lá; as respostas seguintes não apagam isso. Vazio: a tentativa está no ar.';
 COMMENT ON COLUMN ml.crm_pessoas.mudou_em IS 'Quando o estado mudou.';
 COMMENT ON COLUMN ml.crm_pessoas.lead IS 'O código da pessoa na RXSync.';
 COMMENT ON COLUMN ml.crm_pessoas.versao IS 'A versão do retrato: só entra uma maior.';
@@ -855,6 +855,10 @@ BEGIN
   v_desde := COALESCE(e.avisado_em, '-infinity');
   SELECT count(*) INTO n_erro FROM (SELECT 1 FROM ml.crm_fila WHERE estado IN ('erro', 'desistiu') AND terminada_em > v_desde UNION ALL SELECT 1 FROM ml.crm_pessoas WHERE estado = 'erro' AND mudou_em > v_desde) x;
   SELECT count(*) INTO n_recusada FROM ml.crm_pessoas WHERE estado = 'recusada' AND mudou_em > v_desde;
+  -- O "não chamar" da Central que não achou uma pessoa só aqui: vai com o código LEAD-, que é da RXSync, para o Jean resolver (DEC-581).
+  IF EXISTS (SELECT 1 FROM ml.api_eventos ev WHERE ev.tipo = 'crm.saiu' AND ev.estado = 'precisa_do_jean' AND ev.trabalhado_em > v_desde) THEN
+    v := v || ('um "não chamar" da Central não foi aplicado aqui (' || (SELECT string_agg(ev.ref_externa, ', ' ORDER BY ev.id) FROM ml.api_eventos ev WHERE ev.tipo = 'crm.saiu' AND ev.estado = 'precisa_do_jean' AND ev.trabalhado_em > v_desde) || ')');
+  END IF;
   -- 6 tentativas dão meia hora de espera: a queda curta não chega aqui.
   SELECT count(*) INTO n_presa FROM (SELECT 1 FROM ml.crm_fila f JOIN ml.crm_pessoas p ON p.id = f.pessoa_id WHERE f.estado = 'pendente' AND f.tentativas >= 6 AND ml.crm_ligado(p.quem)
     UNION ALL SELECT 1 FROM ml.crm_pessoas WHERE estado IN ('a_registrar', 'a_sair') AND tentativas >= 6 AND (estado = 'a_sair' OR ml.crm_ligado(quem))) x;
@@ -870,7 +874,7 @@ BEGIN
   RETURN 'O CRM da RXSync não está em dia: ' || array_to_string(v, '; ') || ' (DEC-580).';
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_alerta() IS 'O que o 63 e o 64 avisam, só quando a falha continua (DEC-580, trava 171): o recusado, o que está preso há mais de meia hora, o código desconhecido, a versão diferente e a agenda que não responde; no máximo um aviso a cada 6 horas, só com contagens.';
+COMMENT ON FUNCTION ml.crm_alerta() IS 'O que o 63 e o 64 avisam, só quando a falha continua (DEC-580, trava 171): o recusado, o que está preso há mais de meia hora, o código desconhecido, a versão diferente, a agenda que não responde e o "não chamar" da Central que não foi aplicado, com o código LEAD-; no máximo um aviso a cada 6 horas, sem dado de pessoa.';
 REVOKE ALL ON FUNCTION ml.crm_alerta() FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.crm_a_enviar(p_limite integer, p_jean text)
@@ -900,7 +904,9 @@ BEGIN
          OR (SELECT left(k.numero, 4) || right(k.numero, 8) FROM ml.contatos k WHERE k.id = x.contato_id) = left(v_jean, 4) || right(v_jean, 8)) THEN DELETE FROM ml.crm_pessoas WHERE id = x.id; CONTINUE; END IF;
     c := COALESCE(x.corpo, ml.crm_corpo_do_registro(x.id));
     CONTINUE WHEN c IS NULL;
-    UPDATE ml.crm_pessoas SET corpo = c, tentativas = tentativas + 1, proxima_em = now() + LEAST(interval '1 minute' * power(2, LEAST(tentativas, 6)), interval '1 hour') WHERE id = x.id;
+    -- A tentativa de antes que pode ter chegado lá (sem resposta, ou com um erro que não diz que nada foi gravado) vale 0 até o fim: um 503 depois
+    -- dela não a apaga, e o "pare" vai buscar o código (a ml.crm_apagar).
+    UPDATE ml.crm_pessoas SET corpo = c, tentativas = tentativas + 1, ultimo_codigo = CASE WHEN tentativas > 0 AND COALESCE(ultimo_codigo, 0) NOT IN (401, 429, 503) THEN 0 END, proxima_em = now() + LEAST(interval '1 minute' * power(2, LEAST(tentativas, 6)), interval '1 hour') WHERE id = x.id;
     v := v || jsonb_build_object('id', 'p' || x.id, 'corpo', c);
   END LOOP;
   -- Um fato por pessoa em cada rodada, o mais antigo: a ordem nunca troca.
@@ -933,7 +939,7 @@ BEGIN
   IF left(p_id, 1) = 'p' THEN
     SELECT * INTO p FROM ml.crm_pessoas WHERE id = v_id AND estado IN ('a_registrar', 'a_sair') FOR UPDATE;
     IF NOT FOUND THEN RETURN 'nada'; END IF;
-    IF v_espera THEN UPDATE ml.crm_pessoas SET ultimo_codigo = v_cod WHERE id = p.id; RETURN 'reenvia'; END IF;
+    IF v_espera THEN UPDATE ml.crm_pessoas SET ultimo_codigo = CASE WHEN ultimo_codigo = 0 THEN 0 ELSE v_cod END WHERE id = p.id; RETURN 'reenvia'; END IF;
     v_lead := CASE WHEN v_cod BETWEEN 200 AND 299 AND p_corpo->>'lead' ~ '^LEAD-[0-9]{6,18}$' THEN p_corpo->>'lead' END;
     IF p.estado = 'a_sair' THEN
       IF v_lead IS NOT NULL THEN
@@ -965,7 +971,10 @@ BEGIN
   IF v_espera THEN UPDATE ml.crm_fila SET ultimo_codigo = v_cod WHERE id = f.id; RETURN 'reenvia'; END IF;
   IF v_cod BETWEEN 200 AND 299 OR (v_cod = 409 AND v_erro = 'versao_velha') THEN
     UPDATE ml.crm_fila SET estado = 'entregue', corpo = NULL, ultimo_codigo = v_cod, terminada_em = now() WHERE id = f.id;
-    PERFORM ml.crm_guardar_retrato(p.id, p_corpo->'retrato', v_cod = 409, v_cod <> 409 AND f.corpo->'dados'->'proxima'->>'dono' = 'jean');
+    -- O que ela mesma passou ao Jean não é um "Eu cuido" dele, também quando o fato foi sem a próxima ação (não era o último) e foi a RXSync que
+    -- criou a "responder". Se ele já era o dono, a ação é dele.
+    PERFORM ml.crm_guardar_retrato(p.id, p_corpo->'retrato', v_cod = 409, v_cod <> 409 AND (COALESCE(f.corpo->'dados'->'proxima'->>'dono' = 'jean', false)
+      OR (f.corpo->'dados'->>'o_que' = 'passou_ao_jean' AND p.dono IS DISTINCT FROM 'jean' AND p_corpo->'retrato'->>'acao' = 'responder')));
     RETURN 'entregue';
   ELSIF v_cod = 410 THEN
     DELETE FROM ml.crm_fila WHERE pessoa_id = p.id;
