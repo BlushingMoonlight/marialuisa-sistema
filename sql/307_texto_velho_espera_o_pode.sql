@@ -47,8 +47,11 @@ DECLARE t text := p_texto; v_datas text[]; v_d date; v_novo date; v_dist integer
 BEGIN
   IF t IS NULL OR p_escrito IS NULL OR p_hoje IS NULL THEN RETURN NULL; END IF;
   IF p_escrito = p_hoje THEN RETURN t; END IF;
+  -- Na dúvida, fica retido: o "dia 1º", os dias em lista ou intervalo, o "do dia 20" (já passou), a data com ponto ou hífen, o número solto depois
+  -- do dia da semana ou do "amanhã" e as festas.
+  IF t ~* '(\mdias [0-9]|\mdia ([0-9]{1,2} ?[ºª°]|1o\M|primeiro)|\m(do|desde o?|desde|[úu]ltimo) dia [0-9]|\m[0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]{1,2}/[0-9]|\mdia [0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]|\m[0-9]{1,2}[.-](0[1-9]|1[0-2])\M|\mdia [0-9]{1,2}[.-][0-9]|\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|amanh[ãa]|hoje)((?:-| )feira)?,? ?\(?[0-9]{1,2}\M(?! ?(/|h|:))|\mfestas\M|\mfestivo|\msemana passada\M)' THEN RETURN NULL; END IF;
   -- O que não dá para acertar sem reescrever: o mês por extenso, as festas, o ano, o "ontem" e o dia com a hora marcada.
-  IF t ~* '(\mde (janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\M|\mnatal\M|\mano novo\M|\m(fim|final) d[eo] (ano|m[êe]s)\M|\mrecesso\M|\montem\M|\manteontem\M|\m[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}\M|\m(este|esse|neste|nesse|pr[óo]ximo) (m[êe]s|ano)\M|\m(m[êe]s|ano) que vem\M)' THEN RETURN NULL; END IF;
+  IF t ~* '(\m(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\M|\mnatal\M|\mano novo\M|\m(fim|final) d[eo] (ano|m[êe]s)\M|\mrecesso\M|\montem\M|\manteontem\M|\m[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}\M|\m(este|esse|neste|nesse|pr[óo]ximo) (m[êe]s|ano)\M|\m(m[êe]s|ano) que vem\M)' THEN RETURN NULL; END IF;
   IF t ~* '(\m[0-9]{1,2} ?(h|hs|hrs|horas?)([0-9]{2})?\M|\m[0-9]{1,2}:[0-9]{2}\M)' AND (t ~* c_amanha OR t ~* c_semana OR t ~* '(\mhoje\M|\mdia [0-9]|\m[0-9]{1,2}/[0-9]{1,2}\M)') THEN RETURN NULL; END IF;
   v_datas := ARRAY(SELECT DISTINCT x[1] FROM regexp_matches(t, '\m([0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))', 'gi') x WHERE x[1] <> '24/7');
   v_rel := lower((regexp_match(t, c_amanha, 'i'))[1]);
@@ -74,6 +77,8 @@ BEGIN
     END IF;
   EXCEPTION WHEN others THEN RETURN NULL; END;
   IF v_d IS NULL OR v_d - p_escrito > 30 OR (v_dist IS NOT NULL AND v_dist <> v_d - p_escrito) THEN RETURN NULL; END IF;
+  -- Outro número que pode ser um dia, além da data: na dúvida, retido.
+  IF regexp_replace(replace(t, v_datas[1], ''), '(\m24/7\M|\m[0-9]{1,2} ?(min|minutos?|segundos?|anos?|%|vezes|x\M))', '', 'gi') ~ '(^|[^0-9.,])(0?[1-9]|[12][0-9]|3[01])($|[^0-9.,%])' THEN RETURN NULL; END IF;
   v_novo := ml.dia_de_falar(p_hoje + (v_d - p_escrito));
   -- O dia da semana só se for um, e o da data.
   v_sem := ARRAY(SELECT lower(x[1]) FROM regexp_matches(t, c_semana, 'gi') x);
@@ -102,6 +107,8 @@ BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = p_missao;
   -- Parada, ou da empresa e só respondendo, nada dela sai: o texto velho é segurado quando ela voltar.
   IF NOT FOUND OR mi.estado <> 'em_andamento' OR (mi.da_empresa AND mi.pausada_pela IS NOT NULL) THEN RETURN 0; END IF;
+  -- A missão voltou com um lote que o Jean ainda não decidiu: o aviso sai de novo.
+  IF p_contatos IS NULL THEN UPDATE ml.lotes SET velho_em = now(), velho_grupo = NULL WHERE missao_id = p_missao AND velho_em IS NOT NULL AND decidido_em IS NULL; END IF;
   FOREACH v_tipo IN ARRAY ARRAY['primeiro', 'retomada'] LOOP
     -- O retorno vai com a rodada. O que já começou a sair, a confirmação de um horário e a correção ficam como estão.
     v_ids := ARRAY(SELECT m.id FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id LEFT JOIN ml.lotes l ON l.id = m.lote_id
@@ -152,15 +159,19 @@ BEGIN
   -- Como as perguntas (DEC-557): 2 minutos sem outra missão voltando, no máximo 10.
   IF NOT EXISTS (SELECT 1 FROM ml.lotes l WHERE l.velho_em IS NOT NULL AND l.velho_grupo IS NULL AND l.decidido_em IS NULL
                  HAVING max(l.velho_em) <= now() - interval '2 minutes' OR min(l.velho_em) <= now() - interval '10 minutes') THEN RETURN; END IF;
-  v_lotes := ARRAY(SELECT l.id FROM ml.lotes l WHERE l.velho_em IS NOT NULL AND l.velho_grupo IS NULL AND l.decidido_em IS NULL ORDER BY l.id FOR UPDATE SKIP LOCKED);
+  -- Todos os que esperam a decisão vão no aviso, também os de um aviso anterior: o número é sempre o do mais antigo, e o de antes continua valendo.
+  v_lotes := ARRAY(SELECT l.id FROM ml.lotes l WHERE l.velho_em IS NOT NULL AND l.decidido_em IS NULL AND EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.lote_id = l.id AND m.estado = 'na_fila') ORDER BY l.id FOR UPDATE SKIP LOCKED);
   v_grupo := v_lotes[1];
-  UPDATE ml.lotes SET velho_grupo = v_grupo WHERE id = ANY (v_lotes);
+  UPDATE ml.lotes SET velho_grupo = COALESCE(v_grupo, id) WHERE id = ANY (v_lotes) OR (velho_em IS NOT NULL AND velho_grupo IS NULL AND decidido_em IS NULL);
+  UPDATE ml.ordens_pendentes o SET descartada = true WHERE o.comando = 'aprovar_lote' AND o.usada_em IS NULL AND NOT o.descartada
+    AND o.campos->>'lote_id' IN (SELECT i::text FROM unnest(v_lotes) i);
   SELECT count(*), count(DISTINCT mi.id), min(m.id), count(*) FILTER (WHERE NOT m.retorno AND EXISTS (SELECT 1 FROM ml.mensagens p WHERE (p.id = m.id OR p.parte_de = m.id)
            AND ml.texto_na_data(p.texto, COALESCE(p.texto_do_dia, (m.criada_em AT TIME ZONE 'America/Sao_Paulo')::date), ml.dia_de_falar(v_hoje)) IS NULL))
     INTO v_n, v_missoes, v_msg, v_sem
   FROM ml.mensagens m JOIN ml.lotes l ON l.id = m.lote_id JOIN ml.missoes mi ON mi.id = l.missao_id WHERE l.id = ANY (v_lotes) AND m.estado = 'na_fila' AND m.parte_de IS NULL;
   IF v_n = 0 THEN RETURN; END IF;
-  SELECT string_agg(q.linha, ', ' ORDER BY q.o) FILTER (WHERE q.o <= 10) || CASE WHEN count(*) > 10 THEN ', e mais ' || (count(*) - 10) || CASE WHEN count(*) = 11 THEN ' missão' ELSE ' missões' END ELSE '' END INTO v_quais
+  -- Até 6 missões pelo nome: o 30 corta em 1100 letras, e o número do lote vem no fim.
+  SELECT string_agg(q.linha, ', ' ORDER BY q.o) FILTER (WHERE q.o <= 6) || CASE WHEN count(*) > 6 THEN ', e mais ' || (count(*) - 6) || CASE WHEN count(*) = 7 THEN ' missão' ELSE ' missões' END ELSE '' END INTO v_quais
   FROM (SELECT row_number() OVER (ORDER BY l.missao_id) AS o, COALESCE(ml.texto_do_aviso(regexp_replace(ml.nome_da_missao(l.missao_id), '[.,()]', ' ', 'g'), 50), 'uma missão') || ' ('
                || concat_ws(' e ', CASE count(*) FILTER (WHERE l.tipo = 'primeiro') WHEN 0 THEN NULL WHEN 1 THEN '1 abertura' ELSE count(*) FILTER (WHERE l.tipo = 'primeiro') || ' aberturas' END,
                             CASE count(*) FILTER (WHERE l.tipo = 'retomada' AND NOT m.retorno) WHEN 0 THEN NULL WHEN 1 THEN '1 da rodada' ELSE count(*) FILTER (WHERE l.tipo = 'retomada' AND NOT m.retorno) || ' da rodada' END,
@@ -170,7 +181,7 @@ BEGIN
     'textos_velhos ' || CASE WHEN v_n = 1 THEN '1 mensagem escrita há mais de 24 horas está presa, de ' ELSE v_n || ' mensagens escritas há mais de 24 horas estão presas, de ' END || v_quais
       || '. Com o seu pode, eu acerto a data para o dia em que cada uma sair e mando no ritmo normal, uma a cada 10 minutos e até 15 por dia'
       || CASE WHEN v_sem = 0 THEN '' WHEN v_sem = 1 THEN '. Uma delas tem uma data que eu não sei acertar, e essa não sai' ELSE '. ' || v_sem || ' delas têm uma data que eu não sei acertar, e essas não saem' END
-      || CASE WHEN ml.esperar_o_pode('aprovar_lote', jsonb_build_object('lote_id', v_grupo::text, 'decisao', 'aprovar')) THEN '. Se puder, me responda pode' ELSE ' (o lote ' || v_grupo || ')' END,
+      || CASE WHEN ml.esperar_o_pode('aprovar_lote', jsonb_build_object('lote_id', v_grupo::text, 'decisao', 'aprovar')) THEN ' (o lote ' || v_grupo || ', pode)' ELSE ' (o lote ' || v_grupo || ')' END,
     NULL::bigint, NULL::bigint, NULL::bigint;
 END
 $fn$;

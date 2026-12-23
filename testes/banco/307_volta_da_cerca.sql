@@ -66,7 +66,7 @@ BEGIN
   r := pg_temp.lote(f2); ASSERT (r->>'na_fila')::int = 4, 'com as velhas esperando o pode, a frente 2 não abriu o lote inteiro: ' || r::text;
   PERFORM pg_temp.fila_ate('2027-01-11 12:00-03', '3 minutes');
   SELECT count(*) FILTER (WHERE mensagem = ANY (v) AND acao = 'enviar'), string_agg(DISTINCT texto, ' | ') FILTER (WHERE acao <> 'enviar') INTO n, x FROM saidas WHERE acao = 'enviar' OR texto LIKE 'textos_velhos%';
-  ASSERT n = 0, 'uma velha saiu sem o pode'; ASSERT x LIKE 'textos_velhos 8 mensagens %(4 aberturas)%(4 aberturas)%pode', 'o aviso: ' || COALESCE(x, '(nada)');
+  ASSERT n = 0, 'uma velha saiu sem o pode'; ASSERT x LIKE 'textos_velhos 8 mensagens %(4 aberturas)%(4 aberturas)%, pode)', 'o aviso: ' || COALESCE(x, '(nada)');
   ASSERT (SELECT count(*) = 5 FROM saidas WHERE acao = 'enviar') AND (SELECT count(*) = 5 FROM ml.abordagens WHERE dia = '2027-01-11' AND horario = 'manha'), 'a manhã não saiu com 5 novas: ' || (SELECT count(*) FROM saidas WHERE acao = 'enviar');
   -- 12h: o "pode". As 3 novas que faltam e as velhas dividem a tarde e o fim da tarde: 5 e 5 (15 no dia); a última, no dia seguinte.
   o := ml.confirmar_ultima_ordem(true); r := ml.aprovar_lote((o->'campos'->>'lote_id')::bigint, 'aprovar'); ASSERT (r->>'lotes')::int = 2, 'o pode: ' || r::text;

@@ -139,7 +139,11 @@ BEGIN
       ('Consigo hoje, 21/12?', '2027-01-11', 'Consigo hoje, 11/01?'),
       ('Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?', '2027-01-11', 'Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?'),
       ('Amanhã às 10h?', '2027-01-11', NULL), ('Dia 22/12, 14:30?', '2027-01-11', NULL), ('Antes do Natal?', '2027-01-11', NULL), ('Dia 22 de dezembro?', '2027-01-11', NULL),
-      ('Dia 22/12 ou 23/12?', '2027-01-11', NULL), ('Na quinta, 22/12?', '2027-01-11', NULL), ('Vi vocês em 20/12', '2027-01-11', NULL), ('Dia 31/02?', '2027-01-11', NULL)) v(t, hoje, certo)
+      ('Dia 22/12 ou 23/12?', '2027-01-11', NULL), ('Na quinta, 22/12?', '2027-01-11', NULL), ('Vi vocês em 20/12', '2027-01-11', NULL), ('Dia 31/02?', '2027-01-11', NULL),
+      ('Dia 1º a gente começa', '2027-01-11', NULL), ('Pode ser 22 ou 23/12?', '2027-01-11', NULL), ('Pode ser amanhã, dia 22.12?', '2027-01-11', NULL), ('Pode ser dia 22-12?', '2027-01-11', NULL), ('Vi o post de vocês do dia 20', '2027-01-11', NULL),
+      ('Atendo nos dias 22 e 23', '2027-01-11', NULL), ('Pode ser dia 22 ou 23?', '2027-01-11', NULL), ('De 22 a 24/12?', '2027-01-11', NULL), ('Dá para começar ainda em dezembro?', '2027-01-11', NULL), ('Boas festas! Quem cuida das mensagens?', '2027-01-11', NULL),
+      ('Pode ser na terça, 22?', '2027-01-11', NULL), ('Pode ser amanhã, 22?', '2027-01-11', NULL), ('Amanhã, dia 22/12, na sala 12?', '2027-01-11', NULL),
+      ('Podemos falar amanhã, dia 22/12, por 15 minutos?', '2027-01-11', 'Podemos falar amanhã, dia 12/01, por 15 minutos?'), ('Nota 4.9 no Google, mais de 100 clínicas. Falamos amanhã?', '2027-01-11', 'Nota 4.9 no Google, mais de 100 clínicas. Falamos amanhã?')) v(t, hoje, certo)
   LOOP ASSERT ml.texto_na_data(c.t, '2026-12-21', c.hoje) IS NOT DISTINCT FROM c.certo, format('1: "%s" em %s virou "%s"', c.t, c.hoje, ml.texto_na_data(c.t, '2026-12-21', c.hoje)); END LOOP;
 END
 $t$;
@@ -159,7 +163,7 @@ BEGIN
   PERFORM pg_temp.voltas(12, '5 minutes');
   ASSERT pg_temp.saiu_de(a) = 0 AND pg_temp.saiu_de(b) = 0 AND pg_temp.saiu_de(c) = 3, format('2: sem o pode, saíram %s, %s e %s', pg_temp.saiu_de(a), pg_temp.saiu_de(b), pg_temp.saiu_de(c));
   SELECT string_agg(texto, ' | ') INTO v FROM saidas WHERE acao = 'aviso';
-  ASSERT v = 'textos_velhos 12 mensagens escritas há mais de 24 horas estão presas, de a prospecção de Lages (8 aberturas), a prospecção de Itajaí (4 aberturas). Com o seu pode, eu acerto a data para o dia em que cada uma sair e mando no ritmo normal, uma a cada 10 minutos e até 15 por dia. Se puder, me responda pode', '2: ' || COALESCE(v, '(nada)');
+  ASSERT v = 'textos_velhos 12 mensagens escritas há mais de 24 horas estão presas, de a prospecção de Lages (8 aberturas), a prospecção de Itajaí (4 aberturas). Com o seu pode, eu acerto a data para o dia em que cada uma sair e mando no ritmo normal, uma a cada 10 minutos e até 15 por dia (o lote ' || (SELECT min(id) FROM ml.lotes WHERE velho_em IS NOT NULL AND decidido_em IS NULL) || ', pode)', '2: ' || COALESCE(v, '(nada)');
   -- O "pode", pela ordem que o 17 lê: as duas missões, uma a cada 10 minutos ou mais, com a data de amanhã.
   r := ml.confirmar_ultima_ordem(true); ASSERT r->>'comando' = 'aprovar_lote', '2: o pode não achou a ordem: ' || r::text;
   r := ml.aprovar_lote((r->'campos'->>'lote_id')::bigint, r->'campos'->>'decisao'); ASSERT (r->>'ok')::boolean AND r->>'lotes' = '2', '2: ' || r::text;
@@ -180,7 +184,20 @@ BEGIN
   l := (SELECT max(id) FROM ml.lotes WHERE missao_id = a); PERFORM ml.aprovar_lote(l, 'aprovar'); PERFORM pg_temp.voltas(5, '10 minutes');
   ASSERT pg_temp.saiu_de(a) = 0 AND (SELECT count(*) = 2 FROM ml.mensagens WHERE lote_id = l AND estado = 'retida' AND motivo = 'data_velha'), '3: a data que não dá para acertar saiu'; PERFORM pg_temp.acao(a, 'encerrar');
 
+  -- 3b. O "pode" perdido: vencido, ou com outra ordem no meio, o número do lote continua valendo; e a missão que volta de novo com o lote sem
+  -- decisão avisa outra vez, com todos os que esperam e o mesmo número.
+  TRUNCATE saidas; a := pg_temp.fria('esquecida', 2, velho, 480); b := pg_temp.fria('vizinha', 1, velho, 480); PERFORM pg_temp.acao(a, 'pausar'), pg_temp.acao(b, 'pausar'); PERFORM pg_temp.acao(a, 'retomar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes');
+  l := (SELECT min(id) FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL); UPDATE ml.ordens_pendentes SET expira_em = now() - interval '2 hours' WHERE usada_em IS NULL AND NOT descartada;
+  ASSERT ml.confirmar_ultima_ordem(true)->>'motivo' = 'vencida', '3b: o pode não venceu'; PERFORM ml.criar_ordem_pendente('parar_tudo', '{"ligado": false}');
+  PERFORM pg_temp.voltas(3, '5 minutes'); ASSERT (SELECT count(*) = 1 FROM saidas), '3b: avisou sem a missão voltar';
+  PERFORM pg_temp.acao(b, 'pausar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes'); SELECT string_agg(texto, ' | ') INTO v FROM saidas;
+  ASSERT (SELECT count(*) = 2 FROM saidas) AND v LIKE '%presas, % | textos_velhos 3 mensagens %esquecida (2 aberturas), %vizinha (1 abertura)%(o lote ' || l || ')', '3b: a volta não avisou de novo: ' || v;
+  UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL; PERFORM pg_temp.acao(b, 'pausar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes');
+  ASSERT (SELECT count(*) = 3 AND bool_or(texto LIKE '%(o lote ' || l || ', pode)') FROM saidas), '3b: o terceiro aviso'; r := ml.aprovar_lote(l, 'aprovar'); ASSERT (r->>'lotes')::int = 2, '3b: o número do primeiro aviso não valeu por todos: ' || r::text;
+  PERFORM pg_temp.voltas(8, '6 minutes'); ASSERT pg_temp.saiu_de(a) = 2 AND pg_temp.saiu_de(b) = 1, '3b: não saíram'; PERFORM pg_temp.acao(a, 'encerrar'), pg_temp.acao(b, 'encerrar');
+
   -- 4. A empresa: a cerca que volta a trabalhar (a missão não muda de estado) segura também; só respondendo, espera; e parada, nem com o "pode" sai.
+  UPDATE ml.mensagens SET sai_depois_de = now() - interval '3 days', texto_do_dia = NULL WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL;   -- as 15 do dia
   TRUNCATE saidas; PERFORM pg_temp.cerca(false); a := pg_temp.fria('da empresa', 2, velho, 480); UPDATE ml.missoes SET da_empresa = true WHERE id = a;
   ASSERT (SELECT pausada_pela = 'cerca' AND estado = 'em_andamento' FROM ml.missoes WHERE id = a), '4: a cerca pausada não ficou só respondendo';
   UPDATE ml.missoes SET retomada_em = now() WHERE id = a; ASSERT NOT EXISTS (SELECT 1 FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL), '4: segurou com a cerca pausada, sem nada para sair';
