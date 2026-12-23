@@ -5,7 +5,7 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (550)
+## Decisões (551)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-584 | Ela não pergunta "encerro?" da missão da empresa, e duas consultas da fila ficam leves | sql/328; trava 27 |
 | DEC-583 | A mensagem que o 21 deixou no meio volta à IA uma vez, e a de mais de 24 horas vai ao Jean | sql/327; trava 159; workflow 05, 20, 21 |
 | DEC-582 | O lembrete, o freio, a pergunta do CRM, a reunião vencida e o resumo não se perdem no meio do caminho | sql/326; trava 167; workflow 09, 31, 52, 62, 75 |
+| DEC-578 | Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela | sql/322; trava 132, 162 |
 | DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
 | DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
@@ -61,7 +62,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540) | sql/282; trava 165; trava 75 |
 | DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu | sql/281; trava 164; workflow 21, 30, 93, 97 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica (mudou em parte: DEC-539, DEC-540) | sql/280; trava 163; workflow 93, 97 |
-| DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora | sql/279; trava 162; workflow 21, 97 |
+| DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora (mudou em parte: DEC-578) | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
@@ -147,7 +148,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir (mudou em parte: DEC-556) | — |
 | DEC-443 | O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar | workflow 30 |
 | DEC-442 | Dentistas e psicólogas com a abertura testada deles, e o `nicho_sem_abertura` no manual | sql/206; trava 126 |
-| DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo (mudou em parte: DEC-530) | sql/205; trava 132; workflow 30 |
+| DEC-441 | As respostas à Q-161, à Q-162 e à Q-163: as etapas do teste acabando, o WhatsApp que caiu e a contagem no resumo (mudou em parte: DEC-530, DEC-578) | sql/205; trava 132; workflow 30 |
 | DEC-440 | A credencial de leitura no workflow 97, o 97 ligado e o `rxsync.estado` construído (desligado) | sql/204; trava 132; workflow 97 |
 | DEC-439 | A Maria pergunta à RXSync o estado da clínica antes do teste acabando e da cobrança (desligado) (mudou em parte: DEC-530) | sql/203; trava 132; workflow 97 |
 | DEC-438 | As padronizações do lado da Maria: a credencial no serviço dela e a comparação por conteúdo | — |

@@ -121,6 +121,21 @@ DEC-165.**
 - **O resumo do dia e o da semana:** se nenhum canal o aceitou em 15 minutos, ele sai de novo, até 3 vezes.
 - **A falha desses cinco workflows avisa o Jean** ("um aviso a você pode não ter chegado"), uma vez, e outra quando volta.
 
+## DEC-578 — Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela
+
+23/12/2026. Pelo ADR 0026 do `saas-standards` e pela regra do Jean: cliente é só quem já paga, e quem decide isso é a RXSync. `sql/322`;
+travas 132 e 162; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seções 3.22 e 3.31. Teste: `testes/banco/322`. **Muda em parte a DEC-441 e a DEC-530.** Depende do
+`rxsync-sistema#590` no ar.
+
+- **O que ela lê:** a `relacao` (`cliente` ou `lead`), o `etapa_codigo` e os fatos da resposta (o fim do teste, desde quando está no ar, a
+  cobrança, o cancelamento). A `etapa` por extenso não decide mais nada. A tradução para as chaves dela mora em duas funções só.
+- **Código que ela não conhece é "não sei":** nenhuma frase afirma a situação, o texto que depende da confirmação não sai, o caso do teste
+  acabando, da cobrança ou da queda para, e o 97 avisa. Antes, seguia calado.
+- **O que muda de verdade:** a clínica suspensa ou congelada que já paga não recebe mais o "teste acabando"; a que já contratou e ainda
+  preenche os dados continua com a ajuda da implantação, também depois de passar à etapa seguinte, porque os códigos não separam as duas.
+- **"É cliente nova" saiu** da instrução das boas-vindas (o 21): quem concluiu o cadastro está no teste, e só vira cliente quando paga.
+- **O limite:** a clínica que nunca pagou, suspensa por outro motivo que não o atraso, chega como "fechando" e é lida como no ar.
+
 ## DEC-577 — O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa
 
 23/12/2026. Pelo ADR 0026 do `saas-standards`: o texto que sai pela marca e o fato do produto são do negócio, e chegam pela API.
@@ -225,7 +240,6 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
   novo pede regra nova; o revisor continua olhando.
 - As regras (`scripts/fronteira.json`) e o conferidor ficam travados.
 
-
 ## DEC-571 — O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso
 
 23/12/2026. Pedido do Jean, pelo Projeto: a causa da falha do 85 de 22/12, às 7h. `sql/317`; workflow 85; travas 86 e 125. Testes:
@@ -314,7 +328,6 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
 - **Corrigir** é gravar de novo o mesmo plano. Com um preço de outro plano (ou sem plano) em vigor, nada é gravado até o Jean dizer qual ele
   corrige (`preco_id`) ou que os dois valem (`0`): trocar o plano não deixa dois preços valendo. O pago uma vez é à parte.
 - **Retirar** guarda a linha com a data. Sem `vale_ate`, vale até o Jean retirar; vencido, ela chama a equipe.
-
 
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 
@@ -544,7 +557,6 @@ seção 3.18. Teste: `testes/banco/304_pergunta_velha_avisa.sql`. **Muda em part
   quem perguntou há menos de 24 horas, escreveu de novo ou teve o "libera" de hoje. O Jean recebe 2 avisos, com 28 conversas: o da retomada e, depois
   do 05, o do resto. Antes, saíam 43 respostas, 20 delas a perguntas de 1 a 20 dias, e nenhum aviso.
 - **O que não muda:** a abertura, o lote, o retorno e a prospecção.
-
 
 ## DEC-556 — A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa
 
