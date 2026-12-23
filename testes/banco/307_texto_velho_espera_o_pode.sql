@@ -126,7 +126,7 @@ END $f$;
 
 -- 1. A data acertada: a distância é a mesma, pulando o fim de semana e o feriado; e o que não dá para acertar volta vazio.
 DO $t$
-DECLARE c record;
+DECLARE c record; v_dia date; v_novo text;
 BEGIN
   -- 21/12/2026 é segunda; 11/01/2027, segunda; 15/01, sexta; 06/04, terça; 20/04, terça, véspera de feriado.
   FOR c IN SELECT * FROM (VALUES
@@ -136,7 +136,8 @@ BEGIN
       ('Que tal na terça-feira, 22/12?', '2027-01-12', 'Que tal na quarta-feira, 13/01?'),
       ('Falamos dia 23?', '2027-01-11', 'Falamos dia 13?'),
       ('Te chamo amanhã', '2027-01-15', 'Te chamo segunda'),
-      ('Consigo hoje, 21/12?', '2027-01-11', 'Consigo hoje, 11/01?'),
+      ('Podemos falar hoje, dia 21/12?', '2027-01-11', 'Podemos falar hoje, dia 11/01?'),
+      ('Podemos marcar uma conversa na quarta, dia 23/12?', '2027-01-11', 'Podemos marcar uma conversa na quarta, dia 13/01?'), ('Oi! Posso te ligar dia 22/12?', '2027-01-11', 'Oi! Posso te ligar dia 12/01?'),
       ('Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?', '2027-01-11', 'Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?'),
       ('Amanhã às 10h?', '2027-01-11', NULL), ('Dia 22/12, 14:30?', '2027-01-11', NULL), ('Antes do Natal?', '2027-01-11', NULL), ('Dia 22 de dezembro?', '2027-01-11', NULL),
       ('Dia 22/12 ou 23/12?', '2027-01-11', NULL), ('Na quinta, 22/12?', '2027-01-11', NULL), ('Vi vocês em 20/12', '2027-01-11', NULL), ('Dia 31/02?', '2027-01-11', NULL),
@@ -145,6 +146,35 @@ BEGIN
       ('Pode ser na terça, 22?', '2027-01-11', NULL), ('Pode ser amanhã, 22?', '2027-01-11', NULL), ('Amanhã, dia 22/12, na sala 12?', '2027-01-11', NULL),
       ('Podemos falar amanhã, dia 22/12, por 15 minutos?', '2027-01-11', 'Podemos falar amanhã, dia 12/01, por 15 minutos?'), ('Nota 4.9 no Google, mais de 100 clínicas. Falamos amanhã?', '2027-01-11', 'Nota 4.9 no Google, mais de 100 clínicas. Falamos amanhã?')) v(t, hoje, certo)
   LOOP ASSERT ml.texto_na_data(c.t, '2026-12-21', c.hoje) IS NOT DISTINCT FROM c.certo, format('1: "%s" em %s virou "%s"', c.t, c.hoje, ml.texto_na_data(c.t, '2026-12-21', c.hoje)); END LOOP;
+
+  -- 1b. O fato e o prazo nunca mudam de data: ficam como estão enquanto não chegaram, e retidos depois (as frases da revisão e outras).
+  FOR c IN SELECT * FROM (VALUES
+      ('O prazo termina 31/12', '2026-12-31'::date), ('O plano sobe dia 02/01', '2027-01-02'), ('O evento é dia 28/12', '2026-12-28'), ('A partir de 04/01 abrimos a agenda', '2027-01-04'), ('O prazo termina 12/01, quer ver?', '2027-01-12'),
+      ('O feriado é dia 25/12, vocês abrem?', '2026-12-25'), ('O reajuste entra dia 04/01', '2027-01-04'), ('A entrega fica para 30/12', '2026-12-30'), ('A palestra vai ser dia 07/01, às 19h', '2027-01-07'),
+      ('Volto de férias dia 08/01', '2027-01-08'), ('O boleto vence 05/01', '2027-01-05'), ('A promoção vai até 29/12', '2026-12-29'), ('O curso começa em 06/01, posso mandar o link?', '2027-01-06'), ('A obra fica pronta dia 28/12', '2026-12-28'),
+      ('A lei nova vale desde 02/01', '2027-01-02'), ('Fechamos de 24/12 em diante', '2026-12-24'), ('A turma abre 05/01. Podemos falar?', '2027-01-05'), ('A condição vale até 23/12', '2026-12-23'), ('Podemos fazer a entrega dia 28/12', '2026-12-28'), ('Vamos passar o dia 28/12 na feira', '2026-12-28'),
+      ('O evento pode ser dia 28/12', '2026-12-28'), ('O sistema muda dia 04/01, quer conversar?', '2027-01-04'), ('A visita da vigilância é dia 29/12', '2026-12-29'), ('O curso é dia 28 de dezembro, às 19h', '2026-12-28')) v(t, ate)
+  LOOP
+    FOR v_dia IN SELECT d::date FROM generate_series('2026-12-22'::date, '2027-01-20', interval '1 day') d LOOP
+      v_novo := ml.texto_na_data(c.t, '2026-12-21', v_dia);
+      ASSERT v_novo IS NOT DISTINCT FROM CASE WHEN v_dia <= c.ate THEN c.t END, format('1b: "%s" em %s virou "%s"', c.t, v_dia, COALESCE(v_novo, '(retido)'));
+    END LOOP;
+  END LOOP;
+  -- E o que só valia no dia em que foi escrito, ou o convite misturado com um fato, fica sempre retido.
+  FOR c IN SELECT * FROM (VALUES ('Só até hoje'), ('Vale até sexta'), ('A condição é só até hoje, quer ver?'), ('Hoje é o último dia da promoção'), ('Como hoje é o último dia, quer ver?'), ('Amanhã é feriado, vocês abrem?'), ('Amanhã o preço sobe'), ('A entrega é na quinta'),
+      ('O evento é amanhã, dia 22/12'), ('O prazo é amanhã, dia 22/12. Podemos falar?'), ('O prazo termina dia 22/12, podemos falar?'), ('Podemos falar amanhã, dia 22/12, último dia da promoção?'), ('Podemos falar amanhã, dia 22/12, antes do reajuste?'), ('O reajuste sai amanhã, podemos falar hoje?'),
+      ('Faltam 3 dias para o feriado'), ('Daqui a 2 dias o plano muda'), ('Volto de férias na segunda'), ('O boleto venceu ontem'), ('Nesta semana a agenda abre'), ('A última semana de inscrição'),
+      ('Pode marcar dia 22/12, vai ter live'), ('Pode marcar na agenda, amanhã, dia 22/12'), ('Podemos falar do evento de amanhã, dia 22/12?'), ('Amanhã, dia 22/12, a gente tem live, podemos falar?')) v(t)
+  LOOP FOR v_dia IN SELECT d::date FROM generate_series('2026-12-23'::date, '2027-01-20', interval '1 day') d LOOP
+      ASSERT ml.texto_na_data(c.t, '2026-12-21', v_dia) IS NULL, format('1b: "%s" em %s saiu "%s"', c.t, v_dia, ml.texto_na_data(c.t, '2026-12-21', v_dia)); END LOOP; END LOOP;
+  -- O convite, de todo jeito e em qualquer dia: a data que sai é a do dia certo, nunca passada, e o resto do texto não muda.
+  FOR c IN SELECT a.x || b.x AS antes, n FROM unnest(ARRAY['', 'Oi, aqui é a Maria, da RXSync. ', 'Oi! ']) a(x), unnest(ARRAY['Podemos falar ', 'Posso te ligar ', 'Vamos conversar ', 'Dá para marcar uma conversa ', 'Posso passar aí ', 'Que tal ']) b(x), generate_series(1, 4) n LOOP
+    FOR v_dia IN SELECT d::date FROM generate_series('2026-12-28'::date, '2027-02-28', interval '3 days') d LOOP
+      v_novo := ml.texto_na_data(c.antes || 'dia ' || to_char('2026-12-21'::date + c.n, 'DD/MM') || '?', '2026-12-21', v_dia);
+      ASSERT v_novo = c.antes || 'dia ' || to_char(ml.dia_de_falar(v_dia + c.n), 'DD/MM') || '?', format('1b: o convite "%s" + %s em %s virou "%s"', c.antes, c.n, v_dia, COALESCE(v_novo, '(retido)'));
+    END LOOP;
+  END LOOP;
+
 END
 $t$;
 -- Daqui em diante o teste roda em qualquer dia: o fim de semana e o feriado, já conferidos acima, não contam.
