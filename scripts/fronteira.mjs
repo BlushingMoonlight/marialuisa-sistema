@@ -10,7 +10,8 @@
 // O que confere:
 //   1. cada contrato (OpenAPI 3.0 em JSON): o dono, a versão, cada $ref, e cada operação com o id, as respostas e onde está
 //      feita (x-feito-em: o workflow, com o caminho e o método iguais, ou o arquivo);
-//   2. o contrato contra o código: cada "prova" do fronteira.json lê uma lista no código e exige que seja igual à do contrato;
+//   2. o contrato contra o código: cada "prova" do fronteira.json lê uma lista no código e exige que seja igual à do contrato
+//      (e o SQL novo que mexe numa lista dessas entra na prova: "exige_prova");
 //   3. o contrato contra o da base: dentro da v1 só se acrescenta. Tirar, renomear, exigir campo novo ou apertar um limite é
 //      erro: quebra quem já usa, e vira um arquivo v2;
 //   4. a fronteira: preço, texto, regra ou nome de um negócio dentro do outro. O que já existia está em
@@ -79,7 +80,7 @@ export function quebras(antes, depois) {
       if (d.enum && !a.enum) q.push(`${onde}: ganhou uma lista fechada`);
       for (const v of a.enum || []) if (d.enum && !d.enum.includes(v)) q.push(`${onde}: "${v}" deixou de ser aceito`);
       for (const [k, pior] of [['maxLength', (x, y) => y < x], ['maximum', (x, y) => y < x], ['maxItems', (x, y) => y < x], ['maxProperties', (x, y) => y < x],
-        ['minLength', (x, y) => y > x], ['minimum', (x, y) => y > x], ['minItems', (x, y) => y > x]]) {
+        ['minLength', (x, y) => y > x], ['minimum', (x, y) => y > x], ['minItems', (x, y) => y > x], ['minProperties', (x, y) => y > x]]) {
         if (d[k] !== undefined && (a[k] === undefined || pior(a[k], d[k]))) q.push(`${onde}: o limite ${k} apertou`);
       }
       if (d.pattern !== undefined && d.pattern !== a.pattern) q.push(`${onde}: o formato (pattern) mudou`);
@@ -93,10 +94,19 @@ export function quebras(antes, depois) {
     for (const [k, p] of Object.entries(a.properties || {})) {
       if (!d.properties?.[k]) q.push(`${onde}.${k}: o campo saiu`); else esquema(p, d.properties[k], `${onde}.${k}`, lado, pilha);
     }
+    // O tipo de cada campo solto (additionalProperties com um esquema): mudar quebra dos dois lados; ganhar um, só no pedido.
+    const solto = s => (s.additionalProperties && typeof s.additionalProperties === 'object' ? s.additionalProperties : null);
+    if (solto(a) && solto(d)) esquema(solto(a), solto(d), `${onde}.*`, lado, pilha);
+    else if (solto(a) ? lado === 'resposta' : solto(d) && a.additionalProperties !== false && lado === 'pedido') q.push(`${onde}: o tipo dos campos soltos mudou`);
     if (a.items && d.items) esquema(a.items, d.items, `${onde}[]`, lado, pilha);
     for (const c of ['oneOf', 'anyOf', 'allOf']) (a[c] || []).forEach((s, i) => (d[c]?.[i] ? esquema(s, d[c][i], `${onde}(${c} ${i + 1})`, lado, pilha) : q.push(`${onde}: saiu uma opção do ${c}`)));
   };
   const corpo = c => c?.content?.['application/json']?.schema;
+  // O jeito de mandar a chave: o cabeçalho e o tipo. O texto que explica pode mudar.
+  const jeito = s => s && JSON.stringify([s.type, s.in, s.name, s.scheme]);
+  for (const [nome, s] of Object.entries(antes.components?.securitySchemes || {})) {
+    if (jeito(s) !== jeito(depois.components?.securitySchemes?.[nome])) q.push(`a chave ${nome}: mudou o jeito de mandar (o cabeçalho ou o tipo)`);
+  }
   const novas = new Map(operacoes(depois).map(o => [o.chave, o.op]));
   for (const { chave, op } of operacoes(antes)) {
     const n = novas.get(chave);
@@ -106,7 +116,8 @@ export function quebras(antes, depois) {
     const pa = corpo(res(antes, op.requestBody)), pd = corpo(res(depois, n.requestBody));
     if (pa && pd) esquema(pa, pd, `${chave}, pedido`, 'pedido', []); else if (pa || pd) q.push(`${chave}: o corpo do pedido ${pa ? 'saiu' : 'entrou'}`);
     const parA = (op.parameters || []).map(p => res(antes, p)), parD = (n.parameters || []).map(p => res(depois, p));
-    for (const p of parD) { const a = parA.find(x => x.name === p.name && x.in === p.in); if (p.required && !a?.required) q.push(`${chave}: o parâmetro ${p.name} passou a ser obrigatório`); }
+    for (const p of parD) { const a = parA.find(x => x.name === p.name && x.in === p.in); if (p.required && !a?.required) q.push(`${chave}: o parâmetro ${p.name} passou a ser obrigatório`);
+      if (a) esquema(a.schema || {}, p.schema || {}, `${chave}, parâmetro ${p.name}`, 'pedido', []); }
     for (const p of parA) if (!parD.some(x => x.name === p.name && x.in === p.in)) q.push(`${chave}: o parâmetro ${p.name} saiu`);
     for (const [cod, r] of Object.entries(op.responses || {})) {
       if (!n.responses?.[cod]) { q.push(`${chave}: a resposta ${cod} saiu`); continue; }
@@ -218,6 +229,11 @@ export function conferir({ cfg, conhecidas, repo, base }) {
       if (so(codigo, contrato).length) erros.push(`prova "${p.nome}": está no código e falta no contrato: ${so(codigo, contrato).join(', ')}`);
       if (so(contrato, codigo).length) erros.push(`prova "${p.nome}": está no contrato e o código não aceita: ${so(contrato, codigo).join(', ')}`);
     } catch (x) { erros.push(`prova "${p.nome}": ${x.message}`); }
+  }
+  // O SQL novo que mexe numa lista que a prova lê de arquivos: sem entrar na prova, o contrato ficaria velho sem ninguém ver.
+  for (const x of cfg.exige_prova || []) {
+    const lidos = new Set((cfg.provas || []).find(p => p.nome === x.prova)?.onde.map(o => o.arquivo));
+    for (const f of repo.novos || []) if (f.endsWith('.sql') && !lidos.has(f) && new RegExp(x.procura, 'iu').test(semComentario(repo.ler(f)))) erros.push(`${f}: ${x.porque}`);
   }
   const achados = procurar(cfg, repo), agora = contar(achados), lista = new Map(conhecidas.map(x => [chaveDe(x), x.vezes]));
   const regra = id => cfg.regras.find(r => r.id === id);

@@ -1,5 +1,5 @@
 {
-  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026 do saas-standards, DEC-572). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. regras: o que é dos negócios e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
+  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026 do saas-standards, DEC-572). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. exige_prova: o SQL novo que mexe numa lista dessas tem de entrar na prova. regras: o que é dos negócios e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
   "contratos": ["docs/api/maria.v1.json"],
   "escopos": {
     "sql": { "tipo": "sql", "caminhos": ["sql/"] },
@@ -21,6 +21,10 @@
       "onde": [{ "arquivo": "n8n/95 - API - Ficha do site da AVX.json", "no": "Conferir a ficha", "lista": "const CAMPOS = \\[([^\\]]*)\\]" }] },
     { "nome": "os campos do chat da AVX", "igual_a": "docs/api/maria.v1.json#/components/schemas/PedidoDoChat/properties",
       "onde": [{ "arquivo": "n8n/98 - API - Chat do site da AVX.json", "no": "Conferir o pedido", "lista": "const CAMPOS = \\[([^\\]]*)\\]" }] }
+  ],
+  "exige_prova": [
+    { "prova": "os tipos de evento", "procura": "\\b(?:insert\\s+into|update|merge\\s+into)\\s+(?:only\\s+)?ml\\.marcas\\b[^;]*\\btipos\\b",
+      "porque": "este SQL mexe nos tipos de evento da ml.marcas: ponha o arquivo na prova \"os tipos de evento\" (scripts/fronteira.json) e o tipo no contrato." }
   ],
   "regras": [
     { "id": "preco", "escopos": ["sql", "n8n", "manuais"],

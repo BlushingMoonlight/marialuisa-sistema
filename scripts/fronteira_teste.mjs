@@ -78,4 +78,36 @@ caso('a quebra e o contrato que some aparecem na conferência do PR', () => {
   tem(rodar({ base: { ler: f => (f === API ? JSON.stringify(velho) : null) } }).erros, /antigo: o campo saiu.*arquivo v2/);
   tem(rodar({ base: { ler: f => (f === 'scripts/fronteira.json' ? JSON.stringify({ contratos: [API, 'docs/api/x.v1.json'] }) : null) } }).erros, /x\.v1\.json: o contrato saiu/);
 });
+// A loja com a chave, um cabeçalho fixo e uma tabela de números, para as quebras de fora do corpo comum.
+const cheio = (() => { const d = copia(contrato), s = d.components.schemas, op = d.paths['/webhook/api/v1/pedido'].post;
+  d.components.securitySchemes = { chave: { type: 'apiKey', in: 'header', name: 'x-chave', description: 'a' } }; op.security = [{ chave: [] }];
+  op.parameters = [{ name: 'x-origem', in: 'header', required: true, schema: { type: 'string', enum: ['loja-1'] } }];
+  s.Pedido.minProperties = 1; s.Pedido.properties.precos = { type: 'object', additionalProperties: { type: 'number' } }; s.Pedido.properties.livre = { type: 'object' };
+  s.Resposta.properties.totais = { type: 'object', additionalProperties: { type: 'number' } }; return d; })();
+const quebra = f => { const d = copia(cheio); f(d, d.components.schemas, d.paths['/webhook/api/v1/pedido'].post); return quebras(cheio, d); };
+caso('a chave: mudar o cabeçalho é erro, mudar a explicação não', () => {
+  tem(quebra(d => { d.components.securitySchemes.chave.name = 'x-outra'; }), /a chave chave: mudou o jeito de mandar/);
+  tem(quebra(d => { delete d.components.securitySchemes.chave; }), /a chave chave/); assert.deepEqual(quebra(d => { d.components.securitySchemes.chave.description = 'b'; }), []);
+});
+caso('o parâmetro: mudar o valor aceito é erro, aceitar mais um não', () => {
+  tem(quebra((d, s, op) => { op.parameters[0].schema.enum = ['loja-2']; }), /parâmetro x-origem: "loja-1" deixou de ser aceito/);
+  assert.deepEqual(quebra((d, s, op) => { op.parameters[0].schema.enum.push('loja-2'); }), []);
+});
+caso('o minProperties: aumentar é erro, diminuir não', () => {
+  tem(quebra((d, s) => { s.Pedido.minProperties = 2; }), /minProperties apertou/); assert.deepEqual(quebra((d, s) => { delete s.Pedido.minProperties; }), []);
+});
+caso('os campos soltos: mudar o tipo é erro no pedido e na resposta, e ganhar um tipo no pedido também', () => {
+  tem(quebra((d, s) => { s.Pedido.properties.precos.additionalProperties.type = 'string'; }), /precos\.\*: o tipo mudou de number para string/);
+  tem(quebra((d, s) => { s.Resposta.properties.totais.additionalProperties = true; }), /totais: o tipo dos campos soltos mudou/);
+  tem(quebra((d, s) => { s.Pedido.properties.livre.additionalProperties = { type: 'number' }; }), /livre: o tipo dos campos soltos mudou/);
+  assert.deepEqual(quebra((d, s) => { s.Pedido.properties.precos.additionalProperties = true; }), []);
+});
+caso('o SQL novo que mexe numa lista da prova tem de entrar nela', () => {
+  const c = { ...cfg, exige_prova: [{ prova: 'os campos', procura: 'update\\s+l\\.tipos\\b', porque: 'ponha na prova.' }] };
+  const f = 'sql/003_c.sql', com = (t, novos = [f]) => ({ cfg: c, repo: repo({ [f]: t }, novos) });
+  tem(rodar(com("UPDATE l.tipos SET a = 'x';")).erros, /003_c\.sql: ponha na prova/);
+  assert.deepEqual(rodar(com("-- UPDATE l.tipos SET a = 'x';")).erros, []); assert.deepEqual(rodar(com("UPDATE l.tipos SET a = 'x';", [])).erros, []);
+  const na = { ...c, provas: [{ ...cfg.provas[0], onde: [...cfg.provas[0].onde, { arquivo: f, lista: "SET a = ('eu')" }] }] };
+  assert.deepEqual(rodar({ ...com("UPDATE l.tipos SET a = 'eu';"), cfg: na }).erros, []);
+});
 console.log(`Fronteira: ${n} casos certos.`);
