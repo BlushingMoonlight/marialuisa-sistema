@@ -7,7 +7,7 @@
 --   2. Na hora, ele vira um recado comum, pela mesma função do comando, com todas as conferências dela.
 --   3. Só sai no horário do contato, num dia com iniciativa, sem nada parado. O que não puder sair em 2 horas não sai mais, e o Jean é avisado.
 --   4. A pessoa escreveu antes (com a opção ligada) ou o Jean já mandou outro recado: não sai, com um aviso só.
--- Função recriada a partir da última versão: ler_estado_do_projeto (276).
+-- Função recriada a partir da última versão: ler_estado_do_projeto (313).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -377,7 +377,7 @@ RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT jsonb_build_object('recados_agendados', ml.agendados_para_o_projeto()) || CASE WHEN lower(btrim(COALESCE(p_completo, ''))) IN ('sim', 's', 'true', 'completo', 'tudo', '1')
+  SELECT jsonb_build_object('recados_agendados', ml.agendados_para_o_projeto()) || jsonb_strip_nulls(jsonb_build_object('precos_combinados', ml.precos_combinados_do_projeto(NULL))) || CASE WHEN lower(btrim(COALESCE(p_completo, ''))) IN ('sim', 's', 'true', 'completo', 'tudo', '1')
               THEN jsonb_set(ml.ler_estado(), '{empresa,escaladas_esperando}', ml.escaladas_para_o_projeto(NULL))
                    || jsonb_build_object('promessas', ml.promessas_para_o_projeto(true))
               ELSE ml.ler_estado_resumo() || jsonb_build_object('promessas', ml.promessas_para_o_projeto(false)) END;

@@ -110,6 +110,8 @@ BEGIN
   UPDATE ml.missoes SET papel = 'prospeccao', negocio = 'rxsync', apelido = 'a prospecção ' || p, ritmo_prospeccao = p_ritmo WHERE id = m;
   UPDATE ml.contatos SET marca = 'rxsync', papel_negocio = 4 WHERE missao_id = m;
   PERFORM ml.enfileirar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), p_texto, ARRAY(SELECT id FROM ml.contatos WHERE missao_id = m));
+  -- De madrugada, o tempo que o teste anda para trás mudaria o dia em que o texto foi escrito: ele nasce 6 horas mais tarde, no mesmo dia.
+  IF p_horas > 24 AND extract(hour FROM now() AT TIME ZONE 'America/Sao_Paulo') < 6 THEN p_horas := p_horas - 6; END IF;
   UPDATE ml.mensagens SET criada_em = now() - make_interval(secs => (p_horas * 3600)::int) WHERE contato_id IN (SELECT id FROM ml.contatos WHERE missao_id = m);
   RETURN m;
 END $f$;
