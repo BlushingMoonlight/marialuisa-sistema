@@ -115,10 +115,10 @@ caso('o 30: as perguntas de mais de 24 horas num aviso só, com quantas e quais,
 caso('o 30: os textos velhos que uma pausa deixou para trás, num aviso só, com o "pode" ou o número do lote (DEC-560)', () => {
   const aviso = detalhe => rodar(no(w30, 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: 'conferir_resposta', missao_id: '', detalhe }) })[nome], mk({}))[0].json;
   const base = 'textos_velhos 12 mensagens escritas há mais de 24 horas estão presas, de a prospecção A (8 aberturas), a prospecção B (4 aberturas). Com o seu pode, eu acerto a data';
-  const pode = aviso(base + '. Se puder, me responda pode');
+  const pode = aviso(base + ' (o lote 42, pode)');
   assert.equal(pode.assunto, 'Maria Luísa, Mensagens antigas esperam o seu ok');
-  assert.equal(pode.texto, base.slice(14) + '. Se puder, me responda pode. Sem isso, nada sai.');
-  assert.equal(aviso(base + ' (o lote 42)').texto, base.slice(14) + '. Para liberar, me diga que aprova o lote 42, aqui ou no Projeto. Se não, diga que recusa. Sem isso, nada sai.');
+  assert.equal(pode.texto, base.slice(14) + '. Se puder, me responda pode. Depois de um dia, ou de outra ordem sua, me diga que aprova o lote 42, aqui ou no Projeto. Se não, diga que recusa o lote 42. Sem isso, nada sai.');
+  assert.equal(aviso(base + ' (o lote 42)').texto, base.slice(14) + '. Para liberar, me diga que aprova o lote 42, aqui ou no Projeto. Se não, diga que recusa o lote 42. Sem isso, nada sai.');
 });
 caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na conversa individual, sem encaminhada (DEC-345)', () => {
   const crypto = globalThis.__crypto;
