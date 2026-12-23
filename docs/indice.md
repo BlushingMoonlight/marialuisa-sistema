@@ -5,15 +5,16 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (563)
+## Decisões (564)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
 | DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou | sql/341; trava 86 |
 | DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
-| DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |
+| DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso (mudou em parte: DEC-602) | sql/337; trava 171 |
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
 | DEC-590 | Quem pede para ser chamado em 24, 25 e 31/12 ou 1º/01 ouve o dia certo, e os dois ensaios voltam a passar inteiros | sql/335; trava 80, 154; workflow 21 |
@@ -25,8 +26,8 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-584 | Ela não pergunta "encerro?" da missão da empresa, e duas consultas da fila ficam leves | sql/328; trava 27 |
 | DEC-583 | A mensagem que o 21 deixou no meio volta à IA uma vez, e a de mais de 24 horas vai ao Jean | sql/327; trava 159; workflow 05, 20, 21 |
 | DEC-582 | O lembrete, o freio, a pergunta do CRM, a reunião vencida e o resumo não se perdem no meio do caminho | sql/326; trava 167; workflow 09, 31, 52, 62, 75 |
-| DEC-581 | O que o CRM da RXSync responde e manda, e a carga de quem já existe | sql/325; trava 171; workflow 64 |
-| DEC-580 | O CRM dos contatos da RXSync é o da RXSync: a Maria conta tudo pela API e segue o que o Jean marca lá | sql/324; trava 171; workflow 63 |
+| DEC-581 | O que o CRM da RXSync responde e manda, e a carga de quem já existe (mudou em parte: DEC-602) | sql/325; trava 171; workflow 64 |
+| DEC-580 | O CRM dos contatos da RXSync é o da RXSync: a Maria conta tudo pela API e segue o que o Jean marca lá (mudou em parte: DEC-602) | sql/324; trava 171; workflow 63 |
 | DEC-579 | Os textos aprovados da RXSync saem do que ela publicou, e a cópia daqui sai | sql/323; sql/334; trava 151, 163, 164, 165, 167; workflow 30 |
 | DEC-578 | Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela | sql/322; trava 132, 162 |
 | DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa (mudou em parte: DEC-579) | sql/321 |

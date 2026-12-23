@@ -642,10 +642,10 @@ Consultadas em 16/12/2026. Fato: o que cada página diz; opinião: o que fica pa
 - WhatsApp, "About changing phone numbers": <https://whatsapp.com/faq/en/general/28030001>
 - Nubank, "Golpe do novo número": <https://blog.nubank.com.br/golpe-do-novo-numero/>
 
-## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581, DEC-597)
+## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581, DEC-597, DEC-602)
 
 Para os contatos da RXSync, a lista que vale é a da Central dela: quem é, em que etapa está, quem cuida e qual é a próxima ação. Ela conta tudo pela
-API e guarda só o último retrato. Para a AVX e para o que é do Jean, vale o CRM das seções de cima. Trava 171. Construído e **desligado**.
+API e guarda só o último retrato. Para a AVX e para o que é do Jean, vale o CRM das seções de cima. Trava 171. Construído, e ligado pelo Jean em 23/12/2026.
 
 ```mermaid
 flowchart TD
@@ -667,16 +667,33 @@ flowchart TD
 
 | Passo | O que entra | O que sai | O que lê e grava |
 | --- | --- | --- | --- |
-| Contar (o 63, de minuto em minuto) | a mensagem que saiu ou chegou, o estado da conversa, a escalada, o fim dos retornos, o preço combinado | `crm.contato`, `crm.atividade`, `crm.adiada` ou `crm.preco` | lê o contato, a relação e a retomada; grava `ml.crm_fila` e `ml.crm_pessoas` |
+| Contar (o 63, de 20 em 20 segundos) | a mensagem que saiu ou chegou, o estado da conversa, a escalada e a volta dela, a etapa, o dia do retorno, o fim dos retornos, o nome descoberto depois, o preço combinado | `crm.contato`, `crm.atividade`, `crm.adiada` ou `crm.preco` | lê o contato, a relação e a retomada; grava `ml.crm_fila` e `ml.crm_pessoas` |
 | Ler (o 64, de 10 em 10 minutos) | as ações dela que venceram; uma vez por dia, os códigos e as versões | a pergunta, sem dado de pessoa | grava só o retrato |
-| Ouvir (o 90 e o 93) | `crm.mudou` e `crm.saiu` | nada | o retrato; no `crm.saiu`, o bloqueio, e a pessoa é apagada |
+| Ouvir (o 90, na chegada; o 93, o que falhar) | `crm.mudou` e `crm.saiu` | nada | o retrato; no `crm.saiu`, o bloqueio, e a pessoa é apagada |
 
 - **A próxima ação** que ela conta é a que ela já tem: o retorno, a volta combinada, a retomada, o que espera o Jean ou, em quem não respondeu, o dia de
   encerrar. Ela não toma de volta o que o Jean pegou para si.
 - **Vencer não autoriza a escrever.** Com a prospecção pausada, a ação fica na Central como parada, com o motivo: `crm.adiada`, uma vez por ação e
   motivo (a pausa, o horário, o recesso, o limite do dia, a conversa segurada, o "parar tudo" ou o número da assistente).
 - **Uma ação, uma mensagem:** a mensagem que faz a ação leva o número dela, uma vez só.
-- **A resposta automática** não conta como resposta: o fato espera 5 minutos, até ela ver se foi um robô.
+- **A resposta automática** não conta como resposta: o fato espera até ela ver se foi um robô, ou até ela responder, no máximo 5 minutos.
+- **De quem é** (DEC-602): todos são dela. Sem nada marcado, vai sem próxima ação. O que precisa do Jean vai com o motivo, em código: o tipo da escalada,
+  "quer fechar", o fim dos retornos ou a conversa pausada (`outro`). Quando ele resolve daqui, vai a volta; quando resolve pela Central, a mesma
+  escalada não marca de novo. A pausa e a escalada daqui só saem por aqui.
+- **O que ela conta a mais** (DEC-602), só depois que a RXSync mostra no retrato que conhece o quadro:
+
+| O que aconteceu | O que vai |
+| --- | --- |
+| mandou o preço ou o link, também na abertura, no retorno ou no segundo balão | `escreveu`, com `mostrou` |
+| a escalada, e a volta | `passou_ao_jean` com o motivo em `precisa_jean`; `resolvido` com `nao` |
+| o dia do retorno marcado, mudado ou parado | `retorno_marcado`, com a próxima ação, ou sem ela quando parou |
+| o interesse e a reunião | `interesse` e `reuniao` |
+| a perda anotada só na relação | `sem_interesse`, com o motivo, ou `fim_das_tentativas` (já valiam) |
+| o nome ou a clínica descobertos depois | o `crm.contato` de novo (já valia) |
+
+- **O campo recusado** deixa de ir por um dia, e o fato vai sem ele; o fato todo novo é dispensado. Não vira erro nem aviso.
+- **Na hora de mandar** (o 22), a iniciativa dela é conferida de novo com o último retrato: perdido, "não chamar", o Jean cuida, e a mensagem de venda
+  escrita antes de o teste começar, de a pessoa virar cliente ou de o Jean mudar a data. Fica na fila e envelhece; só segura, nunca solta.
 - **O "pare" e o "esquecer"** apagam dos dois lados. Daqui, o aviso vai pelo `pessoa.saiu` (seção 3.16 de [`negocios.md`](negocios.md)), com o código LEAD-.
 - **Se a RXSync cair,** a fila espera e tenta de novo (1, 2, 4... até 60 minutos, por 7 dias), sem perder nem repetir. O Jean só é avisado se passar de meia
   hora. O que o contrato recusa não se repete e avisa.
