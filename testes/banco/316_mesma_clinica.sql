@@ -6,18 +6,18 @@ DECLARE mp bigint; mx bigint; n int := 0; x record; ids jsonb := '{}'; a bigint;
 BEGIN
   mp := ml.missao_permanente('rxsync'); mx := ml.missao_permanente('avx');
   FOR x IN SELECT * FROM (VALUES
-      -- nome, marca, código do contato, e-mail
+      -- nome, marca, código do contato, o começo do e-mail
       ('cod1', 'rxsync', 'CLI-ENSAIO-1', NULL), ('cod1b', 'rxsync', 'CLI-ENSAIO-1', NULL),
-      ('mail1', 'rxsync', 'CLI-ENSAIO-2', 'dona@ensaio.exemplo'), ('mail2', 'rxsync', NULL, 'Dona@ensaio.exemplo'),
+      ('mail1', 'rxsync', 'CLI-ENSAIO-2', 'dona'), ('mail2', 'rxsync', NULL, 'Dona'),
       ('solta1', 'rxsync', NULL, NULL), ('solta2', 'rxsync', 'teste-ensaio-9', NULL),
       ('rede1', 'rxsync', 'CLI-ENSAIO-3', NULL), ('rede2', 'rxsync', 'CLI-ENSAIO-4', NULL), ('rede3', 'rxsync', NULL, NULL),
-      ('dois1', 'rxsync', 'CLI-ENSAIO-5', 'dois@ensaio.exemplo'), ('dois2', 'rxsync', 'CLI-ENSAIO-6', 'dois@ensaio.exemplo'), ('dois3', 'rxsync', NULL, 'dois@ensaio.exemplo'),
+      ('dois1', 'rxsync', 'CLI-ENSAIO-5', 'dois'), ('dois2', 'rxsync', 'CLI-ENSAIO-6', 'dois'), ('dois3', 'rxsync', NULL, 'dois'),
       ('jean1', 'rxsync', 'CLI-ENSAIO-7', NULL), ('jean2', 'rxsync', NULL, NULL),
-      ('avx1', 'avx', NULL, 'dona@ensaio.exemplo')) t(nome, marca, ref, mail) LOOP
+      ('avx1', 'avx', NULL, 'dona')) t(nome, marca, ref, mail) LOOP
     n := n + 1;
     INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa, marca, papel_negocio, email)
     VALUES (CASE x.marca WHEN 'avx' THEN mx ELSE mp END, 'pessoa', 'Inventada ' || x.nome, '55000' || (316000 + n), encode(sha256(('mc316' || x.nome)::bytea), 'hex'), 'site', 'ensaio', 'ensaio',
-            'a_contatar', true, x.ref, x.marca, CASE x.marca WHEN 'avx' THEN 3 ELSE 2 END, lower(x.mail)) RETURNING id INTO a;
+            'a_contatar', true, x.ref, x.marca, CASE x.marca WHEN 'avx' THEN 3 ELSE 2 END, lower(x.mail) || '@' || 'ensaio.exemplo') RETURNING id INTO a;
     ids := ids || jsonb_build_object(x.nome, a);
   END LOOP;
   -- A empresa da busca, em três unidades; e a que o Jean disse que é a mesma.
