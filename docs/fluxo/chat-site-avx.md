@@ -119,6 +119,19 @@ texto antes de gravar e antes de montar o histórico, e a IA vê só "[contato r
 mordomo saem pela conferência de saída de sempre (preço, link, outra marca, o Jean, nome e data); a que ela segura
 não sai, e o site recebe só o código. No site, a fala entra só como texto.
 
+**Só o e-mail** (DEC-561; vale também para a ficha do site, o 95):
+
+| Passo | O que acontece |
+| --- | --- |
+| A pessoa deixa só o e-mail | vira contato da AVX sem número, parado e só para responder, com a conversa ligada; fica pelo prazo de quem deixa telefone |
+| O Jean | recebe o lead novo com o endereço; quem responde é ele ou a equipe. Nada sai por WhatsApp |
+| A fala da Maria | agradece, diz que a equipe fala por ele, não promete ligação nem WhatsApp e pede o telefone, uma vez. O mordomo não pede |
+| O telefone vem depois, na mesma conversa | entra: a conversa e o que era do e-mail passam ao contato do telefone, e a resposta de sempre sai |
+| O mesmo e-mail em outra conversa | o mesmo contato, e um aviso só em 24 horas |
+| O pedido para não ser chamada ou sobre os dados | segura e avisa, com o endereço, como com o telefone (seção 4.1) |
+
+O e-mail digitado nunca junta sozinho com um contato que já tem telefone: qualquer um pode digitar o e-mail de outra pessoa.
+
 ## 4. A conversa no tempo
 
 - **Entre páginas:** o site guarda só o id da conversa e as últimas mensagens para redesenhar, na memória da sessão do
@@ -292,6 +305,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | Quando | O quê | Por onde |
 | --- | --- | --- |
 | A pessoa deixa o contato | o lead novo de sempre (trava 91), com a entrada "chat do site" e a última frase dela, marcada como texto de terceiro | WhatsApp do Jean, pela Maria |
+| A pessoa deixa só o e-mail (DEC-561) | o mesmo lead novo, com o endereço, e que a Maria não escreve por e-mail | WhatsApp do Jean, pela Maria |
 | No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, algo que pode ser o pedido para não ser chamada, ou pediu para não usarem ou apagarem os dados dela (DEC-554) | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
