@@ -54,9 +54,9 @@ BEGIN
       ('O curso é dia 28 de dezembro, às 19h', '2026-12-23', 'O curso é dia 28 de dezembro, às 19h'),
       ('O curso é dia 28 de dezembro, às 19h', '2026-12-29', NULL), ('A condição vale até 23/12', '2026-12-23', 'A condição vale até 23/12'),
       ('A condição vale até 23/12', '2026-12-24', NULL), ('A condição vale até amanhã', '2026-12-22', NULL), ('Vale até o dia 23', '2026-12-28', NULL),
-      ('Antes do Natal a agenda enche?', '2026-12-23', 'Antes do Natal a agenda enche?'), ('Antes do Natal a agenda enche?', '2026-12-28', NULL), ('Falo com dentistas de Natal?', '2027-01-11', 'Falo com dentistas de Natal?'),
+      ('Antes do Natal a agenda enche?', '2026-12-23', 'Antes do Natal a agenda enche?'), ('Antes do Natal a agenda enche?', '2026-12-28', NULL), ('O prazo termina 28/12, quer ver?', '2026-12-28', 'O prazo termina 28/12, quer ver?'), ('O prazo termina 28/12, quer ver?', '2026-12-29', NULL), ('Só até hoje', '2026-12-22', NULL), ('Vale até sexta', '2026-12-22', NULL), ('Falo com dentistas de Natal?', '2027-01-11', 'Falo com dentistas de Natal?'),
       ('Como fica a agenda no fim do ano?', '2026-12-28', 'Como fica a agenda no fim do ano?'), ('Como fica a agenda no fim do ano?', '2027-01-11', NULL), ('Como foi este mês?', '2027-01-04', NULL),
-      ('Vocês atendem de segunda a sexta, das 8h às 18h?', '2026-12-23', 'Vocês atendem de segunda a sexta, das 8h às 18h?'), ('Respondem em 24 horas hoje?', '2026-12-23', 'Respondem em 24 horas hoje?'),
+      ('Vocês atendem de segunda a sexta, das 8h às 18h?', '2026-12-23', 'Vocês atendem de segunda a sexta, das 8h às 18h?'), ('Como vocês respondem à noite hoje?', '2026-12-23', 'Como vocês respondem à noite hoje?'),
       ('Podemos falar na quinta?', '2026-12-22', 'Podemos falar na quinta?'), ('Podemos falar na quinta às 10h?', '2026-12-22', NULL), ('Posso ligar hoje às 15h?', '2026-12-22', NULL), ('Falamos ontem', '2026-12-22', NULL), ('Dá para começar ainda em dezembro?', '2026-12-28', 'Dá para começar ainda em dezembro?'), ('Dá para começar ainda em dezembro?', '2027-01-04', NULL), ('Pode ser 22 ou 23/12?', '2026-12-22', NULL), ('Nota 4.9 no Google. Quem responde à noite?', '2026-12-28', 'Nota 4.9 no Google. Quem responde à noite?'),
       ('Podemos falar amanhã, dia 22/12?', '2026-12-22', 'Podemos falar amanhã, dia 23/12?'), ('Podemos falar amanhã?', '2026-12-22', 'Podemos falar amanhã?'), ('Podemos falar dia 22/12?', '2026-12-23', 'Podemos falar dia 24/12?')) q(t, hoje, certo)
   LOOP
@@ -92,6 +92,12 @@ BEGIN
   ASSERT v LIKE 'retida para com hora 2, porque esperou na fila, e a data do texto passou ou não vale mais, e eu não sei acertar. A mensagem era esta, % Outras 3 do mesmo lote ficaram presas pelo mesmo motivo. Essa não sai assim', '4: ' || COALESCE(v, '(nada)');
   x := (SELECT min(m.id) FROM ml.mensagens m JOIN ml.contatos y ON y.id = m.contato_id WHERE y.missao_id = a AND m.estado = 'retida');
   ASSERT (ml.soltar_mensagem(a, x)->>'motivo') = 'nao_sai_assim' AND NOT EXISTS (SELECT 1 FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada) AND (SELECT estado = 'em_andamento' FROM ml.missoes WHERE id = a), '4: o texto velho pode ser solto';
+
+  -- 4b. O caso da revisão, pela fila: o prazo sai igual enquanto não venceu; vencido, fica retido, nunca com outra data.
+  PERFORM pg_temp.relogio('2027-01-11 09:00-03'); TRUNCATE saidas; a := pg_temp.fria('do prazo', 4, 'Oi, aqui é a Maria, da RXSync. O prazo termina 12/01, quer ver?', '{"por_dia": 1, "intervalo_min": 1}');
+  FOR x IN 11..14 LOOP PERFORM pg_temp.relogio('2027-01-' || x || ' 09:00-03'); PERFORM pg_temp.fila_ate(('2027-01-' || x || ' 09:20-03')::timestamptz, '2 minutes'); END LOOP;
+  v := pg_temp.saiu(a); ASSERT v = '11/01 Oi, aqui é a Maria, da RXSync. O prazo termina 12/01, quer ver? x1 | 12/01 Oi, aqui é a Maria, da RXSync. O prazo termina 12/01, quer ver? x1', '4b: ' || v;
+  ASSERT (SELECT count(*) = 2 FROM ml.mensagens m JOIN ml.contatos y ON y.id = m.contato_id WHERE y.missao_id = a AND m.estado = 'retida' AND m.motivo = 'data_velha') AND (SELECT count(*) = 1 FROM saidas WHERE acao = 'retida'), '4b: as vencidas não ficaram retidas num aviso só';
 
   -- 5. O recado do Jean e a resposta a quem escreveu não passam por aqui.
   k := (SELECT min(id) FROM ml.contatos WHERE missao_id = b); INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (b, 'recado', true, ml.now()) RETURNING id INTO x;

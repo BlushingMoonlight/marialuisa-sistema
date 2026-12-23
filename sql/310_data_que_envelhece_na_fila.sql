@@ -6,109 +6,13 @@
 -- Apaga dado: não. Não muda dado nenhum ao ser aplicado.
 -- O que é:
 --   1. Um caminho só: a ml.acertar_a_data, usada na hora de sair e no texto velho que o Jean liberou (DEC-560), com a mesma ml.texto_na_data.
---   2. A ml.texto_na_data ficou mais certa: a data que ainda não chegou, as festas e o mês que ainda não passaram e o horário de funcionamento
---      continuam como estão; o prazo ("até 22/12") nunca é esticado.
---   3. As do mesmo lote que não dá para acertar ficam retidas juntas, num aviso só, e o "pode" não as solta.
+--   2. As do mesmo lote que não dá para acertar ficam retidas juntas, num aviso só, e o "pode" não as solta.
 -- Só a abertura e a rodada: a resposta, o recado do Jean e o retorno têm os prazos deles.
--- Funções recriadas a partir da última versão: texto_na_data e soltar_texto_velho (307), separar_abertura (279), aviso_da_retida (291) e
---   nao_se_solta (134).
+-- Funções recriadas a partir da última versão: soltar_texto_velho (307), separar_abertura (279), aviso_da_retida (291) e nao_se_solta (134).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
--- ---------- 1. A data de hoje no texto ----------
-CREATE OR REPLACE FUNCTION ml.texto_na_data(p_texto text, p_escrito date, p_hoje date)
-RETURNS text
-LANGUAGE plpgsql STABLE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-DECLARE t text := p_texto; v_datas text[]; v_d date; v_novo date; v_dist integer; v_sem text[]; v_rel text; v_ano integer;
-  c_nomes CONSTANT text[] := ARRAY['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  c_semana CONSTANT text := '\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)((?:-| )feira)?\M';
-  c_amanha CONSTANT text := '\m(depois de )?amanh[ãa]\M';
-  c_meses CONSTANT text[] := ARRAY['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  v_rela boolean := t ~* c_amanha; v_escritas date[] := '{}'; v_x text[]; v_n integer := 0;
-BEGIN
-  IF t IS NULL OR p_escrito IS NULL OR p_hoje IS NULL THEN RETURN NULL; END IF;
-  IF p_escrito = p_hoje THEN RETURN t; END IF;
-  -- Na dúvida, fica retido: o "dia 1º", os dias em lista ou intervalo, o "do dia 20" (já passou), a data com ponto ou hífen, o número solto depois
-  -- do dia da semana ou do "amanhã" e as festas.
-  IF t ~* '(\mdias [0-9]|\mdia ([0-9]{1,2} ?[ºª°]|1o\M|primeiro)|\m(do|desde o?|desde|[úu]ltimo) dia [0-9]|\m[0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]{1,2}/[0-9]|\mdia [0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]|\m[0-9]{1,2}[.-](0[1-9]|1[0-2])\M|\mdia [0-9]{1,2}[.-][0-9]|\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|amanh[ãa]|hoje)((?:-| )feira)?,? ?\(?[0-9]{1,2}\M(?! ?(/|h|:))|\mfestas\M|\mfestivo|\msemana passada\M)' THEN RETURN NULL; END IF;
-  -- O que não dá para acertar sem reescrever: o "ontem" e o prazo ("até amanhã"), que viraria uma promessa nova.
-  IF t ~* '(\monte[mn]\M|\manteontem\M|\mat[ée] (o dia )?(depois de )?amanh[ãa]\M)' THEN RETURN NULL; END IF;
-  -- As festas, o mês e o ano valem enquanto não passaram.
-  IF t ~* '\m(o|do|no|ao|feliz|pr[ée])[ -]natal\M' AND p_hoje > make_date(extract(year FROM p_escrito)::int, 12, 24) THEN RETURN NULL; END IF;
-  IF t ~* '(\mano novo\M|\mr[ée]veillon\M|\m(fim|final) d[eo] ano\M|\m(este|esse|neste|nesse|pr[óo]ximo) ano\M|\mano que vem\M|\mrecesso\M)' AND extract(year FROM p_hoje) <> extract(year FROM p_escrito) THEN RETURN NULL; END IF;
-  IF t ~* '(\m(fim|final) d[eo] m[êe]s\M|\m(este|esse|neste|nesse|pr[óo]ximo) m[êe]s\M|\mm[êe]s que vem\M)' AND date_trunc('month', p_hoje) <> date_trunc('month', p_escrito) THEN RETURN NULL; END IF;
-  -- O mês solto ("ainda em dezembro") vale enquanto é o mesmo mês.
-  IF regexp_replace(t, '\m[0-9]{1,2}(º|o)? de [a-zç]+', '', 'gi') ~* '\m(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\M' AND date_trunc('month', p_hoje) <> date_trunc('month', p_escrito) THEN RETURN NULL; END IF;
-  -- As datas escritas, com o ano, o mês por extenso ou só o dia. Sem o "amanhã", a que ainda não chegou continua certa.
-  FOR v_x IN SELECT regexp_matches(t, '\m([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}|[0-9]{2}))?\M|\m([0-9]{1,2})(?:º|o)? de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\M|\mdia ([0-9]{1,2})\M(?! de |/)', 'gi') LOOP
-    CONTINUE WHEN v_x[1] = '24' AND v_x[2] = '7' AND v_x[3] IS NULL;
-    v_n := v_n + 1;
-    BEGIN
-      IF v_x[6] IS NOT NULL THEN
-        SELECT d::date INTO v_d FROM generate_series(p_escrito, p_escrito + 30, interval '1 day') d WHERE extract(day FROM d) = v_x[6]::int ORDER BY d LIMIT 1;
-      ELSE
-        v_d := make_date(CASE WHEN v_x[3] IS NULL THEN extract(year FROM p_escrito)::int WHEN length(v_x[3]) = 2 THEN 2000 + v_x[3]::int ELSE v_x[3]::int END,
-                         COALESCE(v_x[2]::int, array_position(c_meses, lower(v_x[5]))), COALESCE(v_x[1], v_x[4])::int);
-        IF v_x[3] IS NULL AND v_d < p_escrito - 180 THEN v_d := (v_d + interval '1 year')::date; END IF;
-      END IF;
-    EXCEPTION WHEN others THEN RETURN NULL; END;
-    IF v_d IS NULL THEN RETURN NULL; END IF;
-    v_escritas := v_escritas || v_d;
-  END LOOP;
-  IF v_n > 0 AND NOT v_rela AND p_hoje <= ALL (v_escritas) THEN RETURN t; END IF;
-  -- A que passou só se acerta sozinha se for uma, no formato curto, sem prazo.
-  IF v_n > 0 AND (t ~* '(\m[0-9]{1,2}(º|o)? de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)|\m[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}\M|\mat[ée] (o )?(dia )?[0-9])' OR v_escritas[1] < p_escrito) THEN RETURN NULL; END IF;
-  -- O horário de funcionamento ("de segunda a sexta") não é data.
-  v_sem := ARRAY(SELECT lower(y[1]) FROM regexp_matches(t, c_semana, 'gi') y);
-  IF v_n = 0 AND NOT v_rela AND cardinality(v_sem) > 1 THEN RETURN t; END IF;
-  -- O dia com a hora marcada: a agenda mudou.
-  IF regexp_replace(t, '\m24 ?(h|hs|horas)\M', '', 'gi') ~* '(\m[0-9]{1,2} ?(h|hs|hrs|horas?)([0-9]{2})?\M|\m[0-9]{1,2}:[0-9]{2}\M)'
-     AND (v_rela OR v_n > 0 OR cardinality(v_sem) = 1 OR t ~* '\mhoje,? ([àa]s|a partir d[ae]s?) ') THEN RETURN NULL; END IF;
-  v_datas := ARRAY(SELECT DISTINCT x[1] FROM regexp_matches(t, '\m([0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))', 'gi') x WHERE x[1] <> '24/7');
-  v_rel := lower((regexp_match(t, c_amanha, 'i'))[1]);
-  v_dist := CASE WHEN t !~* c_amanha THEN NULL WHEN v_rel IS NULL THEN 1 ELSE 2 END;
-  IF cardinality(v_datas) > 1 THEN RETURN NULL; END IF;
-  IF cardinality(v_datas) = 0 THEN
-    -- Sem data escrita, só o "amanhã" que cairia num dia sem trabalho muda, para o nome do dia.
-    IF v_dist IS NULL THEN RETURN t; END IF;
-    v_novo := ml.dia_de_falar(p_hoje + v_dist);
-    IF v_novo = p_hoje + v_dist THEN RETURN t; END IF;
-    IF t ~* c_semana THEN RETURN NULL; END IF;
-    RETURN regexp_replace(t, c_amanha, c_nomes[extract(isodow FROM v_novo)::int], 'gi');
-  END IF;
-  -- A data escrita: a distância dela ao dia em que o texto foi escrito é a mesma a partir de hoje.
-  BEGIN
-    IF v_datas[1] ~ '/' THEN
-      v_ano := extract(year FROM p_escrito)::int;
-      v_d := make_date(v_ano, split_part(v_datas[1], '/', 2)::int, split_part(v_datas[1], '/', 1)::int);
-      IF v_d < p_escrito THEN v_d := make_date(v_ano + 1, split_part(v_datas[1], '/', 2)::int, split_part(v_datas[1], '/', 1)::int); END IF;
-    ELSE
-      SELECT d::date INTO v_d FROM generate_series(p_escrito, p_escrito + 30, interval '1 day') d
-      WHERE extract(day FROM d) = regexp_replace(v_datas[1], '[^0-9]', '', 'g')::int ORDER BY d LIMIT 1;
-    END IF;
-  EXCEPTION WHEN others THEN RETURN NULL; END;
-  IF v_d IS NULL OR v_d - p_escrito > 30 OR (v_dist IS NOT NULL AND v_dist <> v_d - p_escrito) THEN RETURN NULL; END IF;
-  -- Outro número que pode ser um dia, além da data: na dúvida, retido.
-  IF regexp_replace(replace(t, v_datas[1], ''), '(\m24/7\M|\m[0-9]{1,2} ?(min|minutos?|segundos?|anos?|%|vezes|x\M))', '', 'gi') ~ '(^|[^0-9.,])(0?[1-9]|[12][0-9]|3[01])($|[^0-9.,%])' THEN RETURN NULL; END IF;
-  v_novo := ml.dia_de_falar(p_hoje + (v_d - p_escrito));
-  -- O dia da semana só se for um, e o da data.
-  v_sem := ARRAY(SELECT lower(x[1]) FROM regexp_matches(t, c_semana, 'gi') x);
-  IF cardinality(v_sem) > 1 OR (cardinality(v_sem) = 1 AND translate(v_sem[1], 'cá', 'ça') <> translate(c_nomes[extract(isodow FROM v_d)::int], 'cá', 'ça')) THEN RETURN NULL; END IF;
-  t := regexp_replace(t, v_datas[1] || '(?![0-9/])', CASE WHEN v_datas[1] ~ '/' THEN to_char(v_novo, 'DD/MM') ELSE left(v_datas[1], 4) || extract(day FROM v_novo)::int END, 'g');
-  IF cardinality(v_sem) = 1 THEN
-    t := regexp_replace(t, c_semana, c_nomes[extract(isodow FROM v_novo)::int] || CASE WHEN extract(isodow FROM v_novo) < 6 THEN '\2' ELSE '' END, 'i');
-  END IF;
-  IF v_dist IS NOT NULL OR (v_d = p_escrito AND t ~* '\mhoje\M') THEN
-    t := regexp_replace(t, CASE WHEN v_dist IS NULL THEN '\mhoje\M' ELSE c_amanha END,
-      CASE v_novo - p_hoje WHEN 0 THEN 'hoje' WHEN 1 THEN 'amanhã' WHEN 2 THEN 'depois de amanhã' ELSE c_nomes[extract(isodow FROM v_novo)::int] END, 'gi');
-  END IF;
-  RETURN t;
-END
-$fn$;
-
--- ---------- 2. O caminho único ----------
+-- ---------- 1. O caminho único ----------
 CREATE OR REPLACE FUNCTION ml.acertar_a_data(p_mensagem bigint)
 RETURNS text
 LANGUAGE plpgsql
@@ -141,7 +45,7 @@ $fn$;
 COMMENT ON FUNCTION ml.acertar_a_data(bigint) IS 'O texto na fila, com os balões, com a data do dia em que sai: igual, certa (mudou) ou presa (não dá para acertar, e fica retida com as outras do lote no mesmo caso) (DEC-563).';
 REVOKE ALL ON FUNCTION ml.acertar_a_data(bigint) FROM PUBLIC;
 
--- ---------- 3. Na hora de sair (o 22) ----------
+-- ---------- 2. Na hora de sair (o 22) ----------
 CREATE OR REPLACE FUNCTION ml.separar_abertura(p_mensagem bigint)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -188,7 +92,7 @@ BEGIN
 END
 $fn$;
 
--- ---------- 4. O texto velho que o Jean liberou ----------
+-- ---------- 3. O texto velho que o Jean liberou ----------
 CREATE OR REPLACE FUNCTION ml.soltar_texto_velho()
 RETURNS bigint
 LANGUAGE plpgsql
@@ -226,7 +130,7 @@ BEGIN
 END
 $fn$;
 
--- ---------- 5. O aviso, e o que o "pode" não solta ----------
+-- ---------- 4. O aviso, e o que o "pode" não solta ----------
 CREATE OR REPLACE FUNCTION ml.aviso_da_retida(p_mensagem bigint, p_motivo text)
 RETURNS text
 LANGUAGE plpgsql

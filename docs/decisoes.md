@@ -18,8 +18,8 @@ seção 5.1. Teste: `testes/banco/310_data_que_envelhece_na_fila.sql`. **Complet
   nada parou: não precisa de outro "pode".
 - **O que não dá para acertar fica retido,** com todas as do mesmo lote no mesmo caso, num aviso só. O "pode" não solta: ele manda um texto novo.
 - **Um caminho só:** a `ml.acertar_a_data`, usada aqui e no texto velho que o Jean liberou.
-- **O que continua certo não muda** (vale também para a DEC-560): o texto do mesmo dia, o sem data, a data que ainda não chegou ("o curso é dia
-  28/12"), as festas e o mês que não passaram, e o horário de funcionamento. O prazo ("até 22/12", "até amanhã") nunca é esticado: vencido, fica retido.
+- **O que muda e o que não muda** é o da DEC-560: só o convite para falar muda de data; o fato e o prazo ficam como estão enquanto não chegaram e
+  retidos depois; o texto do mesmo dia e o sem data não mudam.
 - **O que não passa por aqui:** a resposta a quem escreveu, o recado do Jean e o retorno, que têm os prazos deles.
 
 ## DEC-560 — O texto que ficou velho numa pausa espera o "pode" do Jean e sai com a data de hoje, sem rajada
