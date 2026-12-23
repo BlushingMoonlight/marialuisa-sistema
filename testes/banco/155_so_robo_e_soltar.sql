@@ -79,6 +79,10 @@ BEGIN
   UPDATE ml.contatos SET so_robo_em = NULL WHERE id = kb;
   ASSERT ml.retorno_vale(rel2), 'sem a marca, o retorno não sai: o teste não prova nada';
   ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rel2), 'sem a marca, o retornos_a_fazer não escolhe';
+  -- E a lista de quem ela não responde tira a mesma relação da escolha, e não só da saída (DEC-585).
+  INSERT INTO ml.nao_responder (numero_hmac, final_numero) VALUES (h5, '5005');
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) x WHERE x.relacao_id = rel2), 'o retornos_a_fazer escolheu quem está na lista de não responder';
+  DELETE FROM ml.nao_responder WHERE numero_hmac = h5;
   UPDATE ml.contatos SET so_robo_em = now() WHERE id = kb;
 
   -- 3. O soltar_mensagem para quem já saiu, e o registro que o 17 procura pelo nome da ação.
