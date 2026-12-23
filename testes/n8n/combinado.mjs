@@ -102,6 +102,16 @@ caso('o 22: antes da fila, a conferência de toda origem; o 30 avisa a resposta 
   assert.equal(t.assunto, 'Maria Luísa, Uma resposta espera o seu ok');
   assert.match(t.texto, /me diga que aprova o lote 42, aqui ou no Projeto\. Se não, diga que recusa, e nada sai\.$/);
 });
+caso('o 30: as perguntas de mais de 24 horas num aviso só, com quantas e quais, também quando são muitas (DEC-557)', () => {
+  const aviso = (detalhe, missao = '') => rodar(no(w30, 'Montar o aviso').parameters.jsCode, nome => ({ 'Receber o aviso': mk({ evento: 'conferir_resposta', missao_id: missao, detalhe }) })[nome], mk(missao ? { nome: 'o orçamento do piso' } : {}))[0].json;
+  const um = aviso('perguntas_ao_jean 1. Pergunta de mais de 24 horas, Empresa Inventada (20 dias)', '9');
+  assert.equal(um.assunto, 'Maria Luísa, Uma conversa espera você');
+  assert.equal(um.texto, 'No orçamento do piso, não respondi sozinha a esta conversa. Pergunta de mais de 24 horas, Empresa Inventada (20 dias). Para responder, me peça um recado para a pessoa. Se ela escrever de novo, eu respondo.');
+  const muitas = aviso('perguntas_ao_jean 150. Pergunta de mais de 24 horas, ' + Array.from({ length: 150 }, (_, i) => 'Empresa Inventada Número ' + (i + 1) + ' (20 dias)').join(', '));
+  assert.match(muitas.texto, /^Não respondi sozinha a estas 150 conversas\. /);
+  const ditas = (muitas.texto.match(/\(20 dias\)/g) || []).length;
+  assert.ok(ditas > 60 && muitas.texto.includes('(20 dias), e mais ' + (150 - ditas) + '. Para responder'), muitas.texto.slice(-200)); assert.ok(muitas.texto.length < 3300);
+});
 caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na conversa individual, sem encaminhada (DEC-345)', () => {
   const crypto = globalThis.__crypto;
   const w20 = ler('20 - Conversas - Receber mensagem');
