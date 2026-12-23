@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (534)
+## Decisões (535)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
+| DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
@@ -589,7 +590,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
 | 41 | Um teto de respostas por contato | banco |
-| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco |
+| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco, n8n |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
 | 44 | A foto do contato fica só até a resposta | n8n, banco |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |

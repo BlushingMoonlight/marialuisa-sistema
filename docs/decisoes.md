@@ -38,6 +38,25 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
 
+## DEC-567 — O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem
+
+23/12/2026. Pedido do Jean, pelo Projeto. `sql/313`, workflows 60 e 21; travas 42 e 53; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 6. Testes:
+`testes/banco/313`, `testes/n8n/atualizar_crm.mjs` e o caso "preço combinado" do ensaio. **Completa a DEC-523 e a DEC-185.**
+
+- **O problema:** o preço aprovado só era gravado quando saía num recado. A oferta feita por e-mail, com o ok do Jean, não chegava à conversa: se a
+  pessoa perguntasse, ela passava a tabela e desdizia o Jean.
+- **O jeito:** o "atualizar o CRM" (o 60) ganha o `preco_combinado` e o `retirar_preco`. A lista fechada de comandos do ADR 0009 é a mesma; só pelo
+  Projeto, com a aprovação do Jean a cada uso. O 17 não aceita, porque lá o 60 roda sem o "pode". Nada é mandado a ninguém.
+- **O texto é do servidor**, montado com os campos. O que inclui e as condições não levam outro valor, porcentagem, link, telefone nem o nome do Jean,
+  porque o que está ali autoriza o que ela diz.
+- **Os outros números da mesma clínica** herdam o preço só com certeza (a `ml.contatos_da_clinica`, do `sql/316`). Na dúvida, o Projeto mostra e grava para
+  cada um. As unidades com cadastros diferentes são clínicas diferentes. O preço de um recado continua só do número que o recebeu.
+- **A tabela do mesmo plano**, sem o combinado ao lado, é barrada como preço errado. Os valores dela vêm do conhecimento que a RXSync publicou; sem
+  publicação, essa conferência a mais não roda, e as outras seguem.
+- **Corrigir** é gravar de novo o mesmo plano. Com um preço de outro plano (ou sem plano) em vigor, nada é gravado até o Jean dizer qual ele
+  corrige (`preco_id`) ou que os dois valem (`0`): trocar o plano não deixa dois preços valendo. O pago uma vez é à parte.
+- **Retirar** guarda a linha com a data. Sem `vale_ate`, vale até o Jean retirar; vencido, ela chama a equipe.
+
 
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 

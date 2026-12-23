@@ -182,7 +182,8 @@ pedido, em JSON:
   religião, política, família ou vida pessoal, que o servidor recusa (`nota_sensivel`); fica só nas 5 mais novas;
 - `parar_retornos` e `voltar_retornos` de uma pessoa (sem bloquear o número: se ela escrever, você responde);
   `pausar_todos` e `voltar_todos`, sem pessoa;
-- `mesma_empresa`, com a `outra` (e o `outra_final`) e, se ele disser, o nome da `empresa`.
+- `mesma_empresa`, com a `outra` (e o `outra_final`) e, se ele disser, o nome da `empresa`;
+- `preco_combinado` e `retirar_preco`: o preço que o Jean combinou por fora (detalhe, 5.4).
 
 A pessoa vai pelo nome que o Jean disse (`pessoa`, o da pessoa ou da empresa), com o `final` do número e o `negocio`
 (`avx`, `rxsync` ou `fornecedor`) se ele disser. Com nenhuma ou mais de uma, o servidor não grava e devolve as que achou
