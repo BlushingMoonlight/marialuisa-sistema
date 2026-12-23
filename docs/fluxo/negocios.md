@@ -57,7 +57,7 @@ O jeito fica no arquivo padrão de cada negócio (`maria/conhecimento.md`, parte
 | O caminho | a ficha → a conversa: ela escuta e mostra que entende, só com o conhecimento da AVX, sem inventar nada → a reunião quando fizer sentido, a pessoa pedir ou a conversa chegar ao orçamento, ao projeto, à visita ou ao valor (para fora, com a equipe da AVX; quem conduz é o Jean); o projeto só fecha na reunião (DEC-133, DEC-213, DEC-319, DEC-392) |
 | O que perguntar | no máximo 3, uma por mensagem, só o que ajuda o Jean a chegar preparado: o tipo de imóvel e o momento (na planta, em obra, pronto); a cidade; se já há arquiteto ou decorador no projeto |
 | O que não perguntar | orçamento, renda, "quanto quer gastar"; o valor é assunto da reunião |
-| O tom | concierge: o registro formal (DEC-156), sem "tá", "pra" nem minúscula no começo; cordial, sem pressa, sem folheto; o nome da pessoa uma vez |
+| O tom | leve e cordial, sem pressa, sem folheto (DEC-598); quem diz é o manual da AVX, seção "O tom"; o nome da pessoa uma vez |
 | Quando levar à reunião | depois da primeira ou da segunda resposta, ou na hora se a pessoa pedir; dois horários em dias diferentes, da agenda de reunião |
 | O que nunca | preço, prazo de obra prometido, claim fora da redação fechada do `CLAUDE.md` do site, o WhatsApp no site |
 
@@ -783,7 +783,7 @@ A espera curta é texto fixo e passa na revisora de código como qualquer mensag
 
 **Como ficou no passo 5 (DEC-259):** quando a Revisora ou a conferência de saída seguram a resposta numa conversa de
 negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
-três. No lugar da resposta sai a espera curta da lista fixa (formal na AVX), uma vez por dia por contato, sem reservar
+três. No lugar da resposta sai a espera curta da lista fixa (a formal só a quem usou "senhor" ou "senhora", DEC-598), uma vez por dia por contato, sem reservar
 horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
 responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele sai como ele
 escreveu (DEC-421, trava 127), sem a IA: a conferência de datas (trava 80) não segura o que o Jean mandou. Na empresa e
@@ -2013,8 +2013,8 @@ tom (`manuais/vendas.md`, "Como você escreve"; `manuais/negocio_avx.md`, o conc
 | Marca | Exemplo de tom |
 | --- | --- |
 | RXSync (WhatsApp, sem ponto final) | "ah, e só por curiosidade: como você conheceu a RXSync? Google, indicação, alguma IA tipo ChatGPT..." |
-| AVX (o registro formal) | "Se me permite uma curiosidade: como conheceu a AVX? Por indicação, pelo Google, pelas redes ou de outro jeito?" |
-| A resposta dela depois | RXSync: "que bom, obrigada"; AVX: "Que bom, obrigada por contar." E volta ao assunto |
+| AVX (WhatsApp, leve, DEC-598) | "ah, e só por curiosidade: como você conheceu a AVX? Google, indicação, redes..." |
+| A resposta dela depois | "que bom, obrigada", e volta ao assunto |
 
 #### 3.23.4 O que grava
 

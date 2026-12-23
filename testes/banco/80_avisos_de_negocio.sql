@@ -6,6 +6,7 @@
 BEGIN;
 DO $t$
 DECLARE
+  formal bigint;
   r jsonb; d jsonb; m bigint; ma bigint; mj bigint; k bigint; ka bigint; kj bigint; msg bigint; msg2 bigint; fila bigint;
   esc bigint; esc2 bigint; v_espera text;
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
@@ -77,7 +78,7 @@ BEGIN
   ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "lead"}', k, msg)->>'aviso' = 'lead', 'o lead fica';
   ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', kj, NULL)->>'aviso' = 'precisa_do_jean', 'no orçamento do Jean, como antes';
 
-  -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (formal na AVX), uma por dia.
+  -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (no tom da pessoa, DEC-598), uma por dia.
   r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana', NULL);
   -- Na prospecção, a espera não sai na hora: sai depois de 2 horas sem o Jean (sql/227, DEC-470).
   ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'a retida na AVX: ' || r::text;
@@ -85,7 +86,17 @@ BEGIN
   ASSERT (SELECT tipo = 'retida' AND texto_retido LIKE 'temos sim%' AND motivo_retida = 'se_diz_humana' FROM ml.escaladas WHERE id = esc2), 'o texto e o motivo';
   ASSERT (r->>'detalhe')::jsonb->>'nome' = 'Arquitetura Inventada', 'a empresa pelo nome';
   v_espera := ml.espera_curta(ka);
-  ASSERT v_espera ~ '^[A-Z]', 'a espera formal na AVX';
+  ASSERT v_espera <> '' AND v_espera !~ '^[A-Z]', 'a espera leve na AVX: ' || v_espera;
+  -- Quem usa "senhora" recebe a formal; a expressão "nossa senhora" não conta.
+  UPDATE ml.missoes SET tom = 'cordial, nada formal' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, repeat('b', 64), 'entrada', 'nossa senhora, que lindo', 'recebida');
+  ASSERT ml.espera_curta(ka) !~ '^[A-Z]', 'a expressão virou formal';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, repeat('b', 64), 'entrada', 'A senhora pode me ajudar?', 'recebida') RETURNING id INTO formal;
+  ASSERT ml.espera_curta(ka) ~ '^[A-Z]', 'não acompanhou o "senhora"';
+  DELETE FROM ml.mensagens WHERE id = formal;
+  UPDATE ml.missoes SET tom = 'formal' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
+  ASSERT ml.espera_curta(ka) ~ '^[A-Z]', 'o tom formal da missão';
+  UPDATE ml.missoes SET tom = NULL WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (ka, repeat('b', 64), 'saida', v_espera, 'enviada', now());
   ASSERT ml.espera_curta(ka) = '', 'a espera só uma vez no dia';
   ASSERT ml.espera_curta(k) !~ '^[A-Z]' AND ml.espera_curta(k) <> '', 'na RXSync, o tom do WhatsApp';
