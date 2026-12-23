@@ -59,7 +59,7 @@ CREATE FUNCTION pg_temp.confirma(k bigint, p_conectado boolean) RETURNS text LAN
 DECLARE v bigint; v_ref text; m ml.mensagens;
 BEGIN
   SELECT id, texto_fixo_ref INTO v, v_ref FROM ml.retomadas WHERE contato_id = k AND estado_rxsync = 'esperando';
-  PERFORM ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'etapa', 'Em teste', 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
+  PERFORM ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'relacao', 'lead', 'etapa_codigo', 'teste', 'teste_fim', '2099-01-01', 'whatsapp_conectado', p_conectado, 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
   PERFORM ml.textos_fixos_a_enfileirar();
   SELECT * INTO m FROM ml.mensagens WHERE contato_id = k AND estado = 'na_fila';
   IF NOT FOUND THEN RETURN ''; END IF;

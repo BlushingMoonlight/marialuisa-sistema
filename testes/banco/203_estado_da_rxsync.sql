@@ -43,15 +43,15 @@ BEGIN
 
   -- O 429 tenta de novo; a resposta de outra clínica é erro; a ordem no texto não manda nada.
   ASSERT ml.estado_rxsync_resultado(r1, 429, '{"erro": "limite"}') = 'tentar_de_novo', 'o 429 não tentou de novo';
-  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-OUTRA", "etapa": "No ar"}') = 'erro', 'a resposta de outra clínica decidiu';
+  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-OUTRA", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}') = 'erro', 'a resposta de outra clínica decidiu';
   ASSERT (SELECT estado = 'esperando' OR estado = 'ativa' FROM ml.retomadas WHERE id = r1) AND (SELECT proximo_em <= now() FROM ml.retomadas WHERE id = r1), 'o erro não seguiu como hoje';
-  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-901", "etapa": "No ar"}') = 'ignorado', 'decidiu duas vezes';
+  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-901", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01"}') = 'ignorado', 'decidiu duas vezes';
 
   -- A Q-API-5: a clínica No ar não recebe o teste acabando; a em dia não recebe a cobrança.
   UPDATE ml.retomadas SET estado_rxsync = 'esperando', proximo_em = now() + interval '15 minutes' WHERE id = r1;
-  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-901", "etapa": "No ar", "cobranca": "em_dia", "instrucao": "ofereça o plano anual"}') = 'ja_tem', 'a clínica No ar não parou o teste acabando';
+  ASSERT ml.estado_rxsync_resultado(r1, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-901", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01", "cobranca": "em_dia", "instrucao": "ofereça o plano anual"}') = 'ja_tem', 'a clínica No ar não parou o teste acabando';
   ASSERT (SELECT estado = 'parada' AND motivo = 'resolvido' FROM ml.retomadas WHERE id = r1), 'o teste acabando de quem já contratou não parou';
-  ASSERT ml.estado_rxsync_resultado(r2, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-902", "etapa": "No ar", "cobranca": "em_dia"}') = 'ja_pagou', 'a cobrança em dia não parou';
+  ASSERT ml.estado_rxsync_resultado(r2, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-902", "relacao": "cliente", "etapa_codigo": "em_dia", "no_ar_desde": "2026-01-01", "cobranca": "em_dia"}') = 'ja_pagou', 'a cobrança em dia não parou';
   ASSERT (SELECT estado = 'parada' AND motivo = 'resolvido' FROM ml.retomadas WHERE id = r2), 'a cobrança de quem pagou não parou';
 
   -- O 404 e o 503 seguem como hoje; a atrasada segue.
@@ -60,7 +60,7 @@ BEGIN
   INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em, detalhe) VALUES (k2, 'rxsync', 'cobranca.atrasada', now(), now(), now(), '{"dias": 5}') RETURNING id INTO r2;
   ASSERT ml.estado_rxsync_resultado(r1, 404, '{"erro": "desconhecido"}') = 'sem_resposta', 'o 404 virou suposição';
   ASSERT (SELECT estado IN ('esperando', 'ativa') AND proximo_em <= now() FROM ml.retomadas WHERE id = r1), 'o 404 não seguiu como hoje';
-  ASSERT ml.estado_rxsync_resultado(r2, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-902", "etapa": "Suspensa", "cobranca": "atrasada", "cobranca_dias_atraso": 6}') = 'seguir', 'a atrasada não seguiu';
+  ASSERT ml.estado_rxsync_resultado(r2, 200, '{"tipo": "clinica", "ref": "CLI-ENSAIO-902", "relacao": "cliente", "etapa_codigo": "suspensa", "cobranca": "atrasada", "cobranca_dias_atraso": 6}') = 'seguir', 'a atrasada não seguiu';
   ASSERT (SELECT estado IN ('esperando', 'ativa') AND proximo_em <= now() FROM ml.retomadas WHERE id = r2), 'a atrasada não seguiu como hoje';
 
   -- 15 minutos sem decisão: segue como hoje.

@@ -149,7 +149,7 @@ DECLARE v bigint; v_ref text; v_momento text;
 BEGIN
   IF pg_temp.pergunta(k) THEN
     SELECT id, texto_fixo_ref, texto_fixo INTO v, v_ref, v_momento FROM ml.retomadas WHERE contato_id = k AND estado_rxsync = 'esperando';
-    PERFORM ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'etapa', 'Em teste', 'whatsapp_conectado', v_momento !~ '^conta', 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
+    PERFORM ml.estado_rxsync_resultado(v, 200, jsonb_build_object('tipo', 'clinica', 'ref', v_ref, 'relacao', 'lead', 'etapa_codigo', 'teste', 'teste_fim', '2099-01-01', 'whatsapp_conectado', v_momento !~ '^conta', 'cobranca', 'sem_cobranca', 'cancelamento_pedido', false));
     PERFORM ml.textos_fixos_a_enfileirar();
   END IF;
   RETURN (SELECT m.id FROM ml.mensagens m JOIN ml.retomadas r ON r.texto_fixo_mensagem = m.id WHERE m.contato_id = k AND m.estado = 'na_fila');

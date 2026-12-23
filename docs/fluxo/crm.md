@@ -249,6 +249,8 @@ flowchart TD
   (`ml.dia_sem_iniciativa`) e grava só a data nova (`relacoes.retorno_em`, `retomadas.proximo_em`). O Jean não faz nada.
   Nesses dias, o aviso a ele de que o WhatsApp de uma clínica não voltou, ou de que a mensalidade está em aberto, sai no
   próprio dia, uma vez por caso; só a mensagem à clínica espera.
+- **Com a clínica da RXSync em recesso** (DEC-589), o retorno espera o dia em que ela volta a atender, às 10h, sem gastar a vez; a data que a
+  pessoa deu ou que o Jean marcou vale mais ([`negocios.md`](negocios.md), seção 3.31).
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
   anterior, sem cobrar, sem prometer pelo Jean.
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
@@ -638,6 +640,60 @@ Consultadas em 16/12/2026. Fato: o que cada página diz; opinião: o que fica pa
 - Salesforce, "Merging Records" (Apex): <https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_dml_examples_merge.htm>
 - WhatsApp, "About changing phone numbers": <https://whatsapp.com/faq/en/general/28030001>
 - Nubank, "Golpe do novo número": <https://blog.nubank.com.br/golpe-do-novo-numero/>
+
+## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581)
+
+Para os contatos da RXSync, a lista que vale é a da Central dela: quem é, em que etapa está, quem cuida e qual é a próxima ação. Ela conta tudo pela
+API e guarda só o último retrato. Para a AVX e para o que é do Jean, vale o CRM das seções de cima. Trava 171. Construído e **desligado**.
+
+```mermaid
+flowchart TD
+  M[ela escreveu, a pessoa respondeu, disse não, foi ao Jean, ou o Jean combinou um preço] --> Q{quem é a pessoa?}
+  Q -- "a AVX, o pessoal do Jean, um teste nosso, a lista do não, quem saiu" --> F[fica de fora, sempre]
+  Q -- veio até nós --> C1{rxsync.crm ligado?}
+  Q -- "ela procurou, ou não dá para saber" --> C2{rxsync.crm e rxsync.crm_procurados ligados?}
+  C1 & C2 -- não --> N[nada entra na fila]
+  C1 & C2 -- sim --> R{a RXSync já deu o código LEAD-?}
+  R -- não --> P["crm.contato: o nome, o telefone, a clínica e de onde veio"]
+  R -- sim --> A["crm.atividade: o que aconteceu e a próxima ação, sem o texto"]
+  P --> A
+  A --> V[(o retrato que volta, só se a versão for maior)]
+  J[o Jean muda na Central] --> E["crm.mudou"] --> V
+  V --> S{o Jean cuida, está em perdidos ou o código é desconhecido?}
+  S -- sim --> H[a iniciativa dela espera; quem escreve é atendido]
+  S -- não --> D[a data marcada lá vira a do retorno que ela já ia fazer, com todas as travas]
+```
+
+| Passo | O que entra | O que sai | O que lê e grava |
+| --- | --- | --- | --- |
+| Contar (o 63, de minuto em minuto) | a mensagem que saiu ou chegou, o estado da conversa, a escalada, o fim dos retornos, o preço combinado | `crm.contato`, `crm.atividade`, `crm.adiada` ou `crm.preco` | lê o contato, a relação e a retomada; grava `ml.crm_fila` e `ml.crm_pessoas` |
+| Ler (o 64, de 10 em 10 minutos) | as ações dela que venceram; uma vez por dia, os códigos e as versões | a pergunta, sem dado de pessoa | grava só o retrato |
+| Ouvir (o 90 e o 93) | `crm.mudou` e `crm.saiu` | nada | o retrato; no `crm.saiu`, o bloqueio, e a pessoa é apagada |
+
+- **A próxima ação** que ela conta é a que ela já tem: o retorno, a volta combinada, a retomada, o que espera o Jean ou, em quem não respondeu, o dia de
+  encerrar. Ela não toma de volta o que o Jean pegou para si.
+- **Vencer não autoriza a escrever.** Com a prospecção pausada, a ação fica na Central como parada, com o motivo: `crm.adiada`, uma vez por ação e
+  motivo (a pausa, o horário, o recesso, o limite do dia, a conversa segurada, o "parar tudo" ou o número da assistente).
+- **Uma ação, uma mensagem:** a mensagem que faz a ação leva o número dela, uma vez só.
+- **A resposta automática** não conta como resposta: o fato espera 5 minutos, até ela ver se foi um robô.
+- **O "pare" e o "esquecer"** apagam dos dois lados. Daqui, o aviso vai pelo `pessoa.saiu` (seção 3.16 de [`negocios.md`](negocios.md)), com o código LEAD-.
+- **Se a RXSync cair,** a fila espera e tenta de novo (1, 2, 4... até 60 minutos, por 7 dias), sem perder nem repetir. O Jean só é avisado se passar de meia
+  hora. O que o contrato recusa não se repete e avisa.
+- **A conferência do dia:** a versão diferente pede o registro de novo, e a resposta traz o retrato de agora. O código que sumiu lá volta a ser
+  registrado; o de quem não fala com ela há 5 meses sai daqui, porque lá já saiu no prazo.
+- **O "não chamar" que não diz de quem é** (os códigos levam a dois números, ou a quem já tem outro LEAD-) não apaga ninguém: o Jean recebe o aviso
+  com o código, e resolve pelo "esquecer" ou pelo "não responde".
+
+**Como ligar** (o detalhe; a lista é a saas-standards#88). Antes: o servidor do CRM no ar na RXSync, com a `crm_maria` ligada lá, por um PR dela.
+
+1. No WhatsApp: "liga rxsync.crm" e o "pode". *Confere:* na "Ler estado", ligado; a próxima conversa aparece em Leads. *Se não der certo:* em meia hora
+   chega o aviso dizendo o que falta. *Para voltar:* "desliga rxsync.crm".
+2. A carga de quem já existia, no terminal do banco: `SELECT ml.crm_carga_simular();` só conta. Depois, `SELECT ml.crm_carga_comecar('veio');`. O
+   andamento é o `SELECT ml.crm_andamento();`. *Confere:* o total de "registrada" igual ao da simulação.
+3. Só com a Política nova da RXSync no ar e a `crm_procurados` ligada lá, por um PR dela: "liga rxsync.crm_procurados", o "pode" e
+   `SELECT ml.crm_carga_comecar('procurada');`.
+
+- **Mensagens do Jean:** 2 para cada chave, e as linhas da carga, uma vez; nenhuma depois.
 
 ## Questões respondidas
 

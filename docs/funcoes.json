@@ -36,6 +36,8 @@
     {"nome": "rxsync.retencao", "empresa": "RXSync", "o_que": "a pergunta a quem quer cancelar ou parou de usar", "ligado": false, "nota": "DEC-266, DEC-555"},
     {"nome": "rxsync.cobranca", "empresa": "RXSync", "o_que": "o lembrete da mensalidade em atraso, com o texto aprovado", "ligado": false, "nota": "precisa também do `rxsync.estado` (DEC-266, DEC-555)"},
     {"nome": "rxsync.lead", "empresa": "RXSync", "o_que": "o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21)", "ligado": true, "desde": "11/12/2026", "nota": "DEC-396"},
+    {"nome": "rxsync.crm", "empresa": "RXSync", "o_que": "contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá ([`crm.md`](crm.md), seção 12)", "ligado": false, "nota": "precisa do servidor do CRM ligado na RXSync (DEC-580)"},
+    {"nome": "rxsync.crm_procurados", "empresa": "RXSync", "o_que": "o mesmo com quem ela procurou ([`crm.md`](crm.md), seção 12)", "ligado": false, "nota": "só com o `rxsync.crm` ligado e a Política nova da RXSync no ar (DEC-580)"},
     {"nome": "rxsync.estado", "empresa": "RXSync", "o_que": "perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31)", "ligado": true, "desde": "16/12/2026", "nota": "DEC-439, DEC-530"},
     {"nome": "rxsync.funil", "empresa": "RXSync", "o_que": "contar ao Jean, na sexta, até onde foram os leads do site, em números (seção 3.10)", "ligado": true, "desde": "22/12/2026", "nota": "DEC-534"},
     {"nome": "rxsync.como_chegou", "empresa": "RXSync", "o_que": "perguntar como a pessoa chegou e gravar só a chave (seção 3.23)", "ligado": true, "desde": "18/12/2026", "nota": "DEC-453, DEC-475"},
