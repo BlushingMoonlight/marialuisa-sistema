@@ -19,6 +19,26 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **O dia sem nada a mandar:** o 85 parava antes do "Anotar que rodou bem". Agora conta como sucesso dos nós que rodaram. A falha do "Guardar a
   Issue" fecha quando ele guardar outra ou, pelo outro caminho, com 8 dias sem se repetir (DEC-538).
 
+## DEC-570 — Uma função só diz se dois contatos são da mesma clínica
+
+23/12/2026. Pedido do Jean, pelo Projeto: em 18/12, dois números da mesma clínica receberam mensagens contrárias. `sql/316`; trava 162; o fluxo:
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/banco/316_mesma_clinica.sql`.
+
+- **A função:** `ml.mesma_clinica(a, b)` responde `sim`, `duvida` ou `nao`, igual nos dois sentidos; a `ml.contatos_da_clinica(contato)` traz a lista,
+  com a certeza. Só na marca RXSync, e só leem: sozinhas, não mudam nada.
+
+| O que os dois têm em comum | Resposta |
+| --- | --- |
+| O mesmo código da clínica (CLI) | sim |
+| A mesma pessoa, o mesmo número ou o mesmo e-mail, sem dois códigos | sim |
+| A mesma empresa do CRM, dita pelo Jean para estas duas pessoas no mesmo comando, sem dois códigos | sim |
+| A mesma pessoa com dois códigos: dois negócios, ou o cadastro refeito | duvida |
+| Só a empresa achada na busca (o site ou o lugar), sem o código dos dois: pode ser uma rede | duvida |
+| Dois códigos diferentes e só a empresa em comum: as unidades de uma rede | nao |
+
+- **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
+
+
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 
 22/12/2026. Pedido do orquestrador (saas-standards#88, item 255). `sql/312`; travas 30 e 159; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md),
