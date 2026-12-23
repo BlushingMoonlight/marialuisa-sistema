@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (551)
+## Decisões (552)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
 | DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
 | DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |

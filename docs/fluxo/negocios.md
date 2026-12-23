@@ -2505,6 +2505,10 @@ flowchart TD
   prazo dele, sempre fora do caminho da IA.
 - **Não passam por aqui:** a resposta a quem escreveu, o chat do site, o recado do Jean e a mensagem que ele soltou.
 - **O check-in que para** não volta sozinho quando a conta volta.
+- **A clínica em recesso (DEC-589):** a mesma resposta traz o `agenda_volta_em`, o primeiro dia de atendimento da clínica fechada por recesso,
+  férias ou feriado. O retorno do CRM e o check-in que vencem antes dele passam para esse dia, às 10h ou no primeiro horário em que ela
+  escreve, sem gastar a vez; o que já estava na fila também espera. A data que a pessoa deu ou que o Jean marcou vale mais. Mensagens do
+  Jean: nenhuma. Grava o dia em `ml.situacoes_rxsync` e a espera na linha do tempo da pessoa.
 - **Mensagens do Jean:** nenhuma; só o "pode", se uma rodada que ele aprovou, ou a que está na dúvida da clínica, ficar retida. O "são a mesma
   empresa", que já existia, tira a dúvida de vez.
 
