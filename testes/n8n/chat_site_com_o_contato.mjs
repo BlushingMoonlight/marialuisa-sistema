@@ -59,6 +59,8 @@ assert.ok(/casa de exemplo ou para a equipe/.test(amb) && /Não segurei a conver
 // O pedido sobre os dados pessoais (DEC-554): o aviso diz que é da LGPD, o prazo, e que quem apaga é ele.
 const dad = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados', frase: 'não usem meu número' });
 assert.ok(/dados pessoais \(LGPD\)/.test(dad) && /15 dias/.test(dad) && /Segurei a conversa/.test(dad) && /esquecer esse contato/.test(dad) && dad.includes('"não usem meu número"'), dad);
+const talvez = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados_talvez', marca: 'RXSync', frase: 'não passem meu telefone' });
+assert.ok(/^Na RXSync, c-1a2b3c4d escreveu no WhatsApp/.test(talvez) && /pode ser um pedido sobre os dados pessoais/.test(talvez) && /Não segurei a conversa/.test(talvez), talvez);
 console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');
 
 // 4. A segunda leitura: o campo no esquema da mesma chamada, só da lista fechada, e a fala que sai é a que o banco devolveu.

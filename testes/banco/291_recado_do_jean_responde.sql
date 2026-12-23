@@ -207,7 +207,7 @@ BEGIN
   v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '13: a mensagem de 23 horas ficou sem resposta: ' || v;
   k := pg_temp.novo('024'); e := pg_temp.fala(k, 'Qual o valor?', 1500); o := pg_temp.recado(k, 'Fica 200 reais', 1490);
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
-  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o AND pg_temp.rodada(k) = '(nada)', '13: a de mais de 24 horas ficou calada, ou foi respondida sozinha: ' || v;
+  v := pg_temp.rodada(k); ASSERT v = '(nada)' AND EXISTS (SELECT 1 FROM ml.perguntas_ao_jean WHERE mensagem_id = e AND motivo = 'velha'), '13: a de mais de 24 horas ficou calada, ou foi respondida sozinha: ' || v;
   k := pg_temp.novo('025'); e := pg_temp.fala(k, 'Qual o valor?', 1380); o := pg_temp.recado(k, 'Fica 200 reais', 1370);
   i := pg_temp.ia(k, 'Fica 200', 1360); UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = i;
   UPDATE ml.mensagens SET estado = 'retida', motivo = 'falha_no_envio' WHERE id = o;
@@ -305,12 +305,12 @@ BEGIN
   e := pg_temp.fala(k, 'Aceita cartão?', 300);
   v := pg_temp.rodada(k); ASSERT v = 'reescrever:' || e, '19: depois de 1 dia parado, a pessoa ficou calada: ' || v;
   k := pg_temp.novo('155'); e := pg_temp.fala(k, 'Aceita cartão?', 1701); o := pg_temp.recado(k, 'Fica 200 reais', 1700); PERFORM pg_temp.saiu(o);
-  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o, '19: a pergunta de mais de 1 dia ficou calada sem aviso: ' || v;
+  v := pg_temp.rodada(k); ASSERT v = '(nada)' AND EXISTS (SELECT 1 FROM ml.perguntas_ao_jean WHERE mensagem_id = e AND motivo = 'velha'), '19: a pergunta de mais de 1 dia ficou calada sem aviso: ' || v;
 
   -- 20. Uma automática depois da pergunta: o 21 não escreveria, e o Jean é avisado.
   k := pg_temp.novo('156'); e := pg_temp.fala(k, 'Aceita cartão?', 5); e2 := pg_temp.fala(k, 'Olá! Estamos fora do horário', 4.9); UPDATE ml.mensagens SET automatica = 'ausencia' WHERE id = e2;
   o := pg_temp.recado(k, 'Fica 200 reais', 4); PERFORM pg_temp.saiu(o);
-  v := pg_temp.rodada(k); ASSERT v = 'conferir_resposta:' || o, '20: a automática calou a pergunta: ' || v;
+  v := pg_temp.rodada(k); ASSERT v = '(nada)' AND EXISTS (SELECT 1 FROM ml.perguntas_ao_jean WHERE mensagem_id = e AND motivo = 'automatica'), '20: a automática calou a pergunta: ' || v;
 
   -- 21. A resposta dela já tinha saído antes do recado: nada em dobro.
   k := pg_temp.novo('157'); e := pg_temp.fala(k, 'Aceita cartão?', 5); i := pg_temp.ia(k, 'Aceita sim', 4.8); PERFORM pg_temp.saiu(i);
@@ -450,6 +450,9 @@ BEGIN
       ELSE UPDATE ml.missoes SET retomada_em = now() - interval '1 minute' WHERE id = mi; END IF;
       SELECT string_agg(x.acao, ',') INTO v FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.contato_id = k;
       ASSERT v = 'reescrever', format('26 (%s): a velha não voltou à IA: %s', c, COALESCE(v, '(nada)'));
+      -- Com mais de 24 horas do "libera", o 21 para, e o Jean é avisado (DEC-557).
+      ASSERT pg_temp.ctx(e) = CASE WHEN c LIKE '%24 horas' THEN 'pergunta_velha' ELSE 'true' END, format('26 (%s): o 21: %s', c, pg_temp.ctx(e));
+      CONTINUE WHEN c LIKE '%24 horas';
       ASSERT (ml.gravar_resposta(e, k, 'Aceita, em até 3 vezes', NULL, NULL, NULL, 'respondeu')->>'ok')::boolean, format('26 (%s): a resposta que o Jean liberou se perdeu calada', c);
     END IF;
     UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE contato_id = k AND estado = 'na_fila';

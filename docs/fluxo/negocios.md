@@ -1620,7 +1620,8 @@ flowchart TD
   retoma como sempre, e a conversa segurada continua segurada. Na missão da empresa, o "retomar" solta também
   (o resto do comando 12 continua recusado ali, DEC-242).
 - **O "libera" não se perde** (DEC-551): o dado antes ou durante a conversa segurada vira resposta ao soltar, uma vez; se só chegou
-  uma automática da empresa depois, o Jean é avisado.
+  uma automática da empresa depois, o Jean é avisado. A pergunta e o "libera" de mais de 24 horas também viram aviso, um só com todas
+  as que voltaram juntas, em vez de resposta (DEC-557).
 - **A pausa da missão** (o comando 12, aprovado) já segura a fila na hora; pelo WhatsApp do Jean (o 17), a pausa
   espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
 - **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
@@ -1668,6 +1669,33 @@ flowchart TD
   pelo negócio e a prospecção não saem. Sem pedido, o retorno de quem só pediu a resposta nem é escrito.
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
+
+### 3.35 O pedido sobre os dados pessoais, no WhatsApp (DEC-558)
+
+"Não usem meu número", "não quero que usem meus dados", "quero que apaguem tudo sobre mim". Vale em toda conversa individual em que a pessoa já
+é contato, de qualquer papel e marca.
+
+```mermaid
+flowchart TD
+  A[a mensagem chega no 20] --> B{é um pedido da própria pessoa sobre os dados dela?}
+  B -- não --> C[o caminho de sempre]
+  B -- pode ser --> K[o caminho de sempre, e um aviso ao Jean, um por conversa por dia, dois se for de apagar ou esquecer]
+  B -- sim, claro --> D[(a escalada de LGPD: o contato pausado, a fila dele limpa)]
+  D --> E[o aviso ao Jean na hora, com o prazo de 15 dias]
+  D --> F{na mesma mensagem pediu para sair?}
+  F -- sim --> G[a confirmação fixa da saída, como sempre]
+  F -- não --> H[nada é respondido, como na escalada de LGPD que já existia]
+  E --> I[o Jean resolve: o esquecer alguém, ou o libera com o que ela diz]
+```
+
+- **Claro:** apagar, excluir ou parar de usar "meus dados", "minhas informações", "meu número" ou "tudo sobre mim", sem sinal de correção,
+  adiamento, condição, outro canal, suporte ou mensagem errada. **Na dúvida** ("não passem meu telefone", "caso não feche, excluam meus dados"), a conversa segue.
+- **Lido na chegada, sem a IA,** também com a conversa segurada, pausada por outro motivo, com a missão encerrada ou com quem já tinha saído.
+  O que chegou antes não é relido: nenhuma conversa antiga muda de estado.
+- **Enquanto espera o Jean,** nada por iniciativa dela sai para aquele número, por conversa nenhuma. O recado do Jean sai.
+- **Nunca pausa:** a mensagem, a conversa e o histórico ("desconsidere minha mensagem"), a correção do próprio número ("esse número não é meu,
+  usa o outro"), os dados dos pacientes ou clientes de quem escreve, o cancelamento e, na RXSync, o uso do painel e a conta.
+- **Um erro na leitura** devolve o caminho de sempre e fica no registro técnico.
 
 ### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
 
@@ -1789,6 +1817,21 @@ flowchart TD
   o nome da clínica.
 - **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta. A cobrança, não: desde a
   DEC-555, ela só sai com a RXSync confirmando o atraso (seção 3.7).
+- **A prova do caminho, uma vez por dia (DEC-562):** com o `rxsync.estado` ligado, o 97 faz a mesma pergunta com um código que não é de
+  ninguém (`prova-do-caminho`) e espera o 404 `desconhecido`. A primeira sai logo depois da publicação; as outras, a partir das 9h. O passageiro tenta
+  por 15 minutos, menos depois de uma prova que falhou. Outra resposta abre a falha do 97 uma vez, e a prova sai de novo em 6 horas; a que dá certo fecha essa falha. Não vira
+  evento, contato, mensagem nem chamada de IA.
+
+```mermaid
+flowchart TD
+  D[a hora da prova, com o rxsync.estado ligado] --> Q[a pergunta com o código de ninguém]
+  Q --> R{a resposta}
+  R -- 404 desconhecido --> B[certo: a falha que as provas abriram fecha; a próxima é amanhã, a partir das 9h]
+  R -- sem resposta, 429 ou 5xx, sem falha antes --> T[tenta no minuto seguinte]
+  T -- 15 minutos --> F
+  R -- 401, 503 ou outra --> F[o 97 para com erro uma vez; de novo em 6 horas]
+```
+
 - **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
   construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
   de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta
