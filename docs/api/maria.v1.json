@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da Maria",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "x-dono": "marialuisa-sistema",
     "description": "O que a RXSync e a AVX podem pedir à Maria (ADR 0014 e ADR 0026 do saas-standards; DEC-572). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O caminho começa no endereço do n8n dela, que cada negócio guarda. As portas de saída dela (94, 96 e 97) seguem o contrato da RXSync; o 33 (Resend) e o 99 (GitHub) não são portas dos negócios."
   },
@@ -227,6 +227,14 @@
                     "respostas": {
                       "type": "integer",
                       "description": "Quantas respostas o arquivo trouxe"
+                    },
+                    "textos": {
+                      "type": "integer",
+                      "description": "Quantos textos entraram; só quando vieram"
+                    },
+                    "fatos": {
+                      "type": "integer",
+                      "description": "Quantos fatos entraram; só quando vieram"
                     }
                   },
                   "required": [
@@ -727,7 +735,7 @@
         "properties": {
           "erro": {
             "type": "string",
-            "description": "chave, campo, tipo_nao_permitido, evento_id_repetido, limite ou arquivo"
+            "description": "chave, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos"
           },
           "campo": {
             "type": "string",
@@ -735,7 +743,7 @@
           },
           "motivo": {
             "type": "string",
-            "description": "No erro arquivo"
+            "description": "No erro arquivo, textos ou fatos"
           },
           "marcador": {
             "type": "string",
@@ -744,6 +752,14 @@
           "tente_depois_min": {
             "type": "integer",
             "description": "No erro limite"
+          },
+          "id": {
+            "type": "string",
+            "description": "Qual texto, no erro textos"
+          },
+          "chave": {
+            "type": "string",
+            "description": "Qual fato, no erro fatos"
           }
         },
         "required": [
@@ -843,6 +859,23 @@
               "type": "number"
             },
             "description": "A tabela oficial: plano.forma e o número. Sem preço, {}"
+          },
+          "textos": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TextoAprovado"
+            },
+            "description": "Os textos aprovados que saem pela marca, um por momento. Cada publicação manda todos. Ela guarda e ainda não usa (DEC-577)"
+          },
+          "fatos": {
+            "type": "object",
+            "maxProperties": 60,
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "description": "Os fatos curtos do negócio, por chave (letras minúsculas, números e _), com as regras do texto e sem [nome] nem [data]. Ela guarda e ainda não usa (DEC-577)"
           }
         },
         "required": [
@@ -1171,6 +1204,39 @@
           "tipo"
         ],
         "description": "Só no mordomo e só na casa de demonstração; quem recebe confere de novo e ignora a que não conhece"
+      },
+      "TextoAprovado": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "momento",
+          "texto",
+          "aprovado_em"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^T-[0-9]{3,4}$",
+            "description": "Não se repete e não muda quando o texto muda"
+          },
+          "momento": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "description": "Quando ele sai; não se repete. Os que a RXSync usa: mini_teste, cadastro_parado, conta_sem_whatsapp, conta_3_dia, conta_7_dia, link_1_dia, link_3_dia, link_7_dia, abertura, teste_acabando, oferta_direta_a e oferta_direta_b"
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Palavra por palavra. Marcadores: [nome], [data] e {{preco:plano.forma}}, com o preço em precos. Nada de valor em reais, desconto nem o nome do Jean"
+          },
+          "aprovado_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia em que o Jean aprovou"
+          }
+        }
       }
     }
   }
