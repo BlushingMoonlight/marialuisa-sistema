@@ -68,13 +68,13 @@ caso('o push cancelado na fila não se perde: o workflow que saiu, o caminho nov
   // Como era (só o próprio push, B..C): nada do que B fez.
   const velho = rodar(B);
   assert.equal(velho.alterados.trim(), ''); assert.equal(velho.trocar.trim(), ''); assert.equal(velho.apagados, '');
-  // Agora (da última verde, A..C): o mudado, a linha nova e o que saiu, para o passo 5 arquivar.
+  // Agora (da última verde, A..C): o mudado, a linha nova e o que saiu, para o passo 6 arquivar.
   const novo = rodar(A);
   assert.ok(novo.alterados.split('\n').includes('n8n/42 - Teste - Muda.json'), novo.alterados);
   assert.equal(novo.trocar.trim(), '42 - Teste - Muda');
   assert.equal(novo.apagados, 'n8n/41 - Teste - Sai.json');
   // A publicação de B falhou depois de publicar (criou o 43 e pôs um parâmetro no 42); C apaga o 43 e tira o parâmetro.
-  // Desde a verde (A) nada disso aparece; com B como base do meio, o 42 entra no --alterados e o 43 sai pelo passo 5.
+  // Desde a verde (A) nada disso aparece; com B como base do meio, o 42 entra no --alterados e o 43 sai pelo passo 6.
   grava('n8n/43 - Teste - Novo.json', '{"name":"43 - Teste - Novo"}\n'); grava('n8n/42 - Teste - Muda.json', '{"name":"42 - Teste - Muda","v":2,"x":1}\n');
   git('add', '-A'); git('commit', '-qm', 'B2'); const B2 = git('rev-parse', 'HEAD');
   fs.rmSync(path.join(repo, 'n8n/43 - Teste - Novo.json')); grava('n8n/42 - Teste - Muda.json', '{"name":"42 - Teste - Muda","v":2}\n');
@@ -83,8 +83,8 @@ caso('o push cancelado na fila não se perde: o workflow que saiu, o caminho nov
   execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', listar2()], { cwd: repo, env: { PATH: bin + ':' + process.env.PATH, ANTES_FALSO: B, BASES_FALSO: B2 + '\n' }, encoding: 'utf8' });
   assert.ok(fs.readFileSync(path.join(dir, 'alterados.txt'), 'utf8').split('\n').includes('n8n/42 - Teste - Muda.json'), 'o parâmetro que voltou não entrou');
   assert.equal(git('diff', '--no-renames', '--name-only', '--diff-filter=D', B2, C2, '--', 'n8n/'), 'n8n/43 - Teste - Novo.json');
-  const passo5 = yml.slice(yml.indexOf('- name: 5. Arquivar'));
-  assert.match(passo5, /for BASE in \$\(cat \/tmp\/antes\.txt\) \$\(cat \/tmp\/bases\.txt\)/, 'o passo 5 arquiva desde cada base');
+  const passo6 = yml.slice(yml.indexOf('- name: 6. Arquivar'));
+  assert.match(passo6, /for BASE in \$\(cat \/tmp\/antes\.txt\) \$\(cat \/tmp\/bases\.txt\)/, 'o passo 6 arquiva desde cada base');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 console.log(`O "antes" da publicação: ${n} casos certos.`);

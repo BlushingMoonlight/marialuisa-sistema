@@ -11,7 +11,7 @@
 //     nome por um arquivo que ficou (quem o chama quebraria);
 //   - workflow que já não existe no n8n só gera um aviso.
 // Se o n8n não tiver o arquivamento pela API, apaga (DELETE): o JSON continua no histórico do git.
-// Quem usa: a Action "Publicar no banco e no n8n" (passo 5, depois de publicar os workflows que mudaram).
+// Quem usa: a Action "Publicar no banco e no n8n" (passo 6, depois de publicar os workflows que mudaram).
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { api, listarWorkflows, exigirConfig, chamadosDaPasta, jaValeu } from './n8n_api.mjs';
 

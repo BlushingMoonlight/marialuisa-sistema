@@ -58,7 +58,7 @@ for (const [arquivo, job] of [['publicar', 'publicar'], ['backup', 'copiar'], ['
   assert.equal(k, 2); for (const p of passos.slice(0, k)) assert.match(p, /^uses: actions\/(checkout|setup-node)@/);
   // Os dois últimos da cópia dependem do que o passo de copiar gravou, que só roda com a conexão.
   for (const p of passos.slice(k + 1)) { assert.doesNotMatch(p, /continue-on-error|always\(\)/); if (/^        if: steps\.copia\.outputs\.(copiou|reprovou) == 'sim'$/m.test(p)) continue;
-    assert.match(p, /^        if: \$\{\{ steps\.conexao\.outputs\.conectou == 'sim'(?: && [^|]+)? \}\}$/m, p.split('\n')[0]); }
+    assert.match(p, /^        if: \$\{\{ (?:!cancelled\(\) && )?steps\.conexao\.outputs\.conectou == 'sim'(?: && [^|]+)? \}\}$/m, p.split('\n')[0]); }
 });
 await caso('o 34 conhece a falha pelo nome do passo', () => assert.ok(fs.readFileSync('n8n/34 - Avisos - Vigiar as rotinas do GitHub.json', 'utf8').includes(`const PASSO = '${PASSO}';`)));
 console.log(`A conexão com o n8n: ${n} casos certos.`);

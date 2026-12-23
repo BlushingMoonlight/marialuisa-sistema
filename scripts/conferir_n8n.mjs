@@ -66,7 +66,6 @@ const FAIXAS = [[0, 9, 'Sistema'], [10, 19, 'Comandos'], [20, 29, 'Conversas'], 
 // do caminho da falha fecham a falha aberta (a ml.regra_que_fecha, DEC-538). Sem
 // o sinal, a falha dele só fecha por não se repetir em 48 horas (DEC-538). As exceções, cada uma com o porquê:
 const SEM_SINAL = {
-  '01': 'é o próprio workflow de erro: a falha dele não vai a ele mesmo (sem errorWorkflow) e nunca abre em ml.falhas',
   '07': 'a busca de empresas não usa o banco (trava 38): a falha dela fecha com 48 horas sem se repetir (DEC-538)',
   '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fecha como a do 07 (DEC-538)',
   '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal; a falha dele fecha como a do 07 (DEC-538)',

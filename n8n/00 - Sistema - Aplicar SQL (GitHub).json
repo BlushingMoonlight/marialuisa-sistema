@@ -279,7 +279,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O arquivo roda inteiro ou nada e fica anotado em ml.sql_aplicados (DEC-037). O limite de tempo vale para o arquivo todo.\nSET LOCAL statement_timeout = '60s';\nSELECT ml.aplicar_sql($1, $2, $3) AS resultado;",
+        "query": "-- O arquivo roda inteiro ou nada e fica anotado em ml.sql_aplicados (DEC-037). O limite de tempo vale para o arquivo todo.\nSET LOCAL statement_timeout = '60s';\n-- Na resposta do 001, o primeiro pedido, vai também o que o banco já aplicou, com o resumo, para a Action só mandar o que falta (DEC-565).\nSELECT ml.aplicar_sql($1, $2, $3) AS resultado, CASE WHEN $1 = '001_sistema.sql' THEN (SELECT jsonb_object_agg(s.arquivo, s.resumo) FROM ml.sql_aplicados s) END AS aplicados;",
         "options": {
           "queryReplacement": "={{ [ $('Conferir pedido').first().json.arquivo, $('Conferir pedido').first().json.sql, $('Conferir pedido').first().json.resumo ] }}"
         }
@@ -372,7 +372,7 @@
       ],
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, arquivo: $('Conferir pedido').first().json.arquivo, resultado: $json.resultado, aplicados: $json.aplicados || undefined }) }}",
         "options": {}
       }
     },

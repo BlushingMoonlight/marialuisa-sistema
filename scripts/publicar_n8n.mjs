@@ -1,7 +1,8 @@
 // Publica no n8n os workflows da pasta n8n/ (Action "Publicar no banco e no n8n", DEC-037).
-// Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt [--infra | --resto]   (só os arquivos listados, um por linha)
-//      node scripts/publicar_n8n.mjs --todos [--infra | --resto]
-// --infra: só o 00 e o 01 (o que recebe os SQL e o workflow de erro de todos), que vão antes do SQL. --resto: os outros.
+// Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt [--infra | --falhas | --resto]   (só os arquivos listados, um por linha)
+//      node scripts/publicar_n8n.mjs --todos [--infra | --falhas | --resto]
+// --infra: só o 00, que recebe os SQL e por isso vai antes deles. --falhas: o 01 (o workflow de erro de todos) e quem ele chama, logo
+// depois do SQL que eles usam (DEC-565). --resto: os outros.
 // --diferentes: só os que faltam no n8n ou estão diferentes do arquivo (DEC-108), mais os da lista de --alterados
 // <arquivo> (os mudados no push), que entram sempre. É o que a Action usa no Merge: o que mudou no push é publicado, e o
 // que ficou para trás numa publicação que falhou entra na próxima.
@@ -40,29 +41,35 @@ else if (args[0] === '--lista') {
     process.exit(1);
   }
   arquivos = linhas.filter(f => f.startsWith('n8n/') && f.endsWith('.json'));
-} else { console.log('Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt | --todos [--infra | --resto] [--diferentes]'); process.exit(1); }
+} else { console.log('Uso: node scripts/publicar_n8n.mjs --lista arquivo.txt | --todos [--infra | --falhas | --resto] [--diferentes]'); process.exit(1); }
 // Quem é chamado como sub-workflow por algum arquivo da pasta n8n/ (esses ficam sempre ligados, a mesma regra do vigia).
 const chamados = chamadosDaPasta();
-const filtro = args.includes('--infra') ? 'infra' : (args.includes('--resto') ? 'resto' : '');
-// O 00 e o 01 vão antes do SQL, junto com os workflows que eles chamam (o 01 chama o 30).
+const filtro = ['infra', 'falhas', 'resto'].find(x => args.includes('--' + x)) || '';
+// O 00 vai antes do SQL, com quem ele chama. O 01 e quem ele chama (o 30 e o 25) vão depois: o SQL leva minutos para passar, e o 01, que
+// roda de 20 em 20 segundos, chamaria uma função que ainda não existe (DEC-565).
 const lerArq = nome => { const f = path.join('n8n', nome + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
-const chamadosPelaInfra = new Set();
-const fila0 = fs.readdirSync('n8n').filter(f => /^0[01] - .*\.json$/.test(f)).map(f => path.basename(f, '.json'));
-while (fila0.length) {   // o fecho: quem o 00 e o 01 chamam, e quem esses chamam
-  const w = lerArq(fila0.shift());
-  for (const n of w ? nomesChamados(w) : []) if (!chamadosPelaInfra.has(n)) { chamadosPelaInfra.add(n); fila0.push(n); }
-}
-const ehInfra = f => /^0[01] - /.test(path.basename(f)) || chamadosPelaInfra.has(path.basename(f, '.json'));
-if (filtro) arquivos = arquivos.filter(f => (filtro === 'infra') === ehInfra(f));
-if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
+const comChamados = inicio => {   // o fecho: os do começo, quem eles chamam, e quem esses chamam
+  const todos = new Set(fs.readdirSync('n8n').filter(f => inicio.test(f)).map(f => path.basename(f, '.json'))), fila0 = [...todos];
+  while (fila0.length) { const w = lerArq(fila0.shift()); for (const n of w ? nomesChamados(w) : []) if (!todos.has(n)) { todos.add(n); fila0.push(n); } }
+  return todos;
+};
+const doZero = comChamados(/^00 - .*\.json$/), doUm = comChamados(/^01 - .*\.json$/);
+const etapa = f => { const nome = path.basename(f, '.json'); return doZero.has(nome) ? 'infra' : doUm.has(nome) ? 'falhas' : 'resto'; };
+const antesDoFiltro = arquivos;
+if (filtro) arquivos = arquivos.filter(f => etapa(f) === filtro);
+if (!arquivos.length && filtro !== 'infra') { console.log('Nenhum workflow para publicar.'); process.exit(0); }
 exigirConfig();
 const vivos = await listarWorkflows();
+// Na instalação do zero, o 00 precisa do workflow de erro: o que falta da etapa do 01 vai com ele. Não há versão no ar para quebrar.
+// Pelo id do arquivo ou pelo nome: o renomeado já está no ar, com o nome velho, e espera o SQL como os outros.
+if (filtro === 'infra') arquivos.push(...antesDoFiltro.filter(f => { const w = JSON.parse(fs.readFileSync(f, 'utf8')); return etapa(f) === 'falhas' && !vivos.some(v => v.id === w.id || v.name === w.name); }));
+if (!arquivos.length) { console.log('Nenhum workflow para publicar.'); process.exit(0); }
 const iTrocar = args.indexOf('--trocar');
 const trocar = new Set(iTrocar >= 0 && fs.existsSync(args[iTrocar + 1])
   ? fs.readFileSync(args[iTrocar + 1], 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')) : []);
 for (const nome of trocar) {
   const f = path.join('n8n', nome + '.json');
-  if (fs.existsSync(f) && (!filtro || (filtro === 'infra') === ehInfra(f)) && !arquivos.includes(f)) arquivos.push(f);
+  if (fs.existsSync(f) && (!filtro || etapa(f) === filtro) && !arquivos.includes(f)) arquivos.push(f);
 }
 
 if (args.includes('--diferentes')) {

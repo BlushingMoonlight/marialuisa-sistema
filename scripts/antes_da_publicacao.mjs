@@ -2,7 +2,7 @@
 // commit da última publicação VERDE por push na main, e não o commit de antes do push (github.event.before).
 // Por quê: a fila "publicar" guarda só uma execução esperando, e a mais nova cancela a que espera (ADR 0016). Com
 // Merges seguidos, a publicação seguinte contava só o próprio push e perdia o do push cancelado: o workflow que saiu
-// (o arquivamento, passo 5), a linha nova do n8n/trocar-caminho.txt e o workflow mudado que entra sempre (--alterados).
+// (o arquivamento, passo 6), a linha nova do n8n/trocar-caminho.txt e o workflow mudado que entra sempre (--alterados).
 // Contando da última verde, a publicação refaz tudo o que as canceladas e as que falharam deixaram.
 // Regras:
 //   - só a execução por push que publicou (success) conta; a pulada (o commit [backup]), a cancelada, a que falhou e o

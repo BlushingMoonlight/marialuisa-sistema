@@ -39,7 +39,7 @@ caso('o 22 e o 30: as mensagens que pararam em sequência viram um aviso só, co
 });
 caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o banco (DEC-540)', () => {
   assert.deepEqual(no(w01, 'De 20 em 20 segundos').parameters.rule.interval, [{ field: 'seconds', secondsInterval: 20 }]);
-  assert.deepEqual(liga(w01, 'De 20 em 20 segundos'), ['Juntar as falhas em sequência']); assert.deepEqual(liga(w01, 'Juntar as falhas em sequência'), ['Avisar o Jean (falhas juntas)']);
+  assert.deepEqual(liga(w01, 'De 20 em 20 segundos'), ['Juntar as falhas em sequência']); assert.deepEqual(liga(w01, 'Juntar as falhas em sequência'), ['Algum aviso?']); assert.deepEqual(liga(w01, 'Algum aviso?'), ['Avisar o Jean (falhas juntas)']);
   assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /FROM ml\.avisos_da_rodada\(\);$/);
   // A que o banco já tratou não passa pelo 30; a nova sem isso, e a do banco fora, vão direto.
   const decidir = (g, workflow_nome = '21 - Conversas - Responder', est = {}) => new Function('$input', '$', '$getWorkflowStaticData', no(w01, 'Decidir o aviso').parameters.jsCode)(mk(g), () => mk({ workflow_nome }), () => est)[0].json;
