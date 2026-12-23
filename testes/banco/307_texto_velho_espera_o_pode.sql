@@ -141,6 +141,7 @@ BEGIN
       ('Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?', '2027-01-11', 'Oi, aqui é a Maria. Atendemos 24/7. Como vocês confirmam as consultas hoje?'),
       ('Vocês usam algum sistema hoje?', '2027-01-11', 'Vocês usam algum sistema hoje?'), ('A agenda de vocês hoje é no papel?', '2027-01-11', 'A agenda de vocês hoje é no papel?'),
       ('Hoje vocês têm alguém só para o WhatsApp?', '2027-01-11', 'Hoje vocês têm alguém só para o WhatsApp?'), ('Podemos falar amanhã, dia 22/12? É rapidinho.', '2027-01-11', 'Podemos falar amanhã, dia 12/01? É rapidinho.'),
+      ('Como vocês marcam as consultas? Podemos falar amanhã, dia 22/12?', '2027-01-11', 'Como vocês marcam as consultas? Podemos falar amanhã, dia 12/01?'),
       ('Amanhã às 10h?', '2027-01-11', NULL), ('Dia 22/12, 14:30?', '2027-01-11', NULL), ('Antes do Natal?', '2027-01-11', NULL), ('Dia 22 de dezembro?', '2027-01-11', NULL),
       ('Dia 22/12 ou 23/12?', '2027-01-11', NULL), ('Na quinta, 22/12?', '2027-01-11', NULL), ('Vi vocês em 20/12', '2027-01-11', NULL), ('Dia 31/02?', '2027-01-11', NULL),
       ('Dia 1º a gente começa', '2027-01-11', NULL), ('Pode ser 22 ou 23/12?', '2027-01-11', NULL), ('Pode ser amanhã, dia 22.12?', '2027-01-11', NULL), ('Pode ser dia 22-12?', '2027-01-11', NULL), ('Vi o post de vocês do dia 20', '2027-01-11', NULL),
@@ -169,6 +170,7 @@ BEGIN
       ('Pode marcar dia 22/12, vai ter live'), ('Pode marcar na agenda, amanhã, dia 22/12'), ('Podemos falar do evento de amanhã, dia 22/12?'), ('Amanhã, dia 22/12, a gente tem live, podemos falar?'),
       ('Podemos falar amanhã, dia 22/12, que é aniversário da clínica?'), ('Podemos falar dia 22/12, que é aniversário de vocês?'), ('Podemos falar amanhã, dia 22/12, no congresso?'), ('Podemos falar amanhã, dia 22/12, sobre o congresso?'), ('Podemos falar dia 22/12? É quando o técnico está na cidade'), ('Podemos falar amanhã, dia 22/12? É quando a equipe está na cidade.'),
       ('Posso passar aí amanhã, dia 22/12, junto com a visita do fornecedor?'), ('Podemos falar amanhã, dia 22/12? Vou estar na cidade.'), ('Podemos falar amanhã, dia 22/12? Nesse dia a equipe está aí.'),
+      ('Conforme você pediu, podemos falar amanhã, dia 22/12?'), ('Como vocês pediram, te ligo amanhã, dia 22/12'), ('A pedido de vocês, podemos falar amanhã, dia 22/12?'), ('Conforme pedido, te chamo amanhã'), -- DEC-566
       ('Como combinado, te ligo amanhã, dia 22/12'), ('Como combinado. Te ligo amanhã, dia 22/12.'), ('Conforme combinamos, te chamo amanhã'), ('Já marcamos: podemos falar amanhã, dia 22/12?'), ('Confirmando, te ligo amanhã, dia 22/12'),
       ('Vocês têm evento hoje?'), ('Vocês estão em promoção hoje?'), ('Vi que vocês postaram hoje, posso falar?'), ('Vocês têm consulta hoje às 14h?'), ('Vocês usam algum sistema. Hoje tem visita aí')) v(t)
   LOOP FOR v_dia IN SELECT d::date FROM generate_series('2026-12-23'::date, '2027-01-20', interval '1 day') d LOOP
