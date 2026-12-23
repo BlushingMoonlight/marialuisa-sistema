@@ -111,6 +111,7 @@ O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado
 | `rxsync.retencao`, `rxsync.cobranca` | a pergunta a quem quer cancelar ou parou; o lembrete da mensalidade em atraso | construídos e desligados (DEC-555); a cobrança precisa antes do seu "sim" no texto e do `rxsync.estado` ligado | "liga rxsync.retencao", "liga rxsync.cobranca" |
 | `rxsync.indicacao` | lembrete de indicação no 30º dia | construído e desligado (DEC-543), com os fatos do conhecimento da RXSync (DEC-503; o texto de referência aprovado pelo Jean em 21/12/2026) | "liga rxsync.indicacao" |
 | `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | ligado em 11/12 (DEC-396) | já ligado |
+| `rxsync.crm` · `rxsync.crm_procurados` | contam à Central da RXSync cada pessoa com quem ela fala: quem veio até nós e quem ela procurou | desligados (DEC-580) | seção 12 do [`crm.md`](../fluxo/crm.md); o segundo, só com a Política nova da RXSync no ar |
 | `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
 | `rxsync.saida` | avisa a RXSync que a pessoa saiu | ligado em 06/12 (DEC-279) | já ligado |
 | `avx.site` | toda entrada do site da AVX direto à Maria | ligado em 09/12 (DEC-331) | já ligado |

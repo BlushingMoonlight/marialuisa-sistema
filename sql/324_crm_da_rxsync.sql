@@ -1002,3 +1002,264 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.crm_resultados(jsonb) IS 'Workflow 63: grava as respostas da rodada e devolve {bem, alerta} (DEC-580).';
 REVOKE ALL ON FUNCTION ml.crm_resultados(jsonb) FROM PUBLIC;
+
+-- ---------- 9. O "atualizar o CRM" inteiro ----------
+-- O sql/315 (a data do retorno e o preço combinado) e o sql/319 (a mesma empresa com a palavra do Jean) recriam a mesma função, cada um a partir
+-- da versão de antes: o que roda por último apagaria o do outro. Esta tem os dois, em qualquer ordem de Merge deles.
+CREATE OR REPLACE FUNCTION ml.comando_atualizar_crm(p_pedido jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  v_acao   text := lower(btrim(COALESCE(p_pedido->>'acao', '')));
+  v_tipo   text;
+  v_ids    bigint[];
+  v_pes    ml.pessoas;
+  v_outra  ml.pessoas;
+  r        ml.relacoes;
+  v_etapa  text;
+  v_motivo text;
+  v_data   timestamptz;
+  v_txt    text;
+  v_rec    text;
+  v_emp    bigint;
+  v_vel    bigint;
+  v_lista  text[];
+  v_falta  text;
+  v_n      integer;
+  v_certo  boolean;
+  v_dtxt   text;
+  -- Acha uma pessoa pelo id que o Jean escolheu ou pelo nome e o final; devolve os ids achados.
+BEGIN
+  IF v_acao NOT IN ('etapa', 'proximo_passo', 'nota', 'parar_retornos', 'voltar_retornos', 'pausar_todos', 'voltar_todos',
+                    'mesma_empresa', 'mudar_retorno') THEN
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'acao_invalida');
+  END IF;
+
+  -- Todos os retornos param ou voltam (DEC-185): sem pessoa.
+  IF v_acao IN ('pausar_todos', 'voltar_todos') THEN
+    UPDATE ml.estado_geral SET retornos_pausados = (v_acao = 'pausar_todos');
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao);
+  END IF;
+
+  -- O tipo, se o Jean disse o negócio.
+  IF NULLIF(btrim(COALESCE(p_pedido->>'negocio', '')), '') IS NOT NULL THEN
+    v_tipo := ml.tipo_pelo_nome(p_pedido->>'negocio');
+    IF v_tipo IS NULL THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'negocio_invalido'); END IF;
+  END IF;
+
+  -- A pessoa: pelo id escolhido, ou pelo nome (e o final do número).
+  IF COALESCE(p_pedido->>'pessoa_id', '') ~ '^[0-9]{1,18}$' THEN
+    v_ids := ARRAY(SELECT id FROM ml.pessoas WHERE id = (p_pedido->>'pessoa_id')::bigint);
+    v_certo := true;
+  ELSE
+    SELECT array_agg(a.id), bool_and(a.certo) INTO v_ids, v_certo
+    FROM ml.achar_pessoas(p_pedido->>'pessoa', NULLIF(regexp_replace(COALESCE(p_pedido->>'final', ''), '\D', '', 'g'), ''), v_tipo) a;
+    v_ids := COALESCE(v_ids, '{}');
+  END IF;
+  IF cardinality(v_ids) = 0 THEN
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'pessoa_nao_achada');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'pessoa_nao_achada', 'acao', v_acao, 'candidatos', '[]'::jsonb);
+  ELSIF cardinality(v_ids) > 1 OR NOT v_certo THEN
+    -- Mais de uma, ou uma só por um pedaço do nome: não grava e pergunta qual.
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'qual_pessoa');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'qual_pessoa', 'acao', v_acao, 'candidatos', ml.candidatos_crm(v_ids[1:5]));
+  END IF;
+  SELECT * INTO v_pes FROM ml.pessoas WHERE id = v_ids[1] FOR UPDATE;
+
+  -- A nota é da pessoa, não da relação.
+  IF v_acao = 'nota' THEN
+    v_rec := ml.anotar_nota(v_pes.id, 'jean', p_pedido->>'nota');
+    IF v_rec = 'ja_era' THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+      RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'ja_era', true);
+    END IF;
+    IF v_rec IS NOT NULL THEN RETURN ml.recusar_comando('atualizar_crm', NULL, v_rec); END IF;
+    INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto) VALUES (v_pes.id, 'jean', 'jean_contou', 'O Jean anotou uma nota');
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+  END IF;
+
+  -- "A A e a B são a mesma empresa" (DEC-188: o Jean dá a certeza).
+  IF v_acao = 'mesma_empresa' THEN
+    IF COALESCE(p_pedido->>'outra_id', '') ~ '^[0-9]{1,18}$' THEN
+      v_ids := ARRAY(SELECT id FROM ml.pessoas WHERE id = (p_pedido->>'outra_id')::bigint);
+      v_certo := true;
+    ELSE
+      SELECT array_agg(a.id), bool_and(a.certo) INTO v_ids, v_certo
+      FROM ml.achar_pessoas(p_pedido->>'outra', NULLIF(regexp_replace(COALESCE(p_pedido->>'outra_final', ''), '\D', '', 'g'), ''), NULL) a
+      WHERE a.id <> v_pes.id;
+      v_ids := COALESCE(v_ids, '{}');
+    END IF;
+    v_ids := array_remove(v_ids, v_pes.id);
+    IF cardinality(v_ids) = 0 THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'outra_nao_achada');
+      RETURN jsonb_build_object('ok', false, 'motivo', 'outra_nao_achada', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'candidatos', '[]'::jsonb);
+    ELSIF cardinality(v_ids) > 1 OR NOT v_certo THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'qual_outra');
+      RETURN jsonb_build_object('ok', false, 'motivo', 'qual_outra', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'candidatos', ml.candidatos_crm(v_ids[1:5]));
+    END IF;
+    SELECT * INTO v_outra FROM ml.pessoas WHERE id = v_ids[1] FOR UPDATE;
+    IF v_pes.empresa_id IS NOT NULL AND v_pes.empresa_id = v_outra.empresa_id THEN
+      -- Já eram, pela busca: agora com a palavra do Jean, que tira a dúvida da ml.mesma_clinica (DEC-574).
+      INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto)
+      SELECT u.id, 'jean', 'jean_contou', 'O Jean contou: é a mesma empresa de outra pessoa do CRM' FROM unnest(ARRAY[v_pes.id, v_outra.id]) u(id)
+      WHERE NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.pessoa_id = u.id AND a.quem = 'jean' AND a.texto = 'O Jean contou: é a mesma empresa de outra pessoa do CRM');
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+      RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'outra', left(v_outra.nome, 80), 'ja_era', true);
+    END IF;
+    v_emp := COALESCE(v_pes.empresa_id, v_outra.empresa_id);
+    IF v_emp IS NULL THEN
+      INSERT INTO ml.empresas (nome) VALUES (left(COALESCE(NULLIF(btrim(p_pedido->>'empresa'), ''), v_pes.nome), 200)) RETURNING id INTO v_emp;
+    END IF;
+    -- As duas empresas viram uma: quem estava na outra vem para esta, e a outra sai, deixando o CNPJ, o site e o lugar
+    -- que esta não tinha.
+    v_vel := CASE WHEN v_outra.empresa_id IS DISTINCT FROM v_emp THEN v_outra.empresa_id
+                  WHEN v_pes.empresa_id IS DISTINCT FROM v_emp THEN v_pes.empresa_id END;
+    IF v_vel IS NOT NULL THEN
+      UPDATE ml.pessoas SET empresa_id = v_emp WHERE empresa_id = v_vel;
+      WITH velha AS (DELETE FROM ml.empresas WHERE id = v_vel RETURNING cnpj, site_dominio, place_id)
+      UPDATE ml.empresas e SET cnpj = COALESCE(e.cnpj, velha.cnpj), site_dominio = COALESCE(e.site_dominio, velha.site_dominio),
+        place_id = COALESCE(e.place_id, velha.place_id)
+      FROM velha WHERE e.id = v_emp;
+    END IF;
+    -- O negócio que o Jean disse vai junto (DEC-393); sem ele, o que a empresa já tinha, e senão vazio.
+    UPDATE ml.pessoas SET empresa_id = v_emp,
+      empresa_negocio = COALESCE(CASE WHEN p_pedido->>'negocio' IN ('avx', 'rxsync') THEN p_pedido->>'negocio' END,
+                                 v_pes.empresa_negocio, v_outra.empresa_negocio)
+    WHERE id IN (v_pes.id, v_outra.id);
+    INSERT INTO ml.atividades (pessoa_id, quem, tipo, texto) VALUES
+      (v_pes.id, 'jean', 'jean_contou', 'O Jean contou: é a mesma empresa de outra pessoa do CRM'),
+      (v_outra.id, 'jean', 'jean_contou', 'O Jean contou: é a mesma empresa de outra pessoa do CRM');
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'outra', left(v_outra.nome, 80));
+  END IF;
+
+  -- A relação: a do tipo que o Jean disse; senão, a única de venda (ou a única que houver).
+  IF v_tipo IS NULL THEN
+    v_lista := ARRAY(SELECT r2.tipo FROM ml.relacoes r2 JOIN ml.tipos_crm t ON t.chave = r2.tipo
+                     WHERE r2.pessoa_id = v_pes.id AND (t.funil OR v_acao IN ('parar_retornos', 'voltar_retornos', 'proximo_passo')) ORDER BY r2.id);
+    IF cardinality(v_lista) > 1 AND v_acao IN ('parar_retornos', 'voltar_retornos', 'mudar_retorno') THEN
+      v_lista := ARRAY(SELECT r2.tipo FROM ml.relacoes r2 JOIN ml.tipos_crm t ON t.chave = r2.tipo
+                       WHERE r2.pessoa_id = v_pes.id AND t.retornos ORDER BY r2.id);
+    END IF;
+    IF cardinality(v_lista) = 0 THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'sem_relacao');
+      RETURN jsonb_build_object('ok', false, 'motivo', 'sem_relacao', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+    ELSIF cardinality(v_lista) > 1 AND v_acao NOT IN ('parar_retornos', 'voltar_retornos') THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'qual_negocio');
+      RETURN jsonb_build_object('ok', false, 'motivo', 'qual_negocio', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80),
+        'candidatos', ml.candidatos_crm(ARRAY[v_pes.id]));
+    END IF;
+  ELSE
+    v_lista := ARRAY[v_tipo];
+  END IF;
+
+  -- Parar ou voltar os retornos de uma pessoa: em todas as relações dela com retornos (ou na do negócio dito). Não
+  -- bloqueia o número: se ela escrever, ela responde.
+  IF v_acao IN ('parar_retornos', 'voltar_retornos') THEN
+    -- A marca do Jean (DEC-385): o "parar" grava a data em parados_pelo_jean_em, que o robô nunca tira; o "voltar" tira
+    -- a marca dele e a do robô.
+    UPDATE ml.relacoes SET retornos_parados = (v_acao = 'parar_retornos'),
+           parados_pelo_jean_em = CASE WHEN v_acao = 'parar_retornos' THEN now() END,
+           parados_por_robo_em = CASE WHEN v_acao = 'parar_retornos' THEN parados_por_robo_em END
+    WHERE pessoa_id = v_pes.id AND tipo = ANY (v_lista);
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    IF v_n = 0 THEN
+      PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'sem_relacao');
+      RETURN jsonb_build_object('ok', false, 'motivo', 'sem_relacao', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+    END IF;
+    FOR r IN SELECT * FROM ml.relacoes WHERE pessoa_id = v_pes.id AND tipo = ANY (v_lista) LOOP
+      PERFORM ml.ajustar_acompanhamento(r.id);
+      INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+      VALUES (v_pes.id, r.id, 'jean', 'jean_contou', CASE WHEN v_acao = 'parar_retornos' THEN 'O Jean pediu: os retornos param' ELSE 'O Jean pediu: os retornos voltam' END);
+    END LOOP;
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+  END IF;
+
+  SELECT * INTO r FROM ml.relacoes WHERE pessoa_id = v_pes.id AND tipo = v_lista[1] FOR UPDATE;
+  IF NOT FOUND THEN
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, false, 'sem_relacao');
+    RETURN jsonb_build_object('ok', false, 'motivo', 'sem_relacao', 'acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+  END IF;
+
+  -- A data do próximo retorno (DEC-569).
+  IF v_acao = 'mudar_retorno' THEN
+    RETURN ml.marcar_o_retorno(r.id, p_pedido->>'data') || jsonb_build_object('acao', v_acao, 'pessoa', left(v_pes.nome, 80));
+  END IF;
+
+  -- O próximo passo do Jean (até 120 letras) e, se ele disse, a data.
+  IF v_acao = 'proximo_passo' THEN
+    v_txt := btrim(regexp_replace(COALESCE(p_pedido->>'passo', ''), '\s+', ' ', 'g'));
+    IF v_txt = '' THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'sem_passo'); END IF;
+    IF length(v_txt) > 120 THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'passo_longo'); END IF;
+    IF ml.nota_sensivel(v_txt) THEN RETURN ml.recusar_comando('atualizar_crm', NULL, 'nota_sensivel'); END IF;
+    v_dtxt := NULLIF(btrim(COALESCE(p_pedido->>'data', '')), '');
+    v_data := ml.data_do_jean(v_dtxt);
+    -- A data que veio e não vale (ou já passou) não some calada: ela pergunta de novo.
+    IF v_dtxt IS NOT NULL AND (v_data IS NULL OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+      RETURN ml.recusar_comando('atualizar_crm', NULL, 'data_invalida');
+    END IF;
+    UPDATE ml.relacoes SET proximo_passo = v_txt, proximo_passo_em = (v_data AT TIME ZONE 'America/Sao_Paulo')::date WHERE id = r.id;
+    INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto) VALUES (v_pes.id, r.id, 'jean', 'jean_contou', left('Próximo passo do Jean: ' || v_txt, 200));
+    PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+    RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo,
+      'data', to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'));
+  END IF;
+
+  -- A etapa (DEC-185): só nos tipos com funil.
+  IF NOT (SELECT funil FROM ml.tipos_crm WHERE chave = r.tipo) THEN
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'sem_funil');
+  END IF;
+  v_etapa := lower(btrim(COALESCE(p_pedido->>'etapa', '')));
+  IF v_etapa NOT IN ('interessado', 'lead', 'reuniao_marcada', 'reuniao_feita', 'proposta_enviada', 'negociacao', 'ganho', 'perdido', 'agora_nao') THEN
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'etapa_invalida');
+  END IF;
+  IF v_etapa = 'perdido' THEN
+    v_motivo := lower(btrim(COALESCE(p_pedido->>'motivo', '')));
+    IF v_motivo NOT IN ('sem_interesse', 'sem_resposta', 'sem_decisao', 'preco', 'ja_tem_outro', 'sem_orcamento', 'nao_decide',
+                        'nao_atende', 'pediu_para_sair', 'outro') THEN
+      v_motivo := 'outro';
+    END IF;
+  END IF;
+  v_dtxt := NULLIF(btrim(COALESCE(p_pedido->>'data', '')), '');
+  v_data := ml.data_do_jean(v_dtxt);
+  IF v_dtxt IS NOT NULL AND v_etapa IN ('reuniao_marcada', 'agora_nao')
+     AND (v_data IS NULL OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date < (now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN
+    -- A data que veio e não vale, ou a reunião no passado: não grava calado (o Jean diz de novo).
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'data_invalida');
+  END IF;
+  IF v_data IS NOT NULL AND v_etapa = 'agora_nao'
+     AND ((v_data AT TIME ZONE 'America/Sao_Paulo')::date <= (now() AT TIME ZONE 'America/Sao_Paulo')::date
+          OR (v_data AT TIME ZONE 'America/Sao_Paulo')::date > (now() AT TIME ZONE 'America/Sao_Paulo')::date + 150) THEN
+    -- Até 5 meses, como a da conversa (DEC-181, DEC-189).
+    RETURN ml.recusar_comando('atualizar_crm', NULL, 'data_invalida');
+  END IF;
+
+  UPDATE ml.relacoes SET etapa = v_etapa, motivo_perda = v_motivo, etapa_por = 'jean', atualizada_em = now(),
+    -- O fim que veio do fim dos retornos sai: a etapa nova é do Jean.
+    fim = NULL,
+    reuniao_em = CASE WHEN v_etapa = 'reuniao_marcada' THEN COALESCE(v_data, reuniao_em) ELSE reuniao_em END,
+    volta_em = CASE WHEN v_etapa = 'agora_nao' THEN (v_data AT TIME ZONE 'America/Sao_Paulo')::date END,
+    -- A etapa dada pelo Jean recomeça a contagem dos retornos a partir de agora (DEC-186: a proposta enviada; o "agora
+    -- não" com data, até a volta): reabrir uma relação parada nunca faz um retorno ou o fim sair na hora (trava 53).
+    -- A data que ele tinha marcado para o retorno sai junto (DEC-569): vale a etapa nova.
+    retorno_base_em = now(), retornos_feitos = 0, ultimo_retorno_em = NULL, retorno_marcado_em = NULL, retorno_marcado_no = NULL
+  WHERE id = r.id;
+  PERFORM ml.ajustar_acompanhamento(r.id);
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+  VALUES (v_pes.id, r.id, 'jean', 'jean_contou', 'O Jean contou: ' || CASE v_etapa
+      WHEN 'interessado' THEN 'interessado' WHEN 'lead' THEN 'lead' WHEN 'reuniao_marcada' THEN 'reunião marcada'
+      WHEN 'reuniao_feita' THEN 'reunião feita' WHEN 'proposta_enviada' THEN 'proposta enviada' WHEN 'negociacao' THEN 'negociação'
+      WHEN 'ganho' THEN 'fechou' WHEN 'perdido' THEN 'perdido (' || replace(v_motivo, '_', ' ') || ')' ELSE 'agora não' END
+      || CASE WHEN v_data IS NOT NULL AND v_etapa IN ('reuniao_marcada', 'agora_nao') THEN ', ' || to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'DD/MM') ELSE '' END);
+  PERFORM ml.anotar_comando('atualizar_crm', NULL, true, NULL);
+  RETURN jsonb_build_object('ok', true, 'acao', v_acao, 'pessoa', left(v_pes.nome, 80), 'tipo', r.tipo, 'etapa', v_etapa,
+    'data', CASE WHEN v_etapa IN ('reuniao_marcada', 'agora_nao') THEN to_char(v_data AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END);
+END
+$fn$;
+COMMENT ON FUNCTION ml.comando_atualizar_crm(jsonb) IS 'Workflow 60 (DEC-185): o Jean conta e ela anota a etapa, o próximo passo, a reunião, a nota, os retornos parados ou voltando e a mesma empresa. Nunca manda mensagem e nunca cria pessoa; com nenhuma ou várias pessoas, devolve as achadas para ela perguntar qual (trava 53). A data do próximo retorno: DEC-569.';
+REVOKE ALL ON FUNCTION ml.comando_atualizar_crm(jsonb) FROM PUBLIC;
