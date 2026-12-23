@@ -5,7 +5,7 @@
 -- O que é: saem a ml.lead_quente (só um teste a usava), a ml.esperas_das_retidas (devolvia sempre 0, sem quem a chamasse), o laço da releitura na
 --   ml.reler_quentes, que nunca achava nada, e as duas colunas. A ml.reler_quentes fica: ela avisa o Jean das perguntas antigas e responde à
 --   conversa solta. A ml.esperar_o_lead_quente também fica por enquanto: o 21 só deixa de a chamar na publicação deste PR, depois do SQL. Ela sai
---   no sql/331.
+--   no sql/332.
 -- Funções recriadas a partir da última versão: reler_quentes (304), conferir_recados_do_jean (328), fila_para_enviar (291), soltar_mensagem (155).
 -- Sai de propósito: reler_quentes — o laço da releitura não tinha mais o que reler.
 SET LOCAL lock_timeout = '5s';
