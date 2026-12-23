@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (558)
+## Decisões (559)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
 | DEC-590 | Quem pede para ser chamado em 24, 25 e 31/12 ou 1º/01 ouve o dia certo, e os dois ensaios voltam a passar inteiros | sql/335; trava 80, 154; workflow 21 |
