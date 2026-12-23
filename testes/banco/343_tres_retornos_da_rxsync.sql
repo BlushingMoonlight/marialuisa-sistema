@@ -46,12 +46,11 @@ BEGIN
   -- O feriado, os dias parados e o fim de semana passam; a distância do anterior vale mesmo quando ele atrasou.
   ASSERT ml.dia_de_retorno('2026-12-24 10:00-03') = timestamptz '2026-12-28 10:00-03' AND ml.dia_de_retorno('2026-12-31 10:00-03') = timestamptz '2027-01-04 10:00-03', 'o Natal ou o Ano-Novo';
   UPDATE ml.relacoes SET retornos_feitos = 1, ultimo_retorno_em = '2026-12-23 15:00-03' WHERE id = r; ASSERT ml.agendar_retorno(r) = timestamptz '2026-12-28 15:00-03', 'colou no anterior';
+  -- Daqui em diante, se o teste roda em 24, 25 ou 31/12 ou 1º/01, hoje não conta como dia parado.
+  PERFORM set_config('teste.hoje_livre', 'sim', true);
   UPDATE ml.relacoes SET retornos_feitos = 3, ultimo_retorno_em = now() WHERE id = r; PERFORM ml.agendar_retorno(r); UPDATE ml.relacoes SET retorno_em = now() - interval '1 minute' WHERE id = r;
   ASSERT (SELECT array_agg(f.acao) = '{fim}' FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = r), 'um 4º retorno';
   ASSERT (ml.fim_dos_retornos(r)->>'aviso') IS NULL, 'avisou o Jean'; ASSERT (SELECT etapa = 'perdido' AND fim = 'sem_resposta' FROM ml.relacoes WHERE id = r), 'ela não fechou depois do 3º';
-
-  -- Daqui em diante, se o teste roda em 24, 25 ou 31/12 ou 1º/01, hoje não conta como dia parado.
-  PERFORM set_config('teste.hoje_livre', 'sim', true);
 
   -- 3. O que vai à IA: qual é e quantos são.
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('prospeccao', 'manual inventado', repeat('a', 40));
