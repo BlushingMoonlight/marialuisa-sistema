@@ -3,8 +3,9 @@
 -- Pode rodar de novo: sim (CREATE OR REPLACE). Apaga dado: não. Muda dado de produção: não.
 -- O que é: nesses quatro dias ela não chama ninguém, e o retorno pedido sai no próximo dia útil (DEC-521). A resposta passa a dizer esse dia,
 --   mas a conferência da data (DEC-290) seguraria a frase, porque o dia não está na conversa. Aqui, o dia que o servidor calcula vira uma
---   fonte da data, só para quem acabou de pedir para ser chamado:
---   - ml.dias_da_volta: o próximo dia útil depois de cada dia sem iniciativa dos próximos 5 meses, sem a hora; vazio sem o pedido.
+--   fonte da data, só para quem acabou de pedir para ser chamado ou de citar um dia:
+--   - ml.dias_da_volta: o próximo dia útil depois de cada dia sem iniciativa dos próximos 5 meses, sem a hora, e os quatro dias
+--     em que ela não chama; vazio sem o pedido nem o dia citado.
 --   - ml.conferir_conhecimento_na_saida: a do sql/133, com essa fonte a mais. O resto é igual: a data que não vem do dado continua retida.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -15,12 +16,19 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT string_agg(DISTINCT split_part(ml.horario_falado(ml.depois_do_dia_sem_iniciativa((d::date + time '12:00') AT TIME ZONE 'America/Sao_Paulo')), ', às', 1), E'\n')
+         -- E os quatro dias, para ela poder dizer em qual não chama ("dia 24 não consigo, te chamo na segunda, dia 28"). Fora da soma: sem dia
+         -- parado à frente, ou sem a fala da pessoa, tudo fica vazio.
+         || E'\n24/12, 25/12, 31/12, 1/1'
   FROM generate_series((now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp, (now() AT TIME ZONE 'America/Sao_Paulo')::date::timestamp + interval '150 days', interval '1 day') d
   WHERE ml.dia_sem_iniciativa(d::date)
     AND EXISTS (SELECT 1 FROM ml.mensagens x WHERE x.contato_id = p_contato AND x.direcao = 'entrada'
-                  AND x.criada_em > now() - interval '1 hour' AND ml.pede_para_chamar(x.texto));
+                  AND x.criada_em > now() - interval '1 hour' 
+                  -- O pedido, ou a fala que cita um dia ("só amanhã às 15h", "amanhã a gente se fala"): a ml.pede_para_chamar é estreita de propósito,
+                  -- porque solta um retorno; aqui, só se abre o dia que o servidor calculou.
+                  AND (ml.pede_para_chamar(x.texto)
+                       OR ml.sem_acento(x.texto) ~ '\m(amanha|depois|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia [0-9]|[0-9]{1,2}/[0-9]{1,2}|natal|ano novo)'));
 $fn$;
-COMMENT ON FUNCTION ml.dias_da_volta(bigint) IS 'O dia em que ela chama quem, na última hora, pediu para ser chamado: o próximo dia útil depois de cada dia sem iniciativa dos próximos 5 meses ("segunda, 28/12"), sem a hora; vazio sem o pedido (DEC-590, travas 80 e 154).';
+COMMENT ON FUNCTION ml.dias_da_volta(bigint) IS 'O dia em que ela chama quem, na última hora, pediu para ser chamado ou citou um dia: o próximo dia útil depois de cada dia sem iniciativa dos próximos 5 meses ("segunda, 28/12"), sem a hora, e os quatro dias em que ela não chama; vazio sem essa fala (DEC-590, travas 80 e 154).';
 REVOKE ALL ON FUNCTION ml.dias_da_volta(bigint) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.conferir_conhecimento_na_saida(p_contato bigint, p_texto text, p_horario_pedido text DEFAULT '')

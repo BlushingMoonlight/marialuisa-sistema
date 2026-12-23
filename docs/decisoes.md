@@ -36,7 +36,8 @@ o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 4, e [`fluxo/negocios.md`](flux
   esse dia vai no pedido anotado. A regra do servidor não muda: nada por iniciativa dela sai nesses dias. O teste confere que os
   quatro dias da instrução são os do banco.
 - **A conferência da data** (DEC-290) seguraria essa frase, porque o dia não está na conversa. O dia da volta, calculado pelo servidor, passa a
-  valer como fonte, só para quem pediu para ser chamado na última hora. Outro dia, ou uma hora que ninguém disse, continua retido.
+  valer como fonte, com os quatro dias em que ela não chama, só para quem, na última hora, pediu para ser chamado ou citou um dia
+  ("só amanhã às 15h", "amanhã a gente se fala"). Outro dia, ou uma hora que ninguém disse, continua retido.
 - **O resto era o ensaio, que não acompanhou as decisões:** o alarme sai por e-mail e pelo WhatsApp, pela fila do 01 (DEC-536, DEC-559); a
   análise da Analista espera o resumo do dia (DEC-522); a RXSync é consultada antes de toda iniciativa (DEC-530) e responde em
   códigos (DEC-578); e a abertura que afirma o cadastro sem a confirmação dela fica retida. Cada caso cobra a regra de hoje.

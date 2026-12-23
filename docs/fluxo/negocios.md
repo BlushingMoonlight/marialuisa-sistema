@@ -397,8 +397,8 @@ flowchart TD
   da semana têm de estar na conversa (o que a pessoa escreveu e o que já saiu a ela), nos dois horários que o servidor
   oferece, na conferência do horário que a pessoa pediu (o livre ou o mais perto, DEC-197) ou na reserva que ainda
   vale; a hora, também no arquivo da marca ou nos manuais do negócio e de vendas. A quantidade e a duração ("até 3",
-  "leva 1h"), "hoje" e "amanhã" não são conferidos. A quem acabou de pedir para ser chamado, vale também o dia em que ela
-  chama quando o pedido cai num dia sem iniciativa (DEC-590, seção 3.19). O que não bate segura a resposta, como o preço fora da tabela, e o
+  "leva 1h"), "hoje" e "amanhã" não são conferidos. A quem acabou de pedir para ser chamado, ou de citar um dia, valem
+  também o dia em que ela chama quando o pedido cai num dia sem iniciativa, e os quatro dias em que ela não chama (DEC-590, seção 3.19). O que não bate segura a resposta, como o preço fora da tabela, e o
   aviso ao Jean diz o motivo.
 - **O que é gravado:** a resposta, como antes; quando o lead do papel 4 aceita, a passagem ao papel 2 ou 3
   (`ml.passagens_de_papel`); o que a conferência segurou vai ao Jean pelo aviso, sem o texto.
