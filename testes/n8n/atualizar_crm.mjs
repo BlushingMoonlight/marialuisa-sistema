@@ -56,6 +56,22 @@ caso('o 17: conta ao Jean o que anotou', () => {
     'Anotei que agora não é a hora de a Clínica Exemplo.');
   assert.equal(contar({ ok: true, acao: 'nota', pessoa: 'Clínica Exemplo', ja_era: true }), 'Essa nota já estava.');
 });
+caso('a data do próximo retorno (DEC-569): o 17 leva, o 60 devolve o que ficou, e ela conta', () => {
+  const pedido = { acao: 'mudar_retorno', pessoa: 'Clínica Exemplo', data: '2027-01-05' };
+  assert.match(no(w17, 'Montar o pedido').parameters.jsCode, /nota, mudar_retorno, parar_retornos/);
+  const r = entender(pedido, 'o retorno da clínica passa para 5 de janeiro'); assert.equal(r.comando, '60'); assert.deepEqual(JSON.parse(r.pedido), pedido);
+  const prep = rodar(no(w60, 'Preparar o pedido').parameters.jsCode, null, mk({ body: { ...pedido, data: '2027-01-05 14:30' } }))[0].json;
+  assert.deepEqual(JSON.parse(prep.campos), { ...pedido, data: '2027-01-05 14:30' });
+  const volta = x => rodar(no(w60, 'Devolver só o resultado').parameters.jsCode, () => mk({ r: x }), null)[0].json;
+  const v = volta({ ok: true, acao: 'mudar_retorno', pessoa: 'Clínica Exemplo', data: '2027-01-04 09:00', pedida: '2027-01-02 10:00', antes: '2026-12-28 10:00', segura: 'conversa_segurada' });
+  assert.equal(v.data, '2027-01-04 09:00'); assert.equal(v.pedida, '2027-01-02 10:00'); assert.equal(v.antes, '2026-12-28 10:00');
+  assert.equal(contar(v), 'Anotei. O próximo retorno para a Clínica Exemplo fica para 04/01, às 9h. Em 02/01, às 10h, eu não escrevo a ela. Hoje ele está parado: a conversa está segurada.');
+  assert.equal(contar(volta({ ok: true, acao: 'mudar_retorno', pessoa: 'Clínica Exemplo', data: '2027-01-05 14:30' })), 'Anotei. O próximo retorno para a Clínica Exemplo fica para 05/01, às 14h30.');
+  // A data do "agora não" também chega ao Jean.
+  assert.match(contar(volta({ ok: true, acao: 'etapa', etapa: 'agora_nao', pessoa: 'Clínica Exemplo', data: '2027-02-15' })), /em 15\/02\.$/);
+  assert.equal(volta({ ok: true, acao: 'mudar_retorno', data: 'texto solto' }).data, undefined);
+  for (const m of ['sem_data', 'sem_retorno', 'retornos_parados', 'so_responder', 'ja_saindo', 'sem_horario']) assert.doesNotMatch(contar({ ok: false, motivo: m }), /Não consegui anotar/);
+});
 caso('o 17: com várias pessoas, lista as achadas com o final; sem nenhuma, pergunta', () => {
   const t = contar({ ok: false, motivo: 'qual_pessoa', acao: 'etapa', candidatos: [
     { pessoa_id: '1', nome: 'Clínica Aurora Centro', empresa: '', final: '0951' }, { pessoa_id: '2', nome: 'Clínica Aurora Norte', empresa: 'Rede Aurora', final: '0952' }] });

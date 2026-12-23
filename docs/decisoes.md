@@ -38,6 +38,29 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
 
+## DEC-569 — O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele
+
+23/12/2026. Pedido do Jean pelo Projeto: um retorno marcado para 28/12, no recesso de uma clínica, devia ir para a primeira semana de janeiro.
+`sql/315`; travas 52 e 53; workflows 60 e 17; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seções 4 e 6. Testes: `testes/banco/315` e
+`testes/n8n/atualizar_crm.mjs`. **Completa a DEC-182 e a DEC-185.**
+
+- **A ação nova** do "atualizar o CRM", `mudar_retorno`, com a `data`: até 5 meses, no horário de Brasília; sem a hora, às 10h. A aprovação é
+  a de sempre.
+- **Acertada ou recusada:** no feriado nacional, no dia sem iniciativa ou fora da janela, fica o primeiro horário em que ela escreve, e a
+  resposta traz a data que ficou, a pedida e a de antes. A do passado, a de mais de 5 meses e a de quem não tem retorno por vir são recusadas.
+- **Sem repetir nem pular:** é o mesmo retorno, noutro dia. O que estava na fila sai dela. O fim conta o intervalo da regra a partir do dia em
+  que o retorno saiu. Se os dois conversarem depois, vale o mais tarde entre a data do Jean e a da regra.
+- **Não solta nada nem manda nada:** a conversa segurada, a missão pausada e os retornos parados continuam; a resposta diz o que segura.
+- **Os retornos aprovados de 1, 3 e 7 dias** (DEC-533) tratam a data do Jean como a data combinada (`ml.para_o_retorno_fixo`): a sequência acaba,
+  o texto que já estava na fila sai dela, e nada sai antes do dia dele.
+- **O recesso da clínica: falta no contrato.** A `rx_maria_estado` da RXSync devolve a etapa, o plano, o WhatsApp, a cobrança e o cancelamento,
+  e nada da agenda. O check-in (DEC-545 e DEC-546) também não lê a agenda: respeita a janela, o horário da empresa, o feriado e o WhatsApp fora
+  do ar. A RXSync já tem os bloqueios e as férias (usa nos dias sem uso, na `rx_maria_dias_sem_uso`). Para o retorno esperar sozinho, falta ela
+  devolver um campo, como `agenda_volta_em`: o primeiro dia de atendimento, se hoje a clínica está fechada. Aqui, ele entraria na
+  `ml.situacoes_rxsync` e seria conferido antes do retorno. Fica para um par de PRs; até lá, vale a data que o Jean der.
+- **Alternativa recusada:** ler o recesso no texto da conversa. A data errada pareceria certa.
+
+
 ## DEC-567 — O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem
 
 23/12/2026. Pedido do Jean, pelo Projeto. `sql/313`, workflows 60 e 21; travas 42 e 53; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 6. Testes:

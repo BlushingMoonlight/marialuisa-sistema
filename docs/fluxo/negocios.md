@@ -2386,6 +2386,8 @@ flowchart TD
   grava em `ml.retomadas` (o gatilho `texto.retorno`), em `ml.mensagens` e, no CRM, a data do próximo retorno.
 - **As datas:** contam do link ou, na conta, do 1º texto que saiu (DEC-539); entre um texto e o outro, pelo menos 2 dias, e antes do último, 4. O que cai no
   fim de semana, no feriado ou num dia sem iniciativa sai no próximo dia útil. O que espera mais de 10 dias não sai.
+- **A data que o Jean marca** para o próximo retorno (DEC-569) vale como a que a pessoa combina: a sequência acaba, também o texto que já
+  estava na fila, e o retorno do CRM sai no dia dele.
 - **A resposta** para tudo, e a conversa segue com a IA. O "ok, obrigado" logo depois do link não conta como resposta.
 - **Os dois da conta** esperam também 24 horas sem mensagem de nenhum dos lados e o que estiver pendente com a pessoa (DEC-539).
 - **O retorno do CRM** espera enquanto um destes está marcado. Depois do 7º dia, nenhum sai; a pessoa que escrever é atendida.
