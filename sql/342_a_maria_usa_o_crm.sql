@@ -41,6 +41,8 @@ ALTER TABLE ml.crm_estado ADD COLUMN IF NOT EXISTS mostrado_em timestamptz;
 COMMENT ON COLUMN ml.crm_estado.mostrado_em IS 'Quando ela contou, uma vez, quem já tinha recebido o preço ou o link antes disto (DEC-602).';
 COMMENT ON COLUMN ml.crm_estado.minuto_em IS 'O começo do minuto da conta de envios.';
 COMMENT ON COLUMN ml.crm_estado.minuto_n IS 'Quantos envios já foram neste minuto: até 60, a metade do limite da RXSync.';
+ALTER TABLE ml.crm_fila ADD COLUMN IF NOT EXISTS repetida smallint NOT NULL DEFAULT 0 CHECK (repetida BETWEEN 0 AND 3);
+COMMENT ON COLUMN ml.crm_fila.repetida IS 'Quantas vezes seguidas o "de quem é" já foi dito de novo depois de um 409: para na terceira (DEC-602).';
 ALTER TABLE ml.crm_fila DROP CONSTRAINT IF EXISTS crm_fila_o_que_check;
 ALTER TABLE ml.crm_fila ADD CONSTRAINT crm_fila_o_que_check CHECK (o_que IN ('escreveu', 'passou_ao_jean', 'fim_das_tentativas', 'respondeu', 'so_robo', 'sem_interesse', 'agora_nao',
   'resolvido', 'retorno_marcado', 'interesse', 'reuniao'));
@@ -508,6 +510,15 @@ BEGIN
     -- criou a "responder". Se ele já era o dono, a ação é dele.
     PERFORM ml.crm_guardar_retrato(p.id, p_corpo->'retrato', v_cod = 409, v_cod <> 409 AND (COALESCE(f.corpo->'dados'->'proxima'->>'dono' = 'jean', false)
       OR (f.corpo->'dados'->>'o_que' = 'passou_ao_jean' AND p.dono IS DISTINCT FROM 'jean' AND p_corpo->'retrato'->>'acao' = 'responder')));
+    -- No 409, o fato ficou, mas o "de quem é" foi recusado: o Jean tinha mexido antes de ela saber. Com o retrato novo, ela diz de novo, se ainda for
+    -- verdade, no máximo 3 vezes seguidas; o que ele pegou para si fica dele.
+    IF v_cod = 409 AND f.repetida < 3 THEN
+      SELECT * INTO p FROM ml.crm_pessoas WHERE id = f.pessoa_id;
+      IF p.dono = 'maria' AND ml.crm_precisa_jean(p.id) IS NOT NULL THEN v_id := ml.crm_anotar(p.contato_id, 'passou_ao_jean', now());
+      ELSIF p.dono = 'jean' AND p.acao_id = p.passada_acao_id AND COALESCE(p.precisa_jean, '') NOT IN ('so_jean', 'eu_quis') AND ml.crm_precisa_jean(p.id) IS NULL THEN v_id := ml.crm_anotar(p.contato_id, 'resolvido', now());
+      ELSE v_id := NULL; END IF;
+      UPDATE ml.crm_fila SET repetida = f.repetida + 1 WHERE id = v_id;
+    END IF;
     RETURN 'entregue';
   ELSIF v_cod = 410 THEN
     DELETE FROM ml.crm_fila WHERE pessoa_id = p.id;

@@ -204,6 +204,39 @@ BEGIN
 END
 $t$;
 
+-- O 409: o Jean mexeu na Central antes de ela saber. O fato fica, e o "de quem é", recusado, é dito de novo com a versão nova; sem laço.
+DO $t$
+DECLARE k bigint; pid bigint; e bigint; r jsonb; d jsonb; v_lead text; v_jean jsonb := '{"quadro": "leads", "dono": "jean", "acao_id": 800, "acao": "responder", "precisa_jean": "preco"}'; n integer := 0; i integer;
+BEGIN
+  k := pg_temp.contato('corrida'); pid := pg_temp.registra(k); v_lead := (SELECT lead FROM ml.crm_pessoas WHERE id = pid);
+  UPDATE ml.crm_pessoas SET proxima_em = now() + interval '1 day' WHERE estado <> 'registrada'; DELETE FROM ml.crm_fila; UPDATE ml.crm_estado SET limpeza_em = now(), minuto_em = now(), minuto_n = 0, mostrado_em = now();
+  -- Ele arrastou o cartão, e ela escalou antes de saber: a marca chega na segunda.
+  INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco') RETURNING id INTO e;
+  r := ml.crm_da_rodada('55999' || '99990000')->'envios'; ASSERT r->0->'corpo'->'dados'->>'precisa_jean' = 'preco', 'a escalada: ' || r::text;
+  ASSERT ml.crm_resultado(r->0->>'id', 409, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v_lead, 20, '{"quadro": "leads", "coluna": "proposta"}'))) = 'entregue', 'o 409';
+  r := ml.crm_da_rodada('55999' || '99990000')->'envios'; d := r->0->'corpo'->'dados';
+  ASSERT jsonb_array_length(r) = 1 AND d->>'o_que' = 'passou_ao_jean' AND d->>'precisa_jean' = 'preco' AND (d->>'versao_lida')::int = 20, 'a marca se perdeu no 409: ' || r::text;
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v_lead, 21, v_jean)));
+  ASSERT (SELECT dono = 'jean' AND passada_acao_id = 800 FROM ml.crm_pessoas WHERE id = pid) AND NOT ml.crm_tem_na_vez(), 'a marca não ficou, ou repetiu depois de aceita';
+  -- Ele liberou e mexeu no cartão, e ela respondeu no mesmo minuto: a marca sai na segunda.
+  UPDATE ml.escaladas SET estado = 'usada', usada_em = now() WHERE id = e; PERFORM pg_temp.ela(k, 'Consegui, sim (inventado)');
+  r := ml.crm_da_rodada('55999' || '99990000')->'envios'; ASSERT r->0->'corpo'->'dados'->>'o_que' = 'escreveu' AND r->0->'corpo'->'dados'->>'precisa_jean' = 'nao', 'a resposta: ' || r::text;
+  PERFORM ml.crm_resultado(r->0->>'id', 409, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v_lead, 22, v_jean)));
+  -- E o 409 que se repete para na terceira vez: nada fica na fila, e nada vira erro nem aviso.
+  FOR i IN 1..10 LOOP
+    r := ml.crm_da_rodada('55999' || '99990000')->'envios'; EXIT WHEN jsonb_array_length(r) = 0; n := n + 1; d := r->0->'corpo'->'dados';
+    ASSERT d->>'o_que' = 'resolvido' AND d->>'precisa_jean' = 'nao' AND (d->>'versao_lida')::int = 21 + i, 'a marca ficou presa no 409: ' || r::text;
+    PERFORM ml.crm_resultado(r->0->>'id', 409, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v_lead, 22 + i, v_jean)));
+  END LOOP;
+  ASSERT n = 3 AND NOT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND estado IN ('pendente', 'erro')), 'o 409 virou laço: ' || n;
+  -- O fato seguinte começa a conta de novo e tira a marca.
+  PERFORM pg_temp.ela(k, 'Qualquer coisa me chama (inventado)'); r := ml.crm_da_rodada('55999' || '99990000')->'envios'; ASSERT r->0->'corpo'->'dados'->>'precisa_jean' = 'nao', 'o fato seguinte não levou a volta';
+  -- O que ele pegou para si no meio do caminho fica dele: ela não insiste.
+  PERFORM ml.crm_resultado(r->0->>'id', 409, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v_lead, 40, '{"quadro": "leads", "dono": "jean", "acao_id": 801, "acao": "ligar", "precisa_jean": "eu_quis"}')));
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND estado = 'pendente') AND ml.crm_segura(k), 'insistiu no que é do Jean';
+END
+$t$;
+
 -- 12. O que o Jean faz na Central vale na chegada, sem esperar o 93, e na hora de mandar.
 DO $t$
 DECLARE k bigint := (SELECT v::bigint FROM g WHERE nome = 'k'); pid bigint; v_lead text; ret bigint; resp bigint; rec bigint; l bigint; r jsonb; i integer := 0; caso jsonb; v_id uuid;
