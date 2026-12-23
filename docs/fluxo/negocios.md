@@ -783,7 +783,7 @@ A espera curta é texto fixo e passa na revisora de código como qualquer mensag
 
 **Como ficou no passo 5 (DEC-259):** quando a Revisora ou a conferência de saída seguram a resposta numa conversa de
 negócio, a escalada "retida" guarda a frase da pessoa, o texto que ia sair e as regras que falharam, e o aviso mostra os
-três. No lugar da resposta sai a espera curta da lista fixa (a formal só a quem usou "senhor" ou "senhora", DEC-598), uma vez por dia por contato, sem reservar
+três. No lugar da resposta sai a espera curta da lista fixa (leve; na AVX, a formal só a quem trata a Maria por "senhora" ou "senhor", DEC-598), uma vez por dia por contato, sem reservar
 horário nem mandar material; no retorno e no lembrete, e no pedido para sair, fica o aviso de antes. O Jean
 responde como na pergunta ("libera a escalada N, e o que dizer"); para deixar, não responde. O texto dele sai como ele
 escreveu (DEC-421, trava 127), sem a IA: a conferência de datas (trava 80) não segura o que o Jean mandou. Na empresa e
