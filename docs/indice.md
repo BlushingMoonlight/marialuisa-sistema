@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (562)
+## Decisões (563)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou | sql/341; trava 86 |
 | DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
@@ -293,7 +294,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-294 | O 85 leva as melhorias ao GitHub, e o "não" do Jean fica gravado (mudou em parte: DEC-382, DEC-394) | sql/100; workflow 85 |
 | DEC-293 | O painel de TV: o protótipo 3 não aprovado; o protótipo 4 com ajustes finos na mesma linha | — |
 | DEC-292 | A Diretora propõe a meta de cada frente, depois de 4 semanas de dados de verdade | — |
-| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382, DEC-394) | sql/099; workflow 85 |
+| DEC-291 | As melhorias viram Issues: o banco, o "pode" do Jean e o resumo, com o 85 esperando o token (PR 20) (mudou em parte: DEC-382, DEC-394, DEC-601) | sql/099; workflow 85 |
 | DEC-290 | O nome e a data conferidos na saída (trava 80) | sql/098; trava 80 |
 | DEC-289 | A leitura nova do painel: as passagens no diário, a meta de cada frente e a porta, desligada (mudou em parte: DEC-447) | sql/097 |
 | DEC-288 | O painel de TV: a direção aprovada, o protótipo 3 afinado e uma meta por frente (mudou em parte: DEC-305) | — |
@@ -320,7 +321,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545, DEC-555) | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
-| DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522) | sql/079; workflow 17, 21, 24, 30, 31 |
+| DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522, DEC-601) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
 | DEC-260 | A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano) (mudou em parte: DEC-263) | sql/077; trava 87; workflow 21, 30, 55, 61 |
 | DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309, DEC-421, DEC-470, DEC-598) | sql/076; trava 87; workflow 21, 30, 17 |
