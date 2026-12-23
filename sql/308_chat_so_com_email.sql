@@ -8,7 +8,8 @@
 -- O que é:
 --   1. ml.leads_novos.email: o endereço no aviso do lead novo, só até o aviso sair.
 --   2. ml.avx_contato_so_email: o contato da AVX sem número, como o da importação (sql/124). Nada sai para ele por WhatsApp.
---   3. ml.chat_site_conversas.so_email: o telefone deixado depois, na mesma conversa, entra e junta.
+--   3. ml.chat_site_conversas.so_email e criou_contato: o telefone deixado depois, na mesma conversa, entra, e junta só o contato que
+--      nasceu nela.
 --   4. A conversa se liga ao contato do e-mail: o pedido para não ser chamada e o pedido sobre os dados seguram e avisam, e ela segue o
 --      prazo de sempre (6 meses), e não 24 horas.
 -- Funções recriadas a partir da última versão: api_evento_da_pessoa (146), anotar_lead_do_evento e leads_para_avisar (as do banco),
@@ -36,6 +37,9 @@ CREATE TRIGGER lead_avisado_sem_email BEFORE INSERT OR UPDATE ON ml.leads_novos 
 
 ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS so_email boolean NOT NULL DEFAULT false;
 COMMENT ON COLUMN ml.chat_site_conversas.so_email IS 'O contato desta conversa é só o e-mail: o telefone deixado depois ainda entra, uma vez (DEC-561, trava 136).';
+
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS criou_contato boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN ml.chat_site_conversas.criou_contato IS 'Foi o contato deixado nesta conversa que criou o contato ligado a ela: só esse pode passar ao do telefone deixado depois (DEC-561, trava 147).';
 
 -- ---------- 2. O contato só com o e-mail ----------
 CREATE OR REPLACE FUNCTION ml.avx_contato_so_email(e ml.api_eventos)
@@ -80,7 +84,8 @@ $fn$;
 COMMENT ON FUNCTION ml.avx_contato_so_email(ml.api_eventos) IS 'O motor (DEC-561, trava 136): o formulario.enviado da AVX só com o e-mail vira o contato sem número, parado e só para responder, com a origem; o mesmo e-mail volta ao mesmo contato, e nunca junta sozinho com um contato que tem telefone.';
 REVOKE ALL ON FUNCTION ml.avx_contato_so_email(ml.api_eventos) FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION ml.avx_juntar_so_email(p_email bigint, p_telefone bigint)
+-- O p_criou vem da conversa, lido antes de ela trocar de contato: o contato do e-mail nasceu nela.
+CREATE OR REPLACE FUNCTION ml.avx_juntar_so_email(p_email bigint, p_telefone bigint, p_criou boolean)
 RETURNS boolean
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -88,8 +93,11 @@ AS $fn$
 DECLARE a ml.contatos; v_pessoa bigint;
 BEGIN
   SELECT * INTO a FROM ml.contatos WHERE id = p_email AND marca = 'avx' AND numero IS NULL AND numero_hmac = ml.marca_do_email(email) FOR UPDATE;
-  -- Só o contato que era só desta conversa: com outra conversa do site, com mensagem ou no meio de um esquecer, fica como está.
-  IF NOT FOUND OR a.esquecido_em IS NOT NULL OR a.apagado_em IS NOT NULL
+  -- Só o contato que nasceu nesta conversa e nunca teve outra entrada. Quem já era contato pela ficha, pela importação ou por outra
+  -- conversa fica como está, e também o que tem mensagem ou uma ficha do CRM mais antiga que ele: quem digitou o e-mail pode ser outra pessoa.
+  IF NOT FOUND OR NOT COALESCE(p_criou, false) OR (SELECT count(*) FROM ml.origens_do_contato o WHERE o.contato_id = a.id) <> 1
+     OR EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.id = a.pessoa_id AND p.criada_em < (SELECT min(o.em) FROM ml.origens_do_contato o WHERE o.contato_id = a.id))
+     OR a.esquecido_em IS NOT NULL OR a.apagado_em IS NOT NULL
      OR EXISTS (SELECT 1 FROM ml.chat_site_conversas c WHERE c.contato_id = a.id)
      OR EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = a.id) OR EXISTS (SELECT 1 FROM ml.recados r WHERE r.contato_id = a.id)
      OR EXISTS (SELECT 1 FROM ml.campos_extraidos x WHERE x.contato_id = a.id) THEN RETURN false; END IF;
@@ -106,8 +114,8 @@ BEGIN
   RETURN true;
 END
 $fn$;
-COMMENT ON FUNCTION ml.avx_juntar_so_email(bigint, bigint) IS 'O motor (DEC-561, trava 147): na mesma conversa do site, o contato que só tinha o e-mail passa ao do telefone (a origem, a ficha do CRM, a conversa segurada) e sai; com outra conversa ou mensagem, fica.';
-REVOKE ALL ON FUNCTION ml.avx_juntar_so_email(bigint, bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.avx_juntar_so_email(bigint, bigint, boolean) IS 'O motor (DEC-561, trava 147): na mesma conversa do site, o contato que só tinha o e-mail passa ao do telefone (a origem, a ficha do CRM, a conversa segurada) e sai, só se nasceu nela e não teve outra entrada; senão, fica como está.';
+REVOKE ALL ON FUNCTION ml.avx_juntar_so_email(bigint, bigint, boolean) FROM PUBLIC;
 
 -- ---------- 3. O motor ----------
 CREATE OR REPLACE FUNCTION ml.api_evento_da_pessoa(e ml.api_eventos)
@@ -505,10 +513,13 @@ BEGIN
   ORDER BY o.id DESC LIMIT 1;
   IF v_contato IS NULL THEN RETURN 'sem_vinculo'; END IF;
   PERFORM set_config('ml.chat_site_ligando', c.id::text, true);
-  UPDATE ml.chat_site_conversas SET contato_id = v_contato, ligada_em = COALESCE(ligada_em, now()) WHERE id = c.id;
+  UPDATE ml.chat_site_conversas SET contato_id = v_contato, ligada_em = COALESCE(ligada_em, now()),
+    -- A única origem do contato é a deste evento: ele nasceu agora, desta conversa (DEC-561).
+    criou_contato = (SELECT count(*) = 1 AND min(o.id) > COALESCE(p_origem_antes, 0) FROM ml.origens_do_contato o WHERE o.contato_id = v_contato)
+  WHERE id = c.id;
   PERFORM set_config('ml.chat_site_ligando', '', true);
   -- O telefone que chegou depois do e-mail, na mesma conversa: a conversa passa ao contato do telefone, e o do e-mail sai (DEC-561).
-  IF c.contato_id IS DISTINCT FROM v_contato THEN PERFORM ml.avx_juntar_so_email(c.contato_id, v_contato); END IF;
+  IF c.contato_id IS DISTINCT FROM v_contato THEN PERFORM ml.avx_juntar_so_email(c.contato_id, v_contato, c.criou_contato); END IF;
   -- O que já estava gravado passa pelo gatilho ml.chat_site_texto_ligado (o telefone sem o DDD sai).
   UPDATE ml.chat_site_mensagens SET texto = texto WHERE conversa_id = c.id;
   -- O pedido sobre os dados dito antes, na mesma conversa, vale: quem pediu para apagar pode ter deixado o contato só para ser

@@ -2,6 +2,10 @@
 -- mordomo, vira contato e avisa o Jean com o endereço; o pedido sobre os dados avisa, também no limite e antes do contato; o telefone que
 -- vem depois junta; o mesmo e-mail duas vezes é um contato e um aviso; nada sai por WhatsApp.
 BEGIN;
+CREATE FUNCTION pg_temp.ficha(p_email text) RETURNS jsonb LANGUAGE sql AS $f$
+  SELECT ml.site_avx_ficha(jsonb_build_object('versao', 1, 'evento_id', gen_random_uuid(), 'tipo', 'formulario.enviado', 'ocorrido_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'pessoa', jsonb_build_object('nome', 'Bia Inventada', 'email', p_email), 'consentimento', '{"base_legal": "pedido_do_titular", "texto_versao": "2026-12-v13"}'::jsonb), 500, NULL);
+$f$;
 DO $t$
 DECLARE r jsonb; av jsonb; l jsonb; cv uuid; cv2 uuid; k ml.contatos; k2 ml.contatos; m text; n int; n_msg int; i int := 0; v text; ev uuid;
   h text; ctx jsonb; mail text; tel text;
@@ -86,6 +90,32 @@ BEGIN
   -- Quem tem telefone e o mesmo e-mail não junta com quem digitou só o e-mail.
   ASSERT (SELECT count(*) FROM ml.contatos WHERE email = mail) = 2, 'juntou pelo e-mail digitado';
 
+  -- 5b. Quem já era contato só com o e-mail (a ficha, a importação do sql/124, outra conversa que saiu, a ficha do CRM que ficou) e outra
+  -- pessoa digita esse e-mail no chat e depois o próprio telefone: o contato e o CRM ficam com o dono, e só a conversa vai com o telefone.
+  FOREACH v IN ARRAY ARRAY['ficha', 'importado', 'crm', 'ficha_depois'] LOOP
+    i := i + 1; mail := v || '.dona@exemplo.com'; tel := '5548934' || '308' || '06' || i; h := encode(sha256(convert_to('end308-' || v, 'UTF8')), 'hex');
+    IF v = 'ficha' THEN PERFORM pg_temp.ficha(mail);
+    ELSIF v = 'importado' THEN
+      PERFORM ml.api_receber_evento_da_marca('avx', jsonb_build_object('versao', 1, 'evento_id', gen_random_uuid(), 'tipo', 'contato.importacao', 'ocorrido_em', '2026-10-01T10:00:00Z',
+        'pessoa', jsonb_build_object('nome', 'Vera Inventada', 'email', mail)), 500, NULL);
+      ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE email = mail AND guardar_ate IS NOT NULL), 'não importou';
+    ELSIF v = 'crm' THEN
+      INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal, criada_em) VALUES (ml.marca_do_email(mail), 'Vera Inventada', 'pessoa', 'site', 'teste', 'teste', now() - interval '1 year');
+    END IF;
+    PERFORM ml.api_trabalhar_eventos();
+    r := ml.chat_site_mensagem(NULL, 'maria', 'oi, ' || mail, NULL, h); cv := (r->>'conversa')::uuid;
+    ASSERT ml.chat_site_contato(cv, NULL, mail, NULL, h, '2026-12-v13')->>'resultado' = 'ok', v || ', o e-mail';
+    PERFORM ml.api_trabalhar_eventos();
+    IF v = 'ficha_depois' THEN PERFORM pg_temp.ficha(mail); PERFORM ml.api_trabalhar_eventos(); END IF;
+    SELECT x.* INTO k FROM ml.contatos x WHERE x.email = mail; n := (SELECT count(*) FROM ml.relacoes WHERE pessoa_id = k.pessoa_id);
+    ASSERT ml.chat_site_contato(cv, tel, NULL, encode(sha256(convert_to(tel, 'UTF8')), 'hex'), encode(sha256(convert_to('c' || v, 'UTF8')), 'hex'), '2026-12-v13')->>'resultado' = 'ok', v || ', o telefone';
+    PERFORM ml.api_trabalhar_eventos();
+    SELECT x.* INTO k2 FROM ml.contatos x JOIN ml.chat_site_conversas c ON c.contato_id = x.id WHERE c.id = cv;
+    ASSERT k2.numero = tel AND k2.id <> k.id AND k2.pessoa_id <> k.pessoa_id, v || ', a conversa não foi com o telefone';
+    ASSERT (SELECT x.pessoa_id = k.pessoa_id AND x.email = mail AND x.numero IS NULL FROM ml.contatos x WHERE x.id = k.id), v || ', o contato da dona sumiu ou mudou';
+    ASSERT n > 0 AND (SELECT count(*) FROM ml.relacoes WHERE pessoa_id = k.pessoa_id) = n AND EXISTS (SELECT 1 FROM ml.pessoas WHERE id = k.pessoa_id AND numero_hmac = k.numero_hmac), v || ', o CRM da dona mudou de mãos';
+  END LOOP;
+
   -- 6. O e-mail inválido não entra, nem no texto da pessoa vira contato.
   h := encode(sha256('end308-6'::bytea), 'hex'); r := ml.chat_site_mensagem(NULL, 'maria', 'meu e-mail é fulano@exemplo', NULL, h); cv := (r->>'conversa')::uuid;
   ASSERT r->'contato' = 'null'::jsonb, 'virou contato: ' || r::text;
@@ -95,8 +125,8 @@ BEGIN
 
   -- 7. A ficha do site (o 95) só com o e-mail segue o mesmo caminho; a RXSync não muda.
   mail := 'ficha@exemplo.com';
-  PERFORM ml.site_avx_ficha(jsonb_build_object('versao', 1, 'evento_id', gen_random_uuid(), 'tipo', 'formulario.enviado', 'ocorrido_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
-    'pessoa', jsonb_build_object('nome', 'Bia Inventada', 'email', mail), 'consentimento', '{"base_legal": "pedido_do_titular", "texto_versao": "2026-12-v13"}'::jsonb), 500, NULL);
+  DELETE FROM ml.leads_novos;   -- os casos de cima passam de 10 na hora, e o próximo iria no resumo (trava 91)
+  PERFORM pg_temp.ficha(mail);
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT nome = 'Bia Inventada' AND numero IS NULL FROM ml.contatos WHERE email = mail), 'a ficha só com o e-mail se perdeu';
   ASSERT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.leads_para_avisar()) a WHERE (a->>'detalhe')::jsonb->>'email' = mail), 'o aviso da ficha';
