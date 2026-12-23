@@ -15,10 +15,11 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 - **Quem:** só quem já respondeu alguma vez (o robô não conta). Quem nunca respondeu, o "agora não", a AVX e as outras vendas ficam como estavam, e também
   quem já recebeu os textos aprovados do link ou da conta depois da última resposta (DEC-533).
 - **Quando:** o 1º como sempre (2 dias úteis; 3 na proposta); o 2º e o 3º no 6º e no 14º dia depois da última conversa, com 3 e 6 dias, no mínimo, depois
-  do anterior. Nunca em fim de semana, feriado ou dia parado. A janela, o limite de 10 por dia e a pausa da prospecção continuam.
+  do anterior. Nenhum dos três sai em fim de semana, feriado ou dia parado, nem o que ficou na fila; só a data que a pessoa ou o Jean escolheu e o que
+  ele soltou. A janela, o limite de 10 por dia e a pausa da prospecção continuam.
 - **O que diz:** não há texto pronto; a IA escreve pelo manual, com um assunto diferente em cada um, e o 3º avisa com leveza que não vai insistir.
-- **O que para:** a resposta, o não, o "agora não", o perdido, o teste que começou, o cliente, a conversa segurada ou pausada e a escalada aberta. Os que
-  esperam não avisam o Jean. Depois do 3º, é ela que fecha (DEC-602).
+- **O que para:** a resposta, o não, o "agora não", o perdido, o teste que começou, o cliente, a conversa segurada ou pausada, a escalada
+  aberta e a reunião por vir. O envio incerto conta como um dos 3, e nenhum outro sai por 6 dias. Os que esperam não avisam o Jean. Depois do 3º, é ela que fecha (DEC-602).
 - **Quem já estava aberto** entra a partir do próximo que já teria, sem antecipar nenhum; o lead que estava no fim volta em 05/01/2027.
 
 ## DEC-602 — A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir
