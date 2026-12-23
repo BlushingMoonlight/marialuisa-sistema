@@ -371,9 +371,11 @@ BEGIN
     t := regexp_replace(t, '\m(se|caso) (voces )?nao (apagarem|excluirem|deletarem|removerem|eliminarem)\M', 'apaguem', 'g');
   END IF;
   -- O sinal de correção, de adiamento, de condição, de outro canal, de suporte ou de recado de outra pessoa: nunca pausa sozinho.
-  v_sinal := regexp_replace(t, '\m(outr[oa]s?) (empresa|sistema|fornecedor|solucao|opcao|lugar|marca)\M', '', 'g')
+  v_sinal := regexp_replace(t, '\m(outr[oa]s?) (empresa|sistema|fornecedor|solucao|opcao|lugar|marca)\M|\m(nao|nunca|nem|parem? de) (mais )?(me )?(lig|cham|fal|mand|envi|escrev)(a|e|ue|uem|em|am|ar)\M', '', 'g')
     ~ ('\m(errad[oa]s?|errei|engan[a-z]*|sem querer|corrig[a-z]*|correc[a-z]*|corret[oa]|certo|nov[oa]s?|outr[oa]s?|antig[oa]s?|velh[oa]|anterior(es)?|atual(iz[a-z]*)?|refaz[a-z]*|troc[a-z]*|troqu[a-z]*|mudei|mudou|no lugar|em vez|ess[ea] aqui|est[ea] aqui|e ess[ea]|e est[ea]|ess[ea] (e|eh)|est[ea] (e|eh)|us(a|e|em) (o|a|ess[ea]|est[ea])|criar|recriar'
-    || '|(lig|cham|fal|mand|envi|escrev|us)(a|e|ue|uem|em|am|ar) (so |direto )?(n[ao]|com|pel[ao]|pr[ao]|para) ((o|a|meu|minha|noss[oa]) ){0,2}(clinica|recepcao|recepcionista|secretari[ao]|consultorio|escritorio|dr|dra|doutora?|e ?-?mail)|prefir[oa]'
+    || '|(lig|cham|fal|mand|envi|escrev|us)(a|e|ue|uem|em|am|ar) (so |direto )?((n[ao]|com|pel[ao]|pr[ao]|para) )?((o|a|meu|minha|noss[oa]|d[ao]) ){0,2}(clinica|recepcao|recepcionista|secretari[ao]|consultorio|escritorio|dr|dra|doutora?|e ?-?mail)|prefir[oa]'
+    || '|(lig(a|ue|uem)|cham(a|e|em)|fal(a|e|em)|mand(a|e|em)|escrev(a|am)) (so |direto )?(n[ao]|pel[ao]|por) (whats|whatsapp|zap|wpp|telefone|celular|fixo)'
+    || '|(o|a) d[ao] (clinica|recepcao|secretaria|consultorio|escritorio|empresa) (e|eh)|(e|eh) d[aeo] ((minha|meu) )?(mae|pai|marido|esposa|mulher|filh[oa]|irma|irmao|amig[oa]|vizinh[oa]|clinica|recepcao|secretaria|consultorio|empresa)'
     || '|nao consigo|botao|a tela|preenchi|testando'
     -- O erro, o "recebi" e o "coloquei" só quando são do uso do sistema: "recebi mensagem de vocês, apaguem meus dados" é o pedido.
     || '|(deu|dar|da|dando|dava|aparece[a-z]*|apareceu|mostra|mostrou) (um |o |uns )?erros?|(de|com) erro|erros? (ao|quando|na hora|n[ao] (tela|sistema|painel|site)|de digitacao|meu|[0-9]+)'
@@ -405,8 +407,10 @@ BEGIN
        OR s ~ (c_ini || '(parem?|para|parar) de (usar|utilizar) ' || c_numero || c_fim_usar)
        OR s ~ (' (nao (autorizo|autorizei|permito|concordo com|aceito)|revogo|proibo) (mais )?(o )?(uso|tratamento|compartilhamento|armazenamento) ' || c_dados || ' ') THEN v_claro := true; EXIT; END IF;
   END LOOP;
+  -- "Passaram meu contato pro instalador, removam": é de quem recebeu, não do cadastro.
+  IF t ~ ('\m(passaram|deram|mandaram|enviaram) (o )?meu (numero|telefone|celular|contato|whats|whatsapp|zap) (pro|pra|para) (?!(voces|a avx|a rxsync)\M)[^.!?\n]{0,40}[.,;!?\n\s]+(e |por favor )*(apaguem|excluam|deletem|removam)\M') THEN RETURN 'duvida'; END IF;
   -- "Vocês colocaram meu número numa lista, apaguem": o que apagar foi dito logo antes, na mesma mensagem.
-  v_claro := v_claro OR t ~ ('\m(colocaram|botaram|conseguiram|pegaram|acharam|arrumaram|arranjaram|compraram|passaram|deram|voces (ja |ainda )?tem) (o |os )?(meus? (numero|telefone|celular|contato|whats|whatsapp|zap|dados)|minhas informacoes)'
+  v_claro := v_claro OR t ~ ('\m(colocaram|botaram|conseguiram|pegaram|tiraram|acharam|arrumaram|arranjaram|compraram|passaram|deram|voces (ja |ainda )?tem) (o |os )?(meus? (numero|telefone|celular|contato|whats|whatsapp|zap|dados)|minhas informacoes)'
     || '(?![^.!?\n]{0,40}\m(agenda|painel|clinica|site|anuncio|contrato|orcamento|nota|ficha|grupo|ata|planilha|proposta))[^.!?\n]{0,40}[.,;!?\n\s]+(e |entao |por favor )*(apaguem|excluam|deletem|removam)( (ele|eles|isso|tudo|agora|ja|dai|de vez|imediatamente|por favor|obrigad[oa]))*\s*([.,;!\n]|$)');
   IF v_claro AND NOT v_sinal THEN RETURN 'claro'; END IF;
   IF v_claro THEN RETURN 'duvida'; END IF;
