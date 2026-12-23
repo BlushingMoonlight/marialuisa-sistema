@@ -18,16 +18,18 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   desses dias, no máximo 87 mensagens (todas as respostas do período). A `reler` só pode ter sobrado nas que não saíram, no máximo 25 dessas.
 - **A segurança:** o arquivo confere as funções antes e para com erro se alguma citar; o `DROP` é sem `CASCADE` e desiste em 5 segundos se a tabela estiver ocupada.
 
-## DEC-598 — Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX", e o modelo misto só a quem pergunta
+## DEC-598 — Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX"
 
-23/12/2026. Decisões do Jean. `manuais/negocio_avx.md`, seção "O tom", e `sql/338`; travas 64 e 76. Testes: `testes/banco/80` e `testes/n8n/tom.mjs`.
-**Muda em parte a DEC-259 e a DEC-453.**
+23/12/2026. Decisões do Jean. `manuais/negocio_avx.md`, seção "O tom", o "Montar o pedido" do 21 e `sql/338`; travas 64 e 76. Testes:
+`testes/banco/80`, `testes/n8n/tom.mjs` e `testes/n8n/concierge_avx.mjs`. **Muda em parte a DEC-259, a DEC-267 e a DEC-453.**
 
-- **O tom:** leve e cordial, como na RXSync. O manual pedia o registro formal em partes, e a espera curta do servidor saía formal em toda conversa da AVX.
-  Agora só o manual diz o tom, e a espera segue a pessoa: a formal vai a quem usou "senhor" ou "senhora", ou à missão com o tom formal (DEC-156), em
-  qualquer marca. Nenhuma frase nova: as duas listas são as de sempre.
+- **O tom:** leve e cordial, como na RXSync. O manual pedia o registro formal em partes, e o 21 pedia o "tom de concierge" na ficha do site, acima do manual.
+  Agora só a seção "O tom" do manual da AVX diz como ela fala.
+- **A espera curta do servidor** saía formal em toda conversa da AVX. Agora sai leve, e a formal vai só, na AVX, a quem trata a Maria por "senhor", "senhora"
+  ou "prezada" ("a senhora pode", "sim, senhora"). Falar de uma senhora ou do senhor Carlos não conta. Nas outras marcas nada muda: a leve de sempre.
+  Nenhuma frase nova: as duas listas são as de sempre.
 - **O app:** "um único App AVX" sai do que ela pode dizer e vira "app no celular, voz e toque no interruptor", como o conhecimento publicado pelo site já diz.
-- **O modelo misto,** fora do Sul, fica só no manual, para quem é de fora e pergunta. Nunca em texto público nem por iniciativa dela.
+- **Fora do Sul:** ela só explica como a AVX atende a quem é de fora e pergunta, nunca por iniciativa dela.
 
 ## DEC-597 — Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso
 

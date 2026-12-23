@@ -10,7 +10,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
-| DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX", e o modelo misto só a quem pergunta | sql/338; trava 64, 76 |
+| DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
@@ -315,7 +315,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516, DEC-576) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
-| DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
+| DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto (mudou em parte: DEC-598) | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545, DEC-555) | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |

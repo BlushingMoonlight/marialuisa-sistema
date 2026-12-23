@@ -8,7 +8,7 @@ DO $t$
 DECLARE
   formal bigint;
   r jsonb; d jsonb; m bigint; ma bigint; mj bigint; k bigint; ka bigint; kj bigint; msg bigint; msg2 bigint; fila bigint;
-  esc bigint; esc2 bigint; v_espera text;
+  esc bigint; esc2 bigint; v_espera text; v_leve text;
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -87,16 +87,18 @@ BEGIN
   ASSERT (r->>'detalhe')::jsonb->>'nome' = 'Arquitetura Inventada', 'a empresa pelo nome';
   v_espera := ml.espera_curta(ka);
   ASSERT v_espera <> '' AND v_espera !~ '^[A-Z]', 'a espera leve na AVX: ' || v_espera;
-  -- Quem usa "senhora" recebe a formal; a expressão "nossa senhora" não conta.
-  UPDATE ml.missoes SET tom = 'cordial, nada formal' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, repeat('b', 64), 'entrada', 'nossa senhora, que lindo', 'recebida');
-  ASSERT ml.espera_curta(ka) !~ '^[A-Z]', 'a expressão virou formal';
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, repeat('b', 64), 'entrada', 'A senhora pode me ajudar?', 'recebida') RETURNING id INTO formal;
-  ASSERT ml.espera_curta(ka) ~ '^[A-Z]', 'não acompanhou o "senhora"';
-  DELETE FROM ml.mensagens WHERE id = formal;
-  UPDATE ml.missoes SET tom = 'formal' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
-  ASSERT ml.espera_curta(ka) ~ '^[A-Z]', 'o tom formal da missão';
-  UPDATE ml.missoes SET tom = NULL WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = ka);
+  -- A formal só na AVX e só para quem trata a Maria por senhora, senhor ou prezada; falar de terceiro não conta. Fora da AVX, a leve de sempre.
+  FOR d IN SELECT x FROM jsonb_array_elements('[["uma senhora ligou aqui reclamando", false], ["atendo muitas senhoras e senhores idosos", false], ["falei com o senhor Carlos, do prédio", false],
+      ["nossa senhora, que lindo", false], ["a senhora do 302 já tem automação", false], ["meu senhor do céu", false], ["a senhora que limpa tem a chave", false],
+      ["a senhora pode me ajudar?", true], ["O senhor consegue me mandar?", true], ["sim, senhora", true], ["sim senhor", true], ["Sim, senhora.", true],
+      ["a senhora tem fotos?", true], ["Prezada, boa tarde", true], ["Boa tarde, prezados", true]]') x LOOP
+    FOREACH fila IN ARRAY ARRAY[ka, k] LOOP
+      INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) SELECT id, numero_hmac, 'entrada', d->>0, 'recebida' FROM ml.contatos WHERE id = fila RETURNING id INTO formal;
+      v_leve := ml.espera_curta(fila);
+      ASSERT v_leve <> '' AND (v_leve ~ '^[A-Z]') = ((d->>1)::boolean AND fila = ka), 'o tom da espera, ' || (CASE fila WHEN ka THEN 'AVX' ELSE 'RXSync' END) || ': ' || (d->>0) || ' -> ' || v_leve;
+      DELETE FROM ml.mensagens WHERE id = formal;
+    END LOOP;
+  END LOOP;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (ka, repeat('b', 64), 'saida', v_espera, 'enviada', now());
   ASSERT ml.espera_curta(ka) = '', 'a espera só uma vez no dia';
   ASSERT ml.espera_curta(k) !~ '^[A-Z]' AND ml.espera_curta(k) <> '', 'na RXSync, o tom do WhatsApp';
