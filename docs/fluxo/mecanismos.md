@@ -291,6 +291,20 @@ número e a IA parada, e a volta deles, passam na frente de tudo; os comuns saem
 reunião ou a correção que vence (o 09) entram na fila na mesma gravação que os marca como dados. Se algo parar no meio, nada fica marcado sem sair.
 O resumo que nenhum canal aceitou em 15 minutos sai de novo, até 3 vezes. A falha desses workflows avisa o Jean.
 
+**A mensagem que o 21 deixou no meio (DEC-583, trava 159):** quando a mensagem vai à IA, o 20 marca que ela espera. O 21 tira a marca na mesma gravação
+da resposta, ou quando a conversa para de propósito. De 10 em 10 minutos, o 05 olha a que espera há 15 minutos ou mais sem nada depois: a nova volta à IA,
+uma vez; a de mais de 24 horas vai ao aviso do Jean.
+
+```mermaid
+flowchart LR
+  A[A pessoa escreve] --> B[20: guarda e marca que espera]
+  B --> C[21: espera, IA, conferências]
+  C --> D[Grava a resposta e tira a marca]
+  C -. parou no meio .-> E{05: espera há 15 minutos?}
+  E -- até 24 horas --> C
+  E -- mais de 24 horas --> F[Aviso ao Jean]
+```
+
 **A última notícia é sempre a certa:** a volta encerra a queda que ainda não foi confirmada e sai sozinha, dizendo de quando a quando foi; a
 queda nova encerra a volta que não saiu. A queda já confirmada não muda a volta. Só a que está sendo mandada naquele instante a segura, por 2
 minutos no máximo. Vale também para as falhas (DEC-564): a que se resolveu sai do grupo que ainda tenta, e a volta diz desde quando foi e o que
