@@ -30,10 +30,11 @@ DECLARE t text := ml.simplificar(left(COALESCE(p_texto, ''), 6000));
 BEGIN
   t := regexp_replace(regexp_replace(t, '\m(q|qe)\M', 'que', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
   t := regexp_replace(regexp_replace(t, '\m(vcs|ces)\M', 'voces', 'g'), '\mkero\M', 'quero', 'g');
-  -- Os erros de digitação do apagar: "apagem", "apagen", "esclui", "deleten".
-  t := regexp_replace(regexp_replace(t, '\mapp?ag(em|en|uen|eum|uem)\M', 'apaguem', 'g'), '\mapp?ag(e|ui)\M', 'apague', 'g');
-  t := regexp_replace(t, '\m(esclu|exlu|escru|excru|ecslu|ecxlu|esqulu)(?=(a|am|an|i|ir|ao|em|id[oa]s?|sao)\M)', 'exclu', 'g');
-  t := regexp_replace(regexp_replace(t, '\mexclu(an|ao)\M', 'excluam', 'g'), '\m(delet|tir|retir|cancel|elimin|us|remov)en\M', '\1em', 'g');
+  -- Os erros de digitação do apagar: "apagem", "apagen", "esclui", "deleten". Depois do "não", ficam como estão: a leitura de hoje não muda,
+  -- e nenhuma dúvida do WhatsApp cai.
+  t := regexp_replace(regexp_replace(t, '(?<!\mnao )(?<!\mnao me )\mapp?ag(em|en|uen|eum|uem)\M', 'apaguem', 'g'), '(?<!\mnao )(?<!\mnao me )\mapp?ag(e|ui)\M', 'apague', 'g');
+  t := regexp_replace(t, '(?<!\mnao )(?<!\mnao me )\m(esclu|exlu|escru|excru|ecslu|ecxlu|esqulu)(?=(a|am|an|i|ir|ao|em|id[oa]s?|sao)\M)', 'exclu', 'g');
+  t := regexp_replace(regexp_replace(t, '(?<!\mnao )(?<!\mnao me )\mexclu(an|ao)\M', 'excluam', 'g'), '(?<!\mnao )(?<!\mnao me )\m(delet|tir|retir|cancel|elimin|us|remov)en\M', '\1em', 'g');
   -- "Como apago meus dados?" é o "como faço para apagar meus dados?".
   RETURN regexp_replace(t, '\mcomo (que )?(eu )?(apago|excluo|deleto|removo|retiro|tiro|elimino)(?= (de vez )?((o|os|a|as|todos os) )?(meus?|minhas?)\M)', 'como faco para apagar', 'g');
 END

@@ -41,7 +41,7 @@ BEGIN
     AND ml.chat_site_ler_pedido('não me liguem, posso apagar meus dados depois?') = 'parar' AND ml.chat_site_ler_pedido('dispenso o contato') = 'parar' AND ml.chat_site_ler_pedido('pare') = 'parar', 'o "não me chamem" mudou';
   ASSERT ml.chat_site_sem_o_que_nao_pede('') = '' AND ml.chat_site_ler_pedido('') = 'nada' AND NOT ml.chat_site_pede_sobre_os_dados(NULL), 'o vazio';
   -- No WhatsApp, nada que era dúvida cai, e a digitação errada e o "como apago" entram.
-  FOREACH f IN ARRAY c_revisao[1:10] || ARRAY['o que acontece se eu apagar meus dados?','não estou pedindo para apagar meus dados','consigo apagar meus dados?','como apago meus dados?','esclui meu cadastro'] LOOP
+  FOREACH f IN ARRAY c_revisao[1:10] || ARRAY['o que acontece se eu apagar meus dados?','não estou pedindo para apagar meus dados','consigo apagar meus dados?','como apago meus dados?','esclui meu cadastro','não me apagem da lista, só não me liguem hoje'] LOOP
     ASSERT ml.leitura_sobre_os_dados_no_whatsapp(f) <> 'nada' AND ml.leitura_sobre_os_dados_no_whatsapp(f, true) <> 'nada' OR f = 'não posso excluir meu cadastro?' OR f = 'esclui meu cadastro', 'o WhatsApp calou: ' || f;
   END LOOP;
   ASSERT ml.leitura_sobre_os_dados_no_whatsapp('não posso excluir meu cadastro?') = 'duvida' AND ml.leitura_sobre_os_dados_no_whatsapp('esclui meu cadastro') = 'duvida', 'o cadastro, no WhatsApp';
