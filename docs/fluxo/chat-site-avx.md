@@ -71,7 +71,7 @@ flowchart TD
   T -- não --> L
   T -- sim --> M{o modo}
   M -- maria --> N[06: Sonnet, com o manual da AVX, o conhecimento da AVX e o histórico lido do banco]
-  M -- mordomo --> O[06 com o papel mordomo: Haiku, teto de saída de 600 tokens, com o retrato da casa de demonstração e a lista fechada das ações]
+  M -- mordomo --> O[06 com o papel mordomo: Haiku, teto de saída de 600 tokens no Claude e de 8.000 na reserva da OpenAI, com o retrato da casa de demonstração e a lista fechada das ações]
   N --> P[a conferência de saída de sempre: preço, link, outra marca, o Jean, nome e data]
   O --> Q[o 98 tira toda ação fora da lista fechada]
   Q --> P
@@ -219,15 +219,17 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
 
 | O que ela disse | O contato | A resposta uma vez da ficha | O Jean |
 | --- | --- | --- | --- |
-| O pedido claro ("não me chamem", "me tirem da lista") | segurado | não sai | vê a marca quando pergunta e no resumo |
+| O pedido claro ("não me chamem", "me tirem da lista") | segurado | não sai | o aviso, uma vez, com o apelido e a frase (DEC-600) |
 | O pedido de não usar ou apagar os dados ("não usem meu número", "apaguem tudo sobre mim"; DEC-554) | segurado | não sai | o aviso de que é um pedido sobre os dados pessoais, com o apelido, a frase e o prazo de 15 dias; quem apaga é ele, pelo "esquecer alguém" |
+| A pergunta ou a negação sobre apagar, tirar ou não usar os dados ("vocês apagam meus dados depois?", "não pedi pra apagar meus dados?"; DEC-600) | livre, e a Maria segue respondendo | sai | o aviso, uma vez por conversa, com o apelido e a frase, e que não segurou |
+| Só a negação simples e completa ("não quero apagar meus dados") | livre | sai | nada |
 | A dúvida, ou o pedido junto com um convite ("não me mande mais mensagem, me ligue"), ou o convite depois do pedido | segurado | não sai | o aviso, com o apelido e a frase |
 | Só a hora ou outro meio ("não me ligue antes das 9h", "prefiro e-mail") | livre | não sai (é automática e pelo WhatsApp) | o aviso, com o apelido e a frase; ele chama ou pede o recado |
 | O WhatsApp no lugar da ligação | livre | sai | o aviso do lead, como sempre |
 
 - **O pedido sobre os dados pessoais (DEC-554):** vale igual com a Maria e com o mordomo, também no limite, e também dito antes do
-  contato, na mesma conversa. A pergunta ("vocês usam meus dados para quê?") e a ordem para a casa ("apaga os dados da câmera") não
-  contam. O primeiro sempre avisa, mesmo com o teto de avisos gasto. Sem contato nenhum, a conversa sai em 24 horas, como sempre.
+  contato, na mesma conversa. A pergunta sobre o uso ("vocês usam meus dados para quê?") e a ordem
+  para a casa ("apaga os dados da câmera") não contam. O primeiro sempre avisa, mesmo com o teto de avisos gasto. Sem contato nenhum, a conversa sai em 24 horas, como sempre.
 - **A segunda leitura, da IA:** na mesma resposta da fala, sem outra chamada, a IA diz o que a mensagem quer sobre ser
   chamada (nenhum, parar, preferencia, duvida). Ela só soma à regra: se achou o pedido que a regra não achou, segura e avisa
   o Jean; nunca solta. Sem a IA (o teto, a falha, o limite), vale a regra, que não depende dela.
@@ -270,7 +272,7 @@ que a mesma pessoa seja contato da RXSync ou da secretária.
 Jean.
 
 **Mensagens do Jean e avisos:** nenhuma mensagem nova, e um aviso novo (`chat_site_pedido`): a dúvida, a preferência e o pedido sobre os dados ditos
-no chat, com o apelido e a frase, até 3 por conversa (o primeiro pedido sobre os dados avisa sempre; o ambíguo da demonstração, até 2, à parte).
+no chat, com o apelido e a frase, até 3 por conversa (o primeiro pedido sobre os dados avisa sempre; o ambíguo da demonstração, até 2, e o que só cita os dados, 1, à parte).
 
 **A construção** (saiu, DEC-506, `sql/255` e `sql/269`): o vínculo e a limpeza no banco (`ml.chat_site_ligar`, que só o motor
 chama, e o gatilho que recusa outro caminho; a `ml.chat_site_limpar` nova), o motor gravando o vínculo e a marca de
@@ -297,8 +299,9 @@ está no `sql/121`) e o desenho no `docs/mapa/site.md`, seção "40: mini teste 
 Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia` ou `verba`), sem chamar a IA; a frase
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala da Maria
 segue o teto de saída de sempre; ao Claude vão só os últimos 10 turnos. O mordomo chama o 06 com o papel `mordomo` (a linha dele na
-tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens, que cabe a fala de uma ou duas
-frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468).
+tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens no Claude, que cabe a fala de uma ou duas
+frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468). Na
+reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio da OpenAI gasta o mesmo limite (DEC-600).
 
 ## 6. Os avisos ao Jean
 
@@ -306,7 +309,7 @@ frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite n
 | --- | --- | --- |
 | A pessoa deixa o contato | o lead novo de sempre (trava 91), com a entrada "chat do site" e a última frase dela, marcada como texto de terceiro | WhatsApp do Jean, pela Maria |
 | A pessoa deixa só o e-mail (DEC-561) | o mesmo lead novo, com o endereço, e que a Maria não escreve por e-mail | WhatsApp do Jean, pela Maria |
-| No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, algo que pode ser o pedido para não ser chamada, ou pediu para não usarem ou apagarem os dados dela (DEC-554) | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
+| No chat, depois do contato, ela disse a hora ou o meio em que quer ser chamada, algo que pode ser o pedido para não ser chamada, ou pediu para não usarem ou apagarem os dados dela, ou só falou disso (DEC-554, DEC-600) | o apelido e a frase dela (texto de terceiro), se a conversa ficou segurada e o que fazer; até 3 por conversa (DEC-506) | WhatsApp do Jean, pela Maria (o 93 e o 30) |
 | Conversa sem contato | nada (não enche o WhatsApp do Jean) | — |
 | O teto do dia do chat ou a parte do dia na verba | uma vez por dia, só o número | o registro técnico e o e-mail (técnico) |
 | O 98 falhou | a falha de sempre, só o tipo | o 01 e o registro técnico |

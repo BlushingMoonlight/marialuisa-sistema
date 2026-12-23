@@ -102,6 +102,8 @@ BEGIN
   ASSERT NOT (ml.chat_site_mensagem(cv, 'mordomo', 'me tira dessa cena', ctx, h) ? 'parar'), 'a casa segurou no limite';
   ASSERT ml.chat_site_mensagem(cv, 'mordomo', 'parem de ligar', ctx, h) ? 'parar', 'o pedido escapou no limite';
   ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k), 'o pedido não segurou';
+  av := ml.chat_site_avisos();  -- O "não me chamem" também avisa (DEC-600).
+  ASSERT jsonb_array_length(av) = 1 AND (av->0->>'detalhe')::jsonb->>'tipo' = 'parar', 'o pedido segurou calado: ' || av::text;
   -- Já segurada: o ambíguo não muda nada, e a dúvida clara ainda avisa.
   ASSERT ml.chat_site_anotar_na_demonstracao(cv, 'pare de insistir') IS NULL AND (SELECT pedido = 'parar' AND NOT avisar_pedido FROM ml.chat_site_conversas WHERE id = cv), 'o ambíguo mexeu na conversa segurada';
   ASSERT ml.chat_site_anotar_na_demonstracao(cv, 'não me mande mais mensagem, me ligue') = 'duvida', 'a dúvida';

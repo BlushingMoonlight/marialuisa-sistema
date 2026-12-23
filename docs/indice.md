@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (561)
+## Decisões (562)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |
@@ -46,11 +47,11 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
 | DEC-560 | O texto que ficou velho numa pausa espera o "pode" do Jean e sai com a data de hoje, sem rajada | sql/307; trava 30, 159; workflow 30 |
 | DEC-559 | Os outros alarmes também só contam como avisados depois de o envio ser confirmado, com o urgente na frente | sql/306; trava 167; workflow 01, 22, 30 |
-| DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa | sql/305; trava 59, 69, 147; workflow 20, 30 |
+| DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa (mudou em parte: DEC-600) | sql/305; trava 59, 69, 147; workflow 20, 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
 | DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
-| DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean | sql/301; trava 59, 147; workflow 30, 98 |
+| DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean (mudou em parte: DEC-600) | sql/301; trava 59, 147; workflow 30, 98 |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
 | DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada (mudou em parte: DEC-557) | sql/298; trava 104, 159; workflow 21 |
 | DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |
@@ -96,7 +97,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-509 | Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo | sql/258; trava 62; workflow 06, 20 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
-| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp (mudou em parte: DEC-548) | sql/255; sql/269; trava 147; workflow 98, 21 |
+| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp (mudou em parte: DEC-548, DEC-600) | sql/255; sql/269; trava 147; workflow 98, 21 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-503 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
@@ -131,7 +132,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-472 | A frente freada só pelo número fora volta sozinha quando o número fica 10 minutos no ar | sql/230; trava 61 |
 | DEC-470 | A resposta retida duas vezes, construída: o Jean dá a informação e a Maria responde do jeito dela (mudou em parte: DEC-517) | sql/227; trava 142 |
 | DEC-469 | A resposta que a Revisora reteve duas vezes vai ao Jean com as duas tentativas, e ele pode soltá-la (mudou em parte: DEC-470) | trava 64 |
-| DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta | sql/226; trava 63 |
+| DEC-468 | O mordomo do site da AVX ganha o papel dele: o Haiku e uma fala curta (mudou em parte: DEC-600) | sql/226; trava 63 |
 | DEC-467 | As prospecções antigas ganham a marca do negócio e o papel 4, com o ok do Jean | sql/225 |
 | DEC-466 | O 21 voltou a responder: o "''::jsonb" vazio no "Gravar a resposta" e as mensagens que ficaram para trás | — |
 | DEC-465 | A indicação de quem decide, pela ordem do Jean | sql/221; trava 55 |
