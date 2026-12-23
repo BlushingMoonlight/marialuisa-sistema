@@ -117,7 +117,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   // Os números pulados: os que ficaram sem uso e os reservados para um PR aberto. O que entrou sai desta lista.
   const reservadas = new Set([348, 349, 359, 360, 361, 362, 366, 388, 389, 413, 436, 471, 483, 486, 537,
     // 22/12/2026: a DEC-552 está reservada (o sql/299).
-    552]);
+    552,
+    // 23/12/2026: a 591 a 594 estão reservadas.
+    591, 592, 593, 594]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

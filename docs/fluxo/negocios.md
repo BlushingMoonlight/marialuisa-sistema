@@ -390,6 +390,8 @@ flowchart TD
 
 - **O que vai à IA:** o manual do papel (nos papéis 2 e 3, o do negócio e o de vendas), o arquivo da marca, a
   conversa e, da pessoa, só o primeiro nome, o tipo e o estado (trava 81). Nunca o arquivo de outra marca (trava 82).
+- **O fato que está nos dois (DEC-595):** vai uma vez só. Com o arquivo da marca no pedido, o trecho do manual marcado como
+  `semconhecimento` não vai; sem o arquivo (desligado, ou a secretária com quem chegou por indicação), ele vai.
 - **O nome e a data (DEC-290):** o nome com que ela chama a pessoa ("Oi, Ana!") tem de ser o do contato no banco, o de
   quem ele é no CRM ou uma palavra da conversa (o do Jean, o da Maria e o da marca também passam). A data, o dia e o dia
   da semana têm de estar na conversa (o que a pessoa escreveu e o que já saiu a ela), nos dois horários que o servidor
