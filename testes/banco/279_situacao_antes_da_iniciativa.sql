@@ -2,6 +2,7 @@
 -- A vez da retomada, o check-in e o retorno esperam a pergunta; o caso que a situação desmente para; o texto que afirma o
 -- que a RXSync não confirma não sai; desconhecida ou velha, nenhuma afirmação sai; a resposta e o recado não mudam.
 BEGIN;
+\ir textos_publicados.psql
 -- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
 CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
   SELECT (r - 'etapa') || CASE r->>'etapa'

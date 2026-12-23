@@ -1,6 +1,7 @@
 -- Teste: a falha que pode ter deixado alguém para trás tem uma linha por nó, com o alarme dela; e o texto aprovado que já está na fila
 -- não sai se alguém escreveu depois de ele entrar (sql/289; DEC-540; travas 125, 158, 163 e 165). Dados inventados.
 BEGIN;
+\ir textos_publicados.psql
 DO $t$
 DECLARE w text := '98 - API - Chat do site da AVX'; e text := 'NodeOperationError'; ia text := '98 - API - Chat do site da AVX (NodeOperationError) no nó Parar com alerta (IA)';
   ct text := '98 - API - Chat do site da AVX (NodeOperationError) no nó Parar com alerta (contato)'; x text;

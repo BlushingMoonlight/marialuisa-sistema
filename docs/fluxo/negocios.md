@@ -2265,6 +2265,9 @@ certo:* sem aviso em 5 minutos, o Resend mostra, no webhook, o código de cada e
 
 ### 3.30 Os textos aprovados para os leads quentes da RXSync (DEC-531)
 
+**De onde vem o texto (DEC-579):** do que a RXSync publicou, na versão que vale, palavra por palavra. O Jean aprova e muda no PR do
+repositório dela. O que já está na fila sai como entrou; sem o texto, nada sai. Vale também para as seções 3.32 e 3.33 e para a oferta direta.
+
 Com o `rxsync.textos_fixos` ligado, quatro momentos mandam o texto que o Jean aprovou, sem a IA. Desligado, tudo segue pelas
 seções 3.1, 3.2, 3.6 e 3.7. Trava 163.
 

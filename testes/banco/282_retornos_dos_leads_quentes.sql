@@ -4,6 +4,7 @@
 -- situação o desmente (sql/279) volta no máximo 2 vezes e depois espera o Jean, que manda também depois do 7º dia; e a prospecção
 -- pausada não manda. Dados inventados.
 BEGIN;
+\ir textos_publicados.psql
 -- A resposta da RXSync em código (DEC-578), pelo apelido de cada caso.
 CREATE FUNCTION pg_temp.em_codigo(r jsonb) RETURNS jsonb LANGUAGE sql AS $f$
   SELECT (r - 'etapa') || CASE r->>'etapa'
