@@ -21,8 +21,11 @@ e **muda em parte a DEC-536** (o alarme passa pela fila, em vez de sair na hora)
 - **O urgente na frente:** o número fora do ar, a IA parada e a volta dos dois nunca esperam atrás de outro aviso.
 - **Sem rajada:** os alarmes comuns saem um por minuto, também na volta depois de horas sem canal. As mensagens que não saíram se juntam no
   aviso seguinte enquanto um espera a confirmação.
-- **Na ordem:** a volta de um problema espera o aviso da queda. O "o número voltou" guarda, na hora da volta, quando ele caiu e o que só foi por
-  e-mail.
+- **A última notícia é sempre a certa:** quando a volta entra, a queda do mesmo problema que ainda não foi confirmada é encerrada, e sai um aviso
+  só, da volta, com as horas ("O meu número ficou fora das 14h02 às 14h31 de 22/12 e já voltou"). Vale também para a queda que acabou as
+  tentativas. A queda já confirmada não muda nada: a volta sai na hora, com o texto de sempre. E a queda nova encerra a volta que não saiu.
+- **A única espera:** se a queda está sendo mandada naquele instante, a volta espera ela acabar, no máximo 2 minutos, para não chegar trocada.
+- **O "o número voltou"** guarda, na hora da volta, o que só foi por e-mail; se uma queda nova o encerra, isso fica para o seguinte.
 - **O dia do Merge:** o alarme que já estava aberto não avisa de novo; a volta dele, sim.
 - **O que fica de fora:** se o 30 parar antes de falar com o banco (o começo dele, menos de um segundo), o alarme que outro workflow já marcou
   ainda se perde. O que não é alarme (o lead novo, a pergunta, o resumo) segue direto.

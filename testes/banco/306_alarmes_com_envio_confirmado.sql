@@ -1,5 +1,5 @@
 -- Dados inventados. Teste: os outros alarmes, as mensagens que não saíram e as perguntas antigas só contam como avisados com o envio
--- confirmado, sem rajada e com o urgente na frente (DEC-559, trava 167); sql/306.
+-- confirmado, sem rajada, com o urgente na frente e a última notícia sempre certa (DEC-559, trava 167); sql/306.
 BEGIN;
 CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text, OUT mi bigint) LANGUAGE sql AS $f$ SELECT evento, detalhe, missao_id FROM ml.avisos_da_rodada(now() + p_em) $f$;
 CREATE FUNCTION pg_temp.limpa() RETURNS void LANGUAGE sql AS $f$ DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.alarmes_guardados; DELETE FROM ml.envios_a_avisar; DELETE FROM ml.comandos; UPDATE ml.estado_geral SET numero_no_ar = true WHERE id $f$;
@@ -42,13 +42,37 @@ BEGIN
   ASSERT (pg_temp.pega('2 minutes 20 seconds')).ev = 'falha', 'a falha ficou atrás dos comuns'; ASSERT (pg_temp.pega('2 minutes 40 seconds')).ev IS NULL, 'dois comuns no mesmo minuto';
   ASSERT (pg_temp.pega('3 minutes 1 second')).ev = 'agenda_sem_ler', 'o comum seguinte não saiu';
 
-  -- 3. A volta não chega antes da queda, e leva quando ele caiu e o que só foi por e-mail.
-  PERFORM pg_temp.limpa(); UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; PERFORM pg_temp.sai('numero_caiu', ''); PERFORM pg_temp.sai('ia_reserva', '');
-  p := pg_temp.pega('20 seconds'); PERFORM ml.falhas_devolver(p.det, now() + interval '20 seconds');
-  UPDATE ml.estado_geral SET numero_no_ar = true WHERE id; PERFORM pg_temp.sai('numero_voltou', '');
-  q := pg_temp.pega('30 seconds'); ASSERT q.ev = 'ia_reserva', 'a volta passou na frente da queda: ' || COALESCE(q.ev, 'nada'); PERFORM ml.falhas_avisadas(q.det);
-  q := pg_temp.pega('80 seconds'); ASSERT q.ev = 'numero_caiu'; PERFORM ml.falhas_avisadas(q.det); q := pg_temp.pega('80 seconds');
-  r := substring(q.det FROM 8)::jsonb->1->'v'; ASSERT q.ev = 'numero_voltou' AND r->>'caiu' LIKE 'hoje às __h__' AND r->'guardados' = '[{"evento": "ia_reserva", "n": 1}]'::jsonb, 'a volta: ' || q.det;
+  -- 3. A última notícia é sempre a certa. A volta encerra a queda não confirmada e sai logo, um aviso só, com as horas: a queda que virou só
+  -- e-mail (os dois casos do revisor, o número e a IA), a que espera 30 minutos, a que ninguém pegou e a que acabou as tentativas.
+  FOREACH ev IN ARRAY ARRAY['numero', 'ia'] LOOP FOR m IN 1..4 LOOP
+    PERFORM pg_temp.limpa(); PERFORM pg_temp.sai(CASE ev WHEN 'numero' THEN 'numero_caiu' ELSE 'ia_parada' END, '');
+    IF m > 1 THEN p := pg_temp.pega('20 seconds'); PERFORM ml.rota_com_fila(p.ev, p.det); IF m = 3 THEN UPDATE ml.falhas_a_avisar SET tentativas = 20; ELSIF m = 4 THEN UPDATE ml.falhas_a_avisar SET tentativas = 48; END IF;
+      PERFORM ml.falhas_devolver(p.det, now() - interval '10 minutes'); END IF;
+    ASSERT m <> 2 OR (SELECT x.so_email FROM ml.falhas_a_avisar x), 'o caso do revisor não é o só e-mail';
+    ASSERT m <> 4 OR (SELECT x.sem_aviso_em IS NOT NULL FROM ml.falhas_a_avisar x), 'o teto';
+    UPDATE ml.alarmes SET aberto_em = now() - interval '29 minutes'; UPDATE ml.falhas_a_avisar SET criado_em = now() - interval '29 minutes';
+    PERFORM pg_temp.sai(CASE ev WHEN 'numero' THEN 'numero_voltou' ELSE 'ia_destravou' END, ''); q := pg_temp.pega('20 seconds');
+    ASSERT q.ev IN ('numero_voltou', 'ia_destravou') AND substring(q.det FROM 8)::jsonb->1->'v'->>'fora' = ml.periodo_fora(now() - interval '29 minutes', now()), ev || ' ' || m || ', a volta esperou ou não se explicou: ' || COALESCE(q.det, 'nada');
+    ASSERT ml.rota_com_fila(q.ev, q.det) = c_dois; PERFORM ml.falhas_avisadas(q.det); ASSERT (pg_temp.pega('3 days')).ev IS NULL, ev || ' ' || m || ', a queda chegou depois da volta';
+  END LOOP; END LOOP;
+  -- A queda confirmada: a volta sai na hora, como sempre, sem as horas dela.
+  PERFORM pg_temp.limpa(); PERFORM pg_temp.sai('ia_parada', ''); p := pg_temp.pega('20 seconds'); PERFORM ml.falhas_avisadas(p.det); PERFORM pg_temp.sai('ia_destravou', '');
+  q := pg_temp.pega('40 seconds'); ASSERT q.ev = 'ia_destravou' AND q.det NOT LIKE '%"fora"%', 'a volta da que ele já sabia: ' || COALESCE(q.det, 'nada');
+  -- A queda nova encerra a volta que não saiu: a última notícia é a queda. E a volta seguinte conta a última queda.
+  PERFORM ml.falhas_devolver(q.det, now() + interval '40 seconds'); PERFORM pg_temp.sai('ia_parada', ''); q := pg_temp.pega('60 seconds'); ASSERT q.ev = 'ia_parada', 'a queda nova: ' || COALESCE(q.ev, 'nada');
+  PERFORM ml.falhas_avisadas(q.det); ASSERT (pg_temp.pega('3 days')).ev IS NULL, 'a volta velha chegou com a IA parada';
+  -- A queda sendo mandada agora: a volta espera ela acabar, no máximo 2 minutos, e a execução da queda que ainda não mandou não manda mais.
+  PERFORM pg_temp.limpa(); PERFORM pg_temp.sai('ia_parada', ''); p := pg_temp.pega('20 seconds'); PERFORM pg_temp.sai('ia_destravou', '');
+  ASSERT (pg_temp.pega('2 minutes')).ev IS NULL, 'a volta cruzou com a queda'; ASSERT (pg_temp.pega('2 minutes 20 seconds')).ev = 'ia_destravou', 'a volta ficou presa na queda que caiu no meio';
+  PERFORM pg_temp.limpa(); PERFORM pg_temp.sai('ia_parada', ''); p := pg_temp.pega('20 seconds'); PERFORM pg_temp.sai('ia_destravou', '');
+  ASSERT NOT pg_temp.sai(p.ev, p.det), 'a queda encerrada saiu'; ASSERT (pg_temp.pega('20 seconds')).ev = 'ia_destravou', 'a volta esperou à toa';
+  PERFORM pg_temp.limpa(); PERFORM pg_temp.sai('ia_parada', ''); p := pg_temp.pega('20 seconds'); PERFORM ml.rota_com_fila(p.ev, p.det); PERFORM pg_temp.sai('ia_destravou', ''); PERFORM ml.falhas_devolver(p.det, now() + interval '1 minute');
+  ASSERT (pg_temp.pega('1 minute')).ev = 'ia_destravou', 'a queda que falhou segurou a volta'; ASSERT NOT EXISTS (SELECT 1 FROM ml.registro_tecnico WHERE evento = 'falha_sem_aviso'), 'a encerrada contou como perdida';
+  -- O que só foi por e-mail com o número fora vai na volta; se uma queda nova a encerra, fica para a seguinte.
+  PERFORM pg_temp.limpa(); UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; PERFORM pg_temp.sai('numero_caiu', ''); PERFORM pg_temp.sai('ia_reserva', ''); UPDATE ml.estado_geral SET numero_no_ar = true WHERE id; PERFORM pg_temp.sai('numero_voltou', '');
+  UPDATE ml.estado_geral SET numero_no_ar = false WHERE id; PERFORM pg_temp.sai('numero_caiu', ''); UPDATE ml.estado_geral SET numero_no_ar = true WHERE id; PERFORM pg_temp.sai('numero_voltou', '');
+  q := pg_temp.pega('20 seconds'); r := substring(q.det FROM 8)::jsonb->1->'v'; ASSERT q.ev = 'numero_voltou' AND r->'guardados' = '[{"evento": "ia_reserva", "n": 1}]'::jsonb AND r ? 'fora', 'a volta: ' || q.det;
+  ASSERT ml.periodo_fora('2026-12-21 23:10-03', '2026-12-22 07:05-03') = 'das 23h10 de 21/12 às 07h05 de 22/12' AND ml.periodo_fora('2026-12-22 14:02-03', '2026-12-22 14:31-03') = 'das 14h02 às 14h31 de 22/12', 'as horas';
 
   -- 4. Horas sem canal nenhum: nada se perde, e na volta os comuns saem um por minuto.
   PERFORM pg_temp.limpa();

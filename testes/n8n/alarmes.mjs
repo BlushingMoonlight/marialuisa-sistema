@@ -87,6 +87,13 @@ caso('o 01 e o 30: o alarme que veio da fila diz o mesmo que o direto (DEC-559)'
   // A volta do número vai no aviso: na hora de sair, o banco já a marcou.
   const volta = { caiu: 'hoje às 10h05', guardados: [{ evento: 'ia_parada', n: 1 }] };
   assert.equal(aviso('numero_voltou', J({ d: '', v: volta })), aviso('numero_voltou', '', { volta }));
+  // A volta do que ele ainda não soube se explica sozinha; a de sempre não muda, e o texto fora do formato não entra.
+  const f = 'das 14h02 às 14h31 de 22/12', com = (ev, d = '', v = { fora: f }) => aviso(ev, J({ d, v }));
+  assert.equal(com('numero_voltou', '', { ...volta, fora: f }), 'O meu número ficou fora das 14h02 às 14h31 de 22/12 e já voltou. O que estava esperando sai agora, com as travas de sempre. Enquanto eu estava fora, te mandei por e-mail, a IA parou.');
+  assert.match(com('ia_destravou'), /^A IA ficou parada das 14h02 às 14h31 de 22\/12 e já voltou\. /); assert.match(com('ia_voltou'), /^As conversas ficaram na OpenAI das .* e já voltaram ao Claude\.$/);
+  assert.match(com('teto_voltou', 'teto_do_dia'), /^O teto de verba do dia segurou a IA das .* e já não segura\. Volto/); assert.match(com('agenda_voltou'), /^Fiquei sem ler a sua agenda das .* e já voltei a ler\. Os/);
+  assert.match(com('acao_voltou', 'backup'), / ficou falhando das .* e já voltou a rodar bem\.$/); assert.equal(com('ia_destravou', '', { fora: 'x' }), aviso('ia_destravou'));
+  assert.match(com('ia_destravou', '', { fora: 'das 23h10 de 21/12 às 07h05 de 22/12' }), /das 23h10 de 21\/12 às 07h05 de 22\/12/);
   assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /SELECT evento, detalhe, missao_id FROM/); assert.match(no(w01, 'Avisar o Jean (falhas juntas)').parameters.workflowInputs.value.missao_id, /\$json\.missao_id/);
   for (const w of ['01 - Sistema - Falhas', '30 - Avisos - Avisar o Jean']) assert.doesNotMatch(JSON.stringify(ler(w)), /falhas_para_avisar/);
 });

@@ -6,7 +6,8 @@
 -- O que é: a ml.falhas_a_avisar (sql/289 e sql/297) recebe também os alarmes da ml.alarme_do_aviso e o aviso das perguntas antigas
 --   (perguntas_ao_jean, DEC-557). O 30 põe na fila em vez de mandar, e o 01 os entrega em até 20 segundos, com a confirmação, as
 --   novas tentativas e o e-mail sem repetição do sql/297. O número e a IA parada passam na frente; os comuns saem um por minuto.
--- Funções recriadas a partir da última versão: rota_do_aviso e vigiar_e_por_na_fila (297). Sai a ml.falhas_da_rodada (297), que vira a ml.avisos_da_rodada.
+--   A notícia nova de um problema encerra a de antes que ainda não foi confirmada, para a última que chega ser sempre a certa.
+-- Funções recriadas a partir da última versão: rota_do_aviso, falhas_devolver e vigiar_e_por_na_fila (297). Sai a ml.falhas_da_rodada (297), que vira a ml.avisos_da_rodada.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -21,8 +22,10 @@ COMMENT ON TABLE  ml.falhas_a_avisar IS 'A fila dos avisos do sistema ao Jean: a
 COMMENT ON COLUMN ml.falhas_a_avisar.evento IS 'O evento do 30: falha, falha_continua e falha_voltou, um dos alarmes da ml.alarme_do_aviso, ou conferir_resposta (as perguntas antigas).';
 COMMENT ON COLUMN ml.falhas_a_avisar.detalhe IS 'O detalhe do aviso, como o 30 o recebe; nas perguntas antigas, só a quantidade depois de dito.';
 COMMENT ON COLUMN ml.falhas_a_avisar.missao_id IS 'A missão do aviso, quando tem.';
-COMMENT ON COLUMN ml.falhas_a_avisar.chave IS 'O problema do alarme (o da ml.alarmes, ou o evento): o segundo do mesmo problema espera o primeiro. Vazio nas falhas.';
-COMMENT ON COLUMN ml.falhas_a_avisar.volta IS 'No "o número voltou", quando caiu e o que só foi por e-mail, lido na hora em que ele voltou.';
+ALTER TABLE ml.falhas_a_avisar ADD COLUMN IF NOT EXISTS substituida_em timestamptz;
+COMMENT ON COLUMN ml.falhas_a_avisar.substituida_em IS 'Quando a notícia seguinte do mesmo problema a encerrou antes de ser confirmada (a volta encerra a queda, e a queda nova, a volta); não sai mais.';
+COMMENT ON COLUMN ml.falhas_a_avisar.chave IS 'O problema do alarme (o da ml.alarmes, ou o evento). Vazio nas falhas.';
+COMMENT ON COLUMN ml.falhas_a_avisar.volta IS 'No "o número voltou", quando caiu e o que só foi por e-mail, lido na hora em que ele voltou; na volta do que o Jean ainda não soube, de quando a quando durou (fora).';
 
 CREATE OR REPLACE FUNCTION ml.alarme_urgente(p_evento text)
 RETURNS boolean
@@ -46,6 +49,9 @@ BEGIN
   IF ml.lote_do_aviso(p_detalhe) IS NOT NULL OR (p_evento IN ('falha', 'falha_continua', 'falha_voltou') AND p_detalhe LIKE 'juntas [%') OR (p_evento = 'falha' AND p_detalhe LIKE '% e o banco não respondeu)%') THEN
     v_lote := ml.lote_do_aviso(p_detalhe);
     SELECT bool_or(x.so_email), bool_or(x.guardada) INTO v_so_email, v_guardada FROM ml.falhas_a_avisar x WHERE x.lote = v_lote;
+    -- A notícia seguinte do mesmo problema já a encerrou: não sai (DEC-559).
+    UPDATE ml.falhas_a_avisar SET pego_em = NULL WHERE lote = v_lote AND substituida_em IS NOT NULL;
+    IF FOUND THEN RETURN c_registro; END IF;
     -- O WhatsApp de uma tentativa anterior pode ter saído: agora, só o e-mail, que não repete (DEC-550).
     IF v_so_email THEN RETURN '{"canal": "email", "nos_dois": false, "so_registro": false}'; END IF;
     -- As perguntas antigas não são alarme: vão pelo WhatsApp, com o e-mail só de reserva, como sempre.
@@ -115,6 +121,18 @@ BEGIN
 END
 $fn$;
 
+CREATE OR REPLACE FUNCTION ml.periodo_fora(p_de timestamptz, p_ate timestamptz)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- Sempre com o dia: o aviso pode chegar depois da meia-noite.
+  SELECT 'das ' || to_char(d, 'HH24"h"MI') || CASE WHEN d::date <> a::date THEN to_char(d, '" de "DD/MM') ELSE '' END || ' às ' || to_char(a, 'HH24"h"MI" de "DD/MM')
+  FROM (SELECT p_de AT TIME ZONE 'America/Sao_Paulo' AS d, p_ate AT TIME ZONE 'America/Sao_Paulo' AS a) x;
+$fn$;
+COMMENT ON FUNCTION ml.periodo_fora(timestamptz, timestamptz) IS 'De quando a quando o problema durou, para a volta que se explica sozinha (DEC-559): "das 14h02 às 14h31 de 22/12".';
+REVOKE ALL ON FUNCTION ml.periodo_fora(timestamptz, timestamptz) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.rota_com_fila(p_evento text, p_detalhe text, p_missao bigint DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -123,11 +141,23 @@ AS $fn$
 DECLARE
   v_volta jsonb := ml.alarmes_da_volta(p_evento); a jsonb := ml.alarme_do_aviso(p_evento, left(p_detalhe, 300));
   v_velhas boolean := p_evento = 'conferir_resposta' AND COALESCE(p_detalhe, '') LIKE 'perguntas_ao_jean %';
+  v_aberto timestamptz := (SELECT x.aberto_em FROM ml.alarmes x WHERE x.chave = a->>'chave' AND x.voltou_em IS NULL);
   r jsonb := ml.rota_do_aviso(p_evento, left(p_detalhe, 300), p_missao);
 BEGIN
   -- O que já veio da fila, o que não vai ao Jean, o que não é alarme e a falha (que a ml.rota_do_aviso já põe na fila) seguem a rota.
   IF p_detalhe LIKE 'juntas [%' OR (r->>'so_registro')::boolean OR p_evento IN ('falha', 'falha_continua', 'falha_voltou') OR (a IS NULL AND NOT v_velhas)
      OR ml.aviso_para_o_resumo(p_evento, p_missao, p_detalhe) OR NOT ml.aviso_vai_agora(p_evento, p_missao) THEN RETURN r; END IF;
+  IF a->>'fase' IN ('abre', 'fecha') THEN
+    -- A volta do que o Jean ainda não soube (a queda sem confirmação, também a que acabou as tentativas) diz de quando a quando foi.
+    IF a->>'fase' = 'fecha' AND EXISTS (SELECT 1 FROM ml.falhas_a_avisar x WHERE x.chave = a->>'chave' AND x.criado_em >= v_aberto AND x.dito_em IS NULL) THEN
+      v_volta := COALESCE(v_volta, '{}') || jsonb_build_object('fora', ml.periodo_fora(v_aberto, now()));
+    END IF;
+    -- A notícia nova encerra a de antes que não foi confirmada: a volta, a queda; e a queda nova, a volta. O que a volta encerrada ia
+    -- contar (o que só foi por e-mail) fica para a próxima.
+    UPDATE ml.alarmes_guardados g SET dito_em = NULL FROM ml.falhas_a_avisar x
+    WHERE x.chave = a->>'chave' AND x.evento = 'numero_voltou' AND x.dito_em IS NULL AND x.sem_aviso_em IS NULL AND g.dito_em = x.criado_em;
+    UPDATE ml.falhas_a_avisar x SET substituida_em = now(), sem_aviso_em = now() WHERE x.chave = a->>'chave' AND x.dito_em IS NULL AND x.sem_aviso_em IS NULL;
+  END IF;
   -- O resto sai pelo 01, em até 20 segundos, e só conta como dito com o envio confirmado (DEC-559).
   INSERT INTO ml.falhas_a_avisar (evento, detalhe, missao_id, chave, volta, guardada)
   VALUES (p_evento, left(COALESCE(p_detalhe, ''), 8000), p_missao, COALESCE(a->>'chave', p_evento), v_volta, r->>'canal' <> 'whatsapp');
@@ -160,13 +190,15 @@ BEGIN
   UPDATE ml.falhas_a_avisar x SET detalhe = split_part(x.detalhe, '.', 1)
   WHERE x.evento = 'conferir_resposta' AND COALESCE(x.dito_em, x.sem_aviso_em) IS NOT NULL AND x.detalhe LIKE '%.%';
   -- Os alarmes, cada um no seu aviso, sem esperar sequência (DEC-559). O urgente (o número e a IA parada) passa na frente de tudo. Os comuns,
-  -- um por minuto, para a volta dos canais não virar uma rajada. O segundo do mesmo problema espera o primeiro, para não chegar trocado.
+  -- um por minuto, para a volta dos canais não virar uma rajada. Só um
+  -- aviso por problema espera na fila (a ml.rota_com_fila encerra o de antes); se o de antes está sendo mandado agora, espera ele acabar,
+  -- 2 minutos no máximo, para não chegar trocado.
   v_folga := NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar y WHERE y.evento <> ALL (c_falhas) AND NOT ml.alarme_urgente(y.evento)
                            AND GREATEST(y.pego_em, y.dito_em) > p_agora - interval '1 minute');
   SELECT x.id, x.lote, x.evento INTO v_id, v_lote, v_evento FROM ml.falhas_a_avisar x
   WHERE x.evento <> ALL (c_falhas) AND x.dito_em IS NULL AND x.sem_aviso_em IS NULL AND x.pego_em IS NULL AND (x.lote IS NULL OR x.tentar_de <= p_agora)
     AND (ml.alarme_urgente(x.evento) OR v_folga)
-    AND NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar y WHERE y.chave = x.chave AND y.id < x.id AND y.dito_em IS NULL AND y.sem_aviso_em IS NULL AND NOT y.so_email)
+    AND NOT EXISTS (SELECT 1 FROM ml.falhas_a_avisar y WHERE y.chave = x.chave AND y.id < x.id AND y.pego_em > p_agora - interval '2 minutes')
   ORDER BY ml.alarme_urgente(x.evento) DESC, COALESCE(x.tentar_de, x.criado_em), x.id LIMIT 1;
   IF v_id IS NOT NULL THEN
     v_lote := COALESCE(v_lote, gen_random_uuid());
@@ -213,6 +245,21 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.avisos_da_rodada(timestamptz) IS 'Workflow 01, de 20 em 20 segundos (DEC-540, DEC-550, DEC-559, trava 167): um aviso por vez, primeiro o número e a IA parada, depois os outros alarmes (um por minuto) e as falhas em sequência; não marca como dito (ml.falhas_avisadas). O sem resposta há 10 minutos volta só por e-mail.';
 REVOKE ALL ON FUNCTION ml.avisos_da_rodada(timestamptz) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.falhas_devolver(p_detalhe text, p_agora timestamptz DEFAULT now())
+RETURNS integer
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v_lote uuid := ml.lote_do_aviso(p_detalhe); v_saiu boolean; n integer;
+BEGIN
+  -- O encerrado pela notícia seguinte não volta (DEC-559); só solta a vez.
+  UPDATE ml.falhas_a_avisar SET pego_em = NULL WHERE lote = v_lote AND substituida_em IS NOT NULL;
+  SELECT count(*), bool_or(x.mandando_em IS NOT NULL) INTO n, v_saiu FROM ml.falhas_a_avisar x WHERE x.lote = v_lote AND x.pego_em IS NOT NULL AND x.dito_em IS NULL;
+  IF n > 0 THEN PERFORM ml.falhas_soltar_lote(v_lote, v_saiu, p_agora); END IF;
+  RETURN n;
+END
+$fn$;
 
 CREATE OR REPLACE FUNCTION ml.vigiar_e_por_na_fila()
 RETURNS TABLE (evento text, detalhe text)
