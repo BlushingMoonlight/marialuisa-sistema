@@ -246,6 +246,7 @@ WhatsApp vai junto do "o número voltou", que diz quando ele caiu e o que tocou 
 | O teto do chat do site da AVX | `chat_site_teto` | 98 | uma vez por dia; o aviso já diz que volta amanhã |
 | Uma mensagem que não saiu, ou pode não ter saído | `falha_no_envio`, `envio_incerto` | 22 | uma vez; as que param em sequência (2 minutos sem outra, no máximo 10) vão num aviso só, com a quantidade |
 | Alguém que pode ter ficado sem resposta | `audio_sem_arquivo`, `mensagem_sem_numero` | 20 | uma vez cada |
+| As fotos da agenda ou um arquivo que chegou | `arquivos_recebidos` | 01 | na hora, um por leva, com quantas e de que tipo (DEC-596, seção 3.36) |
 | A falha que pode ter perdido um lead ou deixado alguém sem resposta | `falha`, sempre, mesmo com outro alarme do workflow aberto | 01 | `falha_voltou` |
 | A falha técnica que não se resolveu sozinha em 6 horas | `falha_continua` | 01 | `falha_voltou` |
 | A falha do próprio 30 | direto do 01 | 01, sem o 30 | não tem |
@@ -1726,6 +1727,40 @@ flowchart TD
 - **Nunca pausa:** a mensagem, a conversa e o histórico ("desconsidere minha mensagem"), a correção do próprio número ("esse número não é meu,
   usa o outro"), os dados dos pacientes ou clientes de quem escreve, o cancelamento e, na RXSync, o uso do painel e a conta.
 - **Um erro na leitura** devolve o caminho de sempre e fica no registro técnico.
+
+### 3.36 A agenda de papel em foto (DEC-596)
+
+A clínica do teste da RXSync ainda marca no papel. Ela pede as fotos das páginas, a equipe lança no painel, e só depois a clínica conecta o
+WhatsApp. A foto traz nome de paciente.
+
+```mermaid
+flowchart TD
+  A["sai uma mensagem dela que pede as fotos das páginas"] --> B[("a marca: esperando a agenda em foto")]
+  B --> C["chega foto, PDF, documento ou vídeo"]
+  C --> D["a imagem não vai à IA nem ao banco, e a legenda também não; fica só 1 foto recebida"]
+  D --> E["45 segundos sem outra, ou 3 minutos: um aviso ao Jean, com quantas e de que tipo"]
+  D --> F["ela só confirma que recebeu e que a equipe lança"]
+  F --> G{"o texto diz que lançou, que está pronto ou que já pode conectar?"}
+  G -- "sim" --> H["não sai, e o Jean é avisado"]
+  G -- "não" --> I["sai"]
+  E --> J["o Jean lança no painel e diz: lancei a agenda do contato 37"]
+  J --> K["a marca fecha, e ela já pode dizer; a promessa de avisar continua aberta"]
+  K --> L["o recado dele à clínica fecha a promessa"]
+```
+
+- **As mensagens do Jean:** uma para confirmar ("lancei a agenda do contato 37", pelo "atualizar o CRM", no Projeto ou no WhatsApp) e uma para
+  avisar a clínica (o recado, com o "pode" de sempre). O recado que diz que está lançado, sozinho, faz as duas coisas.
+- **O que lê e grava:** `ml.agendas_em_foto` (a marca e quantas chegaram), `ml.arquivos_a_avisar` (a leva, que sai quando vira aviso) e
+  `ml.promessas`, com o tipo `agenda`. Nunca a imagem, o nome do arquivo nem a legenda.
+- **A foto que não é da agenda** (um print de erro) segue o mesmo caminho enquanto espera, diga a legenda o que disser: ela diz que recebeu e que
+  a equipe vê, e o Jean vê a foto na conversa.
+- **A resposta retida por isso** vai ao Jean na hora, e a clínica ouve a espera curta de sempre, uma por dia.
+- **O que confirma:** só dizer que a agenda foi lançada (a nota, o recado, ou a orientação dele numa escalada). "Pode conectar", sozinho, não
+  confirma, e soltar uma resposta retida também não.
+- **O pedido para sair e o pedido claro sobre os dados** escritos na legenda valem como sempre.
+- **Nas outras conversas,** a foto segue como antes. O PDF, o documento e o vídeo, que sumiam calados, agora avisam o Jean; na prospecção, só
+  os de quem já mostrou interesse. Ela não responde a eles.
+- **A promessa** ("assim que estiver tudo lá, eu te aviso") não vence antes de as fotos chegarem; daí, 1 dia útil.
 
 ### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
 

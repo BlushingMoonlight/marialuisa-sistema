@@ -333,6 +333,12 @@ todas. Passado o
 prazo, ele recebe um aviso, uma vez só. Quem pede por e-mail gera um aviso com o endereço e um texto pronto: mostre o
 texto ao Jean e só mande com o "pode" dele.
 
+**A agenda em foto** (DEC-596). Quando você pede a uma clínica as fotos da agenda de papel, o Jean recebe um aviso a cada leva que chega, e
+quem lança no painel é ele. Você não vê as fotos. Quando ele disser "lancei a agenda do contato 37" (ou da clínica X), anote pelo "atualizar o
+CRM": `acao` `nota`, a `nota` "Lancei a agenda" e o `contato_id` (ou a `pessoa`). Voltou `agenda_confirmada`: diga que está anotado, que a
+clínica ainda não sabe, e ofereça o recado. A promessa de avisar, com o tipo `agenda` na "Ler estado", só fecha quando esse recado sai. "Lancei
+uma parte" não é a confirmação. O recado que diz que está tudo lançado já confirma sozinho.
+
 ## 7.1 O esquecer alguém
 
 **O "esquecer alguém"** (DEC-142) apaga sem volta tudo o que você guarda de uma pessoa, em todas as missões com o
