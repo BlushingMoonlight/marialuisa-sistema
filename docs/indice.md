@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (540)
+## Decisões (541)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
 | DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
+| DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
 | DEC-569 | O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele | sql/315; trava 52, 53; workflow 60, 17 |
