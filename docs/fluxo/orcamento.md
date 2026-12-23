@@ -306,6 +306,9 @@ O que a construção decidiu nesta seção (DEC-083):
 - A mensagem que fica sem a resposta da IA (a IA que falhou, a missão pausada) é retomada pelo 05 de hora em hora,
   até 3 vezes, com a missão em andamento (DEC-145). A que a pausa pegou com a resposta no meio, e a do "libera" dado na
   pausa, também (DEC-551).
+- Com mais de 24 horas, contadas da mensagem da pessoa ou do "libera" do Jean, ela não responde sozinha, por nenhum caminho: o Jean recebe
+  um aviso só por retomada, com quantas conversas e quais, e decide. A pergunta com só uma automática da empresa depois também entra
+  nele. Se a pessoa escrever de novo, vale a mensagem nova (DEC-557).
 
 Os estados de cada contato: `a_contatar`, `contatado`, `respondeu`, `proposta_recebida`, `quer_fechar`,
 `precisa_do_jean`, `sem_resposta`, `saiu`, `nao_atende`.

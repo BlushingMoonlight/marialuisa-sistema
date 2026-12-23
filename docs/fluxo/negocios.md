@@ -1620,7 +1620,8 @@ flowchart TD
   retoma como sempre, e a conversa segurada continua segurada. Na missão da empresa, o "retomar" solta também
   (o resto do comando 12 continua recusado ali, DEC-242).
 - **O "libera" não se perde** (DEC-551): o dado antes ou durante a conversa segurada vira resposta ao soltar, uma vez; se só chegou
-  uma automática da empresa depois, o Jean é avisado.
+  uma automática da empresa depois, o Jean é avisado. A pergunta e o "libera" de mais de 24 horas também viram aviso, um só com todas
+  as que voltaram juntas, em vez de resposta (DEC-557).
 - **A pausa da missão** (o comando 12, aprovado) já segura a fila na hora; pelo WhatsApp do Jean (o 17), a pausa
   espera o "pode" dele (trava 29). Para segurar na hora, o caminho é a "Segurar a conversa".
 - **Mensagens do Jean:** segurar, 1 no Projeto; soltar, 2 (o "retomar" e a aprovação no app do Claude). A releitura
