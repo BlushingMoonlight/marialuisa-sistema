@@ -17,7 +17,9 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   chegava no 33, com tudo já resolvido.
 - **A mesma regra da DEC-559:** a volta encerra a falha (ou a que continua) ainda não confirmada, e sai um aviso só. A falha nova encerra a
   volta que não saiu.
-- **O que ela deixou para trás não se perde:** a volta diz desde quando foi e que um lead, uma mensagem ou uma resposta pode ter ficado para trás.
+- **O que ela deixou para trás não se perde:** a volta diz desde a primeira vez da falha e que um lead, uma mensagem ou uma resposta pode ter
+  ficado para trás. No aviso com muitos workflows, estes vêm primeiro e nunca são cortados, também na falha nova; só os outros param em 6.
+- **Na cadeia** (falha, volta que não saiu, falha de novo), o começo antigo passa adiante, e a volta seguinte o conta.
 - **No grupo:** só a que se resolveu sai do aviso; as outras seguem, com as mesmas tentativas e outra chave de e-mail, porque o texto mudou.
 - **Não muda:** a volta da falha já confirmada, com o texto de sempre.
 

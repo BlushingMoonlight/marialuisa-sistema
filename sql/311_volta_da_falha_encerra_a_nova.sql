@@ -92,11 +92,19 @@ BEGIN
     -- A última notícia é sempre a certa (DEC-564): a volta encerra a falha que ainda não foi confirmada, e leva desde quando e o que ela pode
     -- ter deixado para trás; a falha nova encerra a volta que não saiu.
     IF p_evento = 'falha_voltou' THEN
-      SELECT jsonb_build_object('de', min(x.criado_em), 'ate', now()) INTO v_volta FROM ml.falhas_a_avisar x
-      WHERE x.chave = a->>'chave' AND x.evento IN ('falha', 'falha_continua') AND x.dito_em IS NULL AND x.criado_em >= v_aberto HAVING count(*) > 0;
+      -- Desde a primeira vez da falha, e não de quando o aviso entrou na fila, ou desde o começo que ela herdou de uma volta encerrada.
+      SELECT jsonb_build_object('de', LEAST(min(x.criado_em), min((x.volta->>'de')::timestamptz), (SELECT f.primeira_em FROM ml.falhas f
+          WHERE f.resolvida_em > now() - interval '1 hour'
+            AND left(ml.chave_da_falha(f.workflow_nome || ' (' || f.tipo || ')' || CASE WHEN f.no <> '' THEN ' no nó ' || f.no ELSE '' END), 160) = a->>'chave'
+          ORDER BY f.resolvida_em DESC, f.id DESC LIMIT 1)), 'ate', now()) INTO v_volta FROM ml.falhas_a_avisar x
+      WHERE x.chave = a->>'chave' AND x.evento IN ('falha', 'falha_continua') AND x.criado_em >= v_aberto AND (x.dito_em IS NULL OR x.volta ? 'de') HAVING count(*) > 0;
+    ELSE
+      -- A volta que não chegou contava uma falha que ele não soube: o começo dela passa adiante, para a volta seguinte contar.
+      SELECT jsonb_build_object('de', min((x.volta->>'de')::timestamptz)) INTO v_volta FROM ml.falhas_a_avisar x
+      WHERE x.chave = a->>'chave' AND x.evento = 'falha_voltou' AND x.dito_em IS NULL AND x.substituida_em IS NULL AND x.volta ? 'de' HAVING count(*) > 0;
     END IF;
-    UPDATE ml.falhas_a_avisar x SET substituida_em = now(), sem_aviso_em = now()
-    WHERE x.chave = a->>'chave' AND x.dito_em IS NULL AND x.sem_aviso_em IS NULL AND (x.evento = 'falha_voltou') <> (p_evento = 'falha_voltou');
+    UPDATE ml.falhas_a_avisar x SET substituida_em = now(), sem_aviso_em = COALESCE(x.sem_aviso_em, now())
+    WHERE x.chave = a->>'chave' AND x.dito_em IS NULL AND x.substituida_em IS NULL AND (x.evento = 'falha_voltou') <> (p_evento = 'falha_voltou');
     INSERT INTO ml.falhas_a_avisar (evento, detalhe, fechou, chave, volta)
     VALUES (p_evento, left(COALESCE(p_detalhe, ''), 300), ml.como_fechou(p_evento, p_detalhe), a->>'chave', v_volta);
     DELETE FROM ml.falhas_a_avisar WHERE COALESCE(dito_em, sem_aviso_em) < now() - interval '30 days';
@@ -188,11 +196,11 @@ BEGIN
   por AS (SELECT w.nome, min(u.id) AS id, count(*) AS n, min(u.detalhe) AS um, max(u.vez) AS vez,
                  array_agg(DISTINCT ml.efeito_da_falha(u.detalhe)) FILTER (WHERE ml.efeito_da_falha(u.detalhe) IS NOT NULL) AS efeitos,
                  array_agg(DISTINCT COALESCE(u.fechou, '')) AS regras, min(u.de) AS de, max(u.ate) AS ate,
-                 array_agg(DISTINCT ml.efeito_da_falha(u.detalhe)) FILTER (WHERE u.de IS NOT NULL AND ml.efeito_da_falha(u.detalhe) IS NOT NULL) AS ficou
+                 array_agg(DISTINCT ml.efeito_da_falha(u.detalhe)) FILTER (WHERE u.ate IS NOT NULL AND ml.efeito_da_falha(u.detalhe) IS NOT NULL) AS ficou
           FROM uma u CROSS JOIN LATERAL (SELECT COALESCE(substring(u.detalhe FROM '^([0-9]{2} - [^()]+?(?: \([^()]+\))?) \([^()]+\)(?: [0-9]+ vezes)?(?:,? no nó .*)?$'), left(u.detalhe, 60)) AS nome) w
           GROUP BY w.nome)
   SELECT v_evento, 'juntas ' || (jsonb_build_array(v_lote || ':' || (max(p.vez) - 1) / 4) || jsonb_agg(jsonb_strip_nulls(jsonb_build_object('w', p.nome, 'n', p.n, 'e', p.efeitos, 'f', p.regras,
-           'v', CASE WHEN p.de IS NOT NULL THEN jsonb_build_object('fora', ml.periodo_fora(p.de, p.ate), 'ficou', p.ficou) END,
+           'v', CASE WHEN p.ate IS NOT NULL THEN jsonb_build_object('fora', ml.periodo_fora(p.de, p.ate), 'ficou', p.ficou) END,
            'd', CASE WHEN (SELECT count(*) FROM uma) = 1 THEN p.um END)) ORDER BY p.id))::text, NULL::bigint
   FROM por p;
 END
