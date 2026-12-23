@@ -361,11 +361,33 @@ Uma frase, no WhatsApp (o 17) ou no Projeto, vira o comando 60. Ele só anota, n
 | "pausa os retornos" / "volta os retornos" | Todos os retornos param ou voltam |
 | "a A e a B são a mesma empresa" | As duas pessoas na mesma empresa |
 | "anota que na X quem decide é o sócio" | A nota |
+| "combinei com a X, por e-mail, R$ 250 por unidade" (só no Projeto) | O preço combinado, sem mandar mensagem (DEC-567) |
 
 - **Qual pessoa:** o comando acha a pessoa pelo nome. Se acha nenhuma, ou mais de uma, não grava: ela pergunta qual e
   lista as que achou. Nunca cria uma pessoa pelo que o Jean contou.
 - **Mensagens do Jean:** 1, quando a pessoa é uma só; 2, quando ela precisa perguntar qual.
 - **Mandar algo à pessoa** continua sendo o recado de hoje, com o "pode" (DEC-061, DEC-097).
+
+### O preço combinado fora do WhatsApp (DEC-567)
+
+```mermaid
+flowchart TD
+  J["O Jean combina um preço por e-mail ou telefone"] --> P["O Projeto mostra os campos e pede o sim"]
+  P --> C["O 60, com a aprovação do Jean a cada uso"]
+  C --> G["ml.precos_aprovados: o texto montado pelo servidor; nenhuma mensagem sai"]
+  G --> Q{"A pessoa pergunta quanto fica"}
+  Q -->|"o preço vale"| R["Ela responde a condição combinada"]
+  Q -->|"passou da validade"| E["Ela diz que vê com a equipe, e o Jean é chamado"]
+  Q -->|"não está no combinado"| T["A regra de sempre: a tabela ou a equipe"]
+```
+
+- **Entra:** o contato, o valor, por mês ou por unidade, o que inclui, a duração, as condições e a validade. **Sai:** o texto montado,
+  para o Jean conferir. **Grava:** `ml.precos_aprovados`, a linha do tempo e o registro do comando (quem e quando). **Mensagens do Jean:** 2
+  (o pedido e o sim).
+- **A mesma clínica** (a `ml.contatos_da_clinica`, do `sql/316`): com a certeza "sim", os outros números herdam o preço, também os que
+  chegarem depois. Na dúvida, não herdam: o Projeto mostra quais são e grava para cada número que o Jean confirmar.
+- **Corrigir** é gravar de novo o mesmo plano; **retirar** deixa a linha guardada, com a data. O de um recado sai pelo número dele.
+- **A conferência** (trava 42) aceita o combinado e barra outro valor, e também a tabela do mesmo plano quando o combinado não está ao lado.
 
 ### O Jean pergunta: o resumo
 
@@ -399,8 +421,8 @@ Calculada na leitura, sem pontos:
 - **As notas** (`ml.notas_pessoa`): até 5 por pessoa, curtas (até 120 letras), da IA ou do Jean, sobre como falar com
   ela ("quem decide é o sócio"). Nunca dado sensível (saúde, religião, política, vida pessoal): o banco recusa as
   palavras dessa lista. A nota da IA é texto de terceiro e nunca vira instrução (trava 23).
-- **A nota não vai à IA que responde à pessoa.** O preço que o Jean aprovou para ela vale pelo recado, em
-  `ml.precos_aprovados` (DEC-523, trava 42; o [`negocios.md`](negocios.md), seção 3.17).
+- **A nota não vai à IA que responde à pessoa.** O preço que o Jean aprovou para ela vale pelo recado ou pelo
+  `preco_combinado` do comando 60, em `ml.precos_aprovados` (DEC-523, DEC-567, trava 42; o [`negocios.md`](negocios.md), seção 3.17).
 - **O fornecedor:** a relação de fornecedor guarda, na linha do tempo, o que ele cotou em cada missão (o preço, o prazo,
   o frete), tirado do registro do preço (DEC-175). A próxima missão de orçamento vê quem respondeu bem.
 
