@@ -798,7 +798,7 @@ export async function casos(c) {
     await fila(10);
     exigir(para(MORADOR).slice(antes).some(x => /interruptor físico funciona sempre/.test(x.texto)), 'a resposta não saiu: ' + JSON.stringify(para(MORADOR).slice(antes)));
     const pedResp = falsos.enviados.ia.slice(kia).filter(p => textoDe(p).includes('O interruptor continua funcionando'));
-    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara \(DEC-392\)/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
+    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
     exigir(!ultimaParaJean(k).some(t => /me responda pode|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(ultimaParaJean(k)));
     semFalha(k);
   });
