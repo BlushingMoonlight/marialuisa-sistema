@@ -52,11 +52,11 @@ BEGIN
   ASSERT ml.crm_carga_comecar('procurada')->>'motivo' = 'chave_desligada', 'a procurada sem a chave dela';
   ASSERT ml.crm_carga_comecar('veio') = '{"ok": true, "quem": "veio", "pessoas": 1, "fatos": 3}'::jsonb, 'a carga';
   ASSERT (ml.crm_carga_comecar('veio')->>'fatos')::int = 0, 'repetiu os fatos';
-  r := ml.crm_a_enviar(20)->'envios'; c := r->0->'corpo';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT (c->'dados'->>'carga')::boolean AND left(c->>'ocorrido_em', 10) = to_char((now() - interval '20 days') AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'o registro da carga: ' || c::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000325', 'retrato', pg_temp.retrato('LEAD-000325', 1)));
   FOR n IN 1..3 LOOP
-    r := ml.crm_a_enviar(20)->'envios'; c := r->0->'corpo';
+    r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
     ASSERT (c->'dados'->>'carga')::boolean AND c->'dados'->>'o_que' = (ARRAY['respondeu', 'escreveu', 'respondeu'])[n] AND c::text !~ 'segredo', 'o fato ' || n || ': ' || c::text;
     ASSERT (c->'dados' ? 'proxima') = (n = 3), 'a próxima ação só no último';
     PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato('LEAD-000325', 1 + n)));
@@ -66,7 +66,7 @@ BEGIN
   -- 4. As procuradas, com a chave delas: a que não tinha entrado, e a recusada volta.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.crm_procurados';
   ASSERT (ml.crm_carga_comecar('procurada')->>'pessoas')::int = 2, 'a carga das procuradas';
-  FOR c IN SELECT e FROM jsonb_array_elements(ml.crm_a_enviar(20)->'envios') e LOOP PERFORM ml.crm_resultado(c->>'id', 403, '{"erro": "procurados_desligado"}'); END LOOP;
+  FOR c IN SELECT e FROM jsonb_array_elements(ml.crm_a_enviar(20, '55999' || '99990000')->'envios') e LOOP PERFORM ml.crm_resultado(c->>'id', 403, '{"erro": "procurados_desligado"}'); END LOOP;
   ASSERT (SELECT count(*) FROM ml.crm_pessoas WHERE estado = 'recusada') = 2, 'a recusada';
   ASSERT (ml.crm_carga_comecar('procurada')->>'fatos')::int = 3, 'os fatos de novo';
   ASSERT (ml.crm_andamento()->'pessoas'->>'procurada a_registrar')::int = 2, 'a recusada não voltou: ' || ml.crm_andamento()::text;

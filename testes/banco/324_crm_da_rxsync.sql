@@ -20,7 +20,7 @@ CREATE FUNCTION pg_temp.rodada() RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE v jsonb; x jsonb; v_lead text;
 BEGIN
   PERFORM pg_temp.agora();
-  v := ml.crm_a_enviar(50)->'envios';
+  v := ml.crm_a_enviar(50, '55999' || '99990000')->'envios';
   FOR x IN SELECT e FROM jsonb_array_elements(v) e LOOP
     v_lead := COALESCE(x->'corpo'->>'lead', 'LEAD-' || lpad(substr(x->>'id', 2), 6, '0'));
     PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('recebido', true, 'lead', v_lead, 'retrato', pg_temp.retrato(v_lead,
@@ -41,7 +41,7 @@ BEGIN
   k := pg_temp.contato('site', 'site', 'CHAT-324'); fria := pg_temp.contato('fria', 'pesquisa', NULL, mi);
   PERFORM pg_temp.ela(k, 'Oi!'); PERFORM pg_temp.pessoa(k, 'oi, quero saber do teste'); PERFORM pg_temp.ela(fria, 'Oi, tudo bem?');
   ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas) AND NOT EXISTS (SELECT 1 FROM ml.crm_fila), 'desligado, entrou';
-  ASSERT ml.crm_a_enviar(20) = '{"envios": [], "alerta": null}'::jsonb AND NOT ml.crm_segura(k), 'desligado, agiu';
+  ASSERT ml.crm_a_enviar(20, '55999' || '99990000') = '{"envios": [], "alerta": null}'::jsonb AND NOT ml.crm_segura(k), 'desligado, agiu';
   -- A segunda sozinha não liga nada; sem o rxsync.saida, a primeira também não: o "pare" não chegaria lá.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.crm_procurados';
   ASSERT NOT ml.crm_ligado('procurada') AND NOT ml.crm_ligado('veio'), 'a segunda ligou sozinha';
@@ -71,30 +71,30 @@ BEGIN
   END LOOP;
 
   -- 4. O registro: só ele leva o nome e o telefone; o reenvio leva o mesmo id e o mesmo corpo.
-  r := ml.crm_a_enviar(20);
+  r := ml.crm_a_enviar(20, '55999' || '99990000');
   ASSERT jsonb_array_length(r->'envios') = 1, 'só o registro: ' || r::text;
   c := r->'envios'->0->'corpo'; v := r->'envios'->0->>'id'; e := (c->>'evento_id')::uuid;
   ASSERT (SELECT array_agg(q ORDER BY q) FROM jsonb_object_keys(c) q) = ARRAY['dados', 'evento_id', 'ocorrido_em', 'pessoa', 'tipo', 'versao'], 'os campos: ' || c::text;
   ASSERT (SELECT array_agg(q ORDER BY q) FROM jsonb_object_keys(c->'pessoa') q) = ARRAY['cidade', 'clinica', 'especialidade', 'nome', 'telefone'], 'pessoa';
   ASSERT (SELECT array_agg(q ORDER BY q) FROM jsonb_object_keys(c->'dados') q) = ARRAY['base_legal', 'carga', 'junto_de', 'origem', 'origem_detalhe', 'ref_externa'], 'dados';
   ASSERT c->'dados'->>'origem' = 'site' AND c->'dados'->>'base_legal' = 'pedido_do_titular' AND c->'dados'->>'ref_externa' = 'CHAT-324' AND c->'pessoa'->>'nome' = 'Pessoa site', 'o registro: ' || c::text;
-  ASSERT jsonb_array_length(ml.crm_a_enviar(20)->'envios') = 0, 'não esperou a vez';
+  ASSERT jsonb_array_length(ml.crm_a_enviar(20, '55999' || '99990000')->'envios') = 0, 'não esperou a vez';
   ASSERT ml.crm_resultado(v, 503, '{"erro": "desligado"}') = 'reenvia' AND ml.crm_resultado(v, 401, '{"erro": "chave"}') = 'reenvia' AND ml.crm_resultado(v, 0, NULL) = 'reenvia', 'a espera';
   UPDATE ml.contatos SET nome = 'Outro Nome' WHERE id = k;
   PERFORM pg_temp.agora();
-  ASSERT ml.crm_a_enviar(20)->'envios'->0->'corpo' = c, 'o reenvio mudou o corpo';
+  ASSERT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo' = c, 'o reenvio mudou o corpo';
   ASSERT ml.crm_resultado(v, 202, jsonb_build_object('lead', 'LEAD-000123', 'retrato', pg_temp.retrato('LEAD-000123', 1))) = 'entregue', 'o 202';
   ASSERT (SELECT estado = 'registrada' AND lead = 'LEAD-000123' AND versao = 1 AND corpo IS NULL FROM ml.crm_pessoas), 'o nome e o telefone ficaram';
 
   -- 5. O fato: espera os 5 minutos do robô, vai em ordem, só com códigos.
   PERFORM pg_temp.ela(k, 'O link é https://rxsync.com.br/contratar.html');
   PERFORM pg_temp.agora();
-  r := ml.crm_a_enviar(20)->'envios';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->'dados'->>'o_que' = 'respondeu' AND r->0->'corpo'->'dados'->>'quem' = 'pessoa' AND r->0->'corpo'->>'lead' = 'LEAD-000123', 'a ordem: ' || r::text;
   ASSERT NOT r->0->'corpo'->'dados' ? 'proxima', 'a próxima ação foi num fato que não é o último';
   ASSERT ml.crm_resultado(r->0->>'id', 200, jsonb_build_object('duplicado', true, 'retrato', pg_temp.retrato('LEAD-000123', 2))) = 'entregue', 'o 200 do repetido';
   PERFORM pg_temp.agora();
-  r := ml.crm_a_enviar(20)->'envios'; c := r->0->'corpo';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT c->'dados'->>'o_que' = 'escreveu' AND c->'dados'->>'assunto' = 'link' AND (c->'dados'->>'versao_lida')::int = 2, 'o link: ' || c::text;
   ASSERT r::text !~ 'contratar|Pessoa|Outro|55009|preço', 'o texto, o nome ou o telefone foi no fato';
   ASSERT (SELECT bool_and(q IN ('quem', 'o_que', 'assunto', 'tentativa', 'tentativas_max', 'acao_feita', 'proxima', 'motivo', 'versao_lida', 'carga')) FROM jsonb_object_keys(c->'dados') q), 'campo fora do contrato';
@@ -112,7 +112,7 @@ BEGIN
   ASSERT ml.crm_guardar_retrato(pid, pg_temp.retrato('LEAD-000123', 9)) = 'velho' AND ml.crm_guardar_retrato(pid, pg_temp.retrato('LEAD-000999', 99)) = 'invalido', 'aceitou o velho';
   -- Com o Jean de dono, ela conta o que aconteceu e não toma a ação dele.
   PERFORM pg_temp.pessoa(k, 'obrigada'); PERFORM pg_temp.agora();
-  r := ml.crm_a_enviar(20)->'envios';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT NOT r->0->'corpo'->'dados' ? 'proxima', 'tomou a ação do Jean';
   -- O 400 é erro, não repete, e a fila anda; a falha vira um aviso só.
   ASSERT ml.crm_resultado(r->0->>'id', 400, '{"erro": "campo"}') = 'erro' AND (ml.crm_resultados('[]')->>'alerta') ~ '^O CRM da RXSync não está em dia: 1 recusado' AND ml.crm_alerta() IS NULL, 'o aviso';
@@ -126,11 +126,11 @@ BEGIN
 
   -- 6. O 404: registra de novo e repete uma vez; na segunda, erro.
   PERFORM pg_temp.ela(k, 'Posso ajudar?'); PERFORM pg_temp.agora();
-  r := ml.crm_a_enviar(20)->'envios'; v := r->0->>'id';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; v := r->0->>'id';
   ASSERT ml.crm_resultado(v, 404, '{"erro": "lead_desconhecido"}') = 'registrar', 'o 404';
   ASSERT (SELECT estado = 'a_registrar' AND lead IS NULL FROM ml.crm_pessoas WHERE id = pid), 'o 404';
   PERFORM pg_temp.rodada(); PERFORM pg_temp.agora();
-  c := ml.crm_a_enviar(20)->'envios'->0;
+  c := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0;
   ASSERT c->>'id' = v AND c->'corpo'->>'evento_id' <> r->0->'corpo'->>'evento_id', 'não repetiu com outro id';
   ASSERT ml.crm_resultado(v, 404, '{"erro": "lead_desconhecido"}') = 'erro', 'repetiu sem fim';
   DELETE FROM ml.crm_fila; UPDATE ml.crm_estado SET avisado_em = NULL;
@@ -138,24 +138,24 @@ BEGIN
   -- 7. Só um robô respondeu: o fato é outro.
   x := pg_temp.pessoa(k, 'No momento não podemos atender'); UPDATE ml.mensagens SET automatica = 'ausencia' WHERE id = x;
   PERFORM pg_temp.agora();
-  ASSERT (ml.crm_a_enviar(20)->'envios'->0->'corpo'->'dados'->>'o_que') = 'so_robo', 'o robô contou como resposta';
+  ASSERT (ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo'->'dados'->>'o_que') = 'so_robo', 'o robô contou como resposta';
   UPDATE ml.crm_fila SET corpo = NULL; PERFORM pg_temp.pessoa(k, 'oi, sou a dona');
   ASSERT NOT ml.crm_so_robo(x), 'a pessoa depois do robô';
   DELETE FROM ml.crm_fila;
 
   -- 8. O preço que o Jean combinou: ela é a fonte; retirado, vai o nulo.
   INSERT INTO ml.precos_aprovados (contato_id, valores, combinado, plano) VALUES (k, ARRAY[249.00], 'R$ 249 por mês, combinado pelo Jean (inventado)', 'essencial') RETURNING id INTO x;
-  PERFORM pg_temp.agora(); c := ml.crm_a_enviar(20)->'envios'->0;
+  PERFORM pg_temp.agora(); c := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0;
   ASSERT c->'corpo'->>'tipo' = 'crm.preco' AND (c->'corpo'->'dados'->>'valor')::numeric = 249 AND c->'corpo'->'dados'->>'plano' = 'essencial', 'o preço: ' || c::text;
   PERFORM ml.crm_resultado(c->>'id', 202, '{}');
   UPDATE ml.precos_aprovados SET retirado_em = now() WHERE id = x; PERFORM pg_temp.agora();
-  ASSERT ml.crm_a_enviar(20)->'envios'->0->'corpo'->'dados' = '{"valor": null}'::jsonb, 'o preço retirado';
+  ASSERT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo'->'dados' = '{"valor": null}'::jsonb, 'o preço retirado';
   DELETE FROM ml.crm_fila;
 
   -- 9. A segunda chave: quem ela procurou, com a base legal certa; desligada do lado de lá, espera a carga sem bater na porta.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.crm_procurados';
   PERFORM pg_temp.ela(fria, 'Mais uma'); PERFORM pg_temp.agora();
-  r := ml.crm_a_enviar(20)->'envios'; c := r->0->'corpo';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT c->'dados'->>'origem' = 'procurada' AND c->'dados'->>'base_legal' = 'legitimo_interesse' AND c->'dados'->>'origem_detalhe' = 'google', 'a procurada: ' || c::text;
   ASSERT ml.crm_resultado(r->0->>'id', 403, '{"erro": "procurados_desligado"}') = 'recusada', 'o 403';
   PERFORM pg_temp.ela(fria, 'E mais outra');
@@ -164,7 +164,7 @@ BEGIN
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.crm_procurados'; DELETE FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('fria');
   INSERT INTO ml.origens_do_contato (contato_id, marca, evento, consentimento, base_legal) VALUES (fria, 'rxsync', 'formulario.enviado', true, 'consentimento (teste)');
   PERFORM pg_temp.pessoa(fria, 'vi o site');
-  c := ml.crm_a_enviar(20)->'envios'->0->'corpo';
+  c := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo';
   ASSERT c->'dados'->>'origem' = 'demonstracao' AND c->'dados'->>'base_legal' = 'consentimento', 'quem veio depois: ' || c::text;
 
   -- 10. A mesma clínica (DEC-570): a segunda pessoa vai junto da primeira, e o código da clínica não une as duas.
@@ -186,7 +186,7 @@ BEGIN
   UPDATE ml.relacoes SET etapa = 'conversando', aberta = true, retornos_parados = false, retornos_feitos = 0, retorno_base_em = now(), fim = NULL WHERE id = rel;
   PERFORM ml.agendar_retorno(rel);
   fotos := (SELECT count(*) FROM ml.mensagens);
-  PERFORM pg_temp.rodada(); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20)->'envios'; c := r->0->'corpo'->'dados'->'proxima';
+  PERFORM pg_temp.rodada(); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo'->'dados'->'proxima';
   ASSERT c->>'dono' = 'maria' AND c->>'acao' IN ('retorno', 'voltar_a_falar') AND c->>'em' = to_char((SELECT retorno_em FROM ml.relacoes WHERE id = rel) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'a próxima: ' || r::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(r->0->'corpo'->>'lead', 5, c - 'em' || jsonb_build_object('acao_id', 70, 'acao_em', c->>'em'))));
   pid := (SELECT id FROM ml.crm_pessoas); v := (SELECT lead FROM ml.crm_pessoas);
@@ -195,21 +195,21 @@ BEGIN
   -- Vencida com a missão pausada: conta o motivo, uma vez, e nada é escrito.
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 7, jsonb_build_object('acao_id', 72, 'acao', 'ligar', 'acao_em', amanha - 1)));
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
-  r := ml.crm_a_enviar(20)->'envios';
+  r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT r->0->'corpo'->>'tipo' = 'crm.adiada' AND r->0->'corpo'->'dados' = '{"acao_id": 72, "motivo": "prospeccao_pausada"}'::jsonb, 'a adiada: ' || r::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, '{}'); PERFORM pg_temp.agora();
-  ASSERT jsonb_array_length(ml.crm_a_enviar(20)->'envios') = 0, 'adiou duas vezes';
+  ASSERT jsonb_array_length(ml.crm_a_enviar(20, '55999' || '99990000')->'envios') = 0, 'adiou duas vezes';
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
   ASSERT (SELECT count(*) FROM ml.mensagens) = fotos, 'nasceu mensagem';
   -- A mensagem que fez a ação leva o número dela, uma vez só.
-  PERFORM pg_temp.ela(k, 'Voltei!'); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20)->'envios';
+  PERFORM pg_temp.ela(k, 'Voltei!'); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT (r->0->'corpo'->'dados'->>'acao_feita')::int = 72, 'a ação feita: ' || r::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, '{}'); PERFORM pg_temp.ela(k, 'E mais isto'); PERFORM pg_temp.agora();
-  ASSERT NOT ml.crm_a_enviar(20)->'envios'->0->'corpo'->'dados' ? 'acao_feita', 'a mesma ação duas vezes';
+  ASSERT NOT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo'->'dados' ? 'acao_feita', 'a mesma ação duas vezes';
 
   -- 12. O que ela passa ao Jean volta a ser dela quando a conversa anda; o que ele pega, não.
   DELETE FROM ml.crm_fila; INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco');
-  PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20)->'envios';
+  PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT r->0->'corpo'->'dados'->>'o_que' = 'passou_ao_jean' AND r->0->'corpo'->'dados'->'proxima'->>'dono' = 'jean' AND NOT r->0->'corpo'->'dados' ? 'tentativa', 'passou ao Jean: ' || r::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 20, '{"dono": "jean", "acao_id": 80, "acao": "responder"}')));
   ASSERT NOT ml.crm_segura(k), 'o que ela passou segurou a conversa';
@@ -227,11 +227,11 @@ BEGIN
 
   -- 14. O registro sem resposta e o "esquecer": espera o código, com a chave desligada também, só para apagar lá.
   x := pg_temp.contato('voa', 'site'); PERFORM pg_temp.pessoa(x, 'oi');
-  r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50)->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa voa'); PERFORM ml.crm_resultado(r->0->>'id', 0, NULL);
+  r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50, '55999' || '99990000')->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa voa'); PERFORM ml.crm_resultado(r->0->>'id', 0, NULL);
   ASSERT (ml.esquecer_contato(x, false, false, NULL)->>'ok')::boolean, 'o esquecer';
   ASSERT (SELECT estado = 'a_sair' AND motivo_saida = 'esquecer' FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('voa')), 'perdeu quem podia ter chegado lá';
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.crm'; PERFORM pg_temp.agora();
-  c := ml.crm_a_enviar(50)->'envios';
+  c := ml.crm_a_enviar(50, '55999' || '99990000')->'envios';
   ASSERT jsonb_array_length(c) = 1 AND c->0->'corpo' = r->0->'corpo', 'não foi buscar o código: ' || c::text;
   ASSERT ml.crm_resultado(c->0->>'id', 200, '{"lead": "LEAD-000777", "duplicado": true}') = 'saiu', 'o código que chegou';
   ASSERT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'LEAD-000777' AND motivo = 'esquecer')
@@ -239,14 +239,21 @@ BEGIN
   -- O que a RXSync disse que não gravou (503) sai na hora.
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.crm';
   x := pg_temp.contato('naofoi', 'site'); PERFORM pg_temp.pessoa(x, 'oi');
-  PERFORM ml.crm_a_enviar(50); UPDATE ml.crm_pessoas SET ultimo_codigo = 503 WHERE contato_id = x; PERFORM ml.registrar_saida(pg_temp.h('naofoi'));
+  PERFORM ml.crm_a_enviar(50, '55999' || '99990000'); UPDATE ml.crm_pessoas SET ultimo_codigo = 503 WHERE contato_id = x; PERFORM ml.registrar_saida(pg_temp.h('naofoi'));
   ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('naofoi')), 'guardou o telefone sem precisar';
 
   -- 15. O 410: apaga e nunca mais manda, sem bloquear quem está conversando.
-  x := pg_temp.contato('gone', 'site'); PERFORM pg_temp.pessoa(x, 'oi'); r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50)->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa gone');
+  x := pg_temp.contato('gone', 'site'); PERFORM pg_temp.pessoa(x, 'oi'); r := (SELECT jsonb_agg(q) FROM jsonb_array_elements(ml.crm_a_enviar(50, '55999' || '99990000')->'envios') q WHERE q->'corpo'->'pessoa'->>'nome' = 'Pessoa gone');
   ASSERT ml.crm_resultado(r->0->>'id', 410, '{"erro": "saiu"}') = 'saiu', 'o 410'; PERFORM pg_temp.pessoa(x, 'oi de novo');
   ASSERT (SELECT estado = 'saiu' AND corpo IS NULL FROM ml.crm_pessoas WHERE contato_id = x) AND NOT EXISTS (SELECT 1 FROM ml.crm_fila f JOIN ml.crm_pessoas p ON p.id = f.pessoa_id WHERE p.contato_id = x)
      AND ml.crm_segura(x) AND NOT EXISTS (SELECT 1 FROM ml.bloqueios WHERE numero_hmac = pg_temp.h('gone')), 'depois do 410';
+
+  -- O número do Jean, com ou sem o 9, nunca vai; sem saber qual é, nenhum registro novo sai.
+  x := pg_temp.contato('jean', 'site'); UPDATE ml.contatos SET numero = '551199990000' WHERE id = x; PERFORM pg_temp.pessoa(x, 'testando');
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(ml.crm_a_enviar(50, NULL)->'envios') q WHERE q->>'id' LIKE 'p%'), 'saiu sem saber o número do Jean';
+  ASSERT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE contato_id = x), 'perdeu quem esperava';
+  ASSERT ml.crm_a_enviar(50, '+55 11 9 9999-0000')::text !~ 'Pessoa jean', 'o Jean foi à Central';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE contato_id = x), 'o Jean ficou na fila';
 
   -- 16. A queda longa vira um aviso só; a fila quebrada não derruba a mensagem.
   UPDATE ml.crm_estado SET avisado_em = NULL; x := pg_temp.contato('longa', 'site'); PERFORM pg_temp.pessoa(x, 'oi');

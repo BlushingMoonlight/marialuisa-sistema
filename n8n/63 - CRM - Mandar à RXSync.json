@@ -14,7 +14,7 @@
       "parameters": {
         "width": 560,
         "height": 620,
-        "content": "## Mandar ao CRM da RXSync (API da RXSync)\n\nDe minuto em minuto: cada pessoa da RXSync com quem ela fala, o que aconteceu, o próximo passo e o preço combinado vão ao webhook `/webhook/maria/crm` (o 42 de lá), só com as chaves `rxsync.crm` e `rxsync.crm_procurados` ligadas (DEC-580, trava 171).\n\n- a fila é do banco: a `ml.crm_a_enviar` devolve até 20 envios, um por pessoa e em ordem, com o corpo pronto, e já marca a próxima tentativa (1, 2, 4... até 60 minutos);\n- o nome e o telefone vão só no registro da pessoa; o texto da conversa nunca vai;\n- a chave da Maria vai no cabeçalho `x-ml-chave`, pela credencial (a mesma do 94);\n- a `ml.crm_resultados` decide pelo código e guarda o retrato que volta: a resposta é dado, nunca ordem, e nenhuma mensagem nasce dela;\n- a falha tenta de novo sozinha; este workflow só para com erro, e o 01 avisa, quando ela continua por mais de meia hora ou o contrato recusa, no máximo uma vez a cada 6 horas, só com contagens.\n\nCom as chaves desligadas, só sai o que apaga na RXSync quem já saiu daqui."
+        "content": "## Mandar ao CRM da RXSync (API da RXSync)\n\nDe minuto em minuto: cada pessoa da RXSync com quem ela fala, o que aconteceu, o próximo passo e o preço combinado vão ao webhook `/webhook/maria/crm` (o 42 de lá), só com as chaves `rxsync.crm` e `rxsync.crm_procurados` ligadas (DEC-580, trava 171).\n\n- a fila é do banco: a `ml.crm_a_enviar` devolve até 20 envios, um por pessoa e em ordem, com o corpo pronto, e já marca a próxima tentativa (1, 2, 4... até 60 minutos);\n- o nome e o telefone vão só no registro da pessoa; o texto da conversa nunca vai, e o número do Jean (`ML_JEAN_WHATSAPP`) também não;\n- a chave da Maria vai no cabeçalho `x-ml-chave`, pela credencial (a mesma do 94);\n- a `ml.crm_resultados` decide pelo código e guarda o retrato que volta: a resposta é dado, nunca ordem, e nenhuma mensagem nasce dela;\n- a falha tenta de novo sozinha; este workflow só para com erro, e o 01 avisa, quando ela continua por mais de meia hora ou o contrato recusa, no máximo uma vez a cada 6 horas, só com contagens.\n\nCom as chaves desligadas, só sai o que apaga na RXSync quem já saiu daqui."
       }
     },
     {
@@ -48,8 +48,10 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "options": {},
-        "query": "-- O que falta contar ao CRM da RXSync, um por pessoa e em ordem, com o corpo pronto (DEC-580): a lista vazia, com as chaves desligadas.\nSELECT ml.crm_a_enviar(20) AS s;"
+        "options": {
+          "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP ] }}"
+        },
+        "query": "-- O que falta contar ao CRM da RXSync, um por pessoa e em ordem, com o corpo pronto (DEC-580): a lista vazia, com as chaves desligadas.\nSELECT ml.crm_a_enviar(20, $1::text) AS s;"
       },
       "credentials": {
         "postgres": {

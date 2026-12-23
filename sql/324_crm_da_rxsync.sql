@@ -871,12 +871,12 @@ $fn$;
 COMMENT ON FUNCTION ml.crm_alerta() IS 'O que o 63 e o 64 avisam, só quando a falha continua (DEC-580, trava 171): o recusado, o que está preso há mais de meia hora, o código desconhecido, a versão diferente e a agenda que não responde; no máximo um aviso a cada 6 horas, só com contagens.';
 REVOKE ALL ON FUNCTION ml.crm_alerta() FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION ml.crm_a_enviar(p_limite integer)
+CREATE OR REPLACE FUNCTION ml.crm_a_enviar(p_limite integer, p_jean text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE v_lim integer := GREATEST(1, LEAST(COALESCE(p_limite, 20), 50)); v jsonb := '[]'; x record; c jsonb;
+DECLARE v_lim integer := GREATEST(1, LEAST(COALESCE(p_limite, 20), 50)); v jsonb := '[]'; x record; c jsonb; v_jean text := ml.normalizar_numero(p_jean);
 BEGIN
   -- A limpeza: o terminado há 6 meses, o registro que ninguém respondeu em 7 dias e a pessoa que deixou de entrar no CRM.
   DELETE FROM ml.crm_fila WHERE estado <> 'pendente' AND terminada_em < now() - interval '6 months';
@@ -891,8 +891,11 @@ BEGIN
              AND (p.corpo IS NOT NULL OR NOT EXISTS (SELECT 1 FROM ml.contatos_da_clinica(p.contato_id) c JOIN ml.contatos y ON y.id = c.contato_id
                     JOIN ml.crm_pessoas q ON q.numero_hmac = y.numero_hmac WHERE c.certeza = 'sim' AND q.id < p.id AND q.estado = 'a_registrar'))
            ORDER BY p.estado = 'a_sair' DESC, p.carga, p.id LIMIT v_lim FOR UPDATE SKIP LOCKED LOOP
-    -- Ficou de fora entre a fila e o envio (entrou na lista do não, virou teste nosso): não vai.
-    IF x.estado = 'a_registrar' AND ml.crm_quem(x.contato_id) IS NULL THEN DELETE FROM ml.crm_pessoas WHERE id = x.id; CONTINUE; END IF;
+    -- O número do Jean, com ou sem o 9, nunca vai (o banco não o conhece: vem do n8n). Sem ele para comparar, nenhum registro novo sai.
+    CONTINUE WHEN x.estado = 'a_registrar' AND v_jean IS NULL;
+    -- Ficou de fora entre a fila e o envio (entrou na lista do não, virou teste nosso), ou é o Jean testando: não vai.
+    IF x.estado = 'a_registrar' AND (ml.crm_quem(x.contato_id) IS NULL
+         OR (SELECT left(k.numero, 4) || right(k.numero, 8) FROM ml.contatos k WHERE k.id = x.contato_id) = left(v_jean, 4) || right(v_jean, 8)) THEN DELETE FROM ml.crm_pessoas WHERE id = x.id; CONTINUE; END IF;
     c := COALESCE(x.corpo, ml.crm_corpo_do_registro(x.id));
     CONTINUE WHEN c IS NULL;
     UPDATE ml.crm_pessoas SET corpo = c, tentativas = tentativas + 1, proxima_em = now() + LEAST(interval '1 minute' * power(2, LEAST(tentativas, 6)), interval '1 hour') WHERE id = x.id;
@@ -911,8 +914,8 @@ BEGIN
   RETURN jsonb_build_object('envios', v, 'alerta', CASE WHEN jsonb_array_length(v) = 0 THEN ml.crm_alerta() END);
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_a_enviar(integer) IS 'Workflow 63 (DEC-580, trava 171): os registros e os fatos da vez, um por pessoa, em ordem, com o corpo pronto e a próxima tentativa já marcada (1, 2, 4... até 60 minutos); limpa o que venceu. Com as chaves desligadas, só sai o que apaga alguém lá.';
-REVOKE ALL ON FUNCTION ml.crm_a_enviar(integer) FROM PUBLIC;
+COMMENT ON FUNCTION ml.crm_a_enviar(integer, text) IS 'Workflow 63 (DEC-580, trava 171): os registros e os fatos da vez, um por pessoa, em ordem, com o corpo pronto e a próxima tentativa já marcada (1, 2, 4... até 60 minutos); limpa o que venceu. Com as chaves desligadas, só sai o que apaga alguém lá.';
+REVOKE ALL ON FUNCTION ml.crm_a_enviar(integer, text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.crm_resultado(p_id text, p_codigo integer, p_corpo jsonb)
 RETURNS text
