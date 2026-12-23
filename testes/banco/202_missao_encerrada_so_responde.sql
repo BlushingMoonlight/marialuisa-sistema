@@ -70,7 +70,7 @@ BEGIN
   ASSERT (SELECT retorno_em > now() + interval '30 days' FROM ml.relacoes WHERE id = rel2), 'o agora não sem a data';
 
   -- 1. Com a missão em andamento, nada muda: a proposta tem o retorno, e nada fecha antes da data.
-  ASSERT ml.retornos_maximos(rel) = 1, 'a missão em andamento perdeu o retorno da proposta';
+  ASSERT ml.retornos_maximos(rel) = 3, 'a missão em andamento perdeu o retorno da proposta';
   ASSERT NOT ml.prospeccao_encerrada(rel), 'a missão em andamento contou como encerrada';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id IN (rel, rel2, rel3)), 'algo saiu antes da data';
   ASSERT NOT (ml.fim_dos_retornos(rel)->>'ok')::boolean, 'a missão em andamento fechou a proposta';

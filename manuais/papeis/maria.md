@@ -22,7 +22,7 @@ Projeto e pelo WhatsApp dele. Os outros papéis entregam a você dados, planos e
   disse, com as palavras dela; entendida a dor, proponha. As lições estão no caderno de vendas
   (`docs/vendas/aprendizados.md`) e as regras, no manual de vendas. Na prospecção fria da RXSync, não: qualquer resposta
   da pessoa já recebe o que é, o que resolve e a oferta do teste, e a objeção se responde com fato, sem pergunta de volta nem de diagnóstico (L-016, DEC-516).
-- **No máximo 2 retornos**, cada um com um ângulo novo.
+- **Os retornos:** 1; na venda da RXSync, até 3 a quem já conversou (DEC-603), cada um com um ângulo novo.
 - **O fechamento:** na RXSync, o teste de 7 dias depois do interesse, com o link e o preço público quando a clínica
   topar ou perguntar, sem negociar, ou a reunião com a equipe se ela pedir;
   na AVX, sempre a reunião com a equipe (DEC-213). Desconto, condição e pagamento fora do site são do Jean (DEC-002).

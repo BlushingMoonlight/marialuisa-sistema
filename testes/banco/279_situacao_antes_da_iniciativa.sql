@@ -155,8 +155,12 @@ BEGIN
   UPDATE ml.relacoes SET etapa = 'interessado', retorno_em = now() - interval '1 hour', retornos_feitos = 0, retornos_parados = false, aberta = true WHERE id = rel;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno não esperou a pergunta';
   ASSERT EXISTS (SELECT 1 FROM ml.situacoes_rxsync WHERE contato_id = k AND consultada_em IS NULL), 'o retorno não perguntou';
-  UPDATE ml.situacoes_rxsync SET consultada_em = now(), situacao = 'em_teste' WHERE contato_id = k;
-  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel AND f.acao = 'retorno'), 'o retorno de quem está em teste não saiu';
+  UPDATE ml.situacoes_rxsync SET consultada_em = now(), situacao = 'tem_conta' WHERE contato_id = k;
+  ASSERT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel AND f.acao = 'retorno'), 'o retorno de quem só tem a conta não saiu';
+  -- O teste que começou para os retornos da venda, como o cliente (DEC-603).
+  UPDATE ml.situacoes_rxsync SET situacao = 'em_teste' WHERE contato_id = k;
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno a quem está em teste saiu'; ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'o retorno a quem está em teste seguiu';
+  UPDATE ml.relacoes SET retorno_em = now() - interval '1 hour', retornos_parados = false WHERE id = rel;
   UPDATE ml.situacoes_rxsync SET situacao = 'no_ar' WHERE contato_id = k;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel), 'o retorno a quem já é cliente saiu';
   ASSERT (SELECT retornos_parados FROM ml.relacoes WHERE id = rel), 'o retorno a quem já é cliente seguiu';

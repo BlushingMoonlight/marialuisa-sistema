@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (564)
+## Decisões (565)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas | sql/343; trava 52; workflow 21 |
 | DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
 | DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou | sql/341; trava 86 |
 | DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
@@ -75,7 +76,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-533 | Três retornos, em 1, 3 e 7 dias, só ao lead quente da RXSync, e o 7º dia é o último (mudou em parte: DEC-539, DEC-540, DEC-579) | sql/282; trava 165; trava 75 |
 | DEC-532 | Quem acabou de conectar o WhatsApp testa a assistente, e o Jean sabe na hora se ela não respondeu (mudou em parte: DEC-579) | sql/281; trava 164; workflow 21, 30, 93, 97 |
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica (mudou em parte: DEC-539, DEC-540, DEC-579) | sql/280; trava 163; workflow 93, 97 |
-| DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora (mudou em parte: DEC-578) | sql/279; trava 162; workflow 21, 97 |
+| DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora (mudou em parte: DEC-578, DEC-603) | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean | sql/278; trava 161; workflow 33 |
 | DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto | sql/276; trava 160; workflow 61, 30 |
@@ -233,7 +234,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
 | DEC-365 | A missão permanente nunca deixa um lead do site sem resposta | sql/152 |
-| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434, DEC-533) | — |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434, DEC-533, DEC-603) | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |

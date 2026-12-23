@@ -68,6 +68,9 @@ done
 "${COMO_N8N[@]}" <<'SQL'
 ALTER FUNCTION ml.dia_sem_iniciativa(date) RENAME TO dia_sem_iniciativa_de_verdade;
 CREATE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
+-- O mesmo com o fim de semana e o feriado no retorno da venda da RXSync (DEC-603); o teste 343 usa a de verdade.
+ALTER FUNCTION ml.hoje_tem_retorno() RENAME TO hoje_tem_retorno_de_verdade;
+CREATE FUNCTION ml.hoje_tem_retorno() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
 SQL
 
 # O preço de tabela é só o que a RXSync publicou (DEC-573): os testes rodam com uma publicação inventada. O 318 confere sem ela.

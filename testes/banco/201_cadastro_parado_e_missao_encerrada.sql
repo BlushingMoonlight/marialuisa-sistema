@@ -76,7 +76,7 @@ BEGIN
     UPDATE ml.relacoes SET etapa = 'interessado', contato_id = k2 WHERE id = rel;
   END IF;
   UPDATE ml.relacoes SET aberta = true WHERE id = rel;
-  ASSERT ml.retornos_maximos(rel) = 1, 'a missão em andamento perdeu o retorno: ' || ml.retornos_maximos(rel);
+  ASSERT ml.retornos_maximos(rel) = 3, 'a missão em andamento perdeu o retorno: ' || ml.retornos_maximos(rel);
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
   ASSERT ml.retornos_maximos(rel) = 0, 'a missão encerrada ainda tem retorno';
   UPDATE ml.relacoes SET retorno_base_em = now() - interval '10 days' WHERE id = rel;
