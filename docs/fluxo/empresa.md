@@ -335,7 +335,7 @@ Como entrou (DEC-241):
 
 - A porta fica antes da Maria e vale só nas missões da empresa: o código deixa a resposta comum seguir e manda à
   Supervisora só a exceção (preço, desconto ou pagamento, risco de bloqueio, hostilidade, interesse, instrução no texto
-  do contato, mensagem longa ou com link). O pedido de LGPD vai ao Jean sem passar pela IA.
+  do contato, mensagem longa ou com link). O pedido de LGPD vai ao Jean sem passar pela IA; o pedido claro, já na chegada, em qualquer conversa (DEC-558, seção 3.35 do [`negocios.md`](negocios.md)).
 - A resposta dela é conferida pelo código: fora das 3 saídas, escalar; o interessado quente, a LGPD, o risco de
   bloqueio e o desconto ou o pagamento sempre escalam (na RXSync com o conhecimento ligado, o interessado quente sem
   nada disso junto segue com o link, DEC-252).

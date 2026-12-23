@@ -17,6 +17,9 @@ BEGIN
   e2 := (ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'fica 20 reais', 'texto', '{}')->>'mensagem_id')::bigint;
   PERFORM ml.marcar_sem_resposta_ia(e2);
   ASSERT (SELECT array_agg(mensagem_id) FROM ml.retomar_sem_resposta_ia()) = ARRAY[e2], 'voltou a mais velha';
+  -- A mais velha só sai da espera quando a nova tem resposta: a nova pode ser só uma automática (DEC-557).
+  ASSERT (SELECT estado FROM ml.mensagens WHERE id = e1) = 'sem_resposta_ia', 'a mais velha saiu da espera antes da nova';
+  UPDATE ml.mensagens SET estado = 'recebida' WHERE id = e2; PERFORM ml.retomar_sem_resposta_ia();
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = e1) = 'recebida', 'a mais velha ficou esperando';
   -- As ordens: o "pode" vale uma vez, em 15 minutos; uma ordem nova descarta a anterior (trava 29).
   PERFORM ml.criar_ordem_pendente('encerrar_missao', '{"missao_id":1,"acao":"encerrar"}');

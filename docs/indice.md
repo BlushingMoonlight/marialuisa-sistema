@@ -5,24 +5,28 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (524)
+## Decisões (528)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
+| DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
+| DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
 | DEC-559 | Os outros alarmes também só contam como avisados depois de o envio ser confirmado, com o urgente na frente | sql/306; trava 167; workflow 01, 22, 30 |
+| DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa | sql/305; trava 59, 69, 147; workflow 20, 30 |
+| DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
 | DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
 | DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean | sql/301; trava 59, 147; workflow 30, 98 |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data | sql/300 |
-| DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada | sql/298; trava 104, 159; workflow 21 |
+| DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada (mudou em parte: DEC-557) | sql/298; trava 104, 159; workflow 21 |
 | DEC-550 | O aviso da falha só conta como dado depois de o envio ser confirmado, e o não confirmado tenta de novo | sql/297; trava 125, 167; workflow 01, 30 |
 | DEC-549 | Na demonstração do site da AVX, a ordem para a casa sai da leitura, e o que serve às duas coisas avisa o Jean | sql/296; trava 147; workflow 30 |
 | DEC-548 | O "não me chamem" escrito na demonstração do site da AVX vale como no chat | sql/295; trava 147 |
 | DEC-547 | A conversa do site da AVX sem contato sai em até 25 horas, e o hash do endereço também | trava 136, 147 |
 | DEC-546 | O check-in na fila espera a volta da clínica, e o do 3º dia caduca no 10º | sql/294; trava 169 |
 | DEC-545 | O check-in que cai no fim de semana, no feriado ou no recesso sai no primeiro horário útil, uma vez só | sql/293; trava 169; workflow 21 |
-| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima (mudou em parte: DEC-551) | sql/291; trava 159; workflow 10 |
+| DEC-544 | O recado do Jean responde ao que ele tinha visto, e a IA não responde por cima (mudou em parte: DEC-551, DEC-557) | sql/291; trava 159; workflow 10 |
 | DEC-543 | O lembrete de indicação está construído, na resposta da clínica ao check-in do 30º dia, e desligado | sql/292; trava 168; workflow 21 |
 | DEC-542 | O "Devolver o resultado" devolve só o dado do item, sem o "metadata" que o n8n recusa | trava 158 |
 | DEC-541 | O site da AVX só mostra o botão da conversa quando a Maria diz que ela está no ar | sql/290; trava 87, 136, 137 |
@@ -398,7 +402,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-148 | A revisão ampla de 02/12/2026, 5: os textos de terceiro (mudou em parte: DEC-170) | trava 23 |
 | DEC-147 | A revisão ampla de 02/12/2026, 4: as ordens do Jean | sql/032 |
 | DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências | sql/031 |
-| DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas | sql/030 |
+| DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas (mudou em parte: DEC-557) | sql/030 |
 | DEC-144 | A revisão ampla de 02/12/2026, 1: a operação | — |
 | DEC-143 | O acabamento automático do tom (mudou em parte: DEC-156, DEC-262) | — |
 | DEC-142 | "Esquece o fulano" (mudou em parte: DEC-170) | — |
@@ -596,7 +600,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 (…) | n8n, banco, Git |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo (…) | banco, n8n |
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam (…) | n8n, Git |
-| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar | n8n, banco |
+| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar; o pedido claro da pessoa (…) | n8n, banco |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma, fora a (…) | banco, n8n |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
