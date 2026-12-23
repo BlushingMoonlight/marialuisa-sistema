@@ -27,7 +27,7 @@ saber, em que ordem, de onde vem cada número e como a TV entra. É o passo 1 do
   comando, não muda nada da Maria e não lê conversa, DEC-219).
 - **Longe da TV:** os mesmos números, em resumo, chegam ao WhatsApp do Jean quando ele pergunta ("como tá o painel?"),
   da mesma porta e pela mesma lista fixa: [`painel-whatsapp.md`](painel-whatsapp.md) (DEC-495, o fluxo aprovado pelo Jean
-  em 19/12/2026, a construir).
+  em 19/12/2026, no ar).
 
 ## 2. Toques
 

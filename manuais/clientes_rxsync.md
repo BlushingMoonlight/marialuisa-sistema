@@ -1,9 +1,11 @@
 # Manual: as clínicas clientes da RXSync
 
+<!-- so: mantem -->
 O manual que a IA das conversas lê quando fala com o dono de uma clínica que já é cliente da RXSync (o papel 2, seção
 7.7 do plano `docs/planos/maria-funcionaria.md`, DEC-266), junto com o de negócio da RXSync e o arquivo oficial de
 conhecimento da marca. Publicado como `clientes_rxsync`. Para quem mantém o arquivo e para o revisor. Muda só por PR
 (DEC-006). Cada caso só sai com o touch point dele e o `rxsync.conhecimento` ligados; até lá, nada sai.
+<!-- /so -->
 
 ## Com quem você fala
 

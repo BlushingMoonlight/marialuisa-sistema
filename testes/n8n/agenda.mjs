@@ -180,7 +180,7 @@ caso('o 21: a conferência só no pedido de horário, nunca no retorno, e a rese
   assert.match(c.query, /CASE WHEN \$2 <> '' THEN ml\.conferir_horario/);
   const g = no21('Gravar a resposta').parameters.query;
   assert.match(g, /CASE WHEN num_nulls\(ind2\.ind\) >= 0 AND \(g\.g->>'ok'\)::boolean AND \$32 <> '' AND btrim\(\$3\) <> '' THEN ml\.reservar_horario\(\$2::bigint, \$32\)/, 'a reserva sem a resposta');
-  assert.deepEqual(w21.connections['Gravar a resposta'].main[0].map(x => x.node).filter(x => x === 'Avisar a reserva?'), ['Avisar a reserva?']);
+  assert.deepEqual(w21.connections['Juntar o pedido de reunião'].main[0].map(x => x.node).filter(x => x === 'Avisar a reserva?'), ['Avisar a reserva?']);
   assert.equal(no21('Avisar a reserva').parameters.workflowId.value, 'nome:30 - Avisos - Avisar o Jean');
   // A agenda e a disponibilidade nunca vão à IA: o pedido não cita as tabelas nem as funções dela.
   assert.doesNotMatch(no21('Montar o pedido').parameters.jsCode, /agenda_ocupados|reuniao_config|conferir_horario/);
@@ -197,7 +197,7 @@ caso('o 30: os avisos da reunião, com o número do lote, do vencimento e da age
   assert.doesNotMatch(a.texto, /aprova o lote/); assert.match(a.texto, /me peça um recado/);
   assert.match(montar('reuniao_vencida', 'Clínica Exemplo pediu uma reunião quinta, 10/12, às 10h').texto, /a reserva caiu, sem a confirmação/);
   a = montar('agenda_sem_ler', 'http 404');
-  assert.match(a.texto, /Faz mais de 6 horas que não consigo ler a sua agenda \(http 404\)/);
-  assert.doesNotMatch(a.texto, /calendar|https/);
+  assert.match(a.texto, /Faz mais de 6 horas que não consigo ler a sua agenda\. Enquanto isso/);
+  assert.doesNotMatch(a.texto, /calendar|https|404|Dokploy/);
 });
 console.log(`Agenda: ${n} casos certos.`);

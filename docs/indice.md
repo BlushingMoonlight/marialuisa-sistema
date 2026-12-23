@@ -5,11 +5,21 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (533)
+## Decisões (543)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
+| DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
+| DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
+| DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
+| DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
+| DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
+| DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
+| DEC-569 | O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele | sql/315; trava 52, 53; workflow 60, 17 |
+| DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário | sql/314; trava 170; workflow 10, 17, 22, 30 |
+| DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
@@ -57,7 +67,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536, DEC-540) | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
-| DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
+| DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora (mudou em parte: DEC-573) | sql/266; trava 67; trava 152 |
 | DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data (mudou em parte: DEC-523) | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/263; trava 83; workflow 90; workflow 30 |
@@ -284,7 +294,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
 | DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515, DEC-544) | — |
-| DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516) | — |
+| DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516, DEC-576) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
@@ -319,7 +329,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-237 | A publicação liga de baixo para cima | — |
 | DEC-236 | A Revisora volta | sql/067; sql/066; sql/064; trava 58, 64, 67; workflow 24 |
 | DEC-235 | A Revisora saiu, e o 21 responde de novo (mudou em parte: DEC-236) | sql/066; sql/064; trava 3, 6; trava 65; workflow 24 |
-| DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271) | sql/065 |
+| DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271, DEC-575) | sql/065 |
 | DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236) | sql/064; trava 45; workflow 24 |
 | DEC-232 | Como o diário de bordo e o teto de verba entraram | sql/063; workflow 02; workflow 22; workflow 20 |
 | DEC-231 | Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram | sql/062; trava 62; trava 67; trava 63 |
@@ -406,7 +416,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-149 | A revisão ampla de 02/12/2026, 6: o tom (mudou em parte: DEC-174, DEC-262) | — |
 | DEC-148 | A revisão ampla de 02/12/2026, 5: os textos de terceiro (mudou em parte: DEC-170) | trava 23 |
 | DEC-147 | A revisão ampla de 02/12/2026, 4: as ordens do Jean | sql/032 |
-| DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências | sql/031 |
+| DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências (mudou em parte: DEC-573) | sql/031 |
 | DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas (mudou em parte: DEC-557) | sql/030 |
 | DEC-144 | A revisão ampla de 02/12/2026, 1: a operação | — |
 | DEC-143 | O acabamento automático do tom (mudou em parte: DEC-156, DEC-262) | — |
@@ -415,7 +425,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-140 | Quem volta depois de muito tempo (mudou em parte: DEC-178, DEC-260) | — |
 | DEC-139 | A noção de tempo | — |
 | DEC-138 | A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow" | — |
-| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist | — |
+| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575) | — |
 | DEC-136 | A regra dos testes de abertura | — |
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |
@@ -543,7 +553,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (169)
+## Travas (170)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -588,7 +598,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
 | 41 | Um teto de respostas por contato | banco |
-| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco |
+| 42 | A venda só com o preço que a RXSync publicou pela API dela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta (…) | banco, n8n |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
 | 44 | A foto do contato fica só até a resposta | n8n, banco |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |
@@ -706,6 +716,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 167 | O alarme chega ao Jean por e-mail e WhatsApp, uma vez, e outra quando volta, e nunca por um canal só por engano: a lista dos alarmes é fechada, no banco; o (…) | n8n, banco e Git |
 | 168 | O programa de indicação da RXSync é lembrado uma vez só, e só a quem está bem: na resposta ao check-in do 30º dia que saiu há até 3 dias, à clínica que a (…) | banco e n8n |
 | 169 | O check-in da RXSync não se perde nem sai fora de hora: o do 30º dia que cai no sábado à tarde, no domingo, no feriado nacional ou em 24, 25 e 31/12 e 1º/01 (…) | banco e n8n |
+| 170 | O recado com dia e hora marcados sai com o texto e na hora que o Jean aprovou, ou não sai: o pedido com hora errada, fora do horário do contato, num dia sem (…) | banco e n8n |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

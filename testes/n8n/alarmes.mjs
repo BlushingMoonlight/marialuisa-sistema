@@ -47,22 +47,22 @@ caso('o 01 e o 30: as falhas em sequência viram um aviso só, escrito sem o ban
   assert.deepEqual(decidir({ error: 'x' }), { avisar: true, banco_fora: true }); assert.equal(decidir({ r: { nova: true, tratada: false } }, '30 - Avisos - Avisar o Jean').por_email, true);
   const J = x => 'juntas ' + JSON.stringify(x);
   const varias = J([{ w: '21 - Conversas - Responder', n: 3, e: ['aviso', 'resposta'], f: [''] }, { w: '98 - API - Chat do site da AVX', n: 1, e: ['lead'], f: [''] }]);
-  const texto = 'Deram 4 falhas em sequência, em 2 workflows. 21 - Conversas - Responder, um aviso a você pode não ter chegado, e alguém pode estar sem resposta. 98 - API - Chat do site da AVX, um lead pode não ter chegado. Pode ser um motivo só. Aviso de novo só quando elas se resolverem. Veja no Projeto.';
+  const texto = 'Deram 4 falhas em sequência, em 2 partes minhas. 21 - Conversas - Responder, um aviso a você pode não ter chegado, e alguém pode estar sem resposta. 98 - API - Chat do site da AVX, um lead pode não ter chegado. Pode ser um motivo só. Aviso de novo só quando elas se resolverem.';
   assert.equal(aviso('falha', varias), texto); assert.equal(aviso('falha', varias, { error: 'x' }), texto, 'com o banco fora');
   assert.equal(aviso('falha_voltou', J([{ w: '21 - Conversas - Responder', n: 2, f: ['caminho'] }, { w: '85 - Empresa - Melhorias', n: 1, f: ['outro_caminho'] }])),
-    '3 falhas saíram das abertas, em 2 workflows. 21 - Conversas - Responder, rodou bem de novo. 85 - Empresa - Melhorias, não se repetiu em 8 dias, e o caminho dela não rodou de novo. Se alguma voltar, eu aviso.');
+    '3 falhas pararam, em 2 partes minhas. 21 - Conversas - Responder, rodou bem de novo. 85 - Empresa - Melhorias, não se repetiu em 8 dias, e o caminho dela não rodou de novo. Se alguma voltar, eu aviso.');
   // Uma sozinha é o aviso de sempre, com o que ela deixou para trás.
   const d = '90 - API - Receber eventos (NodeOperationError) no nó Gravar o evento';
   assert.equal(aviso('falha', J([{ w: 'x', n: 1, e: ['lead'], f: [''], d }]), { error: 'x' }), aviso('falha', d, { efeito: 'lead' }));
   assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d }])), aviso('falha_voltou', d, { fechou: 'caminho' }));
-  assert.match(aviso('falha', J(Array.from({ length: 9 }, (_, i) => ({ w: '7' + i + ' - Empresa - Um', n: 1, e: [], f: [] })))), / E mais 3 workflows\. Pode ser/);
-  assert.match(aviso('falha', J([{ w: '21 - Conversas - Responder', n: 2, e: ['resposta'] }])), /^Deram 2 falhas em sequência, num workflow\. 21 - /);
+  assert.match(aviso('falha', J(Array.from({ length: 9 }, (_, i) => ({ w: '7' + i + ' - Empresa - Um', n: 1, e: [], f: [] })))), / E mais 3 partes\. Pode ser/);
+  assert.match(aviso('falha', J([{ w: '21 - Conversas - Responder', n: 2, e: ['resposta'] }])), /^Deram 2 falhas em sequência, numa parte minha\. 21 - /);
 });
 caso('o 01 e o 30: a falha só conta como avisada depois de o envio ser confirmado (DEC-550)', () => {
   const l = '0b9f3c1e-2a4d-4e6f-8a1b-3c5d7e9f0a1b', det = 'juntas ' + JSON.stringify([l + ':2', { w: '90 - API - Receber eventos', n: 1, e: ['lead'], f: [''], d: '90 - API - Receber eventos (Erro) no nó Gravar o evento' }]);
   // O lote no começo não muda o texto.
   assert.equal(aviso('falha', det), aviso('falha', det.replace('"' + l + ':2",', '')));
-  assert.match(aviso('falha_continua', 'juntas ' + JSON.stringify([l + ':0', { w: 'x', n: 1, d: '85 - Empresa - Melhorias (Erro) 9 vezes, no nó Abrir' }])), /^Uma falha não se resolveu sozinha \(85 - Empresa - Melhorias \(Erro\) 9 vezes no nó Abrir\)/);
+  assert.match(aviso('falha_continua', 'juntas ' + JSON.stringify([l + ':0', { w: 'x', n: 1, d: '85 - Empresa - Melhorias (Erro) 9 vezes, no nó Abrir' }])), /^Uma falha não se resolveu sozinha, Melhorias \(Empresa, 85\), 9 vezes\./);
   // O 01: o certo marca, o erro devolve, e os dois tentam de novo se o banco piscar.
   const chama = no(w01, 'Avisar o Jean (falhas juntas)');
   assert.equal(chama.onError, 'continueErrorOutput'); assert.ok(!chama.alwaysOutputData, 'um item vazio marcaria o que falhou'); assert.equal(chama.parameters.options.waitForSubWorkflow, true);
@@ -101,14 +101,14 @@ caso('o 30: a volta da falha que o Jean ainda não soube diz desde quando foi e 
   const J = x => 'juntas ' + JSON.stringify(x), v = { fora: 'das 14h02 às 15h31 de 22/12', ficou: ['lead'] }, d = '90 - API - Receber eventos (Erro) no nó Gravar o evento';
   assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d, v }])), aviso('falha_voltou', d, { fechou: 'caminho' }) + ' Ela deu problema das 14h02 às 15h31 de 22/12. Um lead pode não ter chegado.');
   assert.equal(aviso('falha_voltou', J([{ w: '90 - API - Receber eventos', n: 1, e: ['lead'], f: ['caminho'], v }, { w: '21 - Conversas - Responder', n: 1, e: ['resposta'], f: ['caminho'] }])),
-    '2 falhas saíram das abertas, em 2 workflows. 90 - API - Receber eventos, rodou bem de novo, deu problema das 14h02 às 15h31 de 22/12, um lead pode não ter chegado. 21 - Conversas - Responder, rodou bem de novo. Se alguma voltar, eu aviso.');
+    '2 falhas pararam, em 2 partes minhas. 90 - API - Receber eventos, rodou bem de novo, deu problema das 14h02 às 15h31 de 22/12, um lead pode não ter chegado. 21 - Conversas - Responder, rodou bem de novo. Se alguma voltar, eu aviso.');
   assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d, v: { fora: 'x' } }])), aviso('falha_voltou', d, { fechou: 'caminho' }), 'o período fora do formato entrou');
   // Com 7 ou mais, quem pode ter ficado para trás vem primeiro e nunca é cortado, na volta e na falha nova.
   const sete = Array.from({ length: 7 }, (_, i) => ({ w: '7' + i + ' - Empresa - Um', n: 1, e: [], f: ['caminho'] })), lead = { w: '90 - API - Receber eventos', n: 1, e: ['lead'], f: ['caminho'], v };
-  const t8 = aviso('falha_voltou', J([...sete, lead])); assert.match(t8, /em 8 workflows\. 90 - API - Receber eventos, rodou bem de novo, deu problema das .*, um lead pode não ter chegado\. 70 - .*74 - Empresa - Um, rodou bem de novo\. E mais 2 workflows\./);
+  const t8 = aviso('falha_voltou', J([...sete, lead])); assert.match(t8, /em 8 partes minhas\. 90 - API - Receber eventos, rodou bem de novo, deu problema das .*, um lead pode não ter chegado\. 70 - .*74 - Empresa - Um, rodou bem de novo\. E mais 2 partes\./);
   const nove = Array.from({ length: 9 }, (_, i) => ({ ...lead, w: '9' + i + ' - API - Um' })), t9 = aviso('falha_voltou', J([...sete, ...nove]));
-  assert.equal((t9.match(/um lead pode não ter chegado/g) || []).length, 9); assert.match(t9, /E mais 7 workflows\./);
-  const nova = aviso('falha', J([...sete, ...nove.map(x => ({ ...x, v: undefined }))])); assert.equal((nova.match(/um lead pode não ter chegado/g) || []).length, 9); assert.match(nova, /em 16 workflows\. 90 - .*E mais 7 workflows\./);
+  assert.equal((t9.match(/um lead pode não ter chegado/g) || []).length, 9); assert.match(t9, /E mais 7 partes\./);
+  const nova = aviso('falha', J([...sete, ...nove.map(x => ({ ...x, v: undefined }))])); assert.equal((nova.match(/um lead pode não ter chegado/g) || []).length, 9); assert.match(nova, /em 16 partes minhas\. 90 - .*E mais 7 partes\./);
 });
 caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);

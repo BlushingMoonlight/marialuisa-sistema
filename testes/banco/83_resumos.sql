@@ -54,7 +54,7 @@ BEGIN
   r := ml.resumo_do_dia(date '2026-12-05');
   ASSERT (r->'marcas'->0->>'retomadas')::int = 0 AND (r->'marcas'->0->'site') = '{}'::jsonb AND (r->'marcas'->0->>'perguntas')::int = 1, 'o sábado: ' || r::text;
   -- 3. A semana: a pergunta conta como chamada e como sem resposta; as respostas vencidas do arquivo oficial.
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234',
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234',
     E'# Conhecimento da Maria: RXSync\n\n## As respostas\n### Integração com agenda\n- id: R-001\n- resposta: inventada\n- revisar em: 2026-11-01\n\n'
     || E'### Teste grátis\n- id: R-002\n- resposta: inventada\n- revisar em: 2027-03-01\n\n### Data errada\n- id: R-003\n- revisar em: 2026-02-30\n\n'
     || E'## O que ela nunca diz\n### Não é resposta\n- revisar em: 2020-01-01\n', '{}', 3);

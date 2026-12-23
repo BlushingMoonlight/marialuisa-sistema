@@ -1,0 +1,54 @@
+name: Ensaio do texto da IA
+
+# O texto fixo de antes contra o de agora, no Claude de verdade, com conversas inventadas (testes/ensaio/corte.mjs, DEC-576).
+# O repositório é público (o resumo também): só à mão, nunca em PR nem em push; só leitura; a chave entra só no passo que chama a IA.
+on:
+  workflow_dispatch:
+    inputs:
+      vezes:
+        description: Quantas vezes cada conversa (1 só testa; 5 decide)
+        type: choice
+        options: ['1', '3', '5']
+        default: '5'
+      teto:
+        description: Teto de gasto da rodada, em dólares
+        type: choice
+        options: ['3', '5', '10']
+        default: '10'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensaio-texto
+  cancel-in-progress: false   # a rodada que já gastou crédito termina
+
+jobs:
+  ensaio:
+    name: Ensaio do texto da IA
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Conferir se o segredo existe
+        env:   # só "true" ou "false": o valor da chave não entra aqui
+          TEM: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY != '' }}
+        run: |
+          [ "$TEM" = "true" ] && exit 0
+          echo "::error::Falta o segredo ENSAIO_ANTHROPIC_API_KEY neste repositório. Nada foi chamado."
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Baixar o conhecimento publicado dos dois negócios
+        run: |
+          curl -fsS -o "$RUNNER_TEMP/rxsync.md" https://raw.githubusercontent.com/BlushingMoonlight/rxsync-sistema/main/maria/conhecimento.md
+          curl -fsS -o "$RUNNER_TEMP/avx.md" https://raw.githubusercontent.com/BlushingMoonlight/avxautomacao/main/maria/conhecimento.md
+      - name: Rodar
+        env:
+          VEZES: ${{ inputs.vezes }}
+          TETO: ${{ inputs.teto }}
+          ANTHROPIC_API_KEY: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY }}
+        run: CONHECIMENTO_RXSYNC="$RUNNER_TEMP/rxsync.md" CONHECIMENTO_AVX="$RUNNER_TEMP/avx.md" node testes/ensaio/corte.mjs --vezes="$VEZES" --teto="$TETO" --saida="$RUNNER_TEMP/ensaio.md"
+      - name: Pôr o resultado no resumo
+        if: always()
+        run: if [ -f "$RUNNER_TEMP/ensaio.md" ]; then cat "$RUNNER_TEMP/ensaio.md" >> "$GITHUB_STEP_SUMMARY"; fi

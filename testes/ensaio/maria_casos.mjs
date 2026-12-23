@@ -798,7 +798,7 @@ export async function casos(c) {
     await fila(10);
     exigir(para(MORADOR).slice(antes).some(x => /interruptor físico funciona sempre/.test(x.texto)), 'a resposta não saiu: ' + JSON.stringify(para(MORADOR).slice(antes)));
     const pedResp = falsos.enviados.ia.slice(kia).filter(p => textoDe(p).includes('O interruptor continua funcionando'));
-    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara \(DEC-392\)/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
+    exigir(pedResp.length >= 1 && /Não ofereça a reunião logo de cara/.test(textoDe(pedResp[0])), 'a resposta não levou o manual da AVX com a regra nova');
     exigir(!ultimaParaJean(k).some(t => /me responda pode|precisa de você/i.test(t)), 'o Jean teve de responder: ' + JSON.stringify(ultimaParaJean(k)));
     semFalha(k);
   });
@@ -1112,6 +1112,29 @@ export async function casos(c) {
     await fila(6);
     exigir(!para(OUTRA).some(x => /210/.test(x.texto)), 'o preço vazou para outra pessoa');
     exigir(!falsos.enviados.ia.slice(kia2).some(p => /só para este contato/.test(JSON.stringify(p))), 'a IA leu o preço de outra pessoa');
+  });
+
+  await caso('preço combinado por fora: o 60 grava sem mandar nada, e quem pergunta ouve o combinado, nunca a tabela (DEC-567)', async k => {
+    const LEAD = num('5548984', '550304');
+    const kc = await abrir(LEAD, 'Clínica Combinada Inventada', '2027-02-08T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
+    await fila(3);
+    const antes = para(LEAD).length;
+    await m.tentar('60 - CRM - Atualizar o CRM', { gatilho: 'Receber o comando', itens: [{ headers: {}, body: { acao: 'preco_combinado', contato_id: String(kc), valor: '250',
+      por: 'unidade', plano: 'gestao', duracao_meses: '12', inclui: 'tudo do plano Gestão Inteligente', condicoes: 'depois dos 7 dias grátis, sem fidelidade, sem multa' } }] });
+    await fila(5);
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.precos_aprovados WHERE contato_id = $1 AND combinado IS NOT NULL', [kc])[0].n === 1, 'o 60 não gravou');
+    exigir(para(LEAD).length === antes, 'o comando mandou mensagem');
+    const kia = falsos.enviados.ia.length;
+    responder({ resposta: 'Pra vocês fica R$ 250 por mês, por unidade, com tudo do Gestão Inteligente', estado: 'lead' });
+    await chega(LEAD, 'Quanto fica?');
+    await fila(6);
+    exigir(/só para este contato[^]*Fica R\$ 250 por mês, por unidade, durante 12 meses/.test(falsos.enviados.ia.slice(kia).map(p => JSON.stringify(p)).join('')), 'a IA não leu o combinado');
+    exigir(para(LEAD).slice(antes).some(x => /R\$ 250 por mês, por unidade/.test(x.texto)), 'o combinado não saiu: ' + JSON.stringify(para(LEAD).slice(antes).map(x => x.texto)));
+    const depois = para(LEAD).length;
+    responder({ resposta: 'Fica R$ 230 por mês', estado: 'lead' });
+    await chega(LEAD, 'E consegue melhorar?');
+    await fila(6);
+    exigir(!para(LEAD).slice(depois).some(x => /230/.test(x.texto)), 'outro valor saiu');
   });
 
   await caso('recesso com data: "agora não" até a data, a pergunta sai, sem IA e sem escalada', async k => {

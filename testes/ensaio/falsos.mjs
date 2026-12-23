@@ -99,7 +99,7 @@ export function conferirEstrito(e, caminho = '') {
 //  maps(termo) e google(termo) devolvem os resultados; transcricao() devolve o texto do áudio;
 //  evolution(pedido) pode devolver { status, body } para mudar a resposta (o número sem WhatsApp, o envio que falha).
 export function servicosFalsos(opcoes = {}) {
-  // Com ENSAIO_IA=openai, o Claude responde "sem crédito" (como amanhã cedo, antes de os créditos caírem): a Maria liga
+  // Com ENSAIO_IA=anthropic, a conversa vai ao Claude de verdade (DEC-576). Com ENSAIO_IA=openai, o Claude responde "sem crédito" (como amanhã cedo, antes de os créditos caírem): a Maria liga
   // a reserva e cada papel vai à OpenAI de verdade.
   const o = { claude: process.env.ENSAIO_IA === 'openai' ? 'sem_credito' : 'ok', ...opcoes };
   const enviados = { whatsapp: [], evolution: [], emails: [], negocios: [], github: [], ia: [], buscas: [], transcricoes: [], outros: [] };
@@ -162,6 +162,7 @@ export function servicosFalsos(opcoes = {}) {
         if (ped.esquemaEstrito.length) return { status: 400, body: { error: { message: "Invalid schema for response_format 'resposta': " + ped.esquemaEstrito.join('; '), type: 'invalid_request_error', code: 'invalid_json_schema' } } };
       }
       if (real && ped.empresa === 'openai') return chamarOpenAIDeVerdade(p);
+      if (process.env.ENSAIO_IA === 'anthropic' && ped.empresa === 'anthropic') return chamarClaudeDeVerdade(p);
       const base = minimoDoEsquema(ped.esquema) || {};
       const resp = { ...base, ...((o.ia && o.ia(ped)) || {}) };
       ped.resposta = resp;
@@ -201,6 +202,10 @@ export function servicosFalsos(opcoes = {}) {
   return { servicos, enviados, opcoes: o };
 }
 
+async function chamarClaudeDeVerdade(p) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(p.corpo) });
+  return { status: r.status, body: await r.json().catch(() => ({})) };
+}
 async function chamarOpenAIDeVerdade(p) {
   const r = await fetch(p.url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: JSON.stringify(p.corpo) });
   const body = await r.json().catch(() => ({}));

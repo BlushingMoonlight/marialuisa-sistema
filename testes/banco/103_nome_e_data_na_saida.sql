@@ -40,6 +40,7 @@ BEGIN
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (m, 'pessoa', 'Ana Inventada Exemplo', '5511934560' || '991', repeat('f', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
   ASSERT (SELECT papel_negocio IN (2, 3, 4) AND marca = 'rxsync' FROM ml.contatos WHERE id = k), 'o contato da marca';
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
   INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas)
   VALUES ('rxsync', 'abc1234', arq, '{"essencial.mensal": 197}', 1);
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado)
