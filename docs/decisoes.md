@@ -19,14 +19,15 @@ DEC-554.**
   As outras iam à IA, sem nenhuma regra para isso nas instruções nem nos manuais. O Jean só saberia se ela marcasse "precisa do Jean" por
   conta própria, e nada barrava as mensagens seguintes por iniciativa dela. "Apaguem meus dados" já valia como saída, mas o Jean não sabia.
 - **Só o pedido inequívoco pausa sozinho:** apagar, excluir ou parar de usar "meus dados", "minhas informações", "meu número" ou "tudo sobre
-  mim", sem sinal de correção, adiamento, condição, outro canal ("liguem na recepção", "prefiro e-mail"), suporte ("não consigo apagar"), recado de
+  mim", sem sinal de correção, adiamento, condição, outro canal ("liguem na recepção", "prefiro e-mail"), suporte ("não consigo apagar", "deu erro ao apagar"; nunca o
+  "recebi mensagem de vocês, apaguem meus dados", que pausa), recado de
   outra pessoa ou mensagem errada. Abre, na chegada, a escalada de LGPD que já
   existia: o contato pausado, o aviso na hora e o prazo de 15 dias. A IA não é chamada. Vale também com a conversa segurada, pausada ou de
   quem já saiu.
 - **Na dúvida, não pausa:** a IA responde como sempre, e o Jean recebe um aviso de que pode ser um pedido sobre os dados, com a frase, um por conversa por dia, e um segundo só quando a frase é de apagar ou
   esquecer ("não passem meu telefone", "quero que esqueçam de mim"). "Mensagem", "conversa" e "histórico" nunca pausam.
 - **O motivo:** a primeira versão deste trabalho, com a leitura larga do chat, pausava conversas boas ("desconsidere minha mensagem", "não
-  salva meu cadastro"). O teste confere 174 frases normais que nunca pausam, 41 pedidos claros e 35 dúvidas.
+  salva meu cadastro"). O teste confere 180 frases normais que nunca pausam, 57 pedidos claros e 44 dúvidas.
 - **A resposta à pessoa não ganha texto novo:** quem também pediu para sair recebe a confirmação fixa de sempre; no pedido claro sem saída,
   nada até o Jean resolver, como na escalada de LGPD de antes. O "libera" leva a orientação dele também fora das missões da empresa.
 - **A iniciativa** para o mesmo número, por qualquer conversa, não sai enquanto o pedido espera. O recado do Jean sai.

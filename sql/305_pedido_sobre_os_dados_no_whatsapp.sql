@@ -70,6 +70,8 @@ BEGIN
     -- 1. Apagar: o pedido, também como pergunta ("podem apagar meus dados?"), e não a dúvida sobre o que a equipe faz.
     -- O que é da pessoa vira uma marca só: cada conferência abaixo fica curta (DEC-558).
     s := regexp_replace(s, ' ' || c_dono || '(?= )', ' @', 'g');
+    -- Sem nada da pessoa no trecho, só as frases que não precisam disso seguem ("quero ser esquecido", "retiro meu consentimento").
+    CONTINUE WHEN s !~ ' @ ' AND NOT v_errado AND s !~ '(esquec|finj|desconsid|ignor|direito|consent|consint|autoriz|permiss|permito|lgpd|cadastr| tudo | me | ser | tirem eu | (apaguem|excluam|deletem|removam|retirem|eliminem|descartem) )';
     t := s;
     -- Já não apagaram o que ela pediu: é o pedido de novo.
     IF s ~ (' nao (apagaram|excluiram|deletaram|removeram|tiraram) (ainda )?' || '@ ') THEN RETURN true; END IF;
@@ -372,9 +374,14 @@ BEGIN
   v_sinal := regexp_replace(t, '\m(outr[oa]s?) (empresa|sistema|fornecedor|solucao|opcao|lugar|marca)\M', '', 'g')
     ~ ('\m(errad[oa]s?|errei|engan[a-z]*|sem querer|corrig[a-z]*|correc[a-z]*|corret[oa]|certo|nov[oa]s?|outr[oa]s?|antig[oa]s?|velh[oa]|anterior(es)?|atual(iz[a-z]*)?|refaz[a-z]*|troc[a-z]*|troqu[a-z]*|mudei|mudou|no lugar|em vez|ess[ea] aqui|est[ea] aqui|e ess[ea]|e est[ea]|ess[ea] (e|eh)|est[ea] (e|eh)|us(a|e|em) (o|a|ess[ea]|est[ea])|criar|recriar'
     || '|(lig|cham|fal|mand|envi|escrev|us)(a|e|ue|uem|em|am|ar) (so |direto )?(n[ao]|com|pel[ao]|pr[ao]|para) ((o|a|meu|minha|noss[oa]) ){0,2}(clinica|recepcao|recepcionista|secretari[ao]|consultorio|escritorio|dr|dra|doutora?|e ?-?mail)|prefir[oa]'
-    || '|nao consigo|erros?|botao|a tela|preenchi|coloquei|recebi|testando'
+    || '|nao consigo|botao|a tela|preenchi|testando'
+    -- O erro, o "recebi" e o "coloquei" só quando são do uso do sistema: "recebi mensagem de vocês, apaguem meus dados" é o pedido.
+    || '|(deu|dar|da|dando|dava|aparece[a-z]*|apareceu|mostra|mostrou) (um |o |uns )?erros?|(de|com) erro|erros? (ao|quando|na hora|n[ao] (tela|sistema|painel|site)|de digitacao|meu|[0-9]+)'
+    || '|recebi (um |uma |o |a )?(erro|codigo|avisos?|alerta|link|senha|token|notificacao|coisa de erro)|coloquei [^.!?\n]{0,60}nao (apag|exclu|delet|sa[ei]|som|foi|deu|func|abr|salv|vai|aceit|da)[a-z]*'
     || '|ainda|por enquanto|depois|antes|quando|enquanto|ate|amanha|mais tarde|por (h?ora)|esper[ae][a-z]*|primeiro|agora nao|a nao ser|senao|caso|so (se|para|pra|quando|depois)|se (eu|voces|nao|for|der|precisar|quiser)|eu (ligo|chamo|falo|mando|passo)|mas (podem?|pode ser|me)'
     || '|(pacientes?|clientes?|ela|ele|mae|pai|marido|esposa|funcionari[oa]|alguem) (me )?(pediu|pediram|disse|falou|mandou|perguntou|escreveu|quer|quis))\M');
+  -- "Coloquei meus dados e não apaga": quer apagar e não consegue.
+  IF t ~ '\mcoloquei (os |o )?(meus? (dados|numero|telefone|celular|contato|nome|cadastro)|minhas informacoes)[^.!?\n]{0,40}nao (apag|exclu|delet|remov|sai|som)' THEN RETURN 'duvida'; END IF;
   -- "Não apaguem meus dados" é o contrário do pedido; "não quero passar meu telefone" é da própria pessoa.
   t := regexp_replace(t, '\m(nao|nem|nunca) ((quero|queria|vou|preciso|precisam?|podem?|e|pra|para|que|voces|se|me|vao|va|mais) ){0,4}' || c_apagar || '\M', 'guardo', 'g');
 
@@ -398,6 +405,9 @@ BEGIN
        OR s ~ (c_ini || '(parem?|para|parar) de (usar|utilizar) ' || c_numero || c_fim_usar)
        OR s ~ (' (nao (autorizo|autorizei|permito|concordo com|aceito)|revogo|proibo) (mais )?(o )?(uso|tratamento|compartilhamento|armazenamento) ' || c_dados || ' ') THEN v_claro := true; EXIT; END IF;
   END LOOP;
+  -- "Vocês colocaram meu número numa lista, apaguem": o que apagar foi dito logo antes, na mesma mensagem.
+  v_claro := v_claro OR t ~ ('\m(colocaram|botaram|conseguiram|pegaram|acharam|arrumaram|arranjaram|compraram|passaram|deram|voces (ja |ainda )?tem) (o |os )?(meus? (numero|telefone|celular|contato|whats|whatsapp|zap|dados)|minhas informacoes)'
+    || '(?![^.!?\n]{0,40}\m(agenda|painel|clinica|site|anuncio|contrato|orcamento|nota|ficha|grupo|ata|planilha|proposta))[^.!?\n]{0,40}[.,;!?\n\s]+(e |entao |por favor )*(apaguem|excluam|deletem|removam)( (ele|eles|isso|tudo|agora|ja|dai|de vez|imediatamente|por favor|obrigad[oa]))*\s*([.,;!\n]|$)');
   IF v_claro AND NOT v_sinal THEN RETURN 'claro'; END IF;
   IF v_claro THEN RETURN 'duvida'; END IF;
 
@@ -433,15 +443,15 @@ DECLARE k ml.contatos; e jsonb; v_acao text := p_r->>'acao'; v text; v_r jsonb :
 BEGIN
   IF COALESCE(p_grupo, false) OR COALESCE(btrim(p_texto), '') = '' OR v_acao IS NULL OR v_acao IN ('ignorar', 'transcrever', 'secretaria') THEN RETURN p_r; END IF;
   BEGIN
-    v := ml.leitura_sobre_os_dados_no_whatsapp(p_texto, true);
-    -- A leitura com as regras do painel só vale na RXSync; o contato só é lido quando a mensagem pode ser um pedido.
-    IF v = 'nada' THEN v := ml.leitura_sobre_os_dados_no_whatsapp(p_texto, false); END IF;
+    -- Sem as regras do painel, que só tiram casos da leitura: o contato só é procurado quando a mensagem pode ser um pedido.
+    v := ml.leitura_sobre_os_dados_no_whatsapp(p_texto, false);
     IF v = 'nada' THEN RETURN p_r; END IF;
     SELECT x.* INTO k FROM ml.contatos x
     WHERE x.numero_hmac = p_hmac_conversa AND x.tipo <> 'grupo' AND x.esquecido_em IS NULL AND x.apagado_em IS NULL
     ORDER BY (x.id::text = COALESCE(p_r->>'contato_id', '')) DESC, x.ativo DESC, x.id DESC LIMIT 1;
     IF NOT FOUND THEN RETURN p_r; END IF;
-    v := ml.leitura_sobre_os_dados_no_whatsapp(p_texto, k.marca IS NOT DISTINCT FROM 'rxsync');
+    -- Na RXSync, o uso do painel sai; o claro não depende disso.
+    IF v = 'duvida' AND k.marca IS NOT DISTINCT FROM 'rxsync' THEN v := ml.leitura_sobre_os_dados_no_whatsapp(p_texto, true); END IF;
     IF v = 'nada' THEN RETURN p_r; END IF;
     -- Já espera o Jean por isso, nesta conversa ou noutra do mesmo número com esta já parada: nenhum aviso de novo.
     IF EXISTS (SELECT 1 FROM ml.escaladas s JOIN ml.contatos x ON x.id = s.contato_id
