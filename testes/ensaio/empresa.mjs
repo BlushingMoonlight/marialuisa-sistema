@@ -261,7 +261,9 @@ await caso('as aberturas saem pela fila, uma por vez e no ritmo, só do lote lib
   confere(porHorario.every(x => x.n <= 5), 'mais de 5 abordagens num horário');
 });
 
-// Cada aviso ao Jean (o 30): o evento, o detalhe, se é alarme do sistema (ml.aviso_do_sistema) e por onde foi.
+// Cada aviso ao Jean (o 30): o evento, o detalhe, se é alarme do sistema (ml.alarme_do_aviso, ou ml.aviso_nos_dois na troca de modelo) e por
+// onde foi: "os dois" (o e-mail e o WhatsApp), só um deles, o registro ou guardado (a fila do envio confirmado, o resumo do dia ou só o
+// registro técnico). O que sai da fila volta ao 30 com o detalhe de antes dentro do "juntas [...]" (DEC-559).
 const avisos = [];
 {
   const rodarOriginal = m.rodar.bind(m);
@@ -270,8 +272,12 @@ const avisos = [];
     const e = ((op.itens || [])[0] || {}); const j = e.json || e;
     const antes = { wa: enviadosAoJean().length, em: f.enviados.emails.length, gh: f.enviados.github.length };
     try { return await rodarOriginal(nome, op); } finally {
-      const canal = enviadosAoJean().length > antes.wa ? 'whatsapp' : f.enviados.emails.length > antes.em ? 'email' : f.enviados.github.length > antes.gh ? 'registro' : 'guardado';
-      const sistema = um('SELECT ml.aviso_do_sistema($1, $2) AS s', [String(j.evento || ''), String(j.detalhe || '').slice(0, 300)]).s;
+      const wa = enviadosAoJean().length > antes.wa, em = f.enviados.emails.length > antes.em;
+      const canal = wa && em ? 'os dois' : wa ? 'whatsapp' : em ? 'email' : f.enviados.github.length > antes.gh ? 'registro' : 'guardado';
+      const junto = (String(j.detalhe || '').match(/^juntas (\[.*\])$/s) || [])[1];
+      const dentro = junto ? (JSON.parse(junto).find(x => x && typeof x === 'object' && 'd' in x) || {}).d : j.detalhe;
+      const sistema = /^falha(_|$)/.test(j.evento || '') && !!junto ? true
+        : um('SELECT ml.alarme_do_aviso($1, $2) IS NOT NULL OR ml.aviso_nos_dois($1, $2) AS s', [String(j.evento || ''), String(dentro || '').slice(0, 300)]).s;
       avisos.push({ evento: j.evento, detalhe: String(j.detalhe || '').slice(0, 80), sistema, canal });
     }
   };
@@ -450,7 +456,7 @@ await caso('o dia 2 com o teto do dia da cerca: aos R$ 3 nada novo abre (pesquis
   nota('aberturas no dia: ' + (enviadosAContatos().length - antesWa) + '; respostas da Maria depois do teto: ' + conversa);
 });
 
-await caso('a Analista: com um sinal na frente (injetado, a base de 50 conversas ainda não existe), ela propõe ao Jean pelo Batch (83)', async () => {
+await caso('a Analista: com um sinal na frente (injetado, a base de 50 conversas ainda não existe), ela propõe ao Jean pelo Batch, e a proposta espera o resumo do dia (83)', async () => {
   const fr = um("SELECT id FROM ml.frentes WHERE estado = 'ativa' ORDER BY id LIMIT 1");
   confere(fr.id, 'nenhuma frente ativa'); if (!fr.id) return;
   nota('a conta de verdade da frente ' + fr.id + ': ' + JSON.stringify(um('SELECT ml.medir_frente($1) AS n', [fr.id]).n).slice(0, 200));
@@ -465,7 +471,9 @@ await caso('a Analista: com um sinal na frente (injetado, a base de 50 conversas
   nota('análises: ' + JSON.stringify(an)); nota('avisos: ' + JSON.stringify(avisos.slice(antes).filter(x => /anali|propost/.test(x.evento))));
   confere(an.some(x => ['proposta', 'aplicada', 'feita', 'proposta_ao_jean'].includes(x.estado) || x.estado === 'avisada'), 'a análise não chegou ao fim: ' + JSON.stringify(an));
   const av = avisos.slice(antes).find(x => /anali/.test(x.evento || ''));
-  confere(av && av.canal === 'whatsapp' && !av.sistema, 'a proposta da Analista não foi ao WhatsApp do Jean');
+  // Desde a DEC-522 (trava 155), a análise não vai na hora: fica guardada, e o resumo do dia a leva (o caso do fim do dia 3).
+  const guardada = q("SELECT 1 FROM ml.avisos_do_resumo WHERE evento = 'analise' AND detalhe ~ '^analise [0-9]+ frente [0-9]+ .*proposta' AND dito_em IS NULL").length;
+  confere(av && av.canal === 'guardado' && !av.sistema && guardada === 1, 'a proposta da Analista não ficou guardada para o resumo do dia: ' + JSON.stringify(av) + ' ' + guardada);
 });
 
 await caso('o veto de um plano: as frentes novas dele saem e nada mais sai a elas (77)', async () => {
@@ -486,6 +494,15 @@ await caso('o veto de um plano: as frentes novas dele saem e nada mais sai a ela
   const depois = q("SELECT count(*)::int AS n FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id WHERE mi.frente_id = ANY($1::bigint[]) AND x.direcao = 'saida' AND x.lote_id IS NOT NULL AND x.enviada_em > ml.now() - interval '120 minutes'", ['{' + novas.join(',') + '}'])[0].n;
   confere(depois === 0, 'abertura saiu da frente vetada');
   nota('aberturas nas 2 horas depois do veto (das outras frentes): ' + (enviadosAContatos().length - antes));
+});
+
+await caso('o fim do dia 3: o resumo do dia leva ao WhatsApp do Jean a proposta da Analista, e ela conta como dita (31, 30)', async () => {
+  const antes = enviadosAoJean().length;
+  await ate('2026-12-09T19:00:00', { respostas: responderAlguns });
+  const novas = enviadosAoJean().slice(antes).map(x => x.texto).filter(t => /análise da Analista/.test(t));
+  nota('o resumo: ' + JSON.stringify(novas).slice(0, 500));
+  confere(novas.length === 1, 'a proposta da Analista não chegou uma vez ao WhatsApp do Jean: ' + novas.length);
+  confere(q("SELECT 1 FROM ml.avisos_do_resumo WHERE evento = 'analise' AND dito_em IS NULL").length === 0, 'a proposta da Analista não conta como dita');
 });
 
 await caso('as melhorias viram Issues no GitHub falso às 7h (85), sem texto de conversa', async () => {
@@ -530,7 +547,7 @@ await caso('o "Pausa o bora trabalhar" e o "parar tudo": nada sai, nem resposta;
   nota('depois de soltar: ' + (enviadosAContatos().length - antes) + ' saídas; última ao contato: ' + (saidasPara(k.numero).slice(-1)[0] || {}).texto);
 });
 
-await caso('a verba do mês: aos R$ 40 da cerca nada novo abre; no teto geral (R$ 150) a IA corta e o alarme vai por e-mail (06, 30)', async () => {
+await caso('a verba do mês: aos R$ 40 da cerca nada novo abre; no teto geral (R$ 150) a IA corta e o alarme vai uma vez por e-mail e pelo WhatsApp (06, 30, 01)', async () => {
   // O gasto do começo do mês fica no diário como se a empresa já tivesse gastado (a conta é a do diário): 2 dias de
   // relógio não chegam aos R$ 40 com o teto de R$ 3 por dia.
   await ate('2026-12-10T09:00:00');
@@ -544,7 +561,8 @@ await caso('a verba do mês: aos R$ 40 da cerca nada novo abre; no teto geral (R
   await passar(120, { respostas: responderAlguns });
   const novo = q("SELECT count(*)::int AS n FROM ml.diario WHERE em > $1::timestamptz AND ((papel = 'n8n' AND resultado = 'lote') OR (papel = 'pesquisadora' AND resultado = 'pedida'))", [t0])[0].n;
   confere(novo === 0, 'trabalho novo depois da verba do mês da cerca: ' + novo);
-  // O teto geral (ml.verba, R$ 150 no mês): a próxima chamada à IA corta e o alarme vai por e-mail, uma vez.
+  // O teto geral (ml.verba, R$ 150 no mês): a próxima chamada à IA corta e o alarme vai uma vez, por e-mail e pelo
+  // WhatsApp (DEC-536), pela fila do envio confirmado (o 01, DEC-559).
   const v = um('SELECT ml.verba_conta() AS c').c;
   q("INSERT INTO ml.diario (em, papel, operacao, resultado, custo_usd, custo_reais, resumo) VALUES ('2026-12-02 15:00Z', 'maria', 'chat', 'ok', 0, $1::numeric, 'gasto inventado do ensaio')", [String(Number(v.teto_mes) - Number(v.gasto_mes) + 0.5)]);
   const antes = avisos.length;
@@ -556,8 +574,8 @@ await caso('a verba do mês: aos R$ 40 da cerca nada novo abre; no teto geral (R
   const sis = avisos.slice(antes).filter(x => x.sistema);
   nota('avisos: ' + JSON.stringify(avisos.slice(antes)) + '; pedidos à IA depois do corte: ' + (f.enviados.ia.length - iaAntes));
   confere(f.enviados.ia.length === iaAntes, 'a IA foi chamada acima do teto geral');
-  const teto = sis.filter(x => x.evento === 'teto_do_mes');
-  confere(teto.length === 1 && teto[0].canal === 'email', 'o alarme do teto do mês não foi por e-mail, uma vez: ' + JSON.stringify(sis));
+  const teto = sis.filter(x => x.evento === 'teto_do_mes' && x.canal !== 'guardado');
+  confere(teto.length === 1 && teto[0].canal === 'os dois', 'o alarme do teto do mês não foi uma vez, por e-mail e pelo WhatsApp: ' + JSON.stringify(sis));
   // O diário só cresce (trava 65): o gasto inventado fica, e o resto do ensaio segue com o teto geral cortando (o resumo
   // da semana não usa a IA).
   let apagou = true; try { q("DELETE FROM ml.diario WHERE resumo = 'gasto inventado do ensaio'"); } catch (e) { apagou = false; }
@@ -595,8 +613,11 @@ await caso('as conferências do ensaio inteiro: a cerca, a Revisora, os canais e
   nota('respostas da Maria enviadas: ' + resp + '; revisões que passaram: ' + pass);
   nota('por que a Revisora reteve: ' + JSON.stringify(q("SELECT resumo, count(*)::int AS n FROM ml.diario WHERE papel = 'revisora' AND resultado = 'reteve' GROUP BY 1 ORDER BY 2 DESC")));
   confere(resp <= pass, 'saiu resposta sem a Revisora');
-  const fora = avisos.filter(x => (x.sistema && x.canal === 'whatsapp') || (!x.sistema && x.canal === 'email'));
+  // O alarme sai sempre pelos dois, nunca por um só (DEC-536, que mudou a DEC-300); o aviso do negócio, só pelo WhatsApp (DEC-301).
+  const fora = avisos.filter(x => x.sistema ? ['whatsapp', 'email'].includes(x.canal) : ['os dois', 'email'].includes(x.canal));
   confere(fora.length === 0, 'aviso no canal errado: ' + JSON.stringify(fora));
+  const presos = q('SELECT evento, detalhe FROM ml.falhas_a_avisar WHERE dito_em IS NULL AND sem_aviso_em IS NULL');
+  confere(presos.length === 0, 'aviso ao Jean que ficou na fila: ' + JSON.stringify(presos));
   const resumoCanais = {}; for (const a of avisos) { const k = `${a.evento}→${a.canal}`; resumoCanais[k] = (resumoCanais[k] || 0) + 1; }
   nota('avisos por evento e canal: ' + JSON.stringify(resumoCanais));
   const ia = f.enviados.ia;

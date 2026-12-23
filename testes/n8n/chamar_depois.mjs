@@ -22,6 +22,13 @@ caso('na prospecção, a IA marca o chamar_em, só quando a própria pessoa pede
   assert.match(r.regras, /chamar_em \(DEC-327\): só quando a própria pessoa pede/);
   assert.match(r.regras, /Nunca preencha por conta própria: o servidor confere a frase dela/);
 });
+caso('na prospecção, a IA sabe os dias em que ela não chama, e diz o próximo dia útil (DEC-590)', () => {
+  const r = montar({ papel: 'prospeccao', briefing: {}, contato: {}, conversa: [], manual: 'M', contato_id: 1 });
+  assert.match(r.regras, /Em 24, 25 e 31\/12 e 1º\/01 você não chama ninguém[^\n]*próximo dia útil[^\n]*na mesma hora[^\n]*sem prometer o que ela pediu/);
+  // Os mesmos quatro dias do banco (ml.dia_sem_iniciativa, sql/270): se a lista mudar lá, a regra daqui muda junto.
+  const dias = fs.readdirSync('sql').sort().map(f => fs.readFileSync('sql/' + f, 'utf8').match(/FUNCTION ml\.dia_sem_iniciativa\([\s\S]*?IN \(([^)]*)\)/)).filter(Boolean).pop()[1];
+  assert.deepEqual(dias.match(/\d\d-\d\d/g), ['12-24', '12-25', '12-31', '01-01']);
+});
 caso('no orçamento, sem o chamar_em', () => {
   const r = montar({ papel: 'orcamento', briefing: {}, contato: {}, conversa: [], manual: 'M', contato_id: 1 });
   assert.equal(JSON.parse(r.esquema).properties.chamar_em, undefined);

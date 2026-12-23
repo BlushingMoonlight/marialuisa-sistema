@@ -52,8 +52,9 @@ const m = new Motor({ conexao, relogio, servicos: (p) => falsos.servicos(p), env
 
 // ---------- O estado de produção ----------
 const LIGADOS = ['geral.resumo_dia', 'geral.resumo_semana', 'geral.melhorias', 'geral.avisos_de_negocio', 'geral.painel',
-  'jean.tudo', 'rxsync.tudo', 'rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada', 'rxsync.saida',
+  'jean.tudo', 'rxsync.tudo', 'rxsync.ficha', 'rxsync.mini_teste', 'rxsync.demonstracao', 'rxsync.retomada', 'rxsync.saida', 'rxsync.estado',
   'avx.tudo', 'avx.ficha', 'avx.site', 'teste.tudo'];
+// O rxsync.estado está ligado em produção desde 16/12/2026 (DEC-530); sem resposta no caso, a RXSync falsa dá o 503.
 // O avx.site ligado aqui é o estado depois de o Jean ligar (DEC-331): o banco nasce com ele desligado.
 function montarProducao() {
   const commit = 'e'.repeat(40);
@@ -84,10 +85,12 @@ function corpoEvolution(numero, conteudo) {
 // Uma mensagem chega pela Evolution (o 20). Devolve o resultado do 20.
 const chega = (numero, conteudo) => m.tentar('20 - Conversas - Receber mensagem', { itens: [{ body: corpoEvolution(numero, conteudo), headers: {} }] });
 // Um minuto do 22 (a fila).
-// Os minutos do 22 (a fila): o relógio anda um minuto por vez, e o 22 roda a cada minuto.
+// Os minutos do 22 (a fila): o relógio anda um minuto por vez, e o 22 roda a cada minuto. O 01 também (em produção, de 20 em 20 segundos):
+// é ele que manda ao Jean o que espera o envio confirmado, como os alarmes e o lembrete (DEC-559, DEC-582).
 async function fila(minutos = 5) {
   const rs = [];
-  for (let i = 0; i < minutos; i++) { m.avancar(60e3); rs.push(await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' })); }
+  for (let i = 0; i < minutos; i++) { m.avancar(60e3); rs.push(await m.tentar('22 - Conversas - Enviar', { gatilho: 'A cada minuto' }));
+    await m.tentar('01 - Sistema - Falhas', { gatilho: 'De 20 em 20 segundos' }); }
   return rs;
 }
 const paraJean = () => falsos.enviados.whatsapp.filter(x => x.para.endsWith(JEAN.slice(-8)));
