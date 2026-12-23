@@ -19,7 +19,8 @@ a DEC-530.**
 - **Só o 404 com `desconhecido` serve.** A RXSync só o dá depois de conferir a chave. O 404 do próprio n8n, com o workflow de lá fora do ar, é
   outro e conta como falha; o 503 (desligada), o 401 (a chave) e qualquer outra resposta, também.
 - **Quando:** a primeira, na primeira rodada depois de publicada; depois, uma por dia, a partir das 9h. O passageiro (sem resposta, 429, 5xx) tenta
-  a cada minuto, até 15 minutos, como nas outras perguntas.
+  a cada minuto, até 15 minutos, como nas outras perguntas. Depois de uma que falhou, uma tentativa só: as rodadas de espera terminam bem, e o
+  01 fecharia a falha sem nada ter voltado.
 - **A que falha** para o 97 com erro uma vez, e o 01 registra. Ela sai de novo em 6 horas, até dar certo: assim o Jean sabe no mesmo dia, pelo
   aviso da falha que continua, uma vez só (a primeira, sozinha, fica no registro técnico, como toda falha técnica).
 - **A que dá certo** fecha a falha que as provas abriram, na conferência de hora em hora do 01. Se a mesma falha também veio de uma

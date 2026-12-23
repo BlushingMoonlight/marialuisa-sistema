@@ -60,7 +60,23 @@ BEGIN
   ASSERT pg_temp.pede() AND pg_temp.volta(401, NULL) = 'prova_falhou', 'a ruim'; PERFORM pg_temp.falhou(); PERFORM pg_temp.falhou();
   PERFORM pg_temp.em(ml.now() + interval '6 hours');
   ASSERT pg_temp.pede() AND pg_temp.volta(404, bom) = 'prova_boa' AND (SELECT sucessos_seguidos = 0 FROM ml.falhas), 'fechou a de uma pergunta de verdade';
-  -- 7. Nada além da linha dela, também com um erro nela.
+  -- 7. A RXSync muda por mais de um dia: o 97 minuto a minuto, com o sinal de sucesso em toda rodada que termina bem, e o 01 de hora em
+  -- hora. Uma falha só, que nunca fecha antes de ela voltar.
+  DELETE FROM ml.falhas; DELETE FROM ml.estado_workflows WHERE workflow = 97 AND chave = 'prova_do_estado';
+  PERFORM pg_temp.em('2027-03-15 09:00-03');
+  FOR i IN 1..1800 LOOP
+    IF pg_temp.pede() THEN
+      IF pg_temp.volta(CASE WHEN i % 2 = 0 THEN 0 ELSE 502 END, NULL) = 'prova_falhou' THEN PERFORM pg_temp.falhou();
+      ELSE PERFORM ml.marcar_sucesso(97::smallint, 'exec' || i, '{"rodaram": ["Ler as perguntas", "Perguntar à RXSync", "Gravar a decisão", "Conferir a decisão"], "fora": []}'); END IF;
+    END IF;
+    IF i % 60 = 47 THEN ASSERT NOT EXISTS (SELECT 1 FROM ml.vigiar_falhas_e_comandos() v WHERE v.evento = 'falha_voltou'), 'disse que voltou no minuto ' || i; END IF;
+    PERFORM pg_temp.em(ml.now() + interval '1 minute');
+  END LOOP;
+  ASSERT (SELECT count(*) = 1 AND bool_and(resolvida_em IS NULL AND vezes = 5) FROM ml.falhas), 'as falhas da RXSync muda: ' || (SELECT jsonb_agg(to_jsonb(f)) FROM ml.falhas f)::text;
+  PERFORM pg_temp.em(ml.now() + interval '6 hours');
+  ASSERT pg_temp.pede() AND pg_temp.volta(404, bom) = 'prova_boa', 'a volta';
+  ASSERT (SELECT array_agg(v.evento) = '{falha_voltou}' FROM ml.vigiar_falhas_e_comandos() v), 'a volta de verdade não fechou';
+  -- 8. Nada além da linha dela, também com um erro nela.
   ASSERT pg_temp.tudo() = antes, 'criou algo: ' || antes || ' e ' || pg_temp.tudo();
   UPDATE ml.estado_workflows SET valor = 'estragado' WHERE workflow = 97 AND chave = 'prova_do_estado';
   ASSERT ml.rxsync_a_consultar() = '[]', 'um erro na prova parou as perguntas';

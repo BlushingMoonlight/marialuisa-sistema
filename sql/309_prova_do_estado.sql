@@ -58,9 +58,10 @@ BEGIN
   IF v->>'estado' IS DISTINCT FROM 'esperando' THEN RETURN 'ignorado'; END IF;
   -- O 404 tem de ser o da RXSync: o do n8n, com o workflow de lá fora do ar, é outro.
   v_boa := COALESCE(p_codigo = 404 AND p_corpo->>'erro' = 'desconhecido', false);
-  -- O que é passageiro tenta no minuto seguinte, até os 15 minutos, como nas outras perguntas.
+  -- O que é passageiro tenta no minuto seguinte, até os 15 minutos, como nas outras perguntas. Depois de uma prova que falhou, não:
+  -- as rodadas que só esperam terminam bem, o 01 as contaria como sucesso e fecharia a falha sem nada ter voltado (trava 125).
   IF NOT v_boa AND (COALESCE(p_codigo, 0) = 0 OR p_codigo = 429 OR (p_codigo >= 500 AND p_codigo <> 503))
-     AND (v->>'em')::timestamptz > now() - interval '15 minutes' THEN RETURN 'tentar_de_novo'; END IF;
+     AND (v->>'em')::timestamptz > now() - interval '15 minutes' AND v->>'ruim_desde' IS NULL THEN RETURN 'tentar_de_novo'; END IF;
   IF v_boa THEN
     -- A falha que só as provas ruins abriram fecha pela regra de sempre (o 01, de hora em hora, trava 125). A que também veio de uma
     -- pergunta de verdade segue a conta dela.
