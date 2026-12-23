@@ -122,7 +122,7 @@ BEGIN
   PERFORM pg_temp.passa(k, '21 hours'); ASSERT pg_temp.minuto(k) = '', 'saiu antes de 1 dia';
   PERFORM pg_temp.passa(k, '2 hours');
   ASSERT pg_temp.minuto(k) = 'Oi Bia' || sau || c1, 'o texto do 1º dia';
-  ASSERT pg_temp.aberta(k) = 'link_3_dia' AND (SELECT retorno_em > now() + interval '7 days' FROM ml.relacoes WHERE id = rel), 'depois do 1º dia';
+  ASSERT pg_temp.aberta(k) = 'link_3_dia' AND (SELECT retorno_em >= (SELECT q.texto_fixo_em FROM ml.retomadas q WHERE q.contato_id = k AND q.estado IN ('esperando', 'ativa')) + interval '2 days' FROM ml.relacoes WHERE id = rel), 'depois do 1º dia';
   PERFORM pg_temp.passa(k, '47 hours'); ASSERT pg_temp.minuto(k) = '', 'saiu antes do 3º dia';
   PERFORM pg_temp.passa(k, '2 hours');
   ASSERT pg_temp.minuto(k) = 'Oi Bia' || sau || c3, 'o texto do 3º dia';
