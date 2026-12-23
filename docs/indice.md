@@ -396,12 +396,12 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-190 | A temperatura do lead por regra simples (mudou em parte: DEC-350) | — |
 | DEC-189 | O "agora não" sem data aparece no resumo aos 90 dias | — |
 | DEC-188 | Junta empresa só com certeza | — |
-| DEC-187 | Os avisos do CRM: só na hora, e o resumo quando o Jean pedir | — |
+| DEC-187 | Os avisos do CRM: só na hora, e o resumo quando o Jean pedir (mudou em parte: DEC-602) | — |
 | DEC-186 | O retorno da proposta (mudou em parte: DEC-434) | — |
 | DEC-185 | O comando "atualizar o CRM" e as perguntas dela ao Jean (mudou em parte: DEC-352) | — |
 | DEC-184 | Quem se interessou continua sendo acompanhado depois da prospecção, até um fim (na prospecção, desde o primeiro contato: DEC-228) (mudou em parte: DEC-434) | trava 47 |
 | DEC-183 | Sem retorno a quem nunca respondeu, salvo um que o Jean ligue | — |
-| DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364) | trava 2 |
+| DEC-182 | Dois retornos, e o fim deles (mudou em parte: DEC-364, DEC-602) | trava 2 |
 | DEC-181 | O CRM guarda 6 meses da última conversa; o "pare" sai na hora (mudou em parte: DEC-342) | trava 1 |
 | DEC-180 | O CRM dela, sem tela: primeiro a pesquisa, o fluxo e as questões (a relação da prospecção nasce no primeiro contato: DEC-228) | — |
 | DEC-179 | O n8n fora do ar em 03/12 foi o reinício da VPS | — |

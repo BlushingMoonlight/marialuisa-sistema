@@ -135,7 +135,7 @@ BEGIN
     ASSERT NOT EXISTS (SELECT 1 FROM ml.retornos_a_fazer(10) f WHERE f.relacao_id = rel AND f.acao <> 'fim'), 'o CRM voltou depois do 7º dia';
     PERFORM ml.fim_dos_retornos(rel);
   END LOOP;
-  ASSERT (SELECT NOT aberta AND fim = 'fim_dos_retornos' FROM ml.relacoes WHERE id = rel), 'a relação não fechou';
+  ASSERT (SELECT NOT aberta AND fim = 'sem_resposta' AND etapa = 'perdido' FROM ml.relacoes WHERE id = rel), 'a relação não fechou';
   -- A pessoa volta e recebe o link outra vez: a sequência não recomeça.
   PERFORM pg_temp.escreve(k, 'Me manda o link de novo?'); PERFORM pg_temp.link(k); UPDATE ml.mensagens SET enviada_em = now() - interval '61 minutes' WHERE id = (SELECT max(id) FROM ml.mensagens WHERE contato_id = k);
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.aberta(k) = '', 'a sequência recomeçou';

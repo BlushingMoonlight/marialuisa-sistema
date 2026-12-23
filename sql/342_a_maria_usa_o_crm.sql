@@ -2,7 +2,7 @@
 -- Quem usa: os gatilhos de ml.mensagens, ml.contatos, ml.relacoes, ml.retomadas, ml.escaladas e ml.pessoas, o 63 (ml.crm_da_rodada), o 90 e o 22.
 -- Pode rodar de novo: sim. Depende do 302, do 324, do 325 e do 337.
 -- Apaga dado: não. Nenhuma mensagem entra na fila de envio, sai, é antecipada ou remarcada por causa deste arquivo: ele só conta o que já
---   aconteceu e, na hora de mandar, segura mais do que antes.
+--   aconteceu e, na hora de mandar, segura mais do que antes. Muda dado: a venda da RXSync que estava no fim dos retornos reabre para ela fechar.
 -- O que é:
 --   1. Sem nada marcado, a pessoa é dela, sem ação. O "é do Jean" vai só com um motivo, e a volta dele também é contada.
 --   2. Os fatos que faltavam: o preço ou o link mostrado, o retorno marcado ou mudado, o interesse, a reunião, a perda anotada na relação, e o nome
@@ -11,8 +11,9 @@
 --      e o fato vai sem ele.
 --   4. A rodada leve do 63, de 20 em 20 segundos: sem nada na vez, duas consultas pequenas e fim. A limpeza segue de minuto em minuto.
 --   5. O que a RXSync manda vale na chegada, e a mensagem por iniciativa dela é conferida de novo na hora de sair.
--- Funções recriadas a partir da última versão: crm_anotar, crm_pela_mensagem, crm_pelo_estado, crm_pela_escalada, crm_pelo_fim, crm_proxima,
---   crm_corpo, crm_guardar_retrato, crm_resultado e crm_resultados (324), crm_a_enviar (337), api_receber_evento_da_marca (325), reservar_envio (302).
+--   6. O fim dos retornos da venda da RXSync é dela: fecha como perdido, sem resposta, sem aviso ao Jean (seção 8).
+-- Funções recriadas a partir da última versão: fim_dos_retornos (202), crm_anotar, crm_pela_mensagem, crm_pelo_estado,
+--   crm_pela_escalada, crm_pelo_fim, crm_proxima, crm_corpo, crm_guardar_retrato, crm_resultado e crm_resultados (324), crm_a_enviar (337), api_receber_evento_da_marca (325), reservar_envio (302).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -78,15 +79,12 @@ BEGIN
   IF v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ml.contatos k WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' AND k.ativo AND (k.estado = 'quer_fechar' OR k.pausado_em IS NOT NULL))
      AND EXISTS (SELECT 1 FROM (SELECT e.estado, e.fechada_em FROM ml.escaladas e JOIN ml.contatos k ON k.id = e.contato_id WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' ORDER BY e.estado = 'esperando' DESC, e.id DESC LIMIT 1) u
                  WHERE u.estado = 'fechada' AND NOT EXISTS (SELECT 1 FROM ml.crm_fila f WHERE f.pessoa_id = p.id AND f.o_que = 'passou_ao_jean' AND f.criado_em > u.fechada_em)) THEN v := NULL; END IF;
-  IF v IS NULL AND (SELECT x.fim FROM ml.relacoes x JOIN ml.contatos k ON k.id = x.contato_id WHERE k.numero_hmac = p.numero_hmac AND x.tipo = 'venda_rxsync' ORDER BY x.id DESC LIMIT 1) = 'fim_dos_retornos' THEN
-    v := 'retornos_acabaram';
-  END IF;
   IF v IS NOT NULL AND p.resolvida_em IS NOT NULL
      AND NOT EXISTS (SELECT 1 FROM ml.crm_fila f WHERE f.pessoa_id = p.id AND f.o_que = 'passou_ao_jean' AND f.criado_em >= p.resolvida_em) THEN RETURN NULL; END IF;
   RETURN v;
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_precisa_jean(bigint) IS 'Por que esta pessoa precisa do Jean agora, em código (DEC-602): a escalada que espera, o "quer fechar", a conversa pausada ou o fim dos retornos; vazio quando é dela. Só lê, e não solta nada: a pausa e a escalada daqui continuam valendo.';
+COMMENT ON FUNCTION ml.crm_precisa_jean(bigint) IS 'Por que esta pessoa precisa do Jean agora, em código (DEC-602): a escalada que espera, o "quer fechar", ou a conversa pausada; vazio quando é dela. O fim dos retornos não é do Jean: quem fecha é ela. Só lê, e não solta nada: a pausa e a escalada daqui continuam valendo.';
 REVOKE ALL ON FUNCTION ml.crm_precisa_jean(bigint) FROM PUBLIC;
 
 -- O que ela mostrou na mensagem, com os balões que já saíram: só o código.
@@ -241,9 +239,8 @@ AS $fn$
 DECLARE c_dia constant text := 'America/Sao_Paulo';
 BEGIN
   IF NEW.contato_id IS NULL OR NEW.tipo <> 'venda_rxsync' THEN RETURN NULL; END IF;
-  IF NEW.fim IN ('sem_resposta', 'fim_dos_retornos') AND NEW.fim IS DISTINCT FROM OLD.fim THEN
-    -- Quem respondeu um dia e já era lead fica com o Jean; quem nunca respondeu, ou esfriou antes disso, é o fim das tentativas.
-    PERFORM ml.crm_anotar(NEW.contato_id, CASE NEW.fim WHEN 'fim_dos_retornos' THEN 'passou_ao_jean' ELSE 'fim_das_tentativas' END, now());
+  IF NEW.fim = 'sem_resposta' AND NEW.fim IS DISTINCT FROM OLD.fim THEN
+    PERFORM ml.crm_anotar(NEW.contato_id, 'fim_das_tentativas', now());
   ELSIF NEW.etapa IS DISTINCT FROM OLD.etapa THEN
     -- A etapa da relação (DEC-602): a perda anotada aqui, o interesse, uma vez, e a reunião marcada.
     IF NEW.etapa = 'perdido' THEN PERFORM ml.crm_anotar(NEW.contato_id, CASE WHEN NEW.motivo_perda = 'sem_resposta' THEN 'fim_das_tentativas' ELSE 'sem_interesse' END, now());
@@ -258,7 +255,7 @@ BEGIN
   RETURN NULL;
 END
 $fn$;
-COMMENT ON FUNCTION ml.crm_pelo_fim() IS 'Gatilho da ml.relacoes (DEC-580, DEC-602): o fim dos retornos, a perda, o interesse, a reunião e o dia do retorno que mudou vão ao CRM da RXSync; do lead em diante, o fim dos retornos é do Jean.';
+COMMENT ON FUNCTION ml.crm_pelo_fim() IS 'Gatilho da ml.relacoes (DEC-580, DEC-602): o fim dos retornos, a perda, o interesse, a reunião e o dia do retorno que mudou vão ao CRM da RXSync.';
 DROP TRIGGER IF EXISTS zz_crm_pelo_fim ON ml.relacoes;
 CREATE TRIGGER zz_crm_pelo_fim AFTER UPDATE OF fim, etapa, retorno_em, retornos_parados ON ml.relacoes FOR EACH ROW EXECUTE FUNCTION ml.crm_pelo_fim();
 
@@ -334,7 +331,7 @@ AS $fn$
 DECLARE p ml.crm_pessoas; r ml.relacoes; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_em timestamptz; v_gat text; v_jean text := ml.crm_precisa_jean(p_pessoa);
 BEGIN
   SELECT * INTO p FROM ml.crm_pessoas WHERE id = p_pessoa;
-  IF v_jean IS NOT NULL THEN RETURN jsonb_build_object('acao', CASE v_jean WHEN 'retornos_acabaram' THEN 'voltar_a_falar' ELSE 'responder' END, 'dono', 'jean', 'em', v_hoje); END IF;
+  IF v_jean IS NOT NULL THEN RETURN jsonb_build_object('acao', 'responder', 'dono', 'jean', 'em', v_hoje); END IF;
   SELECT x.* INTO r FROM ml.relacoes x JOIN ml.contatos k ON k.id = x.contato_id WHERE k.numero_hmac = p.numero_hmac AND x.tipo = 'venda_rxsync' ORDER BY x.id DESC LIMIT 1;
   SELECT t.proximo_em, t.gatilho INTO v_em, v_gat FROM ml.retomadas t JOIN ml.contatos k ON k.id = t.contato_id
   WHERE k.numero_hmac = p.numero_hmac AND t.marca = 'rxsync' AND t.estado IN ('esperando', 'ativa') AND t.proximo_em IS NOT NULL ORDER BY t.id DESC LIMIT 1;
@@ -374,8 +371,8 @@ BEGIN
   v_ultimo := NOT EXISTS (SELECT 1 FROM ml.crm_fila y WHERE y.pessoa_id = p.id AND y.id > f.id AND y.tipo = 'crm.atividade'
     -- A resposta que ainda espera para ver se foi um robô não atrasa o que já se sabe (DEC-602).
     AND NOT (y.tentativas = 0 AND y.estado = 'pendente' AND y.proxima_em > now()));
-  -- O que o Jean pegou para si, na Central: nada daqui muda.
-  v_dele := COALESCE(p.dono = 'jean' AND (p.acao_id IS NULL OR p.acao_id IS DISTINCT FROM p.passada_acao_id), false);
+  -- O que o Jean pegou para si, na Central: nada daqui muda. O fim dos retornos nunca foi escolha dele.
+  v_dele := COALESCE(p.dono = 'jean' AND (p.acao_id IS NULL OR p.acao_id IS DISTINCT FROM p.passada_acao_id) AND p.precisa_jean IS DISTINCT FROM 'retornos_acabaram', false);
   -- O que só diz como ficou (a volta e o dia do retorno) não vai sozinho: com um fato depois dele, é esse que leva; no que é do Jean, nada há a dizer.
   IF v_o_que IN ('resolvido', 'retorno_marcado') AND (NOT v_ultimo OR v_dele OR p.versao IS NULL) THEN RETURN NULL; END IF;
   -- A próxima ação vai só no último fato, e nunca toma do Jean o que ele pegou para si.
@@ -590,6 +587,9 @@ BEGIN
              AND NOT EXISTS (SELECT 1 FROM ml.crm_fila f WHERE f.pessoa_id = p.id AND f.assunto IN ('preco', 'link')) ORDER BY p.id, m.id DESC LOOP
     IF ml.crm_anotar(x.contato_id, 'escreveu', x.enviada_em, NULL, CASE WHEN x.texto ~* '/contratar\M' THEN 'link' ELSE 'preco' END, NULL, NULL, '0', true) IS NOT NULL THEN n := n + 1; END IF;
   END LOOP;
+  -- E quem está marcado como do Jean sem precisar dele (o fim dos retornos de antes): volta a ser dela.
+  PERFORM ml.crm_anotar(p.contato_id, 'resolvido', now()) FROM ml.crm_pessoas p WHERE p.estado = 'registrada' AND p.dono = 'jean' AND p.contato_id IS NOT NULL
+    AND (p.acao_id = p.passada_acao_id OR p.precisa_jean = 'retornos_acabaram') AND ml.crm_precisa_jean(p.id) IS NULL;
   RETURN n;
 END
 $fn$;
@@ -915,3 +915,104 @@ BEGIN
   RETURN FOUND;
 END
 $fn$;
+
+-- ---------- 8. O fim dos retornos na venda da RXSync é dela ----------
+ALTER TABLE ml.relacoes ADD COLUMN IF NOT EXISTS antes_do_fim jsonb;
+COMMENT ON COLUMN ml.relacoes.antes_do_fim IS 'A etapa e de quem ela era antes de os retornos acabarem e ela fechar como perdido, sem resposta (DEC-602): se a pessoa escrever, volta a ela.';
+
+CREATE OR REPLACE FUNCTION ml.fim_que_nao_fecha(p_relacao bigint)
+RETURNS text
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT CASE
+    WHEN r.etapa IN ('reuniao_marcada', 'reuniao_feita', 'negociacao') OR r.reuniao_em > now() THEN 'reuniao'
+    WHEN EXISTS (SELECT 1 FROM ml.precos_aprovados p JOIN ml.contatos k ON k.id = p.contato_id WHERE k.pessoa_id = r.pessoa_id AND k.marca = 'rxsync' AND p.retirado_em IS NULL
+      AND COALESCE(p.vale_ate, CASE WHEN p.prazo_a_confirmar THEN (p.criado_em AT TIME ZONE 'America/Sao_Paulo')::date + 60 END, 'infinity'::date) >= (now() AT TIME ZONE 'America/Sao_Paulo')::date) THEN 'preco'
+    WHEN EXISTS (SELECT 1 FROM ml.contatos k WHERE k.pessoa_id = r.pessoa_id AND k.marca = 'rxsync' AND k.ativo AND (k.estado IN ('precisa_do_jean', 'quer_fechar') OR k.pausado_em IS NOT NULL OR k.segurada_em IS NOT NULL))
+      OR EXISTS (SELECT 1 FROM ml.escaladas e JOIN ml.contatos k ON k.id = e.contato_id WHERE k.pessoa_id = r.pessoa_id AND k.marca = 'rxsync' AND e.estado = 'esperando') THEN 'espera_o_jean'
+    -- Um texto aprovado ainda por sair (os de 1, 3 e 7 dias, o fim do teste): o fim espera por ele, para não o tirar.
+    WHEN EXISTS (SELECT 1 FROM ml.retomadas t JOIN ml.contatos k ON k.id = t.contato_id WHERE k.pessoa_id = r.pessoa_id AND t.marca = 'rxsync' AND t.estado IN ('esperando', 'ativa') AND t.proximo_em IS NOT NULL) THEN 'texto_por_vir' END
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.fim_que_nao_fecha(bigint) IS 'Por que o fim dos retornos da venda da RXSync não vira perdido (DEC-602): a reunião, o preço combinado que ainda vale, a conversa que espera o Jean ou um texto aprovado ainda por sair; vazio quando ela fecha.';
+REVOKE ALL ON FUNCTION ml.fim_que_nao_fecha(bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.fim_dos_retornos(p_relacao bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE r ml.relacoes; v_encerrada boolean; v_fica text;
+BEGIN
+  SELECT * INTO r FROM ml.relacoes WHERE id = p_relacao FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false); END IF;
+  v_encerrada := ml.prospeccao_encerrada(r.id);
+  -- Na prospecção encerrada, não espera a data de um retorno que não vem mais, só a janela de silêncio (DEC-437).
+  IF NOT r.aberta OR (r.retorno_em > now() AND NOT ml.fim_da_prospeccao_encerrada(r.id))
+     OR r.retornos_feitos < ml.retornos_maximos(r.id) THEN
+    RETURN jsonb_build_object('ok', false);
+  END IF;
+  IF r.etapa IN ('contatado', 'conversando', 'interessado', 'agora_nao') THEN
+    UPDATE ml.relacoes SET etapa = 'perdido', motivo_perda = 'sem_resposta', etapa_por = 'ela', aberta = false,
+      fim = 'sem_resposta', retorno_em = NULL, atualizada_em = now() WHERE id = r.id;
+    INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+    VALUES (r.pessoa_id, r.id, ml.missao_dos_retornos(r.id), 'ela', 'fim',
+            CASE WHEN r.etapa = 'contatado' THEN 'Fim: perdido, sem resposta à abertura' ELSE 'Fim dos retornos: perdido, sem resposta' END
+            || CASE WHEN v_encerrada THEN ' (a missão acabou)' ELSE '' END);
+    RETURN jsonb_build_object('ok', true, 'aviso', NULL);
+  END IF;
+  -- A venda da RXSync é toda dela (DEC-602): do lead em diante, também é ela que fecha, sem aviso ao Jean.
+  IF r.tipo = 'venda_rxsync' THEN
+    v_fica := ml.fim_que_nao_fecha(r.id);
+    IF v_fica = 'texto_por_vir' THEN RETURN jsonb_build_object('ok', false); END IF;
+    IF v_fica IS NULL THEN
+      UPDATE ml.relacoes SET antes_do_fim = jsonb_build_object('etapa', r.etapa, 'etapa_por', r.etapa_por, 'em', now()), etapa = 'perdido', motivo_perda = 'sem_resposta', etapa_por = 'ela',
+        aberta = false, fim = 'sem_resposta', retorno_em = NULL, atualizada_em = now() WHERE id = r.id;
+    ELSE UPDATE ml.relacoes SET aberta = false, fim = 'fim_dos_retornos', retorno_em = NULL WHERE id = r.id; END IF;
+    INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+    VALUES (r.pessoa_id, r.id, ml.missao_dos_retornos(r.id), 'ela', 'fim', 'Fim dos retornos (era ' || replace(r.etapa, '_', ' ') || CASE WHEN v_encerrada THEN ', a missão acabou' ELSE '' END || '): '
+      || CASE v_fica WHEN 'reuniao' THEN 'a etapa fica, por causa da reunião' WHEN 'preco' THEN 'a etapa fica, com o preço combinado' WHEN 'espera_o_jean' THEN 'a etapa fica, a conversa espera o Jean' ELSE 'perdido, sem resposta' END);
+    RETURN jsonb_build_object('ok', true, 'aviso', NULL);
+  END IF;
+  UPDATE ml.relacoes SET aberta = false, fim = 'fim_dos_retornos', retorno_em = NULL WHERE id = r.id;
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+  VALUES (r.pessoa_id, r.id, ml.missao_dos_retornos(r.id), 'ela', 'fim',
+          'Fim dos retornos (' || replace(r.etapa, '_', ' ') || CASE WHEN v_encerrada THEN ', a missão acabou' ELSE '' END
+          || '): o próximo passo é do Jean');
+  RETURN jsonb_build_object('ok', true, 'aviso', 'fim_dos_retornos', 'missao_id', ml.missao_dos_retornos(r.id),
+                            'missao_encerrada', v_encerrada);
+END
+$fn$;
+COMMENT ON FUNCTION ml.fim_dos_retornos(bigint) IS 'Workflow 61: o fim dos retornos; antes do lead (o contatado e o conversando também), perdido sem resposta; do lead em diante, na venda da RXSync, também é ela que fecha, sem aviso, menos com a reunião, o preço combinado ou a conversa que espera o Jean (DEC-602); nas outras vendas, o aviso ao Jean (DEC-182, DEC-187, DEC-228); na prospecção encerrada, depois da janela de silêncio, e o aviso diz que a missão acabou (DEC-437).';
+
+-- Quem volta a escrever volta à etapa de antes do fim, e não a uma mais atrás.
+CREATE OR REPLACE FUNCTION ml.volta_a_etapa_de_antes()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+BEGIN
+  IF NEW.etapa IN ('conversando', 'interessado') AND NEW.etapa_por = 'ela' AND NEW.fim IS NULL THEN
+    NEW.etapa := OLD.antes_do_fim->>'etapa'; NEW.etapa_por := COALESCE(OLD.antes_do_fim->>'etapa_por', 'ela');
+  END IF;
+  NEW.antes_do_fim := NULL;
+  RETURN NEW;
+END
+$fn$;
+COMMENT ON FUNCTION ml.volta_a_etapa_de_antes() IS 'Gatilho da ml.relacoes (DEC-602): a pessoa que escreve depois do fim dos retornos volta à etapa em que estava; o que o Jean contar depois do fim vale como ele disse.';
+REVOKE ALL ON FUNCTION ml.volta_a_etapa_de_antes() FROM PUBLIC;
+DROP TRIGGER IF EXISTS volta_a_etapa_de_antes ON ml.relacoes;
+CREATE TRIGGER volta_a_etapa_de_antes BEFORE UPDATE OF etapa ON ml.relacoes FOR EACH ROW
+  WHEN (OLD.antes_do_fim IS NOT NULL AND OLD.etapa = 'perdido' AND NEW.etapa <> 'perdido') EXECUTE FUNCTION ml.volta_a_etapa_de_antes();
+
+-- Quem já estava nesse fim: o acompanhamento reabre só para ela fechar, com o antes guardado. O dia é o de decidir, e não de escrever: os
+-- retornos já foram feitos. Quem tem a reunião, o preço ou a conversa que espera o Jean fica como está.
+WITH u AS (UPDATE ml.relacoes r SET antes_do_fim = jsonb_build_object('etapa', r.etapa, 'etapa_por', r.etapa_por, 'fim', r.fim, 'em', r.atualizada_em), aberta = true, fim = NULL,
+             retorno_em = GREATEST(now(), timestamptz '2027-01-05 10:00-03')
+           WHERE r.tipo = 'venda_rxsync' AND r.fim = 'fim_dos_retornos' AND NOT r.aberta AND COALESCE(ml.fim_que_nao_fecha(r.id), 'texto_por_vir') = 'texto_por_vir'
+           RETURNING r.id, r.pessoa_id, r.etapa)
+INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto)
+SELECT u.pessoa_id, u.id, ml.missao_dos_retornos(u.id), 'ela', 'fim', 'Fim dos retornos revisto (' || replace(u.etapa, '_', ' ') || '): quem decide é ela, em 05/01/2027' FROM u;
+-- A RXSync já mostra o quadro: o registro de novo de quem está marcado como do Jean traz o retrato novo, e a marca que não é dele sai.
+SELECT ml.crm_registrar_de_novo(p.numero_hmac) FROM ml.crm_pessoas p WHERE p.dono = 'jean' AND p.estado = 'registrada' AND NOT (SELECT contrato_novo FROM ml.crm_estado WHERE id);

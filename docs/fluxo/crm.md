@@ -166,7 +166,7 @@ Continua depois do fim da prospecção: a conversa fica no mesmo contato da miss
 respostas saem com a missão encerrada. Os retornos, não: a missão de prospecção encerrada só responde, para tudo
 (DEC-434, DEC-437), e a relação chega ao fim pela `ml.fim_dos_retornos` depois da janela de silêncio de sempre (5 dias
 úteis no contatado, 3 na proposta, 2 nas outras etapas, desde a última mensagem), sem esperar a data de um retorno que
-não vem mais; a conversa que está acontecendo segue. O fim leva o aviso ao Jean quando ela já era lead (o aviso diz que a missão acabou).
+não vem mais; a conversa que está acontecendo segue. O fim leva o aviso ao Jean quando ela já era lead (o aviso diz que a missão acabou), menos na venda da RXSync, em que é ela que fecha (DEC-602).
 
 **O que o Jean contar** reabre um passo dela: a proposta enviada abre o retorno da proposta (DEC-186; na prospecção, só enquanto a missão não acabou, DEC-434 e DEC-437); o "agora não"
 com data abre a volta na data. **Toda oportunidade tem um fim:** nada fica aberto para sempre. Se nada andar, a relação
@@ -186,7 +186,8 @@ flowchart TD
   R -->|"não, depois do primeiro"| V
   R -->|"não, depois do segundo"| F{"3 dias úteis depois: antes do lead?"}
   F -->|"sim"| P["Perdido, sem resposta"]
-  F -->|"não"| J["Aviso ao Jean: o fim dos retornos de um lead; o acompanhamento fecha"]
+  F -->|"não, na venda da RXSync"| P
+  F -->|"não, nas outras"| J["Aviso ao Jean: o fim dos retornos de um lead; o acompanhamento fecha"]
 ```
 
 - **A cadência** (DEC-182), a quem respondeu e sumiu:
@@ -213,7 +214,7 @@ flowchart TD
   | "Não é comigo", com o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); a pessoa indicada vai pelo lote da DEC-196, menos quem já é lead, terminou o cadastro ou conversou com ela nas últimas 2 semanas | o mesmo |
   | Caiu num robô que não passou a uma pessoa | conversando | nenhum enquanto só o robô responde (DEC-370); quando uma pessoa responde, no mesmo número ou noutro da mesma ficha, com ficha no CRM ou sem, os retornos voltam, menos os que o Jean parou (a marca dele na relação, DEC-385) | o mesmo |
   | Lead da RXSync que recebeu o link do teste ou não conectou o WhatsApp, com o `rxsync.retornos_fixos` ligado | interessado em diante | os textos aprovados de 1, 3 e 7 dias, no lugar do retorno (DEC-533) | depois do 7º dia, como na linha de baixo, sem mais mensagem |
-  | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, aviso ao Jean |
+  | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, na RXSync também é ela que fecha, sem aviso (DEC-602); na AVX, aviso ao Jean |
   | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido; quem já era lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
   | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |
   | Ouviu a despedida dela ("se um dia quiserem, me chama") sem ter mostrado interesse, pedido para ser chamado nem ficado de decidir | conversando | nenhum (DEC-524) | o de sempre |
@@ -286,7 +287,7 @@ Os avisos que já vão na hora continuam: a ficha da reunião marcada (DEC-137),
 missão (DEC-178). O CRM acrescenta só isto. O lead vai na hora; o fim dos retornos, o retorno preso, a pergunta dela e o
 contato que respondeu esperam o resumo do dia (DEC-522; a tabela, em [negocios.md](negocios.md), seção 1.4):
 - o lead e o "quer falar com o Jean" (como hoje);
-- o fim dos retornos de um lead;
+- o fim dos retornos de um lead, menos na venda da RXSync (DEC-602);
 - o retorno vencido que não pode sair, uma vez por retorno, com o motivo (DEC-512, trava 148): quem é, por que não saiu
   e o que destrava;
 - a promessa dela que passou de 1 dia útil, uma vez, e o pedido por e-mail, com o endereço (DEC-527, seção 5.1);
@@ -678,7 +679,7 @@ flowchart TD
 - **Uma ação, uma mensagem:** a mensagem que faz a ação leva o número dela, uma vez só.
 - **A resposta automática** não conta como resposta: o fato espera até ela ver se foi um robô, ou até ela responder, no máximo 5 minutos.
 - **De quem é** (DEC-602): todos são dela. Sem nada marcado, vai sem próxima ação. O que precisa do Jean vai com o motivo, em código: o tipo da escalada,
-  "quer fechar", o fim dos retornos ou a conversa pausada (`outro`). Quando ele resolve daqui, vai a volta; quando resolve pela Central, a mesma
+  "quer fechar" ou a conversa pausada (`outro`). Quando ele resolve daqui, vai a volta; quando resolve pela Central, a mesma
   escalada não marca de novo. A pausa e a escalada daqui só saem por aqui.
 - **O que ela conta a mais** (DEC-602), só depois que a RXSync mostra no retrato que conhece o quadro:
 
@@ -691,6 +692,9 @@ flowchart TD
 | a perda anotada só na relação | `sem_interesse`, com o motivo, ou `fim_das_tentativas` (já valiam) |
 | o nome ou a clínica descobertos depois | o `crm.contato` de novo (já valia) |
 
+- **O fim dos retornos é dela** (DEC-602): sem resposta, a relação vira perdido, com a etapa de antes guardada, e a pessoa vai para Perdidos na Central, "Não
+  respondeu". Se a pessoa escrever, volta à etapa em que estava. Não fecham assim, e ficam na etapa, sem aviso: a reunião (marcada, feita ou a
+  negociação depois dela), o preço combinado que ainda vale e a conversa que espera o Jean. Com um texto aprovado por sair, o fim espera por ele.
 - **O campo recusado** deixa de ir por um dia, e o fato vai sem ele; o fato todo novo é dispensado. Não vira erro nem aviso.
 - **Na hora de mandar** (o 22), a iniciativa dela é conferida de novo com o último retrato: perdido, "não chamar", o Jean cuida, e a mensagem de venda
   escrita antes de o teste começar, de a pessoa virar cliente ou de o Jean mudar a data. Fica na fila e envelhece; só segura, nunca solta.

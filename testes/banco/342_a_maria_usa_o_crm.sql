@@ -265,6 +265,49 @@ BEGIN
 END
 $t$;
 
+-- O fim dos retornos da venda da RXSync é dela (pedido do Jean, 23/12/2026): fecha sem aviso, volta à etapa de antes se a pessoa escrever, e não
+-- fecha a reunião, o preço combinado, quem espera o Jean nem quem tem um texto aprovado por sair. Quem já estava nesse fim reabre para ela decidir.
+CREATE FUNCTION pg_temp.no_fim(p text, p_etapa text) RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE k bigint := pg_temp.contato(p); rel bigint;
+BEGIN
+  PERFORM pg_temp.pessoa(k, 'oi'); PERFORM pg_temp.registra(k); SELECT id INTO rel FROM ml.relacoes WHERE contato_id = k AND tipo = 'venda_rxsync';
+  IF rel IS NULL THEN INSERT INTO ml.relacoes (pessoa_id, tipo, etapa, contato_id) SELECT pessoa_id, 'venda_rxsync', p_etapa, id FROM ml.contatos WHERE id = k RETURNING id INTO rel; END IF;
+  UPDATE ml.relacoes SET etapa = p_etapa, aberta = true, fim = NULL, retornos_parados = false, retornos_feitos = 3, retorno_em = now() - interval '1 minute' WHERE id = rel; DELETE FROM ml.crm_fila; RETURN rel;
+END $$;
+DO $t$
+DECLARE rel bigint; k bigint; pid bigint; n bigint := (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida'); caso text; c jsonb;
+BEGIN
+  rel := pg_temp.no_fim('fim lead', 'lead'); SELECT r.contato_id INTO k FROM ml.relacoes r WHERE r.id = rel; pid := ml.crm_pessoa(k);
+  ASSERT ml.fim_dos_retornos(rel) = '{"ok": true, "aviso": null}'::jsonb, 'ela não fechou, ou avisou'; ASSERT (SELECT etapa = 'perdido' AND motivo_perda = 'sem_resposta' AND fim = 'sem_resposta' AND NOT aberta AND antes_do_fim->>'etapa' = 'lead' FROM ml.relacoes WHERE id = rel), 'ela não fechou';
+  ASSERT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND o_que = 'fim_das_tentativas') AND NOT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND o_que = 'passou_ao_jean') AND ml.crm_precisa_jean(pid) IS NULL, 'foi ao Jean';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto LIKE '%do Jean%'), 'a linha do tempo diz que é do Jean';
+  PERFORM pg_temp.pessoa(k, 'oi, voltei'); ASSERT (SELECT etapa = 'lead' AND aberta AND fim IS NULL AND motivo_perda IS NULL AND antes_do_fim IS NULL FROM ml.relacoes WHERE id = rel), 'não voltou à etapa de antes';
+  -- O que o Jean contar depois do fim vale como ele disse.
+  UPDATE ml.relacoes SET retornos_feitos = 3, retorno_em = now() - interval '1 minute' WHERE id = rel; PERFORM ml.fim_dos_retornos(rel);
+  UPDATE ml.relacoes SET etapa = 'interessado', etapa_por = 'jean', motivo_perda = NULL, fim = NULL WHERE id = rel; ASSERT (SELECT etapa = 'interessado' AND antes_do_fim IS NULL FROM ml.relacoes WHERE id = rel), 'passou por cima do Jean';
+  -- Quem não fecha assim.
+  FOREACH caso IN ARRAY ARRAY['reuniao', 'preco', 'espera_o_jean', 'texto_por_vir'] LOOP
+    rel := pg_temp.no_fim('fim ' || caso, CASE caso WHEN 'reuniao' THEN 'reuniao_marcada' ELSE 'proposta_enviada' END); SELECT r.contato_id INTO k FROM ml.relacoes r WHERE r.id = rel;
+    IF caso = 'preco' THEN INSERT INTO ml.precos_aprovados (contato_id, valores, combinado, plano) VALUES (k, ARRAY[249.00], 'R$ 249 por mês (inventado)', 'essencial'); END IF;
+    IF caso = 'espera_o_jean' THEN INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'desconto_ou_pagamento'); END IF;
+    IF caso = 'texto_por_vir' THEN INSERT INTO ml.retomadas (contato_id, marca, gatilho, evento_em, comeca_em, proximo_em) VALUES (k, 'rxsync', 'texto.retorno', now(), now(), now() + interval '3 days'); END IF;
+    ASSERT ml.fim_que_nao_fecha(rel) = caso, 'o motivo: ' || caso || ' ' || COALESCE(ml.fim_que_nao_fecha(rel), 'nenhum'); c := ml.fim_dos_retornos(rel);
+    ASSERT (SELECT etapa <> 'perdido' AND CASE caso WHEN 'texto_por_vir' THEN aberta AND NOT (c->>'ok')::boolean ELSE NOT aberta AND fim = 'fim_dos_retornos' AND c->>'aviso' IS NULL END FROM ml.relacoes WHERE id = rel), 'fechou, ou avisou: ' || caso;
+  END LOOP;
+  -- O que já estava no fim antigo, para o arquivo rever.
+  rel := pg_temp.no_fim('fim antigo', 'lead'); UPDATE ml.relacoes SET aberta = false, fim = 'fim_dos_retornos', retorno_em = NULL, retornos_feitos = 1 WHERE id = rel; INSERT INTO g VALUES ('antigo', rel::text);
+  ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida') = n, 'nasceu mensagem';
+END
+$t$;
+\ir ../../sql/342_a_maria_usa_o_crm.sql
+DO $t$
+DECLARE rel bigint := (SELECT v::bigint FROM g WHERE nome = 'antigo');
+BEGIN
+  ASSERT (SELECT aberta AND fim IS NULL AND etapa = 'lead' AND retornos_feitos = 1 AND retorno_em >= timestamptz '2027-01-05 00:00-03' AND antes_do_fim->>'fim' = 'fim_dos_retornos' FROM ml.relacoes WHERE id = rel), 'o fim antigo não foi revisto';
+  ASSERT (SELECT count(*) = 2 FROM ml.relacoes r JOIN ml.contatos k ON k.id = r.contato_id WHERE k.numero_hmac IN (pg_temp.h('fim reuniao'), pg_temp.h('fim preco')) AND NOT r.aberta AND r.fim = 'fim_dos_retornos'), 'reabriu a reunião ou o preço';
+END
+$t$;
+
 -- 13. A prova: este PR não solta, não antecipa e não remarca nenhuma mensagem. Com gente na fila, retorno e retomada marcados e a prospecção como
 -- estiver, a foto de tudo o que decide o envio é a mesma depois de aplicar o arquivo de novo e depois de todas as rodadas do CRM.
 UPDATE ml.missoes SET estado = 'pausada' WHERE id = ml.missao_permanente('rxsync');

@@ -10,7 +10,7 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-602 — A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir
 
 23/12/2026. Pedido do Jean, de 23/12/2026, às 17h03 e 17h05. `sql/342`, workflow 63; trava 171; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 12.
-Testes: `testes/banco/342` e `testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-580, a DEC-581 e a DEC-597.**
+Testes: `testes/banco/342` e `testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-182, a DEC-187, a DEC-580, a DEC-581 e a DEC-597.**
 
 - **Todos são dela:** sem nada marcado, ela não inventa mais o "decidir o próximo passo" do Jean. Só vai como dele o que é mesmo dele, com o motivo
   (`precisa_jean`), e a volta também é contada (`nao`). O que ele resolve pela Central não volta a ser marcado pela mesma escalada, e o que ele pegou
@@ -20,6 +20,10 @@ Testes: `testes/banco/342` e `testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-
 - **Os fatos que faltavam:** o preço ou o link dentro de qualquer mensagem (`mostrou`), o retorno marcado, mudado ou parado, o interesse, a reunião e a
   perda anotada só na relação. O nome ou a clínica descobertos depois levam o registro de novo, e lá só entra o que estava vazio. Quem já tinha
   recebido o preço antes é contado uma vez. Só códigos e datas: nunca o texto nem a nota.
+- **O fim dos retornos é dela** (o Jean, às 18h18: "eu não tenho que cuidar de nada, é tudo a Maria que cuida"): na venda da RXSync, quem parou de
+  responder vira perdido, "sem resposta", do lead em diante também, sem aviso a ele, com a etapa de antes guardada; se escrever, volta a ela. Ficam na
+  etapa, sem aviso: a reunião, o preço combinado que ainda vale e a conversa que espera o Jean. O texto aprovado que ainda vai sair segura o fim. O que
+  já estava nesse fim reabre para ela decidir em 05/01/2027. **Muda em parte a DEC-182 e a DEC-187.** Na AVX, nada muda: a venda é a reunião com o Jean.
 - **O contrato de antes continua:** o que é novo só vai depois que um retrato da RXSync traz o `quadro` ou a `coluna`. O campo que ela recusar deixa de
   ir por um dia, e o fato vai sem ele. Não há chave para o Jean ligar.
 - **O tempo:** o 63 roda de 20 em 20 segundos, e sem nada na vez a consulta sai na hora; até 5 fatos da mesma pessoa por rodada, cada um depois da

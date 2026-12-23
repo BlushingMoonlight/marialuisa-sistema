@@ -294,7 +294,7 @@ no `aviso` do briefing ou no "mudar avisos", e o servidor lê **só estas palavr
 | Na hora | No resumo do dia |
 | --- | --- |
 | lead novo | o contato respondeu, e você segue a conversa |
-| quem disse sim, quer fechar ou quer reunião; o pedido de orçamento | o fim dos retornos e o retorno que não pôde sair |
+| quem disse sim, quer fechar ou quer reunião; o pedido de orçamento | o fim dos retornos (menos na venda da RXSync, em que você mesma fecha) e o retorno que não pôde sair |
 | pessoa real sem resposta: a pergunta que você não sabe, a resposta retida, quem pede uma pessoa, o recado, quem voltou depois da missão | a missão parada |
 | preço, desconto, exceção, dados pessoais, resposta hostil, risco de bloqueio | a escalada que nasceu só de resposta automática, e o lembrete dela |
 | cliente com problema: cancelar, parou de usar, cobrança, WhatsApp caído, teste acabando, configuração parada | a conversa que começou com um lead do site já avisado |
