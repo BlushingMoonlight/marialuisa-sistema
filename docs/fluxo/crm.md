@@ -249,6 +249,8 @@ flowchart TD
   (`ml.dia_sem_iniciativa`) e grava só a data nova (`relacoes.retorno_em`, `retomadas.proximo_em`). O Jean não faz nada.
   Nesses dias, o aviso a ele de que o WhatsApp de uma clínica não voltou, ou de que a mensalidade está em aberto, sai no
   próprio dia, uma vez por caso; só a mensagem à clínica espera.
+- **Com a clínica da RXSync em recesso** (DEC-589), o retorno espera o dia em que ela volta a atender, às 10h, sem gastar a vez; a data que a
+  pessoa deu ou que o Jean marcou vale mais ([`negocios.md`](negocios.md), seção 3.31).
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
   anterior, sem cobrar, sem prometer pelo Jean.
 - **As travas:** sai pela mesma fila e pelo mesmo envio de sempre (o 22), com as mesmas conferências. Por isso valem:
