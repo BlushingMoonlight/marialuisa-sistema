@@ -144,7 +144,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 22/12/2026: a DEC-537 é de outra sessão; a DEC-540 (o sql/289), a 541 e a 543 são de PRs do mesmo dia.
     537, 540, 541, 543,
     // 22/12/2026: a DEC-552 é de um PR aberto no mesmo dia, enquanto ele não entra.
-    552]);
+    552,
+    // 23/12/2026: da DEC-567 à 576, dos PRs abertos no mesmo dia, enquanto eles não entram.
+    ...Array.from({ length: 10 }, (_, i) => 567 + i)]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
@@ -298,6 +300,9 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   if (!robo) erro(a, 'falta a seção "pessoa ou robô" com a resposta fixa (DEC-007)');
   else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
 }
+
+// O estado das funções (docs/funcoes.json, DEC-575): as tabelas do negocios.md e do operar.md iguais à fonte, e toda função do sql/ nela.
+for (const [f, m] of (await import('./funcoes.mjs')).conferir()) erro(f, m);
 
 // O índice das decisões e das travas vigentes (docs/indice.md, ADR 0017 item 9, DEC-328): igual ao gerado pelo
 // scripts/indice.mjs, para as sessões lerem o índice e buscarem só o trecho.

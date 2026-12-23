@@ -3,7 +3,7 @@
 O Jean pergunta à Maria, pelo WhatsApp dele, "como tá o painel?" ou "como tá a empresa?", e recebe os números do painel
 de TV numa mensagem curta, organizada para ler no celular (DEC-495). É o passo 1 do método (o fluxo antes de tudo,
 [`LEIA-ME.md`](LEIA-ME.md)): aqui só o fluxo, os dados, as mensagens do Jean e as travas, sem visual. **Estado:** aprovado pelo Jean em 19/12/2026, às 10h25, com a
-pergunta do "painel" respondida como a sugestão (DEC-495), e construído pela DEC-499 (seção 11), desligado até o Jean ligar o
+pergunta do "painel" respondida como a sugestão (DEC-495), e construído pela DEC-499 (seção 11), com o
 `geral.painel_whatsapp`. Liga com o
 painel de TV ([`painel.md`](painel.md)), de onde vêm a ordem e os números, e com as perguntas do Jean pelo WhatsApp
 (DEC-095, [`negocios.md`](negocios.md), seção 1.3).

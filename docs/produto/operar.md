@@ -89,37 +89,68 @@ Fonte: `docs/fluxo/negocios.md` seção 1.3, DEC-256, DEC-259, trava 87.
 point". Mande "touch points" para ver o estado real de agora. Cada função nova nasce desligada, e o n8n confere o touch point
 antes de cada envio. Ligar nunca manda mensagem sozinho.
 
-O estado abaixo é o do registro de 11/12 (`negocios.md`, seção 1.3). O estado real é o que a Maria mostra no Projeto ("Ler estado", ou "touch points").
+<!-- funcoes: gerado por scripts/funcoes.mjs -->
+Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "touch points" no WhatsApp ou no Projeto.
 
-| Nome | O que liga | Estado pelo registro de 11/12 | Para ligar |
+| Nome | O que liga | Estado | O que mandar |
 | --- | --- | --- | --- |
 | `geral.parar_tudo` | o "parar tudo" | pelo comando próprio | "para tudo" |
-| `geral.lead_novo` | aviso de cada lead novo | sempre ligado, não desliga (DEC-272) | não precisa |
-| `geral.avisos_de_negocio` | avisos de negócio e registro técnico | ligado em produção (DEC-259, DEC-309) | já ligado |
-| `geral.resumo_dia` e `geral.resumo_semana` | os resumos | ligados em 06/12 (DEC-262) | já ligados |
-| `geral.melhorias` | pedidos de melhoria dela, só em Issue | ligado em 11/12 (DEC-294, DEC-382) | já ligado |
-| `geral.painel` | o painel de TV | ligado em 06/12 (DEC-298) | já ligado |
-| `geral.painel_whatsapp` | o resumo do painel pelo seu WhatsApp ("painel", "como tá a empresa") | construído e desligado (DEC-499) | "liga geral.painel_whatsapp" |
-| `geral.trocar_numero` | a troca do número | desligado até precisar (DEC-307) | "liga geral.trocar_numero" |
-| `jean.secretaria`, `jean.orcamento`, `jean.lembretes` | o papel 1 | como está | "liga jean.secretaria" |
-| `jean.tudo`, `rxsync.tudo`, `avx.tudo` | parar ou soltar tudo de um papel ou empresa | ligados (DEC-308) | "liga rxsync.tudo" |
-| `rxsync.ficha`, `rxsync.mini_teste`, `rxsync.demonstracao` | entradas do site da RXSync | ligados (DEC-283) | "liga rxsync.ficha" |
-| `rxsync.chat` | o chat do site | ligado em 06/12 (DEC-284) | já ligado |
-| `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | ligado (DEC-283) | "liga rxsync.retomada" |
-| `rxsync.onboarding`, `rxsync.teste_acabando`, `rxsync.whatsapp_caiu`, `rxsync.checkin` | acompanhamento das clínicas | ligados em 11/12 (DEC-266) | já ligados |
-| `rxsync.retencao`, `rxsync.cobranca` | a pergunta a quem quer cancelar ou parou; o lembrete da mensalidade em atraso | construídos e desligados (DEC-555); a cobrança precisa antes do seu "sim" no texto e do `rxsync.estado` ligado | "liga rxsync.retencao", "liga rxsync.cobranca" |
-| `rxsync.indicacao` | lembrete de indicação no 30º dia | construído e desligado (DEC-543), com os fatos do conhecimento da RXSync (DEC-503; o texto de referência aprovado pelo Jean em 21/12/2026) | "liga rxsync.indicacao" |
-| `rxsync.lead` | devolve à Central da RXSync o que ela fez com cada lead | ligado em 11/12 (DEC-396) | já ligado |
-| `rxsync.prospeccao` | a frente do papel 4 | pelo "bora trabalhar" | "bora trabalhar" |
-| `rxsync.saida` | avisa a RXSync que a pessoa saiu | ligado em 06/12 (DEC-279) | já ligado |
-| `avx.site` | toda entrada do site da AVX direto à Maria | ligado em 09/12 (DEC-331) | já ligado |
-| `avx.ficha` | a resposta à ficha da AVX | ligado em 06/12 (DEC-267) | já ligado |
-| `avx.orcamento_fornecedores` | orçamento a fornecedores | desligado (DEC-267) | "liga avx.orcamento_fornecedores" |
-| `avx.retomada`, `avx.prospeccao`, `avx.saida` | saíram com o n8n e a prospecção da AVX | fora do ar (DEC-331, DEC-337) | não ligam |
-| `rxsync.aviso_ia`, `avx.aviso_ia` | aviso de IA na 1ª mensagem | saiu (DEC-347) | não ligam |
-| `avx.chat_site`, `avx.mordomo_demo` | a Maria conversando no site da AVX e o mordomo da demonstração | construídos e desligados (DEC-541); ligam depois do `avx.conhecimento` e do endereço no site | "liga avx.chat_site" |
-| `rxsync.conhecimento`, `avx.conhecimento` | usar o arquivo oficial publicado | desligados (DEC-258); liga depois do arquivo publicado | "liga rxsync.conhecimento" |
-| `rxsync.mensagem_pedido`, `avx.mensagem_pedido` | mensagem que o negócio pede, de modelo do arquivo oficial | desligados (DEC-274) | "liga rxsync.mensagem_pedido" |
+| `geral.lead_novo` | o aviso de cada lead novo, de qualquer entrada, na hora | **ligada** desde 05/12 | nada |
+| `geral.avisos_de_negocio` | os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico | **ligada** desde 06/12 | "desliga geral.avisos_de_negocio" |
+| `geral.resumo_dia` | o resumo do dia | **ligada** desde 13/12 | "desliga geral.resumo_dia" |
+| `geral.resumo_semana` | o resumo da semana, na sexta | desligada | "liga geral.resumo_semana" |
+| `geral.melhorias` | os pedidos de melhoria dela, só como Issue ou comentário | **ligada** desde 11/12 | "desliga geral.melhorias" |
+| `geral.painel` | o painel de TV | **ligada** desde 06/12 | "desliga geral.painel" |
+| `geral.painel_whatsapp` | o resumo do painel pelo WhatsApp do Jean ("painel", "como tá a empresa"), em números, só a ele | **ligada** desde 19/12 | "desliga geral.painel_whatsapp" |
+| `geral.consulta_livre` | a pergunta livre sobre os dados dela, só leitura | **ligada** desde 16/12 | "desliga geral.consulta_livre" |
+| `geral.mesma_pessoa` | a sugestão ao Jean quando a mesma pessoa escreve de outro número | **ligada** desde 16/12 | "desliga geral.mesma_pessoa" |
+| `geral.ordens_diretas` | as ordens que saem sem o "pode" | desligada | "liga geral.ordens_diretas" |
+| `geral.trocar_numero` | a troca do número: o número novo na instância de sempre | desligada | "liga geral.trocar_numero" |
+| `geral.respostas_oficiais` | o PR automático das respostas "pra todos" no arquivo oficial do negócio | não construída | nada |
+| `jean.secretaria` | a secretária | pelo comando próprio | "liga a secretária" |
+| `jean.orcamento` | os orçamentos | pelo comando próprio | cada missão de orçamento |
+| `jean.lembretes` | os lembretes | pelo comando próprio | "me lembra..." |
+| `jean.tudo` | parar ou soltar tudo do papel 1, sem mexer nos outros | **ligada** desde 04/12 | "desliga jean.tudo" |
+| `rxsync.tudo` | parar ou soltar tudo da RXSync, sem mexer no resto | **ligada** desde 04/12 | "desliga rxsync.tudo" |
+| `rxsync.ficha` | a entrada de quem começa o cadastro no site | **ligada** desde 05/12 | "desliga rxsync.ficha" |
+| `rxsync.mini_teste` | a entrada de quem faz o mini teste | **ligada** desde 05/12 | "desliga rxsync.mini_teste" |
+| `rxsync.demonstracao` | a entrada de quem pede a demonstração | **ligada** desde 05/12 | "desliga rxsync.demonstracao" |
+| `rxsync.chat` | o chat do site | **ligada** desde 06/12 | "desliga rxsync.chat" |
+| `rxsync.retomada` | a 2ª e a 3ª vez de quem parou no meio | **ligada** desde 05/12 | "desliga rxsync.retomada" |
+| `rxsync.textos_fixos` | os textos aprovados pelo Jean no mini teste, no cadastro parado, na conta sem o WhatsApp e no fim do teste, sem a IA | **ligada** desde 22/12 | "desliga rxsync.textos_fixos" |
+| `rxsync.teste_abertura` | pedir a quem acabou de conectar que teste a assistente, com o texto aprovado | **ligada** desde 22/12 | "desliga rxsync.teste_abertura" |
+| `rxsync.retornos_fixos` | os retornos aprovados pelo Jean, em 1, 3 e 7 dias, a quem recebeu o link do teste ou não conectou o WhatsApp | **ligada** desde 22/12 | "desliga rxsync.retornos_fixos" |
+| `rxsync.onboarding` | o acompanhamento de quem parou na configuração | **ligada** desde 11/12 | "desliga rxsync.onboarding" |
+| `rxsync.teste_acabando` | a mensagem de quando o teste está acabando | **ligada** desde 11/12 | "desliga rxsync.teste_acabando" |
+| `rxsync.whatsapp_caiu` | a ajuda a quem ficou com o WhatsApp da clínica fora do ar | **ligada** desde 11/12 | "desliga rxsync.whatsapp_caiu" |
+| `rxsync.checkin` | o check-in do 3º e do 30º dia | **ligada** desde 11/12 | "desliga rxsync.checkin" |
+| `rxsync.indicacao` | o lembrete do programa de indicação, na resposta ao check-in do 30º dia | **ligada** desde 22/12 | "desliga rxsync.indicacao" |
+| `rxsync.retencao` | a pergunta a quem quer cancelar ou parou de usar | desligada | "liga rxsync.retencao" |
+| `rxsync.cobranca` | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | "liga rxsync.cobranca" |
+| `rxsync.lead` | o que ela fez com cada lead do site, de volta à Central da RXSync | **ligada** desde 11/12 | "desliga rxsync.lead" |
+| `rxsync.estado` | perguntar à RXSync o estado da clínica antes de toda iniciativa | **ligada** desde 16/12 | "desliga rxsync.estado" |
+| `rxsync.funil` | contar ao Jean, na sexta, até onde foram os leads do site, em números | **ligada** desde 22/12 | "desliga rxsync.funil" |
+| `rxsync.como_chegou` | perguntar como a pessoa chegou e gravar só a chave | **ligada** desde 18/12 | "desliga rxsync.como_chegou" |
+| `rxsync.conhecimento` | usar o arquivo oficial publicado | **ligada** desde 13/12 | "desliga rxsync.conhecimento" |
+| `rxsync.mensagem_pedido` | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial | desligada | "liga rxsync.mensagem_pedido" |
+| `rxsync.saida` | avisar a RXSync de que a pessoa saiu, no "pare" e no "esquecer" | **ligada** desde 06/12 | "desliga rxsync.saida" |
+| `rxsync.prospeccao` | a frente do papel 4 | pelo comando próprio | "bora trabalhar" |
+| `rxsync.aviso_ia` | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | nada |
+| `avx.tudo` | parar ou soltar tudo da AVX, sem mexer no resto | **ligada** desde 04/12 | "desliga avx.tudo" |
+| `avx.site` | a porta de toda entrada do site direto à Maria | **ligada** desde 09/12 | "desliga avx.site" |
+| `avx.ficha` | a resposta à ficha do site, no tom de concierge, uma vez, com os dois horários de reunião | **ligada** desde 06/12 | "desliga avx.ficha" |
+| `avx.chat_site` | a Maria conversando no site da AVX | desligada | "liga avx.chat_site" |
+| `avx.mordomo_demo` | o mordomo da demonstração do app no site | desligada | "liga avx.mordomo_demo" |
+| `avx.conhecimento` | usar o arquivo oficial publicado | desligada | "liga avx.conhecimento" |
+| `avx.como_chegou` | perguntar como a pessoa chegou e gravar só a chave | **ligada** desde 18/12 | "desliga avx.como_chegou" |
+| `avx.prospeccao` | a prospecção da AVX: só empresas, só nos nichos dela e nas cidades do Jean | **ligada** desde 17/12 | "desliga avx.prospeccao" |
+| `avx.email` | o aviso ao Jean do e-mail que chega nas caixas da AVX | desligada | "liga avx.email" |
+| `avx.orcamento_fornecedores` | o pedido de orçamento a fornecedores | desligada | "liga avx.orcamento_fornecedores" |
+| `avx.mensagem_pedido` | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial | desligada | "liga avx.mensagem_pedido" |
+| `avx.retomada` | a 2ª e a 3ª vez da ficha | saiu, não liga | nada |
+| `avx.saida` | avisar a AVX de que a pessoa saiu | saiu, não liga | nada |
+| `avx.aviso_ia` | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | nada |
+<!-- funcoes: fim -->
 
 ## 5. O que chega para você e o que fazer
 
@@ -134,7 +165,8 @@ Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309, DEC-536
 | cadastro novo | conferir; a RXSync manda também um e-mail com nome e telefone |
 | pergunta que ela não sabe | responda ("só para ela" ou "pra todos"); "pra todos" vira PR |
 | mensagem retida pela Revisora | ler o motivo; para soltar, "pode" no próprio aviso (vale 2 horas, DEC-346); para orientar, "libera a escalada 4, ..." (e o "pode"); ou deixar |
-| quem quer reunião | a pessoa escolhe um dos 2 horários (ou diz outro); o horário fica reservado até você confirmar (DEC-384) |
+| áudio que não chegou | se repetir, o orquestrador confere na Evolution se o "Webhook Base64" da instância está ligado |
+| quem quer reunião | um aviso só, com quem é, a ficha e o número do lote (DEC-575); a pessoa escolhe um dos 2 horários (ou diz outro); o horário fica reservado até você confirmar (DEC-384) |
 | quer cancelar ou parou de usar | falar com a pessoa ou dizer o que ela faz |
 | cobrança atrasada, WhatsApp da clínica caído | resolver ou orientar |
 | freio por dano parou uma frente | só você retoma ("retoma a frente 3", pelo Projeto; trava 61, `empresa.md` seção 7) |

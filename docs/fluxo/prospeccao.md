@@ -282,7 +282,7 @@ flowchart TD
   LE --> AC{"Disse o dia e a hora?"}
   AC -->|"sim"| FI[("A ficha de passagem: a dor, o orçamento, quem decide, as objeções, o próximo passo")]
   LE --> AV["Aviso ao Jean: lead, pelo nome da missão"]
-  FI --> AF["Aviso ao Jean, sempre na hora: a ficha e o checklist da reunião; ele confirma"]
+  FI --> AF["Um aviso só ao Jean, sempre na hora: o lead, a ficha e a reserva (DEC-575); ele confirma"]
   AC -->|"não"| AV
   IN --> Q
 ```

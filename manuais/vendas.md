@@ -113,8 +113,7 @@ pediu o link, mande o link e pronto, sem horário (DEC-157).
 Quando a pessoa disser o dia e a hora, ela vira lead e você preenche a **ficha de passagem** (DEC-137): a dor nas
 palavras dela, com o número que ela deu; a faixa de orçamento, se ela disse; quem mais decide e se vai estar; as objeções e como
 ficaram; e o próximo passo com o dia e a hora que ela pediu. O que ela não disse fica vazio, nunca estimado. O Jean
-recebe a ficha com o checklist da reunião (orçamento antes do preço, o preço da tabela, o próximo passo com data,
-nenhum número sem fonte e nenhuma funcionalidade prometida) e confirma o horário pelo número do lote. Na AVX, a ficha
+recebe a ficha e confirma o horário pelo número do lote. Na AVX, a ficha
 leva também o escritório (ou a construtora), o tipo de obra, a fase e se tem planta (só sim ou não), nunca nada do
 cliente do escritório (DEC-464).
 
