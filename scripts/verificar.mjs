@@ -114,40 +114,10 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   }
   if (nums.length === 0) erro(DEC, 'nenhuma decisão');
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
-  // As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: a DEC-346 a 349,
-  // do conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-  const reservadas = new Set([346, 347, 348, 349, 353, 354, 359, 360, 361, 362, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374,
-    // 11/12/2026: as faixas das sessões em paralelo, até a DEC-394 (esta: a DEC-390 a 394).
-    ...Array.from({ length: 20 }, (_, i) => 375 + i),
-    // A DEC-413 e a DEC-436 ficaram sem uso: o PR da Q-150 (#225) passou para a DEC-503 (19/12/2026).
-    413, 436,
-    // 17/12/2026: a DEC-461 a 464 (a construção da prospecção da AVX, com o sql/222 a 224 e as travas 138 a 141), enquanto
-    // os PRs delas não entram; a DEC-465 (a indicação pelo Jean, sql/221) e a 466 (o conserto do 21) entraram antes.
-    461, 462, 463, 464,
-    // 22/12/2026: a DEC-510, a 511 e a 512 são de PRs abertos (o #325, o #326 e o da mensagem que não sai).
-    510, 511, 512,
-    // 17/12/2026: a DEC-471 ficou sem uso (a sessão em paralelo da fila da saas-standards#88 usou só a 468 a 470).
-    471,
-    // 18/12/2026: a DEC-483 e a 486 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram a 481, a
-    // 482, a 484, a 485, a 487 a 492).
-    483, 486,
-    // 22/12/2026: a DEC-537 é de outra sessão, e a 538, do #354, enquanto eles não entram.
-    537, 538,
-    // 22/12/2026: a DEC-540 a 542 são de PRs abertos no mesmo dia, enquanto eles não entram.
-    540, 541, 542,
-    // 22/12/2026: a DEC-544 é de um PR aberto no mesmo dia, enquanto ele não entra.
-    544,
-    // 22/12/2026: a DEC-520 a 530 são dos PRs abertos no mesmo dia, enquanto eles não entram.
-    520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530,
-    // 22/12/2026: a DEC-531 a 534 são das quatro partes dos leads quentes da RXSync (o sql/280 a 283).
-    531, 532, 533, 534,
-    // 22/12/2026: a DEC-537 é de outra sessão; a DEC-540 (o sql/289), a 541 e a 543 são de PRs do mesmo dia.
-    537, 540, 541, 543,
-    // 22/12/2026: a DEC-552 é de um PR aberto no mesmo dia, enquanto ele não entra.
-    552,
-    // 23/12/2026: a DEC-567 a 588 são do mesmo dia, juntadas em dois lotes; cada uma sai desta conta quando está no arquivo. A 579 é de um PR
-    // que ainda não entrou.
-    567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 589]);
+  // Os números pulados: os que ficaram sem uso e os reservados para um PR aberto. O que entrou sai desta lista.
+  const reservadas = new Set([348, 349, 359, 360, 361, 362, 366, 388, 389, 413, 436, 471, 483, 486, 537,
+    // 22/12/2026: a DEC-552 está reservada (o sql/299).
+    552]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

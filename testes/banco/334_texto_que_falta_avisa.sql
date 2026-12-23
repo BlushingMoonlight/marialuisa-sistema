@@ -61,7 +61,7 @@ BEGIN
   -- 5. A abertura da prospecção: só faz falta com a cerca ligada.
   UPDATE ml.conhecimento SET textos = v_textos - 11 WHERE marca = 'rxsync' AND atual;
   ASSERT ml.textos_faltando() = '{}', 'a prospecção parada pediu a abertura';
-  INSERT INTO ml.frentes (negocio, nicho, cidade) VALUES ('rxsync', 'dentistas', 'Cidade 334');
+  INSERT INTO ml.frentes (negocio, nicho, cidade) VALUES ('rxsync', 'clinicas', 'Cidade 334');
   UPDATE ml.cerca SET estado = 'ligada' WHERE id;
   ASSERT ml.textos_faltando() = '{oferta_direta_b}', 'a abertura que falta: ' || ml.textos_faltando()::text;
 END

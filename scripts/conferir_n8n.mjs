@@ -205,38 +205,10 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
 }
 
 const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith('.sql')).sort() : [];
-// As faixas que o orquestrador reservou para outra sessão que trabalha ao mesmo tempo (10/12/2026: o sql/134 a 139, do
-// conserto das travas e do aviso de IA): o buraco delas não é erro enquanto o PR dela não entra.
-// 11/12/2026: o sql/152 a 154 e o 156 a 159, de outras sessões.
-const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 148, 149, 152, 153, 154, 156, 157, 158, 159,
-  // 11/12/2026: as faixas das sessões em paralelo, até o sql/179 (esta: o sql/175 a 179).
-  ...Array.from({ length: 16 }, (_, i) => 164 + i),
-  // 17/12/2026: o sql/228 e o 229 ficaram sem uso (a sessão em paralelo da fila da saas-standards#88 usou só o 226 e
-  // o 227).
-  228, 229,
-  // 18/12/2026: o sql/238, o 239, o 242 e o 246 ficaram sem uso (as sessões em paralelo da leva da Maria de 18/12 usaram
-  // o 237, o 240, o 241, o 243, o 244 e o 245).
-  238, 239, 242, 246,
-  // 22/12/2026: o sql/260 está sem uso.
-  260,
-  // 22/12/2026: do sql/270 ao 280, dos PRs abertos no mesmo dia, enquanto eles não entram.
-  ...Array.from({ length: 11 }, (_, i) => 270 + i),
-  // 22/12/2026: o sql/287 é do #354, enquanto ele não entra.
-  287,
-  // 22/12/2026: o sql/289 a 291 são de PRs abertos no mesmo dia, enquanto eles não entram.
-  289, 290, 291,
-  // 19/12/2026: o sql/249 ficou sem uso (a DEC-498 resolveu sem SQL); o 248 (DEC-497) e o 250 (DEC-499) existem.
-  249,
-  // 21/12/2026: o 255 é da DEC-506 (a parte da ml.ler_conversa está no 269), o 256, da DEC-507, o 257, da DEC-508 e o
-  // 258, da DEC-509.
-  // 22/12/2026: os números dos PRs abertos no mesmo dia, enquanto eles não entram.
-  270, 271, 272, 273, 274, 275, 277, 279, 280, 281, 282, 283, 284, 285,
-  // 22/12/2026: o sql/290 é do #361, enquanto ele não entra.
-  290,
-  // 22/12/2026: o sql/299 é de um PR aberto no mesmo dia, enquanto ele não entra.
-  299,
-  // 23/12/2026: o sql/313 a 331 são do mesmo dia, juntados em dois lotes; o 322, o 324, o 325 e o 333 são do terceiro, e o 323, o 332 e o 334 vieram depois.
-  313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325]);
+// Os números pulados: os que ficaram sem uso e os reservados para um PR aberto. O que entrou sai desta lista.
+const sqlReservados = new Set([137, 138, 139, 142, 143, 144, 148, 149, 153, 154, 157, 158, 159, 167, 168, 169, 173, 174, 228, 229, 238, 239, 242, 246, 249, 260,
+  // 22/12/2026: o sql/299 é da DEC-552, reservada.
+  299]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

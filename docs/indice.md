@@ -21,7 +21,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-580 | O CRM dos contatos da RXSync é o da RXSync: a Maria conta tudo pela API e segue o que o Jean marca lá | sql/324; trava 171; workflow 63 |
 | DEC-579 | Os textos aprovados da RXSync saem do que ela publicou, e a cópia daqui sai | sql/323; sql/334; trava 151, 163, 164, 165, 167; workflow 30 |
 | DEC-578 | Ela lê da RXSync quem é cliente e a etapa em código, e nunca mais o nome da tela | sql/322; trava 132, 162 |
-| DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
+| DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa (mudou em parte: DEC-579) | sql/321 |
 | DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
@@ -29,7 +29,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
-| DEC-569 | O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele | sql/315; trava 52, 53; workflow 60, 17 |
+| DEC-569 | O Jean escolhe a data do próximo retorno | sql/315; trava 52, 53; workflow 60, 17 |
 | DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário | sql/314; trava 170; workflow 10, 17, 22, 30 |
 | DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
