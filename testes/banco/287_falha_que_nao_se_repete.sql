@@ -35,18 +35,18 @@ BEGIN
   ASSERT (SELECT array_agg(v.evento) FROM ml.vigiar_falhas_e_comandos() v) = ARRAY['falha_continua'], 'a que continua ficou calada ou fechou';
 
   -- 2. O workflow que roda bem por outro caminho: só depois de 8 dias.
-  PERFORM pg_temp.falha('31 - Avisos - Resumo', 1, '7 days', '7 days'); PERFORM ml.marcar_sucesso(31::smallint, 'b-1', '["Outro nó"]');
+  PERFORM pg_temp.falha('41 - Parecer - Vigiar prazos', 1, '7 days', '7 days'); PERFORM ml.marcar_sucesso(41::smallint, 'b-1', '["Outro nó"]');
   ASSERT NOT pg_temp.voltou(), 'o outro caminho fechou em 7 dias';
-  PERFORM pg_temp.falha('31 - Avisos - Resumo', 1, '9 days', '9 days');
+  PERFORM pg_temp.falha('41 - Parecer - Vigiar prazos', 1, '9 days', '9 days');
   ASSERT NOT pg_temp.voltou(), 'fechou em 9 dias sem sucesso nenhum';
   PERFORM ml.marcar_sucesso(30::smallint, 'b-2', '["O nó"]');
   ASSERT NOT pg_temp.voltou(), 'o sucesso de outro workflow contou';
-  PERFORM ml.marcar_sucesso(31::smallint, 'b-3', '["Outro nó"]');
+  PERFORM ml.marcar_sucesso(41::smallint, 'b-3', '["Outro nó"]');
   ASSERT pg_temp.regra() = 'outro_caminho', 'não fechou em 9 dias com o workflow rodando bem';
   -- A que falha toda semana (3 vezes, de 7 em 7 dias) não fecha entre uma e outra; parada há mais que o dobro, fecha.
-  PERFORM pg_temp.falha('31 - Avisos - Resumo', 3, '23 days', '9 days'); PERFORM ml.marcar_sucesso(31::smallint, 'b-4', '["Outro nó"]');
+  PERFORM pg_temp.falha('41 - Parecer - Vigiar prazos', 3, '23 days', '9 days'); PERFORM ml.marcar_sucesso(41::smallint, 'b-4', '["Outro nó"]');
   ASSERT NOT pg_temp.voltou(), 'escondeu a que falha toda semana';
-  PERFORM pg_temp.falha('31 - Avisos - Resumo', 3, '29 days', '15 days'); PERFORM ml.marcar_sucesso(31::smallint, 'b-5', '["Outro nó"]');
+  PERFORM pg_temp.falha('41 - Parecer - Vigiar prazos', 3, '29 days', '15 days'); PERFORM ml.marcar_sucesso(41::smallint, 'b-5', '["Outro nó"]');
   ASSERT pg_temp.voltou(), 'a semanal que parou não fechou';
 
   -- 3. Os sem o sinal (o 84): 48 horas sem repetir; a que falha todo dia não fecha.
