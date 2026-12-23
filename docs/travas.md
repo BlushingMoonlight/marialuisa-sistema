@@ -758,7 +758,7 @@ na saída (travas 2 e 30; o "parar em" do ritmo só para as aberturas), e o que 
 a pessoa escreve; quem a cadência deu como perdido e volta a escrever volta à etapa de antes (interessado, se já
 tinha sido; senão, conversando). Acabados os retornos, a `ml.fim_dos_retornos`
 fecha a oportunidade: antes do lead, perdida, sem resposta; do lead em diante, na venda da RXSync, também perdida, com a etapa
-de antes guardada e sem aviso, menos com a reunião, o preço combinado ou a conversa que espera o Jean (DEC-602); nas outras vendas, o Jean é avisado e a etapa fica. O
+de antes guardada e sem aviso, menos com o teste começado, o cliente, o que o Jean pegou para si, a reunião, o preço combinado ou a conversa que espera o Jean (DEC-602); nas outras vendas, o Jean é avisado e a etapa fica. O
 retorno a quem nunca respondeu só sai quando o Jean liga a missão "com um retorno" (DEC-183). O retorno parado pelo
 Jean, quem espera o Jean e o número noutra missão aberta deixam a oportunidade sem retorno: ela fecha pela conversa, pelo
 Jean ou pelos 6 meses da DEC-181. Na prospecção, a relação nasce no primeiro contato (DEC-228): o "contatado" (a

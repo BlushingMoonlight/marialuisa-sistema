@@ -275,7 +275,7 @@ BEGIN
   UPDATE ml.relacoes SET etapa = p_etapa, aberta = true, fim = NULL, retornos_parados = false, retornos_feitos = 3, retorno_em = now() - interval '1 minute' WHERE id = rel; DELETE FROM ml.crm_fila; RETURN rel;
 END $$;
 DO $t$
-DECLARE rel bigint; k bigint; pid bigint; n bigint := (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida'); caso text; c jsonb;
+DECLARE rel bigint; k bigint; pid bigint; n bigint := (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida'); caso text; v_etapa text; c jsonb;
 BEGIN
   rel := pg_temp.no_fim('fim lead', 'lead'); SELECT r.contato_id INTO k FROM ml.relacoes r WHERE r.id = rel; pid := ml.crm_pessoa(k);
   ASSERT ml.fim_dos_retornos(rel) = '{"ok": true, "aviso": null}'::jsonb, 'ela não fechou, ou avisou'; ASSERT (SELECT etapa = 'perdido' AND motivo_perda = 'sem_resposta' AND fim = 'sem_resposta' AND NOT aberta AND antes_do_fim->>'etapa' = 'lead' FROM ml.relacoes WHERE id = rel), 'ela não fechou';
@@ -294,6 +294,22 @@ BEGIN
     ASSERT ml.fim_que_nao_fecha(rel) = caso, 'o motivo: ' || caso || ' ' || COALESCE(ml.fim_que_nao_fecha(rel), 'nenhum'); c := ml.fim_dos_retornos(rel);
     ASSERT (SELECT etapa <> 'perdido' AND CASE caso WHEN 'texto_por_vir' THEN aberta AND NOT (c->>'ok')::boolean ELSE NOT aberta AND fim = 'fim_dos_retornos' AND c->>'aviso' IS NULL END FROM ml.relacoes WHERE id = rel), 'fechou, ou avisou: ' || caso;
   END LOOP;
+  -- Em qualquer etapa: quem começou o teste (pelo retrato ou pela situação), quem é cliente e quem o Jean pegou para si nunca viram perdido.
+  FOREACH caso IN ARRAY ARRAY['teste', 'cliente', 'situacao', 'eu cuido'] LOOP
+    FOREACH v_etapa IN ARRAY ARRAY['conversando', 'interessado', 'lead'] LOOP
+      rel := pg_temp.no_fim('fim ' || caso || v_etapa, v_etapa); SELECT r.contato_id INTO k FROM ml.relacoes r WHERE r.id = rel; pid := (SELECT p.id FROM ml.crm_pessoas p JOIN ml.contatos x ON x.numero_hmac = p.numero_hmac WHERE x.id = k);
+      ASSERT ml.fim_que_nao_fecha(rel) IS NULL, 'o controle: ' || caso;
+      CASE caso WHEN 'teste' THEN PERFORM pg_temp.lido(k, '{"etapa_codigo": "teste", "teste_fim": "2027-01-20"}'); WHEN 'cliente' THEN PERFORM pg_temp.lido(k, '{"relacao": "cliente", "etapa_codigo": "em_dia"}');
+        WHEN 'situacao' THEN INSERT INTO ml.situacoes_rxsync (contato_id, pedida_em, consultada_em, situacao) VALUES (k, now(), now(), 'em_teste') ON CONFLICT (contato_id) DO UPDATE SET situacao = 'em_teste';
+        ELSE PERFORM pg_temp.lido(k, '{"dono": "jean", "acao_id": 77, "acao": "ligar", "precisa_jean": "eu_quis"}'); END CASE;
+      DELETE FROM ml.crm_fila; ASSERT ml.fim_que_nao_fecha(rel) = CASE caso WHEN 'eu cuido' THEN 'do_jean' ELSE 'cliente' END, 'o motivo: ' || caso; c := ml.fim_dos_retornos(rel);
+      ASSERT (c->>'ok')::boolean AND c->>'aviso' IS NULL AND (SELECT etapa = v_etapa AND NOT aberta AND motivo_perda IS NULL FROM ml.relacoes WHERE id = rel), 'virou perdido: ' || caso || ' em ' || v_etapa;
+      ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_fila WHERE pessoa_id = pid AND o_que IN ('fim_das_tentativas', 'sem_interesse', 'passou_ao_jean')) AND (caso <> 'eu cuido' OR ml.crm_segura(k)), 'a Central ouviu que acabou: ' || caso;
+      ASSERT EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto LIKE CASE caso WHEN 'eu cuido' THEN '%a conversa está com o Jean' ELSE '%o teste começou ou já é cliente' END), 'a linha do tempo: ' || caso;
+    END LOOP;
+  END LOOP;
+  -- A marca antiga do fim dos retornos, sem o motivo, não conta como escolha dele.
+  rel := pg_temp.no_fim('fim marca antiga', 'lead'); SELECT r.contato_id INTO k FROM ml.relacoes r WHERE r.id = rel; PERFORM pg_temp.lido(k, '{"dono": "jean", "acao_id": 78, "acao": "voltar_a_falar"}'); ASSERT ml.fim_que_nao_fecha(rel) IS NULL, 'a marca antiga prendeu o fim';
   -- O que já estava no fim antigo, para o arquivo rever.
   rel := pg_temp.no_fim('fim antigo', 'lead'); UPDATE ml.relacoes SET aberta = false, fim = 'fim_dos_retornos', retorno_em = NULL, retornos_feitos = 1 WHERE id = rel; INSERT INTO g VALUES ('antigo', rel::text);
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE direcao = 'saida') = n, 'nasceu mensagem';
