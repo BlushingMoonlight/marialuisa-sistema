@@ -60,6 +60,23 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   `ml.situacoes_rxsync` e seria conferido antes do retorno. Fica para um par de PRs; até lá, vale a data que o Jean der.
 - **Alternativa recusada:** ler o recesso no texto da conversa. A data errada pareceria certa.
 
+## DEC-568 — O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário
+
+23/12/2026. Pedido do Jean, pelo Projeto da Maria. `sql/314`; workflows 10, 17, 22 e 30; trava 170; o fluxo:
+[`fluxo/orcamento.md`](fluxo/orcamento.md), seção 3.1. Testes: `testes/banco/314` e `testes/n8n/recado_marcado.mjs`.
+
+- **O pedido:** o "criar missão" com recado aceita o `quando` (Brasília) e o `so_se_nao_responder`. Vai a uma pessoa que já está no banco.
+- **A lista é à parte da fila.** Na fila, o recado do Jean conta como resposta dele e calaria a conversa até a hora marcada.
+- **Na hora, é um recado comum,** pela mesma função do comando. Antes, porém, vale o que segura a iniciativa dela: o horário do contato, os dias
+  sem iniciativa, o parar tudo, o número fora, a conversa segurada ou pausada, a missão e a cerca pausadas.
+- **O atraso máximo é de 2 horas.** Depois, ele não sai mais, e o Jean recebe o porquê. Vale também para o servidor parado.
+- **O texto é lido no dia em que sai** e nunca muda. O "amanhã" sem a data, a data que não bate ou que já terá passado e a saudação de outra
+  hora são recusados ao marcar, com a explicação.
+- **A pessoa escreveu antes** (com a opção): não sai, com um aviso só. A automática da empresa não conta.
+- **O Jean mandou outro recado antes,** pelo Projeto, pelo WhatsApp ou à mão: o marcado não sai, e ele é avisado. Na dúvida, não mandar.
+- **Um por pessoa:** o segundo é recusado com o número do primeiro. Ver é na "Ler estado"; cancelar, no mesmo comando.
+- **Pedido com hora e algo errado nunca sai na hora.** Pelo WhatsApp do Jean, ela diz que é pelo Projeto.
+
 
 ## DEC-567 — O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem
 

@@ -37,7 +37,7 @@ caso('o 21: a conversa segurada para na "Ler a supervisão", antes da IA', () =>
 });
 caso('o 22: relê a resposta ao lead quente antes da fila, e o "reescrever" volta ao 21', () => {
   const q = no(w22, 'Pegar a fila').parameters.query;
-  assert.match(q, /FROM \(SELECT \* FROM ml\.reler_quentes\(\) UNION ALL SELECT \* FROM ml\.desmentidos_na_fila\(\) UNION ALL SELECT \* FROM ml\.fila_para_enviar\(5, ARRAY\[\$1, \$2\]\)\) f;$/);
+  assert.match(q, /FROM \(SELECT \* FROM ml\.soltar_agendados\(\) UNION ALL SELECT \* FROM ml\.reler_quentes\(\) UNION ALL SELECT \* FROM ml\.desmentidos_na_fila\(\) UNION ALL SELECT \* FROM ml\.fila_para_enviar\(5, ARRAY\[\$1, \$2\]\)\) f;$/);
   assert.ok(q.indexOf('reler_quentes') < q.indexOf('desmentidos_na_fila') && q.indexOf('desmentidos_na_fila') < q.indexOf('fila_para_enviar'));
   assert.match(JSON.stringify(no(w22, 'Escrever de novo?').parameters), /acao === 'reescrever'/);
   assert.deepEqual(perigos(w22), []); assert.deepEqual(regrasDoGit(w22), []);
