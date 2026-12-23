@@ -70,6 +70,12 @@ ALTER FUNCTION ml.dia_sem_iniciativa(date) RENAME TO dia_sem_iniciativa_de_verda
 CREATE FUNCTION ml.dia_sem_iniciativa(p_dia date) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
 SQL
 
+# O preço de tabela é só o que a RXSync publicou (DEC-573): os testes rodam com uma publicação inventada. O 318 confere sem ela.
+"${COMO_N8N[@]}" <<'SQL'
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3180', 'Publicação de teste.',
+  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0);
+SQL
+
 falhas=0
 TESTES=$(ls testes/banco/ | grep -E '\.sql$' | sort); [ "${SO_REGUA:-}" = 1 ] && TESTES=""
 for t in $TESTES; do

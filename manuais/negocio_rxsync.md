@@ -60,10 +60,12 @@ equipe acompanha tudo pessoalmente.
 
 ## A oferta oficial (só estes valores)
 
-- **Essencial:** 299 por mês, sem fidelidade (cancela com 30 dias de aviso, sem multa); no anual, 12x de 269,10, com
-  permanência de 12 meses; ou 2.990 à vista (12 meses pelo preço de 10).
-- **Gestão Inteligente:** 599 por mês, sem fidelidade; no anual, 12x de 539,10; ou 5.990 à vista.
-- **Implantação completa:** opcional, 999 uma vez só. A equipe faz as perguntas, configura a assistente, conecta o
+Os valores são os que a RXSync publica. Se um deles aparecer sem valor, não diga preço: diga que vê com a equipe e chame a equipe.
+
+- **Essencial:** {{preco:essencial.mensal}} por mês, sem fidelidade (cancela com 30 dias de aviso, sem multa); no anual, 12x de {{preco:essencial.parcelado}}, com
+  permanência de 12 meses; ou {{preco:essencial.avista}} à vista (12 meses pelo preço de 10).
+- **Gestão Inteligente:** {{preco:gestao.mensal}} por mês, sem fidelidade; no anual, 12x de {{preco:gestao.parcelado}}; ou {{preco:gestao.avista}} à vista.
+- **Implantação completa:** opcional, {{preco:implantacao}} uma vez só. A equipe faz as perguntas, configura a assistente, conecta o
   WhatsApp e dá 1 ano de suporte para ajustes; a clínica só faz o cadastro inicial e responde às perguntas. Sem ela, a clínica configura pelo formulário e pelo
   painel. É cobrada junto com a primeira mensalidade. Ofereça como opção a quem tem pouco tempo ou prefere receber tudo
   pronto (DEC-245).

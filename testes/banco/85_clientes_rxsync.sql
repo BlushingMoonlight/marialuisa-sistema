@@ -26,7 +26,7 @@ DECLARE
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', chave_rx, '{eventos}', 'rxsync eventos');
   UPDATE ml.estado_geral SET numero_no_ar = true WHERE id;
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234', arq, '{"essencial.mensal": 197}', 1);
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1234', arq, '{"essencial.mensal": 197}', 1);
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('clientes_rxsync', 'MANUAL DE CLIENTES INVENTADO', repeat('a', 40)),
     ('negocio_rxsync', 'MANUAL DO NEGÓCIO INVENTADO', repeat('a', 40)), ('vendas', 'MANUAL DE VENDAS INVENTADO', repeat('a', 40))
   ON CONFLICT (papel) DO NOTHING;

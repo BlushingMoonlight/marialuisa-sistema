@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (533)
+## Decisões (534)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
 | DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
@@ -57,7 +58,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536, DEC-540) | sql/268; trava 83; workflow 30 |
 | DEC-518 | A cerca pausada pelo Jean para as mensagens novas, e ela continua a responder quem escreve | sql/267; trava 153; workflow 30 |
-| DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora | sql/266; trava 67; trava 152 |
+| DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora (mudou em parte: DEC-573) | sql/266; trava 67; trava 152 |
 | DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data (mudou em parte: DEC-523) | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/263; trava 83; workflow 90; workflow 30 |
@@ -406,7 +407,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-149 | A revisão ampla de 02/12/2026, 6: o tom (mudou em parte: DEC-174, DEC-262) | — |
 | DEC-148 | A revisão ampla de 02/12/2026, 5: os textos de terceiro (mudou em parte: DEC-170) | trava 23 |
 | DEC-147 | A revisão ampla de 02/12/2026, 4: as ordens do Jean | sql/032 |
-| DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências | sql/031 |
+| DEC-146 | A revisão ampla de 02/12/2026, 3: as palavras fixas e as conferências (mudou em parte: DEC-573) | sql/031 |
 | DEC-145 | A revisão ampla de 02/12/2026, 2: as conversas (mudou em parte: DEC-557) | sql/030 |
 | DEC-144 | A revisão ampla de 02/12/2026, 1: a operação | — |
 | DEC-143 | O acabamento automático do tom (mudou em parte: DEC-156, DEC-262) | — |
@@ -588,7 +589,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 39 | A secretária só atende quem escreveu e só passa recado | n8n, banco |
 | 40 | Sem Google no n8n: a agenda do Jean só pelo Projeto, menos a leitura dos ocupados pelo 09 | n8n, Git |
 | 41 | Um teto de respostas por contato | banco |
-| 42 | A venda só com o preço da tabela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta conferência; o preço fora da (…) | banco, n8n |
+| 42 | A venda só com o preço que a RXSync publicou pela API dela e sem valor da AVX; o recado do Jean e a mensagem que ele soltou saem como ele mandou, sem esta (…) | banco, n8n |
 | 43 | Esquecer alguém só depois de o Jean ver o que vai ser apagado | n8n, banco |
 | 44 | A foto do contato fica só até a resposta | n8n, banco |
 | 45 | No orçamento, uma pergunta por mensagem e o desconto só com a ordem do briefing; em todos os papéis, sem repetir o "obrigada pelo retorno" e o "fico no aguardo" | n8n |
