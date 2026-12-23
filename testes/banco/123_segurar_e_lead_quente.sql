@@ -1,5 +1,4 @@
--- Teste: segurar a conversa na hora e reler antes de responder ao lead quente (sql/120, DEC-323 e DEC-324, travas 104
--- e 105). O resto do incidente de 07/12/2026: o Projeto segura a fila de um contato sem esperar a aprovação, com uma
+-- Teste: segurar a conversa na hora (sql/120, DEC-323, trava 104). O resto do incidente de 07/12/2026: o Projeto segura a fila de um contato sem esperar a aprovação, com uma
 -- marca própria (segurada_em) que só o "retomar" do comando 12 limpa; a pausa aprovada da missão também segura; a
 -- resposta ao lead quente não espera mais (DEC-346). Dados inventados.
 BEGIN;
@@ -112,36 +111,13 @@ BEGIN
   ASSERT (ml.comando_pausar_missao(rx2, 'pausar', false, '{}', NULL)->>'ok')::boolean, 'a pausa da missão';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, '{}') f WHERE f.mensagem_id = v AND f.acao = 'enviar'), 'a pausa aprovada não segurou a resposta';
 
-  -- 7. O lead quente (trava 105): o estado, a frase ("perfeito" e "fechado" também) e a resposta a um recado do Jean;
-  -- "bom dia" não.
+  -- 7. A resposta a quem quer testar entra na fila sem espera (DEC-346), e a ml.reler_quentes não tem o que fazer (DEC-587).
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
   VALUES (rx, 'empresa', 'Consultório Inventado', '5548988' || '776658', h3, 'pesquisa', 'teste', 'teste', true, 'respondeu') RETURNING id INTO k3;
-  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, ativo, estado)
-  VALUES (rx, 'empresa', 'Estúdio Inventado', '5548988' || '776659', h4, 'pesquisa', 'teste', 'teste', true, 'respondeu') RETURNING id INTO k4;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k4, h4, 'entrada', 'Bom dia, tudo bem?', 'texto', 'recebida') RETURNING id INTO e;
-  ASSERT NOT ml.lead_quente(k4), 'o bom dia virou lead quente';
-  UPDATE ml.mensagens SET texto = 'Perfeito' WHERE id = e;
-  ASSERT ml.lead_quente(k4), 'o "perfeito" não é lead quente';
-  UPDATE ml.mensagens SET texto = 'Fechado então' WHERE id = e;
-  ASSERT ml.lead_quente(k4), 'o "fechado" não é lead quente';
-  UPDATE ml.mensagens SET texto = 'Bom dia, tudo bem?' WHERE id = e;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k3, h3, 'entrada', 'Quero testar, manda o link', 'texto', 'recebida') RETURNING id INTO e;
-  ASSERT ml.lead_quente(k3), 'o "quero testar" não é lead quente';
-  UPDATE ml.contatos SET estado = 'interessado' WHERE id = k4;
-  ASSERT ml.lead_quente(k4), 'o interessado não é lead quente';
-  UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k4;
-  INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (rx, 'recado', true, now()) RETURNING id INTO l;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, enviada_em)
-  VALUES (k4, h4, l, 'saida', 'O recado do Jean', 'texto', 'enviada', now() - interval '10 minutes');
-  UPDATE ml.mensagens SET criada_em = now() - interval '5 minutes' WHERE contato_id = k4 AND direcao = 'entrada';
-  ASSERT ml.lead_quente(k4), 'a resposta ao recado do Jean não é lead quente';
-
-  -- 8. A resposta ao lead quente não espera mais (DEC-346, substitui a espera de 3 minutos da DEC-324): nada fica para
-  -- reler, e a ml.reler_quentes não tem o que fazer.
   v := ml.enfileirar_resposta(k3, E'Claro, segue o link\n\nQualquer dúvida me chama', 'texto');
-  n := ml.esperar_o_lead_quente(k3, e::text);
-  ASSERT n = 0 AND (SELECT bool_and(NOT reler) FROM ml.mensagens WHERE id = v OR parte_de = v), 'o lead quente ainda esperou: ' || n;
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'releu sem nada para reler';
+  ASSERT (SELECT bool_and(sai_depois_de IS NULL OR sai_depois_de < now() + interval '1 minute') FROM ml.mensagens WHERE id = v), 'a resposta a quem quer testar esperou';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.reler_quentes()), 'chamou sem conversa solta nem pergunta antiga';
 END
 $t$;
 ROLLBACK;
