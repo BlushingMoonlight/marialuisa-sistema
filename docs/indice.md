@@ -28,7 +28,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
-| DEC-569 | O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele | sql/315; trava 52, 53; workflow 60, 17 |
+| DEC-569 | O Jean escolhe a data do próximo retorno | sql/315; trava 52, 53; workflow 60, 17 |
 | DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário | sql/314; trava 170; workflow 10, 17, 22, 30 |
 | DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
