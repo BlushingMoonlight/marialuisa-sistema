@@ -52,8 +52,8 @@ seção 3.18. Testes: `testes/banco/123`, `testes/banco/291` e `testes/n8n/segur
   uso das colunas `reler` e `reler_desde` das mensagens. O 21 deixa de chamar a `ml.esperar_o_lead_quente`, que devolvia sempre 0.
 - **O que fica:** a `ml.reler_quentes`, com o que ela faz de verdade: o aviso das perguntas antigas e a resposta à conversa solta.
 - **As duas colunas ficam no banco,** sem uso e com um comentário que diz isso: apagar dado em produção pede o ok do Jean.
-- **Em duas etapas:** o SQL entra antes dos workflows, e o 21 no ar ainda chama a `ml.esperar_o_lead_quente` por alguns minutos. Ela sai no `sql/332`,
-  num PR que só entra depois de a publicação deste ficar verde.
+- **Em duas etapas:** o SQL entra antes dos workflows, e o 21 no ar ainda chamaria a `ml.esperar_o_lead_quente` por alguns minutos. Por isso ela saiu
+  depois, no `sql/332`, com o 21 sem ela já publicado.
 - **Nada muda para ninguém:** a ordem dos passos do "Gravar a resposta" (DEC-477) é a mesma, conferida no plano pelo `testes/banco/234`.
 
 ## DEC-586 — Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista
