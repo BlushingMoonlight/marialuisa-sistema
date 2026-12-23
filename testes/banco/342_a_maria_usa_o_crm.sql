@@ -62,6 +62,9 @@ BEGIN
   DELETE FROM ml.crm_fila; PERFORM pg_temp.pessoa(k, 'tudo bem?'); c := pg_temp.corpo(pid);
   ASSERT NOT c ? 'precisa_jean' AND NOT c ? 'proxima', 'falou do que não mudou: ' || c::text;
 
+  -- Quem só o Jean pode chamar: ela não diz que já não precisa dele.
+  PERFORM pg_temp.lido(k, '{"precisa_jean": "so_jean"}'); ASSERT NOT pg_temp.corpo(pid) ? 'precisa_jean', 'devolveu quem só o Jean chama'; PERFORM pg_temp.lido(k);
+
   -- 3. O preço e o link dentro da abertura; no balão que sai depois também.
   DELETE FROM ml.crm_fila; k2 := pg_temp.contato('bia'); p2 := pg_temp.registra(k2);
   m := pg_temp.ela(k2, 'Oi! O plano é R$ 299 por mês. https://rxsync.com.br/contratar.html'); c := pg_temp.corpo(p2);

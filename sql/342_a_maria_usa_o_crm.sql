@@ -387,7 +387,7 @@ BEGIN
     IF v_jean IS NULL AND v_ultimo AND v_o_que = 'passou_ao_jean' THEN
       v_jean := COALESCE((SELECT e.tipo FROM ml.escaladas e JOIN ml.contatos k ON k.id = e.contato_id WHERE k.numero_hmac = p.numero_hmac AND k.marca = 'rxsync' ORDER BY e.id DESC LIMIT 1), 'excecao');
     END IF;
-    IF v_jean IS NULL AND v_ultimo AND (p.dono = 'jean' OR p.precisa_jean IS NOT NULL OR (f.carga AND v_o_que <> 'agora_nao')) THEN v_jean := 'nao'; END IF;
+    IF v_jean IS NULL AND v_ultimo AND (p.dono = 'jean' OR p.precisa_jean NOT IN ('so_jean', 'eu_quis') OR (f.carga AND v_o_que <> 'agora_nao')) THEN v_jean := 'nao'; END IF;
   END IF;
   IF v_o_que = 'escreveu' AND f.mensagem_id IS NOT NULL AND ml.crm_aceita('dados.mostrou') THEN v_mostrou := ml.crm_mostrou(f.mensagem_id); END IF;
   -- O retorno que parou sem outro no lugar: a ação dele sai de lá. Nada mudou lá: não há o que contar.
