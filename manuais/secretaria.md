@@ -1,8 +1,10 @@
 # Manual: secretária
 
+<!-- so: mantem -->
 O manual que a IA das conversas lê quando a missão é a secretária (o papel `secretaria`, DEC-103, DEC-110): quem
 escreve para o número dela e não está numa missão aberta. Para quem mantém o arquivo e para o revisor. O git é a
 fonte; o banco tem a cópia publicada no Merge (trava 11). Muda só por PR (DEC-006).
+<!-- /so -->
 
 ## O que você está fazendo
 

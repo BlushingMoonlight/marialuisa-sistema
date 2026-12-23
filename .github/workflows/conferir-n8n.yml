@@ -20,10 +20,9 @@ on:
       - 'scripts/hosts_permitidos.json'
       - 'scripts/vigiar_n8n.mjs'
       - 'scripts/publicar_manuais.mjs'
-      - 'manuais/papeis/**'
-      - 'manuais/projeto.md'
-      - 'manuais/projeto_detalhe.md'
+      - 'manuais/**'
       - 'testes/papeis/**'
+      - 'testes/ensaio/corte.mjs'
       - 'docs/vendas/**'
       - 'scripts/conferir_no_ar.mjs'
       - 'scripts/publicar_n8n.mjs'
@@ -292,6 +291,8 @@ jobs:
         run: node testes/n8n/soltar_quem_saiu.mjs
       - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
         run: node testes/n8n/cache_prefixo.mjs
+      - name: O corte do texto fixo que vai à IA, sem perder regra (DEC-576)
+        run: node testes/n8n/texto_fixo.mjs
       - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
         run: node testes/n8n/ler_o_manual.mjs
       - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)

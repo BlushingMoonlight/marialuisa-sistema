@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (533)
+## Decisões (534)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-576 | O texto fixo que vai à IA sai sem repetição e sem linha de controle, e nenhuma regra se perde | — |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
@@ -284,7 +285,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350) | — |
 | DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515, DEC-544) | — |
-| DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516) | — |
+| DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516, DEC-576) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
