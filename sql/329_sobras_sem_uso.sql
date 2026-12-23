@@ -6,6 +6,7 @@
 --   workflows, nos scripts, nas Actions e nos manuais: só os testes as chamavam. A ml.pedir_liberar_contato de 2 parâmetros fica: a de 3 a chama.
 --   A ml.retomar_respostas_que_falharam (sql/220), rodada uma vez à mão, dá lugar à ml.recuperar_paradas (sql/327).
 -- Função recriada a partir da última versão: painel_touch_points (136).
+-- Sai de propósito: painel_touch_points — o rótulo "saiu" dá lugar à lista sem os aposentados.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
