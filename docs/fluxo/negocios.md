@@ -1676,9 +1676,10 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[a mensagem chega no 20] --> B{é o pedido claro da própria pessoa sobre os dados dela?}
+  A[a mensagem chega no 20] --> B{é um pedido da própria pessoa sobre os dados dela?}
   B -- não --> C[o caminho de sempre]
-  B -- sim --> D[(a escalada de LGPD: o contato pausado, a fila dele limpa)]
+  B -- pode ser --> K[o caminho de sempre, e um aviso ao Jean, um por conversa por dia]
+  B -- sim, claro --> D[(a escalada de LGPD: o contato pausado, a fila dele limpa)]
   D --> E[o aviso ao Jean na hora, com o prazo de 15 dias]
   D --> F{na mesma mensagem pediu para sair?}
   F -- sim --> G[a confirmação fixa da saída, como sempre]
@@ -1686,12 +1687,14 @@ flowchart TD
   E --> I[o Jean resolve: o esquecer alguém, ou o libera com o que ela diz]
 ```
 
+- **Claro:** apagar, excluir ou parar de usar "meus dados", "minhas informações", "meu número" ou "tudo sobre mim", sem sinal de correção,
+  adiamento, condição ou mensagem errada. **Na dúvida** ("não passem meu telefone", "caso não feche, excluam meus dados"), a conversa segue.
 - **Lido na chegada, sem a IA,** também com a conversa segurada, pausada por outro motivo, com a missão encerrada ou com quem já tinha saído.
   O que chegou antes não é relido: nenhuma conversa antiga muda de estado.
 - **Enquanto espera o Jean,** nada por iniciativa dela sai para aquele número, por conversa nenhuma. O recado do Jean sai.
-- **Não conta:** a pergunta ("como conseguiram meu número?"), a correção do próprio número ("esse número não é meu, usa o outro"), os dados
-  dos pacientes ou clientes de quem escreve ("quero apagar os dados de um paciente"), o cancelamento do cadastro e, no cliente da RXSync,
-  o uso do painel e a conta dele ("como apago meu número da assistente?", "quero excluir minha conta"). Seguem o caminho de antes.
+- **Nunca pausa:** a mensagem, a conversa e o histórico ("desconsidere minha mensagem"), a correção do próprio número ("esse número não é meu,
+  usa o outro"), os dados dos pacientes ou clientes de quem escreve, o cancelamento e, na RXSync, o uso do painel e a conta.
+- **Um erro na leitura** devolve o caminho de sempre e fica no registro técnico.
 
 ### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
 

@@ -9,24 +9,36 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-558 — No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa
 
-22/12/2026. Pedido do orquestrador (saas-standards#88, item 260), achado na DEC-554. `sql/305` e workflow 20; travas 59, 69 e 147; o fluxo:
-[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.35. Testes: `testes/banco/305` e `testes/n8n/avisos_com_quem_e.mjs`. **Completa a DEC-212 e a
+22/12/2026. Pedido do orquestrador (saas-standards#88, item 260), achado na DEC-554. `sql/305`, workflows 20 e 30; travas 59, 69 e 147; o fluxo:
+[`fluxo/negocios.md`](fluxo/negocios.md), seção 3.35. Testes: `testes/banco/305`, `testes/n8n/avisos_com_quem_e.mjs` e
+`testes/n8n/chat_site_com_o_contato.mjs`. **Completa a DEC-212 e a
 DEC-554.**
 
 - **O defeito, com seis frases** ("não usem meu número", "não quero que usem meus dados", "quero que apaguem tudo sobre mim", "apaguem meu
   nome", "esqueçam que deixei meu número", "apaguem meu número"): nas missões da empresa, só a segunda virava LGPD; fora delas, nenhuma.
   As outras iam à IA, sem nenhuma regra para isso nas instruções nem nos manuais. O Jean só saberia se ela marcasse "precisa do Jean" por
   conta própria, e nada barrava as mensagens seguintes por iniciativa dela. "Apaguem meus dados" já valia como saída, mas o Jean não sabia.
-- **Agora:** o pedido claro é lido na chegada, com a leitura da DEC-554, e abre a escalada de LGPD que já existia: o contato pausado, o aviso
-  na hora e o prazo de 15 dias. A IA não é chamada. Vale também com a conversa segurada, pausada ou de quem já saiu.
-- **A resposta à pessoa não ganha texto novo:** quem também pediu para sair recebe a confirmação fixa de sempre; os outros, nada até o Jean
-  resolver, como na escalada de LGPD de antes. O "libera" leva a orientação dele à resposta, agora também fora das missões da empresa.
+- **Só o pedido inequívoco pausa sozinho:** apagar, excluir ou parar de usar "meus dados", "minhas informações", "meu número" ou "tudo sobre
+  mim", sem sinal de correção, adiamento, condição, recado de outra pessoa ou mensagem errada. Abre, na chegada, a escalada de LGPD que já
+  existia: o contato pausado, o aviso na hora e o prazo de 15 dias. A IA não é chamada. Vale também com a conversa segurada, pausada ou de
+  quem já saiu.
+- **Na dúvida, não pausa:** a IA responde como sempre, e o Jean recebe um aviso de que pode ser um pedido sobre os dados, com a frase, no
+  máximo um por conversa por dia ("não passem meu telefone", "quero que esqueçam de mim"). "Mensagem", "conversa" e "histórico" nunca pausam.
+- **O motivo:** a primeira versão deste trabalho, com a leitura larga do chat, pausava conversas boas ("desconsidere minha mensagem", "não
+  salva meu cadastro"). O teste confere 171 frases normais que nunca pausam, 38 pedidos claros e 20 dúvidas.
+- **A resposta à pessoa não ganha texto novo:** quem também pediu para sair recebe a confirmação fixa de sempre; no pedido claro sem saída,
+  nada até o Jean resolver, como na escalada de LGPD de antes. O "libera" leva a orientação dele também fora das missões da empresa.
 - **A iniciativa** para o mesmo número, por qualquer conversa, não sai enquanto o pedido espera. O recado do Jean sai.
-- **Não conta:** a pergunta, a correção do próprio número, os dados dos pacientes e clientes de quem escreve, o cancelamento do cadastro e,
-  no cliente da RXSync, o uso do painel e a conta dele. A regra mais larga das missões da empresa ("que dados vocês têm?") continua como estava.
-- **O leitor, que serve também ao chat do site,** ganha os jeitos de pedir achados na revisão da DEC-554: "gostaria que meus dados fossem
-  apagados", "esse número não é meu, apaguem", "quero ser esquecido", "joguem fora meu número", "apaga tudo que eu te passei". "Apaguem tudo",
-  sozinho, continua sendo da casa.
+- **A despedida do "esquecer alguém"** era descartada quando o contato estava pausado, ou ficava retida quando estava segurado, e o comando
+  dizia que deu certo. Agora a `ml.esquecer_contato` tira a pausa e a marca de segurada antes de pôr a despedida na fila; o resto da pessoa
+  já foi apagado.
+- **Um erro na leitura nunca perde a mensagem:** volta o resultado de sempre, e a falha fica no registro. Um filtro barato vem antes, e no
+  máximo 8 trechos são lidos. A mensagem de 4.000 letras com vírgulas caiu de mais de um minuto para menos de 50 ms.
+- **O chat do site tinha a mesma lentidão** (3 s em 500 letras com vírgulas): o leitor da DEC-554 e a `ml.chat_site_ler_pedido` pulam o
+  trecho sem nada a ler, com as mesmas respostas. O leitor ganha os jeitos de pedir achados na revisão da DEC-554 ("gostaria que meus dados
+  fossem apagados", "esse número não é meu, apaguem", "joguem fora meu número"). "Apaguem tudo", sozinho, continua sendo da casa.
+- **As regras do painel** ("quero excluir minha conta", "como apago meu cadastro no painel?") valem para o cliente e para o lead da RXSync. A
+  regra mais larga das missões da empresa, no 21 ("que dados vocês têm?"), continua como estava.
 - **Só daqui em diante:** nada é relido, e nenhuma conversa muda de estado no Merge.
 
 ## DEC-556 — A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa
