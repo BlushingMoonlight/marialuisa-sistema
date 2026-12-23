@@ -1,6 +1,6 @@
 // Teste: a publicação dos manuais (DEC-138). Os manuais vão todos, em toda publicação: no "Run workflow" sem
 // "todos" (sem o commit de antes), no push com o commit de antes, sem ele no clone ou só de zeros. Sem o commit de
-// antes, a publicação avisa o que não roda. Simula o passo "Listar" e o passo 4 do publicar.yml com o bash como o
+// antes, a publicação avisa o que não roda. Simula o passo "Listar" e o passo 5 do publicar.yml com o bash como o
 // GitHub roda (bash --noprofile --norc -eo pipefail).
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/publicar.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
@@ -18,8 +18,8 @@ const bloco = nome => {
   return yml.slice(j + 'run: |'.length, fim < 0 ? undefined : fim).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n');
 };
 const listar = bloco('Listar workflows mudados no push');
-const passo4 = bloco('4. Publicar os manuais (o 03)');
-// Roda os dois blocos num diretório à parte, com o git e o node trocados por eco, e devolve o que o passo 4 chamaria.
+const passo5 = bloco('5. Publicar os manuais (o 03)');
+// Roda os dois blocos num diretório à parte, com o git e o node trocados por eco, e devolve o que o passo 5 chamaria.
 // O "antes" vem do scripts/antes_da_publicacao.mjs (DEC-278); aqui, o node falso grava o antes dado no arquivo.
 function rodar(antes, todos, temCommit = true, evento = antes ? 'push' : 'workflow_dispatch') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'publicar-'));
@@ -28,7 +28,7 @@ function rodar(antes, todos, temCommit = true, evento = antes ? 'push' : 'workfl
   fs.writeFileSync(path.join(bin, 'git'), '#!/bin/sh\nif [ "$1" = "cat-file" ]; then exit ' + (temCommit ? 0 : 1) + '; fi\nexit 0\n', { mode: 0o755 });
   fs.writeFileSync(path.join(bin, 'node'), '#!/bin/sh\necho "node $*" >> ' + path.join(dir, 'chamou.txt') + '\n'
     + 'if [ "$1" = "scripts/antes_da_publicacao.mjs" ]; then printf "%s" "$ANTES_FALSO" > "$2"; fi\n', { mode: 0o755 });
-  const script = (listar + '\n' + passo4).replace(/\$\{\{ github\.event\.before \}\}/g, antes).replace(/\$\{\{ github\.event_name \}\}/g, evento).replace(/\$\{\{ github\.sha \}\}/g, 'b'.repeat(40)).replace(/\/tmp\//g, dir + '/');
+  const script = (listar + '\n' + passo5).replace(/\$\{\{ github\.event\.before \}\}/g, antes).replace(/\$\{\{ github\.event_name \}\}/g, evento).replace(/\$\{\{ github\.sha \}\}/g, 'b'.repeat(40)).replace(/\/tmp\//g, dir + '/');
   const saida = execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], { env: { PATH: bin + ':/usr/bin:/bin', PUBLICAR_TODOS: todos ? 'true' : 'false', ANTES_FALSO: antes }, encoding: 'utf8' });
   return fs.readFileSync(path.join(dir, 'chamou.txt'), 'utf8') + saida;
 }

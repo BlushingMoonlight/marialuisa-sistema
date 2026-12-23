@@ -13,7 +13,7 @@
         -120
       ],
       "parameters": {
-        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De 20 em 20 segundos,** a `ml.avisos_da_rodada` junta as falhas que podem ter deixado alguém para trás, e as que voltaram, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo. Elas só contam como avisadas depois de o 30 confirmar o envio (DEC-550): sem isso, o aviso tenta de novo, com intervalo e até 48 vezes, só por e-mail se o WhatsApp pode ter saído. A mesma fila leva os outros alarmes (DEC-559), um por um: o número e a IA parada na frente, os comuns um por minuto. A `ml.registrar_falha` já as põe nessa fila, sem passar pelo 30.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` (pela `ml.vigiar_e_por_na_fila`, que já põe tudo na fila, DEC-550 e DEC-559) diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). E a conversa vencida do chat do site da AVX (ml.chat_site_limpar, DEC-547). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).",
+        "content": "## Falhas\n\nTodo workflow da Maria Luísa aponta para este como o workflow de erro. Cada falha é gravada em **ml.falhas** só com o workflow, o nó e o tipo do erro (sem a mensagem, que pode ter texto de terceiro; DEC-039). A mesma falha aberta só soma em \"vezes\".\n\nQuando a falha **abre** (a primeira vez), chama o **30** para avisar o Jean; a falha do próprio 30 nunca chama o 30 (DEC-038): ela vai direto por e-mail ao Jean, pelo Resend (DEC-402), e pelo WhatsApp dela, pelo 25 (DEC-536), porque com o 30 quebrado nenhum outro alarme chega.\n\n**De 20 em 20 segundos,** a `ml.avisos_da_rodada` junta as falhas que podem ter deixado alguém para trás, e as que voltaram, num aviso só (DEC-540): 2 minutos sem outra, 10 no máximo. Elas só contam como avisadas depois de o 30 confirmar o envio (DEC-550): sem isso, o aviso tenta de novo, com intervalo e até 48 vezes, só por e-mail se o WhatsApp pode ter saído. A mesma fila leva os outros alarmes (DEC-559), um por um: o número e a IA parada na frente, os comuns um por minuto. A `ml.registrar_falha` já as põe nessa fila, sem passar pelo 30.\n\n**De hora em hora** (minuto 47), a `ml.vigiar_falhas_e_comandos` (pela `ml.vigiar_e_por_na_fila`, que já põe tudo na fila, DEC-550 e DEC-559) diz o que avisar: a falha só sai das abertas pela `ml.regra_que_fecha` (DEC-405, DEC-412, DEC-538, trava 125): pelo **caminho dela**, com 3 sucessos seguidos (o \"Anotar que rodou bem\" no fim de cada caminho, `ml.marcar_sucesso`) ou com 1 sucesso e 24 horas sem se repetir; a técnica, também com o workflow rodando bem por outro caminho e 8 dias sem se repetir; e a dos que não têm o sinal (07, 08, 18 e 84), com 48 horas. A que pode ter deixado alguém para trás só fecha pelo caminho dela, com pelo menos 1 hora sem se repetir. O aviso diz por qual regra fechou; a falha aberta que continua se repetindo chega ao 30 de novo a cada 6 horas (DEC-162), que avisa o Jean uma vez só e outra quando ela voltar (DEC-536), e a que não se repete nem tem sucesso fica aberta e calada (o workflow que nunca mais roda não ganha lembrete sem fim); mais de 20 comandos na última hora avisam, no máximo uma vez por hora (DEC-163). No mesmo gatilho, a foto que ficou esperando a resposta mais de 3 minutos sai (ml.apagar_fotos_velhas, DEC-168). E a conversa vencida do chat do site da AVX (ml.chat_site_limpar, DEC-547). Os limites têm 5 minutos de folga. A falha do próprio 30 fecha em silêncio depois de 6 horas sem se repetir, para a próxima voltar a mandar o e-mail.\n\nCom o banco fora, o \"Gravar a falha\" segue com o erro e o aviso sai mesmo assim (o 30 manda por e-mail e WhatsApp), uma vez, e outra quando o banco voltar (o \"Ver se o banco voltou\", DEC-536).\n\n**A falha do próprio 01** (DEC-565) abre aqui como as outras (sem outro workflow de erro, o n8n chama o próprio 01) e fecha pela mesma regra: cada caminho termina no \"Anotar que rodou bem\", com os nós que rodaram. A execução que registra uma falha só conta para os nós dela.",
         "height": 260,
         "width": 420
       }
@@ -216,7 +216,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "505a275a-eecc-4abe-89a1-867230a9bfcb",
@@ -526,7 +527,8 @@
           "id": "WBPjA2uUcyoa1Lpm",
           "name": "Banco da Maria Luísa"
         }
-      }
+      },
+      "alwaysOutputData": true
     },
     {
       "id": "484a5985-f21f-54e2-b1a6-70169e89db15",
@@ -642,6 +644,100 @@
       "retryOnFail": true,
       "maxTries": 5,
       "waitBetweenTries": 5000
+    },
+    {
+      "id": "39851787-291b-5783-bcf5-07d33d06ca8b",
+      "name": "Algum aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        1140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "31874dab-fd7b-5f47-8eb6-d6fbc29509bd",
+              "leftValue": "={{ !!$json.evento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6938eb9c-3017-5554-94b7-7b5e24eee49e",
+      "name": "Algum aviso da hora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "adae3021-96e7-5171-9855-6bb163ca40d9",
+              "leftValue": "={{ !!$json.evento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7046e904-0afe-535c-87ef-4a8baf030efa",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1400,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(1::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o erro\",\"Montar a falha\",\"Gravar a falha\",\"Avisar a falha?\",\"Avisar o Jean\",\"Decidir o aviso\",\"De hora em hora\",\"Ver as falhas e os comandos\",\"Avisar o Jean (de hora em hora)\",\"Perguntar ao banco\",\"Ver se o banco voltou\",\"De 20 em 20 segundos\",\"Juntar as falhas em sequência\",\"Avisar o Jean (falhas juntas)\",\"Marcar as falhas como avisadas\",\"Devolver as falhas à fila\",\"Algum aviso?\",\"Algum aviso da hora?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Apagar as fotos velhas\",\"Apagar as conversas vencidas do site\",\"Falha do 30\",\"Mandar por e-mail (falha do 30)\",\"Mandar pelo WhatsApp (falha do 30)\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
     }
   ],
   "connections": {
@@ -703,7 +799,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "De hora em hora": {
@@ -736,7 +838,7 @@
       "main": [
         [
           {
-            "node": "Avisar o Jean (de hora em hora)",
+            "node": "Algum aviso da hora?",
             "type": "main",
             "index": 0
           }
@@ -797,7 +899,7 @@
       "main": [
         [
           {
-            "node": "Avisar o Jean (falhas juntas)",
+            "node": "Algum aviso?",
             "type": "main",
             "index": 0
           }
@@ -816,6 +918,86 @@
         [
           {
             "node": "Devolver as falhas à fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Algum aviso?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (falhas juntas)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar as falhas como avisadas": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver as falhas à fila": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Algum aviso da hora?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean (de hora em hora)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean (de hora em hora)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
             "type": "main",
             "index": 0
           }

@@ -56,18 +56,18 @@ function n8nFalso({ existentes = [], recusarUmaVez = '' } = {}) {
   return { srv, ws };
 }
 
-async function publicar(estado) {
+async function publicar(estado, args = ['--todos'], arquivos = ARQUIVOS) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'publicacao-'));
   fs.mkdirSync(path.join(pasta, 'n8n'));
-  for (const w of ARQUIVOS) fs.writeFileSync(path.join(pasta, 'n8n', w.name + '.json'), JSON.stringify(w, null, 2));
+  for (const w of arquivos) fs.writeFileSync(path.join(pasta, 'n8n', w.name + '.json'), JSON.stringify(w, null, 2));
   await new Promise(ok => estado.srv.listen(0, '127.0.0.1', ok));
   const url = 'http://127.0.0.1:' + estado.srv.address().port;
   const saida = await new Promise(ok => {
-    const p = spawn(process.execPath, [SCRIPT, '--todos'], { cwd: pasta, env: { ...process.env, N8N_URL: url, N8N_API_KEY: 'teste', PUBLICAR_PAUSA_MS: '0' } });
+    const p = spawn(process.execPath, [SCRIPT, ...args], { cwd: pasta, env: { ...process.env, N8N_URL: url, N8N_API_KEY: 'teste', PUBLICAR_PAUSA_MS: '0' } });
     let t = ''; p.stdout.on('data', d => { t += d; }); p.stderr.on('data', d => { t += d; });
     p.on('close', code => ok({ code, t }));
   });
-  estado.srv.close(); fs.rmSync(pasta, { recursive: true, force: true });
+  estado.srv.close(); estado.srv.closeAllConnections?.(); fs.rmSync(pasta, { recursive: true, force: true });
   return saida;
 }
 const porNome = ws => Object.fromEntries([...ws.values()].map(w => [w.name, w]));
@@ -163,5 +163,16 @@ await caso('o workflow criado avisa o id que o n8n deu, e o id do arquivo que n�
     // O 05 e o 22, sem id no arquivo e achados pelo nome, não avisam.
     assert.doesNotMatch(s.t, /::warning title=n8n::05 - /);
   } finally { ARQUIVOS.forEach((w, i) => { if (guardados[i] === undefined) delete w.id; else w.id = guardados[i]; }); }
+});
+await caso('o 01 e quem ele chama vão depois do SQL; só na instalação do zero vão com o 00 (DEC-565)', async () => {
+  const N00 = '00 - Teste - SQL', N01 = '01 - Teste - Falhas', N25 = '25 - Teste - Falar', N30 = '30 - Teste - Avisar';
+  const arqs = [wf(N00, []), wf(N01, [N30, N25]), wf(N25, []), wf(N30, [N25]), wf(N22, [N25])];
+  const foi = async (etapa, existentes) => { const s = await publicar(n8nFalso({ existentes }), ['--todos', '--' + etapa], arqs); assert.equal(s.code, 0, s.t); return [...s.t.matchAll(/::notice title=n8n::(\d\d) - /g)].map(m => m[1]).join(' '); };
+  const noAr = [N25, N30, N01, N00, N22].map((x, i) => ({ ...wf(x, []), id: 'v' + i }));
+  assert.equal(await foi('infra', noAr), '00'); assert.equal(await foi('falhas', noAr), '25 30 01'); assert.equal(await foi('resto', noAr), '22');
+  assert.deepEqual((await foi('infra', [])).split(' ').sort(), ['00', '01', '25', '30']);
+  // A ordem dos passos da Action.
+  const yml = fs.readFileSync('.github/workflows/publicar.yml', 'utf8'), onde = x => { const i = yml.indexOf(x); assert.ok(i > 0, x); return i; };
+  assert.ok(onde('--todos --infra') < onde('aplicar_sql.mjs') && onde('aplicar_sql.mjs') < onde('--todos --falhas') && onde('--todos --falhas') < onde('--todos --resto'), 'a ordem dos passos');
 });
 console.log(`A publicação de baixo para cima: ${n} casos certos.`);

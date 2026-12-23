@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (528)
+## Decisões (529)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
 | DEC-564 | "Uma falha se resolveu" nunca chega antes da "falha nova" que ainda tenta | sql/311; trava 125, 167; workflow 01, 30 |
 | DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
 | DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
@@ -159,7 +160,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-408 | A consulta livre mostra o nome da pessoa | trava 124; trava 122 |
 | DEC-407 | O desfazer volta a última ordem direta, com o grupo do item contrário | trava 116 |
 | DEC-406 | O que pede o "pode" quando a Maria só conversa | trava 116 |
-| DEC-405 | A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio (mudou em parte: DEC-412) | — |
+| DEC-405 | A falha só se resolve quando o mesmo workflow roda bem de novo, nunca pelo silêncio (mudou em parte: DEC-412, DEC-565) | — |
 | DEC-404 | A Maria só conversa e a consulta livre aos dados dela: o fluxo | — |
 | DEC-403 | O Toada sai da Maria | — |
 | DEC-402 | A falha do próprio 30 vai direto por e-mail, e a publicação avisa o id que o n8n deu | — |
@@ -469,7 +470,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-081 | Uma Maria Luísa só: o Projeto fala em primeira pessoa do que aconteceu no WhatsApp | — |
 | DEC-080 | A Evolution dela instalada, o endereço novo e as escolhas dos comandos 10 a 16 e da leitura 18 (mudou em parte: DEC-083, DEC-170) | — |
 | DEC-079 | As credenciais dos workflows pelo nome e pelo id | — |
-| DEC-078 | O que a construção do PR B escolheu (mudou em parte: DEC-080) | — |
+| DEC-078 | O que a construção do PR B escolheu (mudou em parte: DEC-080, DEC-565) | — |
 | DEC-077 | O WhatsApp dela fica num celular antigo do Jean | — |
 | DEC-076 | Como o número da BR DID entra no WhatsApp | — |
 | DEC-075 | O que a construção do PR A escolheu (mudou em parte: DEC-170) | workflow 00, 03 |
@@ -504,7 +505,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-040 | As regras no banco, testadas a cada PR num Postgres de teste | — |
 | DEC-039 | As falhas: só o tipo, avisadas ao Jean (mudou em parte: DEC-259, DEC-300) | workflow 01 |
 | DEC-038 | As faixas de número e os workflows da missão de orçamento (mudou em parte: DEC-066, DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-162, DEC-402) | — |
-| DEC-037 | O pipeline igual ao do Toada, com os manuais e as execuções todas fora | — |
+| DEC-037 | O pipeline igual ao do Toada, com os manuais e as execuções todas fora (mudou em parte: DEC-565) | — |
 | DEC-036 | O esquema `ml`, o usuário `ml_n8n` e nenhuma senha pelo chat (mudou em parte: DEC-064) | — |
 | DEC-035 | O plano da Fase 2 (mudou em parte: DEC-042) | — |
 | DEC-034 | A Evolution dela é própria, no projeto dela do Dokploy | — |

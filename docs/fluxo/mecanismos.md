@@ -320,10 +320,14 @@ flowchart TD
 **Onde está o sinal:** em todos os workflows, menos nas exceções (a lista `SEM_SINAL` do `scripts/conferir_n8n.mjs`,
 que acusa todo workflow novo sem o sinal, e o sinal com a lista dos nós velha; a lista é gerada pelo
 `node scripts/sinal_caminho.mjs --gravar`, e o `--listar` mostra os workflows com mais de um gatilho ou mais de um
-caminho até o sinal: 37 dos 55 em 11/12/2026): o 01 (o próprio workflow de erro), o 18 (só as ferramentas do Projeto), o 30
+caminho até o sinal: 37 dos 55 em 11/12/2026): o 18 (só as ferramentas do Projeto), o 30
 (o passo 4), o 07 e o 08 (não usam o banco, trava 38) e o 84 (o painel só lê, trava 70). A falha delas, menos a do 30,
 fica aberta e calada até se repetir. As falhas abertas antes desta regra, de workflow que não existe mais ou com o nome
 fora do padrão, fecham em silêncio, uma vez, no `sql/185`.
+
+**O próprio 01 (DEC-565):** sem outro workflow de erro, o n8n chama o próprio 01 quando ele falha, e a falha abre como as outras. Os três
+caminhos dele (o erro que chega, o de hora em hora e o de 20 em 20 segundos) terminam no sinal, cada um só com os nós que rodaram: a execução
+que registra a falha não fecha a falha das rodadas. E ele é publicado depois do SQL, porque chama as funções dele o tempo todo.
 
 **Os cenários** (os testes `testes/banco/185_falha_resolve_com_sucesso.sql`,
 `testes/banco/186_sucesso_pelo_caminho.sql` e `testes/n8n/falhas.mjs`):

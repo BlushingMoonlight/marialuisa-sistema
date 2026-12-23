@@ -36,7 +36,7 @@ Os workflows do n8n da Maria Luísa, um arquivo por workflow (`id`, `name`, `act
 - **O que depende de uma chave que ainda não existe** fica pronto e desligado (`"active": false`) até ela existir
   (DEC-073); a credencial existe desde já, com o valor provisório `trocar-depois`, e o arquivo a cita pelo nome e pelo
   id (DEC-078, DEC-079).
-- **A ordem da publicação** segue quem chama quem (o 01 chama o 30, então o 30 sobe antes, junto com o 00 e o 01); um
+- **A ordem da publicação** segue quem chama quem (o 01 chama o 30, então o 30 sobe antes dele, os dois logo depois do SQL, DEC-565); um
   workflow de erro que ainda não existe é ligado numa segunda passada (DEC-078). Desde a DEC-237, de baixo para cima:
   quem é chamado liga antes de quem chama; o workflow que chama a si mesmo ganha o próprio id logo depois de criado,
   na mesma passada; o que o n8n recusar ligar é tentado de novo (com uma pausa curta) depois dos outros, e o que estava
@@ -71,7 +71,7 @@ do n8n para o Bitwarden (e, se for o 18, troca o endereço do conector "n8n Mari
 ## Como entra no n8n (DEC-037, DEC-059)
 
 - **Publicar:** no Merge que muda `n8n/`, `sql/` ou `manuais/`, a Action "Publicar no banco e no n8n" publica o que
-  falta ou está diferente no n8n: primeiro o 00 e o 01, depois os SQL novos pelo 00, depois o resto, e todos os
+  falta ou está diferente no n8n: primeiro o 00, depois os SQL novos por ele, o 01 e quem ele chama (DEC-565), depois o resto, e todos os
   manuais pelo 03, sempre (DEC-138). "Run workflow" com "Publicar TODOS" publica tudo; sem ele, o "Run workflow" não
   arquiva o workflow que saiu nem troca o caminho de um gatilho, e avisa.
 - **Entre um Merge e o seguinte, espere a publicação ficar verde** (DEC-144): nos PRs encadeados, o próximo Merge só

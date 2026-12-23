@@ -16,7 +16,8 @@ caso('o 01 roda de hora em hora e manda ao 30 cada aviso que o banco devolve', (
   assert.equal(no(w01, 'De hora em hora').type, 'n8n-nodes-base.scheduleTrigger');
   assert.equal(w01.connections['De hora em hora'].main[0][0].node, 'Ver as falhas e os comandos');
   assert.match(no(w01, 'Ver as falhas e os comandos').parameters.query, /ml\.vigiar_e_por_na_fila\(\)/);
-  assert.equal(w01.connections['Ver as falhas e os comandos'].main[0][0].node, 'Avisar o Jean (de hora em hora)');
+  assert.deepEqual(w01.connections['Ver as falhas e os comandos'].main[0].map(x => x.node), ['Algum aviso da hora?']);
+  assert.deepEqual(w01.connections['Algum aviso da hora?'].main.map(s => s.map(x => x.node)), [['Avisar o Jean (de hora em hora)'], ['Anotar que rodou bem']]);
   const av = no(w01, 'Avisar o Jean (de hora em hora)');
   assert.equal(av.parameters.mode, 'each');
   assert.equal(av.parameters.workflowInputs.value.evento, '={{ $json.evento }}');
@@ -106,6 +107,20 @@ caso('a falha do próprio 30 vai direto por e-mail e WhatsApp, sem passar pelo 3
   // Só o 01 sai do Avisar a falha? para o 30; a falha do 30 nunca chama o 30.
   assert.deepEqual(liga(w01, 'Avisar a falha?'), ['Avisar o Jean']);
 });
+caso('o 01 marca o próprio sucesso, cada caminho só pelos nós dele (DEC-565, trava 125)', () => {
+  const liga = (de, i = 0) => (w01.connections[de]?.main[i] || []).map(x => x.node), S = 'Anotar que rodou bem', a = no(w01, S);
+  assert.match(a.parameters.query, /ml\.marcar_sucesso\(1::smallint, \$1, \$2\)/); assert.deepEqual(conferirSinal(w01), []); assert.ok(!w01.connections[S], 'o sinal chamou alguém');
+  // Sem nada a avisar, a rodada também conta, e o item vazio nunca chama o 30.
+  for (const [ler, tem, avisa] of [['Juntar as falhas em sequência', 'Algum aviso?', 'Avisar o Jean (falhas juntas)'], ['Ver as falhas e os comandos', 'Algum aviso da hora?', 'Avisar o Jean (de hora em hora)']]) {
+    assert.equal(no(w01, ler).alwaysOutputData, true); assert.deepEqual(liga(ler), [tem]); assert.deepEqual([liga(tem), liga(tem, 1)], [[avisa], [S]]);
+    const vai = $json => new Function('$json', 'return ' + no(w01, tem).parameters.conditions.conditions[0].leftValue.slice(3, -2))($json); assert.equal(vai({}), false); assert.equal(vai({ evento: 'falha' }), true);
+  }
+  // O que rodou: a execução que registra a falha não conta para o nó das rodadas, senão ela se fecharia sozinha.
+  const nos = rodaram => JSON.parse(new Function('$', '$execution', 'return ' + a.parameters.options.queryReplacement.slice(3, -2))(x => ({ isExecuted: rodaram.includes(x) }), { id: '9' })[1]);
+  const erro = nos(['Receber o erro', 'Montar a falha', 'Gravar a falha', 'Decidir o aviso', 'Avisar a falha?']);
+  assert.ok(!erro.rodaram.includes('Juntar as falhas em sequência') && !erro.fora.includes('Juntar as falhas em sequência'), 'a falha se fecharia sozinha');
+  assert.ok(nos(['De 20 em 20 segundos', 'Juntar as falhas em sequência', 'Algum aviso?']).rodaram.includes('Juntar as falhas em sequência'));
+});
 caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por execução (DEC-405, trava 125)', () => {
   const sinal = (w, num) => {
     const a = no(w, 'Anotar que rodou bem');
@@ -127,7 +142,7 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por exec
   assert.match(no(w01, 'Leia-me').parameters.content, /só sai das abertas pela `ml\.regra_que_fecha`[\s\S]*só fecha pelo caminho dela/);
 });
 caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado devolve o mesmo resultado de antes', () => {
-  const EXCECOES = ['01', '07', '08', '18', '30', '84'];
+  const EXCECOES = ['07', '08', '18', '30', '84'];
   let com = 0;
   for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
     const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8'));
