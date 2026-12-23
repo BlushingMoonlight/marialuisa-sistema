@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (564)
+## Decisões (565)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas | sql/343; trava 52; workflow 21 |
 | DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
 | DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou | sql/341; trava 86 |
 | DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
@@ -233,7 +234,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-368 | O aviso de IA que saiu: a passagem no registro e o "saiu" no painel | sql/136 |
 | DEC-367 | O desconto que o Jean prende a uma coisa segura para o "pode", e o valor que ele negou não vale como preço | sql/136; trava 42 |
 | DEC-365 | A missão permanente nunca deixa um lead do site sem resposta | sql/152 |
-| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434, DEC-533) | — |
+| DEC-364 | Não incomodar, só no que a Maria faz por iniciativa própria (mudou em parte: DEC-434, DEC-533, DEC-603) | — |
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |

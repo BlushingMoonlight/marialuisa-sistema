@@ -51,7 +51,7 @@ BEGIN
   -- 5. Sem resposta, um retorno só, mesmo com o briefing pedindo 2; depois do pedido de encaminhamento, nenhum.
   UPDATE ml.relacoes SET etapa = 'interessado', motivo_perda = NULL WHERE id = rel;
   ASSERT (SELECT retornos FROM ml.missoes WHERE id = m) = 1, 'a missão guardou 2 retornos';
-  ASSERT ml.retornos_maximos(rel) = 1, 'os retornos: ' || ml.retornos_maximos(rel);
+  ASSERT ml.retornos_maximos(rel) = 3, 'os retornos, na venda da RXSync (DEC-603): ' || ml.retornos_maximos(rel);
   INSERT INTO ml.indicacoes (missao_id, de_contato, motivo) VALUES (m, k, 'no_crm_recente');
   ASSERT ml.retornos_maximos(rel) = 0, 'retorno depois do pedido de encaminhamento';
 

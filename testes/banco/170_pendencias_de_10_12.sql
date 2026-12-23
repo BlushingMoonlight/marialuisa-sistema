@@ -84,7 +84,7 @@ BEGIN
   INSERT INTO ml.relacoes (pessoa_id, tipo, contato_id, etapa, aberta)
   VALUES ((SELECT pessoa_id FROM ml.contatos WHERE id = kp), ml.tipo_do_contato(kp), kp, 'conversando', true) RETURNING id INTO rc;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (kp, h5, 'entrada', 'Não é comigo (inventado).', 'texto', 'recebida');
-  ASSERT ml.retornos_maximos(rc) = 1, 'antes do sinal, o retorno único';
+  ASSERT ml.retornos_maximos(rc) = 3, 'antes do sinal, os retornos da venda da RXSync (DEC-603)';
   ASSERT ml.marcar_nao_e_comigo(kp), 'o não é comigo não marcou';
   ASSERT ml.retornos_maximos(rc) = 0, 'o não é comigo ficou com retorno';
   ASSERT NOT ml.marcar_nao_e_comigo(kp), 'marcou duas vezes';

@@ -214,7 +214,8 @@ flowchart TD
   | "Não é comigo", com o número de quem decide | conversando | nenhum: o pedido de encaminhamento foi o único (DEC-364); a pessoa indicada vai pelo lote da DEC-196, menos quem já é lead, terminou o cadastro ou conversou com ela nas últimas 2 semanas | o mesmo |
   | Caiu num robô que não passou a uma pessoa | conversando | nenhum enquanto só o robô responde (DEC-370); quando uma pessoa responde, no mesmo número ou noutro da mesma ficha, com ficha no CRM ou sem, os retornos voltam, menos os que o Jean parou (a marca dele na relação, DEC-385) | o mesmo |
   | Lead da RXSync que recebeu o link do teste ou não conectou o WhatsApp, com o `rxsync.retornos_fixos` ligado | interessado em diante | os textos aprovados de 1, 3 e 7 dias, no lugar do retorno (DEC-533) | depois do 7º dia, como na linha de baixo, sem mais mensagem |
-  | Interessado ou lead | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, na RXSync também é ela que fecha, sem aviso (DEC-602); na AVX, aviso ao Jean |
+  | Venda da RXSync, quem já respondeu e parou (DEC-603) | conversando em diante, antes da reunião | até 3: por volta de 2, 6 e 14 dias depois da última conversa, em dia útil, um assunto em cada; o 3º avisa que não vai insistir | 3 dias úteis depois do 3º: ela fecha, perdido, sem resposta |
+  | Interessado ou lead, nas outras vendas | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, na RXSync também é ela que fecha, sem aviso (DEC-602); na AVX, aviso ao Jean |
   | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido; quem já era lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
   | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |
   | Ouviu a despedida dela ("se um dia quiserem, me chama") sem ter mostrado interesse, pedido para ser chamado nem ficado de decidir | conversando | nenhum (DEC-524) | o de sempre |
