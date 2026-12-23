@@ -234,7 +234,8 @@ export async function casos(c) {
   });
 
   // 13. A reserva: o Claude sem crédito liga a OpenAI, o Jean é avisado; o 05 volta ao Claude quando ele volta.
-  let erroDepois = null;
+  // O alarme vai uma vez por e-mail e pelo WhatsApp, e outra quando volta (DEC-536), pela fila do envio confirmado (o 01, DEC-559).
+  const avisosDe = (k, re) => ({ em: desde(k, 'em').filter(e => re.test(JSON.stringify(e))).length, wa: ultimaParaJean(k).filter(t => re.test(t)).length });
   await caso('reserva da OpenAI: o Claude sem crédito liga a reserva; o 05 volta ao Claude', async k => {
     // Em produção a reserva está ligada (os créditos do mês acabaram, sql/006). Primeiro, o Claude volta: o 05 desliga.
     const g = m.workflows.get('05 - Sistema - Voltar à IA');
@@ -242,43 +243,43 @@ export async function casos(c) {
     let r5 = await m.tentar('05 - Sistema - Voltar à IA', { gatilho: gat.name });
     exigir(r5.ok, 'o 05 falhou: ' + r5.erro);
     exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === false, 'o 05 não voltou ao Claude com ele no ar');
+    await fila(3);
+    k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     falsos.opcoes.claude = 'sem_credito';
     const RES = num('5548984', '550012');
     await chega(RES, 'Oi, queria um orçamento');
     await fila(6);
     exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === true, 'a reserva não ligou');
     exigir(para(RES).length === 1, 'a OpenAI não respondeu no lugar do Claude');
-    const iaDaVez = falsos.enviados.ia.slice(k.ia);
-    exigir(iaDaVez.some(p => p.empresa === 'openai'), 'nenhum pedido à OpenAI');
-    const avisos = ultimaParaJean(k).concat(desde(k, 'em').map(e => JSON.stringify(e)));
-    // Com o geral.avisos_de_negocio ligado (produção), o ia_reserva é técnico (ml.aviso_e_tecnico) e vai só ao
-    // ml.registro_tecnico, que nenhum workflow leva ao GitHub nem ao e-mail: o Jean não fica sabendo (bug real, anotado).
-    const reg = m.sql(`SELECT count(*)::int AS n FROM ml.registro_tecnico WHERE evento = 'ia_reserva' AND resolvido_em IS NULL`)[0].n;
-    const soube = avisos.some(t => /OpenAI|reserva|créditos/i.test(t));
-    if (!soube) erroDepois = `o Jean não soube da reserva (nem e-mail nem WhatsApp; ${reg} linha no registro técnico, que não sai do banco)`;
+    exigir(falsos.enviados.ia.slice(k.ia).some(p => p.empresa === 'openai'), 'nenhum pedido à OpenAI');
+    const foi = avisosDe(k, /OpenAI/i);
+    exigir(foi.em === 1 && foi.wa === 1, 'o alarme da reserva não foi uma vez por e-mail e uma pelo WhatsApp: ' + JSON.stringify([foi, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     falsos.opcoes.claude = 'ok';
     m.avancar(3600e3);
     r5 = await m.tentar('05 - Sistema - Voltar à IA', { gatilho: gat.name });
     exigir(r5.ok, 'o 05 falhou: ' + r5.erro);
     exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === false, 'o 05 não voltou ao Claude');
+    await fila(3);
+    const volta = avisosDe(k, /Claude/i);
+    exigir(volta.em === 1 && volta.wa === 1, 'a volta ao Claude não foi uma vez por e-mail e uma pelo WhatsApp: ' + JSON.stringify([volta, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
     semFalha(k);
-    if (erroDepois) { const e = erroDepois; erroDepois = null; throw new Error(e + '; o resto do caso passou (a reserva liga, a OpenAI responde, o 05 volta)'); }
   });
 
-  // 14. Uma falha de verdade vira alarme por e-mail (DEC-300), não WhatsApp.
-  await caso('falha num workflow: o alarme vai por e-mail, não pelo WhatsApp', async k => {
+  // 14. A mensagem que a Evolution recusa três vezes é alarme do sistema: uma vez por e-mail e uma pelo WhatsApp (DEC-536), e nunca
+  // como "a conferência segurou" (a mensagem retida, que é do negócio, DEC-301).
+  await caso('falha no envio: o alarme vai uma vez por e-mail e uma pelo WhatsApp, não como mensagem retida', async k => {
     falsos.opcoes.evolution = p => (/sendText/.test(p.url) && String((p.corpo || {}).number || '').endsWith('0013') ? { status: 500, body: { erro: 'fora' } } : null);
     const FAL = num('5548984', '550013');
+    await fila(3);   // o "fiquei fora", do relógio que pulou, sai antes do caso
+    k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     await chega(FAL, 'Oi');
     await fila(25);   // a Evolution recusa: volta à fila de 5 em 5 minutos e fica retida na terceira (sql/005)
     falsos.opcoes.evolution = null;
-    const em = desde(k, 'em');
-    const wa = ultimaParaJean(k);
-    console.log('   (a falha de envio: e-mails ' + em.length + ', WhatsApp ao Jean ' + wa.length + ': ' + JSON.stringify(wa.map(t => String(t).slice(0, 160))) + ' / ' + JSON.stringify(em.map(e => String(e.subject || '').slice(0, 100))) + ')');
-    exigir(em.length >= 1 || wa.length >= 1, 'a falha de envio não avisou ninguém');
-    // A Evolution recusou três vezes: é alarme do sistema (DEC-300), não "a conferência segurou". O 22 manda como
-    // mensagem_retida (que é do negócio, DEC-301), e o aviso vai ao WhatsApp, pela mesma Evolution que está recusando.
-    exigir(em.length >= 1 && !wa.some(t => /não saiu/.test(t)), 'a falha de envio foi ao WhatsApp do Jean como "a conferência segurou" (mensagem_retida), não por e-mail');
+    const em = desde(k, 'em').map(e => String(e.subject || '')), wa = ultimaParaJean(k);
+    console.log('   (a falha de envio: e-mails ' + JSON.stringify(em) + '; WhatsApp ao Jean ' + JSON.stringify(wa.map(t => String(t).slice(0, 160))) + ')');
+    exigir(em.length === 1 && wa.length === 1, 'a falha de envio não foi uma vez por e-mail e uma pelo WhatsApp');
+    exigir(!wa.some(t => /conferência/.test(t)), 'a falha de envio foi ao Jean como "a conferência segurou": ' + JSON.stringify(wa));
   });
 
   // 15. Os resumos (o 31): o do dia e o da semana, pelo canal de cada um.
@@ -294,22 +295,28 @@ export async function casos(c) {
   });
 
   // 16. O aviso de IA saiu (DEC-347): a abertura aprovada (o caso de produção de 07/12, com um nome inventado) sai como
-  // foi aprovada, sem o balão "assistente virtual"; um nome só e a RXSync no feminino (DEC-314).
+  // foi aprovada, sem o balão "assistente virtual", e sem afirmar o cadastro que a RXSync não confirmou (DEC-530); um nome só e a RXSync no feminino (DEC-314).
   await caso('sem o aviso de IA: a primeira mensagem não cita a IA, a Maria e a RXSync', async k => {
     m.ajustar('2026-12-14T13:00:00Z');   // segunda, 10h
-    const PRO = num('5548984', '550014');
-    const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Quem começou o cadastro e parou', publico: 'clínicas', em_nome_de: 'a RXSync',
-      aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas' }, ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
-    const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
-      JSON.stringify([{ tipo: 'pessoa', nome: 'Pessoa Inventada', numero: PRO, numero_hmac: hmacDe(PRO), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]),
-      'Oi, Fulana, tudo bem? Aqui é a Maria Luísa, do RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?'])[0].r;
-    exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
-    await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
-    await fila(10);
-    const ditos = para(PRO).map(x => x.texto);
+    const PRO = num('5548984', '550014'), PAROU = num('5548984', '550215');
+    const abrir = async (numero, texto) => {
+      const b = { papel: 'prospeccao', negocio: 'rxsync', objetivo: 'Quem começou o cadastro e parou', publico: 'clínicas', em_nome_de: 'a RXSync',
+        aprovar_antes: false, janela: { dias: [1, 2, 3, 4, 5, 6, 7] }, roteiro: { nicho: 'clínicas' }, ritmo_prospeccao: { por_dia: 10, intervalo_min: 1 } };
+      const r = m.sql(`SELECT ml.comando_criar_missao($1::jsonb, $2::jsonb, $3) AS r`, [JSON.stringify(b),
+        JSON.stringify([{ tipo: 'pessoa', nome: 'Pessoa Inventada', numero, numero_hmac: hmacDe(numero), origem: 'pesquisa', origem_detalhe: 'ensaio', base_legal: 'legítimo interesse (ensaio)' }]), texto])[0].r;
+      exigir(r.ok, 'a missão não foi criada: ' + JSON.stringify(r));
+      await m.tentar('22 - Conversas - Enviar', { gatilho: 'Enviar agora' });
+      await fila(10);
+      return para(numero).map(x => x.texto);
+    };
+    const ditos = await abrir(PRO, 'Oi, Fulana, tudo bem? Aqui é a Maria Luísa, do RXSync. Ficou alguma dúvida em que eu possa ajudar?');
     exigir(ditos.length === 1, 'saíram ' + ditos.length + ' balões: ' + JSON.stringify(ditos));
-    exigir(ditos[0] === 'Oi, Fulana, tudo bem? Aqui é a Maria, da RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?',
-      'a primeira mensagem: ' + ditos[0]);
+    exigir(ditos[0] === 'Oi, Fulana, tudo bem? Aqui é a Maria, da RXSync. Ficou alguma dúvida em que eu possa ajudar?', 'a primeira mensagem: ' + ditos[0]);
+    // A abertura que afirma como está o cadastro, sem a RXSync confirmar, não sai mais (DEC-530, trava 162): fica retida.
+    const afirma = await abrir(PAROU, 'Oi, Fulana, tudo bem? Aqui é a Maria Luísa, do RXSync. Vi que você começou um cadastro no nosso site umas semanas atrás e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?');
+    const presa = m.sql(`SELECT estado, motivo FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida'`, [contatoDe(PAROU).id]);
+    exigir(afirma.length === 0 && presa.length === 1 && presa[0].estado === 'retida' && presa[0].motivo === 'situacao_desmente',
+      'a abertura que afirma o cadastro sem a confirmação não ficou retida: ' + JSON.stringify([afirma, presa]));
     exigir(ditos.every(t => !/assistente virtual|(?<![\p{L}])IA(?![\p{L}])/u.test(t)), 'a primeira mensagem citou a IA: ' + JSON.stringify(ditos));
     exigir(ditos.every(t => !/Maria\s+Lu[ií][sz]a/.test(t) && !/(?<![\p{L}])(o|do|no|pelo|ao|num)\s+RXSync/iu.test(t)), 'o nome ou o gênero da marca mudou: ' + JSON.stringify(ditos));
     semFalha(k);
@@ -668,6 +675,8 @@ export async function casos(c) {
   // 25. Quem só pediu a resposta e pede para ser chamado depois (DEC-327, trava 107): o contato do chat do site
   // sem a caixa fica só para responder; sem o pedido, a cadência do acompanhamento vence e nada é escrito nem sai; a
   // pessoa pede "amanhã às 15h", e só esse retorno sai, na hora; depois dele, o retorno seguinte não sai.
+  // O pedido cai em 24/12, um dia sem iniciativa: o retorno sai no próximo dia útil, na mesma hora (DEC-521), e a IA é avisada disso para não
+  // prometer o dia em que ela não chama (DEC-590). Um segundo pedido, para um dia comum, sai no próprio dia e na hora.
   await caso('chamar depois: quem só pediu a resposta recebe só o retorno pedido, na hora', async k => {
     m.ajustar('2026-12-21T13:00:00Z');   // segunda, 10h
     const LEAD = num('5548984', '550097');
@@ -682,37 +691,55 @@ export async function casos(c) {
     const pedidosDeRetorno = kia => falsos.enviados.ia.slice(kia).filter(p => String(p.pedido || '').includes('Gostei da ideia')).length;
     const escritos = () => m.sql(`SELECT count(*)::int AS n FROM ml.mensagens WHERE contato_id = $1 AND retorno AND parte_de IS NULL`, [kc])[0].n;
     const retornos = async () => { await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' }); await fila(5); };
-    // Sem o pedido: a cadência vence (2 dias úteis) e nada é escrito nem sai.
+    // Sem o pedido: a cadência vence (2 dias úteis), num dia comum, e nada é escrito nem sai.
     let antes = para(LEAD).length;
-    m.avancar(3 * 24 * 3600e3);   // quinta, 10h
+    m.ajustar('2026-12-23T18:00:00Z');   // quarta, 15h
     let kia = falsos.enviados.ia.length;
+    exigir(m.sql('SELECT count(*)::int AS n FROM ml.relacoes WHERE contato_id = $1 AND aberta AND retorno_em <= now()', [kc])[0].n === 1, 'a cadência ainda não venceu: o caso não prova nada');
     await retornos();
     exigir(para(LEAD).length === antes, 'saiu um retorno sem o pedido: ' + JSON.stringify(para(LEAD).slice(antes)));
     exigir(escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno sem o pedido foi escrito (ou pedido à IA)');
-    // O pedido da pessoa: amanhã às 15h.
-    responder({ resposta: 'Combinado, te chamo amanhã às 15h', estado: 'interessado', chamar_em: '2026-12-25T15:00' });
+    // O pedido da pessoa: amanhã às 15h, que é 24/12.
+    kia = falsos.enviados.ia.length;
+    responder({ resposta: 'Combinado, te chamo na segunda, dia 28, às 15h', estado: 'interessado', chamar_em: '2026-12-24T15:00' });
     await chega(LEAD, 'Agora não consigo, pode me chamar amanhã às 15h?');
+    exigir(falsos.enviados.ia.slice(kia).some(p => /24, 25 e 31\/12 e 1º\/01/.test(p.sistema)), 'a IA não soube dos dias em que ela não chama');
     await fila(10);
     exigir(m.sql('SELECT count(*)::int AS n FROM ml.retornos_pedidos WHERE contato_id = $1 AND cancelado_em IS NULL', [kc])[0].n === 1, 'o pedido não foi anotado');
-    // Antes da hora, nada.
+    // No dia sem iniciativa, nada, nem na hora pedida; e nada antes da hora no dia útil seguinte.
     antes = para(LEAD).length;
-    m.ajustar('2026-12-25T17:00:00Z');   // sexta, 14h
     kia = falsos.enviados.ia.length;
+    for (const quando of ['2026-12-24T18:01:00Z', '2026-12-28T17:00:00Z']) {   // quinta, 15h01; segunda, 14h
+      m.ajustar(quando);
+      await retornos();
+      exigir(para(LEAD).length === antes && escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno saiu fora da hora: ' + quando);
+    }
+    const saiuNaHora = async (texto, marca, n) => {   // a marca: o trecho que o tom do WhatsApp não muda
+      antes = para(LEAD).length;
+      responder({ resposta: texto, estado: 'respondeu' });
+      await retornos();
+      const saiu = para(LEAD).slice(antes).map(x => x.texto);
+      exigir(saiu.length === 1 && saiu[0].includes(marca) && escritos() === n, 'o retorno pedido não saiu: ' + JSON.stringify(saiu) + ' ' +
+        JSON.stringify(m.sql(`SELECT id, estado, motivo, retorno, left(texto, 40) t FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' ORDER BY id`, [kc])));
+    };
+    m.ajustar('2026-12-28T18:01:00Z');   // segunda, 15h01
+    await saiuNaHora('Oi! Como combinado, passando para a gente continuar a conversa', 'Como combinado', 1);
+    // Um pedido para um dia comum: antes da hora, nada; na hora, sai.
+    responder({ resposta: 'Combinado, te chamo amanhã às 15h', estado: 'interessado', chamar_em: '2026-12-29T15:00' });
+    await chega(LEAD, 'Hoje ainda não dá, me chama amanhã às 15h?');
+    await fila(10);
+    antes = para(LEAD).length;
+    m.ajustar('2026-12-29T17:00:00Z');   // terça, 14h
     await retornos();
-    exigir(para(LEAD).length === antes && escritos() === 0 && pedidosDeRetorno(kia) === 0, 'o retorno saiu antes da hora pedida');
-    // Na hora, o retorno pedido sai.
-    m.ajustar('2026-12-25T18:01:00Z');   // sexta, 15h01
-    responder({ resposta: 'Oi! Como combinado, passando para a gente continuar a conversa', estado: 'respondeu' });
-    await retornos();
-    const saiu = para(LEAD).slice(antes).map(x => x.texto);
-    exigir(saiu.length === 1 && /Como combinado/.test(saiu[0]), 'o retorno pedido não saiu: ' + JSON.stringify(saiu) + ' ' +
-      JSON.stringify(m.sql(`SELECT id, estado, motivo, retorno, left(texto, 40) t FROM ml.mensagens WHERE contato_id = $1 AND direcao = 'saida' ORDER BY id`, [kc])));
+    exigir(para(LEAD).length === antes && escritos() === 1, 'o retorno saiu antes da hora pedida');
+    m.ajustar('2026-12-29T18:01:00Z');   // terça, 15h01
+    await saiuNaHora('Oi! Voltei no horário que você pediu', 'Voltei no horário', 2);
     // Depois dele, o retorno seguinte da cadência não é escrito nem sai, e o contato continua só para responder.
     antes = para(LEAD).length;
-    m.ajustar('2027-01-06T13:00:00Z');   // quarta, 10h, 12 dias depois
+    m.ajustar('2027-01-06T13:00:00Z');   // quarta, 10h, 8 dias depois
     kia = falsos.enviados.ia.length;
     await retornos();
-    exigir(para(LEAD).length === antes && escritos() === 1 && pedidosDeRetorno(kia) === 0, 'saiu outro retorno depois do pedido');
+    exigir(para(LEAD).length === antes && escritos() === 2 && pedidosDeRetorno(kia) === 0, 'saiu outro retorno depois do pedido');
     exigir(m.sql('SELECT so_responder FROM ml.contatos WHERE id = $1', [kc])[0].so_responder, 'o contato deixou de ser só para responder');
     semFalha(k);
   });
@@ -726,7 +753,7 @@ export async function casos(c) {
     // O que os casos anteriores deixaram para o 61 (os fins dos retornos, com o aviso ao Jean) sai antes do caso.
     await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
     await fila(5);
-    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length;
+    k.wa = falsos.enviados.whatsapp.length; k.ia = falsos.enviados.ia.length; k.falhas = m.falhas.length; k.neg = falsos.enviados.negocios.length;
     const SITE = num('5548984', '550099');
     const LINK = 'https://rxsync.com.br/contratar.html';
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
@@ -740,8 +767,15 @@ export async function casos(c) {
     const r = await m.tentar('90 - API - Receber eventos', { itens: [{ headers: { 'x-ml-chave': chave }, body: ev }] });
     exigir(r.ok, 'o 90 falhou: ' + r.erro);
     await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
+    // Antes de escrever, ela confere com a RXSync a situação de quem chegou (DEC-530): o 97, no minuto seguinte.
+    falsos.opcoes.estado = corpo => ({ status: 200, body: { tipo: 'clinica', ref: corpo.ref, relacao: 'lead', etapa_codigo: 'chegou', etapa: 'Chegou', consultado_em: new Date(relogio.ms).toISOString() } });
+    m.avancar(60e3);
+    const r97 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
+    exigir(r97.ok, 'o 97 falhou: ' + r97.erro);
+    exigir(desde(k, 'neg').some(x => /maria\/estado/.test(x.caminho || '') && x.corpo.ref === 'CLI-ENSAIO-26'), 'a primeira mensagem ia sair sem perguntar à RXSync');
     // A vez aberta é escrita pelo 61 (a retomada, pelo 21) na rodada seguinte dele, de meia em meia hora, e sai pela fila.
-    m.avancar(31 * 60e3);
+    // Os minutos passam com o 22 rodando: um pulo do relógio viraria o aviso "fiquei fora do ar".
+    await fila(31);
     responder({ resposta: 'Oi, tudo bem? Vi que você pediu uma demonstração da RXSync. Quer que eu te conte como a assistente atende o WhatsApp da clínica?', estado: 'respondeu' });
     await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' });
     await fila(6);
@@ -781,6 +815,7 @@ export async function casos(c) {
     exigir(m.sql(`SELECT motivo FROM ml.api_eventos WHERE evento_id = $1`, [ev.evento_id])[0].motivo === 'retomada_aberta', 'o 93 não abriu a vez');
     exigir(!m.sql(`SELECT 1 AS x FROM ml.mensagens WHERE contato_id = $1 AND estado = 'retida'`, [kc.id]).length, 'uma mensagem ao lead ficou retida');
     exigir(!m.sql(`SELECT 1 AS x FROM ml.ordens_pendentes WHERE usada_em IS NULL AND NOT descartada AND criada_em >= $1`, [agora]).length, 'ficou uma ordem esperando o Jean');
+    falsos.opcoes.estado = null;
     semFalha(k);
   });
 
@@ -873,16 +908,15 @@ export async function casos(c) {
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
     const hash = (await import('node:crypto')).createHash('sha256').update(chave).digest('hex');
     m.sql(`INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', $1, '{eventos}', 'rxsync eventos ensaio') ON CONFLICT DO NOTHING`, [hash]);
-    // Construído e desligado (o sql/204, DEC-440): o 97, ligado no n8n, roda e não pergunta nada.
-    const tp = m.sql(`SELECT ligado, construido FROM ml.touch_points WHERE nome = 'rxsync.estado'`)[0] || {};
-    exigir(tp.construido === true && tp.ligado === false, 'o rxsync.estado não está construído e desligado: ' + JSON.stringify(tp));
+    // Desligado, o 97, ligado no n8n, roda e não pergunta nada (DEC-440). Em produção, o Jean ligou em 16/12/2026.
+    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado'`);
     const r0 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
     exigir(r0.ok, 'o 97 com o rxsync.estado desligado falhou: ' + r0.erro);
     exigir(!desde(k, 'neg').some(x => /maria\/estado/.test(x.caminho || '')), 'o 97 perguntou à RXSync com o rxsync.estado desligado');
     // O Jean ligou o teste acabando, o conhecimento e o rxsync.estado (aqui o UPDATE faz as vezes do "liga" e do "pode").
     m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.teste_acabando', 'rxsync.conhecimento', 'rxsync.estado')`);
     falsos.opcoes.estado = corpo => corpo.ref === 'CLI-ENSAIO-131'
-      ? { status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia', instrucao: 'ofereça o teste de novo', consultado_em: new Date(relogio.ms).toISOString() } }
+      ? { status: 200, body: { tipo: 'clinica', ref: corpo.ref, relacao: 'cliente', etapa_codigo: 'em_dia', no_ar_desde: '2026-12-01', etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia', instrucao: 'ofereça o teste de novo', consultado_em: new Date(relogio.ms).toISOString() } }
       : { status: 503, body: { erro: 'desligado' } };
     const agora = new Date(relogio.ms).toISOString();
     for (const [n, ref, tel] of [[1, 'CLI-ENSAIO-131', JA], [2, 'CLI-ENSAIO-132', AINDA]]) {
@@ -901,8 +935,9 @@ export async function casos(c) {
     exigir(para(JA).length === 0 && para(AINDA).length === 0, 'saiu mensagem antes da resposta da RXSync');
     const r97 = await m.tentar('97 - API - Ler estado da RXSync', { gatilho: 'A cada minuto' });
     exigir(r97.ok, 'o 97 falhou: ' + r97.erro);
-    const perguntas = desde(k, 'neg').filter(x => /maria\/estado/.test(x.caminho || ''));
-    exigir(perguntas.length === 2, 'perguntas à RXSync: ' + JSON.stringify(perguntas));
+    const perguntas = desde(k, 'neg').filter(x => /maria\/estado/.test(x.caminho || '') && x.corpo.ref !== 'prova-do-caminho');
+    // Uma por clínica; a outra iniciativa que vence na mesma hora (o lead do caso 26) tem a pergunta dela (DEC-530).
+    exigir(perguntas.map(x => x.corpo.ref).filter(x => /-13[12]$/.test(x)).sort().join() === 'CLI-ENSAIO-131,CLI-ENSAIO-132', 'perguntas à RXSync: ' + JSON.stringify(perguntas));
     exigir(perguntas.every(x => JSON.stringify(Object.keys(x.corpo).sort()) === '["ref","tipo"]' && x.corpo.tipo === 'clinica'), 'a pergunta levou mais que o tipo e o código: ' + JSON.stringify(perguntas));
     const depois = casos();
     exigir(depois[0].estado === 'parada' && depois[0].motivo === 'resolvido' && depois[0].estado_rxsync === 'ja_tem', 'a clínica No ar não parou: ' + JSON.stringify(depois[0]));
@@ -914,7 +949,6 @@ export async function casos(c) {
     exigir(para(AINDA).length >= 1, 'a clínica com a RXSync desligada não recebeu o teste acabando como hoje');
     exigir(!desde(k, 'ia').some(p => /ofereça o teste de novo|No ar|em_dia/.test(JSON.stringify(p))), 'a resposta da RXSync foi à IA');
     falsos.opcoes.estado = null;
-    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.estado'`);
     semFalha(k);
   });
 
@@ -928,7 +962,7 @@ export async function casos(c) {
     const VOLTOU = num('5548984', '550141'), FORA = num('5548984', '550142');
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';
     m.sql(`UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.whatsapp_caiu', 'rxsync.conhecimento', 'rxsync.estado')`);
-    falsos.opcoes.estado = corpo => ({ status: 200, body: { tipo: 'clinica', ref: corpo.ref, etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia',
+    falsos.opcoes.estado = corpo => ({ status: 200, body: { tipo: 'clinica', ref: corpo.ref, relacao: 'cliente', etapa_codigo: 'em_dia', no_ar_desde: '2026-12-01', etapa: 'No ar', plano: 'Essencial', cobranca: 'em_dia',
       whatsapp_conectado: corpo.ref === 'CLI-ENSAIO-141', instrucao: 'mande a mensagem da queda', consultado_em: new Date(relogio.ms).toISOString() } });
     const agora = new Date(relogio.ms).toISOString();
     for (const [n, ref, tel] of [[1, 'CLI-ENSAIO-141', VOLTOU], [2, 'CLI-ENSAIO-142', FORA]]) {
@@ -956,7 +990,7 @@ export async function casos(c) {
     exigir(para(FORA).length >= 1, 'a clínica com o WhatsApp fora não recebeu a mensagem da queda como hoje');
     exigir(!desde(k, 'ia').some(p => /mande a mensagem da queda|whatsapp_conectado/.test(JSON.stringify(p))), 'a resposta da RXSync foi à IA');
     falsos.opcoes.estado = null;
-    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.estado', 'rxsync.whatsapp_caiu')`);
+    m.sql(`UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.whatsapp_caiu'`);
     semFalha(k);
   });
 
