@@ -301,6 +301,9 @@ for (const a of markdown.filter((x) => x.startsWith('manuais/'))) {
   else if (!/(\bIA\b|assistente virtual|intelig[eê]ncia artificial)/i.test(robo)) erro(a, 'a seção "pessoa ou robô" não diz que ela é uma IA (DEC-033)');
 }
 
+// O estado das funções (docs/funcoes.json, DEC-575): as tabelas do negocios.md e do operar.md iguais à fonte, e toda função do sql/ nela.
+for (const [f, m] of (await import('./funcoes.mjs')).conferir()) erro(f, m);
+
 // O índice das decisões e das travas vigentes (docs/indice.md, ADR 0017 item 9, DEC-328): igual ao gerado pelo
 // scripts/indice.mjs, para as sessões lerem o índice e buscarem só o trecho.
 {

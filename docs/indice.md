@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (539)
+## Decisões (540)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
 | DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso | sql/317; trava 86, 125; workflow 85 |
@@ -325,7 +326,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-237 | A publicação liga de baixo para cima | — |
 | DEC-236 | A Revisora volta | sql/067; sql/066; sql/064; trava 58, 64, 67; workflow 24 |
 | DEC-235 | A Revisora saiu, e o 21 responde de novo (mudou em parte: DEC-236) | sql/066; sql/064; trava 3, 6; trava 65; workflow 24 |
-| DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271) | sql/065 |
+| DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271, DEC-575) | sql/065 |
 | DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236) | sql/064; trava 45; workflow 24 |
 | DEC-232 | Como o diário de bordo e o teto de verba entraram | sql/063; workflow 02; workflow 22; workflow 20 |
 | DEC-231 | Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram | sql/062; trava 62; trava 67; trava 63 |
@@ -421,7 +422,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-140 | Quem volta depois de muito tempo (mudou em parte: DEC-178, DEC-260) | — |
 | DEC-139 | A noção de tempo | — |
 | DEC-138 | A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow" | — |
-| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist | — |
+| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575) | — |
 | DEC-136 | A regra dos testes de abertura | — |
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |

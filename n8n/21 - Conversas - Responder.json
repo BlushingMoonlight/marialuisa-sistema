@@ -1894,7 +1894,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(21::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\",\"É resposta automática?\",\"Calar a automática?\",\"Ver se precisa de ajuda\",\"Avisar a ajuda?\",\"Avisar a ajuda\",\"Avisar da retida?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler o contexto\",\"Tem o que fazer?\",\"Montar o pedido\",\"Perguntar à IA (06)\",\"A IA respondeu?\",\"Gravar a resposta\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Guardar para depois\",\"Avisar o recado?\",\"Avisar o recado\",\"Esperar o silêncio?\",\"Esperar o silêncio\",\"Quem responde\",\"Esta responde?\",\"Usar a mensagem certa\",\"Avisar a ficha?\",\"Avisar a ficha\",\"Acabar o tom\",\"Tem foto?\",\"Guardar a foto\",\"Ler as fotos\",\"Quanto esperar\",\"Tirar a pergunta repetida\",\"Conferir a conversa\",\"É retorno?\",\"Gravar o retorno\",\"Embaralhar o número indicado\",\"Avisar a indicação?\",\"Avisar a indicação\",\"Conferir o horário\",\"Escolher a resposta do horário\",\"Avisar a reserva?\",\"Avisar a reserva\",\"Preparar a revisão\",\"Revisar a resposta (24)\",\"Usar a revisada\",\"Avisar a retenção?\",\"Avisar a retenção\",\"Voltar à resposta\",\"Tirar a pergunta repetida de novo\",\"Conferir a conversa de novo\",\"Fechar a revisão\",\"Ler a supervisão\",\"Seguir com a Maria?\",\"Supervisionar (72)\",\"Seguir depois da Supervisora?\",\"Conferir a saída\",\"Segurar a saída\",\"Registrar a retida\",\"Avisar a correção?\",\"Avisar a correção\",\"Avisar a mesma pessoa?\",\"Avisar a mesma pessoa\",\"É resposta automática?\",\"Calar a automática?\",\"Ver se precisa de ajuda\",\"Avisar a ajuda?\",\"Avisar a ajuda\",\"Avisar da retida?\",\"Juntar o pedido de reunião\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -2131,6 +2131,19 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "5b7d0c1e-575a-4f3c-9a20-6c1e8f4b2d57",
+      "name": "Juntar o pedido de reunião",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -560
+      ],
+      "parameters": {
+        "jsCode": "// O pedido de reunião num aviso só (DEC-575): a mesma resposta pode trazer o lead, a ficha de passagem e a reserva, e o Jean recebia três\n// avisos no mesmo minuto. Com dois ou três deles, um só leva tudo; sozinho, cada um vai como antes. O quer fechar, a pergunta ao Jean e\n// os outros não passam por aqui: seguem o caminho deles, na hora.\nconst x = $input.first().json || {};\nconst g = x.g || {}, fic = x.fic || {}, res = x.reserva || {};\nconst temLead = g.aviso === 'lead', temFicha = !!fic.aviso, temReserva = !!res.aviso;\nif (Number(temLead) + Number(temFicha) + Number(temReserva) < 2) return [{ json: x }];\nlet lead = {};\nif (temLead) { try { lead = JSON.parse(String(g.detalhe || '{}')) || {}; } catch (e) { lead = {}; } }\nconst contato = Number((((($('Ler o contexto').first() || {}).json || {}).c) || {}).contato_id) || undefined;\nconst detalhe = JSON.stringify({ ...lead, contato, junto: true, ficha: temFicha ? String(fic.detalhe || '') : '', reuniao: temReserva ? String(res.detalhe || '') : '' });\nreturn [{ json: { ...x, g: temLead ? { ...g, aviso: null } : x.g,\n  fic: !temFicha ? x.fic : temReserva ? { ...fic, aviso: null } : { ...fic, detalhe },\n  reserva: temReserva ? { ...res, detalhe } : x.reserva } }];\n"
+      }
     }
   ],
   "connections": {
@@ -2187,7 +2200,7 @@
       "main": [
         [
           {
-            "node": "Avisar o Jean?",
+            "node": "Juntar o pedido de reunião",
             "type": "main",
             "index": 0
           },
@@ -2197,17 +2210,7 @@
             "index": 0
           },
           {
-            "node": "Avisar a ficha?",
-            "type": "main",
-            "index": 0
-          },
-          {
             "node": "Avisar a indicação?",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Avisar a reserva?",
             "type": "main",
             "index": 0
           },
@@ -2921,6 +2924,27 @@
         [
           {
             "node": "Voltar à resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar o pedido de reunião": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar a ficha?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar a reserva?",
             "type": "main",
             "index": 0
           }

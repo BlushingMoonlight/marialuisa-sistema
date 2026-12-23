@@ -67,6 +67,6 @@ caso('o 30: o aviso de quem voltou depois da missão com algo novo', () => {
   const w30 = JSON.parse(fs.readFileSync('n8n/30 - Avisos - Avisar o Jean.json', 'utf8'));
   const js = w30.nodes.find(x => (x.parameters.jsCode || '').includes('TEXTOS')).parameters.jsCode;
   assert.match(js, /depois_da_missao: \['Um contato voltou depois da missão'/);
-  assert.match(js, /Eu disse que passo para você, sem negociar\. A conversa está no Projeto\./);
+  assert.match(js, /Eu disse que passo para você, sem negociar\./);
 });
 console.log(`Depois da missão: ${n} casos certos.`);
