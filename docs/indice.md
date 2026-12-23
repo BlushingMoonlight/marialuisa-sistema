@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (559)
+## Decisões (560)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega | — |
@@ -144,7 +145,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
 | DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado (mudou em parte: DEC-475) | sql/216; trava 135; workflow 30, 18 |
 | DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada (mudou em parte: DEC-475) | sql/215; trava 135; trava 87; workflow 21 |
-| DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo | trava 87 |
+| DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo (mudou em parte: DEC-598) | trava 87 |
 | DEC-452 | A mesma pessoa com outro número: as frases do Jean pelo 17, a ficha do site pelo 93 e o touch point construído | sql/212; sql/213; sql/214; trava 133; workflow 17, 93 |
 | DEC-451 | A mesma pessoa: só o número sem conversa anterior, o aviso sem sugestão uma vez por dia e sem o nome que é rótulo | sql/211; trava 133; workflow 21, 30 |
 | DEC-450 | A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02 | trava 133; trava 87 |
@@ -313,14 +314,14 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516, DEC-576) | — |
 | DEC-269 | O GitHub Actions econômico (ADR 0016) (mudou em parte: DEC-275) | — |
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281) | sql/083 |
-| DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto | sql/082 |
+| DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto (mudou em parte: DEC-598) | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545, DEC-555) | sql/081; workflow 61 |
 | DEC-265 | Onde a AVX atende: o que o site diz | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
 | DEC-260 | A retomada, a pessoa única por marca, a missão permanente e a reunião por marca, desligadas (o passo 6 do plano) (mudou em parte: DEC-263) | sql/077; trava 87; workflow 21, 30, 55, 61 |
-| DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309, DEC-421, DEC-470) | sql/076; trava 87; workflow 21, 30, 17 |
+| DEC-259 | Os avisos de negócio, a pergunta ao Jean, a resposta retida e o registro técnico, desligados (o passo 5 do plano) (mudou em parte: DEC-309, DEC-421, DEC-470, DEC-598) | sql/076; trava 87; workflow 21, 30, 17 |
 | DEC-258 | O conhecimento de cada marca entra nas conversas, desligado (o passo 4 do plano) | sql/075; workflow 21, 06, 24, 30 |
 | DEC-257 | A Pesquisadora lê só a primeira página do site e só os fatos da empresa | trava 23, 68 |
 | DEC-256 | A API dos negócios entrou, desligada (o passo 3 do plano) | sql/074; workflow 90, 93, 81 |

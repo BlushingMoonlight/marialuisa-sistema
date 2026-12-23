@@ -6,8 +6,9 @@
 BEGIN;
 DO $t$
 DECLARE
+  formal bigint;
   r jsonb; d jsonb; m bigint; ma bigint; mj bigint; k bigint; ka bigint; kj bigint; msg bigint; msg2 bigint; fila bigint;
-  esc bigint; esc2 bigint; v_espera text;
+  esc bigint; esc2 bigint; v_espera text; v_leve text;
   entra CONSTANT text := 'INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES ($1, $2, ''entrada'', $3, ''recebida'') RETURNING id';
 BEGIN
   PERFORM ml.marcar_numero(true);
@@ -77,7 +78,7 @@ BEGIN
   ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "lead"}', k, msg)->>'aviso' = 'lead', 'o lead fica';
   ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', kj, NULL)->>'aviso' = 'precisa_do_jean', 'no orçamento do Jean, como antes';
 
-  -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (formal na AVX), uma por dia.
+  -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (no tom da pessoa, DEC-598), uma por dia.
   r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana', NULL);
   -- Na prospecção, a espera não sai na hora: sai depois de 2 horas sem o Jean (sql/227, DEC-470).
   ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'a retida na AVX: ' || r::text;
@@ -85,7 +86,19 @@ BEGIN
   ASSERT (SELECT tipo = 'retida' AND texto_retido LIKE 'temos sim%' AND motivo_retida = 'se_diz_humana' FROM ml.escaladas WHERE id = esc2), 'o texto e o motivo';
   ASSERT (r->>'detalhe')::jsonb->>'nome' = 'Arquitetura Inventada', 'a empresa pelo nome';
   v_espera := ml.espera_curta(ka);
-  ASSERT v_espera ~ '^[A-Z]', 'a espera formal na AVX';
+  ASSERT v_espera <> '' AND v_espera !~ '^[A-Z]', 'a espera leve na AVX: ' || v_espera;
+  -- A formal só na AVX e só para quem trata a Maria por senhora, senhor ou prezada; falar de terceiro não conta. Fora da AVX, a leve de sempre.
+  FOR d IN SELECT x FROM jsonb_array_elements('[["uma senhora ligou aqui reclamando", false], ["atendo muitas senhoras e senhores idosos", false], ["falei com o senhor Carlos, do prédio", false],
+      ["nossa senhora, que lindo", false], ["a senhora do 302 já tem automação", false], ["meu senhor do céu", false], ["a senhora que limpa tem a chave", false],
+      ["a senhora pode me ajudar?", true], ["O senhor consegue me mandar?", true], ["sim, senhora", true], ["sim senhor", true], ["Sim, senhora.", true],
+      ["a senhora tem fotos?", true], ["Prezada, boa tarde", true], ["Boa tarde, prezados", true]]') x LOOP
+    FOREACH fila IN ARRAY ARRAY[ka, k] LOOP
+      INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) SELECT id, numero_hmac, 'entrada', d->>0, 'recebida' FROM ml.contatos WHERE id = fila RETURNING id INTO formal;
+      v_leve := ml.espera_curta(fila);
+      ASSERT v_leve <> '' AND (v_leve ~ '^[A-Z]') = ((d->>1)::boolean AND fila = ka), 'o tom da espera, ' || (CASE fila WHEN ka THEN 'AVX' ELSE 'RXSync' END) || ': ' || (d->>0) || ' -> ' || v_leve;
+      DELETE FROM ml.mensagens WHERE id = formal;
+    END LOOP;
+  END LOOP;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (ka, repeat('b', 64), 'saida', v_espera, 'enviada', now());
   ASSERT ml.espera_curta(ka) = '', 'a espera só uma vez no dia';
   ASSERT ml.espera_curta(k) !~ '^[A-Z]' AND ml.espera_curta(k) <> '', 'na RXSync, o tom do WhatsApp';

@@ -20,7 +20,7 @@ const montar = rm => JSON.stringify(rodar(no(w21, 'Montar o pedido').parameters.
 
 caso('o 21: a ficha da AVX segue a regra do concierge', () => {
   const t = montar({ detalhe: { cidade: 'Cidade Exemplo (SC)' } });
-  assert.match(t, /A FICHA DA AVX \(DEC-267\)/); assert.match(t, /tom de concierge/); assert.match(t, /você não vende nem fala de preço/);
+  assert.match(t, /A FICHA DA AVX \(DEC-267\)/); assert.match(t, /o tom é o da seção O tom do manual da AVX, leve e cordial/); assert.doesNotMatch(t, /concierge/i); assert.match(t, /você não vende nem fala de preço/);
   assert.match(t, /faça só a primeira pergunta, sobre o imóvel e o momento/);
   // Primeiro escuta e conversa com o conhecimento da AVX; a reunião só quando fizer sentido (DEC-392).
   assert.match(t, /Primeiro escute e converse/); assert.match(t, /só com o que está no conhecimento da AVX/);
