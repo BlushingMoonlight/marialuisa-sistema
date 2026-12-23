@@ -716,6 +716,9 @@ descritos pela Stripe e pela Chargebee).
 
 ## 8. O contrato da API
 
+> **O contrato que vale é o [`docs/api/maria.v1.json`](../api/maria.v1.json)** (DEC-572, ADR 0026), conferido contra o código na CI. Esta
+> seção fica como o desenho de origem.
+
 A API mora no n8n dela, numa faixa nova de workflows (90 a 99, "API dos negócios"), pelo endereço automático do
 Dokploy, em HTTPS.
 

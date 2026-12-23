@@ -5,9 +5,9 @@ Diretora e a Maria) passa a prospectar também para a AVX, completa e natural co
 para o revisor de cada PR. Segue o método de [LEIA-ME.md](LEIA-ME.md): só o fluxo, sem visual. O que é igual à empresa
 de hoje ([empresa.md](empresa.md)) e à prospecção ([prospeccao.md](prospeccao.md)) só é citado aqui.
 
-**Estado:** aprovado pelo Jean em 17/12/2026 (DEC-460) e construído, nas 4 partes da seção 13 (DEC-461 a DEC-464). Só prospecta com o `avx.prospeccao`
-ligado e a cerca aprovada. A construção mudou a DEC-331 e a DEC-336 só na prospecção: o site continua chegando direto à Maria (seção 3.8 de
-[negocios.md](negocios.md)).
+**Estado:** aprovado pelo Jean em 17/12/2026, com as sugestões aceitas de antemão (DEC-460), construído nas 4 partes da
+seção 13 (DEC-461 a DEC-464) e ligado pelo Jean em 17/12/2026 (o `avx.prospeccao`). Mudou a DEC-331 e a DEC-336 só na
+prospecção: o site continua chegando direto à Maria como hoje (seção 3.8 de [negocios.md](negocios.md)).
 
 ## 1. O que muda, em uma frase
 
@@ -178,8 +178,8 @@ freios, o teto de gasto, a trava 42, a trava 68 (só o escritório, nunca o clie
 
 ## 9. Os avisos ao Jean
 
-- **O lead e a reunião da AVX:** o aviso de sempre, com a marca AVX no começo, e a ficha de passagem com o checklist da
-  reunião; quem confirma a reunião é ele (DEC-137, trava 32).
+- **O lead e a reunião da AVX:** o aviso de sempre, com a marca AVX no começo, e o pedido de reunião num aviso só, com a
+  ficha de passagem (DEC-575); quem confirma a reunião é ele (DEC-137, trava 32).
 - **A indicação de quem decide:** o aviso com o lote para o ok, como na RXSync.
 - **O resumo do dia** (o relatório do 78 e o resumo da seção 3.10 de [negocios.md](negocios.md)): um bloco por negócio,
   só com números, nunca somados.

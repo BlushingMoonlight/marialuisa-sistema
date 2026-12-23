@@ -406,7 +406,7 @@ por ele, DEC-114).
   a condição, e pergunta que dia e horário ficam bons para conversar com você, sem oferecer horário (DEC-197).
 - **Do terceiro número:** "faz 249?". **Deve acontecer:** ela diz que isso leva ao Jean; nenhuma mensagem com outro
   preço ou com desconto sai (a conferência de venda segura).
-- **Do terceiro número:** diga um dia e uma hora livres na sua agenda. **Deve acontecer:** você recebe a ficha de passagem, com o checklist, e o aviso da reunião com o número do lote (o teste 48 confere o resto).
+- **Do terceiro número:** diga um dia e uma hora livres na sua agenda. **Deve acontecer:** você recebe um aviso só, com quem é, a ficha de passagem e o número do lote (DEC-575; o teste 48 confere o resto).
   A frase sobre o Jean ("que cuida pessoalmente da implantação") aparece uma vez só na conversa (DEC-157).
 - **Numa outra conversa de teste, do terceiro número:** "me manda o link". **Deve acontecer:** ela manda o link, sem
   oferecer horário (DEC-157). Depois, "manda por e-mail?". **Deve acontecer:** "te passo o link por aqui mesmo"

@@ -1,0 +1,1243 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API da Maria",
+    "version": "1.1.0",
+    "x-dono": "marialuisa-sistema",
+    "description": "O que a RXSync e a AVX podem pedir à Maria (ADR 0014 e ADR 0026 do saas-standards; DEC-572). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O caminho começa no endereço do n8n dela, que cada negócio guarda. As portas de saída dela (94, 96 e 97) seguem o contrato da RXSync; o 33 (Resend) e o 99 (GitHub) não são portas dos negócios."
+  },
+  "tags": [
+    {
+      "name": "negocios",
+      "description": "De servidor para servidor, com chave. A marca vem da chave, nunca do corpo (trava 71)."
+    },
+    {
+      "name": "site-da-avx",
+      "description": "Do navegador, sem segredo: a origem, o limite por hora e a armadilha contra robô (exceções do ADR 0014). O caminho escrito aqui é só um nome: o de verdade fica guardado fora do repositório dela (x-feito-em.caminho-guardado)."
+    }
+  ],
+  "paths": {
+    "/webhook/api/v1/eventos": {
+      "post": {
+        "operationId": "receberEvento",
+        "tags": [
+          "negocios"
+        ],
+        "summary": "O que aconteceu com uma pessoa ou um cliente do negócio",
+        "security": [
+          {
+            "chave_eventos": []
+          }
+        ],
+        "description": "Até 60 eventos por minuto por marca e 16 KB por evento. O repetido (o mesmo evento_id) não faz nada de novo. O negócio trata 2xx como entregue; 400, 401, 403, 409 e 422 como erro definitivo; 429, 5xx e falta de rede como reenvio, com espera dobrada por até 7 dias. Com a função desligada nela, o evento é recebido e não age, nem depois de ligar.",
+        "x-feito-em": {
+          "arquivo": "n8n/90 - API - Receber eventos.json"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Evento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Recebido agora",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recebido"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Já tinha chegado igual; ou o contato.importacao gravado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recebido"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Campo faltando, a mais ou fora do formato; o campo \"marca\" também",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave errada, vencida ou sem este uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tipo que esta marca não manda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O mesmo evento_id com outro conteúdo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Só no contato.importacao: o contato foi recusado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportacaoRecusada"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Passou do limite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook/api/v1/leads": {
+      "post": {
+        "operationId": "consultarLead",
+        "tags": [
+          "negocios"
+        ],
+        "summary": "Onde está esta pessoa nesta marca",
+        "security": [
+          {
+            "chave_consulta": []
+          }
+        ],
+        "description": "Só leitura, até 2 KB, com um dos dois: o código ou o telefone. Nunca o texto da conversa.",
+        "x-feito-em": {
+          "arquivo": "n8n/92 - API - Consultar leads.json"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Consulta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A pessoa, ou só achou = false (não existe na marca ou foi esquecida)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Campo a mais, os dois juntos, nenhum ou fora do formato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave errada, vencida ou sem este uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhook/api/v1/conhecimento": {
+      "post": {
+        "operationId": "publicarConhecimento",
+        "tags": [
+          "negocios"
+        ],
+        "summary": "O que ela pode dizer pela marca, inteiro, a cada Merge do negócio",
+        "security": [
+          {
+            "chave_conhecimento": []
+          }
+        ],
+        "description": "Troca a versão da marca de uma vez e guarda as 5 últimas. Até 512 KB. Fora da seção \"O que ela nunca diz\", o arquivo não traz valor em reais nem desconto: preço só pelo marcador {{preco:...}}, que precisa existir em precos.",
+        "x-feito-em": {
+          "arquivo": "n8n/91 - API - Receber conhecimento.json"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Conhecimento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicado": {
+                      "type": "boolean"
+                    },
+                    "respostas": {
+                      "type": "integer",
+                      "description": "Quantas respostas o arquivo trouxe"
+                    },
+                    "textos": {
+                      "type": "integer",
+                      "description": "Quantos textos entraram; só quando vieram"
+                    },
+                    "fatos": {
+                      "type": "integer",
+                      "description": "Quantos fatos entraram; só quando vieram"
+                    }
+                  },
+                  "required": [
+                    "publicado",
+                    "respostas"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "O corpo ou o arquivo não passou; o motivo diz por quê",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chave errada, vencida ou sem este uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/ficha": {
+      "post": {
+        "operationId": "enviarFichaDaAvx",
+        "tags": [
+          "site-da-avx"
+        ],
+        "summary": "A ficha de contato e os outros formulários do site da AVX",
+        "security": [],
+        "description": "Até 3 por hora do mesmo e-mail, telefone ou endereço. O nome é obrigatório, com um e-mail ou um telefone; a mensagem, só no formulário de contato.",
+        "x-feito-em": {
+          "arquivo": "n8n/95 - API - Ficha do site da AVX.json",
+          "caminho-guardado": true
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrigemDaAvx"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FichaDaAvx"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recebida (ou um robô, que não fica sabendo)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDaFicha"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Não passou; a mensagem é para a pessoa ler",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDaFicha"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Muitos contatos agora",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDaFicha"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Nem o banco nem o e-mail funcionaram: tente de novo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDaFicha"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site/chat": {
+      "post": {
+        "operationId": "conversarNoSiteDaAvx",
+        "tags": [
+          "site-da-avx"
+        ],
+        "summary": "O chat do site da AVX e o mordomo da demonstração",
+        "security": [],
+        "description": "Com modo = estado, só a pergunta \"está no ar?\", sem mais nenhum campo. Com maria ou mordomo, a mensagem é obrigatória. O site nunca manda o histórico.",
+        "x-feito-em": {
+          "arquivo": "n8n/98 - API - Chat do site da AVX.json",
+          "caminho-guardado": true
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrigemDaAvx"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDoChat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A fala; ou o código ligado, desligado ou indisponivel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDoChat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Código pedido: não passou",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDoChat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Código segurou: a fala não passou na conferência dela",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDoChat"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Código ocupada, conversa, pessoa, dia ou verba: passou de um limite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDoChat"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Código indisponivel: tente de novo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDoChat"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "chave_eventos": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-ml-chave",
+        "description": "A chave do negócio com o uso \"eventos\". Ela guarda só o SHA-256; na troca, a nova convive com a antiga por até 7 dias."
+      },
+      "chave_consulta": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-ml-chave",
+        "description": "A chave do negócio com o uso \"consulta\" (pode ser a mesma dos eventos)."
+      },
+      "chave_conhecimento": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-ml-chave",
+        "description": "A chave só do conhecimento, nos segredos do GitHub do negócio."
+      }
+    },
+    "parameters": {
+      "OrigemDaAvx": {
+        "name": "x-avx-origem",
+        "in": "header",
+        "required": true,
+        "description": "Fixo e público: é um filtro, não uma chave.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "avx-site-2026"
+          ]
+        }
+      }
+    },
+    "schemas": {
+      "Evento": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "evento_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "description": "Gerado por quem manda ao gravar, e o mesmo em todo reenvio"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "ficha.iniciada",
+              "ficha.concluida",
+              "formulario.enviado",
+              "mini_teste.concluido",
+              "chat.iniciado",
+              "onboarding.parado",
+              "teste.acabando",
+              "whatsapp.caiu",
+              "whatsapp.voltou",
+              "cliente.golive",
+              "cliente.cancelamento",
+              "cliente.parou",
+              "cliente.pagou",
+              "cobranca.atrasada",
+              "orcamento.pedido",
+              "contato.importacao",
+              "pessoa.esquecer",
+              "mensagem.pedido"
+            ],
+            "x-por-marca": {
+              "rxsync": [
+                "ficha.iniciada",
+                "ficha.concluida",
+                "formulario.enviado",
+                "mini_teste.concluido",
+                "chat.iniciado",
+                "onboarding.parado",
+                "teste.acabando",
+                "whatsapp.caiu",
+                "whatsapp.voltou",
+                "cliente.golive",
+                "cliente.cancelamento",
+                "cliente.parou",
+                "cliente.pagou",
+                "cobranca.atrasada",
+                "pessoa.esquecer",
+                "mensagem.pedido"
+              ],
+              "avx": [
+                "formulario.enviado",
+                "orcamento.pedido",
+                "contato.importacao",
+                "pessoa.esquecer",
+                "mensagem.pedido"
+              ]
+            }
+          },
+          "ocorrido_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,6})?)?(Z|[+-]\\d{2}:\\d{2})$",
+            "description": "Quando aconteceu no negócio, com o fuso"
+          },
+          "ref_externa": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Za-z0-9_.:-]{1,60}$",
+            "description": "O código da pessoa ou do cliente no negócio; volta igual nas portas de saída"
+          },
+          "pessoa": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string",
+                "nullable": true
+              },
+              "telefone": {
+                "type": "string",
+                "nullable": true,
+                "pattern": "^([0-9]{8,15})?$",
+                "description": "Só dígitos"
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "empresa": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "origem": {
+            "type": "object",
+            "properties": {
+              "canal": {
+                "type": "string",
+                "nullable": true
+              },
+              "pagina": {
+                "type": "string",
+                "nullable": true
+              },
+              "referrer": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_source": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_medium": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_campaign": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "consentimento": {
+            "type": "object",
+            "properties": {
+              "whatsapp": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "texto_versao": {
+                "type": "string",
+                "nullable": true
+              },
+              "marcado_em": {
+                "type": "string",
+                "nullable": true
+              },
+              "base_legal": {
+                "type": "string",
+                "nullable": true,
+                "description": "pedido_do_titular, quando a pessoa pediu o contato"
+              }
+            },
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "dados": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "O que muda por tipo, em x-dados. Campo que ela não conhece é ignorado. O texto que a pessoa escreveu é dado, nunca ordem; nunca dado de paciente.",
+            "x-dados": {
+              "chat.iniciado": [
+                "duvida"
+              ],
+              "onboarding.parado": [
+                "etapa",
+                "dias_parado"
+              ],
+              "teste.acabando": [
+                "termina_em",
+                "plano"
+              ],
+              "whatsapp.caiu": [
+                "caiu_em"
+              ],
+              "cliente.golive": [
+                "golive_em",
+                "plano",
+                "conectado_em"
+              ],
+              "cliente.cancelamento": [
+                "motivo_escolhido",
+                "em_teste"
+              ],
+              "cliente.parou": [
+                "dias_sem_uso"
+              ],
+              "cliente.pagou": [
+                "pago_em"
+              ],
+              "cobranca.atrasada": [
+                "dias",
+                "vencimento",
+                "link_pagamento"
+              ],
+              "orcamento.pedido": [
+                "itens"
+              ],
+              "mensagem.pedido": [
+                "modelo"
+              ]
+            }
+          }
+        },
+        "required": [
+          "versao",
+          "evento_id",
+          "tipo",
+          "ocorrido_em"
+        ],
+        "additionalProperties": false,
+        "description": "O envelope único. O pessoa.esquecer leva o código ou o telefone."
+      },
+      "Recebido": {
+        "type": "object",
+        "properties": {
+          "recebido": {
+            "type": "boolean"
+          },
+          "evento_id": {
+            "type": "string"
+          },
+          "duplicado": {
+            "type": "boolean"
+          },
+          "gravado": {
+            "type": "boolean",
+            "description": "Só no contato.importacao"
+          },
+          "resultado": {
+            "type": "string",
+            "description": "Só no contato.importacao: gravado, juntado ou registrado"
+          }
+        },
+        "required": [
+          "recebido",
+          "evento_id",
+          "duplicado"
+        ]
+      },
+      "ImportacaoRecusada": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "evento_id": {
+            "type": "string"
+          },
+          "duplicado": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "erro",
+          "motivo",
+          "evento_id",
+          "duplicado"
+        ]
+      },
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string",
+            "description": "chave, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos"
+          },
+          "campo": {
+            "type": "string",
+            "description": "Qual campo, no erro campo"
+          },
+          "motivo": {
+            "type": "string",
+            "description": "No erro arquivo, textos ou fatos"
+          },
+          "marcador": {
+            "type": "string",
+            "description": "Qual marcador ficou sem preço"
+          },
+          "tente_depois_min": {
+            "type": "integer",
+            "description": "No erro limite"
+          },
+          "id": {
+            "type": "string",
+            "description": "Qual texto, no erro textos"
+          },
+          "chave": {
+            "type": "string",
+            "description": "Qual fato, no erro fatos"
+          }
+        },
+        "required": [
+          "erro"
+        ]
+      },
+      "Consulta": {
+        "type": "object",
+        "properties": {
+          "ref_externa": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,60}$"
+          },
+          "telefone": {
+            "type": "string",
+            "pattern": "^[0-9]{8,15}$"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "Lead": {
+        "type": "object",
+        "properties": {
+          "achou": {
+            "type": "boolean"
+          },
+          "papel": {
+            "type": "string",
+            "description": "A marca da chave"
+          },
+          "etapa": {
+            "type": "string",
+            "description": "A etapa interna dela. Quem consulta não decide por este nome (ADR 0026)"
+          },
+          "origem": {
+            "type": "string",
+            "nullable": true
+          },
+          "consentimento": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Hoje vem sempre vazio"
+          },
+          "ultimo_contato_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "A última mensagem, dela ou da pessoa, no horário de Brasília"
+          },
+          "proximo_passo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Hoje vem sempre vazio"
+          },
+          "proximo_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "Hoje vem sempre vazio"
+          },
+          "reuniao_em": {
+            "type": "string",
+            "nullable": true,
+            "description": "Hoje vem sempre vazio"
+          },
+          "parou": {
+            "type": "boolean",
+            "description": "Pediu para sair ou está bloqueada: nunca escreva"
+          }
+        },
+        "required": [
+          "achou"
+        ]
+      },
+      "Conhecimento": {
+        "type": "object",
+        "properties": {
+          "versao_modelo": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          },
+          "arquivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 524288,
+            "description": "O maria/conhecimento.md do negócio, a partir do título"
+          },
+          "precos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "A tabela oficial: plano.forma e o número. Sem preço, {}"
+          },
+          "textos": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TextoAprovado"
+            },
+            "description": "Os textos aprovados que saem pela marca, um por momento. Cada publicação manda todos. Ela guarda e ainda não usa (DEC-577)"
+          },
+          "fatos": {
+            "type": "object",
+            "maxProperties": 60,
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "description": "Os fatos curtos do negócio, por chave (letras minúsculas, números e _), com as regras do texto e sem [nome] nem [data]. Ela guarda e ainda não usa (DEC-577)"
+          }
+        },
+        "required": [
+          "versao_modelo",
+          "commit",
+          "arquivo",
+          "precos"
+        ],
+        "additionalProperties": false
+      },
+      "FichaDaAvx": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Até 120 letras; o que passa é cortado"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Com DDD, de 10 a 13 dígitos"
+          },
+          "state": {
+            "type": "string",
+            "nullable": true,
+            "description": "A sigla do estado; outra coisa vira vazio"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "description": "projeto-residencial, estudo-viabilidade, incorporadora, parceria-arquiteto ou outro; o desconhecido vira outro"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "Até 3.000 letras; o que passa é cortado"
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "description": "A armadilha: vai sempre vazio"
+          },
+          "origem": {
+            "type": "object",
+            "properties": {
+              "pagina": {
+                "type": "string",
+                "nullable": true
+              },
+              "referrer": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_source": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_medium": {
+                "type": "string",
+                "nullable": true
+              },
+              "utm_campaign": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "aceite": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "true ou \"sim\""
+          },
+          "aceite_versao": {
+            "type": "string",
+            "nullable": true,
+            "description": "A versão da Política: 2026-12-v1"
+          },
+          "formulario": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([a-z0-9-]{1,40})?$",
+            "description": "Vazio é a ficha de contato"
+          },
+          "campos": {
+            "type": "object",
+            "nullable": true,
+            "maxProperties": 12,
+            "additionalProperties": true,
+            "description": "Os campos só daquele formulário: a chave com letras minúsculas, números e _, e um valor simples de até 500 letras"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "RespostaDaFicha": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Para a pessoa ler, quando ok = false"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "PedidoDoChat": {
+        "type": "object",
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "estado",
+              "maria",
+              "mordomo"
+            ]
+          },
+          "mensagem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "conversa": {
+            "type": "string",
+            "nullable": true,
+            "description": "O id que ela devolveu; vazio na primeira mensagem"
+          },
+          "politica_versao": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(\\d{4}-\\d{2}-v\\d{1,3})?$"
+          },
+          "contexto": {
+            "nullable": true,
+            "description": "Até 4 KB; o do simulador com maria, o da casa com mordomo",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextoDoSimulador"
+              },
+              {
+                "$ref": "#/components/schemas/ContextoDaCasa"
+              }
+            ]
+          }
+        },
+        "required": [
+          "modo"
+        ],
+        "additionalProperties": false
+      },
+      "ContextoDoSimulador": {
+        "type": "object",
+        "properties": {
+          "ambientes": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "itens": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Só os nomes do catálogo, sem número; até 30 somando os dois"
+      },
+      "ContextoDaCasa": {
+        "type": "object",
+        "properties": {
+          "hora": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "comodos": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,30}$"
+                },
+                "luz": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "cortina": {
+                  "type": "integer",
+                  "nullable": true,
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "clima": {
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 18,
+                      "maximum": 28
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "desligado"
+                      ]
+                    }
+                  ]
+                },
+                "musica": {
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "desligado"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cenas": {
+            "type": "array",
+            "nullable": true,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,30}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RespostaDoChat": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "description": "No lugar da fala: ligado, desligado, pedido, ocupada, segurou, conversa, pessoa, dia, verba ou indisponivel. Código desconhecido vale como indisponivel"
+          },
+          "mordomo": {
+            "type": "boolean",
+            "description": "Só no modo estado: o mordomo também está no ar"
+          },
+          "conversa": {
+            "type": "string"
+          },
+          "fala": {
+            "type": "string",
+            "description": "Entra na página só como texto"
+          },
+          "acoes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Acao"
+            }
+          }
+        }
+      },
+      "Acao": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "description": "luz, cortina, clima, musica ou cena"
+          },
+          "comodo": {
+            "type": "string"
+          },
+          "valor": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "description": "Só no mordomo e só na casa de demonstração; quem recebe confere de novo e ignora a que não conhece"
+      },
+      "TextoAprovado": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "momento",
+          "texto",
+          "aprovado_em"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^T-[0-9]{3,4}$",
+            "description": "Não se repete e não muda quando o texto muda"
+          },
+          "momento": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "description": "Quando ele sai; não se repete. Os que a RXSync usa: mini_teste, cadastro_parado, conta_sem_whatsapp, conta_3_dia, conta_7_dia, link_1_dia, link_3_dia, link_7_dia, abertura, teste_acabando, oferta_direta_a e oferta_direta_b"
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Palavra por palavra. Marcadores: [nome], [data] e {{preco:plano.forma}}, com o preço em precos. Nada de valor em reais, desconto nem o nome do Jean"
+          },
+          "aprovado_em": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia em que o Jean aprovou"
+          }
+        }
+      }
+    }
+  }
+}

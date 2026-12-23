@@ -23,6 +23,7 @@ BEGIN
   VALUES (ma, 'empresa', 'Arquitetura Inventada', '5511934560' || '983', repeat('d', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO ka;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (mj, 'empresa', 'Madeireira Inventada', '5511934560' || '984', repeat('e', 64), 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO kj;
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
   INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas)
   VALUES ('rxsync', 'abc1234', arq, '{"essencial.mensal": 197, "gestao.mensal": 1297.9}', 1);
 

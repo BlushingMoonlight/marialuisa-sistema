@@ -91,6 +91,34 @@ número é o da própria empresa); e as da DEC-196, com o motivo: `bloqueado`, `
 `sem_interesse_recente`, `no_crm_recente` (já é lead, terminou o cadastro ou conversou nas últimas 2 semanas) e
 `sem_mensagem` (sem a mensagem, ou com mais de 600 letras).
 
+## 4.3 O recado com dia e hora marcados
+
+**Um "pode" só, ao texto e ao horário** (DEC-568, trava 170). Mostre ao Jean a pessoa, o texto, o dia da semana, a data, a hora
+e se é "só se ela não responder até lá"; com o sim dele, mande o "criar missão":
+
+- no `briefing`: `tipo_lote` `recado`; `quando`, em horário de Brasília (`2027-01-05 09:00`); e, se ele quiser,
+  `so_se_nao_responder` `true`;
+- nos `contatos`, um só, que já esteja no banco: o `contato_id` ou o `nome` igual ao do CRM. Um número novo só recebe o
+  recado na hora;
+- na `mensagem`, o texto. O resultado traz a `mensagem_que_sai`, a hora (`quando`) e o número (`agendado_id`). O
+  `hoje_seguraria` diz o que o seguraria agora (a missão pausada, a conversa segurada): conte ao Jean.
+
+**O texto é lido no dia em que sai.** Escreva o dia com a data: "amanhã, dia 06/01", contado do dia do envio. O "amanhã", o
+"ontem", a "sexta" e a "semana que vem" sem a data, a data que não bate ou que já terá passado e o "boa tarde" de manhã são
+recusados. Nada no texto muda sozinho.
+
+**Na hora,** ele sai como um recado comum. Não sai, e o Jean recebe um aviso só, quando:
+
+- a pessoa escreveu antes (com o `so_se_nao_responder`; a resposta automática da empresa não conta);
+- ele mandou outro recado a ela antes, por aqui ou pelo celular;
+- ela pediu para sair, está na lista dos que você não responde ou a missão acabou;
+- algo o segurou por mais de 2 horas: o parar tudo, o número fora, a conversa segurada ou pausada, a missão ou a cerca pausada, o
+  servidor parado. Solto antes disso, ele sai. Não marque de novo sozinha: pergunte.
+
+**Ver e cancelar:** a "Ler estado", no resumo e na completa, traz os `recados_agendados` (os que esperam e os que acabaram em 7
+dias, com o motivo). Para cancelar, o "criar missão" com `briefing` `{"tipo_lote": "recado", "cancelar_agendado": N}`, `contatos`
+`[]` e `mensagem` vazia. Para mudar o texto ou a hora, cancele e marque outro. É um por pessoa de cada vez.
+
 ## 5.1 As análises da Analista
 
 **As análises da Analista** (DEC-280) ficam na "Ler estado" completa, em `empresa.cerca.analises` (as 5 últimas, com a causa,
@@ -121,6 +149,9 @@ Os motivos:
 | `numero_invalido` | O número não tem a forma de um telefone |
 | `sem_mensagem`, `mensagem_longa` | O comando veio sem o texto da mensagem, ou com mais de 4000 letras |
 | `lote_invalido` | O lote não está esperando a aprovação: não existe, nasceu liberado, ou já foi aprovado ou recusado (DEC-170) |
+| `hora_invalida`, `hora_passada`, `longe_demais`, `fora_do_horario`, `dia_sem_iniciativa` | No recado marcado: a hora fora da forma, que já passou, a mais de 90 dias, fora do horário do contato ou num dia sem iniciativa. A `explicacao` diz qual |
+| `dia_sem_data`, `data_nao_bate`, `data_passada`, `saudacao_da_hora`, `texto_nao_sai` | No recado marcado: o texto não serve para o dia em que sai (a 4.3). Reescreva e mostre ao Jean de novo |
+| `ja_tem_agendado`, `agendado_um_conhecido`, `agenda_so_recado`, `agendado_nao_existe`, `agendado_ja_acabou`, `opcao_invalida` | No recado marcado: a pessoa já tem um, foi mais de uma pessoa ou um número novo, não era um recado, ou o número do cancelar não existe ou já acabou |
 | `mensagem_repetida`, `mensagem_ja_na_fila` | A mesma mensagem já foi (ou ainda vai) aos mesmos contatos, nos últimos 30 minutos; não sai de novo (trava 35) |
 | `briefing_incompleto` | Faltou objetivo, público, em nome de quem ou o "aprovar antes" |
 | `tipo_invalido`, `origem_invalida`, `grupo_sem_convite_valido` | O tipo ou a origem do contato fora da lista; grupo só por convite |
@@ -141,6 +172,7 @@ Os motivos:
 | `qual_pessoa`, `qual_outra`, `pessoa_nao_achada`, `outra_nao_achada` | No "atualizar o CRM": mais de uma pessoa, ou nenhuma, com esse nome, ou uma só achada por um pedaço do nome (o comando só grava com uma palavra inteira do nome ou o final do número); mostre os `candidatos` ao Jean e pergunte qual (DEC-185) |
 | `qual_negocio`, `sem_relacao`, `sem_funil` | No "atualizar o CRM": a pessoa está em mais de um negócio (diga qual, no `negocio`); não tem relação naquele negócio; o fornecedor não tem etapa |
 | `nota_sensivel`, `nota_longa`, `passo_longo`, `sem_nota`, `sem_passo`, `etapa_invalida`, `data_invalida` | No "atualizar o CRM": a nota ou o passo com dado sensível (saúde, religião, política, família, vida pessoal), longos demais ou vazios; a etapa fora da lista; a data fora da forma (AAAA-MM-DD ou AAAA-MM-DD HH:MM), no passado ou, no "agora não", a mais de 5 meses: nunca grava sem a data que o Jean deu |
+| `sem_data`, `sem_retorno`, `retornos_parados`, `ja_saindo`, `sem_horario` | No "atualizar o CRM", ação `mudar_retorno` (DEC-569): faltou a `data`; não há retorno por vir (já saiu, a relação fechou, a pessoa ainda não respondeu à abertura ou a missão acabou): para escrever a ela, só o recado; os retornos dela estão parados (o `voltar_retornos` antes, se o Jean quiser); o retorno está saindo agora; nenhum horário dela nos 20 dias depois da data. No feito, `data` é o dia e a hora que ficaram (Brasília), `antes` é o que estava, `pedida` só vem quando o dia mudou (feriado, dia sem iniciativa, fora da janela) e `segura` diz o que hoje seguraria o retorno (`conversa_segurada`, `contato_pausado`, `espera_o_jean`, `missao_pausada`, `parar_tudo`, `retornos_pausados`): conte tudo ao Jean. O recesso da clínica ela ainda não sabe: a data é a que o Jean der |
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
 | `mesma_empresa` | Na prospecção: é da mesma empresa de outro contato desta prospecção (a filial no mesmo lote). Desde a DEC-342, ninguém fica mais de fora por já ter conversado com ela. |
@@ -203,6 +235,44 @@ máximo 3 por dia. São só o que trava um passo:
 Cada pergunta vai uma vez só. Quando ele responder ("aconteceu, foi boa"), anote pelo "atualizar o CRM", que a
 pergunta fica respondida. Não existe aviso automático todo dia nem resumo às segundas: o resumo do CRM vai só quando
 ele pede.
+
+## 5.4 O preço combinado fora do WhatsApp
+
+Quando o Jean aprova um preço para uma pessoa por e-mail, por telefone ou aqui no app, a conversa do WhatsApp não sabe. Grave pelo
+"atualizar o CRM" (o 60), com `acao` `preco_combinado` (DEC-567, trava 42). **Nada é mandado à pessoa.** O preço que sai num recado
+já fica gravado sozinho: não repita aqui. Só a RXSync; na AVX, nenhum valor por escrito (`preco_so_rxsync`).
+
+| Campo | O que leva |
+| --- | --- |
+| `contato_id` | O número do contato (na "Ler estado" ou na "Ler CRM"); ou `pessoa` e `final`, como nas outras ações |
+| `valor` | Só o valor: `250`, `250,50` ou `1.250,50` |
+| `cobranca` | `mes` (o padrão), `ano` ou `unico` |
+| `por` | `unidade`, se o preço é de cada unidade; senão, vazio |
+| `plano` | `gestao` ou `essencial`, o plano da tabela que este preço substitui; vazio se não é de um plano |
+| `inclui` | O que está incluído, como o Jean disse, até 300 letras (obrigatório) |
+| `duracao_meses` | Por quantos meses o preço vale depois de contratar, se ele disse |
+| `condicoes` | As condições, como "depois dos 7 dias grátis, sem fidelidade, sem multa", até 300 letras |
+| `vale_ate` | O último dia para aceitar (`AAAA-MM-DD`), só se o Jean disse; vazio vale até ele retirar |
+| `preco_id` | Só para corrigir um preço de outro plano: o número do que sai; `0`, se o Jean disse que os dois valem |
+
+1. Mostre ao Jean os campos e mande depois do sim dele. Não complete o que ele não disse: o prazo, a multa ou o que inclui, pergunte.
+2. A volta traz o `texto` que você vai seguir, o `preco_id`, `vale_tambem_para` (os outros contatos da mesma clínica, que já ficam
+   com o mesmo preço) e `em_duvida` (os que podem ser da mesma clínica, sem certeza: não herdam nada). Mostre tudo ao Jean. Se um
+   dos `em_duvida` é da clínica, grave também para ele, com o `contato_id` dele.
+3. **Corrigir:** mande de novo com o que mudou. O preço do mesmo `plano`, na mesma clínica, sai, e o novo entra (`corrigiu`). Se já vale um
+   preço de outro plano, ou sem plano, nada é gravado (`qual_preco`, com os `precos`): pergunte ao Jean se este corrige aquele e mande com o
+   `preco_id` dele, ou com `0`, se os dois valem.
+4. **Retirar:** `acao` `retirar_preco`, com o `contato_id` e, se houver mais de um (`qual_preco`), o `preco_id`. Volta a valer a tabela.
+   As `das_mensagens` são os preços que saíram em recado e continuam valendo: também saem pelo `preco_id`.
+
+Enquanto vale, quem pergunta "quanto fica?" ouve a condição combinada, com "por unidade" quando for o caso, e a mensagem com outro
+valor, ou com a tabela do mesmo plano sem o combinado ao lado, não sai. O que não está escrito no combinado segue a regra de sempre.
+Passado o `vale_ate`, você não repete o valor: diz que vê com a equipe e chama o Jean. Na "Ler estado" e na "Ler CRM", em
+`precos_combinados`: o texto, até quando, se ainda vale e os contatos, só pelo número deles. Pelo WhatsApp do Jean, não grava: é por aqui.
+
+As recusas: `valor_invalido`, `sem_inclui`, `cobranca_invalida`, `plano_invalido`, `duracao_invalida`, `data_invalida`, `texto_longo`,
+`valor_no_texto` (outro valor em dinheiro ou porcentagem no `inclui` ou nas `condicoes`), `texto_proibido` (o nome do Jean, um link, um
+telefone, um e-mail ou dado sensível), `contato_nao_achado` e `preco_nao_achado`.
 
 ## 6. Os avisos e o resumo
 
@@ -383,8 +453,7 @@ o que vier com ele e retém a mensagem que o cita (trava 101). A conversa segue 
 (`manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`), que a IA das conversas lê junto. Os horários não vão no
 briefing (DEC-197): depois de um sinal de interesse, ela pergunta à pessoa quando pode, e o servidor confere na agenda
 do Jean (o endereço secreto em iCal, lido de 15 em 15 minutos) e na faixa de reunião dele. O horário livre fica
-reservado, e o Jean recebe a ficha de passagem com o checklist da reunião (DEC-137) e o aviso da reunião com o número
-do lote: aprovar o lote confirma à pessoa; recusar pede outro horário a ela; sem resposta em 2 dias úteis, a reserva
+reservado, e o Jean recebe um aviso só, com a ficha de passagem (DEC-137) e o número do lote (DEC-575): aprovar o lote confirma à pessoa; recusar pede outro horário a ela; sem resposta em 2 dias úteis, a reserva
 cai, e ele é avisado. A agenda e a faixa nunca vão para a conversa.
 
 **Manda.** O Jean diz quais ("pega as 30 primeiras e manda") e o ritmo: quantas por dia, o intervalo entre uma e

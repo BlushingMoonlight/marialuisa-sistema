@@ -1,8 +1,10 @@
 # Manual do papel de orçamento
 
+<!-- so: mantem -->
 O que a IA das conversas lê em cada resposta de uma missão de orçamento (o workflow 21, pelo 06). Muda por PR, com cada
 correção do Jean nas primeiras missões (DEC-006). O git é a fonte; o banco tem só a cópia publicada
 no Merge. O fluxo completo está em `docs/fluxo/orcamento.md`.
+<!-- /so -->
 
 ---
 

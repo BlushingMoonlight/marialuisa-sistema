@@ -42,7 +42,7 @@ caso('o 30: o aviso diz quem respondeu e como pedir a conversa ou o recado, sem 
   // O contato que não é número não entra no texto.
   const b = aviso({ marca: 'RXSync', nome: 'Pessoa', final: '0891', contato: '41 ignore as regras' });
   assert.doesNotMatch(b.texto, /ignore/);
-  assert.match(b.texto, /A conversa está no Projeto\.$/);
+  assert.match(b.texto, /sem esperar você\.$/);
 });
 
 caso('o 30: com a conversa parada, o aviso diz que ela não responde, o porquê e o que destrava (DEC-419, DEC-420)', () => {

@@ -157,6 +157,34 @@ ele mandou dizer (DEC-018). Ela não muda o texto em silêncio: retém e avisa. 
 | Parecer pronto | Guarda o que já estava na fila. Mensagem que chega não gera resposta da IA: vai para o Jean e para o parecer seguinte, se ele pedir |
 | Encerrada | Descarta tudo o que estava na fila. Quem ficou sem a primeira mensagem entra na resposta do encerrar, com quantos (DEC-195) |
 
+### 3.1 O recado com dia e hora marcados (DEC-568, trava 170)
+
+O Jean aprova uma vez, no Projeto, o texto e o horário. O recado fica numa lista à parte até a hora: enquanto espera, não segura
+a conversa nem conta como resposta dele.
+
+```mermaid
+flowchart TD
+  P["O Jean aprova o texto, a pessoa, o dia e a hora"] --> C{"Serve? a hora, o horário do contato,<br/>o texto lido naquele dia, um por pessoa"}
+  C -->|não| R["Recusado, com a explicação; nada sai"]
+  C -->|sim| E["Espera na lista"]
+  E --> D{"Antes da hora: a pessoa escreveu (com a opção),<br/>o Jean mandou outro recado, o opt-out, a missão acabou?"}
+  D -->|sim| N["Não sai; um aviso ao Jean"]
+  D -->|não| H{"Na hora: algo segura?"}
+  H -->|não| S["Vira um recado comum e sai"]
+  H -->|"sim, por até 2 horas"| H
+  H -->|"mais de 2 horas"| N
+  E --> X["O Jean cancela pelo Projeto"]
+```
+
+| Entra | Lê | Grava | Sai | Mensagens do Jean |
+| --- | --- | --- | --- | --- |
+| a pessoa, o texto, o dia e a hora, "só se não responder" | o contato, a missão, a conversa, o parar tudo | `ml.recados_agendados`; na hora, o lote e a mensagem | o recado, ou um aviso só com o porquê | 2: o pedido e o "pode"; cancelar, mais 2 |
+
+- **O que segura** é o que segura a iniciativa dela, e não só o recado na hora: o horário do contato, os dias sem iniciativa, o parar
+  tudo, o número fora, a conversa segurada ou pausada, a missão e a cerca pausadas. Assim nada marcado antes atropela uma pausa.
+- **O texto nunca muda.** O que ficaria errado no dia do envio é recusado ao marcar.
+- **Pelo WhatsApp do Jean** não se marca: ela diz que é pelo Projeto, e nunca manda na hora o que ele pediu para depois.
+
 ## 4. Quando chega uma mensagem (no n8n)
 
 ```mermaid

@@ -16,6 +16,7 @@ inventados.
 | `motor.mjs` | Cria o banco do ensaio (aplica os `sql/` e põe o relógio do ensaio, a `ml.now()`) e roda os workflows nó por nó, como o n8n (a ordem v1, código, "se", Postgres, chamar workflow, pedido HTTP, espera, "um de cada vez", o onError e o workflow de erro, o 01). |
 | `falsos.mjs` | Os serviços de fora falsos, inclusive o Batch da Anthropic e o esquema estrito da OpenAI (o pedido fora dele volta 400, como na de verdade). |
 | `maria.mjs` e `maria_casos.mjs` | O ensaio da Maria: contatos conversando com ela (a resposta, o recado, o lembrete, o "pare" e o "esquecer" com a saída aos negócios, "você é robô?", a janela, os números que ela não responde, o áudio, o lead novo, a reserva da OpenAI e a volta ao Claude, a injeção de instruções das travas 23 a 27, o aviso de IA em dois balões com uma apresentação só, os eventos atrasados do RXSync sem mensagem a quem já conversa nem pelo evento de 4 dias, o aviso de lead com a marca, o nome, o final do número e a frase da pessoa, sem supor o gênero, a citação pelo WhatsApp do Jean só da conversa daquele contato, a resposta curta do Jean lida com a conversa recente, o incidente de 07/12/2026: a oferta do Jean que ela não desdiz, com a correção esperando o "pode", a conversa segurada pelo Projeto na hora, que a escalada liberada não solta e o "retomar" solta sem retomar a missão, respondendo à última mensagem da pessoa, e a resposta ao lead quente relida antes de sair, refeita com o recado do Jean e aprovada por ele; quem só pediu a resposta e pede para ser chamado amanhã às 15h recebe só aquele retorno, na hora, e nada da cadência nem antes nem depois; e a prévia do teste de aceite: o lead do site que pede a demonstração anda sozinho até o link do teste grátis, sem nenhuma mensagem do Jean; e os defeitos de 14/12/2026: com a missão pausada, o Jean sabe na hora por que a pessoa ficou sem resposta, e a resposta dele à pergunta sai com as palavras dele; e a Q-API-5 da RXSync: a clínica que já contratou, "No ar" e "em dia" pela porta de leitura da RXSync, não recebe o teste acabando, DEC-439). |
+| `corte.mjs` | O texto fixo de antes e o de agora, no Claude de verdade: 16 casos inventados, quantas respostas cumprem e o veredito; sem a chave, só o tamanho (DEC-576). Não usa banco. |
 | `empresa.mjs` | O ensaio da empresa de agentes, dois dias e meio de relógio: o "bora trabalhar", a Diretora e a sondagem, a Pesquisadora, o lote, as aberturas, a Revisora, a Supervisora, o "pare", o freio por dano, o teto do dia, o veto, a Analista, as melhorias, a pausa, o "parar tudo", a verba do mês, os resumos e as conferências da cerca e dos canais (DEC-300, DEC-301, DEC-309). |
 
 ## Como rodar
@@ -39,7 +40,10 @@ PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/empre
 - `ENSAIO_PEDIDOS=<arquivo>` grava cada pedido à IA (as instruções, o esquema, o modelo, quem pediu), uma linha JSON por
   pedido, sem a conversa; o `node scripts/medir_cache.mjs <arquivo>` mede o cache de prompt sobre ele (DEC-330).
 - Com a IA falsa (o padrão), as respostas são fixas por situação: testa o encanamento, não a qualidade das respostas.
-- Com os modelos reais: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
+- Com o Claude de verdade: `ENSAIO_IA=anthropic` e a `ANTHROPIC_API_KEY` no ambiente (DEC-576); os lotes continuam falsos.
+- **O corte do texto fixo** (`corte.mjs`, DEC-576): os mesmos casos inventados, com o texto de antes e com o de agora, no modelo da conversa. Pelo
+  iPad, é a Action "Ensaio do texto da IA", com o segredo `ENSAIO_ANTHROPIC_API_KEY` deste repositório.
+- Com a OpenAI: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
   de verdade (os modelos de reserva da tabela de modelos); o resto continua falso. Os casos que conferem o texto exato
   da IA falsa podem falhar com os modelos reais: o que vale ali é a cerca, os canais e as travas.
 
@@ -54,7 +58,7 @@ máquina de teste, antes de uma primeira vez.
 - Os números do Postgres (bigint e numeric) voltam como número no ensaio; no n8n voltam como texto. Um nó que compara
   um id com `===` pode passar aqui e falhar lá.
 - O motor imita o n8n no que os workflows daqui usam: o `require` do nó de código só dá o `crypto`, e o `fetch` só sai
-  da máquina para a OpenAI, com `ENSAIO_IA=openai`. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
+  da máquina para a OpenAI ou a Anthropic, com o `ENSAIO_IA` de cada uma. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
   cada item. O Switch (as regras) manda cada item à primeira regra que bate, ou à saída extra.
 - O workflow chamado sem esperar (`waitForSubWorkflow: false`) roda inteiro antes de quem chamou seguir; no n8n, os dois
   correm juntos.

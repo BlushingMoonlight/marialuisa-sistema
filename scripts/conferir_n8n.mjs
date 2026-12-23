@@ -235,10 +235,8 @@ const sqlReservados = new Set([134, 135, 136, 137, 138, 139, 141, 142, 143, 144,
   290,
   // 22/12/2026: o sql/299 é de um PR aberto no mesmo dia, enquanto ele não entra.
   299,
-  // 23/12/2026: o sql/313 a 316 são de PRs abertos no mesmo dia, enquanto eles não entram.
-  313, 314, 315, 316,
-  // 23/12/2026: o sql/318 a 325 são de PRs abertos no mesmo dia, enquanto eles não entram.
-  318, 319, 320, 321, 322, 323, 324, 325]);
+  // 23/12/2026: o sql/313 a 331 são do mesmo dia, juntados em dois lotes; o 322 a 325 são de PRs que ainda não entraram.
+  313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }
