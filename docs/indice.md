@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (541)
+## Decisões (542)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-577 | O negócio pode publicar os textos aprovados e os fatos dele junto do conhecimento; ela guarda e ainda não usa | sql/321 |
 | DEC-575 | Um pedido de reunião é um aviso só, os avisos ao Jean ficam curtos e sem termo técnico, e o estado das funções mora numa fonte só | sql/320; trava 32, 111; workflow 21, 30 |
 | DEC-574 | A situação antes da iniciativa vale para a clínica inteira, e não só para o número | sql/319; trava 162 |
 | DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
