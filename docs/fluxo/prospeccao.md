@@ -257,6 +257,8 @@ flowchart TD
 
 - Mensagens do Jean: 1, o "pode" (ou "aprova o lote N", aqui ou no Projeto); nenhuma, e nada sai.
 - O retorno velho não sai: com o "pode", o 61 escreve outro, com a conversa de hoje.
+- **Sem pausa** (a campanha de vários dias, o número fora do ar, o "parar tudo"), a abertura e a rodada escritas noutro dia têm a data
+  acertada na hora de sair, sem outro "pode"; a que não dá para acertar fica retida com as do mesmo lote, num aviso só (DEC-563).
 
 ## 6. A conversa (no n8n)
 
