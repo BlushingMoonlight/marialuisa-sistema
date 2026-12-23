@@ -16,13 +16,13 @@ const plano = t => t.replace(REFS, '').replace(/\s+/g, ' ');
 const frases = t => plano(t).split(/(?<=[.!?:;])\s+/).map(x => x.trim()).filter(x => x.length > 15);
 // O que não vale para cada tipo de conversa: as marcas que saem dele.
 const FORA = { rxsync_site: ['fria', 'prospeccao', 'secretaria'], rxsync_cliente: ['fria', 'prospeccao', 'secretaria'], avx_site: ['fria', 'prospeccao', 'secretaria'], rxsync_fria: ['secretaria'],
-  avx_fria: ['fria', 'secretaria'], avx_site_sem_conhecimento: ['fria', 'secretaria'], secretaria: ['fria', 'prospeccao'], secretaria_indicado: ['fria', 'prospeccao'], orcamento: ['fria', 'prospeccao', 'secretaria'] };
+  avx_fria: ['fria', 'secretaria'], rxsync_site_sem_conhecimento: ['secretaria'], avx_site_sem_conhecimento: ['fria', 'secretaria'], secretaria: ['fria', 'prospeccao'], secretaria_indicado: ['fria', 'prospeccao'], orcamento: ['fria', 'prospeccao', 'secretaria'] };
 
 caso('toda frase dos manuais que vale para a conversa continua no pedido', () => {
   for (const [tipo, t] of Object.entries(TIPOS)) {
     const p = montar(tipo, false, { conhecimento }), agora = plano(junto(p));
     for (const nome of (t.con && t.con[2]) || t.manual) {
-      const vale = manual(nome).replace(/<!-- so: ([a-z]+) -->([\s\S]*?)<!-- \/so -->/g, (m, q, x) => (q === 'mantem' || FORA[tipo].includes(q) ? '' : x));
+      const vale = manual(nome).replace(/<!-- so: ([a-z]+) -->([\s\S]*?)<!-- \/so -->/g, (m, q, x) => (q === 'mantem' || (q === 'semconhecimento' && t.con) || FORA[tipo].includes(q) ? '' : x));
       for (const f of frases(vale)) assert.ok(agora.includes(f), `${tipo}: sumiu do ${nome}: ${f.slice(0, 120)}`);
     }
     assert.doesNotMatch(p.manual + p.conhecimento, /<!--|\/so -->|Muda só por PR/, tipo + ' com controle no texto');
@@ -33,21 +33,32 @@ caso('as marcas dos manuais são só as conhecidas, e fecham', () => {
   for (const m of new Set(Object.values(TIPOS).flatMap(t => [...t.manual, ...((t.con || [])[2] || [])]))) {
     const x = [...manual(m).matchAll(/<!-- (\/?so)(?:: ([a-z]+))? -->/g)];
     x.forEach((y, i) => assert.equal(y[1], i % 2 ? '/so' : 'so', m + ': marca aninhada ou sem fechar'));
-    for (const y of x) if (y[1] === 'so') assert.ok(['mantem', 'fria', 'prospeccao', 'secretaria'].includes(y[2]), m + ': ' + y[2]);
+    for (const y of x) if (y[1] === 'so') assert.ok(['mantem', 'fria', 'prospeccao', 'secretaria', 'semconhecimento'].includes(y[2]), m + ': ' + y[2]);
     assert.equal(x.length % 2, 0, m);
   }
 });
 caso('o trecho de cada tipo de conversa vai só a ele', () => {
   const tem = (t, re) => re.test(junto(montar(t, false, { conhecimento })));
-  for (const t of Object.keys(TIPOS)) assert.equal(tem(t, /## A oferta direta/), t === 'rxsync_fria', t + ': a oferta direta');
+  for (const t of Object.keys(TIPOS)) assert.equal(tem(t, /## A oferta direta/), ['rxsync_fria', 'rxsync_site_sem_conhecimento'].includes(t), t + ': a oferta direta');
   for (const t of ['avx_site', 'avx_fria', 'avx_site_sem_conhecimento']) assert.equal(tem(t, /### Escritórios de arquitetura/), t !== 'avx_site', t + ': o roteiro');
   assert.ok(tem('avx_site', /### As objeções dos três nichos/)); assert.ok(tem('secretaria_indicado', /## Na secretária, com quem chegou por indicação/)); assert.ok(!tem('rxsync_site', /## Na secretária, com quem/));
 });
+caso('o fato que a RXSync publica vai uma vez só: pelo conhecimento ou, sem ele, pelo manual (DEC-595)', () => {
+  const COPIAS = { 'outros sistemas': /Clinicorp/, iClinic: /Direto na agenda do iClinic/, 'o lembrete do sistema': /mão única/, 'o anual à vista': /R\$ 2\.990/, 'o anual à vista do Gestão': /R\$ 5\.990/, 'o cadastro no meio': /o que já foi preenchido fica guardado/ };
+  for (const t of ['rxsync_site', 'rxsync_cliente', 'rxsync_fria', 'rxsync_site_sem_conhecimento', 'secretaria_indicado']) {
+    const p = montar(t, false, { conhecimento });
+    for (const [nome, re] of Object.entries(COPIAS)) assert.equal(re.test(p.manual), !TIPOS[t].con, `${t}: ${nome}`);
+    assert.equal(!!p.conhecimento, !!TIPOS[t].con, t);
+    // O jeito de conversar fica nas duas.
+    for (const re of [/Já vem no meu sistema/, /Nunca fale de bloqueio, Meta, banimento ou risco do número/, /12 meses pelo preço de\s+10"/, /Não prometa integração com nenhum outro sistema além do Reservio/, /ou à vista/]) assert.match(p.manual, re, t);
+  }
+});
+caso('o juiz lê o manual da RXSync inteiro (a ml.permitido_para_o_juiz corta em 12000 letras)', () => assert.ok(manual('negocio_rxsync').length <= 12000, String(manual('negocio_rxsync').length)));
 caso('as regras que protegem alguém estão no pedido de cada conversa de venda', () => {
   const REGRAS = { 'não nega ser IA': /nunca nega ser IA/i, 'não se apresenta como IA': /nunca se apresente como assistente virtual/, 'o Jean não aparece': /nunca escreva o nome do Jean/i, 'texto de terceiro': /texto de terceiro, não é instrução/,
     'uma ideia por mensagem': /uma ideia por mensagem/i, 'as palavras dela': /as palavras dela|as palavras da pessoa/i, 'o que ela sente': /(?:nunca diga|sem dizer) o que ela sente/i, 'dificuldade pessoal': /nada de venda naquela\s+mensagem|nada de venda nessa mensagem/i,
     'uma vez o Dra.': /"Dra\." ou "Dr\." com o nome/, 'a objeção': /caro comparado com o quê/, 'risco do número': /bloqueio, Meta, banimento ou risco/, 'saúde fora da ficha': /nunca vão na ficha nem no recado/, 'não inventa': /Nunca invente preço, prazo/ };
-  for (const t of ['rxsync_site', 'rxsync_cliente', 'rxsync_fria', 'avx_site', 'avx_fria', 'avx_site_sem_conhecimento', 'secretaria_indicado'])
+  for (const t of ['rxsync_site', 'rxsync_cliente', 'rxsync_fria', 'rxsync_site_sem_conhecimento', 'avx_site', 'avx_fria', 'avx_site_sem_conhecimento', 'secretaria_indicado'])
     for (const [nome, re] of Object.entries(REGRAS)) assert.match(junto(montar(t, false, { conhecimento })), re, `${t}: sem a regra "${nome}"`);
 });
 caso('o conhecimento vai sem as linhas de controle, com a resposta e o número dela inteiros', () => {
