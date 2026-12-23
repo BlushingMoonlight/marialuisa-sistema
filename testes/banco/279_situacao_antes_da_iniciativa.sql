@@ -2,6 +2,9 @@
 -- A vez da retomada, o check-in e o retorno esperam a pergunta; o caso que a situação desmente para; o texto que afirma o
 -- que a RXSync não confirma não sai; desconhecida ou velha, nenhuma afirmação sai; a resposta e o recado não mudam.
 BEGIN;
+-- A prova do dia já deu certo (o 309 a testa): aqui, só as perguntas de verdade.
+INSERT INTO ml.estado_workflows (workflow, chave, valor) VALUES (97, 'prova_do_estado', jsonb_build_object('estado', 'boa', 'em', now() + interval '1 day')::text)
+ON CONFLICT (workflow, chave) DO UPDATE SET valor = EXCLUDED.valor;
 DO $t$
 DECLARE
   mp bigint; k bigint; k2 bigint; ka bigint; r bigint; m bigint; l bigint; v jsonb; x record; q text; pe bigint; rel bigint; todo jsonb := '{"dias":[1,2,3,4,5,6,7]}';

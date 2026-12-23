@@ -1789,6 +1789,21 @@ flowchart TD
   o nome da clínica.
 - **O erro não vira suposição:** sem a resposta certa, o caso segue como o aviso disse, como antes desta porta. A cobrança, não: desde a
   DEC-555, ela só sai com a RXSync confirmando o atraso (seção 3.7).
+- **A prova do caminho, uma vez por dia (DEC-562):** com o `rxsync.estado` ligado, o 97 faz a mesma pergunta com um código que não é de
+  ninguém (`prova-do-caminho`) e espera o 404 `desconhecido`. A primeira sai logo depois da publicação; as outras, a partir das 9h. O passageiro tenta
+  por 15 minutos. Outra resposta abre a falha do 97 uma vez, e a prova sai de novo em 6 horas; a que dá certo fecha essa falha. Não vira
+  evento, contato, mensagem nem chamada de IA.
+
+```mermaid
+flowchart TD
+  D[a hora da prova, com o rxsync.estado ligado] --> Q[a pergunta com o código de ninguém]
+  Q --> R{a resposta}
+  R -- 404 desconhecido --> B[certo: a falha que as provas abriram fecha; a próxima é amanhã, a partir das 9h]
+  R -- sem resposta, 429 ou 5xx --> T[tenta no minuto seguinte]
+  T -- 15 minutos --> F
+  R -- 401, 503 ou outra --> F[o 97 para com erro uma vez; de novo em 6 horas]
+```
+
 - **Construído e desligado** (trava 87, DEC-440): o `rxsync.estado` nasceu não construído (`sql/203`) e passou a
   construído no `sql/204`, ainda desligado, com a credencial de leitura no 97 e o 97 ligado no n8n. Desligado, o 97 roda
   de minuto em minuto e não faz nada: a lista do que perguntar vem vazia, nada é segurado nem perguntado. Cada pergunta
