@@ -36,7 +36,7 @@ Testes: `testes/banco/342` e `testes/n8n/crm_rxsync.mjs`. **Muda em parte a DEC-
   recebido o preço antes é contado uma vez. Só códigos e datas: nunca o texto nem a nota.
 - **O fim dos retornos é dela** (o Jean, às 18h18: "eu não tenho que cuidar de nada, é tudo a Maria que cuida"): na venda da RXSync, quem parou de
   responder vira perdido, "sem resposta", do lead em diante também, sem aviso a ele, com a etapa de antes guardada; se escrever, volta a ela. Ficam na
-  etapa, sem aviso: a reunião, o preço combinado que ainda vale e a conversa que espera o Jean. O texto aprovado que ainda vai sair segura o fim. O que
+  etapa, sem aviso: quem começou o teste, quem é cliente, quem o Jean pegou para si, a reunião, o preço combinado que ainda vale e a conversa que espera o Jean. O texto aprovado que ainda vai sair segura o fim. O que
   já estava nesse fim reabre para ela decidir em 05/01/2027. **Muda em parte a DEC-182 e a DEC-187.** Na AVX, nada muda: a venda é a reunião com o Jean.
 - **O contrato de antes continua:** o que é novo só vai depois que um retrato da RXSync traz o `quadro` ou a `coluna`. O campo que ela recusar deixa de
   ir por um dia, e o fato vai sem ele. Não há chave para o Jean ligar.

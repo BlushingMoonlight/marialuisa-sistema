@@ -694,7 +694,8 @@ flowchart TD
 | o nome ou a clínica descobertos depois | o `crm.contato` de novo (já valia) |
 
 - **O fim dos retornos é dela** (DEC-602): sem resposta, a relação vira perdido, com a etapa de antes guardada, e a pessoa vai para Perdidos na Central, "Não
-  respondeu". Se a pessoa escrever, volta à etapa em que estava. Não fecham assim, e ficam na etapa, sem aviso: a reunião (marcada, feita ou a
+  respondeu". Se a pessoa escrever, volta à etapa em que estava. Não fecham assim, em nenhuma etapa, e ficam nela, sem aviso: quem
+  começou o teste, quem é cliente e quem o Jean pegou para si; e, do lead em diante, a reunião (marcada, feita ou a
   negociação depois dela), o preço combinado que ainda vale e a conversa que espera o Jean. Com um texto aprovado por sair, o fim espera por ele.
 - **O campo recusado** deixa de ir por um dia, e o fato vai sem ele; o fato todo novo é dispensado. Não vira erro nem aviso.
 - **Na hora de mandar** (o 22), a iniciativa dela é conferida de novo com o último retrato: perdido, "não chamar", o Jean cuida, e a mensagem de venda
