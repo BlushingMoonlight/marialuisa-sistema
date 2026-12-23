@@ -145,8 +145,8 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     537, 540, 541, 543,
     // 22/12/2026: a DEC-552 é de um PR aberto no mesmo dia, enquanto ele não entra.
     552,
-    // 23/12/2026: a DEC-567 a 570 são de PRs abertos no mesmo dia, enquanto eles não entram.
-    567, 568, 569, 570]);
+    // 23/12/2026: a DEC-567 a 577 são do mesmo lote, juntadas num PR só; cada uma sai desta conta quando está no arquivo.
+    567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
