@@ -1,12 +1,12 @@
 -- 306_alarmes_com_envio_confirmado.sql — Os outros alarmes, as mensagens que não saíram e as perguntas antigas também só contam como
 -- avisados depois de o envio ser confirmado, pela mesma fila das falhas (DEC-559; trava 167).
--- Quem usa: o 30 (ml.rota_com_fila), o 01 (ml.falhas_da_rodada e ml.vigiar_e_por_na_fila) e o 22 (ml.envios_na_fila).
+-- Quem usa: o 30 (ml.rota_com_fila), o 01 (ml.avisos_da_rodada e ml.vigiar_e_por_na_fila) e o 22 (ml.envios_na_fila).
 -- Pode rodar de novo: sim.
 -- Apaga dado: não. Muda dado de produção: não. O alarme já aberto e o que já foi avisado não entram na fila.
 -- O que é: a ml.falhas_a_avisar (sql/289 e sql/297) recebe também os alarmes da ml.alarme_do_aviso e o aviso das perguntas antigas
 --   (perguntas_ao_jean, DEC-557). O 30 põe na fila em vez de mandar, e o 01 os entrega em até 20 segundos, com a confirmação, as
 --   novas tentativas e o e-mail sem repetição do sql/297. O número e a IA parada passam na frente; os comuns saem um por minuto.
--- Funções recriadas a partir da última versão: rota_do_aviso, falhas_da_rodada e vigiar_e_por_na_fila (297).
+-- Funções recriadas a partir da última versão: rota_do_aviso e vigiar_e_por_na_fila (297). Sai a ml.falhas_da_rodada (297), que vira a ml.avisos_da_rodada.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -41,7 +41,7 @@ DECLARE a jsonb := ml.alarme_do_aviso(p_evento, p_detalhe); v_canal text := ml.c
   v_lote uuid; v_so_email boolean; v_guardada boolean; v_dois boolean := true;
   c_registro CONSTANT jsonb := '{"canal": "email", "nos_dois": false, "so_registro": true}';
 BEGIN
-  -- O aviso já junto (ml.falhas_da_rodada) e o da falha com o banco fora, que o 01 manda direto: saem agora, sem esperar outra.
+  -- O aviso já junto (ml.avisos_da_rodada) e o da falha com o banco fora, que o 01 manda direto: saem agora, sem esperar outra.
   -- Desde a DEC-559, também o de qualquer evento que já veio da fila, com o lote.
   IF ml.lote_do_aviso(p_detalhe) IS NOT NULL OR (p_evento IN ('falha', 'falha_continua', 'falha_voltou') AND p_detalhe LIKE 'juntas [%') OR (p_evento = 'falha' AND p_detalhe LIKE '% e o banco não respondeu)%') THEN
     v_lote := ml.lote_do_aviso(p_detalhe);
@@ -99,7 +99,7 @@ BEGIN
     -- A volta do que o Jean nunca soube não vira aviso; o número e a IA avisam sempre (só mudam de verdade).
     IF n = 0 AND p_evento NOT IN ('numero_voltou', 'ia_destravou', 'ia_voltou') THEN RETURN c_registro; END IF;
   END IF;
-  -- A falha, a que continua e a volta esperam na fila e saem pelo 01 (ml.falhas_da_rodada, DEC-540 e DEC-550).
+  -- A falha, a que continua e a volta esperam na fila e saem pelo 01 (ml.avisos_da_rodada, DEC-540 e DEC-550).
   IF p_evento IN ('falha', 'falha_continua', 'falha_voltou') THEN
     INSERT INTO ml.falhas_a_avisar (evento, detalhe, fechou) VALUES (p_evento, left(COALESCE(p_detalhe, ''), 300), ml.como_fechou(p_evento, p_detalhe));
     DELETE FROM ml.falhas_a_avisar WHERE COALESCE(dito_em, sem_aviso_em) < now() - interval '30 days';
@@ -137,8 +137,9 @@ $fn$;
 COMMENT ON FUNCTION ml.rota_com_fila(text, text, bigint) IS 'Workflow 30: a ml.rota_do_aviso, com os alarmes e as perguntas antigas na fila do aviso, em vez de mandados na hora sem confirmação (DEC-559, trava 167).';
 REVOKE ALL ON FUNCTION ml.rota_com_fila(text, text, bigint) FROM PUBLIC;
 
+-- No lugar da ml.falhas_da_rodada (297), com a missão no resultado.
 DROP FUNCTION IF EXISTS ml.falhas_da_rodada(timestamptz);
-CREATE OR REPLACE FUNCTION ml.falhas_da_rodada(p_agora timestamptz DEFAULT now())
+CREATE OR REPLACE FUNCTION ml.avisos_da_rodada(p_agora timestamptz DEFAULT now())
 RETURNS TABLE (evento text, detalhe text, missao_id bigint)
 LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
@@ -148,7 +149,7 @@ DECLARE v_lote uuid; v_evento text; v uuid; v_id bigint; v_folga boolean;
   c_falhas CONSTANT text[] := ARRAY['falha', 'falha_continua', 'falha_voltou'];
 BEGIN
   -- Uma rodada do 01 por vez: a outra sai sem nada, e olha de novo em 20 segundos.
-  IF NOT pg_try_advisory_xact_lock(hashtext('ml.falhas_da_rodada')) THEN RETURN; END IF;
+  IF NOT pg_try_advisory_xact_lock(hashtext('ml.avisos_da_rodada')) THEN RETURN; END IF;
   -- O lote sem resposta há 10 minutos: a execução caiu no meio, e não se sabe onde. Volta só por e-mail.
   FOR v IN SELECT DISTINCT x.lote FROM ml.falhas_a_avisar x
            WHERE x.dito_em IS NULL AND x.sem_aviso_em IS NULL AND x.pego_em <= p_agora - interval '10 minutes' LOOP
@@ -210,8 +211,8 @@ BEGIN
   FROM por p;
 END
 $fn$;
-COMMENT ON FUNCTION ml.falhas_da_rodada(timestamptz) IS 'Workflow 01, de 20 em 20 segundos (DEC-540, DEC-550, DEC-559, trava 167): um aviso por vez, primeiro o número e a IA parada, depois os outros alarmes (um por minuto) e as falhas em sequência; não marca como dito (ml.falhas_avisadas). O sem resposta há 10 minutos volta só por e-mail.';
-REVOKE ALL ON FUNCTION ml.falhas_da_rodada(timestamptz) FROM PUBLIC;
+COMMENT ON FUNCTION ml.avisos_da_rodada(timestamptz) IS 'Workflow 01, de 20 em 20 segundos (DEC-540, DEC-550, DEC-559, trava 167): um aviso por vez, primeiro o número e a IA parada, depois os outros alarmes (um por minuto) e as falhas em sequência; não marca como dito (ml.falhas_avisadas). O sem resposta há 10 minutos volta só por e-mail.';
+REVOKE ALL ON FUNCTION ml.avisos_da_rodada(timestamptz) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.vigiar_e_por_na_fila()
 RETURNS TABLE (evento text, detalhe text)

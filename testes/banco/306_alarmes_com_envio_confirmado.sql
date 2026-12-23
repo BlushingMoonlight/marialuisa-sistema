@@ -1,7 +1,7 @@
 -- Dados inventados. Teste: os outros alarmes, as mensagens que não saíram e as perguntas antigas só contam como avisados com o envio
 -- confirmado, sem rajada e com o urgente na frente (DEC-559, trava 167); sql/306.
 BEGIN;
-CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text, OUT mi bigint) LANGUAGE sql AS $f$ SELECT evento, detalhe, missao_id FROM ml.falhas_da_rodada(now() + p_em) $f$;
+CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text, OUT mi bigint) LANGUAGE sql AS $f$ SELECT evento, detalhe, missao_id FROM ml.avisos_da_rodada(now() + p_em) $f$;
 CREATE FUNCTION pg_temp.limpa() RETURNS void LANGUAGE sql AS $f$ DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.alarmes_guardados; DELETE FROM ml.envios_a_avisar; DELETE FROM ml.comandos; UPDATE ml.estado_geral SET numero_no_ar = true WHERE id $f$;
 -- O mesmo SELECT do "Ver o canal" do 30: verdadeiro se o aviso sai agora.
 CREATE FUNCTION pg_temp.sai(p_ev text, p_det text, p_mi bigint DEFAULT NULL) RETURNS boolean LANGUAGE sql AS $f$

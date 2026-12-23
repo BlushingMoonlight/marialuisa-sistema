@@ -2,7 +2,7 @@
 -- (DEC-550, travas 125 e 167); sql/297. As duas rodadas ao mesmo tempo ficam em testes/banco/297_duas_rodadas.sh.
 BEGIN;
 -- O que o 01 faz numa rodada: pega um aviso.
-CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text) LANGUAGE sql AS $f$ SELECT evento, detalhe FROM ml.falhas_da_rodada(now() + p_em) $f$;
+CREATE FUNCTION pg_temp.pega(p_em interval, OUT ev text, OUT det text) LANGUAGE sql AS $f$ SELECT evento, detalhe FROM ml.avisos_da_rodada(now() + p_em) $f$;
 CREATE FUNCTION pg_temp.lote(p_det text) RETURNS ml.falhas_a_avisar LANGUAGE sql AS $f$ SELECT x FROM ml.falhas_a_avisar x WHERE x.lote = ml.lote_do_aviso(p_det) ORDER BY id LIMIT 1 $f$;
 CREATE FUNCTION pg_temp.limpa() RETURNS void LANGUAGE sql AS $f$ DELETE FROM ml.falhas; DELETE FROM ml.falhas_a_avisar; DELETE FROM ml.alarmes; DELETE FROM ml.registro_tecnico; DELETE FROM ml.alarmes_guardados; DELETE FROM ml.comandos $f$;
 DO $t$
