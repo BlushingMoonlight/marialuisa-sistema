@@ -6,7 +6,7 @@
 --   vendas continuam como estavam. Os limites por dia, a janela, a missão pausada e a prospecção pausada também: nada aqui os toca.
 -- Param: a resposta, o não, o "agora não", o perdido, o teste que começou, o cliente, a conversa segurada ou pausada e a escalada aberta.
 -- Funções recriadas a partir da última versão: retornos_maximos (201), agendar_retorno (315), retorno_vale e retorno_preso (331), contexto_do_retorno (052),
---   parar_pela_situacao (333).
+--   parar_pela_situacao (333), espera_o_dia (270).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -44,17 +44,37 @@ $fn$;
 COMMENT ON FUNCTION ml.dia_de_retorno(timestamptz) IS 'O mesmo horário, no próximo dia útil que não é feriado nem um dos dias parados (DEC-603): nunca antes.';
 REVOKE ALL ON FUNCTION ml.dia_de_retorno(timestamptz) FROM PUBLIC;
 
--- O teste começou ou já é cliente, pelo retrato do CRM: a venda acabou.
-CREATE OR REPLACE FUNCTION ml.ja_passou_da_venda(p_relacao bigint)
+CREATE OR REPLACE FUNCTION ml.hoje_tem_retorno()
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT ml.dia_de_retorno(now()) = now() $fn$;
+COMMENT ON FUNCTION ml.hoje_tem_retorno() IS 'Se hoje é dia útil, sem feriado nem dia parado: o dia em que o retorno da venda da RXSync pode sair (DEC-603).';
+REVOKE ALL ON FUNCTION ml.hoje_tem_retorno() FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.espera_o_dia(p_mensagem bigint)
 RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT EXISTS (SELECT 1 FROM ml.relacoes r JOIN ml.contatos k ON k.pessoa_id = r.pessoa_id AND k.marca = 'rxsync' JOIN ml.crm_pessoas p ON p.numero_hmac = k.numero_hmac
-    WHERE r.id = p_relacao AND r.tipo = 'venda_rxsync' AND ml.crm_ligado(p.quem) AND (p.relacao = 'cliente' OR p.teste_fim IS NOT NULL));
+  -- O retorno da venda da RXSync que ficou na fila espera também o fim de semana e o feriado passarem (DEC-603), menos o que a pessoa ou o Jean marcou
+  -- ou soltou e a parte que continua uma mensagem que já saiu.
+  SELECT EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.contatos k ON k.id = m.contato_id JOIN ml.relacoes r ON r.pessoa_id = k.pessoa_id AND r.tipo = 'venda_rxsync'
+      WHERE m.id = p_mensagem AND m.direcao = 'saida' AND m.retorno AND k.marca = 'rxsync' AND NOT ml.hoje_tem_retorno() AND NOT m.liberada_pelo_jean
+        AND NOT ml.data_do_retorno_escolhida(r.id) AND NOT ml.continua_parte(m.id))
+    OR ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date) AND COALESCE((
+    SELECT m.direcao = 'saida'
+       -- O recado do Jean, o agradecimento e a resposta a quem escreveu saem; a iniciativa marcada e o retorno, nunca.
+       AND (m.iniciativa IS NOT NULL OR m.retorno OR NOT ml.sai_na_hora(m.id))
+       -- A parte que continua uma mensagem que já saiu não fica pela metade.
+       AND NOT ml.continua_parte(m.id)
+       -- A primeira mensagem a quem acabou de pedir o contato pelo formulário do site é a resposta a um pedido.
+       AND NOT (COALESCE(m.iniciativa, '') = 'retomada' AND EXISTS (
+             SELECT 1 FROM ml.retomadas r WHERE r.contato_id = m.contato_id AND r.gatilho = 'formulario.enviado' AND r.passo = 1
+               AND r.ultima_vez_em > now() - interval '1 day'))
+    FROM ml.mensagens m WHERE m.id = p_mensagem), false);
 $fn$;
-COMMENT ON FUNCTION ml.ja_passou_da_venda(bigint) IS 'Se o CRM da RXSync diz que o teste começou ou que a pessoa é cliente (DEC-603): os retornos da venda param.';
-REVOKE ALL ON FUNCTION ml.ja_passou_da_venda(bigint) FROM PUBLIC;
+COMMENT ON FUNCTION ml.espera_o_dia(bigint) IS 'Se a mensagem espera o dia: a iniciativa dela em 24, 25 e 31/12 e 1º/01 (DEC-521, trava 154) e, na venda da RXSync, o retorno em fim de semana e feriado (DEC-603, trava 52).';
 
 CREATE OR REPLACE FUNCTION ml.retornos_maximos(p_relacao bigint)
 RETURNS integer
@@ -71,7 +91,9 @@ AS $fn$
               -- Depois do "não é comigo", o pedido de encaminhamento foi o único (DEC-364): quem indicou alguém não recebe retorno.
               WHEN EXISTS (SELECT 1 FROM ml.indicacoes i WHERE i.de_contato = r.contato_id) THEN 0
               -- A venda da RXSync, com quem já respondeu: até 3 (DEC-603); com o briefing sem retorno, nenhum.
-              WHEN COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = ml.missao_dos_retornos(r.id)), 1) > 0 AND ml.tem_tres_retornos(r.id) THEN 3
+              WHEN COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = ml.missao_dos_retornos(r.id)), 1) > 0 AND ml.tem_tres_retornos(r.id) THEN
+                -- O que pode ter saído (o envio incerto) depois da última resposta gasta uma vez: nunca mais de 3.
+                3 - LEAST(2, (SELECT count(*) FROM ml.mensagens f WHERE f.contato_id = r.contato_id AND f.retorno AND f.parte_de IS NULL AND f.estado = 'retida' AND f.motivo = 'envio_incerto' AND f.criada_em > r.ultima_resposta_em))::integer
               -- Sem resposta, um retorno só (DEC-364), mesmo com o briefing pedindo 2.
               ELSE LEAST(COALESCE((SELECT mi.retornos FROM ml.missoes mi WHERE mi.id = ml.missao_dos_retornos(r.id)), 1), 1) END
   FROM ml.relacoes r WHERE r.id = p_relacao;
@@ -140,12 +162,16 @@ AS $fn$
       JOIN ml.contatos k ON k.id = r.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id, ml.estado_geral g
     WHERE g.id AND r.id = p_relacao AND r.aberta AND r.retorno_em <= now() AND NOT r.retornos_parados
       AND r.retornos_feitos < ml.retornos_maximos(r.id)
-      -- Na venda da RXSync (DEC-603): nunca em feriado, com uma escalada aberta, com a conversa segurada nem com quem já passou da venda.
-      AND (r.tipo <> 'venda_rxsync' OR (NOT ml.feriado_nacional((now() AT TIME ZONE 'America/Sao_Paulo')::date) AND k.segurada_em IS NULL AND k.pausado_em IS NULL
+      -- Na venda da RXSync (DEC-603): só em dia útil, sem feriado, e só enquanto é venda, menos na data que a pessoa ou o Jean escolheu.
+      AND (r.tipo <> 'venda_rxsync' OR ((ml.data_do_retorno_escolhida(r.id) OR (ml.hoje_tem_retorno() AND NOT ml.ja_passou_da_venda(r.id)))
+        -- Nunca com a conversa segurada, uma escalada aberta ou uma reunião por vir.
+        AND k.segurada_em IS NULL AND k.pausado_em IS NULL AND (r.reuniao_em IS NULL OR r.reuniao_em <= now())
         AND NOT EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = k.id AND e.estado = 'esperando')
         -- Nunca junto de um texto aprovado que ainda vai sair (DEC-533).
         AND NOT EXISTS (SELECT 1 FROM ml.retomadas q WHERE q.contato_id = k.id AND q.gatilho = 'texto.retorno' AND q.estado IN ('esperando', 'ativa'))
-        AND (ml.data_do_retorno_escolhida(r.id) OR NOT ml.ja_passou_da_venda(r.id))))
+        -- O retorno que pode ter saído (o envio incerto) vale como saído por 6 dias: nunca dois seguidos.
+        AND NOT EXISTS (SELECT 1 FROM ml.mensagens f WHERE f.contato_id = k.id AND f.retorno AND f.estado = 'retida' AND f.motivo = 'envio_incerto'
+                          AND COALESCE(f.enviando_em, f.criada_em) > now() - interval '6 days')))
       AND NOT g.parado AND NOT g.retornos_pausados AND g.numero_no_ar
       AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)   -- DEC-521, trava 154
       AND k.estado NOT IN ('saiu', 'precisa_do_jean', 'quer_fechar') AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.pessoa_id = r.pessoa_id AND mi.estado <> 'pausada' AND mi.pausada_pela IS NULL
@@ -216,7 +242,7 @@ BEGIN
     'reserva', g.ia_reserva, 'parada', g.ia_parada, 'papel', 'prospeccao', 'negocio', v_neg,
     'depois_da_missao', false, 'ja_respondeu_depois', false, 'missao_encerrada', mi.estado = 'encerrada',
     'retorno', jsonb_build_object('numero', r.retornos_feitos + 1, 'ultimo', r.retornos_feitos + 1 >= CASE WHEN ml.tem_tres_retornos(r.id) THEN ml.retornos_maximos(r.id) ELSE v_prev END,
-      'de', CASE WHEN ml.tem_tres_retornos(r.id) THEN ml.retornos_maximos(r.id) END, 'etapa', r.etapa,
+      'de', CASE WHEN ml.tem_tres_retornos(r.id) THEN 3 END, 'etapa', r.etapa,
       'motivo', CASE WHEN r.etapa = 'proposta_enviada' AND r.retornos_feitos = 0 THEN 'proposta'
                      WHEN r.etapa = 'agora_nao' AND r.retornos_feitos = 0 THEN 'agora_nao' ELSE 'sumiu' END),
     'manual', v_manual,
