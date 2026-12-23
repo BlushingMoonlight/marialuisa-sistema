@@ -23,7 +23,10 @@ travas 30 e 159; o fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), "A volta
   "segunda, dia 18/01" numa sexta. Só a data muda: nenhuma palavra nova é escrita, e a IA não entra.
 - **O que não dá para acertar fica preso,** mesmo com o "pode", e o aviso diz quantos são: o dia com a hora marcada, o mês por extenso, as
   festas, duas datas, a data que não bate com o dia da semana. O Jean manda um texto novo.
-- **O ritmo:** uma a cada 10 minutos e até 15 por dia, somando todas as missões, e ainda a janela, o ritmo da missão e a cota da empresa.
+- **O ritmo:** uma a cada 10 minutos e até 15 por dia, somando todas as missões, e ainda a janela, o ritmo da missão e a cota da empresa. Só
+  uma por vez espera a saída: a que a cota ou a janela segura por 10 minutos volta ao fim da fila, e nada sai junto quando elas abrem.
+- **As novas não param:** as velhas que esperam o "pode" não contam na fila, e a frente abre o lote do dia inteiro. A volta de verdade da cerca,
+  com a cota por horário, está no `testes/banco/307_volta_da_cerca.sql`.
 - **O retorno:** com o "pode", o velho sai da fila, e o 61 escreve outro, com a conversa de hoje, no ritmo dele. Na pausa, ele não cai mais sozinho.
 - **As perguntas:** a que a pausa pegou no meio antes da DEC-551 (ficou sem resposta e sem marca) e a que já esperava o Jean há mais de 24 horas
   entram no aviso das perguntas da DEC-557, uma vez.

@@ -12,7 +12,7 @@
 --      acertada na hora de sair (ml.texto_na_data); a que não dá para acertar fica retida. O retorno é escrito de novo pelo 61.
 --   4. A pergunta que a pausa pegou no meio antes da DEC-551 e a que já esperava o Jean entram no aviso das perguntas (DEC-557).
 -- Funções recriadas a partir da última versão: aprovar_lote (043), retornos_a_fazer (279), soltar_conversas (298) e guardar_para_o_jean,
---   perguntas_para_avisar e velhas_na_retomada (304).
+--   perguntas_para_avisar e velhas_na_retomada (304) e lote_do_dia (194).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -213,13 +213,14 @@ AS $fn$
 DECLARE m record; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtext('ml.soltar_texto_velho'));
-  -- A liberada que não saiu ontem volta a esperar a vez, para a data ser acertada de novo.
-  UPDATE ml.mensagens x SET sai_depois_de = 'infinity' FROM ml.lotes l
+  -- A que teve a vez e não saiu em 10 minutos (a cota, o ritmo, a janela) volta ao fim da fila, e a data dela é acertada de novo na vez seguinte:
+  -- só uma por vez espera a saída, e nunca saem várias juntas quando a cota ou a janela abre.
+  UPDATE ml.mensagens x SET sai_depois_de = 'infinity', tentou_em = now() FROM ml.lotes l
   WHERE l.id = x.lote_id AND l.velho_em IS NOT NULL AND l.liberado AND x.estado = 'na_fila' AND x.parte_de IS NULL
-    AND x.sai_depois_de < 'infinity' AND (x.sai_depois_de AT TIME ZONE 'America/Sao_Paulo')::date < v_hoje AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes');
+    AND x.sai_depois_de <= now() - interval '10 minutes' AND (x.enviando_em IS NULL OR x.enviando_em < now() - interval '5 minutes');
   IF ml.dia_sem_iniciativa(v_hoje) OR EXISTS (SELECT 1 FROM ml.estado_geral g WHERE g.id AND (g.parado OR NOT g.numero_no_ar)) THEN RETURN NULL; END IF;
   -- Uma a cada 10 minutos e até 15 por dia, somando todas as missões.
-  IF (SELECT count(*) FILTER (WHERE (x.sai_depois_de AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje) >= 15 OR COALESCE(max(x.sai_depois_de) > now() - interval '10 minutes', false) FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id
+  IF (SELECT count(*) FILTER (WHERE (x.sai_depois_de AT TIME ZONE 'America/Sao_Paulo')::date = v_hoje) >= 15 OR COALESCE(max(GREATEST(x.sai_depois_de, x.enviada_em)) > now() - interval '10 minutes', false) FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id
       WHERE l.velho_em IS NOT NULL AND l.liberado AND x.parte_de IS NULL AND x.estado IN ('na_fila', 'enviada') AND x.sai_depois_de < 'infinity' AND x.sai_depois_de > now() - interval '2 days') THEN RETURN NULL; END IF;
   FOR m IN SELECT x.id, x.contato_id, COALESCE(x.texto_do_dia, (x.criada_em AT TIME ZONE 'America/Sao_Paulo')::date) AS escrito
            FROM ml.mensagens x JOIN ml.lotes l ON l.id = x.lote_id JOIN ml.contatos k ON k.id = x.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
@@ -227,10 +228,7 @@ BEGIN
              AND mi.estado = 'em_andamento' AND NOT (mi.da_empresa AND mi.pausada_pela IS NOT NULL) AND k.segurada_em IS NULL AND k.pausado_em IS NULL
              AND ml.dentro_da_janela(mi.janela, now()) AND ml.dentro_da_janela(k.horario_atendimento, now())
              AND NOT (mi.papel = 'prospeccao' AND mi.negocio = 'avx' AND NOT ml.touch_point_ligado('avx.prospeccao'))
-             -- Uma de cada missão por vez: a que ainda espera o ritmo dela não prende as outras.
-             AND NOT EXISTS (SELECT 1 FROM ml.mensagens y JOIN ml.lotes ly ON ly.id = y.lote_id WHERE ly.missao_id = l.missao_id AND ly.velho_em IS NOT NULL AND ly.liberado
-                               AND y.estado = 'na_fila' AND y.parte_de IS NULL AND y.sai_depois_de < 'infinity')
-           ORDER BY x.id FOR UPDATE OF x SKIP LOCKED LOOP
+           ORDER BY x.tentou_em NULLS FIRST, x.id FOR UPDATE OF x SKIP LOCKED LOOP
     -- A conversa andou: a pessoa escreveu, ou outra mensagem saiu, depois do texto velho.
     IF EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = m.contato_id AND y.id > m.id AND y.parte_de IS DISTINCT FROM m.id AND (y.direcao = 'entrada' OR y.estado IN ('na_fila', 'enviada'))) THEN
       UPDATE ml.mensagens SET estado = 'descartada', motivo = 'ja_em_conversa' WHERE (id = m.id OR parte_de = m.id) AND estado = 'na_fila';
@@ -529,5 +527,134 @@ BEGIN
      AND NOT ml.dia_sem_iniciativa((now() AT TIME ZONE 'America/Sao_Paulo')::date)
    ORDER BY ml.ordem_da_etapa(c.etapa) DESC, c.ultima_resposta_em DESC NULLS LAST, c.id
    LIMIT v_resta);
+END
+$fn$;
+
+-- ---------- 11. As frentes seguem abrindo o lote do dia com as velhas à espera ----------
+CREATE OR REPLACE FUNCTION ml.lote_do_dia(p_frente bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  c      ml.cerca;
+  f      ml.frentes;
+  t      ml.trabalho_dia;
+  pf     jsonb;
+  v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+  v_ab   jsonb;
+  v_txt  text;
+  v_ids  bigint[];
+  v_cont jsonb;
+  v_brf  jsonb;
+  r      jsonb;
+  v_mis  bigint;
+  v_cota integer;
+  v_rot  jsonb;
+BEGIN
+  SELECT * INTO c FROM ml.cerca WHERE id;
+  SELECT * INTO f FROM ml.frentes WHERE id = p_frente;
+  SELECT * INTO t FROM ml.trabalho_dia WHERE dia = v_hoje AND frente_id = p_frente FOR UPDATE;
+  pf := ml.plano_da_frente(p_frente);
+  v_cota := COALESCE((pf->>'contatos_dia')::integer, 0);
+  -- Conferido de novo aqui, na mesma transação do lote: nada sai fora da cerca (trava 60).
+  IF NOT FOUND OR t.lote_em IS NOT NULL OR NOT ml.frente_abre_lote(p_frente) OR v_cota = 0
+     OR NOT ml.dentro_da_janela(c.janela, now()) THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'fora_da_cerca');
+  END IF;
+  -- A verba da cerca de novo: entre a lista do dia e o lote, a pesquisa (o 70) gastou.
+  IF (ml.gasto_da_empresa()->>'hoje')::numeric >= c.teto_dia_reais OR (ml.gasto_da_empresa()->>'mes')::numeric >= c.verba_mes_reais THEN
+    RETURN jsonb_build_object('ok', false, 'motivo', 'verba_da_cerca');
+  END IF;
+  -- A cota de abordagens novas (DEC-418, trava 126): o lote não põe na fila mais do que ainda cabe hoje (15 menos as
+  -- que já saíram), contando as primeiras mensagens da empresa que já esperam na fila, de todas as frentes.
+  v_cota := LEAST(v_cota, ml.abordagens_livres_hoje()
+                  - (SELECT count(*) FROM ml.mensagens x JOIN ml.lotes lo ON lo.id = x.lote_id AND lo.tipo = 'primeiro'
+                     JOIN ml.missoes mi ON mi.id = lo.missao_id
+                     WHERE mi.da_empresa AND mi.estado <> 'encerrada' AND x.estado = 'na_fila' AND x.parte_de IS NULL
+                       -- as velhas que ainda esperam o "pode" do Jean não vão sair: não ocupam a vez das novas (DEC-560)
+                       AND NOT (lo.velho_em IS NOT NULL AND NOT lo.liberado))::integer);
+  IF v_cota <= 0 THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'cota_do_dia' WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'cota_do_dia');
+  END IF;
+  -- O teto de contatos por dia é da frente: a primeira mensagem que ainda espera na fila das missões dela sai da cota
+  -- de hoje. Conta a mensagem na fila, não o estado do contato: a retida pela Revisora ou descartada não enche a fila.
+  v_cota := v_cota - (SELECT count(DISTINCT x.contato_id) FROM ml.mensagens x JOIN ml.contatos k ON k.id = x.contato_id
+                      JOIN ml.missoes mi ON mi.id = k.missao_id
+                      WHERE mi.frente_id = p_frente AND mi.estado <> 'encerrada' AND x.direcao = 'saida'
+                        AND x.estado = 'na_fila' AND k.estado = 'a_contatar'
+                        AND NOT EXISTS (SELECT 1 FROM ml.lotes lv WHERE lv.id = x.lote_id AND lv.velho_em IS NOT NULL AND NOT lv.liberado));
+  IF v_cota <= 0 THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'fila_cheia' WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'fila_cheia');
+  END IF;
+  -- A abertura do nicho (DEC-418, trava 126): só a testada do nicho desta frente, nunca a de outro nicho nem a da cerca;
+  -- sem ela, o nicho não recebe abordagem.
+  v_rot := ml.abertura_do_nicho(f.nicho);
+  v_ab := CASE WHEN v_rot IS NULL THEN NULL
+               ELSE jsonb_build_array(v_rot->>'abertura_a')
+                    || CASE WHEN v_rot->>'abertura_b' IS NOT NULL THEN jsonb_build_array(v_rot->>'abertura_b') ELSE '[]'::jsonb END END;
+  IF jsonb_typeof(v_ab) IS DISTINCT FROM 'array' OR jsonb_array_length(v_ab) = 0 THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'sem_abertura' WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'sem_abertura');
+  END IF;
+  -- A abertura da vez: a A do roteiro, com a B para metade do lote, como na prospecção (DEC-105); a que a Analista
+  -- escolheu (DEC-280), se for uma das duas do nicho, vai para todo o lote depois.
+  v_txt := v_rot->>'abertura_a';
+  IF ml.abertura_vale(v_txt) IS NOT NULL THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = 'abertura_invalida' WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', 'abertura_invalida');
+  END IF;
+  -- Não incomodar (DEC-364): quem, desde a pesquisa, virou lead, terminou o cadastro ou conversou com ela nas últimas
+  -- 2 semanas no negócio fica de fora, marcado como usado para não voltar no lote de amanhã.
+  UPDATE ml.leads l SET usado_em = now()
+  WHERE l.negocio = f.negocio AND l.nicho = f.nicho AND l.cidade = f.cidade AND l.estado IN ('com_ficha', 'sem_ficha')
+    AND l.usado_em IS NULL AND ml.nao_incomodar(l.numero_hmac, f.negocio);
+  SELECT array_agg(l.id ORDER BY l.id),
+         jsonb_agg(jsonb_build_object('tipo', 'empresa', 'nome', l.nome, 'numero', l.numero, 'numero_hmac', l.numero_hmac,
+           'origem', 'pesquisa',
+           'origem_detalhe', 'Google Maps, busca de ' || to_char(l.buscado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
+                             || COALESCE(', teste de legítimo interesse ' || l.teste_versao, ''),
+           'base_legal', 'Legítimo interesse (art. 7º, IX, da LGPD)') ORDER BY l.id)
+    INTO v_ids, v_cont
+  FROM (SELECT * FROM ml.leads l WHERE l.negocio = f.negocio AND l.nicho = f.nicho AND l.cidade = f.cidade
+          AND l.estado IN ('com_ficha', 'sem_ficha') AND l.usado_em IS NULL
+        ORDER BY l.id LIMIT v_cota FOR UPDATE SKIP LOCKED) l;
+  IF v_ids IS NULL THEN RETURN jsonb_build_object('ok', false, 'motivo', 'sem_lead'); END IF;
+  -- O roteiro do nicho inteiro, igual ao que vale: a missão usa a versão testada, sem criar outra.
+  v_brf := jsonb_build_object('papel', 'prospeccao', 'negocio', f.negocio,
+    'roteiro', jsonb_strip_nulls(jsonb_build_object('nicho', v_rot->>'nicho', 'abertura_b', v_rot->>'abertura_b',
+                                                    'objecoes', v_rot->>'objecoes', 'quando_chamar', v_rot->>'quando_chamar')),
+    'objetivo', 'Frente ' || f.id || ' do bora trabalhar', 'publico', f.nicho || ' em ' || f.cidade,
+    'em_nome_de', CASE f.negocio WHEN 'rxsync' THEN 'RXSync' ELSE 'AVX' END, 'aprovar_antes', false,
+    'janela', c.janela, 'ritmo_prospeccao', jsonb_build_object('por_dia', v_cota), 'retornos', 1,
+    'pular_recusados', true, 'apelido', 'Empresa, frente ' || f.id || ', ' || to_char(v_hoje, 'DD/MM'));
+  r := ml.comando_criar_missao(v_brf, v_cont, v_txt);
+  -- O lead que foi para o lote não vai de novo, entrando ou ficando de fora pelas conferências dos contatos; numa recusa
+  -- do sistema (sem manual, briefing), ele fica livre para o lote de amanhã.
+  IF COALESCE((r->>'ok')::boolean, false) OR r->>'motivo' IN ('contato_recusado', 'sem_contatos') THEN
+    UPDATE ml.leads SET usado_em = now() WHERE id = ANY (v_ids);
+  END IF;
+  IF NOT COALESCE((r->>'ok')::boolean, false) THEN
+    UPDATE ml.trabalho_dia SET lote_em = now(), resultado = left(COALESCE(r->>'motivo', 'recusado'), 40)
+    WHERE dia = v_hoje AND frente_id = p_frente;
+    RETURN jsonb_build_object('ok', false, 'motivo', r->>'motivo', 'frente', p_frente);
+  END IF;
+  v_mis := (r->>'missao_id')::bigint;
+  UPDATE ml.missoes SET da_empresa = true, frente_id = p_frente WHERE id = v_mis;
+  -- A escolha da Analista, se é uma das aberturas deste nicho e o roteiro tem as duas: todo o lote com ela.
+  IF f.abertura_escolhida IS NOT NULL AND v_ab ? f.abertura_escolhida AND jsonb_array_length(v_ab) = 2 THEN
+    UPDATE ml.mensagens x SET texto = f.abertura_escolhida
+    FROM ml.lotes lo WHERE lo.id = x.lote_id AND lo.missao_id = v_mis AND lo.tipo = 'primeiro' AND x.parte_de IS NULL
+      AND x.estado = 'na_fila';
+    UPDATE ml.contatos k SET versao = CASE WHEN f.abertura_escolhida = v_rot->>'abertura_a' THEN 'a' ELSE 'b' END
+    WHERE k.missao_id = v_mis;
+  END IF;
+  UPDATE ml.leads l SET missao_id = v_mis
+  WHERE l.id = ANY (v_ids) AND EXISTS (SELECT 1 FROM ml.contatos k WHERE k.missao_id = v_mis AND k.numero_hmac = l.numero_hmac);
+  UPDATE ml.trabalho_dia SET lote_em = now(), missao_id = v_mis, contatos = COALESCE((r->>'na_fila')::integer, 0), resultado = 'ok'
+  WHERE dia = v_hoje AND frente_id = p_frente;
+  RETURN jsonb_build_object('ok', true, 'frente', p_frente, 'missao_id', v_mis, 'na_fila', COALESCE((r->>'na_fila')::integer, 0));
 END
 $fn$;
