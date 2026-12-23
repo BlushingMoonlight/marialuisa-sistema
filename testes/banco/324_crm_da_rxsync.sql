@@ -3,6 +3,8 @@
 -- grupo nunca entram; o nome e o telefone só no registro; a ordem e o mesmo corpo no reenvio; cada resposta do contrato; o "pare" e o "esquecer"
 -- apagam dos dois lados; o Jean de dono segura a iniciativa; a data dele muda o retorno; e nenhuma mensagem nasce daqui.
 BEGIN;
+-- Aqui só o que é contado ao vivo: a carga que ligar a chave pede (sql/337) tem o teste dela, o 337.
+ALTER TABLE ml.touch_points DISABLE TRIGGER crm_pela_chave;
 CREATE FUNCTION pg_temp.h(p text) RETURNS text LANGUAGE sql AS $$ SELECT encode(sha256(('crm324' || p)::bytea), 'hex') $$;
 CREATE FUNCTION pg_temp.contato(p text, p_origem text, p_ref text DEFAULT NULL, p_missao bigint DEFAULT NULL) RETURNS bigint LANGUAGE sql AS $$
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, ref_externa)

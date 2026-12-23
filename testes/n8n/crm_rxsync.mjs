@@ -76,4 +76,15 @@ caso('nenhum dos dois chama a IA, a Evolution nem o 30: a ação que venceu não
   for (const d of W) assert.ok(d.w.nodes.every(x => !/executeWorkflow|openAi|langchain/i.test(x.type)) && !/api\.anthropic|api\.openai|evolution/i.test(JSON.stringify(d.w)));
 });
 
+caso('o aviso do fim da carga (DEC-597): curto, só com as quantidades, e o que fazer com o que a RXSync recusou', () => {
+  const w30 = ler('30 - Avisos - Avisar o Jean');
+  const aviso = d => new Function('$', '$input', w30.nodes.find(x => x.name === 'Montar o aviso').parameters.jsCode)(() => mk([{ evento: 'carga_do_crm', missao_id: '', detalhe: 'juntas ' + JSON.stringify(['11111111-1111-4111-8111-111111111111:0', { d: JSON.stringify(d) }]) }]), mk([{}]))[0].json.texto;
+  assert.equal(aviso({ quem: 'veio', foram: 25, recusadas: 0, erros: 0 }), 'Terminei de mandar para a Central da RXSync quem veio até nós. Estão lá 25 pessoas. Nenhuma mensagem saiu para ninguém por causa disso.');
+  assert.equal(aviso({ quem: 'procurada', foram: 1, recusadas: 0, erros: 0 }), 'Terminei de mandar para a Central da RXSync quem eu procurei. Está lá 1 pessoa. Nenhuma mensagem saiu para ninguém por causa disso.');
+  assert.match(aviso({ quem: 'procurada', foram: 0, recusadas: 3, erros: 0 }), /Nenhuma pessoa entrou\. A RXSync recusou 3 pessoas, .* me diga desliga rxsync\.crm_procurados e, em seguida, liga rxsync\.crm_procurados/);
+  assert.match(aviso({ quem: 'veio', foram: 2, recusadas: 0, erros: 1 }), /Não deu certo com 1 pessoa\./);
+  assert.match(aviso({ quem: 'veio', parada: true }), /^Uma parte de quem veio até nós ainda não entrou na Central da RXSync/);
+  assert.doesNotMatch(aviso({ quem: 'veio', foram: 1, nome: 'Fulana Inventada', erros: 0 }), /Fulana/);
+});
+
 console.log(`O CRM da RXSync nos workflows: ${n} casos certos.`);

@@ -114,8 +114,8 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.whatsapp_caiu` | RXSync | a ajuda a quem ficou com o WhatsApp da clínica fora do ar (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
 | `rxsync.checkin` | RXSync | o check-in do 3º e do 30º dia (seção 3.7) | **ligada** desde 11/12 | DEC-266 |
 | `rxsync.indicacao` | RXSync | o lembrete do programa de indicação, na resposta ao check-in do 30º dia (seção 3.14) | **ligada** desde 22/12 | DEC-503, DEC-543 |
-| `rxsync.retencao` | RXSync | a pergunta a quem quer cancelar ou parou de usar | desligada | DEC-266, DEC-555 |
-| `rxsync.cobranca` | RXSync | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | precisa também do `rxsync.estado` (DEC-266, DEC-555) |
+| `rxsync.retencao` | RXSync | a pergunta a quem quer cancelar ou parou de usar | **ligada** desde 23/12 | DEC-266, DEC-555 |
+| `rxsync.cobranca` | RXSync | o lembrete da mensalidade em atraso, com o texto aprovado | **ligada** desde 23/12 | precisa também do `rxsync.estado` (DEC-266, DEC-555) |
 | `rxsync.lead` | RXSync | o que ela fez com cada lead do site, de volta à Central da RXSync (seção 3.21) | **ligada** desde 11/12 | DEC-396 |
 | `rxsync.crm` | RXSync | contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá ([`crm.md`](crm.md), seção 12) | desligada | precisa do servidor do CRM ligado na RXSync (DEC-580) |
 | `rxsync.crm_procurados` | RXSync | o mesmo com quem ela procurou ([`crm.md`](crm.md), seção 12) | desligada | só com o `rxsync.crm` ligado e a Política nova da RXSync no ar (DEC-580) |
@@ -218,6 +218,7 @@ total. O que chega à noite, no sábado ou no domingo sai no resumo do próximo 
 | Uma frente parou ou não voltou | `freio`, `frente_nao_voltou` | na hora |
 | A "Proteger" do Projeto | `protecao` | na hora (trava 116) |
 | O lembrete que o Jean pediu | `lembrete` | na hora marcada |
+| A carga do CRM da RXSync que terminou, ou que não consegue começar inteira (DEC-597) | `carga_do_crm` | na hora, uma vez por carga, só com as quantidades |
 | Fim dos retornos e retorno que não pôde sair | `fim_dos_retornos` | no resumo; o retorno que caiu 3 vezes pela situação na RXSync, na hora (DEC-533) |
 | Missão parada | `missao_parada` | no resumo |
 | Empresas sem a primeira mensagem ou para a próxima janela | `sem_receber`, `abertura_adiada` | no resumo |

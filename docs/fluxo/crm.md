@@ -642,7 +642,7 @@ Consultadas em 16/12/2026. Fato: o que cada página diz; opinião: o que fica pa
 - WhatsApp, "About changing phone numbers": <https://whatsapp.com/faq/en/general/28030001>
 - Nubank, "Golpe do novo número": <https://blog.nubank.com.br/golpe-do-novo-numero/>
 
-## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581)
+## 12. O CRM da RXSync é o da RXSync (DEC-580, DEC-581, DEC-597)
 
 Para os contatos da RXSync, a lista que vale é a da Central dela: quem é, em que etapa está, quem cuida e qual é a próxima ação. Ela conta tudo pela
 API e guarda só o último retrato. Para a AVX e para o que é do Jean, vale o CRM das seções de cima. Trava 171. Construído e **desligado**.
@@ -687,14 +687,31 @@ flowchart TD
 
 **Como ligar** (o detalhe; a lista é a saas-standards#88). Antes: o servidor do CRM no ar na RXSync, com a `crm_maria` ligada lá, por um PR dela.
 
-1. No WhatsApp: "liga rxsync.crm" e o "pode". *Confere:* na "Ler estado", ligado; a próxima conversa aparece em Leads. *Se não der certo:* em meia hora
-   chega o aviso dizendo o que falta. *Para voltar:* "desliga rxsync.crm".
-2. A carga de quem já existia, no terminal do banco: `SELECT ml.crm_carga_simular();` só conta. Depois, `SELECT ml.crm_carga_comecar('veio');`. O
-   andamento é o `SELECT ml.crm_andamento();`. *Confere:* o total de "registrada" igual ao da simulação.
-3. Só com a Política nova da RXSync no ar e a `crm_procurados` ligada lá, por um PR dela: "liga rxsync.crm_procurados", o "pode" e
-   `SELECT ml.crm_carga_comecar('procurada');`.
+1. No WhatsApp: "liga rxsync.crm"; ela responde "Ligo rxsync.crm (...). Pode?", e o Jean diz "pode". Ela responde "Liguei rxsync.crm.". Em até 1 minuto,
+   a carga de quem veio até nós começa sozinha (DEC-597). *Confere:* chega o aviso "Terminei de mandar para a Central da RXSync quem veio até nós", com
+   quantas pessoas. *Se não der certo:* em meia hora chega o aviso dizendo o que falta. *Para voltar:* "desliga rxsync.crm".
+2. Só com a Política nova da RXSync no ar e a `crm_procurados` ligada lá, por um PR dela: "liga rxsync.crm_procurados" e o "pode". A carga de quem ela
+   procurou começa do mesmo jeito, com o aviso dela no fim. Esta chave só vale com a primeira ligada.
 
-- **Mensagens do Jean:** 2 para cada chave, e as linhas da carga, uma vez; nenhuma depois.
+**A carga** (DEC-597), uma por chave:
+
+```mermaid
+flowchart TD
+  L["liga rxsync.crm (ou crm_procurados) e o pode"] --> P[a carga daquele grupo fica pedida]
+  P --> R{a próxima rodada do 63}
+  R --> E["põe na fila quem já trocou mensagem, menos quem fica de fora"]
+  E -- "uma pessoa deu erro" --> R
+  E --> M["manda até 20 por minuto, um por pessoa"]
+  M -- "a RXSync não respondeu, ou a chave foi desligada" --> M
+  M -- "tudo teve resposta" --> A[um aviso ao Jean, só com as quantidades]
+```
+
+- **Lê** as conversas (só a hora e quem falou), a relação e a origem; **grava** `ml.crm_cargas`, `ml.crm_pessoas` e `ml.crm_fila`. Nenhuma mensagem a contato
+  nasce daqui, e a prospecção continua como estiver.
+- **Religar** só leva o que faltou: quem deu erro, quem a RXSync recusou e o que aconteceu com a chave desligada. Sem nada faltando, não há aviso.
+- **Fica de fora,** além de quem já ficava: quem não fala com ela há mais de 5 meses, porque a RXSync apaga em 6.
+- **Se continuar falhando,** o Jean recebe um aviso depois da quinta tentativa, e ela continua tentando.
+- **Mensagens do Jean:** 2 para cada chave; nenhuma depois.
 
 ## Questões respondidas
 

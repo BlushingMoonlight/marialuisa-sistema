@@ -126,8 +126,8 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.whatsapp_caiu` | a ajuda a quem ficou com o WhatsApp da clínica fora do ar | **ligada** desde 11/12 | "desliga rxsync.whatsapp_caiu" |
 | `rxsync.checkin` | o check-in do 3º e do 30º dia | **ligada** desde 11/12 | "desliga rxsync.checkin" |
 | `rxsync.indicacao` | o lembrete do programa de indicação, na resposta ao check-in do 30º dia | **ligada** desde 22/12 | "desliga rxsync.indicacao" |
-| `rxsync.retencao` | a pergunta a quem quer cancelar ou parou de usar | desligada | "liga rxsync.retencao" |
-| `rxsync.cobranca` | o lembrete da mensalidade em atraso, com o texto aprovado | desligada | "liga rxsync.cobranca" |
+| `rxsync.retencao` | a pergunta a quem quer cancelar ou parou de usar | **ligada** desde 23/12 | "desliga rxsync.retencao" |
+| `rxsync.cobranca` | o lembrete da mensalidade em atraso, com o texto aprovado | **ligada** desde 23/12 | "desliga rxsync.cobranca" |
 | `rxsync.lead` | o que ela fez com cada lead do site, de volta à Central da RXSync | **ligada** desde 11/12 | "desliga rxsync.lead" |
 | `rxsync.crm` | contar à Central da RXSync cada pessoa que veio até nós e seguir o que o Jean marca lá | desligada | "liga rxsync.crm" |
 | `rxsync.crm_procurados` | o mesmo com quem ela procurou | desligada | "liga rxsync.crm_procurados" |
