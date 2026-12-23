@@ -213,9 +213,13 @@ BEGIN
   ASSERT r->0->'corpo'->'dados'->>'o_que' = 'passou_ao_jean' AND r->0->'corpo'->'dados'->'proxima'->>'dono' = 'jean' AND NOT r->0->'corpo'->'dados' ? 'tentativa', 'passou ao Jean: ' || r::text;
   PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 20, '{"dono": "jean", "acao_id": 80, "acao": "responder"}')));
   ASSERT NOT ml.crm_segura(k), 'o que ela passou segurou a conversa';
-  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 21, '{"dono": "jean", "acao_id": 80, "acao": "responder"}'));
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 21, '{"dono": "jean", "acao_id": 80, "acao": "responder", "etapa_codigo": "teste"}'));
+  ASSERT NOT ml.crm_segura(k), 'o que mudou por fora sem ele mexer na ação segurou';
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 22, '{"dono": "jean", "acao_id": 81, "acao": "responder"}'));
   ASSERT ml.crm_segura(k), 'o Jean pegou, e ela seguiu';
-  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 22, '{"etapa_codigo": "perdido", "motivo_codigo": "nao_quis"}'));
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 23)); PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 24, '{"dono": "jean"}'));
+  ASSERT ml.crm_segura(k), 'o "Eu cuido" sem ação não segurou';
+  PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 25, '{"etapa_codigo": "perdido", "motivo_codigo": "nao_quis"}'));
   ASSERT ml.crm_segura(k), 'escreveria a quem o Jean deu por perdido';
 
   -- 13. O "pare": o LEAD- vai à saída, e o retrato e a fila saem daqui.

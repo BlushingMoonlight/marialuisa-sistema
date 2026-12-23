@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS ml.crm_pessoas (
   proxima_em      timestamptz NOT NULL DEFAULT now(),
   ultimo_codigo   integer     CHECK (ultimo_codigo BETWEEN 0 AND 999),
   mudou_em        timestamptz NOT NULL DEFAULT now(),
-  lead            text        UNIQUE CHECK (lead ~ '^LEAD-[0-9]{1,12}$'),
+  lead            text        UNIQUE CHECK (lead ~ '^LEAD-[0-9]{6,18}$'),
   versao          bigint      CHECK (versao >= 0),
   relacao         text        CHECK (length(relacao) <= 40),
   etapa_codigo    text        CHECK (length(etapa_codigo) <= 40),
@@ -88,7 +88,7 @@ COMMENT ON COLUMN ml.crm_pessoas.teste_fim IS 'Retrato: o fim do teste.';
 COMMENT ON COLUMN ml.crm_pessoas.preco_combinado IS 'Retrato: o preço combinado que ela mesma contou.';
 COMMENT ON COLUMN ml.crm_pessoas.cliente_id IS 'Retrato: o código da clínica.';
 COMMENT ON COLUMN ml.crm_pessoas.desconhecido IS 'O retrato traz um código que ela não conhece: nada sai por iniciativa dela, e o 63 avisa.';
-COMMENT ON COLUMN ml.crm_pessoas.passada_acao_id IS 'A ação que ela mesma passou ao Jean: com ela, a conversa que anda volta a ser dela; com outra, quem cuida é o Jean.';
+COMMENT ON COLUMN ml.crm_pessoas.passada_acao_id IS 'A ação do Jean que nasceu dela (a que ela passou, ou a do registro da carga): com ela, a conversa que anda volta a ser dela; com outra, quem cuida é o Jean.';
 COMMENT ON COLUMN ml.crm_pessoas.diferente_desde IS 'Desde quando a conferência do dia vê outra versão na RXSync.';
 COMMENT ON COLUMN ml.crm_pessoas.recebido_em IS 'Quando o último retrato chegou.';
 REVOKE ALL ON ml.crm_pessoas FROM PUBLIC;
@@ -176,7 +176,7 @@ AS $fn$
                      OR EXISTS (SELECT 1 FROM ml.origens_do_contato o WHERE o.contato_id = x.id))) THEN 'veio' ELSE 'procurada' END
   FROM ml.contatos k JOIN ml.missoes mi ON mi.id = k.missao_id
   WHERE k.id = p_contato AND k.marca = 'rxsync' AND k.papel_negocio <> 1 AND k.tipo <> 'grupo' AND mi.papel NOT IN ('orcamento')
-    AND k.numero ~ '^[0-9]{10,15}$' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.nao_conta_em IS NULL AND k.numero_da_assistente_em IS NULL
+    AND k.numero ~ '^55[0-9]{10,11}$' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND k.nao_conta_em IS NULL AND k.numero_da_assistente_em IS NULL
     AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
     AND NOT EXISTS (SELECT 1 FROM ml.nao_responder n WHERE n.numero_hmac = k.numero_hmac);
 $fn$;
@@ -555,7 +555,7 @@ BEGIN
   IF v_o_que = 'respondeu' AND ml.crm_so_robo(f.mensagem_id) THEN v_o_que := 'so_robo'; END IF;
   v_ultimo := NOT EXISTS (SELECT 1 FROM ml.crm_fila y WHERE y.pessoa_id = p.id AND y.id > f.id AND y.tipo = 'crm.atividade');
   -- A próxima ação vai só no último fato, e nunca toma do Jean o que ele pegou para si.
-  IF v_ultimo AND v_o_que NOT IN ('sem_interesse', 'fim_das_tentativas') AND (p.dono IS DISTINCT FROM 'jean' OR p.acao_id IS NULL OR p.acao_id = p.passada_acao_id) THEN
+  IF v_ultimo AND v_o_que NOT IN ('sem_interesse', 'fim_das_tentativas') AND p.versao IS NOT NULL AND (p.dono IS DISTINCT FROM 'jean' OR p.acao_id = p.passada_acao_id) THEN
     v_prox := ml.crm_proxima(p.id);
     IF v_o_que = 'passou_ao_jean' AND v_prox->>'dono' IS DISTINCT FROM 'jean' THEN v_prox := jsonb_build_object('acao', 'responder', 'dono', 'jean', 'em', v_hoje); END IF;
     IF v_prox IS NULL AND f.carga THEN v_prox := jsonb_build_object('acao', 'outra', 'dono', 'jean', 'em', v_hoje); END IF;
@@ -565,6 +565,8 @@ BEGIN
     v_feita := p.acao_id;
     UPDATE ml.crm_fila SET acao_id = v_feita WHERE id = f.id;
   END IF;
+  -- A mesma ação que já está lá não ganha outro número; o "agora não" leva sempre, porque sem ela a RXSync tira a que havia.
+  IF v_feita IS NULL AND v_o_que <> 'agora_nao' AND v_prox->>'acao' = p.acao AND v_prox->>'dono' = p.dono AND v_prox->>'em' = p.acao_em::text THEN v_prox := NULL; END IF;
   IF v_o_que = 'sem_interesse' THEN
     v_motivo := COALESCE((SELECT CASE r.motivo_perda WHEN 'preco' THEN 'preco' WHEN 'sem_orcamento' THEN 'preco' WHEN 'ja_tem_outro' THEN 'ja_tem_outro' WHEN 'nao_decide' THEN 'nao_e_o_publico' WHEN 'nao_atende' THEN 'nao_e_o_publico' END
                           FROM ml.relacoes r JOIN ml.contatos k ON k.id = r.contato_id WHERE k.numero_hmac = p.numero_hmac AND r.tipo = 'venda_rxsync' ORDER BY r.id DESC LIMIT 1), 'nao_quis');
@@ -631,8 +633,8 @@ BEGIN
     cliente_id = CASE WHEN p_retrato->>'cliente_id' ~ '^CLI-[A-Za-z0-9_.:-]{1,56}$' THEN p_retrato->>'cliente_id' END,
     desconhecido = NOT ml.crm_conhecido(p_retrato), diferente_desde = NULL, recebido_em = now()
   WHERE id = p.id;
-  -- O que ela passou ao Jean volta a ser dela quando a conversa anda; o que mudou por fora com ele de dono é dele.
-  UPDATE ml.crm_pessoas SET passada_acao_id = CASE WHEN p_passei THEN acao_id WHEN NOT p_de_fora THEN passada_acao_id END WHERE id = p.id AND dono = 'jean';
+  -- O que ela mesma passou ao Jean volta a ser dela quando a conversa anda. O que ele muda ganha outro número, e é dele.
+  IF p_passei THEN UPDATE ml.crm_pessoas SET passada_acao_id = acao_id WHERE id = p.id AND dono = 'jean'; END IF;
   SELECT x.acao_id IS DISTINCT FROM p.acao_id OR x.acao_em IS DISTINCT FROM p.acao_em OR x.dono IS DISTINCT FROM p.dono INTO v_mudou FROM ml.crm_pessoas x WHERE x.id = p.id;
   IF p_de_fora AND v_mudou THEN PERFORM ml.crm_seguir_a_acao(p.id); END IF;
   RETURN 'guardado';
@@ -661,7 +663,7 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT COALESCE((SELECT ml.crm_ligado(p.quem) AND (p.estado IN ('saiu', 'a_sair') OR p.desconhecido OR p.etapa_codigo IS NOT DISTINCT FROM 'perdido'
-                      OR (p.dono = 'jean' AND p.acao_id IS NOT NULL AND p.acao_id IS DISTINCT FROM p.passada_acao_id))
+                      OR (p.dono = 'jean' AND (p.acao_id IS NULL OR p.acao_id IS DISTINCT FROM p.passada_acao_id)))
                    FROM ml.contatos k JOIN ml.crm_pessoas p ON p.numero_hmac = k.numero_hmac WHERE k.id = p_contato AND k.marca = 'rxsync'), false);
 $fn$;
 COMMENT ON FUNCTION ml.crm_segura(bigint) IS 'Se o CRM da RXSync segura a iniciativa dela com esta pessoa (DEC-580, trava 171): o Jean cuida, está em perdidos, saiu ou o código é desconhecido. Só segura; nunca solta. Com a chave desligada, não segura nada.';
@@ -932,7 +934,7 @@ BEGIN
     SELECT * INTO p FROM ml.crm_pessoas WHERE id = v_id AND estado IN ('a_registrar', 'a_sair') FOR UPDATE;
     IF NOT FOUND THEN RETURN 'nada'; END IF;
     IF v_espera THEN UPDATE ml.crm_pessoas SET ultimo_codigo = v_cod WHERE id = p.id; RETURN 'reenvia'; END IF;
-    v_lead := CASE WHEN v_cod BETWEEN 200 AND 299 AND p_corpo->>'lead' ~ '^LEAD-[0-9]{1,12}$' THEN p_corpo->>'lead' END;
+    v_lead := CASE WHEN v_cod BETWEEN 200 AND 299 AND p_corpo->>'lead' ~ '^LEAD-[0-9]{6,18}$' THEN p_corpo->>'lead' END;
     IF p.estado = 'a_sair' THEN
       IF v_lead IS NOT NULL THEN
         INSERT INTO ml.saidas_negocio (marca, motivo, ref_externa, telefone_hmac) VALUES ('rxsync', p.motivo_saida, v_lead, p.numero_hmac) ON CONFLICT (marca, ref_externa, motivo) DO NOTHING;
@@ -952,7 +954,8 @@ BEGIN
       RETURN CASE WHEN v_erro = 'procurados_desligado' THEN 'recusada' ELSE 'erro' END;
     END IF;
     UPDATE ml.crm_pessoas SET estado = 'registrada', lead = v_lead, versao = NULL, corpo = NULL, ultimo_codigo = v_cod, mudou_em = now() WHERE id = p.id;
-    PERFORM ml.crm_guardar_retrato(p.id, p_corpo->'retrato', true);
+    -- A ação que nasceu com o registro (a "decidir o próximo passo" da carga) não é escolha do Jean: ela pode trocar pela que já tem marcada.
+    PERFORM ml.crm_guardar_retrato(p.id, p_corpo->'retrato', true, COALESCE((p_corpo->>'novo') = 'true', p.carga AND p_corpo->'retrato'->>'acao' = 'outra'));
     RETURN 'entregue';
   END IF;
 

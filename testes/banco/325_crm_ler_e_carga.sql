@@ -54,12 +54,13 @@ BEGIN
   ASSERT (ml.crm_carga_comecar('veio')->>'fatos')::int = 0, 'repetiu os fatos';
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT (c->'dados'->>'carga')::boolean AND left(c->>'ocorrido_em', 10) = to_char((now() - interval '20 days') AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'o registro da carga: ' || c::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000325', 'retrato', pg_temp.retrato('LEAD-000325', 1)));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000325', 'novo', true, 'retrato', pg_temp.retrato('LEAD-000325', 1, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
+  ASSERT NOT ml.crm_segura(k), 'a ação que nasceu com a carga segurou a conversa';
   FOR n IN 1..3 LOOP
     r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
     ASSERT (c->'dados'->>'carga')::boolean AND c->'dados'->>'o_que' = (ARRAY['respondeu', 'escreveu', 'respondeu'])[n] AND c::text !~ 'segredo', 'o fato ' || n || ': ' || c::text;
     ASSERT (c->'dados' ? 'proxima') = (n = 3), 'a próxima ação só no último';
-    PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato('LEAD-000325', 1 + n)));
+    PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato('LEAD-000325', 1 + n, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
   END LOOP;
   ASSERT c->'dados'->'proxima'->>'em' >= to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'a ação nasceu vencida';
 

@@ -287,7 +287,7 @@ BEGIN
     RETURN ml.api_resposta(400, '{"erro": "campo", "campo": "ref_externa"}');
   END IF;
   -- Os dois do CRM da RXSync (DEC-581): o código LEAD- é obrigatório.
-  IF v_tipo IN ('crm.mudou', 'crm.saiu') AND COALESCE(v_ref, '') !~ '^LEAD-[0-9]{1,12}$' THEN RETURN ml.api_resposta(400, '{"erro": "campo", "campo": "ref_externa"}'); END IF;
+  IF v_tipo IN ('crm.mudou', 'crm.saiu') AND COALESCE(v_ref, '') !~ '^LEAD-[0-9]{6,18}$' THEN RETURN ml.api_resposta(400, '{"erro": "campo", "campo": "ref_externa"}'); END IF;
   v_hash := encode(sha256(convert_to(p_corpo::text, 'UTF8')), 'hex');
   -- O reenvio: o mesmo evento com o mesmo conteúdo é recebido de novo sem fazer nada; com outro conteúdo, é erro.
   SELECT * INTO e FROM ml.api_eventos WHERE marca = v_marca AND evento_id = v_id;
