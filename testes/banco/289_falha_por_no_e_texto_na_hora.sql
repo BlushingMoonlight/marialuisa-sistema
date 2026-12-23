@@ -40,7 +40,7 @@ $t$;
 CREATE FUNCTION pg_temp.avisos(p_em interval) RETURNS jsonb LANGUAGE plpgsql AS $f$
 DECLARE r jsonb := '[]'; a record;
 BEGIN
-  LOOP SELECT * INTO a FROM ml.falhas_da_rodada(now() + p_em); IF a.evento IS NULL THEN RETURN r; END IF;
+  LOOP SELECT * INTO a FROM ml.avisos_da_rodada(now() + p_em); IF a.evento IS NULL THEN RETURN r; END IF;
     r := r || jsonb_build_object('evento', a.evento, 'itens', substring(a.detalhe FROM 8)::jsonb - 0); PERFORM ml.falhas_avisadas(a.detalhe); END LOOP;
 END $f$;
 DO $t$

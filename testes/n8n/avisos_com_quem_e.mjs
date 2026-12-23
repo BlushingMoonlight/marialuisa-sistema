@@ -49,6 +49,8 @@ caso('o 20, o 21 e o 61 mandam o número do contato no detalhe', () => {
   assert.equal(expr(d20, { r: { aviso: 'voltou_a_escrever', contato_antigo: 6 } }), '{"contato":6}');
   assert.equal(expr(d20, { r: { aviso: 'mensagem_depois_do_parecer', contato_do_aviso: 7 } }), '{"contato":7}');
   assert.equal(expr(d20, { r: { aviso: 'mensagem_de_fora' } }), '');
+  // O detalhe que o banco já mandou pronto (a escalada de LGPD na chegada, DEC-558) passa como veio.
+  assert.equal(expr(d20, { r: { aviso: 'escalada', contato_id: 9, detalhe: 'escalada 4 c-1a2b3c4d (lgpd)' } }), 'escalada 4 c-1a2b3c4d (lgpd)');
   const d21 = no(ler('21 - Conversas - Responder'), 'Avisar o Jean').parameters.workflowInputs.value.detalhe;
   const ctx = () => ({ first: () => ({ json: { c: { contato_id: 8 } } }) });
   assert.equal(expr(d21, { g: { aviso: 'depois_da_missao' } }, ctx), '{"contato":8}');

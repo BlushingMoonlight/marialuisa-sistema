@@ -638,7 +638,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Os envios presos entram na conta, e os que já não têm outro em sequência saem num aviso só, com a quantidade (DEC-536).\nSELECT 'envio_incerto'::text AS evento, p.missao_id, ''::text AS detalhe FROM ml.envios_presos() p\nUNION ALL SELECT a.evento, a.missao_id, a.detalhe FROM ml.envios_para_avisar() a;",
+        "query": "-- Os envios presos entram na conta, e os que já não têm outro em sequência saem num aviso só, com a quantidade (DEC-536), já na fila\n-- do aviso, que só conta como dado com o envio confirmado (DEC-559).\nSELECT evento, missao_id, detalhe FROM ml.envios_na_fila();",
         "options": {}
       },
       "credentials": {
