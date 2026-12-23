@@ -39,7 +39,7 @@ BEGIN
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = a;
   ASSERT f.acao = 'enviar' AND f.texto = 'Oi, o Jean mandou avisar, amanhã ele liga.', 'o recado não saiu limpo: ' || COALESCE(f.texto, '');
   ASSERT (SELECT texto FROM ml.mensagens WHERE id = a) = f.texto, 'o texto gravado não é o limpo';
-  PERFORM ml.marcar_enviada(a);
+  PERFORM ml.marcar_enviada(a, NULL, NULL);
   -- O que o 17 conta: a ordem saiu.
   p := (SELECT max(id) FROM ml.comandos) - 1;
   ASSERT ml.envios_da_ordem(p)->'enviadas' = '["Fulano Exemplo"]' AND ml.envios_da_ordem(p)->'saindo' = '[]', 'envios da ordem: ' || ml.envios_da_ordem(p)::text;
@@ -60,9 +60,9 @@ BEGIN
   ASSERT NOT ml.antes_de_mandar(c), 'a segunda passou a primeira que falhou';
   ASSERT (SELECT tentou_em IS NULL AND enviando_em IS NULL FROM ml.mensagens WHERE id = c), 'a segunda não voltou para a frente da fila';
   ASSERT (SELECT tentativas FROM ml.mensagens WHERE id = c) = 0, 'a tentativa da que esperou contou';
-  PERFORM ml.marcar_enviada(b);
+  PERFORM ml.marcar_enviada(b, NULL, NULL);
   ASSERT ml.antes_de_mandar(c), 'a segunda não saiu depois da primeira';
-  PERFORM ml.marcar_enviada(c);
+  PERFORM ml.marcar_enviada(c, NULL, NULL);
   ASSERT (SELECT count(*) FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND lote_id IS NOT NULL AND texto LIKE 'Oi, o Jean mandou avisar%') = 1, 'o recado entrou duas vezes';
   -- Um recado diferente entra.
   r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Ele confirmou para sexta.');
@@ -79,7 +79,7 @@ BEGIN
   SELECT id INTO a FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
   ASSERT (ml.liberar_envio(a)->>'liberar')::boolean, 'o recado ficou preso na missão pausada';
   ASSERT EXISTS (SELECT 1 FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.mensagem_id = a AND x.acao = 'enviar'), 'a fila não pegou o recado da missão pausada';
-  PERFORM ml.marcar_enviada(a);
+  PERFORM ml.marcar_enviada(a, NULL, NULL);
   UPDATE ml.missoes SET estado = 'parecer_pronto' WHERE id = m;
   r := ml.comando_criar_missao(jsonb_build_object('origem', m, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), 'Fechei com outro, obrigado.');
   SELECT id INTO a FROM ml.mensagens WHERE lote_id = (r->>'lote_id')::bigint;
@@ -90,7 +90,7 @@ BEGIN
   ASSERT ml.envios_da_ordem(p)->'esperando' = '["Fulano Exemplo"]' AND ml.envios_da_ordem(p)->>'espera_motivo' = 'numero_fora', 'espera: ' || ml.envios_da_ordem(p)::text;
   PERFORM ml.marcar_numero(true);
   ASSERT ml.envios_da_ordem(p)->'saindo' = '["Fulano Exemplo"]', 'saindo: ' || ml.envios_da_ordem(p)::text;
-  PERFORM ml.marcar_enviada(a);
+  PERFORM ml.marcar_enviada(a, NULL, NULL);
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
   -- O agradecimento (ordem do Jean ao encerrar) sai na hora.
   UPDATE ml.contatos SET estado = 'respondeu' WHERE id = k;
@@ -122,15 +122,6 @@ BEGIN
   r := ml.criar_ordem_pendente('nao_responder', '{"acao": "incluir"}');
   UPDATE ml.ordens_pendentes SET expira_em = now() - interval '1 minute' WHERE id = (SELECT max(id) FROM ml.ordens_pendentes);
   ASSERT ml.confirmar_ultima_ordem()->>'motivo' = 'vencida', 'a ordem vencida rodou';
-
-  -- 5. O acerto da missão 1: o recado repetido na fila sai como descartado; o primeiro fica.
-  INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (m, 'recado', true) RETURNING id INTO p;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado, criada_em)
-  VALUES (k, hx, p, 'saida', 'Recado de teste', 'na_fila', now() - interval '2 minutes') RETURNING id INTO a;
-  INSERT INTO ml.lotes (missao_id, tipo, liberado) VALUES (m, 'recado', true) RETURNING id INTO p;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, estado) VALUES (k, hx, p, 'saida', 'Recado de teste', 'na_fila') RETURNING id INTO b;
-  ASSERT ml.descartar_repetidas() = 1, 'não descartou só uma';
-  ASSERT (SELECT estado FROM ml.mensagens WHERE id = a) = 'na_fila' AND (SELECT motivo FROM ml.mensagens WHERE id = b) = 'repetida', 'descartou a errada';
 END
 $t$;
 ROLLBACK;

@@ -168,7 +168,7 @@ BEGIN
   r := ml.gravar_retomada(ch6, 'Não sei.', 'precisa_do_jean');
   ASSERT (SELECT texto = 'Não sei.' AND chamada_em IS NOT NULL FROM ml.mensagens WHERE id = (r->>'na_fila')::bigint),
          'a apresentação fixa voltou (DEC-346): ' || r::text;
-  r := ml.gravar_retomada(ch7, 'Sim, o lembrete sai no dia anterior.');
+  r := ml.gravar_retomada(ch7, 'Sim, o lembrete sai no dia anterior.', NULL);
   ASSERT (SELECT texto = 'Sim, o lembrete sai no dia anterior.' AND chamada_em IS NOT NULL AND iniciativa IS NULL FROM ml.mensagens
           WHERE id = (r->>'na_fila')::bigint), 'a gravação de 2 argumentos no chat: ' || r::text;
   ASSERT NOT (SELECT detalhe ? 'duvida' FROM ml.retomadas WHERE id = ch7), 'a dúvida ficou com 2 argumentos';

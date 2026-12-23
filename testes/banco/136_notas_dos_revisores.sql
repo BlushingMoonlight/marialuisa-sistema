@@ -97,17 +97,11 @@ BEGIN
   v := ml.conferir_venda('No anual, fica R$ 259', rx, k);
   ASSERT NOT ('preco_fora_da_tabela' = ANY (v)), 'o R$ 259 do "pode dizer" ficou retido: ' || v::text;
 
-  -- 2. O aviso de IA que saiu: a passagem no registro (uma vez só) e o "saiu" no painel.
-  -- Como em produção: o Jean tinha ligado o da RXSync; o da AVX nunca foi ligado.
-  INSERT INTO ml.touch_points_registro (nome, de, para, quando) VALUES ('rxsync.aviso_ia', false, true, now() - interval '5 days');
-  ASSERT ml.registrar_aviso_ia_desligado() = 1, 'a passagem não entrou só para o da RXSync';
-  ASSERT (SELECT NOT r.para AND r.de FROM ml.touch_points_registro r WHERE r.nome = 'rxsync.aviso_ia' ORDER BY r.quando DESC, r.id DESC LIMIT 1),
-         'o registro não termina em desligado';
-  ASSERT ml.registrar_aviso_ia_desligado() = 0, 'a passagem entrou duas vezes';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.touch_points_registro WHERE nome = 'avx.aviso_ia'), 'o da AVX ganhou passagem sem ter sido ligado';
+  -- 2. O que saiu do ar continua no banco, e não aparece na lista do Jean (DEC-586).
   p := ml.painel_touch_points();
-  ASSERT (SELECT x->>'estado' FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' = 'rxsync.aviso_ia') = 'saiu', 'o painel: ' || p::text;
-  ASSERT (SELECT x->>'estado' FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' = 'avx.aviso_ia') = 'saiu', 'o painel da AVX';
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' IN ('rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida')), 'o que saiu ainda aparece: ' || p::text;
+  ASSERT (SELECT count(*) FROM ml.touch_points WHERE aposentado AND NOT ligado AND NOT construido) = 4, 'os quatro aposentados';
+  ASSERT jsonb_array_length(p->'touch_points') = (SELECT count(*) - 4 FROM ml.touch_points), 'a lista perdeu outro touch point';
 END
 $t$;
 ROLLBACK;

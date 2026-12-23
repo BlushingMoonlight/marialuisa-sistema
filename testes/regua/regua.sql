@@ -28,7 +28,7 @@ BEGIN
         IF NOT (r->'motivos') ? k THEN falhas := falhas || format('%s: faltou o motivo %s (%s)', c->>'id', k, r->'motivos'); END IF;
       END LOOP;
     ELSIF c->>'tipo' = 'venda' THEN
-      m := ml.conferir_venda(c->>'texto', CASE c->>'negocio' WHEN 'avx' THEN avx ELSE rx END);
+      m := ml.conferir_venda(c->>'texto', CASE c->>'negocio' WHEN 'avx' THEN avx ELSE rx END, NULL);
       -- Os motivos esperados estão todos lá; e, quando o caso espera nenhum, nenhum.
       IF NOT (COALESCE(m, '{}') @> ARRAY(SELECT jsonb_array_elements_text(c->'espera'->'motivos'))
               AND (jsonb_array_length(c->'espera'->'motivos') > 0 OR cardinality(COALESCE(m, '{}')) = 0)) THEN

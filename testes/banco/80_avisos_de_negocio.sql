@@ -33,7 +33,7 @@ BEGIN
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', k, msg);
   -- O aviso de antes, que leva de quem é desde a DEC-316 (sql/115).
   ASSERT r->>'aviso' = 'precisa_do_jean' AND (r->>'detalhe')::jsonb->>'nome' = 'Ana' AND (r->>'detalhe')::jsonb->'escalada' IS NULL, 'desligado, o aviso de antes: ' || r::text;
-  r := ml.registrar_retida(k, msg, 'saida_retida', 'outra_marca', 'a AVX também faz isso', 'outra_marca');
+  r := ml.registrar_retida(k, msg, 'saida_retida', 'outra_marca', 'a AVX também faz isso', 'outra_marca', NULL);
   ASSERT r->>'evento' = 'saida_retida' AND r->>'detalhe' = 'outra_marca' AND r->>'espera' = '', 'desligado, a retenção de antes: ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.escaladas), 'desligado, nenhuma escalada';
 
@@ -78,7 +78,7 @@ BEGIN
   ASSERT ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', kj, NULL)->>'aviso' = 'precisa_do_jean', 'no orçamento do Jean, como antes';
 
   -- A resposta retida (seção 7.5): a escalada com o texto e o motivo, e a espera curta (formal na AVX), uma por dia.
-  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana');
+  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'temos sim, e garanto o melhor preço', 'se_diz_humana', NULL);
   -- Na prospecção, a espera não sai na hora: sai depois de 2 horas sem o Jean (sql/227, DEC-470).
   ASSERT r->>'evento' = 'resposta_retida' AND r->>'espera' = '' AND ((r->>'detalhe')::jsonb->>'espera_em_2h')::boolean, 'a retida na AVX: ' || r::text;
   esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
@@ -155,14 +155,14 @@ BEGIN
   PERFORM ml.liberar_contato((r->>'escalada_id')::bigint, NULL);
 
   -- A retida sem mensagem (o retorno, o lembrete) e a retida por pedido para sair: o aviso de antes, sem espera.
-  r := ml.registrar_retida(ka, NULL, 'revisora_reteve', '', 'oi de novo', 'longa');
+  r := ml.registrar_retida(ka, NULL, 'revisora_reteve', '', 'oi de novo', 'longa', NULL);
   ASSERT r->>'evento' = 'revisora_reteve' AND r->>'espera' = '', 'sem mensagem: ' || r::text;
-  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'tudo bem, mas antes', 'opt_out');
+  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'tudo bem, mas antes', 'opt_out', NULL);
   ASSERT r->>'evento' = 'revisora_reteve' AND r->>'espera' = '', 'pedido para sair: ' || r::text;
   -- A retida sobre a pergunta que espera vira retida, com o texto e o motivo; o aviso diz se a espera saiu.
   r := ml.aviso_de_negocio('{"ok": true, "aviso": "precisa_do_jean"}', ka, msg2);
   esc2 := ((r->>'detalhe')::jsonb->>'escalada')::bigint;
-  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'claro, já já', 'longa');
+  r := ml.registrar_retida(ka, msg2, 'revisora_reteve', '', 'claro, já já', 'longa', NULL);
   ASSERT ((r->>'detalhe')::jsonb->>'escalada')::bigint = esc2 AND (r->>'detalhe')::jsonb ? 'espera', 'a mesma escalada: ' || r::text;
   ASSERT (SELECT tipo = 'retida' AND texto_retido = 'claro, já já' AND motivo_retida = 'longa' FROM ml.escaladas WHERE id = esc2), 'a retida com o texto';
 

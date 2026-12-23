@@ -88,9 +88,9 @@ BEGIN
   ASSERT (r->'retomada'->>'numero')::int = 1 AND NOT (r->'retomada'->>'ultimo')::boolean AND r->'retomada'->>'gatilho' = 'ficha.iniciada'
          AND r->'retomada'->>'marca' = 'RXSync', 'a retomada no contexto: ' || r::text;
   -- O texto vai à fila e sai pelas travas de sempre (o 22); vazio conta como feito.
-  r := ml.gravar_retomada(ret, 'Oi, tudo bem? Vi que você começou a ficha da RXSync.');
+  r := ml.gravar_retomada(ret, 'Oi, tudo bem? Vi que você começou a ficha da RXSync.', NULL);
   ASSERT (r->>'ok')::boolean AND (r->>'na_fila') IS NOT NULL, 'gravar: ' || r::text;
-  ASSERT ml.gravar_retomada(ret, 'de novo')->>'motivo' = 'nao_vale', 'duas na fila';
+  ASSERT ml.gravar_retomada(ret, 'de novo', NULL)->>'motivo' = 'nao_vale', 'duas na fila';
   ASSERT (SELECT count(*) FROM ml.fila_para_enviar(5, '{}') f WHERE f.acao = 'enviar' AND f.contato_id = k) = 1, 'não saiu pelo 22';
   PERFORM ml.marcar_enviada((r->>'na_fila')::bigint, NULL, NULL);
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'contatado', 'o contato não ficou contatado';
@@ -234,7 +234,7 @@ BEGIN
   ASSERT ml.mudar_agenda_reuniao('{"acao": "faixa", "faixas": []}')->>'motivo' = 'faixa_invalida', 'a geral vazia';
   ASSERT ml.cabe_na_faixa(amanha, '15:00', '15:30', 'avx') AND NOT ml.cabe_na_faixa(amanha, '10:00', '10:30', 'avx'), 'a AVX usa a sua';
   ASSERT ml.cabe_na_faixa(amanha, '10:00', '10:30', 'rxsync') AND NOT ml.cabe_na_faixa(amanha, '15:00', '15:30', 'rxsync'), 'a RXSync usa a geral';
-  ASSERT ml.cabe_na_faixa(amanha, '10:00', '10:30') AND ml.cabe_na_faixa(amanha, '10:00', '10:30', NULL), 'a de três argumentos';
+  ASSERT ml.cabe_na_faixa(amanha, '10:00', '10:30', NULL) AND ml.cabe_na_faixa(amanha, '10:00', '10:30', NULL), 'a de três argumentos';
   -- Os dois horários: papel 3, dias diferentes, na faixa da AVX.
   mp := ml.missao_permanente('avx');
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal)

@@ -54,15 +54,15 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.apelidos WHERE contato_id = k2), 'o apelido ficou depois do esquece';
 
   -- A resposta da IA: o gasto de sempre e a linha com o custo em reais.
-  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 100000, 0);
+  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 100000, 0, 0::bigint, 'ok', NULL, NULL, NULL);
   SELECT * INTO d FROM ml.diario WHERE operacao = 'chat' ORDER BY id DESC LIMIT 1;
   ASSERT d.empresa = 'anthropic' AND d.custo_usd = 3 AND d.custo_reais = 3 * 5.59 AND d.tokens_entrada = 1000000, 'a linha da IA: ' || row_to_json(d)::text;
   ASSERT (SELECT custo_usd FROM ml.uso_ia WHERE modelo = 'claude-sonnet-5-5' AND ciclo = ml.ciclo_de(now())) >= 3, 'o gasto de sempre não somou';
   -- Com o contato (o 21 passa), a linha leva a missão e o apelido; o contato esquecido fica sem apelido.
-  PERFORM ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 0, 0, 0, 'ok', NULL, k2);
+  PERFORM ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 0, 0, 0, 0::bigint, 'ok', NULL, k2, NULL);
   SELECT * INTO d FROM ml.diario WHERE operacao = 'chat' ORDER BY id DESC LIMIT 1;
   ASSERT d.missao_id = m AND d.apelido IS NULL, 'a linha da IA com o contato: ' || row_to_json(d)::text;
-  PERFORM ml.registrar_ia('maria', 'chat', 'gpt-6.2-sol', 1000000, 0, 0);
+  PERFORM ml.registrar_ia('maria', 'chat', 'gpt-6.2-sol', 1000000, 0, 0, 0::bigint, 'ok', NULL, NULL, NULL);
   ASSERT (SELECT empresa FROM ml.diario WHERE operacao = 'chat' ORDER BY id DESC LIMIT 1) = 'openai', 'a OpenAI';
 
   -- O teto do mês soma as duas empresas: com R$ 20, os R$ 27,95 de agora cortam, e o aviso sai uma vez.

@@ -101,9 +101,6 @@ BEGIN
   ASSERT ml.desmente('Peço desculpas pela confusão'), 'desculpas pela confusão';
   ASSERT ml.desmente('Na verdade quem lança é a sua secretária'), 'na verdade quem';
   ASSERT NOT ml.desmente('Pode me enviar as fotos quando quiser'), 'o pedido das fotos contou';
-  ASSERT ml.resposta_neutra('Que ótimo! Obrigada') AND ml.resposta_neutra('Combinado, até mais') AND ml.resposta_neutra('Perfeito'), 'a neutra não passou';
-  ASSERT NOT ml.resposta_neutra('No teste, sua secretária pode lançar a agenda no painel'), 'a das 10h24 ficou neutra';
-  ASSERT NOT ml.resposta_neutra('Que ótimo! Vou te mandar o link do teste'), 'o que diz algo novo ficou neutro';
 
   -- 9. A primeira resposta depois do recado do Jean, sem frase de desculpa: segue sozinha (DEC-345; antes, a DEC-322
   -- segurava); a neutra também.

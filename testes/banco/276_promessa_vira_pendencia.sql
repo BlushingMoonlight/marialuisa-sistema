@@ -307,7 +307,7 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'descartada', motivo = 'teste' WHERE id = m;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.promessas WHERE contato_id = k[1]), 'a retida ou a descartada virou pendência';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k[1], h[1], 'saida', 'Vou confirmar com a equipe e te aviso.', 'texto', 'na_fila') RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   SELECT * INTO q FROM ml.promessas WHERE contato_id = k[1];
   ASSERT q.tipo = 'retorno' AND q.fechada_em IS NULL AND q.mensagem_id = m AND q.prometido = 'Vou confirmar com a equipe e te aviso.'
      AND q.prazo_em = ml.prazo_da_promessa(q.prometida_em), 'a promessa que saiu: ' || COALESCE(row_to_json(q)::text, 'nada');
@@ -328,30 +328,30 @@ BEGIN
   INSERT INTO ml.escaladas (contato_id, saida, tipo, estado, orientacao, liberada_em) VALUES (k[1], 'perguntar', 'excecao', 'liberada', 'Diga que sim.', now()) RETURNING id INTO e;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k[1], h[1], 'saida', 'Atende sim.', 'texto', 'na_fila') RETURNING id INTO m;
   ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[1] AND tipo = 'retorno'), 'fechou antes de a resposta sair';
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT fechada_por = 'resposta' FROM ml.promessas WHERE contato_id = k[1] AND tipo = 'retorno'), 'a resposta do Jean não fechou';
   -- O recado fecha tudo, e o recado que promete abre outra.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em) VALUES (k[2], h[2], 'saida', 'Vou confirmar e te aviso.', 'texto', 'enviada', now());
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (mp, 'recado', true, now()) RETURNING id INTO l;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado) VALUES (k[2], h[2], l, 'saida', 'Dá certo, sim. A equipe te manda a proposta amanhã.', 'texto', 'na_fila') RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT fechada_por = 'recado' FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'retorno'), 'o recado não fechou';
   ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'mandar'), 'a promessa do próprio recado não abriu';
   -- A resposta dele sobre outro assunto não fecha o "te mando"; a que entrega fecha. E a frase do roteiro não é resposta dele.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[2], h[2], 'saida', 'Atende convênio, sim.', 'texto', 'na_fila', true) RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[2] AND tipo = 'mandar'), 'a resposta sobre outro assunto fechou o "te mando"';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em) VALUES (k[7], h[7], 'saida', 'Vou confirmar e te aviso.', 'texto', 'enviada', now()), (k[7], h[7], 'saida', 'Te mando a proposta amanhã.', 'texto', 'enviada', now());
   INSERT INTO ml.escaladas (contato_id, saida, tipo, estado, liberada_em, usada_em, frase_roteiro_em) VALUES (k[7], 'perguntar', 'excecao', 'usada', now(), now(), now());
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k[7], h[7], 'saida', 'Uma frase do roteiro.', 'texto', 'na_fila') RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT count(*) FROM ml.promessas WHERE contato_id = k[7] AND fechada_em IS NULL) = 2, 'a frase do roteiro fechou a promessa';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[7], h[7], 'saida', 'Segue a proposta: https://exemplo.com/p', 'texto', 'na_fila', true) RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT count(*) FROM ml.promessas WHERE contato_id = k[7] AND fechada_por = 'resposta') = 2, 'a resposta que entrega não fechou';
   -- As partes da mesma resposta do Jean: a segunda não cumpre o que a primeira prometeu.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, liberada_pelo_jean) VALUES (k[3], h[3], 'saida', 'Vou confirmar a data e te aviso.', 'texto', 'na_fila', true) RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, enviada_em, parte_de) VALUES (k[3], h[3], 'saida', 'Bom dia.', 'texto', 'enviada', now(), m);
   ASSERT (SELECT fechada_em IS NULL FROM ml.promessas WHERE contato_id = k[3]), 'a parte da mesma mensagem fechou a promessa dela';
 
@@ -418,7 +418,7 @@ BEGIN
   -- Um erro na pendência nunca impede a mensagem de ficar marcada como enviada.
   ALTER TABLE ml.promessas ADD CONSTRAINT teste_que_falha CHECK (prometido !~ 'uvas');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k[6], h[6], 'saida', 'Vou confirmar as uvas e te aviso.', 'texto', 'na_fila') RETURNING id INTO m;
-  PERFORM ml.marcar_enviada(m);
+  PERFORM ml.marcar_enviada(m, NULL, NULL);
   ASSERT (SELECT estado FROM ml.mensagens WHERE id = m) = 'enviada' AND NOT EXISTS (SELECT 1 FROM ml.promessas WHERE contato_id = k[6]), 'o erro da pendência derrubou o envio';
 END
 $t$;

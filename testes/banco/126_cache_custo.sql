@@ -32,13 +32,13 @@ BEGIN
   ASSERT (r->>'custo_reais')::numeric = round(4.5 * (SELECT cambio FROM ml.verba WHERE id), 4), 'o retorno: ' || r::text;
 
   -- A assinatura antiga (6 a 10 argumentos) continua: a escrita zero.
-  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 0, 0);
+  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 0, 0, 0::bigint, 'ok', NULL, NULL, NULL);
   SELECT * INTO d FROM ml.diario WHERE operacao = 'chat' ORDER BY id DESC LIMIT 1;
   ASSERT d.custo_usd = 2 AND d.tokens_cache_escrita = 0, 'a assinatura antiga: ' || row_to_json(d)::text;
-  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 0, 1000000, 'teste_de_troca', NULL, NULL, NULL);
+  r := ml.registrar_ia('maria', 'chat', 'claude-sonnet-5-5', 1000000, 0, 1000000, 0::bigint, 'teste_de_troca', NULL, NULL, NULL);
   SELECT * INTO d FROM ml.diario WHERE operacao = 'chat' ORDER BY id DESC LIMIT 1;
   ASSERT d.custo_usd = 2.1 AND d.resultado = 'teste_de_troca' AND d.cache_acertou, 'a assinatura antiga com o resultado';
-  r := ml.somar_uso('claude-sonnet-5-5', 0, 0, 0);
+  r := ml.somar_uso('claude-sonnet-5-5', 0, 0, 0, 0);
   ASSERT r ? 'custo_ciclo', 'o somar_uso antigo';
 
   -- O Batch: a metade, com a escrita a 1,25x; a assinatura antiga (a do 83) com a escrita zero.

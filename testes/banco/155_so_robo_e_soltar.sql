@@ -30,9 +30,9 @@ BEGIN
   VALUES (k, h1, 'saida', 'Oi, passando para retomar.', 'texto', 'na_fila', true) RETURNING id INTO m1;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
   VALUES (k, h1, 'saida', 'Resposta inventada na fila.', 'texto', 'na_fila') RETURNING id INTO m2;
-  ASSERT NOT ml.so_robo_respondeu(k), 'já nasceu marcado';
+  ASSERT (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = k), 'já nasceu marcado';
   ASSERT ml.marcar_so_robo(k), 'a primeira marca não voltou true';
-  ASSERT ml.so_robo_respondeu(k) AND (SELECT so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a marca não ficou';
+  ASSERT (SELECT so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k), 'a marca não ficou';
   ASSERT (SELECT retornos_parados AND retorno_em IS NULL FROM ml.relacoes WHERE id = rel), 'os retornos não pararam';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'so_robo' FROM ml.mensagens WHERE id = m1), 'o retorno da fila não saiu';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = m2), 'a mensagem que não é retorno saiu da fila';
@@ -44,7 +44,7 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, retorno)
   VALUES (k2, h2, 'saida', 'Oi, conseguiu ver o orçamento?', 'texto', 'na_fila', true) RETURNING id INTO v;
   ASSERT ml.marcar_so_robo(k2), 'a marca fora da prospecção';
-  ASSERT ml.so_robo_respondeu(k2), 'a marca fora da prospecção não ficou';
+  ASSERT (SELECT so_robo_em IS NOT NULL FROM ml.contatos WHERE id = k2), 'a marca fora da prospecção não ficou';
   ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = v), 'mexeu na missão do Jean';
 
   -- 2. A relação do CRM é da pessoa: uma rodada nova (contato B, outra missão) para a mesma pessoa, com a relação ainda
@@ -65,7 +65,7 @@ BEGIN
   ASSERT ml.marcar_so_robo(kb), 'a marca em B';
   ASSERT (SELECT retornos_parados AND retorno_em IS NULL FROM ml.relacoes WHERE id = rel2), 'a relação que aponta para A não parou';
   ASSERT (SELECT estado = 'descartada' AND motivo = 'so_robo' FROM ml.mensagens WHERE id = m3), 'o retorno da fila de A não saiu';
-  ASSERT ml.so_robo_na_pessoa(ka) AND ml.so_robo_na_pessoa(kb) AND NOT ml.so_robo_respondeu(ka), 'a pessoa não ficou marcada';
+  ASSERT ml.so_robo_na_pessoa(ka) AND ml.so_robo_na_pessoa(kb) AND (SELECT so_robo_em IS NULL FROM ml.contatos WHERE id = ka), 'a pessoa não ficou marcada';
   -- A missão B acaba e a resposta do robô reabre a relação (o gatilho do sql/061): o retorno não volta a sair.
   UPDATE ml.contatos SET ativo = false WHERE id = kb;
   -- O número no ar e a missão de A com a janela inteira (como o testes/banco/57), para só a marca segurar.
