@@ -5,12 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (525)
+## Decisões (526)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-562 | Uma prova por dia do caminho até o estado da clínica na RXSync, para a chave errada aparecer antes do primeiro caso | sql/309; trava 125, 132; workflow 97 |
 | DEC-561 | Quem deixa só o e-mail no site da AVX vira contato, e o Jean recebe o endereço | sql/308; trava 91, 136, 147; workflow 30, 98 |
+| DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa | sql/305; trava 59, 69, 147; workflow 20, 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
 | DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
@@ -597,7 +598,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 56 | A agenda do Jean: só o 09 lê o endereço secreto e guarda só o começo e o fim dos ocupados; a IA nunca vê a agenda, a faixa nem as exceções, que só o comando 55 (…) | n8n, banco, Git |
 | 57 | A biblioteca: só o número do Jean guarda material, pela legenda, e tira só com o pode; até 30, PDF e imagem até 10 MB, vídeo até 16 MB, conferidos pelo (…) | banco, n8n |
 | 58 | Só a Maria fala com fora: a Diretora, a Supervisora, a Pesquisadora, a Revisora e a Analista não têm a Evolution nem a fila entre as ferramentas; só entregam (…) | n8n, Git |
-| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar | n8n, banco |
+| 59 | A Supervisora responde só num JSON fixo com uma de 3 saídas; o que vier fora disso vira escalar; o pedido de LGPD é sempre escalar; o pedido claro da pessoa (…) | n8n, banco |
 | 60 | Nada sai no "bora trabalhar" sem a cerca aprovada pelo Jean, e o n8n recusa o que estiver fora dela; fora do "bora trabalhar", o briefing e o lote de hoje | banco, n8n |
 | 61 | O freio por dano: o aviso de número bloqueado ou 3 pedidos para sair a cada 50 contatos param a frente na hora, pela conta do banco; só o Jean retoma, fora a (…) | banco, n8n |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
