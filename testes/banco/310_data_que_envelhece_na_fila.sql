@@ -57,7 +57,7 @@ BEGIN
       ('Antes do Natal a agenda enche?', '2026-12-23', 'Antes do Natal a agenda enche?'), ('Antes do Natal a agenda enche?', '2026-12-28', NULL), ('Falo com dentistas de Natal?', '2027-01-11', 'Falo com dentistas de Natal?'),
       ('Como fica a agenda no fim do ano?', '2026-12-28', 'Como fica a agenda no fim do ano?'), ('Como fica a agenda no fim do ano?', '2027-01-11', NULL), ('Como foi este mês?', '2027-01-04', NULL),
       ('Vocês atendem de segunda a sexta, das 8h às 18h?', '2026-12-23', 'Vocês atendem de segunda a sexta, das 8h às 18h?'), ('Respondem em 24 horas hoje?', '2026-12-23', 'Respondem em 24 horas hoje?'),
-      ('Podemos falar na quinta?', '2026-12-22', 'Podemos falar na quinta?'), ('Podemos falar na quinta às 10h?', '2026-12-22', NULL), ('Posso ligar hoje às 15h?', '2026-12-22', NULL), ('Falamos ontem', '2026-12-22', NULL),
+      ('Podemos falar na quinta?', '2026-12-22', 'Podemos falar na quinta?'), ('Podemos falar na quinta às 10h?', '2026-12-22', NULL), ('Posso ligar hoje às 15h?', '2026-12-22', NULL), ('Falamos ontem', '2026-12-22', NULL), ('Dá para começar ainda em dezembro?', '2026-12-28', 'Dá para começar ainda em dezembro?'), ('Dá para começar ainda em dezembro?', '2027-01-04', NULL), ('Pode ser 22 ou 23/12?', '2026-12-22', NULL), ('Nota 4.9 no Google. Quem responde à noite?', '2026-12-28', 'Nota 4.9 no Google. Quem responde à noite?'),
       ('Podemos falar amanhã, dia 22/12?', '2026-12-22', 'Podemos falar amanhã, dia 23/12?'), ('Podemos falar amanhã?', '2026-12-22', 'Podemos falar amanhã?'), ('Podemos falar dia 22/12?', '2026-12-23', 'Podemos falar dia 24/12?')) q(t, hoje, certo)
   LOOP
     -- O 24/12 é dia sem iniciativa de verdade, e o teste o tira (o testar_banco.sh): a última linha vale com e sem ele.

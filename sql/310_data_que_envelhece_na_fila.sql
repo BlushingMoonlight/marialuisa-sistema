@@ -30,12 +30,17 @@ DECLARE t text := p_texto; v_datas text[]; v_d date; v_novo date; v_dist integer
 BEGIN
   IF t IS NULL OR p_escrito IS NULL OR p_hoje IS NULL THEN RETURN NULL; END IF;
   IF p_escrito = p_hoje THEN RETURN t; END IF;
+  -- Na dúvida, fica retido: o "dia 1º", os dias em lista ou intervalo, o "do dia 20" (já passou), a data com ponto ou hífen, o número solto depois
+  -- do dia da semana ou do "amanhã" e as festas.
+  IF t ~* '(\mdias [0-9]|\mdia ([0-9]{1,2} ?[ºª°]|1o\M|primeiro)|\m(do|desde o?|desde|[úu]ltimo) dia [0-9]|\m[0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]{1,2}/[0-9]|\mdia [0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]|\m[0-9]{1,2}[.-](0[1-9]|1[0-2])\M|\mdia [0-9]{1,2}[.-][0-9]|\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|amanh[ãa]|hoje)((?:-| )feira)?,? ?\(?[0-9]{1,2}\M(?! ?(/|h|:))|\mfestas\M|\mfestivo|\msemana passada\M)' THEN RETURN NULL; END IF;
   -- O que não dá para acertar sem reescrever: o "ontem" e o prazo ("até amanhã"), que viraria uma promessa nova.
   IF t ~* '(\monte[mn]\M|\manteontem\M|\mat[ée] (o dia )?(depois de )?amanh[ãa]\M)' THEN RETURN NULL; END IF;
   -- As festas, o mês e o ano valem enquanto não passaram.
   IF t ~* '\m(o|do|no|ao|feliz|pr[ée])[ -]natal\M' AND p_hoje > make_date(extract(year FROM p_escrito)::int, 12, 24) THEN RETURN NULL; END IF;
   IF t ~* '(\mano novo\M|\mr[ée]veillon\M|\m(fim|final) d[eo] ano\M|\m(este|esse|neste|nesse|pr[óo]ximo) ano\M|\mano que vem\M|\mrecesso\M)' AND extract(year FROM p_hoje) <> extract(year FROM p_escrito) THEN RETURN NULL; END IF;
   IF t ~* '(\m(fim|final) d[eo] m[êe]s\M|\m(este|esse|neste|nesse|pr[óo]ximo) m[êe]s\M|\mm[êe]s que vem\M)' AND date_trunc('month', p_hoje) <> date_trunc('month', p_escrito) THEN RETURN NULL; END IF;
+  -- O mês solto ("ainda em dezembro") vale enquanto é o mesmo mês.
+  IF regexp_replace(t, '\m[0-9]{1,2}(º|o)? de [a-zç]+', '', 'gi') ~* '\m(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\M' AND date_trunc('month', p_hoje) <> date_trunc('month', p_escrito) THEN RETURN NULL; END IF;
   -- As datas escritas, com o ano, o mês por extenso ou só o dia. Sem o "amanhã", a que ainda não chegou continua certa.
   FOR v_x IN SELECT regexp_matches(t, '\m([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}|[0-9]{2}))?\M|\m([0-9]{1,2})(?:º|o)? de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\M|\mdia ([0-9]{1,2})\M(?! de |/)', 'gi') LOOP
     CONTINUE WHEN v_x[1] = '24' AND v_x[2] = '7' AND v_x[3] IS NULL;
@@ -85,6 +90,8 @@ BEGIN
     END IF;
   EXCEPTION WHEN others THEN RETURN NULL; END;
   IF v_d IS NULL OR v_d - p_escrito > 30 OR (v_dist IS NOT NULL AND v_dist <> v_d - p_escrito) THEN RETURN NULL; END IF;
+  -- Outro número que pode ser um dia, além da data: na dúvida, retido.
+  IF regexp_replace(replace(t, v_datas[1], ''), '(\m24/7\M|\m[0-9]{1,2} ?(min|minutos?|segundos?|anos?|%|vezes|x\M))', '', 'gi') ~ '(^|[^0-9.,])(0?[1-9]|[12][0-9]|3[01])($|[^0-9.,%])' THEN RETURN NULL; END IF;
   v_novo := ml.dia_de_falar(p_hoje + (v_d - p_escrito));
   -- O dia da semana só se for um, e o da data.
   v_sem := ARRAY(SELECT lower(x[1]) FROM regexp_matches(t, c_semana, 'gi') x);
