@@ -67,6 +67,7 @@ A lista é fechada (ADR 0009, `docs/contexto.md` seção 2). As frases abaixo s�
 | lembrete | "me lembra amanhã às 9h de ligar para o contador" | não |
 | esquecer alguém | "esquece o Paulo" | sim, forte |
 | atualizar o CRM | "o Paulo da gráfica fechou" | não |
+| o preço combinado por fora (só no Projeto) | "combinei com a clínica X, por e-mail, R$ 250 por unidade" | sim; nada sai para a pessoa |
 | liberar contato (escalada) | "libera a escalada 4, diga que eu ligo amanhã" | conforme o 73 |
 | bora trabalhar | "bora trabalhar" (ela monta a cerca e mostra) | sim, na cerca |
 | mudar verba e meta | "muda a verba do mês para R$ 400" | sim |

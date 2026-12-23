@@ -127,6 +127,43 @@ Teste: `testes/banco/319_clinica_nas_iniciativas.sql`. **Completa a DEC-530**, p
 
 - **Para que serve:** o que vale para a clínica, e não só para o número, pergunta aqui. O que é dinheiro usa só o `sim`.
 
+## DEC-569 — O Jean escolhe a data do próximo retorno, e o recesso da clínica ainda depende dele
+
+23/12/2026. Pedido do Jean pelo Projeto: um retorno marcado para 28/12, no recesso de uma clínica, devia ir para a primeira semana de janeiro.
+`sql/315`; travas 52 e 53; workflows 60 e 17; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seções 4 e 6. Testes: `testes/banco/315` e
+`testes/n8n/atualizar_crm.mjs`. **Completa a DEC-182 e a DEC-185.**
+
+- **A ação nova** do "atualizar o CRM", `mudar_retorno`, com a `data`: até 5 meses, no horário de Brasília; sem a hora, às 10h. A aprovação é
+  a de sempre.
+- **Acertada ou recusada:** no feriado nacional, no dia sem iniciativa ou fora da janela, fica o primeiro horário em que ela escreve, e a
+  resposta traz a data que ficou, a pedida e a de antes. A do passado, a de mais de 5 meses e a de quem não tem retorno por vir são recusadas.
+- **Sem repetir nem pular:** é o mesmo retorno, noutro dia. O que estava na fila sai dela. O fim conta o intervalo da regra a partir do dia em
+  que o retorno saiu. Se os dois conversarem depois, vale o mais tarde entre a data do Jean e a da regra.
+- **Não solta nada nem manda nada:** a conversa segurada, a missão pausada e os retornos parados continuam; a resposta diz o que segura.
+- **O recesso da clínica: falta no contrato.** A `rx_maria_estado` da RXSync devolve a etapa, o plano, o WhatsApp, a cobrança e o cancelamento,
+  e nada da agenda. O check-in (DEC-545 e DEC-546) também não lê a agenda: respeita a janela, o horário da empresa, o feriado e o WhatsApp fora
+  do ar. A RXSync já tem os bloqueios e as férias (usa nos dias sem uso, na `rx_maria_dias_sem_uso`). Para o retorno esperar sozinho, falta ela
+  devolver um campo, como `agenda_volta_em`: o primeiro dia de atendimento, se hoje a clínica está fechada. Aqui, ele entraria na
+  `ml.situacoes_rxsync` e seria conferido antes do retorno. Fica para um par de PRs; até lá, vale a data que o Jean der.
+- **Alternativa recusada:** ler o recesso no texto da conversa. A data errada pareceria certa.
+
+## DEC-567 — O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem
+
+23/12/2026. Pedido do Jean, pelo Projeto. `sql/313`, workflows 60 e 21; travas 42 e 53; o fluxo: [`fluxo/crm.md`](fluxo/crm.md), seção 6. Testes:
+`testes/banco/313`, `testes/n8n/atualizar_crm.mjs` e o caso "preço combinado" do ensaio. **Completa a DEC-523 e a DEC-185.**
+
+- **O problema:** o preço aprovado só era gravado quando saía num recado. A oferta feita por e-mail, com o ok do Jean, não chegava à conversa: se a
+  pessoa perguntasse, ela passava a tabela e desdizia o Jean.
+- **O jeito:** o "atualizar o CRM" (o 60) ganha o `preco_combinado` e o `retirar_preco`. A lista fechada de comandos do ADR 0009 é a mesma; só pelo
+  Projeto, com a aprovação do Jean a cada uso. O 17 não aceita, porque lá o 60 roda sem o "pode". Nada é mandado a ninguém.
+- **O texto é do servidor**, montado com os campos. O que inclui e as condições não levam outro valor, porcentagem, link, telefone nem o nome do Jean,
+  porque o que está ali autoriza o que ela diz.
+- **Os outros números da mesma clínica** herdam o preço só com certeza (a `ml.contatos_da_clinica`, do `sql/316`). Na dúvida, o Projeto mostra e grava para
+  cada um. As unidades com cadastros diferentes são clínicas diferentes. O preço de um recado continua só do número que o recebeu.
+- **A tabela do mesmo plano**, sem o combinado ao lado, é barrada como preço errado. Os valores dela vêm do conhecimento que a RXSync publicou; sem
+  publicação, essa conferência a mais não roda, e as outras seguem.
+- **Corrigir** é gravar de novo o mesmo plano; **retirar** guarda a linha com a data. Sem `vale_ate`, vale até o Jean retirar; vencido, ela chama a equipe.
+
 ## DEC-566 — Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data
 
 22/12/2026. Pedido do orquestrador (saas-standards#88, item 255). `sql/312`; travas 30 e 159; o fluxo: [`fluxo/negocios.md`](fluxo/negocios.md),

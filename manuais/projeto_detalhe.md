@@ -141,6 +141,7 @@ Os motivos:
 | `qual_pessoa`, `qual_outra`, `pessoa_nao_achada`, `outra_nao_achada` | No "atualizar o CRM": mais de uma pessoa, ou nenhuma, com esse nome, ou uma só achada por um pedaço do nome (o comando só grava com uma palavra inteira do nome ou o final do número); mostre os `candidatos` ao Jean e pergunte qual (DEC-185) |
 | `qual_negocio`, `sem_relacao`, `sem_funil` | No "atualizar o CRM": a pessoa está em mais de um negócio (diga qual, no `negocio`); não tem relação naquele negócio; o fornecedor não tem etapa |
 | `nota_sensivel`, `nota_longa`, `passo_longo`, `sem_nota`, `sem_passo`, `etapa_invalida`, `data_invalida` | No "atualizar o CRM": a nota ou o passo com dado sensível (saúde, religião, política, família, vida pessoal), longos demais ou vazios; a etapa fora da lista; a data fora da forma (AAAA-MM-DD ou AAAA-MM-DD HH:MM), no passado ou, no "agora não", a mais de 5 meses: nunca grava sem a data que o Jean deu |
+| `sem_data`, `sem_retorno`, `retornos_parados`, `ja_saindo`, `sem_horario` | No "atualizar o CRM", ação `mudar_retorno` (DEC-569): faltou a `data`; não há retorno por vir (já saiu, a relação fechou, a pessoa ainda não respondeu à abertura ou a missão acabou): para escrever a ela, só o recado; os retornos dela estão parados (o `voltar_retornos` antes, se o Jean quiser); o retorno está saindo agora; nenhum horário dela nos 20 dias depois da data. No feito, `data` é o dia e a hora que ficaram (Brasília), `antes` é o que estava, `pedida` só vem quando o dia mudou (feriado, dia sem iniciativa, fora da janela) e `segura` diz o que hoje seguraria o retorno (`conversa_segurada`, `contato_pausado`, `espera_o_jean`, `missao_pausada`, `parar_tudo`, `retornos_pausados`): conte tudo ao Jean. O recesso da clínica ela ainda não sabe: a data é a que o Jean der |
 | `lembrete_sem_texto`, `lembrete_hora_invalida` | No lembrete: sem o texto, ou o dia e a hora fora da forma, no passado ou a mais de um ano |
 | `sem_interesse_recente` | Na prospecção: o contato disse que não tinha interesse neste negócio nos últimos 6 meses (DEC-103) |
 | `mesma_empresa` | Na prospecção: é da mesma empresa de outro contato desta prospecção (a filial no mesmo lote). Desde a DEC-342, ninguém fica mais de fora por já ter conversado com ela. |
@@ -203,6 +204,41 @@ máximo 3 por dia. São só o que trava um passo:
 Cada pergunta vai uma vez só. Quando ele responder ("aconteceu, foi boa"), anote pelo "atualizar o CRM", que a
 pergunta fica respondida. Não existe aviso automático todo dia nem resumo às segundas: o resumo do CRM vai só quando
 ele pede.
+
+## 5.4 O preço combinado fora do WhatsApp
+
+Quando o Jean aprova um preço para uma pessoa por e-mail, por telefone ou aqui no app, a conversa do WhatsApp não sabe. Grave pelo
+"atualizar o CRM" (o 60), com `acao` `preco_combinado` (DEC-567, trava 42). **Nada é mandado à pessoa.** O preço que sai num recado
+já fica gravado sozinho: não repita aqui. Só a RXSync; na AVX, nenhum valor por escrito (`preco_so_rxsync`).
+
+| Campo | O que leva |
+| --- | --- |
+| `contato_id` | O número do contato (na "Ler estado" ou na "Ler CRM"); ou `pessoa` e `final`, como nas outras ações |
+| `valor` | Só o valor: `250`, `250,50` ou `1.250,50` |
+| `cobranca` | `mes` (o padrão), `ano` ou `unico` |
+| `por` | `unidade`, se o preço é de cada unidade; senão, vazio |
+| `plano` | `gestao` ou `essencial`, o plano da tabela que este preço substitui; vazio se não é de um plano |
+| `inclui` | O que está incluído, como o Jean disse, até 300 letras (obrigatório) |
+| `duracao_meses` | Por quantos meses o preço vale depois de contratar, se ele disse |
+| `condicoes` | As condições, como "depois dos 7 dias grátis, sem fidelidade, sem multa", até 300 letras |
+| `vale_ate` | O último dia para aceitar (`AAAA-MM-DD`), só se o Jean disse; vazio vale até ele retirar |
+
+1. Mostre ao Jean os campos e mande depois do sim dele. Não complete o que ele não disse: o prazo, a multa ou o que inclui, pergunte.
+2. A volta traz o `texto` que você vai seguir, o `preco_id`, `vale_tambem_para` (os outros contatos da mesma clínica, que já ficam
+   com o mesmo preço) e `em_duvida` (os que podem ser da mesma clínica, sem certeza: não herdam nada). Mostre tudo ao Jean. Se um
+   dos `em_duvida` é da clínica, grave também para ele, com o `contato_id` dele.
+3. **Corrigir:** mande de novo com o que mudou. O preço do mesmo `plano`, na mesma clínica, sai, e o novo entra (`corrigiu`).
+4. **Retirar:** `acao` `retirar_preco`, com o `contato_id` e, se houver mais de um (`qual_preco`), o `preco_id`. Volta a valer a tabela.
+   As `das_mensagens` são os preços que saíram em recado e continuam valendo: também saem pelo `preco_id`.
+
+Enquanto vale, quem pergunta "quanto fica?" ouve a condição combinada, com "por unidade" quando for o caso, e a mensagem com outro
+valor, ou com a tabela do mesmo plano sem o combinado ao lado, não sai. O que não está escrito no combinado segue a regra de sempre.
+Passado o `vale_ate`, você não repete o valor: diz que vê com a equipe e chama o Jean. Na "Ler estado" e na "Ler CRM", em
+`precos_combinados`: o texto, até quando, se ainda vale e os contatos, só pelo número deles. Pelo WhatsApp do Jean, não grava: é por aqui.
+
+As recusas: `valor_invalido`, `sem_inclui`, `cobranca_invalida`, `plano_invalido`, `duracao_invalida`, `data_invalida`, `texto_longo`,
+`valor_no_texto` (outro valor em dinheiro ou porcentagem no `inclui` ou nas `condicoes`), `texto_proibido` (o nome do Jean, um link, um
+telefone, um e-mail ou dado sensível), `contato_nao_achado` e `preco_nao_achado`.
 
 ## 6. Os avisos e o resumo
 
