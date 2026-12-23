@@ -5,6 +5,15 @@
 \set consulta_ctx `node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('n8n/21 - Conversas - Responder.json', 'utf8')).nodes.find(n => n.name === 'Ler o contexto').parameters.query)"`
 \set consulta_grava `node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('n8n/21 - Conversas - Responder.json', 'utf8')).nodes.find(n => n.name === 'Gravar a resposta').parameters.query)"`
 BEGIN;
+-- O relógio do teste fica no meio-dia de hoje: as voltas andam até umas horas para trás e não podem passar da meia-noite. As funções do ml
+-- leem a ml.now() antes da pg_catalog.now(), e o que nasce leva a hora dele (o ROLLBACK do fim desfaz).
+CREATE FUNCTION ml.now() RETURNS timestamptz LANGUAGE sql STABLE AS $$ SELECT (date_trunc('day', pg_catalog.now() AT TIME ZONE 'America/Sao_Paulo') + interval '12 hours') AT TIME ZONE 'America/Sao_Paulo' $$;
+DO $d$ DECLARE c record; BEGIN
+  FOR c IN SELECT table_name, column_name, column_default FROM information_schema.columns JOIN information_schema.tables USING (table_schema, table_name)
+           WHERE table_schema = 'ml' AND table_type = 'BASE TABLE' AND column_default = 'now()' LOOP
+    EXECUTE format('ALTER TABLE ml.%I ALTER COLUMN %I SET DEFAULT ml.now()', c.table_name, c.column_name);
+  END LOOP;
+END $d$;
 SELECT set_config('teste.ctx', :'consulta_ctx', true) IS NOT NULL AND set_config('teste.grava', :'consulta_grava', true) IS NOT NULL AS lidas;
 CREATE FUNCTION pg_temp.com_valores(q text, v text[]) RETURNS text LANGUAGE plpgsql AS $f$
 BEGIN
@@ -37,25 +46,25 @@ BEGIN
         jsonb_build_array(jsonb_build_object('tipo','empresa','nome','Empresa ' || p,'numero','11 98765-' || lpad(p, 4, '0'),'numero_hmac',h,'origem','indicacao_jean','origem_detalhe','teste','base_legal','teste')));
   m := (r->>'missao_id')::bigint; SELECT id INTO k FROM ml.contatos WHERE missao_id = m;
   UPDATE ml.contatos SET marca = 'avx' WHERE id = k;
-  INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (m, 'primeiro', true, now()) RETURNING id INTO l;
+  INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (m, 'primeiro', true, ml.now()) RETURNING id INTO l;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, criada_em, enviada_em)
-  VALUES (k, h, l, 'saida', 'Oi, bom dia, aqui é a Maria', 'texto', 'enviada', now() - interval '3 hours', now() - interval '3 hours');
+  VALUES (k, h, l, 'saida', 'Oi, bom dia, aqui é a Maria', 'texto', 'enviada', ml.now() - interval '3 hours', ml.now() - interval '3 hours');
   RETURN k;
 END $f$;
 CREATE FUNCTION pg_temp.fala(k bigint, t text, p_min numeric) RETURNS bigint LANGUAGE sql AS $f$
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em)
-  SELECT k, c.numero_hmac, 'entrada', t, 'texto', 'recebida', now() - make_interval(secs => p_min * 60) FROM ml.contatos c WHERE c.id = k RETURNING id $f$;
+  SELECT k, c.numero_hmac, 'entrada', t, 'texto', 'recebida', ml.now() - make_interval(secs => p_min * 60) FROM ml.contatos c WHERE c.id = k RETURNING id $f$;
 CREATE FUNCTION pg_temp.recado(k bigint, t text, p_min numeric) RETURNS bigint LANGUAGE sql AS $f$
-  WITH l AS (INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) SELECT c.missao_id, 'recado', true, now() FROM ml.contatos c WHERE c.id = k RETURNING id)
+  WITH l AS (INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) SELECT c.missao_id, 'recado', true, ml.now() FROM ml.contatos c WHERE c.id = k RETURNING id)
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, criada_em)
-  SELECT k, c.numero_hmac, l.id, 'saida', t, 'texto', 'na_fila', now() - make_interval(secs => p_min * 60) FROM ml.contatos c, l WHERE c.id = k RETURNING id $f$;
+  SELECT k, c.numero_hmac, l.id, 'saida', t, 'texto', 'na_fila', ml.now() - make_interval(secs => p_min * 60) FROM ml.contatos c, l WHERE c.id = k RETURNING id $f$;
 CREATE FUNCTION pg_temp.missao(k bigint, p_acao text) RETURNS void LANGUAGE sql AS $f$
   SELECT ml.comando_pausar_missao(c.missao_id, p_acao, false, '{}', NULL) FROM ml.contatos c WHERE c.id = k $f$;
 CREATE FUNCTION pg_temp.segura(k bigint) RETURNS void LANGUAGE sql AS $f$ DELETE FROM ml.comandos WHERE comando = 'segurar_conversa'; SELECT ml.segurar_conversa(k::text) $f$;
 CREATE FUNCTION pg_temp.solta(k bigint) RETURNS jsonb LANGUAGE sql AS $f$ SELECT ml.soltar_conversas(c.missao_id, NULL) FROM ml.contatos c WHERE c.id = k $f$;
 CREATE FUNCTION pg_temp.escalada(k bigint, e bigint) RETURNS bigint LANGUAGE sql AS $f$
-  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, criada_em) VALUES (k, e, 'perguntar', 'pergunta', 'esperando', now() - interval '20 minutes') RETURNING id $f$;
--- O teste roda numa transação só, e o now() não anda: o que já aconteceu vai para trás, com a ordem mantida.
+  INSERT INTO ml.escaladas (contato_id, mensagem_id, saida, tipo, estado, criada_em) VALUES (k, e, 'perguntar', 'pergunta', 'esperando', ml.now() - interval '20 minutes') RETURNING id $f$;
+-- O teste roda numa transação só, e o ml.now() não anda: o que já aconteceu vai para trás, com a ordem mantida.
 CREATE FUNCTION pg_temp.anda(k bigint, p interval) RETURNS void LANGUAGE sql AS $f$
   UPDATE ml.mensagens SET criada_em = criada_em - p, enviada_em = enviada_em - p, tentou_em = tentou_em - p, enviando_em = enviando_em - p, sai_depois_de = sai_depois_de - p WHERE contato_id = k;
   UPDATE ml.escaladas SET criada_em = criada_em - p, liberada_em = liberada_em - p, usada_em = usada_em - p WHERE contato_id = k;
@@ -69,7 +78,7 @@ CREATE FUNCTION pg_temp.rodada(k bigint) RETURNS TABLE(acao text, m bigint, t te
   WHERE f.contato_id = k OR (f.contato_id IS NULL AND f.acao = 'conferir_resposta') $f$;
 CREATE FUNCTION pg_temp.ve(k bigint) RETURNS text LANGUAGE sql AS $f$ SELECT COALESCE(string_agg(acao || ':' || m, ','), '(nada)') FROM pg_temp.rodada(k) $f$;
 CREATE FUNCTION pg_temp.saiu(p bigint) RETURNS void LANGUAGE sql AS $f$
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now(), enviando_em = NULL, tentou_em = NULL WHERE id = p $f$;
+  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = ml.now(), enviando_em = NULL, tentou_em = NULL WHERE id = p $f$;
 
 -- Uma volta: o 05 (se pedido) e o 22 inteiro, com o 21 atrás, de todas as conversas, como em produção (5 por rodada). Conta o que sai.
 CREATE TEMP TABLE saidas (contato bigint, acao text, texto text) ON COMMIT DROP;
@@ -97,7 +106,7 @@ CREATE FUNCTION pg_temp.passa(p interval) RETURNS void LANGUAGE sql AS $f$
   UPDATE ml.missoes SET retomada_em = retomada_em - p WHERE retomada_em IS NOT NULL $f$;
 CREATE FUNCTION pg_temp.respondeu(k bigint, t text, p_min numeric) RETURNS bigint LANGUAGE sql AS $f$
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em, enviada_em)
-  SELECT k, c.numero_hmac, 'saida', t, 'texto', 'enviada', now() - make_interval(secs => p_min * 60), now() - make_interval(secs => p_min * 60) FROM ml.contatos c WHERE c.id = k RETURNING id $f$;
+  SELECT k, c.numero_hmac, 'saida', t, 'texto', 'enviada', ml.now() - make_interval(secs => p_min * 60), ml.now() - make_interval(secs => p_min * 60) FROM ml.contatos c WHERE c.id = k RETURNING id $f$;
 
 
 -- Uma missão de prospecção com N aberturas na fila, escritas há tantas horas, pausada. Os contatos levam o nome da missão.
@@ -110,7 +119,7 @@ BEGIN
   UPDATE ml.missoes SET papel = 'prospeccao', negocio = 'rxsync', apelido = 'a prospecção ' || p, ritmo_prospeccao = p_ritmo WHERE id = m;
   UPDATE ml.contatos SET marca = 'rxsync', papel_negocio = 4 WHERE missao_id = m;
   PERFORM ml.enfileirar_lote((SELECT id FROM ml.lotes WHERE missao_id = m), p_texto, ARRAY(SELECT id FROM ml.contatos WHERE missao_id = m));
-  UPDATE ml.mensagens SET criada_em = now() - make_interval(secs => (p_horas * 3600)::int) WHERE contato_id IN (SELECT id FROM ml.contatos WHERE missao_id = m);
+  UPDATE ml.mensagens SET criada_em = ml.now() - make_interval(secs => (p_horas * 3600)::int) WHERE contato_id IN (SELECT id FROM ml.contatos WHERE missao_id = m);
   RETURN m;
 END $f$;
 CREATE FUNCTION pg_temp.acao(m bigint, a text) RETURNS void LANGUAGE sql AS $f$ SELECT ml.comando_pausar_missao(m, a, false, '{}', NULL) $f$;
@@ -190,7 +199,7 @@ CREATE OR REPLACE FUNCTION ml.dia_de_falar(p_dia date) RETURNS date LANGUAGE sql
 
 DO $t$
 DECLARE a bigint; b bigint; c bigint; d bigint; k bigint; e bigint; l bigint; v text; n bigint; x bigint; r jsonb; hoje date; q text;
-  velho CONSTANT text := 'Oi, aqui é a Maria, da RXSync. Podemos falar amanhã, dia ' || to_char((now() AT TIME ZONE 'America/Sao_Paulo')::date - 19, 'DD/MM') || '?';
+  velho CONSTANT text := 'Oi, aqui é a Maria, da RXSync. Podemos falar amanhã, dia ' || to_char((ml.now() AT TIME ZONE 'America/Sao_Paulo')::date - 19, 'DD/MM') || '?';
 BEGIN
   PERFORM ml.marcar_numero(true); UPDATE ml.missoes SET estado = 'encerrada' WHERE estado <> 'encerrada'; UPDATE ml.ordens_pendentes SET descartada = true WHERE usada_em IS NULL;
   INSERT INTO ml.manuais (papel, texto, commit_origem) VALUES ('orcamento', 'manual', repeat('a', 40)), ('prospeccao', 'manual', repeat('a', 40)) ON CONFLICT (papel) DO NOTHING;
@@ -208,7 +217,7 @@ BEGIN
   TRUNCATE saidas; PERFORM pg_temp.voltas(6, '5 minutes'); n := pg_temp.saiu_de(a) + pg_temp.saiu_de(b);
   ASSERT n BETWEEN 2 AND 3, '2: em 30 minutos saíram ' || n;
   PERFORM pg_temp.voltas(30, '5 minutes'); n := pg_temp.saiu_de(a) + pg_temp.saiu_de(b); ASSERT n = 12, '2: depois do pode, saíram ' || n || ' de 12';
-  hoje := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+  hoje := (ml.now() AT TIME ZONE 'America/Sao_Paulo')::date;
   ASSERT (SELECT bool_and(texto LIKE '%amanhã, dia ' || to_char(hoje + 1, 'DD/MM') || '?') FROM saidas WHERE acao = 'enviar'), '2: saiu com a data velha: ' || (SELECT min(texto) FROM saidas WHERE acao = 'enviar');
   ASSERT NOT EXISTS (SELECT 1 FROM saidas WHERE acao = 'aviso'), '2: avisou de novo';
   PERFORM pg_temp.acao(a, 'encerrar'), pg_temp.acao(b, 'encerrar'), pg_temp.acao(c, 'encerrar');
@@ -225,7 +234,7 @@ BEGIN
   -- 3b. O "pode" perdido: vencido, ou com outra ordem no meio, o número do lote continua valendo; e a missão que volta de novo com o lote sem
   -- decisão avisa outra vez, com todos os que esperam e o mesmo número.
   TRUNCATE saidas; a := pg_temp.fria('esquecida', 2, velho, 480); b := pg_temp.fria('vizinha', 1, velho, 480); PERFORM pg_temp.acao(a, 'pausar'), pg_temp.acao(b, 'pausar'); PERFORM pg_temp.acao(a, 'retomar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes');
-  l := (SELECT min(id) FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL); UPDATE ml.ordens_pendentes SET expira_em = now() - interval '2 hours' WHERE usada_em IS NULL AND NOT descartada;
+  l := (SELECT min(id) FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL); UPDATE ml.ordens_pendentes SET expira_em = ml.now() - interval '2 hours' WHERE usada_em IS NULL AND NOT descartada;
   ASSERT ml.confirmar_ultima_ordem(true)->>'motivo' = 'vencida', '3b: o pode não venceu'; PERFORM ml.criar_ordem_pendente('parar_tudo', '{"ligado": false}');
   PERFORM pg_temp.voltas(3, '5 minutes'); ASSERT (SELECT count(*) = 1 FROM saidas), '3b: avisou sem a missão voltar';
   PERFORM pg_temp.acao(b, 'pausar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes'); SELECT string_agg(texto, ' | ') INTO v FROM saidas;
@@ -235,10 +244,10 @@ BEGIN
   PERFORM pg_temp.voltas(8, '6 minutes'); ASSERT pg_temp.saiu_de(a) = 2 AND pg_temp.saiu_de(b) = 1, '3b: não saíram'; PERFORM pg_temp.acao(a, 'encerrar'), pg_temp.acao(b, 'encerrar');
 
   -- 4. A empresa: a cerca que volta a trabalhar (a missão não muda de estado) segura também; só respondendo, espera; e parada, nem com o "pode" sai.
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '3 days', texto_do_dia = NULL WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL;   -- as 15 do dia
+  UPDATE ml.mensagens SET sai_depois_de = ml.now() - interval '3 days', texto_do_dia = NULL WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL;   -- as 15 do dia
   TRUNCATE saidas; PERFORM pg_temp.cerca(false); a := pg_temp.fria('da empresa', 2, velho, 480); UPDATE ml.missoes SET da_empresa = true WHERE id = a;
   ASSERT (SELECT pausada_pela = 'cerca' AND estado = 'em_andamento' FROM ml.missoes WHERE id = a), '4: a cerca pausada não ficou só respondendo';
-  UPDATE ml.missoes SET retomada_em = now() WHERE id = a; ASSERT NOT EXISTS (SELECT 1 FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL), '4: segurou com a cerca pausada, sem nada para sair';
+  UPDATE ml.missoes SET retomada_em = ml.now() WHERE id = a; ASSERT NOT EXISTS (SELECT 1 FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL), '4: segurou com a cerca pausada, sem nada para sair';
   UPDATE ml.missoes SET retomada_em = NULL WHERE id = a; PERFORM pg_temp.cerca(true); PERFORM ml.ajustar_missoes_da_empresa();
   l := (SELECT id FROM ml.lotes WHERE missao_id = a AND velho_em IS NOT NULL); ASSERT l IS NOT NULL AND (SELECT count(*) = 2 FROM ml.mensagens WHERE lote_id = l), '4: a volta da cerca não segurou as aberturas';
   PERFORM ml.aprovar_lote(l, 'aprovar'); PERFORM pg_temp.cerca(false); PERFORM ml.ajustar_missoes_da_empresa(); ASSERT (SELECT pausada_pela = 'cerca' FROM ml.missoes WHERE id = a), '4'; PERFORM pg_temp.voltas(4, '10 minutes');
@@ -255,19 +264,19 @@ BEGIN
 
   -- 6. O retorno que a pausa deixou na fila: não cai na pausa, espera o "pode", e então o 61 escreve outro.
   TRUNCATE saidas; k := pg_temp.novo('600'); a := (SELECT missao_id FROM ml.contatos WHERE id = k); PERFORM pg_temp.fala(k, 'Me chama depois', 1500); e := ml.enfileirar_resposta(k, 'Oi, tudo bem? Conseguiu ver ontem?', 'texto');
-  UPDATE ml.mensagens SET retorno = true, criada_em = now() - interval '30 hours' WHERE id = e; PERFORM pg_temp.acao(a, 'pausar'); PERFORM ml.retornos_a_fazer(10); ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = e), '6: o retorno sumiu na pausa';
+  UPDATE ml.mensagens SET retorno = true, criada_em = ml.now() - interval '30 hours' WHERE id = e; PERFORM pg_temp.acao(a, 'pausar'); PERFORM ml.retornos_a_fazer(10); ASSERT (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = e), '6: o retorno sumiu na pausa';
   PERFORM pg_temp.acao(a, 'retomar'); PERFORM ml.retornos_a_fazer(10); PERFORM pg_temp.voltas(3, '3 minutes'); l := (SELECT lote_id FROM ml.mensagens WHERE id = e);
   ASSERT (SELECT count(*) = 1 AND bool_and(acao = 'aviso' AND texto LIKE '%(1 retorno)%') FROM saidas) AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = e), '6: ' || COALESCE((SELECT string_agg(acao || ' ' || texto, ' | ') FROM saidas), '(nada)');
   PERFORM ml.aprovar_lote(l, 'aprovar'); PERFORM pg_temp.voltas(2, '10 minutes'); ASSERT (SELECT estado = 'descartada' AND motivo = 'retorno_velho' FROM ml.mensagens WHERE id = e) AND pg_temp.saiu_de(a) = 0, '6: o retorno velho saiu'; PERFORM pg_temp.acao(a, 'encerrar');
 
   -- 7. Quinze por dia, somando as missões; e o que saiu do número do aviso vale por todos os lotes dele.
-  UPDATE ml.mensagens SET sai_depois_de = now() - interval '3 days', texto_do_dia = NULL WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL;   -- as dos casos de cima não contam
+  UPDATE ml.mensagens SET sai_depois_de = ml.now() - interval '3 days', texto_do_dia = NULL WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL;   -- as dos casos de cima não contam
   TRUNCATE saidas; a := pg_temp.fria('grande', 11, velho, 480); b := pg_temp.fria('outra', 9, velho, 480); PERFORM pg_temp.acao(a, 'pausar'), pg_temp.acao(b, 'pausar'); PERFORM pg_temp.acao(a, 'retomar'), pg_temp.acao(b, 'retomar'); PERFORM pg_temp.voltas(2, '3 minutes');
   PERFORM ml.aprovar_lote((SELECT velho_grupo FROM ml.lotes WHERE missao_id = b AND velho_em IS NOT NULL), 'aprovar');
   -- As que já saíram ficam na hora de hoje (o teste anda o relógio para trás e não pode passar da meia-noite).
-  FOR i IN 1..20 LOOP PERFORM pg_temp.volta(false); UPDATE ml.mensagens SET sai_depois_de = GREATEST(date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo', now() - interval '11 minutes'), enviada_em = enviada_em - interval '11 minutes'
+  FOR i IN 1..20 LOOP PERFORM pg_temp.volta(false); UPDATE ml.mensagens SET sai_depois_de = GREATEST(date_trunc('day', ml.now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo', ml.now() - interval '11 minutes'), enviada_em = enviada_em - interval '11 minutes'
     WHERE estado = 'enviada' AND texto_do_dia IS NOT NULL; END LOOP;
-  n := pg_temp.saiu_de(a) + pg_temp.saiu_de(b); ASSERT n = 15 OR (now() AT TIME ZONE 'America/Sao_Paulo')::time < '00:11', '7: num dia só saíram ' || n; PERFORM pg_temp.acao(a, 'encerrar'), pg_temp.acao(b, 'encerrar');
+  n := pg_temp.saiu_de(a) + pg_temp.saiu_de(b); ASSERT n = 15 OR (ml.now() AT TIME ZONE 'America/Sao_Paulo')::time < '00:11', '7: num dia só saíram ' || n; PERFORM pg_temp.acao(a, 'encerrar'), pg_temp.acao(b, 'encerrar');
 
   -- 8. As perguntas: a que a pausa pegou no meio antes da DEC-551 (recebida, sem resposta) e a que já esperava o Jean, num aviso só. A respondida, a
   -- que só um robô escreveu e a de quem disse não, não entram.
@@ -275,9 +284,9 @@ BEGIN
   FOR i IN 802..806 LOOP INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio)
     SELECT a, 'empresa', 'Empresa ' || i, '5511970000' || i, encode(sha256(('g307' || i)::bytea), 'hex'), 'indicacao_jean', 'teste', 'teste', CASE WHEN i = 804 THEN 'sem_interesse' ELSE 'respondeu' END, true, 'avx', c.papel_negocio FROM ml.contatos c WHERE c.id = k; END LOOP;
   FOR x IN SELECT id FROM ml.contatos WHERE missao_id = a LOOP PERFORM pg_temp.fala(x, 'Aceita cartão?', 7200); END LOOP;
-  UPDATE ml.contatos SET so_robo_em = now() WHERE nome = 'Empresa 803' AND missao_id = a; PERFORM pg_temp.respondeu((SELECT id FROM ml.contatos WHERE nome = 'Empresa 805' AND missao_id = a), 'Aceita sim', 7100);
+  UPDATE ml.contatos SET so_robo_em = ml.now() WHERE nome = 'Empresa 803' AND missao_id = a; PERFORM pg_temp.respondeu((SELECT id FROM ml.contatos WHERE nome = 'Empresa 805' AND missao_id = a), 'Aceita sim', 7100);
   x := (SELECT id FROM ml.contatos WHERE nome = 'Empresa 806' AND missao_id = a); PERFORM pg_temp.respondeu(x, 'Vou confirmar com a equipe', 7199); e := pg_temp.escalada(x, (SELECT max(id) FROM ml.mensagens WHERE contato_id = x AND direcao = 'entrada'));
-  UPDATE ml.escaladas SET criada_em = now() - interval '5 days' WHERE id = e; UPDATE ml.contatos SET pausado_em = now(), pausa = 'escalada' WHERE id = x;
+  UPDATE ml.escaladas SET criada_em = ml.now() - interval '5 days' WHERE id = e; UPDATE ml.contatos SET pausado_em = ml.now(), pausa = 'escalada' WHERE id = x;
   PERFORM pg_temp.acao(a, 'pausar'), pg_temp.acao(a, 'retomar'); PERFORM pg_temp.voltas(4, '3 minutes'); SELECT string_agg(acao || ' ' || texto, ' | ') INTO v FROM saidas;
   ASSERT v LIKE 'aviso perguntas_ao_jean 3. Pergunta de mais de 24 horas, Empresa 80_ (5 dias), Empresa 80_ (5 dias). Já esperava a sua resposta, Empresa 806 (5 dias)' AND v LIKE '%801%802%' OR v LIKE '%802%801%806%', '8: ' || COALESCE(v, '(nada)');
 END
