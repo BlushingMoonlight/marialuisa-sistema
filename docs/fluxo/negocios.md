@@ -1670,6 +1670,33 @@ flowchart TD
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
 
+### 3.35 O pedido sobre os dados pessoais, no WhatsApp (DEC-558)
+
+"Não usem meu número", "não quero que usem meus dados", "quero que apaguem tudo sobre mim". Vale em toda conversa individual em que a pessoa já
+é contato, de qualquer papel e marca.
+
+```mermaid
+flowchart TD
+  A[a mensagem chega no 20] --> B{é um pedido da própria pessoa sobre os dados dela?}
+  B -- não --> C[o caminho de sempre]
+  B -- pode ser --> K[o caminho de sempre, e um aviso ao Jean, um por conversa por dia, dois se for de apagar ou esquecer]
+  B -- sim, claro --> D[(a escalada de LGPD: o contato pausado, a fila dele limpa)]
+  D --> E[o aviso ao Jean na hora, com o prazo de 15 dias]
+  D --> F{na mesma mensagem pediu para sair?}
+  F -- sim --> G[a confirmação fixa da saída, como sempre]
+  F -- não --> H[nada é respondido, como na escalada de LGPD que já existia]
+  E --> I[o Jean resolve: o esquecer alguém, ou o libera com o que ela diz]
+```
+
+- **Claro:** apagar, excluir ou parar de usar "meus dados", "minhas informações", "meu número" ou "tudo sobre mim", sem sinal de correção,
+  adiamento, condição, outro canal, suporte ou mensagem errada. **Na dúvida** ("não passem meu telefone", "caso não feche, excluam meus dados"), a conversa segue.
+- **Lido na chegada, sem a IA,** também com a conversa segurada, pausada por outro motivo, com a missão encerrada ou com quem já tinha saído.
+  O que chegou antes não é relido: nenhuma conversa antiga muda de estado.
+- **Enquanto espera o Jean,** nada por iniciativa dela sai para aquele número, por conversa nenhuma. O recado do Jean sai.
+- **Nunca pausa:** a mensagem, a conversa e o histórico ("desconsidere minha mensagem"), a correção do próprio número ("esse número não é meu,
+  usa o outro"), os dados dos pacientes ou clientes de quem escreve, o cancelamento e, na RXSync, o uso do painel e a conta.
+- **Um erro na leitura** devolve o caminho de sempre e fica no registro técnico.
+
 ### 3.20 O lead do site sem trava, e o Jean sem trava (DEC-346)
 
 Decisão do Jean de 10/12/2026: a Maria trabalha sozinha, pelo roteiro testado e pelo conhecimento, e o que o Jean manda

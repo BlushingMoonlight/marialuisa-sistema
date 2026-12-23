@@ -59,7 +59,11 @@ DECLARE
     || '(?: com voc[êe]s?| contigo| um papo| uma conversa| uma liga[çc][ãa]o| uma reuni[ãa]o| rapidinho| de novo| por telefone| por aqui| por v[íi]deo| para| pra| na| no| em|,)* )'
     || '(' || c_quando || '(?:,? (?:no |em )?' || c_data || ')?|(?:no )?' || c_data || '(?:,? (?:na |no )?' || c_quando || ')?)(?![0-9/]|\w)';
   -- O que diz que a frase é um fato, um prazo ou uma oferta: aí a data nunca muda.
-  c_fato CONSTANT text := '(\m(prazos?|venc|termin|acab|encerr|[úu]ltim|promo|descontos?|ofertas?|condi[çc]|eventos?|cursos?|palestra|feiras?\M|feriad|f[ée]rias|recesso|reajust|entreg|lan[çc]|estrei|inaugur|come[çc]|abre|abri|fech|sobe|subi|muda|vale|v[áa]lid|a partir|desde|antes|faltam?|restam?|garant)|\m(at[ée]|s[óo]|somente|apenas)\M)';
+  c_fato CONSTANT text := '(\m(prazos?|venc|termin|acab|encerr|[úu]ltim|promo|descontos?|ofertas?|condi[çc]|eventos?|cursos?|palestra|feiras?\M|feriad|f[ée]rias|recesso|reajust|entreg|lan[çc]|estrei|inaugur|come[çc]|abre|abri|fech|sobe|subi|muda|vale|v[áa]lid|a partir|desde|antes|faltam?|restam?|garant|anivers|congress|semin[áa]rio|workshop|mutir|t[ée]cnic)|\m(at[ée]|somente|apenas|lives?|s[óo](?! (?:para|pra) (?:o|a|os|as|isso|responder|atender)\M))\M)';
+  -- O que pode vir na mesma frase depois do dia do convite; qualquer outra coisa pode ser um fato colado na data ("que é aniversário", "no congresso").
+  c_segue CONSTANT text := '^(,? (por (uns |cerca de )?[0-9]{1,2} ?min(utos?|utinhos)?|por telefone|por v[íi]deo|por aqui|por liga[çc][ãa]o|rapidinho|com calma|com voc[êe]s?|de manh[ãa]|pela manh[ãa]|[àa] tarde|de tarde|sobre [^,;:.!?\n]+|(para|pra) (eu )?(te |lhe )?(mostrar|explicar|contar|entender|apresentar) [^,;:.!?\n]+|tudo bem|pode ser))*\s*([.!?\n]|$)';
+  -- O que prende o convite àquele dia: o que já estava combinado, ou a frase que explica a data ("É quando o técnico está na cidade").
+  c_preso CONSTANT text := '(\mcombin(ad[oa]s?|amos|ei)\M|\mprometi|\macordad[oa]|\mconfirm(ando|ad[oa]s?)\M|\m(como|conforme|j[áa]) (eu |a gente )?(te |lhe )?(fal|marc|agend|diss|avis)|\m([ée]|ser[áa]|foi) (quando|o dia|a data)\M|\m(n?ess[ea]|n?est[ea]|mesm[oa]) (dia|data)\M)';
 BEGIN
   IF t IS NULL OR p_escrito IS NULL OR p_hoje IS NULL THEN RETURN NULL; END IF;
   IF p_escrito = p_hoje THEN RETURN t; END IF;
@@ -75,9 +79,10 @@ BEGIN
   END IF;
   r := regexp_replace(r, '(\m24/7\M|\mhoje em dia\M|\mde segunda a (sexta|s[áa]bado|domingo)(-feira)?\M)', '', 'gi');
   IF r ~* ('\m(' || c_amanha || '|' || c_sem || ')\M') THEN RETURN NULL; END IF;
-  -- O "hoje" só passa na pergunta de como a pessoa faz ("quem responde as mensagens hoje?").
+  -- O "hoje" só passa na pergunta de como a pessoa faz ("quem responde as mensagens hoje?", "vocês usam algum sistema hoje?").
   FOR v_x IN SELECT regexp_matches(r, '([^.!?\n]*[.!?\n]*)', 'g') LOOP
-    IF v_x[1] ~* '\mhoje\M' AND (v_x[1] !~* '\m(quem|como|quant[oa]s?|onde|qual|quais|o que)\M[^,;:]*\mhoje\M' OR v_x[1] !~ '\?' OR v_x[1] ~* c_fato) THEN RETURN NULL; END IF;
+    IF v_x[1] ~* '\mhoje\M' AND (v_x[1] !~ '\?' OR v_x[1] ~* c_fato OR (v_x[1] !~* '\m(quem|como|quant[oa]s?|onde|qual|quais|o que)\M[^,;:]*\mhoje\M'
+         AND (v_x[1] !~* '\m(voc[êe]s|vcs)\M' OR v_x[1] ~* c_hora OR v_x[1] ~* '\m(com|para|pra) (voc[êe]s|vcs)\M|\m(vi|vimos)\M|(aram|eram|iram)\M'))) THEN RETURN NULL; END IF;
   END LOOP;
   -- As festas, o mês e o ano valem enquanto não passaram.
   IF r ~* '\m(o|do|no|ao|feliz|pr[ée])[ -]natal\M' AND p_hoje > make_date(extract(year FROM p_escrito)::int, 12, 24) THEN RETURN NULL; END IF;
@@ -100,7 +105,9 @@ BEGIN
   IF v_conv IS NULL THEN RETURN t; END IF;
   -- 3. O convite. Na mesma frase, nada de fato, prazo ou hora marcada; e é uma pergunta ("pode marcar dia 22/12" é um aviso), menos o "te ligo".
   v_frase := (regexp_match(v_antes || v_conv[1], '([^!?\n]*)$'))[1] || ' ' || (regexp_match(v_depois, '^([^!?\n]*)'))[1];
-  IF v_frase ~* c_fato OR v_frase ~* c_hora THEN RETURN NULL; END IF;
+  IF v_frase ~* c_fato OR v_frase ~* c_hora OR v_depois !~* c_segue OR t ~* c_preso THEN RETURN NULL; END IF;
+  -- A frase seguinte que começa explicando o dia ("É quando…", "Vou estar aí") também o prende, menos o "é rapidinho".
+  IF regexp_replace(v_depois, '^[^.!?\n]*[.!?\s]+', '') ~* '^([ée]|ser[áa]|vai ser|quando|pois|porque|que|a[íi]|aproveit\w*|estarei|vou estar|estaremos|vamos estar)\M(?! (r[áa]pid|rapidinh|coisa de))' THEN RETURN NULL; END IF;
   IF v_conv[1] !~* '\mte (ligo|chamo)\M' AND v_depois !~ '^([^.!?\n]|\.[0-9])*\?' THEN RETURN NULL; END IF;
   v_data := (regexp_match(e, '([0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))', 'i'))[1];
   v_sem := (regexp_match(e, '(' || c_sem || ')', 'i'))[1];

@@ -283,6 +283,15 @@ canal aceita, e o 01, quando o 30 volta bem. Sem confirmação, o aviso volta: 1
 no registro técnico. Enquanto ele espera, as falhas novas se juntam no aviso seguinte. A que continua e a que voltou entram na mesma fila, na
 mesma gravação que as marca; a que continua sai sozinha, com o texto dela.
 
+**Os outros alarmes, pela mesma fila (DEC-559, trava 167):** o 30 põe na fila o alarme (o número, a IA, o teto, a agenda, os comandos demais, as
+mensagens que não saíram e o resto da lista da DEC-536) e o aviso das perguntas antigas, e o 01 os entrega em até 20 segundos, um por um. O
+número e a IA parada, e a volta deles, passam na frente de tudo; os comuns saem um por minuto.
+
+**A última notícia é sempre a certa:** a volta encerra a queda que ainda não foi confirmada e sai sozinha, dizendo de quando a quando foi; a
+queda nova encerra a volta que não saiu. A queda já confirmada não muda a volta. Só a que está sendo mandada naquele instante a segura, por 2
+minutos no máximo. Vale também para as falhas (DEC-564): a que se resolveu sai do grupo que ainda tenta, e a volta diz desde quando foi e o que
+ela pode ter deixado para trás.
+
 | O que aconteceu | A nova tentativa |
 | --- | --- |
 | Um canal aceitou | Nenhuma |

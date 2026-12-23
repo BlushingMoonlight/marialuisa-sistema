@@ -183,7 +183,7 @@ caso('o 30: a troca diz o papel e os números, sem dois-pontos', () => {
   for (const r of [p, f, s, rs, tp, tf, ts]) assert.doesNotMatch(r.texto, /:/);
 });
 caso('o 30: o resultado da troca vai pelo WhatsApp e também por e-mail (DEC-341)', () => {
-  assert.match(no(w30, 'Ver o canal').parameters.query, /\(r\.r->>'nos_dois'\)::boolean AS nos_dois[\s\S]*ml\.rota_do_aviso\(\$1, left\(\$3, 300\), /);
+  assert.match(no(w30, 'Ver o canal').parameters.query, /\(r\.r->>'nos_dois'\)::boolean AS nos_dois[\s\S]*ml\.rota_com_fila\(\$1, \$3, /);
   assert.deepEqual(liga(w30, 'Anotar (WhatsApp)'), ['Também por e-mail?']);
   assert.deepEqual(liga(w30, 'Também por e-mail?', 0), ['Mandar por e-mail']);
   assert.deepEqual(liga(w30, 'Também por e-mail?', 1), []);
