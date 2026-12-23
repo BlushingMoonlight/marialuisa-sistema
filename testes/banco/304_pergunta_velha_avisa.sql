@@ -153,6 +153,17 @@ BEGIN
     PERFORM pg_temp.missao(k, 'encerrar');
   END LOOP;
 
+  -- Quem escreveu depois de a missão acabar, com a IA fora por mais de 24 horas: também vira aviso. E, com duas missões, o aviso diz a de cada uma.
+  TRUNCATE saidas; k := pg_temp.novo('45'); k2 := pg_temp.novo('46'); UPDATE ml.missoes SET apelido = 'o orçamento do piso' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k); UPDATE ml.missoes SET apelido = 'o orçamento do forro' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k2);
+  PERFORM pg_temp.missao(k, 'encerrar'); e := pg_temp.fala(k, 'Vocês ainda precisam do orçamento?', 2 * dia); UPDATE ml.mensagens SET estado = 'sem_resposta_ia', depois_da_missao = true WHERE id = e;
+  FOR i IN 1..3 LOOP PERFORM pg_temp.volta(true); PERFORM pg_temp.passa('3 minutes'); END LOOP;
+  SELECT string_agg(acao || ' ' || texto, ' | ') INTO v FROM saidas;
+  ASSERT v = 'aviso perguntas_ao_jean 1. Pergunta de mais de 24 horas, Empresa 45 (2 dias)', '3 (depois da missão): ' || COALESCE(v, '(nada)');
+  TRUNCATE saidas; e := pg_temp.fala(k, 'Alguém?', 1.5 * dia); UPDATE ml.mensagens SET estado = 'sem_resposta_ia', depois_da_missao = true WHERE id = e; e := pg_temp.fala(k2, 'Aceita cartão?', 3 * dia); UPDATE ml.mensagens SET estado = 'sem_resposta_ia' WHERE id = e;
+  FOR i IN 1..3 LOOP PERFORM pg_temp.volta(true); PERFORM pg_temp.passa('3 minutes'); END LOOP;
+  SELECT string_agg(acao || ' ' || texto, ' | ') INTO v FROM saidas;
+  ASSERT v = 'aviso perguntas_ao_jean 2. Pergunta de mais de 24 horas. O orçamento do piso, Empresa 45 (1 dia). O orçamento do forro, Empresa 46 (3 dias)', '3 (duas missões): ' || COALESCE(v, '(nada)');
+  PERFORM pg_temp.missao(k2, 'encerrar');
   -- 4 (item 255). A missão pausada, e só uma automática depois da pergunta comum ou do "libera": na volta, um aviso, e nada sai à pessoa.
   FOREACH c IN ARRAY ARRAY['pergunta', 'libera antes', 'libera depois'] LOOP
     n := n + 1; TRUNCATE saidas; k := pg_temp.novo('5' || n); e := pg_temp.fala(k, 'Aceita cartão?', 10);
@@ -203,6 +214,8 @@ BEGIN
     ELSIF t = 'pediu para sair' THEN UPDATE ml.contatos SET estado = 'saiu' WHERE id = k; INSERT INTO ml.bloqueios (numero_hmac) VALUES (h);
     ELSIF t = 'segurada' THEN PERFORM pg_temp.segura(k); END IF;
   END LOOP;
+  -- As estatísticas do que esta transação criou: sem elas, o plano feito com as tabelas vazias leva minutos, conforme o dia do banco.
+  ANALYZE ml.mensagens, ml.contatos, ml.missoes, ml.lotes, ml.escaladas, ml.bloqueios, ml.perguntas_ao_jean;
   -- As 15, uma por minuto, com o 22 entre elas.
   FOR s IN 1..15 LOOP PERFORM ml.comando_pausar_missao(mi[s], 'retomar', false, '{}', NULL); PERFORM pg_temp.volta(false); PERFORM pg_temp.passa('1 minute'); END LOOP;
   -- O 05 na hora cheia, e mais de 1 hora de fila, até o 05 seguinte.

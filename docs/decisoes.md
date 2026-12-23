@@ -17,10 +17,11 @@ seção 3.18. Teste: `testes/banco/304_pergunta_velha_avisa.sql`. **Muda em part
 - **A regra:** com mais de 24 horas, contadas da mensagem da pessoa ou do "libera" do Jean, o que for mais novo, ela não responde sozinha. Vale
   por qualquer caminho até o 21: a retomada, a conversa solta, a resposta velha da fila e o 05. A resposta velha que estava na fila sai dela.
   Vale a qualquer hora: a missão retomada à noite avisa do mesmo jeito.
-- **Um aviso só:** as perguntas esperam 2 minutos sem outra, no máximo 10, e saem juntas, com quantas são, o nome de cada uma e há
+- **Um aviso só:** as perguntas esperam 2 minutos sem outra, no máximo 10, e saem juntas, com quantas são, a missão, o nome de cada uma e há
   quantos dias. As missões retomadas em seguida vão no mesmo aviso. A mesma pergunta não é avisada duas vezes.
 - **Ele decide:** o recado dele e o "libera" de agora valem, também numa pergunta de 20 dias. Se a pessoa escreveu de novo, a IA responde à
   mensagem nova, com a conversa inteira.
+- **Depois da missão:** quem escreve numa missão já encerrada e fica mais de 24 horas sem resposta, com a IA fora, também entra no aviso.
 - **Só uma automática depois:** com a missão pausada, a pergunta ou o "libera" seguido só de uma mensagem automática da empresa entra no mesmo
   aviso, na volta. A conversa segurada e a conferência do recado (DEC-544) também passaram a usar esse aviso.
 - **Quem não entra:** quem saiu ou pediu para sair, a lista de quem ela não responde, a conversa segurada (até soltar) e a que já se resolveu.

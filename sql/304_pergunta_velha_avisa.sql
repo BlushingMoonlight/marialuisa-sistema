@@ -72,7 +72,7 @@ LANGUAGE plpgsql
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
 #variable_conflict use_column
-DECLARE v_todas bigint[]; v_vale bigint[]; v_velhas text; v_auto text; v_n integer; v_missao bigint;
+DECLARE v_todas bigint[]; v_vale bigint[]; v_velhas text; v_auto text; v_n integer; v_missao bigint; v_sep text;
 BEGIN
   DELETE FROM ml.perguntas_ao_jean WHERE dito_em < now() - interval '90 days';
   -- Espera 2 minutos sem outra, no máximo 10, para as retomadas seguidas virarem um aviso só.
@@ -82,7 +82,9 @@ BEGIN
   UPDATE ml.perguntas_ao_jean SET dito_em = now() WHERE mensagem_id = ANY (v_todas);
   -- Fora a que já se resolveu: a pessoa escreveu de novo (vale a mensagem nova), o Jean respondeu, algo saiu depois do aviso guardado, ou saiu da missão.
   v_vale := ARRAY(SELECT p.mensagem_id FROM ml.perguntas_ao_jean p JOIN ml.contatos k ON k.id = p.contato_id JOIN ml.missoes mi ON mi.id = k.missao_id
-    WHERE p.mensagem_id = ANY (v_todas) AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL AND mi.estado <> 'encerrada'
+    WHERE p.mensagem_id = ANY (v_todas) AND k.estado <> 'saiu' AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+      -- quem escreveu depois de a missão acabar também espera resposta
+      AND (mi.estado <> 'encerrada' OR (SELECT d.depois_da_missao FROM ml.mensagens d WHERE d.id = p.mensagem_id))
       AND NOT EXISTS (SELECT 1 FROM ml.bloqueios b WHERE b.numero_hmac = k.numero_hmac)
       AND NOT EXISTS (SELECT 1 FROM ml.mensagens y WHERE y.contato_id = k.id AND y.id > p.mensagem_id AND y.criada_em >= p.guardada_em
                         AND ((y.direcao = 'entrada' AND y.automatica IS NULL) OR (y.direcao = 'saida' AND y.tipo <> 'fixa' AND y.estado IN ('na_fila', 'enviada'))))
@@ -91,15 +93,20 @@ BEGIN
       AND COALESCE(ml.jean_ja_respondeu(p.mensagem_id), '') NOT IN ('saiu', 'saindo'));
   v_n := cardinality(v_vale);
   IF v_n = 0 THEN RETURN; END IF;
-  -- O nome e há quanto tempo; o 30 limpa o texto e corta o que passar.
-  SELECT string_agg(x.quem, ', ' ORDER BY x.criada_em DESC) FILTER (WHERE x.motivo = 'velha'), string_agg(x.quem, ', ' ORDER BY x.criada_em DESC) FILTER (WHERE x.motivo = 'automatica'),
-         CASE WHEN count(DISTINCT x.missao_id) = 1 THEN max(x.missao_id) END INTO v_velhas, v_auto, v_missao
+  -- O nome e há quanto tempo, por missão quando são várias (com uma só, o 30 já diz qual); o 30 limpa o texto e corta o que passar.
+  v_missao := (SELECT CASE WHEN count(DISTINCT k.missao_id) = 1 THEN max(k.missao_id) END FROM ml.perguntas_ao_jean p JOIN ml.contatos k ON k.id = p.contato_id WHERE p.mensagem_id = ANY (v_vale));
+  SELECT string_agg(g.linha, '. ' ORDER BY g.nova DESC) FILTER (WHERE g.motivo = 'velha'), string_agg(g.linha, '. ' ORDER BY g.nova DESC) FILTER (WHERE g.motivo = 'automatica')
+    INTO v_velhas, v_auto
+  FROM (SELECT x.motivo, max(x.criada_em) AS nova, CASE WHEN v_missao IS NULL THEN COALESCE((SELECT upper(left(n.t, 1)) || substr(n.t, 2) FROM (SELECT ml.texto_do_aviso(replace(ml.nome_da_missao(x.missao_id), '.', ' '), 60) AS t) n), 'Uma missão') || ', ' ELSE '' END
+          || string_agg(x.quem, ', ' ORDER BY x.criada_em DESC) AS linha
   FROM (SELECT p.motivo, k.missao_id, m.criada_em, COALESCE(NULLIF(ml.texto_do_aviso(replace(k.nome, ',', ' '), 40), ''), 'um contato') || ' ('
                || CASE WHEN m.criada_em < now() - interval '48 hours' THEN floor(extract(epoch FROM now() - m.criada_em) / 86400)::text || ' dias'
                        WHEN m.criada_em < now() - interval '24 hours' THEN '1 dia' ELSE 'hoje' END || ')' AS quem
-        FROM ml.perguntas_ao_jean p JOIN ml.mensagens m ON m.id = p.mensagem_id JOIN ml.contatos k ON k.id = p.contato_id WHERE p.mensagem_id = ANY (v_vale)) x;
+        FROM ml.perguntas_ao_jean p JOIN ml.mensagens m ON m.id = p.mensagem_id JOIN ml.contatos k ON k.id = p.contato_id WHERE p.mensagem_id = ANY (v_vale)) x
+        GROUP BY x.motivo, x.missao_id) g;
+  v_sep := CASE WHEN v_missao IS NULL THEN '. ' ELSE ', ' END;
   RETURN QUERY SELECT v_vale[1], 'conferir_resposta'::text, NULL::text, NULL::text, 'perguntas_ao_jean ' || v_n || '. '
-      || concat_ws('. ', 'Pergunta de mais de 24 horas, ' || v_velhas, 'Só chegou uma resposta automática depois da pergunta, ' || v_auto),
+      || concat_ws('. ', 'Pergunta de mais de 24 horas' || v_sep || v_velhas, 'Só chegou uma resposta automática depois da pergunta' || v_sep || v_auto),
     v_missao, NULL::bigint, NULL::bigint;
 END
 $fn$;
