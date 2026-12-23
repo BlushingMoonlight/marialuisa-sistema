@@ -44,7 +44,7 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() - interval '1 hour' WHERE contato_id = k2 AND direcao = 'saida';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h2, 'saida', 'Corrigindo o que eu disse antes', 'na_fila') RETURNING id INTO resp;
   lc2 := (ml.segurar_desmentido(jsonb_build_object('ok', true, 'na_fila', resp), k2, 'true')->>'lote_id')::bigint;
-  ASSERT ml.vencer_correcoes() = 0, 'a correção nova venceu';
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.vencer_correcoes_avisos()), 'a correção nova venceu';
   ASSERT (SELECT NOT liberado AND NOT recusado FROM ml.lotes WHERE id = lc2), 'a correção nova não espera mais';
   UPDATE ml.lotes SET criado_em = now() - interval '5 days' WHERE id = lc2;
   -- Desde a DEC-502, a correção vencida avisa o Jean (correcao_vencida), nunca como reunião.

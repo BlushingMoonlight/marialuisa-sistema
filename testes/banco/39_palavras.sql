@@ -62,37 +62,37 @@ BEGIN
   INSERT INTO ml.missoes (objetivo, publico, em_nome_de, aprovar_antes, estado, papel, negocio, janela)
   VALUES ('teste', 'p', 'a AVX', false, 'em_andamento', 'prospeccao', 'avx', '{"dias":[1,2,3,4,5,6,7]}') RETURNING id INTO avx;
   FOREACH f IN ARRAY ARRAY['O Essencial fica 249', 'o Essencial é 299, mas pra você 279', 'sai por 199 pra vocês', 'plano de 150 mensal'] LOOP
-    ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx)), 'RXSync, preço passou: ' || f;
+    ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx, NULL)), 'RXSync, preço passou: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['te faço metade do preço', 'primeiro mês grátis', '3 meses grátis', 'a implantação sai de graça', '50% off no primeiro mês'] LOOP
-    ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx)), 'RXSync, grátis passou: ' || f;
+    ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx, NULL)), 'RXSync, grátis passou: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['O Essencial fica 299 por mês', 'No anual sai 12x de 269,10, e a implantação completa é R$ 999, opcional', 'o teste grátis de 7 dias, sem cartão',
       'são 12 meses pelo preço de 10', 'atende de 1 a 40 profissionais', 'fica por 12 meses'] LOOP
-    ASSERT cardinality(ml.conferir_venda(f, rx)) = 0, 'RXSync, segurou o oficial: ' || f || ' ' || ml.conferir_venda(f, rx)::text;
+    ASSERT cardinality(ml.conferir_venda(f, rx, NULL)) = 0, 'RXSync, segurou o oficial: ' || f || ' ' || ml.conferir_venda(f, rx, NULL)::text;
   END LOOP;
-  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('a gente reduz 40% das faltas', rx)), 'promessa';
-  ASSERT 'numero_sem_fonte' = ANY (ml.conferir_venda('temos mais de 500 clínicas', rx)), 'número sem fonte';
+  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('a gente reduz 40% das faltas', rx, NULL)), 'promessa';
+  ASSERT 'numero_sem_fonte' = ANY (ml.conferir_venda('temos mais de 500 clínicas', rx, NULL)), 'número sem fonte';
   FOREACH f IN ARRAY ARRAY['são dois mil e quinhentos dispositivos', 'compatível com 2.500 produtos', 'vende 22 por cento mais rapido', 'valorização garantida de 11,3%',
       'somos parceiros da Tesla', 'certificação ISO 14001', 'garantia de 10 anos'] LOOP
-    ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx)), 'AVX, claim passou: ' || f;
+    ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx, NULL)), 'AVX, claim passou: ' || f;
   END LOOP;
-  ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica na casa dos cinquenta mil', avx)), 'AVX, valor por extenso';
+  ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica na casa dos cinquenta mil', avx, NULL)), 'AVX, valor por extenso';
   FOREACH f IN ARRAY ARRAY['Fica 2.500 à vista', 'O anual sai 2.800', 'Fica em 249', 'Sai a 249', 'O valor é 249', 'Custa só 249', 'de 299 para 249', 'Implantação de 499'] LOOP
-    ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx)), 'RXSync, preço passou: ' || f;
+    ASSERT 'preco_fora_da_tabela' = ANY (ml.conferir_venda(f, rx, NULL)), 'RXSync, preço passou: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['14 dias grátis', 'O primeiro mês sai grátis', 'Dois meses grátis'] LOOP
-    ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx)), 'RXSync, grátis passou: ' || f;
+    ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx, NULL)), 'RXSync, grátis passou: ' || f;
   END LOOP;
   FOREACH f IN ARRAY ARRAY['Temos ISO 9001 e ISO 14001', '10 anos de garantia', 'Garantia vitalícia'] LOOP
-    ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx)), 'AVX, claim passou: ' || f;
+    ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx, NULL)), 'AVX, claim passou: ' || f;
   END LOOP;
-  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('economia de 30% na conta de luz', avx)), 'AVX, economia';
+  ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('economia de 30% na conta de luz', avx, NULL)), 'AVX, economia';
   FOREACH f IN ARRAY ARRAY['Sobre a garantia e a valorização, quem fala é a equipe', 'Não somos parceiros da Tesla', 'valorização estimada de até 11,3%'] LOOP
-    ASSERT cardinality(ml.conferir_venda(f, avx)) = 0, 'AVX, reteve: ' || f || ' ' || ml.conferir_venda(f, avx)::text;
+    ASSERT cardinality(ml.conferir_venda(f, avx, NULL)) = 0, 'AVX, reteve: ' || f || ' ' || ml.conferir_venda(f, avx, NULL)::text;
   END LOOP;
-  ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('comissão de dez por cento', avx)), 'AVX, comissão por extenso';
-  ASSERT cardinality(ml.conferir_venda('5 anos de garantia com check-ups anuais inclusos, e a ISO 9001', avx)) = 0, 'AVX, segurou o oficial';
+  ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('comissão de dez por cento', avx, NULL)), 'AVX, comissão por extenso';
+  ASSERT cardinality(ml.conferir_venda('5 anos de garantia com check-ups anuais inclusos, e a ISO 9001', avx, NULL)) = 0, 'AVX, segurou o oficial';
   -- A segunda passada da revisão: as perguntas dirigidas que tinham caído, os aceites, as respostas fixas sem artigo,
   -- os sinais e os falsos positivos.
   FOREACH f IN ARRAY ARRAY['Pessoa ou robô?', 'É pessoa ou robô?', 'Humano ou robô?', 'Robô ou gente?', 'É IA ou gente?', 'É um robô né?',

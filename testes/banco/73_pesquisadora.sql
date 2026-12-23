@@ -98,7 +98,7 @@ BEGIN
     -- um lead que não é do lote é ignorado
     jsonb_build_object('lead_id', l2, 'ok', true, 'fatos', '[]'::jsonb)));
   ASSERT (r->>'fichas')::int = 1 AND (r->>'falhas')::int = 0, 'o fechamento: ' || r::text;
-  f := ml.ficha_do_lead(l1);
+  f := (SELECT jsonb_build_object('fatos', x.fatos, 'registro', jsonb_build_object('teste_versao', l.teste_versao)) FROM ml.leads l JOIN ml.fichas x ON x.lead_id = l.id WHERE l.id = l1);
   ASSERT jsonb_array_length(f->'fatos') = 2, 'só os 2 fatos certos: ' || f::text;
   ASSERT f->'fatos'->0->>'data' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND f->'registro'->>'teste_versao' = '2026-12-v2', 'a data e o registro';
   ASSERT (SELECT estado FROM ml.leads WHERE id = l1) = 'com_ficha', 'com ficha';
@@ -112,7 +112,7 @@ BEGIN
   -- Mais de 10 fatos: fica com 10.
   PERFORM ml.gravar_ficha_lead(l1, (SELECT jsonb_agg(jsonb_build_object('fato', 'Fato ' || i, 'link', 'https://exemplo-um.com.br',
                                      'trecho', 'agendamento online desde')) FROM generate_series(1, 14) i), 'claude-haiku-5-5');
-  ASSERT jsonb_array_length(ml.ficha_do_lead(l1)->'fatos') = 10, 'até 10 fatos';
+  ASSERT jsonb_array_length((SELECT x.fatos FROM ml.fichas x WHERE x.lead_id = l1 AND x.vence_em > now())) = 10, 'até 10 fatos';
 
   -- O lote que passou de 25 horas expira, e o lead volta a pronto; a próxima rodada da frente o retoma.
   INSERT INTO ml.leads (negocio, nicho, cidade, nome, numero, numero_hmac, place_id, buscado_em, teste_versao, dados, estado)
@@ -136,7 +136,6 @@ BEGIN
 
   -- O que venceu sai.
   UPDATE ml.fichas SET vence_em = now() - interval '1 day' WHERE lead_id = l1;
-  ASSERT jsonb_array_length(ml.ficha_do_lead(l1)->'fatos') = 0, 'a ficha vencida não aparece';
   UPDATE ml.leads SET criado_em = now() - interval '91 days' WHERE id = l2;
   r := ml.limpar_leads();
   ASSERT (r->>'leads')::int = 1 AND (r->>'fichas')::int = 1 AND (r->>'buscas')::int = 1, 'a limpeza: ' || r::text;

@@ -54,9 +54,8 @@ BEGIN
   ASSERT (SELECT fonte = 'indicacao' AND como = 'perguntou' AND respondida_em IS NOT NULL FROM ml.fonte_declarada WHERE contato_id = ka), 'gravou errado';
   -- Uma vez por pessoa e marca, para sempre.
   ASSERT ml.como_chegou_da_conversa(ka) IS NULL, 'voltaria a perguntar';
-  -- O CRM: as duas fontes lado a lado.
-  r := ml.como_chegou_do_contato(ka);
-  ASSERT r->>'link' = 'chatgpt' AND r->>'disse' = 'indicacao', 'o CRM não mostrou as duas fontes: ' || r::text;
+  -- As duas fontes: a do link e a que a pessoa disse.
+  ASSERT ml.como_chegou_do_link(ka) = 'chatgpt' AND (SELECT fonte = 'indicacao' FROM ml.fonte_declarada WHERE contato_id = ka), 'as duas fontes';
 
   -- 4. Perguntada sem resposta: "sem_resposta", e não pergunta de novo.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, marca, papel_negocio)

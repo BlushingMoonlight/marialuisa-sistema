@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (537)
+## Decisões (538)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |
 | DEC-585 | A CI acusa a correção perdida ao recriar uma função do banco, e as duas travas sem teste ganham o caso delas | trava 52, 163 |
 | DEC-584 | Ela não pergunta "encerro?" da missão da empresa, e duas consultas da fila ficam leves | sql/328; trava 27 |
 | DEC-583 | A mensagem que o 21 deixou no meio volta à IA uma vez, e a de mais de 24 horas vai ao Jean | sql/327; trava 159; workflow 05, 20, 21 |

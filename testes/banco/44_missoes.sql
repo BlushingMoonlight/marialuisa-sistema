@@ -22,7 +22,7 @@ BEGIN
   UPDATE ml.lotes SET liberado = true, decidido_em = now() WHERE missao_id = m;
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = m;
   FOR f IN SELECT * FROM ml.fila_para_enviar(10, '{}') LOOP
-    IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id); END IF;
+    IF f.acao = 'enviar' THEN PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL); END IF;
   END LOOP;
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k) = 'contatado', 'a primeira não saiu';
 

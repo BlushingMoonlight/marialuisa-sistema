@@ -116,9 +116,8 @@ confere o estado antes de cada envio daquela função (trava 87).
 | `<marca>.saida` | cada uma | o `pessoa.saiu` de volta ao negócio de origem, no "pare" e no "esquecer" (seção 3.16) | o do RXSync ligado pelo Jean em 06/12 (DEC-279, DEC-298), pelo 94 com a credencial `x-ml-chave` dele (seção 3.16); o da AVX ficou desligado e fora do ar, porque o n8n da AVX saiu (DEC-331), e o ramo dele saiu do 94 (DEC-337) |
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
-O `avx.retomada` e o `avx.saida` saíram (DEC-331, DEC-337): não estão a construir e não
-ligam (o 81 recusa o que não está construído). O painel do 81 e a "Ler estado" ainda os mostram como "a construir": o "saiu" do painel (DEC-368) vale só quando o texto do touch point começa por "saiu", e o
-texto destes dois (`sql/124`) cita o "saiu" no meio. É só o rótulo; nada deles sai.
+O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia` e o `avx.aviso_ia` saíram de vez (DEC-331, DEC-337, DEC-347): não ligam (o 81 recusa) e, desde a
+DEC-586, não aparecem na lista do 81 nem na "Ler estado". A linha de cada um fica no banco, por causa do registro.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam

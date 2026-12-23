@@ -55,7 +55,6 @@ BEGIN
   ASSERT (SELECT estado = 'descartada' AND motivo = 'correcao_vencida' FROM ml.mensagens WHERE id = resp), 'a mensagem da correção vencida';
   SELECT count(*) INTO n FROM ml.vencer_reservas() WHERE aviso = 'correcao_vencida';
   ASSERT n = 0, 'a correção vencida avisou duas vezes';
-  ASSERT ml.vencer_correcoes() = 0, 'a contagem da ml.vencer_correcoes';
 END
 $t$;
 ROLLBACK;

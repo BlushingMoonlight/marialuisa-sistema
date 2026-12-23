@@ -33,10 +33,10 @@ BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'geral.mesma_pessoa';
 
   -- 2. Só o número do Jean: nunca o dela (o dono_hmac), nem o de um contato, nem o vazio.
-  ASSERT ml.mesma_pessoa_e_o_jean(hj), 'o Jean não passou';
-  ASSERT NOT ml.mesma_pessoa_e_o_jean(hm), 'o número dela passou como o Jean';
-  ASSERT NOT ml.mesma_pessoa_e_o_jean(h[2]), 'o número de um contato passou como o Jean';
-  ASSERT NOT ml.mesma_pessoa_e_o_jean(NULL) AND NOT ml.mesma_pessoa_e_o_jean('abc'), 'o vazio passou';
+  ASSERT ml.mesma_pessoa_quem_e_jean(hj) IS NULL, 'o Jean não passou';
+  ASSERT ml.mesma_pessoa_quem_e_jean(hm) IS NOT NULL, 'o número dela passou como o Jean';
+  ASSERT ml.mesma_pessoa_quem_e_jean(h[2]) IS NOT NULL, 'o número de um contato passou como o Jean';
+  ASSERT ml.mesma_pessoa_quem_e_jean(NULL) IS NOT NULL AND ml.mesma_pessoa_quem_e_jean('abc') IS NOT NULL, 'o vazio passou';
   ASSERT (ml.mesma_pessoa_jean_conta_frase(h[2], '2002', 'a Lia da Clínica Inventada Sol', ''))->>'motivo' IN ('so_o_jean', 'jean_e_contato'), 'um contato contou';
 
   -- 3. A frase: só o primeiro nome sem a empresa não acha uma pessoa só; com a empresa, junta.
