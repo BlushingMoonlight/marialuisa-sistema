@@ -1304,6 +1304,8 @@ flowchart TD
   X --> S
 ```
 
+- No dia sem nada a mandar, o 85 só anota que rodou bem. Guardar o número da Issue criada tenta 3 vezes: sem ele, a mesma Issue sairia de novo no
+  dia seguinte (DEC-571).
 - O token só lê e escreve Issues e PRs deste repositório (Contents sem acesso): não envia código nem dá Merge. Ele
   poderia fechar ou editar um PR; quem impede é o `regras_n8n.mjs`, que só deixa o 85 chamar os endereços fixos das
   Issues, com GET e POST, e só nesses nós com o token.
