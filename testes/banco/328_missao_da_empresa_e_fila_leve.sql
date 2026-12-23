@@ -5,8 +5,8 @@ DO $t$
 DECLARE jean bigint; emp bigint; r jsonb;
 BEGIN
   -- 1. Duas missões paradas há 6 dias: a do Jean pergunta; a da empresa, não, nem 5 dias depois.
-  INSERT INTO ml.missoes (papel, objetivo, publico, em_nome_de, estado, criada_em) VALUES ('orcamento', 'Orçamento inventado', 'lojas', 'o Jean', 'em_andamento', now() - interval '6 days') RETURNING id INTO jean;
-  INSERT INTO ml.missoes (papel, negocio, objetivo, publico, em_nome_de, estado, criada_em, da_empresa, pausada_pela) VALUES ('prospeccao', 'avx', 'Empresa, frente 99', 'lojas', 'a AVX', 'pausada', now() - interval '6 days', true, 'cerca') RETURNING id INTO emp;
+  INSERT INTO ml.missoes (papel, objetivo, publico, em_nome_de, aprovar_antes, estado, criada_em) VALUES ('orcamento', 'Orçamento inventado', 'lojas', 'o Jean', false, 'em_andamento', now() - interval '6 days') RETURNING id INTO jean;
+  INSERT INTO ml.missoes (papel, negocio, objetivo, publico, em_nome_de, aprovar_antes, estado, criada_em, da_empresa, pausada_pela) VALUES ('prospeccao', 'avx', 'Empresa, frente 99', 'lojas', 'a AVX', false, 'pausada', now() - interval '6 days', true, 'cerca') RETURNING id INTO emp;
   ASSERT (SELECT array_agg(p.missao_id) FROM ml.missoes_paradas() p WHERE p.missao_id IN (jean, emp)) = ARRAY[jean], 'a pergunta de encerrar';
   ASSERT (SELECT perguntou_encerrar_em IS NULL FROM ml.missoes WHERE id = emp), 'a da empresa ficou marcada';
   -- É a missão que o comando recusa encerrar.
