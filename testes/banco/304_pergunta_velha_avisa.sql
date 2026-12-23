@@ -179,6 +179,28 @@ BEGIN
     ASSERT v = 'aviso perguntas_ao_jean 1. Só chegou uma resposta automática depois da pergunta, Empresa 5' || n || ' (hoje)', format('4 (%s): %s', c, COALESCE(v, '(nada)'));
     PERFORM pg_temp.missao(k, 'encerrar');
   END LOOP;
+  -- 4b (DEC-566). O mesmo com o "libera" sem orientação e com o das outras escaladas, antes e depois da automática, e na missão da empresa.
+  CREATE OR REPLACE FUNCTION ml.frente_trabalha(p_frente bigint) RETURNS boolean LANGUAGE sql STABLE AS $f$ SELECT current_setting('t304.frente', true) = 'sim' $f$;
+  FOREACH c IN ARRAY ARRAY['pergunta|antes|', 'pergunta|depois|', 'lgpd|depois|Pode responder que apagamos', 'preco|depois|', 'preco|antes|Aceita sim', 'excecao|depois|Aceita sim', 'preco|depois|Aceita sim|empresa'] LOOP
+    n := n + 1; TRUNCATE saidas; k := pg_temp.novo('5' || n); e := pg_temp.fala(k, 'Aceita cartão?', 10); x := pg_temp.escalada(k, e);
+    IF c LIKE 'pergunta%' THEN PERFORM pg_temp.respondeu(k, 'Vou confirmar com a equipe', 9); UPDATE ml.escaladas SET pela_maria = true WHERE id = x;
+    ELSE UPDATE ml.mensagens SET criada_em = now() - interval '9 minutes', enviada_em = now() - interval '9 minutes' WHERE contato_id = k AND direcao = 'saida';
+      UPDATE ml.escaladas SET tipo = split_part(c, '|', 1), saida = 'escalar' WHERE id = x; UPDATE ml.contatos SET pausado_em = now() - interval '8 minutes' WHERE id = k; END IF;
+    PERFORM pg_temp.missao(k, 'pausar'), set_config('t304.frente', 'nao', true);
+    IF c LIKE '%empresa' THEN UPDATE ml.missoes SET da_empresa = true WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k); END IF;
+    FOR i IN 1..2 LOOP
+      IF (i = 1) = (split_part(c, '|', 2) = 'antes') THEN r := ml.liberar_contato(x, NULLIF(split_part(c, '|', 3), '')); ASSERT (r->>'ok')::boolean, '4b: ' || r::text;
+        IF r->>'mensagem_id' IS NOT NULL THEN PERFORM pg_temp.le((r->>'mensagem_id')::bigint); END IF;
+      ELSE e2 := pg_temp.fala(k, auto, 7); UPDATE ml.mensagens SET estado = 'sem_resposta_ia' WHERE id = e2; END IF;
+    END LOOP;
+    PERFORM set_config('t304.frente', 'sim', true); UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
+    ASSERT (SELECT mi.estado = 'em_andamento' FROM ml.missoes mi JOIN ml.contatos o ON o.missao_id = mi.id WHERE o.id = k), '4b: a missão não voltou';
+    PERFORM pg_temp.passa('1 minute'); PERFORM pg_temp.volta(true);
+    FOR i IN 1..3 LOOP PERFORM pg_temp.passa('6 minutes'); PERFORM pg_temp.volta(true); END LOOP;
+    SELECT string_agg(acao || ' ' || texto, ' | ') INTO v FROM saidas;
+    ASSERT v = 'aviso perguntas_ao_jean 1. Só chegou uma resposta automática depois da pergunta, Empresa 5' || n || ' (hoje)', format('4b (%s): %s', c, COALESCE(v, '(nada)'));
+    UPDATE ml.missoes SET da_empresa = false WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k); PERFORM pg_temp.missao(k, 'encerrar');
+  END LOOP;
 END
 $t$;
 
