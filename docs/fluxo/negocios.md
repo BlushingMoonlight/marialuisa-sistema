@@ -2429,6 +2429,9 @@ programa de indicação são confirmadas com o Jean no PR 17c.
 Antes de toda retomada, caso de clínica, check-in, retorno, lembrete e rodada com um contato da RXSync, ela pergunta como a
 clínica está **agora**, e a mensagem não diz o que a situação desmente. Usa a porta da seção 3.22. Trava 162.
 
+**A mesma clínica em dois números (DEC-570):** quem diz se dois contatos são da mesma clínica é uma função só, a `ml.mesma_clinica` (sim, dúvida ou
+não), pelo código da clínica, pela pessoa, pelo e-mail e pela empresa. As unidades de uma rede, com um código cada, não são a mesma.
+
 ```mermaid
 flowchart TD
   A[a iniciativa vence: a vez da retomada, o caso, o check-in ou o retorno] --> C{o contato tem código na RXSync?}
