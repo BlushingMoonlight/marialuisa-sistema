@@ -87,6 +87,23 @@ BEGIN
   PERFORM pg_temp.em('2026-12-28 09:05-03'); m := ml.enfileirar_resposta(k, 'Te ajudo sim', 'texto');
   ASSERT ml.conferir_situacao(m) = 'ok', 'a resposta a quem escreveu esperou';
 
+  -- O retorno que a própria pessoa pediu, já escrito e na fila, sai no recesso; o mesmo retorno sem o pedido, ou com ele cancelado, espera.
+  PERFORM pg_temp.em('2026-12-28 09:00-03'); k := pg_temp.clinica('L');
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em) SELECT k, numero_hmac, 'entrada', 'me chama amanhã às 9h', 'texto', 'recebida', '2026-12-27 09:00-03' FROM ml.contatos WHERE id = k RETURNING id INTO v;
+  UPDATE ml.contatos SET estado = 'interessado' WHERE id = k;
+  SELECT rl.id INTO rel FROM ml.relacoes rl JOIN ml.tipos_crm t ON t.chave = rl.tipo AND t.retornos AND t.negocio = 'rxsync' WHERE rl.contato_id = k LIMIT 1;
+  UPDATE ml.relacoes SET etapa = 'interessado', retorno_em = '2026-12-28 09:00-03', retornos_feitos = 0, retornos_parados = false, aberta = true, volta_em = NULL WHERE id = rel;
+  m := ml.enfileirar_resposta(k, 'Oi! Como combinamos, voltei', 'texto'); UPDATE ml.mensagens SET retorno = true, criada_em = ml.now() WHERE id = m;
+  PERFORM ml.pedir_situacao(k); UPDATE ml.situacoes_rxsync SET pedida_em = ml.now() WHERE contato_id = k; PERFORM pg_temp.responde('2027-01-05');
+  ASSERT ml.conferir_situacao(m) = 'texto', 'o retorno da regra saiu no recesso';
+  INSERT INTO ml.retornos_pedidos (contato_id, entrada_id, para_em, com_hora, mensagem_id, usado_em) VALUES (k, v, '2026-12-28 09:00-03', true, m, ml.now());
+  ASSERT ml.retorno_pedido_aberto(k) IS NULL AND ml.data_do_retorno_escolhida(rel) AND ml.conferir_situacao(m) = 'ok', 'o retorno que a pessoa pediu se perdeu no recesso';
+  s := ml.liberar_envio(m)::text; ASSERT (s::jsonb->>'liberar')::boolean, 'o retorno pedido não saiu: ' || s;
+  UPDATE ml.retornos_pedidos SET cancelado_em = ml.now() WHERE contato_id = k; ASSERT ml.conferir_situacao(m) = 'texto', 'o pedido cancelado valeu';
+  UPDATE ml.retornos_pedidos SET cancelado_em = NULL WHERE contato_id = k; UPDATE ml.mensagens SET estado = 'enviada', enviada_em = ml.now() WHERE id = m;
+  ASSERT NOT ml.data_do_retorno_escolhida(rel), 'o pedido já atendido segurou a data do retorno seguinte';
+  k := (SELECT id FROM ml.contatos WHERE ref_clinica = 'CLI-333-J');
+
   -- 4. O valor que não é um dia dos próximos 60 não vale, e a resposta velha também não.
   FOR x IN SELECT * FROM (VALUES ('"amanhã"'::jsonb), ('"2027-02-30"'), ('"2026-12-01"'), ('"2027-06-01"'), ('20270105'), ('null'), ('{"a": 1}')) q(valor) LOOP
     UPDATE ml.situacoes_rxsync SET consultada_em = NULL WHERE contato_id = k;

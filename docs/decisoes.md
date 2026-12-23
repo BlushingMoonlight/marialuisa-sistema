@@ -19,7 +19,7 @@ fluxo: [`fluxo/negocios.md`](fluxo/negocios.md), seção 3.31. Teste: `testes/ba
   que ela escreve. Saem uma vez só, e a vez não se gasta. A linha do tempo diz que o retorno espera, e até quando.
 - **Os prazos do check-in continuam:** o do 3º dia que passa do 10º é pulado; o do 30º conta da volta, no máximo até o 40º dia.
 - **O que já estava na fila** é conferido na hora de sair e também espera.
-- **Valem mais que o recesso:** a data que a própria pessoa deu e a que o Jean marcou. O recado do Jean e a resposta a quem escreveu não passam
+- **Valem mais que o recesso:** a data que a própria pessoa deu, também com o retorno dela já na fila, e a que o Jean marcou. O recado do Jean e a resposta a quem escreveu não passam
   por aqui.
 - **O que não espera:** o WhatsApp que caiu, a cobrança, o teste acabando e os textos aprovados, que têm prazo próprio.
 - **Alternativa recusada:** guardar o recesso com antecedência. A agenda muda, e a pergunta na hora já dá a resposta certa.

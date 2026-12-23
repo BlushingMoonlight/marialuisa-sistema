@@ -36,9 +36,13 @@ RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- O pedido da pessoa, o dia que ela deu para voltar a falar ou a data do Jean (a coluna do sql/315; lida assim, a ordem dos dois SQL não
+  -- O pedido da pessoa (também com o retorno dele já na fila: escrito, ele deixa de contar como aberto), o dia que ela deu para voltar a falar
+  -- ou a data do Jean (a coluna do sql/315; lida assim, a ordem dos dois SQL não
   -- importa).
-  SELECT COALESCE((SELECT ml.retorno_pedido_aberto(r.contato_id) IS NOT NULL OR (r.volta_em IS NOT NULL AND r.retornos_feitos = 0)
+  SELECT COALESCE((SELECT ml.retorno_pedido_aberto(r.contato_id) IS NOT NULL
+                          OR EXISTS (SELECT 1 FROM ml.retornos_pedidos p JOIN ml.mensagens f ON f.id = p.mensagem_id
+                                     WHERE p.contato_id = r.contato_id AND p.cancelado_em IS NULL AND f.estado = 'na_fila')
+                          OR (r.volta_em IS NOT NULL AND r.retornos_feitos = 0)
                           OR to_jsonb(r)->>'retorno_marcado_em' IS NOT NULL FROM ml.relacoes r WHERE r.id = p_relacao), false);
 $fn$;
 COMMENT ON FUNCTION ml.data_do_retorno_escolhida(bigint) IS 'Se a data do próximo retorno foi escolhida pela própria pessoa ou pelo Jean: essa vale mais que o recesso (DEC-589).';
