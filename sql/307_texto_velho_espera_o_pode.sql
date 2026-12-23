@@ -40,61 +40,103 @@ RETURNS text
 LANGUAGE plpgsql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE t text := p_texto; v_datas text[]; v_d date; v_novo date; v_dist integer; v_sem text[]; v_rel text; v_ano integer;
+DECLARE
+  t text := p_texto; r text; v_conv text[]; v_pos integer; v_antes text; v_depois text; v_frase text; e text; v_f text; v_x text[];
+  v_d date; v_novo date; v_dist integer; v_data text; v_sem text;
   c_nomes CONSTANT text[] := ARRAY['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  c_semana CONSTANT text := '\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)((?:-| )feira)?\M';
-  c_amanha CONSTANT text := '\m(depois de )?amanh[ãa]\M';
+  c_meses CONSTANT text[] := ARRAY['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  c_mes CONSTANT text := '(?:janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)';
+  c_sem CONSTANT text := '(?:segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:(?:-| )feira)?';
+  c_amanha CONSTANT text := '(?:depois de )?amanh[ãa]';
+  c_quando CONSTANT text := '(?:hoje|' || c_amanha || '|' || c_sem || ')';
+  c_data CONSTANT text := '(?:(?:dia )?[0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))';
+  c_hora CONSTANT text := '(\m[0-9]{1,2} ?(h|hs|hrs|horas?)([0-9]{2})?\M|\m[0-9]{1,2}:[0-9]{2}\M|\mmeio[- ]dia\M)';
+  -- O convite para falar, a única frase em que a data muda: quem convida, o que propõe (falar, conversar, ligar, marcar, passar) e, logo em
+  -- seguida, o dia. A lista é fechada de propósito.
+  c_convite CONSTANT text := '((?:^|[.!?,\n])\s*(?:e |ent[ãa]o |ser[áa] que )?(?:a gente )?(?:'
+    || '(?:podemos|poder[íi]amos|posso|poderia|pode|podem|vamos|d[áa] (?:para|pra)(?: a gente)?|conseguimos|consegue|conseguem|quer|querem|topa|topam|bora|queria|gostaria de) (?:te |lhe )?(?:falar|conversar|ligar|marcar|agendar|bater um papo)'
+    || '|(?:posso|podemos) passar(?: a[íi])?|se fala|falamos|conversamos|marcamos|(?:eu )?te (?:ligo|chamo)|que tal(?: falar| conversar)?|pode ser)'
+    || '(?: com voc[êe]s?| contigo| um papo| uma conversa| uma liga[çc][ãa]o| uma reuni[ãa]o| rapidinho| de novo| por telefone| por aqui| por v[íi]deo| para| pra| na| no| em|,)* )'
+    || '(' || c_quando || '(?:,? (?:no |em )?' || c_data || ')?|(?:no )?' || c_data || '(?:,? (?:na |no )?' || c_quando || ')?)(?![0-9/]|\w)';
+  -- O que diz que a frase é um fato, um prazo ou uma oferta: aí a data nunca muda.
+  c_fato CONSTANT text := '(\m(prazos?|venc|termin|acab|encerr|[úu]ltim|promo|descontos?|ofertas?|condi[çc]|eventos?|cursos?|palestra|feiras?\M|feriad|f[ée]rias|recesso|reajust|entreg|lan[çc]|estrei|inaugur|come[çc]|abre|abri|fech|sobe|subi|muda|vale|v[áa]lid|a partir|desde|antes|faltam?|restam?|garant)|\m(at[ée]|s[óo]|somente|apenas)\M)';
 BEGIN
   IF t IS NULL OR p_escrito IS NULL OR p_hoje IS NULL THEN RETURN NULL; END IF;
   IF p_escrito = p_hoje THEN RETURN t; END IF;
-  -- Na dúvida, fica retido: o "dia 1º", os dias em lista ou intervalo, o "do dia 20" (já passou), a data com ponto ou hífen, o número solto depois
-  -- do dia da semana ou do "amanhã" e as festas.
-  IF t ~* '(\mdias [0-9]|\mdia ([0-9]{1,2} ?[ºª°]|1o\M|primeiro)|\m(do|desde o?|desde|[úu]ltimo) dia [0-9]|\m[0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]{1,2}/[0-9]|\mdia [0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]|\m[0-9]{1,2}[.-](0[1-9]|1[0-2])\M|\mdia [0-9]{1,2}[.-][0-9]|\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|amanh[ãa]|hoje)((?:-| )feira)?,? ?\(?[0-9]{1,2}\M(?! ?(/|h|:))|\mfestas\M|\mfestivo|\msemana passada\M)' THEN RETURN NULL; END IF;
-  -- O que não dá para acertar sem reescrever: o mês por extenso, as festas, o ano, o "ontem" e o dia com a hora marcada.
-  IF t ~* '(\m(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\M|\mnatal\M|\mano novo\M|\m(fim|final) d[eo] (ano|m[êe]s)\M|\mrecesso\M|\montem\M|\manteontem\M|\m[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}\M|\m(este|esse|neste|nesse|pr[óo]ximo) (m[êe]s|ano)\M|\m(m[êe]s|ano) que vem\M)' THEN RETURN NULL; END IF;
-  IF t ~* '(\m[0-9]{1,2} ?(h|hs|hrs|horas?)([0-9]{2})?\M|\m[0-9]{1,2}:[0-9]{2}\M)' AND (t ~* c_amanha OR t ~* c_semana OR t ~* '(\mhoje\M|\mdia [0-9]|\m[0-9]{1,2}/[0-9]{1,2}\M)') THEN RETURN NULL; END IF;
-  v_datas := ARRAY(SELECT DISTINCT x[1] FROM regexp_matches(t, '\m([0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))', 'gi') x WHERE x[1] <> '24/7');
-  v_rel := lower((regexp_match(t, c_amanha, 'i'))[1]);
-  v_dist := CASE WHEN t !~* c_amanha THEN NULL WHEN v_rel IS NULL THEN 1 ELSE 2 END;
-  IF cardinality(v_datas) > 1 THEN RETURN NULL; END IF;
-  IF cardinality(v_datas) = 0 THEN
-    -- Sem data escrita, só o "amanhã" que cairia num dia sem trabalho muda, para o nome do dia.
-    IF v_dist IS NULL THEN RETURN t; END IF;
+  -- 1. Os formatos que ela não lê com segurança ficam retidos: o "dia 1º", os dias em lista ou intervalo, o "do dia 20", a data com ponto ou
+  --    hífen, o número solto depois do dia da semana, as festas e o que se conta a partir de hoje.
+  IF t ~* '(\mdias [0-9]|\mdia ([0-9]{1,2} ?[ºª°]|1o\M|primeiro)|\m(do|desde o?|desde|[úu]ltimo) dia [0-9]|\m[0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]{1,2}/[0-9]|\mdia [0-9]{1,2} ?(,|-|e|ou|a|at[ée]) ?(o )?(dia )?[0-9]|\m[0-9]{1,2}[.-](0[1-9]|1[0-2])\M|\mdia [0-9]{1,2}[.-][0-9]|\m(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|amanh[ãa]|hoje)((?:-| )feira)?,? ?\(?[0-9]{1,2}\M(?! ?(/|h|:))|\mfestas\M|\mfestivo|\montem\M|\manteontem\M|\msemana (passada|que vem)|\m(n?est[ae]|n?ess[ae]|pr[óo]xim[ao]|[úu]ltim[ao]) (semana|fim de semana|final de semana|noite|tarde|manh[ãa])\M|\m(pr[óo]ximos|[úu]ltimos) dias\M|\mdaqui a\M|\m(faltam?|restam?) [0-9])' THEN RETURN NULL; END IF;
+  -- 2. O convite, se houver, sai de lado: o resto do texto não pode ter nada que o tempo tenha deixado errado.
+  v_conv := regexp_match(t, c_convite, 'i');
+  IF v_conv IS NULL THEN r := t;
+  ELSE
+    v_pos := strpos(t, v_conv[1] || v_conv[2]); v_antes := left(t, v_pos - 1); v_depois := substr(t, v_pos + length(v_conv[1] || v_conv[2])); e := v_conv[2];
+    r := v_antes || ' - ' || v_depois;
+  END IF;
+  r := regexp_replace(r, '(\m24/7\M|\mhoje em dia\M|\mde segunda a (sexta|s[áa]bado|domingo)(-feira)?\M)', '', 'gi');
+  IF r ~* ('\m(' || c_amanha || '|' || c_sem || ')\M') THEN RETURN NULL; END IF;
+  -- O "hoje" só passa na pergunta de como a pessoa faz ("quem responde as mensagens hoje?").
+  FOR v_x IN SELECT regexp_matches(r, '([^.!?\n]*[.!?\n]*)', 'g') LOOP
+    IF v_x[1] ~* '\mhoje\M' AND (v_x[1] !~* '\m(quem|como|quant[oa]s?|onde|qual|quais|o que)\M[^,;:]*\mhoje\M' OR v_x[1] !~ '\?' OR v_x[1] ~* c_fato) THEN RETURN NULL; END IF;
+  END LOOP;
+  -- As festas, o mês e o ano valem enquanto não passaram.
+  IF r ~* '\m(o|do|no|ao|feliz|pr[ée])[ -]natal\M' AND p_hoje > make_date(extract(year FROM p_escrito)::int, 12, 24) THEN RETURN NULL; END IF;
+  IF r ~* '(\mano novo\M|\mr[ée]veillon\M|\m(fim|final) d[eo] ano\M|\m(este|esse|neste|nesse|pr[óo]ximo) ano\M|\mano (que vem|passado)\M|\mrecesso\M)' AND extract(year FROM p_hoje) <> extract(year FROM p_escrito) THEN RETURN NULL; END IF;
+  IF (r ~* '(\m(fim|final) d[eo] m[êe]s\M|\m(este|esse|neste|nesse|pr[óo]ximo) m[êe]s\M|\mm[êe]s (que vem|passado)\M)' OR regexp_replace(r, '\m[0-9]{1,2}(º|o)? de ' || c_mes, '', 'gi') ~* ('\m' || c_mes || '\M'))
+     AND date_trunc('month', p_hoje) <> date_trunc('month', p_escrito) THEN RETURN NULL; END IF;
+  -- A data escrita fora do convite: a que ainda não chegou fica como está, e a que passou retém o texto.
+  FOR v_x IN SELECT regexp_matches(r, '\m([0-9]{1,2})/([0-9]{1,2})(?:/([0-9]{4}|[0-9]{2}))?\M|\m([0-9]{1,2}) de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\M|\mdia ([0-9]{1,2})\M(?! de |/)', 'gi') LOOP
+    BEGIN
+      IF v_x[6] IS NOT NULL THEN
+        SELECT d::date INTO v_d FROM generate_series(p_escrito, p_escrito + 30, interval '1 day') d WHERE extract(day FROM d) = v_x[6]::int ORDER BY d LIMIT 1;
+      ELSE
+        v_d := make_date(CASE WHEN v_x[3] IS NULL THEN extract(year FROM p_escrito)::int WHEN length(v_x[3]) = 2 THEN 2000 + v_x[3]::int ELSE v_x[3]::int END,
+                         COALESCE(v_x[2]::int, array_position(c_meses, lower(v_x[5]))), COALESCE(v_x[1], v_x[4])::int);
+        IF v_x[3] IS NULL AND v_d < p_escrito - 180 THEN v_d := (v_d + interval '1 year')::date; END IF;
+      END IF;
+    EXCEPTION WHEN others THEN RETURN NULL; END;
+    IF v_d IS NULL OR v_d < p_hoje THEN RETURN NULL; END IF;
+  END LOOP;
+  IF v_conv IS NULL THEN RETURN t; END IF;
+  -- 3. O convite. Na mesma frase, nada de fato, prazo ou hora marcada; e é uma pergunta ("pode marcar dia 22/12" é um aviso), menos o "te ligo".
+  v_frase := (regexp_match(v_antes || v_conv[1], '([^!?\n]*)$'))[1] || ' ' || (regexp_match(v_depois, '^([^!?\n]*)'))[1];
+  IF v_frase ~* c_fato OR v_frase ~* c_hora THEN RETURN NULL; END IF;
+  IF v_conv[1] !~* '\mte (ligo|chamo)\M' AND v_depois !~ '^([^.!?\n]|\.[0-9])*\?' THEN RETURN NULL; END IF;
+  v_data := (regexp_match(e, '([0-9]{1,2}/[0-9]{1,2}|dia [0-9]{1,2}(?![0-9/]))', 'i'))[1];
+  v_sem := (regexp_match(e, '(' || c_sem || ')', 'i'))[1];
+  v_dist := CASE WHEN e ~* '\mhoje\M' THEN 0 WHEN e ~* 'depois de amanh' THEN 2 WHEN e ~* 'amanh' THEN 1 END;
+  IF v_data IS NULL THEN
+    -- "Hoje" e "na quinta" continuam sendo um convite; o "amanhã" que cairia num dia sem trabalho vira o nome do dia.
+    IF COALESCE(v_dist, 0) = 0 THEN RETURN t; END IF;
     v_novo := ml.dia_de_falar(p_hoje + v_dist);
     IF v_novo = p_hoje + v_dist THEN RETURN t; END IF;
-    IF t ~* c_semana THEN RETURN NULL; END IF;
-    RETURN regexp_replace(t, c_amanha, c_nomes[extract(isodow FROM v_novo)::int], 'gi');
+    RETURN v_antes || v_conv[1] || c_nomes[extract(isodow FROM v_novo)::int] || v_depois;
   END IF;
-  -- A data escrita: a distância dela ao dia em que o texto foi escrito é a mesma a partir de hoje.
+  -- A distância da data ao dia em que o texto foi escrito é a mesma a partir de hoje.
   BEGIN
-    IF v_datas[1] ~ '/' THEN
-      v_ano := extract(year FROM p_escrito)::int;
-      v_d := make_date(v_ano, split_part(v_datas[1], '/', 2)::int, split_part(v_datas[1], '/', 1)::int);
-      IF v_d < p_escrito THEN v_d := make_date(v_ano + 1, split_part(v_datas[1], '/', 2)::int, split_part(v_datas[1], '/', 1)::int); END IF;
+    IF v_data ~ '/' THEN
+      v_d := make_date(extract(year FROM p_escrito)::int, split_part(v_data, '/', 2)::int, regexp_replace(split_part(v_data, '/', 1), '[^0-9]', '', 'g')::int);
+      IF v_d < p_escrito - 180 THEN v_d := (v_d + interval '1 year')::date; END IF;
     ELSE
-      SELECT d::date INTO v_d FROM generate_series(p_escrito, p_escrito + 30, interval '1 day') d
-      WHERE extract(day FROM d) = regexp_replace(v_datas[1], '[^0-9]', '', 'g')::int ORDER BY d LIMIT 1;
+      SELECT d::date INTO v_d FROM generate_series(p_escrito, p_escrito + 30, interval '1 day') d WHERE extract(day FROM d) = regexp_replace(v_data, '[^0-9]', '', 'g')::int ORDER BY d LIMIT 1;
     END IF;
   EXCEPTION WHEN others THEN RETURN NULL; END;
-  IF v_d IS NULL OR v_d - p_escrito > 30 OR (v_dist IS NOT NULL AND v_dist <> v_d - p_escrito) THEN RETURN NULL; END IF;
-  -- Outro número que pode ser um dia, além da data: na dúvida, retido.
-  IF regexp_replace(replace(t, v_datas[1], ''), '(\m24/7\M|\m[0-9]{1,2} ?(min|minutos?|segundos?|anos?|%|vezes|x\M))', '', 'gi') ~ '(^|[^0-9.,])(0?[1-9]|[12][0-9]|3[01])($|[^0-9.,%])' THEN RETURN NULL; END IF;
+  IF v_d IS NULL OR v_d < p_escrito OR v_d > p_escrito + 30 OR (v_dist IS NOT NULL AND v_dist <> v_d - p_escrito)
+     OR (v_sem IS NOT NULL AND translate(lower(regexp_replace(v_sem, '(-| )feira', '', 'i')), 'cá', 'ça') <> translate(c_nomes[extract(isodow FROM v_d)::int], 'cá', 'ça')) THEN RETURN NULL; END IF;
+  IF v_d >= p_hoje AND v_dist IS NULL THEN RETURN t; END IF;
+  -- Outro número na frase que pode ser um dia: na dúvida, retido.
+  IF regexp_replace(v_frase, '\m[0-9]{1,2} ?(min|minutos?|segundos?|anos?|%|vezes|x\M)', '', 'gi') ~ '(^|[^0-9.,])(0?[1-9]|[12][0-9]|3[01])($|[^0-9.,%])' THEN RETURN NULL; END IF;
   v_novo := ml.dia_de_falar(p_hoje + (v_d - p_escrito));
-  -- O dia da semana só se for um, e o da data.
-  v_sem := ARRAY(SELECT lower(x[1]) FROM regexp_matches(t, c_semana, 'gi') x);
-  IF cardinality(v_sem) > 1 OR (cardinality(v_sem) = 1 AND translate(v_sem[1], 'cá', 'ça') <> translate(c_nomes[extract(isodow FROM v_d)::int], 'cá', 'ça')) THEN RETURN NULL; END IF;
-  t := regexp_replace(t, v_datas[1] || '(?![0-9/])', CASE WHEN v_datas[1] ~ '/' THEN to_char(v_novo, 'DD/MM') ELSE left(v_datas[1], 4) || extract(day FROM v_novo)::int END, 'g');
-  IF cardinality(v_sem) = 1 THEN
-    t := regexp_replace(t, c_semana, c_nomes[extract(isodow FROM v_novo)::int] || CASE WHEN extract(isodow FROM v_novo) < 6 THEN '\2' ELSE '' END, 'i');
+  v_f := replace(e, v_data, CASE WHEN v_data ~ '/' THEN to_char(v_novo, 'DD/MM') ELSE left(v_data, 4) || extract(day FROM v_novo)::int END);
+  IF v_sem IS NOT NULL THEN
+    v_f := replace(v_f, v_sem, c_nomes[extract(isodow FROM v_novo)::int] || CASE WHEN extract(isodow FROM v_novo) < 6 THEN COALESCE((regexp_match(v_sem, '((?:-| )feira)', 'i'))[1], '') ELSE '' END);
+  ELSIF v_dist IS NOT NULL THEN
+    v_f := regexp_replace(v_f, '(hoje|' || c_amanha || ')', CASE v_novo - p_hoje WHEN 0 THEN 'hoje' WHEN 1 THEN 'amanhã' WHEN 2 THEN 'depois de amanhã' ELSE c_nomes[extract(isodow FROM v_novo)::int] END, 'i');
   END IF;
-  IF v_dist IS NOT NULL OR (v_d = p_escrito AND t ~* '\mhoje\M') THEN
-    t := regexp_replace(t, CASE WHEN v_dist IS NULL THEN '\mhoje\M' ELSE c_amanha END,
-      CASE v_novo - p_hoje WHEN 0 THEN 'hoje' WHEN 1 THEN 'amanhã' WHEN 2 THEN 'depois de amanhã' ELSE c_nomes[extract(isodow FROM v_novo)::int] END, 'gi');
-  END IF;
-  RETURN t;
+  RETURN v_antes || v_conv[1] || v_f || v_depois;
 END
 $fn$;
-COMMENT ON FUNCTION ml.texto_na_data(text, date, date) IS 'O texto com a data de hoje no lugar da de quando foi escrito ("amanhã, dia 22/12"); vazio se a data não dá para acertar com segurança (a hora marcada, o mês por extenso, as festas, duas datas) (DEC-560).';
+COMMENT ON FUNCTION ml.texto_na_data(text, date, date) IS 'O texto escrito noutro dia: a data muda só no convite para falar ("podemos falar amanhã, dia 22/12?"); a data de um fato ou de um prazo nunca muda, fica como está enquanto não chegou e devolve vazio (retido) se passou ou na dúvida (DEC-560).';
 REVOKE ALL ON FUNCTION ml.texto_na_data(text, date, date) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.segurar_textos_velhos(p_missao bigint, p_contatos bigint[] DEFAULT NULL)

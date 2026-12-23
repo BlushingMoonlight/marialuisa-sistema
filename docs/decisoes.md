@@ -21,11 +21,13 @@ travas 30 e 159; o fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md), "A volta
   por 1 dia. O aviso diz sempre o número do lote: "aprova o lote N" ou "recusa o lote N" vale depois disso, e depois de outra ordem dele. O "não" tira todos da
   fila e não encerra missão nenhuma. Sem resposta, nada sai.
 - **Se uma missão volta de novo com o lote sem decisão,** o aviso sai outra vez, com todos os que esperam e o mesmo número.
-- **A data de hoje:** cada texto é acertado no dia em que sai. "Amanhã, dia 22/12", escrito em 21/12, vira "amanhã, dia 12/01" em 11/01, e
-  "segunda, dia 18/01" numa sexta. Só a data muda: nenhuma palavra nova é escrita, e a IA não entra.
-- **O que não dá para acertar fica preso,** mesmo com o "pode", e o aviso diz quantos são: o dia com a hora marcada, o mês por extenso, as
-  festas, duas datas ou dias em lista, o "dia 1º", a data com ponto ou hífen, outro número que pode ser um dia, a data que não bate com o dia da
-  semana. Na dúvida, fica preso. O Jean manda um texto novo.
+- **A data só muda no convite para falar:** a lista é fechada (podemos falar, conversar, ligar, marcar, passar, "que tal", "te ligo", com o dia logo
+  em seguida, numa pergunta). "Podemos falar amanhã, dia 22/12?", escrito em 21/12, vira "amanhã, dia 12/01" em 11/01, e "segunda, dia 18/01" numa sexta. Nenhuma
+  palavra nova é escrita, e a IA não entra.
+- **O fato e o prazo nunca mudam de data** ("o prazo termina 31/12", "o evento é dia 28/12", "a partir de 04/01"): ficam como estão enquanto a
+  data não chegou, e o texto fica preso depois. "Só até hoje", "até sexta" e "amanhã é feriado" ficam presos já no dia seguinte.
+- **Na dúvida, fica preso,** mesmo com o "pode", e o aviso diz quantos são: o convite com hora marcada ou misturado com um prazo, os dias em lista, o "dia
+  1º", a data com ponto ou hífen, a que não bate com o dia da semana. O Jean manda um texto novo. Reter demais é aceito; data errada a cliente, não.
 - **O ritmo:** uma a cada 10 minutos e até 15 por dia, somando todas as missões, e ainda a janela, o ritmo da missão e a cota da empresa. Só
   uma por vez espera a saída: a que a cota ou a janela segura por 10 minutos volta ao fim da fila, e nada sai junto quando elas abrem.
 - **As novas não param:** as velhas que esperam o "pode" não contam na fila, e a frente abre o lote do dia inteiro. A volta de verdade da cerca,
