@@ -9,7 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
-| DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, e a reserva da OpenAI ganha folga para raciocinar | sql/340; trava 147; workflow 05, 06 |
+| DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso | sql/337; trava 171 |

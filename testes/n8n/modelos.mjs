@@ -76,10 +76,12 @@ caso('o mordomo do site da AVX (DEC-468): o 98 chama com o papel mordomo, o 06 a
   assert.ok(!fs.existsSync('testes/papeis/mordomo.json') && !fs.existsSync('manuais/papeis/mordomo.md'));
 });
 caso('a reserva da OpenAI tem folga para o raciocínio, que gasta o mesmo limite da resposta (DEC-600)', () => {
-  // A documentação da OpenAI pede ao menos 25.000 tokens para o raciocínio e a resposta; abaixo disso, a resposta pode voltar vazia.
+  // O limite cabe no tempo do nó a 67 tokens por segundo, e o esforço baixo só vai ao Luna.
+  const segundos = no(w06, 'Perguntar à OpenAI').parameters.options.timeout / 1000;
   for (const papel of ['mordomo', 'maria', 'revisora']) for (const m of [{ empresa: 'anthropic', modelo: 'claude-haiku-5-5', reserva: 'gpt-6-luna' }, { empresa: 'openai', modelo: 'gpt-6.2-sol', reserva: null }]) {
     const r = new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(() => mk({ regras: 'r', manual: 'm', pedido: 'p', esquema: '{}', papel }), mk({ ia_reserva: true, m }))[0].json;
-    assert.ok(r.openai.max_completion_tokens >= 25000, papel);
+    assert.ok(r.openai.max_completion_tokens >= 8000 && r.openai.max_completion_tokens / segundos <= 67, papel);
+    assert.equal(r.openai.reasoning_effort, r.openai.model === 'gpt-6-luna' ? 'low' : undefined, papel);
   }
   // A resposta cortada (vazia ou com o JSON pela metade) nunca passa como resposta.
   const ver = ch => new Function('$input', '$runIndex', '$', no(w06, 'Ver a resposta da OpenAI').parameters.jsCode)(
@@ -88,10 +90,12 @@ caso('a reserva da OpenAI tem folga para o raciocínio, que gasta o mesmo limite
   assert.throws(() => ver({ finish_reason: 'length', message: { content: '{"a":' } }), /openai_resposta_cortada/);
   assert.throws(() => ver({ finish_reason: 'stop', message: { content: '' } }), /openai_resposta_invalida/);
   assert.equal(ver({ finish_reason: 'stop', message: { content: '{"a":1}' } })[0].json.resultado, 'ok');
-  // O teste do 05: a mesma folga, e só a resposta com texto desliga a parada.
+  // O teste do 05: a mesma conta, e só a resposta com texto desliga a parada.
   const w05 = JSON.parse(fs.readFileSync('n8n/05 - Sistema - Voltar à IA.json', 'utf8'));
   const expr = (t, j) => new Function('$json', 'return ' + t.replace(/^=\{\{|\}\}$/g, ''))(j);
-  assert.ok(JSON.parse(expr(no(w05, 'Tentar a OpenAI').parameters.jsonBody, {})).max_completion_tokens >= 25000);
+  const t05 = JSON.parse(expr(no(w05, 'Tentar a OpenAI').parameters.jsonBody, {}));
+  assert.ok(t05.max_completion_tokens >= 2000 && t05.max_completion_tokens / (no(w05, 'Tentar a OpenAI').parameters.options.timeout / 1000) <= 67);
+  assert.equal(t05.reasoning_effort, 'low');
   const voltou = j => expr(no(w05, 'A OpenAI respondeu?').parameters.conditions.conditions[0].leftValue, j);
   assert.equal(voltou({ choices: [{ finish_reason: 'stop', message: { content: 'ok' } }] }), true);
   for (const j of [{ choices: [{ finish_reason: 'length', message: { content: '' } }] }, { choices: [] }, { error: { message: 'x' } }, {}]) assert.equal(voltou(j), false, JSON.stringify(j));

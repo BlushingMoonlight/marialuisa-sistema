@@ -61,6 +61,10 @@ const dad = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados', frase: 'não usem meu 
 assert.ok(/dados pessoais \(LGPD\)/.test(dad) && /15 dias/.test(dad) && /Segurei a conversa/.test(dad) && /esquecer esse contato/.test(dad) && dad.includes('"não usem meu número"'), dad);
 const talvez = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados_talvez', marca: 'RXSync', frase: 'não passem meu telefone' });
 assert.ok(/^Na RXSync, c-1a2b3c4d escreveu no WhatsApp/.test(talvez) && /pode ser um pedido sobre os dados pessoais/.test(talvez) && /Não segurei a conversa/.test(talvez), talvez);
+// O que ela só citou (DEC-600): não diz que segurou, e diz se já estava segurada.
+const cit = d => aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados_citou', frase: 'vocês apagam meus dados depois?', ...d });
+assert.ok(/Não segurei a conversa/.test(cit({})) && /15 dias/.test(cit({})) && cit({}).includes('"vocês apagam meus dados depois?"'), cit({}));
+assert.ok(/já estava segurada/.test(cit({ segurada: true })) && !/Não segurei/.test(cit({ segurada: true })));
 console.log('✅ a preferência chega ao 21 e ao Jean, com o apelido e a frase');
 
 // 4. A segunda leitura: o campo no esquema da mesma chamada, só da lista fechada, e a fala que sai é a que o banco devolveu.

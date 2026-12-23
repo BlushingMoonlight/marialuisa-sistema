@@ -1,15 +1,44 @@
--- 340_negacao_e_pergunta_nao_sao_pedido.sql — No chat do site da AVX, "não quero apagar meus dados" e "posso apagar meus dados depois?" não
--- seguram mais a conversa; o apagar que não se lê com certeza segura e avisa o Jean, nunca calado (DEC-600, trava 147).
--- Quem usa: o 98 (a ml.chat_site_anotar_pedido e a ml.chat_site_anotar_na_demonstracao) e o motor (a ml.chat_site_ligar); no WhatsApp, só a dúvida
--- da ml.leitura_sobre_os_dados_no_whatsapp, que usa a ml.chat_site_pede_sobre_os_dados.
+-- 340_negacao_e_pergunta_nao_sao_pedido.sql — No chat do site da AVX, a negação e a pergunta sobre apagar os dados não seguram mais a conversa,
+-- mas o Jean é avisado, uma vez por conversa; só a negação simples e completa passa sem aviso (DEC-600, travas 59 e 147).
+-- Quem usa: o 98 (a ml.chat_site_anotar_leitura), o motor (a ml.chat_site_ligar e a ml.chat_site_avisos) e o 20 (a leitura do WhatsApp).
 -- Pode rodar de novo: sim.
--- Apaga dado: não. Muda dado de produção: não. Nenhuma conversa muda de estado no Merge: só a mensagem que chega depois é lida.
+-- Apaga dado: não. Muda dado de produção: não (três colunas novas, vazias). Só a mensagem que chega depois é lida.
 -- O que é:
---   1. ml.chat_site_sem_o_que_nao_pede: tira do texto o apagar negado e o apagar só perguntado, antes das duas leituras.
---   2. A ml.chat_site_ler_pedido: o apagar que a leitura dos dados não confirma vira dúvida (segura e avisa), no lugar do parar calado.
--- Funções recriadas a partir da última versão: chat_site_pede_sobre_os_dados e chat_site_ler_pedido (sql/305).
+--   1. Duas perguntas separadas: segura? (a ml.chat_site_segura_pelos_dados e a ml.chat_site_ler_pedido, sem o apagar negado ou perguntado) e
+--      avisa? (a ml.chat_site_cita_os_dados: tudo o que a leitura inteira achava, mais o que cita apagar, tirar ou não usar os dados).
+--   2. O "não me chamem", que segurava calado, avisa o Jean.
+--   3. Os erros de digitação ("apagem", "esclui") e o "como apago meus dados?", no chat e no WhatsApp. No WhatsApp, nada deixa de ser dúvida.
+-- Funções recriadas a partir da última versão: chat_site_pede_sobre_os_dados, chat_site_ler_pedido e leitura_sobre_os_dados_no_whatsapp (sql/305),
+--   chat_site_anotar_leitura (sql/301), chat_site_ligar e chat_site_avisos (sql/308).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS citou_dados_em timestamptz;
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS citou_dados_frase text CHECK (length(citou_dados_frase) <= 400);
+ALTER TABLE ml.chat_site_conversas ADD COLUMN IF NOT EXISTS avisar_citou boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN ml.chat_site_conversas.citou_dados_em IS 'Quando a pessoa citou apagar, tirar ou não usar os dados dela sem ser o pedido claro: o Jean é avisado uma vez, e a conversa não é segurada (DEC-600, trava 147).';
+COMMENT ON COLUMN ml.chat_site_conversas.citou_dados_frase IS 'A frase dela (texto de terceiro, sem número nenhum de 7 dígitos ou mais), para o aviso ao Jean; sai com a conversa (DEC-600).';
+COMMENT ON COLUMN ml.chat_site_conversas.avisar_citou IS 'O aviso do que ela só citou ainda não saiu (DEC-600).';
+
+CREATE OR REPLACE FUNCTION ml.chat_site_normalizar(p_texto text)
+RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE t text := ml.simplificar(left(COALESCE(p_texto, ''), 6000));
+BEGIN
+  t := regexp_replace(regexp_replace(t, '\m(q|qe)\M', 'que', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
+  t := regexp_replace(regexp_replace(t, '\m(vcs|ces)\M', 'voces', 'g'), '\mkero\M', 'quero', 'g');
+  -- Os erros de digitação do apagar: "apagem", "apagen", "esclui", "deleten".
+  t := regexp_replace(regexp_replace(t, '\mapp?ag(em|en|uen|eum|uem)\M', 'apaguem', 'g'), '\mapp?ag(e|ui)\M', 'apague', 'g');
+  t := regexp_replace(t, '\m(esclu|exlu|escru|excru|ecslu|ecxlu|esqulu)(?=(a|am|an|i|ir|ao|em|id[oa]s?|sao)\M)', 'exclu', 'g');
+  t := regexp_replace(regexp_replace(t, '\mexclu(an|ao)\M', 'excluam', 'g'), '\m(delet|tir|retir|cancel|elimin|us|remov)en\M', '\1em', 'g');
+  -- "Como apago meus dados?" é o "como faço para apagar meus dados?".
+  RETURN regexp_replace(t, '\mcomo (que )?(eu )?(apago|excluo|deleto|removo|retiro|tiro|elimino)(?= (de vez )?((o|os|a|as|todos os) )?(meus?|minhas?)\M)', 'como faco para apagar', 'g');
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_normalizar(text) IS 'O texto simplificado, com o jeito de escrever no celular e os erros de digitação do apagar corrigidos, para as leituras do pedido sobre os dados no chat do site e no WhatsApp (DEC-600, trava 147).';
+REVOKE ALL ON FUNCTION ml.chat_site_normalizar(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_sem_o_que_nao_pede(p_t text)
 RETURNS text
@@ -46,7 +75,7 @@ BEGIN
     -- 3. A pergunta: a condição ("se eu pedir"), o depois e o que a equipe faz ("vocês apagam meus dados?"). O "podem apagar meus dados?"
     -- continua sendo o pedido, e o "quando vão apagar?" fica para a dúvida.
     s := regexp_replace(s, ' se eu (pedir|solicitar) ((que|pra|para) )?((voces|me) )*' || c_v || '(?= )', ' se eu pedir', 'g');
-    IF v_pergunta AND s !~ ' (apaguem|excluam|deletem|removam|retirem|tirem|eliminem|risquem|descartem|cancelem) ' THEN
+    IF v_pergunta AND s !~ ('(?<! nao)(?<! nem)(?<! nunca) (quero|queria|gostaria de|preciso|solicito|peco pra|desejo) ((que|voces|logo) )*' || c_v || ' ') AND s !~ ' (apaguem|excluam|deletem|removam|retirem|tirem|eliminem|risquem|descartem|cancelem) ' THEN
       IF s ~ ' se eu (pedi|pedir|solicitar|quiser|precisar|mudar|desistir|resolver|decidir|cancelar|excluir|apagar|tirar|sair|parar|nao quiser) '
          OR s ~ ' (depois (?!(d[aeo]s?|dess[ae]|dest[ae]|disso|que) )|mais tarde |futuramente |no futuro |um dia |qualquer (hora|momento) |quando (?!(der|puder[a-z]*|possivel) )|quanto tempo )'
             AND s !~ ' (podem?|poderiam?|podiam?|vao|vai) ' THEN
@@ -60,7 +89,7 @@ BEGIN
   RETURN v;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_sem_o_que_nao_pede(text) IS 'O chat do site da AVX (DEC-600, trava 147): o texto já simplificado, sem o apagar negado ("não quero apagar meus dados") e sem o apagar só perguntado ("vocês apagam se eu pedir?"), para as duas leituras do pedido. O que não é certo fica no texto, e a leitura segura e avisa.';
+COMMENT ON FUNCTION ml.chat_site_sem_o_que_nao_pede(text) IS 'O chat do site da AVX (DEC-600, trava 147): o texto já normalizado, sem o apagar negado ou só perguntado. Serve só para decidir se a conversa é segurada; o aviso ao Jean não depende dela (a ml.chat_site_cita_os_dados).';
 REVOKE ALL ON FUNCTION ml.chat_site_sem_o_que_nao_pede(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_pede_sobre_os_dados(p_texto text)
@@ -89,12 +118,10 @@ DECLARE
   c_quem constant text := '((a|o) )?(voces|ninguem|alguem|avx|equipe|empresa|outra empresa|terceiros|outros|gente)';
   r text[]; s text; t text; v_t text; v_pergunta boolean; v_errado boolean; v_n int := 0;
 BEGIN
-  v_t := ml.simplificar(left(COALESCE(p_texto, ''), 6000));
+  v_t := ml.chat_site_normalizar(p_texto);
   IF v_t !~ '(dado|informac|n(u|ú)?mero|contato|tel|fone|cel|nome|mail|cadastr|wh?ats|wpp|zap|registr|ficha|cpf|endereco|convers|mensag|historico|conta|mim|me|meu|minha|noss|chat|papo|eu|autoriz|permi|consen|consin|lgpd|direito|tudo|ser|aqui)' THEN RETURN false; END IF;
   v_t := regexp_replace(regexp_replace(regexp_replace(v_t, '\m(q|qe)\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
   v_t := regexp_replace(regexp_replace(v_t, '\m(vcs|ces)\M', 'voces', 'g'), '\m(vc|ce)\M', 'voce', 'g');
-  -- A negação e a pergunta não são pedido (DEC-600).
-  v_t := ml.chat_site_sem_o_que_nao_pede(v_t);
   -- "Apaguem, por favor, meus dados" é um trecho só; e o "né?" no fim faz do trecho uma pergunta.
   v_t := regexp_replace(v_t, '[\s,]*\m(por favor|porfavor|por gentileza|pfv|pf)\M[\s,]*(?=[a-z])', ' ', 'g');
   v_t := regexp_replace(v_t, '[\s,]*\m(ne|nao e|certo|correto|verdade|e isso)\M\s*\?', '?', 'g');
@@ -126,7 +153,7 @@ BEGIN
     IF s ~ (' nao (apagaram|excluiram|deletaram|removeram|tiraram) (ainda )?' || '@ ') THEN RETURN true; END IF;
     IF v_pergunta THEN
       t := regexp_replace(t, ' (quem|quando|a avx|a empresa|a equipe|o site|o sistema|voces|se) (vai |vao |ja )?' || c_apagar || '(?= )', ' faz', 'g');
-      IF t ~ ' (depois|quando|qualquer (hora|momento)|futuramente|mais tarde|um dia|sempre|quanto tempo) ' THEN t := ' '; END IF;
+      IF t ~ ' (depois|quando|qualquer (hora|momento)|futuramente|mais tarde|um dia|sempre|quanto tempo) ' AND t !~ (' (quero|queria|gostaria de|preciso|solicito) ((que|voces) )*' || c_apagar || ' ') THEN t := ' '; END IF;
     END IF;
     IF t ~ (' ' || c_apagar || ' ' || c_calma || '((a|o|as|os) [a-z]+ e )?' || '@' || ' ')
        OR t ~ (' (apaguem|excluam|deletem|removam|esquecam) ' || c_calma || 'tudo (o )?que (eu )?(ja )?(disse|falei|contei|conversei) ')
@@ -165,10 +192,18 @@ BEGIN
   RETURN false;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_pede_sobre_os_dados(text) IS 'O chat do site da AVX, nos dois modos, e a dúvida do WhatsApp (DEC-554, DEC-558, DEC-600, travas 59, 69 e 147): a pessoa pede para não usar, não guardar, não passar ou apagar os dados dela. A negação do apagar, a pergunta sobre o uso, o que a própria pessoa não quer informar e a ordem para a casa não contam.';
+COMMENT ON FUNCTION ml.chat_site_pede_sobre_os_dados(text) IS 'O chat do site da AVX, nos dois modos, e a dúvida do WhatsApp (DEC-554, DEC-558, DEC-600, travas 59, 69 e 147): a pessoa pede para não usar, não guardar, não passar ou apagar os dados dela. A pergunta sobre o uso, o que a própria pessoa não quer informar e a ordem para a casa não contam.';
 REVOKE ALL ON FUNCTION ml.chat_site_pede_sobre_os_dados(text) FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text)
+CREATE OR REPLACE FUNCTION ml.chat_site_segura_pelos_dados(p_texto text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT ml.chat_site_pede_sobre_os_dados(ml.chat_site_sem_o_que_nao_pede(ml.chat_site_normalizar(p_texto))) $fn$;
+COMMENT ON FUNCTION ml.chat_site_segura_pelos_dados(text) IS 'O chat do site da AVX (DEC-600, trava 147): o pedido sobre os dados que segura a conversa: a ml.chat_site_pede_sobre_os_dados sem o apagar negado ou só perguntado.';
+REVOKE ALL ON FUNCTION ml.chat_site_segura_pelos_dados(text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text, p_inteira boolean)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
@@ -195,11 +230,11 @@ DECLARE
   v_dados boolean; v_apagar boolean := false; v_lista boolean := false; v_lista_duvida boolean := false; v_antes text; v_outro boolean;
 BEGIN
   -- O jeito de escrever no celular ("nao kero q me xamem").
-  v_t := regexp_replace(regexp_replace(regexp_replace(ml.simplificar(p_texto), '\m(q|qe)\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
+  v_t := regexp_replace(regexp_replace(regexp_replace(ml.chat_site_normalizar(p_texto), '\m(q|qe)\M', 'que', 'g'), '\mkero\M', 'quero', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g');
   v_t := regexp_replace(regexp_replace(regexp_replace(v_t, '\mx(am[a-z]+)\M', 'ch\1', 'g'), '\mlig(e|em|en|uen)\M', 'liguem', 'g'), '\m(cham|procur|mand)en\M', '\1em', 'g');
   v_t := regexp_replace(regexp_replace(v_t, '\mmim (?=(cham|lig|procur|mand|deix)[a-z]+)', 'me ', 'g'), '\m(vcs|cês|ces)\M', 'voces', 'g');
   -- "Não quero apagar meus dados" e "vocês apagam se eu pedir?" não são pedido (DEC-600).
-  v_t := ml.chat_site_sem_o_que_nao_pede(v_t);
+  IF NOT p_inteira THEN v_t := ml.chat_site_sem_o_que_nao_pede(v_t); END IF;
   -- "Não esqueçam meu contato" é o contrário do pedido.
   v_t := regexp_replace(v_t, '\m(nao|nem) (vao |podem? )?(se )?(esquec|apag|remov|delet|exclu|tir|cancel|perc|perd|descart|risc)[a-z]*( d[eo])?(?=( (o|a|os|as))? (meus?|minhas?) )', 'guardem', 'g');
   -- "Não tenho interesse em receber ligações", "sem interesse em contato", "não me interessa ser contatado": o mesmo que
@@ -213,7 +248,7 @@ BEGIN
   IF (ml.conferir_entrada(v_orig)->>'sair')::boolean AND NOT (ml.conferir_entrada('x ' || v_orig)->>'sair')::boolean THEN RETURN 'parar'; END IF;
 
   v_t := regexp_replace(v_t, '\m(nao|nem)\s*[,;.!]+', ' ', 'g');
-  v_dados := v_t ~ '(apag|exclu|delet|remov|tir|elimin|risc|risq|descart|desconsid|esquec|cancel|limp)' AND ml.chat_site_pede_sobre_os_dados(p_texto);
+  v_dados := v_t ~ '(apag|exclu|delet|remov|tir|elimin|risc|risq|descart|desconsid|esquec|cancel|limp)' AND CASE WHEN p_inteira THEN ml.chat_site_pede_sobre_os_dados(p_texto) ELSE ml.chat_site_segura_pelos_dados(p_texto) END;
   FOR r IN SELECT regexp_matches(v_t, '([^.!?,;:\n()]+)([.!?,;:\n()]*)', 'g') LOOP
     s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' '; v_fim := r[2];
     CONTINUE WHEN s = '  ';
@@ -393,5 +428,316 @@ BEGIN
   RETURN CASE WHEN v_convite THEN 'convite' ELSE 'nada' END;
 END
 $fn$;
-COMMENT ON FUNCTION ml.chat_site_ler_pedido(text) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): o que a pessoa disse sobre ser chamada, na mensagem inteira: nada, convite, whatsapp, preferencia (hora ou outro meio), parar ou duvida (segura e avisa o Jean). O que fala da casa, a negação do apagar e a pergunta sobre ele não contam; o apagar que a leitura dos dados não confirma é duvida.';
+COMMENT ON FUNCTION ml.chat_site_ler_pedido(text, boolean) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): o que a pessoa disse sobre ser chamada, na mensagem inteira: nada, convite, whatsapp, preferencia (hora ou outro meio), parar ou duvida (seguram e avisam o Jean). Com true, a leitura inteira, sem tirar o apagar negado ou perguntado.';
+REVOKE ALL ON FUNCTION ml.chat_site_ler_pedido(text, boolean) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_ler_pedido(p_texto text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT ml.chat_site_ler_pedido(p_texto, false) $fn$;
+COMMENT ON FUNCTION ml.chat_site_ler_pedido(text) IS 'O chat do site da AVX (DEC-506, DEC-600, trava 147): a leitura que decide se a conversa é segurada, sem o apagar negado ou só perguntado; o aviso ao Jean não depende dela.';
 REVOKE ALL ON FUNCTION ml.chat_site_ler_pedido(text) FROM PUBLIC;
+
+-- A negação simples e completa, a mensagem inteira: "não quero apagar meus dados", "não precisa apagar nada". Com pergunta, vírgula, "mas", "agora",
+-- "hoje" ou um segundo verbo, não é.
+CREATE OR REPLACE FUNCTION ml.chat_site_negacao_simples(p_texto text)
+RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  c_coisa constant text := '(dados?( pessoais)?|informac(ao|oes)|numero|contato|telefone|celular|nome|e ?mail|cadastro|whats|whatsapp|zap|conversa)';
+  t text := ml.chat_site_normalizar(p_texto);
+BEGIN
+  IF t ~ '[?;:\n]' THEN RETURN false; END IF;
+  t := regexp_replace(btrim(t, ' .!'), '^((oi|ola|bom dia|boa tarde|boa noite)[ ,.!]+)+', '');
+  t := regexp_replace(t, '[ ,.!]+(obrigad[oa]|ok|viu|ta bom)$', '');
+  RETURN t ~ ('^(eu )?(nao|nunca) ((quero|queria|desejo) (que (voces )?)?|(e|eh|era|precisa|precisam|preciso) ((pra|para|que) )?(voces )?|(vou|pretendo) )?(me )?'
+    || '(apagar|apague|apaguem|apaga|excluir|exclua|excluam|exclui|deletar|delete|deletem|deleta|remover|remova|removam|remove|retirar|retire|retirem|retira|tirar|tire|tirem|tira|eliminar|elimine|eliminem|cancelar|cancele|cancelem|cancela)'
+    || '( nada| ((o|os|a|as|todos os) )?(meus?|minhas?) ' || c_coisa || '( e ((o|a|os|as) )?(meus?|minhas?) ' || c_coisa || ')?| o contato)?( d[aeo] (lista|cadastro|sistema|voces))?$');
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_negacao_simples(text) IS 'O chat do site da AVX (DEC-600, trava 147): a mensagem é só a negação simples do apagar ("não quero apagar meus dados"), o único caso que não segura nem avisa.';
+REVOKE ALL ON FUNCTION ml.chat_site_negacao_simples(text) FROM PUBLIC;
+
+-- Avisa? Tudo o que a leitura inteira acha e a que segura soltou, mais o que cita apagar, tirar ou não usar os dados. Na dúvida, avisa.
+CREATE OR REPLACE FUNCTION ml.chat_site_cita_os_dados(p_texto text)
+RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  c_coisa constant text := '(dados?|informac(ao|oes)|numeros?|contatos?|telefones?|celular|nome|e ?mails?|cadastro|whats|whatsapp|wpp|zap|registros?|ficha|cpf|endereco|conversas?|mensage(m|ns)|historico|conta)';
+  c_meu constant text := '((meus?|minhas?|noss[oa]s?) ((propri[oa]s?|numero de|dados de) )?' || c_coisa || '|' || c_coisa || ' (meus?|minhas?|pessoais|sobre mim)|tudo (sobre|de) mim)';
+  c_tirar constant text := '((apag|exclu|delet|remov|retir|elimin|descart|descadastr|risc|risqu)[a-z]*|tir(a|e|em|ar|am|aram|arem|ou|ando|o))';
+  c_entre constant text := '((o|a|os|as|um|uma|todos|todas|so|somente|apenas|logo|agora|hoje|ai|ja|depois|tambem|de|vez|imediatamente|por|favor|voces|qualquer|pra|para|mim) ){0,5}';
+  t text := ml.chat_site_normalizar(p_texto); s text;
+BEGIN
+  IF t !~ '(apag|exclu|delet|remov|tir|elimin|descart|descadastr|risc|risq|cancel|esquec|desconsid|dispens|suspend|limp|nao|nem|nunca|jamais|sem|pare)' OR ml.chat_site_negacao_simples(p_texto) THEN RETURN false; END IF;
+  s := ' ' || btrim(regexp_replace(t, '[^a-z0-9]+', ' ', 'g')) || ' ';
+  RETURN s ~ (' ' || c_tirar || ' ' || c_entre || c_meu || ' ')
+    OR s ~ (' ' || c_meu || ' ([a-z]+ ){0,3}(' || c_tirar || ') ')
+    OR s ~ (' (nao|nem|nunca|jamais|sem|parem? de|deixem de) ([a-z]+ ){0,4}(us|utiliz|compartilh|guard|armazen|divulg|repass|salv)(e|em|ar|arem|ando) ' || c_entre || '((meus|minhas) (dados|informacoes)|meu (numero|contato|nome|cadastro)|dados pessoais) ')
+    OR ml.chat_site_pede_sobre_os_dados(p_texto)
+    OR ml.leitura_sobre_os_dados_no_whatsapp(p_texto) = 'claro'
+    -- O que a leitura inteira seguraria ou anotaria, e a que segura soltou.
+    OR t ~ '(apag|exclu|delet|remov|tir|elimin|descart|descadastr|risc|risq|cancel|dispens|suspend|desconsid|limp)'
+       AND ml.chat_site_ler_pedido(p_texto, true) IN ('parar', 'duvida', 'preferencia') AND ml.chat_site_ler_pedido(p_texto, false) IN ('nada', 'convite', 'whatsapp');
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_cita_os_dados(text) IS 'O chat do site da AVX (DEC-600, trava 147): a mensagem cita apagar, tirar ou não usar os dados da pessoa, também em pergunta ou negação: o Jean é avisado, uma vez por conversa, mesmo sem segurar. Só a negação simples e completa fica de fora.';
+REVOKE ALL ON FUNCTION ml.chat_site_cita_os_dados(text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(p_texto text, p_rxsync boolean DEFAULT false)
+RETURNS text
+LANGUAGE plpgsql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE
+  t text := ml.chat_site_normalizar(p_texto);
+  c_coisa constant text := '(dados?( pessoais)?|informac(ao|oes)|cadastros?|numeros?|telefones?|celular(es)?|contatos?|nomes?|conversas?|mensage(m|ns)|historicos?|fichas?|registros?|e-?mails?|cpf|prontuarios?|fotos?)';
+  c_deles constant text := '(pacientes?|clientes?|profissiona(l|is)|medic[oa]s?|dentistas?|psicolog[oa]s?|secretarias?|funcionari[oa]s?|recepcionistas?|colegas?|soci[oa]s?|clinicas?|consultorios?|assistente|agenda|pagamento|cobranca|cartao|acesso|login|teste)';
+  c_apagar constant text := '(apag(a|ue|uem|ar|arem|assem)|exclu(a|am|i|ir|irem|issem)|delet(a|e|em|ar|arem|assem)|remov(a|am|e|er|erem|essem)|elimin(a|e|em|ar|arem|assem)|retir(a|e|em|ar|arem|assem)|tir(a|e|em|ar|arem|assem))';
+  c_usar constant text := '(us|utiliz|compartilh|guard|armazen|divulg|repass)(e|em|ar|arem|assem)|vend(a|am|er|erem)|fi(quem|que) com|tenham';
+  c_calma constant text := '((de vez|logo|agora|ai|ja|hoje|imediatamente|tambem|definitivamente|completamente|voces) )*';
+  -- O objeto claro: "meus dados", "minhas informações", "tudo sobre mim"; nunca "meus dados da planilha" nem "meus dados móveis".
+  c_lugar constant text := '(voces|cadastro|sistema|base|banco|lista|registros?|site|empresa|avx|rxsync|nada|ninguem|nenhum|propaganda|marketing|spam|demonstracao)';
+  c_dados constant text := '((d[oa]s?|tod[oa]s|os|as|qualquer|todo) )*(meus dados( todos)?( pessoais)?|minhas informacoes( pessoais)?|dados? (pessoais )?meus?|tudo (o )?(que (voces |voce |a avx |a rxsync )?(tem|tiverem|tiver|sabem?|guardam|guardaram) )?(sobre|de) mim|(dados|informacoes) (que (voces )?(tem|tiverem) )?(sobre|de) mim)'
+    || '(?! (moveis|bancarios|fiscais|(d[aeo]s?|dess[ae]s?|dest[ae]s?|n[ao]s?|ness[ae]|nest[ae]|para|pra|pro) (?!' || c_lugar || ' )))';
+  c_numero constant text := '((d?os?|meu numero de|numero de) )*meus? (numero|telefone|celular|contato|whats|whatsapp|zap)( de (telefone|celular|whatsapp))?';
+  c_ini constant text := '^ ((oi|ola|bom|boa|dia|tarde|noite|e|mas|entao|agora|ja|pedi|moca|moco|gente|maria|voces|voce|pode|podem|poderia|poderiam|quero|queria|gostaria|peco|solicito|exijo|preciso|favor|que|de|pra|para|eu|desisti|sim|ok|obrigad[oa]|nao tenho (mais )?interesse|nao quero mais( nada)?) )*';
+  c_fim constant text := '( (((d[aeo]s?|n[ao]s?|dess[ae]|de) )?(cadastro|sistema|base|lista|banco( de dados)?|registros?|voces|rxsync|avx)|dai|ai|agora|hoje|ja|logo|por favor|de vez|urgente|obrigad[oa]|imediatamente|mais|nunca mais|(para|pra) (mais )?nada|tambem|entao|e (o )?(meu )?(nome|telefone|numero|celular|e ?mail)))* $';
+  -- "Não usem meu número agora" é adiamento: no parar de usar, o fim não aceita a hora.
+  c_fim_usar constant text := replace(c_fim, '|agora|hoje|ja|logo|', '|');
+  c_nao constant text := '(nao|nunca|jamais|ninguem) ((voces|mais|e|pra|para|podem|pode|autorizo|autorizo que|permito que|aceito que|quero que|queria que|gostaria que|de jeito nenhum|a|nunca) ){0,4}';
+  c_quero constant text := '(quero|queria|gostaria|solicito|peco|exijo|requeiro|pedir|pedido|solicitar)';
+  r text[]; s text; v_sinal boolean; v_claro boolean := false; v_n int := 0; v_pergunta boolean;
+BEGIN
+  -- O filtro barato: sem palavra de pedir e palavra de dado, nada a ler.
+  IF t !~ '(apag|exclu|delet|remo[vc]|retir|tir|elimin|esquec|descart|desconsid|risc|risqu|jog|sum|desaparec|us[aeo]|utiliz|compartilh|pass|divulg|vend|guard|armazen|salv|cadastr|registr|fi(que|c)|tenha|mand|envi|autoriz|permi|consen|consin|direito|lgpd|fora|cancel|limp|destru|finj|ignor|mex|expo|de(em|ixem)|nao quero (mais )?meu)'
+     OR t !~ '(dado|informac|numero|telefone|tel|fone|celular|contato|nome|mail|cadastr|whats|wpp|zap|conta|mim|registro|ficha|cpf|endereco|convers|historico|autoriz|permiss|consen|consin|lgpd|direito|esquec|me |tudo)' THEN RETURN 'nada'; END IF;
+  t := regexp_replace(regexp_replace(regexp_replace(regexp_replace(t, '\m(q|qe)\M', 'que', 'g'), '\m(n|ñ|naum|num)\M', 'nao', 'g'), '\m(vcs|ces)\M', 'voces', 'g'), '\mkero\M', 'quero', 'g');
+  t := regexp_replace(t, '[\s,]*\m(por favor|porfavor|por gentileza|pfv|pf)\M[\s,]*(?=[a-z])', ' ', 'g');
+  -- Os dados dos pacientes, dos clientes ou do cartão de quem escreve: não são o pedido do titular.
+  t := regexp_replace(t, '\m((tod[ao]s )?(os|as|o|a|meus?|minhas?|noss[oa]s?|uns|umas?|um) )?' || c_coisa || '( [a-z]+)? (d[eoa]s?|dess[ea]s?|dest[ea]s?|daquel[ea]s?) ((um|uma|uns|umas|meus?|minhas?|noss[oa]s?|algum|alguma|outr[oa]|cada) )?' || c_deles || '\M', 'coisa', 'g');
+  t := regexp_replace(t, '\m((o|a|os|as|tod[oa]s) )*' || c_coisa || ' (del[ea]s?)\M|\m(meus?|minhas?|noss[oa]s?) dados (bancarios|fiscais|moveis)\M', 'coisa', 'g');
+  -- A mensagem escrita errada e o cancelamento do serviço não são sobre os dados.
+  t := regexp_replace(t, '\m((o|a|os|as|ess[ea]s?|est[ea]s?|ultim[ao]) )*(minhas? |noss[ao]s? )?(ultim[ao] )?(mensage(m|ns)|msgs?|pergunta|resposta|audio|foto)\M', 'coisa', 'g');
+  t := regexp_replace(t, '\mcancel(a|e|em|ar|arem|o)\M', 'encerrar', 'g');
+  -- "Se não apagarem meus dados, vou processar" é o pedido, com a ameaça; sem ela, o "se não" continua condição.
+  IF t ~ '\m(process(ar|o)|justica|procon|anpd|advogad[oa]|denunci[a-z]*|reclame aqui)\M' THEN
+    t := regexp_replace(t, '\m(se|caso) (voces )?nao (apagarem|excluirem|deletarem|removerem|eliminarem)\M', 'apaguem', 'g');
+  END IF;
+  -- O sinal de correção, de adiamento, de condição, de outro canal, de suporte ou de recado de outra pessoa: nunca pausa sozinho.
+  v_sinal := regexp_replace(t, '\m(outr[oa]s?) (empresa|sistema|fornecedor|solucao|opcao|lugar|marca)\M|\m(nao|nunca|nem|parem? de) (mais )?(me )?(lig|cham|fal|mand|envi|escrev)(a|e|ue|uem|em|am|ar)\M', '', 'g')
+    ~ ('\m(errad[oa]s?|errei|engan[a-z]*|sem querer|corrig[a-z]*|correc[a-z]*|corret[oa]|certo|nov[oa]s?|outr[oa]s?|antig[oa]s?|velh[oa]|anterior(es)?|atual(iz[a-z]*)?|refaz[a-z]*|troc[a-z]*|troqu[a-z]*|mudei|mudou|no lugar|em vez|ess[ea] aqui|est[ea] aqui|e ess[ea]|e est[ea]|ess[ea] (e|eh)|est[ea] (e|eh)|us(a|e|em) (o|a|ess[ea]|est[ea])|criar|recriar'
+    || '|(lig|cham|fal|mand|envi|escrev|us)(a|e|ue|uem|em|am|ar) (so |direto )?((n[ao]|com|pel[ao]|pr[ao]|para) )?((o|a|meu|minha|noss[oa]|d[ao]) ){0,2}(clinica|recepcao|recepcionista|secretari[ao]|consultorio|escritorio|dr|dra|doutora?|e ?-?mail)|prefir[oa]'
+    || '|(lig(a|ue|uem)|cham(a|e|em)|fal(a|e|em)|mand(a|e|em)|escrev(a|am)) (so |direto )?(n[ao]|pel[ao]|por) (whats|whatsapp|zap|wpp|telefone|celular|fixo)'
+    || '|(o|a) d[ao] (clinica|recepcao|secretaria|consultorio|escritorio|empresa) (e|eh)|(e|eh) d[aeo] ((minha|meu) )?(mae|pai|marido|esposa|mulher|filh[oa]|irma|irmao|amig[oa]|vizinh[oa]|clinica|recepcao|secretaria|consultorio|empresa)'
+    || '|nao consigo|botao|a tela|preenchi|testando'
+    -- O erro, o "recebi" e o "coloquei" só quando são do uso do sistema: "recebi mensagem de vocês, apaguem meus dados" é o pedido.
+    || '|(deu|dar|da|dando|dava|aparece[a-z]*|apareceu|mostra|mostrou) (um |o |uns )?erros?|(de|com) erro|erros? (ao|quando|na hora|n[ao] (tela|sistema|painel|site)|de digitacao|meu|[0-9]+)'
+    || '|recebi (um |uma |o |a )?(erro|codigo|avisos?|alerta|link|senha|token|notificacao|coisa de erro)|coloquei [^.!?\n]{0,60}nao (apag|exclu|delet|sa[ei]|som|foi|deu|func|abr|salv|vai|aceit|da)[a-z]*'
+    || '|ainda|por enquanto|depois|antes|quando|enquanto|ate|amanha|mais tarde|por (h?ora)|esper[ae][a-z]*|primeiro|agora nao|a nao ser|senao|caso|so (se|para|pra|quando|depois)|se (eu|voces|nao|for|der|precisar|quiser)|eu (ligo|chamo|falo|mando|passo)|mas (podem?|pode ser|me)'
+    || '|(pacientes?|clientes?|ela|ele|mae|pai|marido|esposa|funcionari[oa]|alguem) (me )?(pediu|pediram|disse|falou|mandou|perguntou|escreveu|quer|quis))\M');
+  -- "Coloquei meus dados e não apaga": quer apagar e não consegue.
+  IF t ~ '\mcoloquei (os |o )?(meus? (dados|numero|telefone|celular|contato|nome|cadastro)|minhas informacoes)[^.!?\n]{0,40}nao (apag|exclu|delet|remov|sai|som)' THEN RETURN 'duvida'; END IF;
+  -- "Não apaguem meus dados" é o contrário do pedido; "não quero passar meu telefone" é da própria pessoa.
+  t := regexp_replace(t, '\m(nao|nem|nunca) ((quero|queria|vou|preciso|precisam?|podem?|e|pra|para|que|voces|se|me|vao|va|mais) ){0,4}' || c_apagar || '\M', 'guardo', 'g');
+
+  FOR r IN SELECT x.m FROM (SELECT regexp_matches(t, '([^.!?,;:\n()]+)([.!?,;:\n()]*)', 'g') AS m) x
+           WHERE x.m[1] ~ '(dado|informac|numero|telefone|celular|contato|nome|whats|zap| mim)'
+             AND x.m[1] ~ '(apag|exclu|delet|remo[vc]|elimin|retir|tir|us[aeo]|utiliz|compartilh|guard|armazen|divulg|repass|vend|fique|fiquem|tenham)' LIMIT 8 LOOP
+    v_n := v_n + 1;
+    s := ' ' || btrim(regexp_replace(r[1], '[^a-z0-9]+', ' ', 'g')) || ' ';
+    v_pergunta := position('?' IN r[2]) > 0 OR s ~ ' (como|onde|quando|quem|qual|quais|se|sera que|por que|porque) ';
+    CONTINUE WHEN v_pergunta AND s !~ ' (podem|pode|poderiam|poderia|podiam|da para|da pra|tem como|conseguem) ' OR s ~ ' (como|onde|quando|quem) ';
+    IF s ~ (' ' || c_apagar || ' ' || c_calma || c_dados || ' ')
+       OR s ~ (c_ini || c_apagar || ' ' || c_calma || c_numero || c_fim)
+       OR s ~ (c_ini || '(apaguem|excluam|deletem|removam) ' || c_calma || '(o )?meu nome' || c_fim)
+       OR s ~ (' ' || c_quero || ' ([a-z]+ ){0,3}(exclusao|remocao|eliminacao|apagamento) (total |completa |imediata )?(de )?' || c_dados || ' ')
+       OR s ~ (c_ini || '(a )?(exclusao|remocao|eliminacao) d[eo] ' || c_numero || c_fim)
+       OR s ~ (' ' || c_quero || ' (que )?' || c_dados || ' ((sejam|fossem) )?(apagad|excluid|deletad|removid|eliminad)[oa]s ') THEN v_claro := true; EXIT; END IF;
+    CONTINUE WHEN v_pergunta;
+    IF s ~ (' ' || c_nao || '(' || c_usar || ') (mais )?' || c_dados || ' ')
+       OR s ~ (c_ini || c_nao || '(us|utiliz)(e|em|a|ar|arem) (mais )?' || c_numero || c_fim_usar)
+       OR s ~ (' (parem?|para|parar) de (usar|utilizar|guardar|compartilhar|divulgar|vender) ' || c_dados || ' ')
+       OR s ~ (c_ini || '(parem?|para|parar) de (usar|utilizar) ' || c_numero || c_fim_usar)
+       OR s ~ (' (nao (autorizo|autorizei|permito|concordo com|aceito)|revogo|proibo) (mais )?(o )?(uso|tratamento|compartilhamento|armazenamento) ' || c_dados || ' ') THEN v_claro := true; EXIT; END IF;
+  END LOOP;
+  -- "Passaram meu contato pro instalador, removam": é de quem recebeu, não do cadastro.
+  IF t ~ ('\m(passaram|deram|mandaram|enviaram) (o )?meu (numero|telefone|celular|contato|whats|whatsapp|zap) (pro|pra|para) (?!(voces|a avx|a rxsync)\M)[^.!?\n]{0,40}[.,;!?\n\s]+(e |por favor )*(apaguem|excluam|deletem|removam)\M') THEN RETURN 'duvida'; END IF;
+  -- "Vocês colocaram meu número numa lista, apaguem": o que apagar foi dito logo antes, na mesma mensagem.
+  v_claro := v_claro OR t ~ ('\m(colocaram|botaram|conseguiram|pegaram|tiraram|acharam|arrumaram|arranjaram|compraram|passaram|deram|voces (ja |ainda )?tem) (o |os )?(meus? (numero|telefone|celular|contato|whats|whatsapp|zap|dados)|minhas informacoes)'
+    || '(?![^.!?\n]{0,40}\m(agenda|painel|clinica|site|anuncio|contrato|orcamento|nota|ficha|grupo|ata|planilha|proposta))[^.!?\n]{0,40}[.,;!?\n\s]+(e |entao |por favor )*(apaguem|excluam|deletem|removam)( (ele|eles|isso|tudo|agora|ja|dai|de vez|imediatamente|por favor|obrigad[oa]))*\s*([.,;!\n]|$)');
+  IF v_claro AND NOT v_sinal THEN RETURN 'claro'; END IF;
+  IF v_claro THEN RETURN 'duvida'; END IF;
+
+  -- "Apaguem meu número antigo e o novo também": os dois, não uma correção.
+  IF t ~ ('\m' || c_apagar || ' (o )?meu (numero|telefone|celular|contato|whats|whatsapp|zap|e-?mail)( (antigo|velho|anterior|atual|novo))? e (tambem )?(o )?(novo|atual|outro|antigo|velho)\M(?! (e|eh|fica|ta|esta)\M)') THEN RETURN 'duvida'; END IF;
+  -- A dúvida: a leitura larga do chat, sem quem corrige ou adia o próprio número, e sem o uso do painel da RXSync.
+  IF t ~ '\m(nao e|nao eh) (o )?(meu|minha)\M' AND t ~ '\m(us(a|e|em)|anot(a|e|em)|salv(a|e|em)|cham(a|e|em)|lig(a|ue|uem)) ' THEN RETURN 'nada'; END IF;
+  IF v_sinal AND t !~ '\m(numero|telefone|celular|contato|whats|whatsapp) ((ta|esta|e|foi) )*(errado|trocado|nao e meu|nao eh meu)\M'
+     OR t ~ '\m(numero|telefone|contato|celular) (antigo|velho|anterior)\M' OR t ~ '\mo certo (e|eh)\M' THEN
+    t := regexp_replace(t, '\m((o|a|os|as|ess[ea]|est[ea]) )?(meus?|minhas?) (numero|telefone|celular|contatos?|whats|whatsapp|zap|wpp|e-?mail|nome|endereco|cadastro|conta|ficha)\M', 'coisa', 'g');
+  END IF;
+  IF p_rxsync AND t !~ '\m(de|com) voces\M' AND t ~ '\m(como|onde|consigo|posso|quero|queria|gostaria de|preciso|vou|da pra|da para|tem como|painel|plataforma|sistema|tela|menu|botao|conect[a-z]*|desconect[a-z]*|qr|configur[a-z]*|integrac[a-z]*)\M' THEN
+    t := regexp_replace(t, '\m((o|a|os|as|ess[ea]s?|est[ea]s?) )?(meus?|minhas?|noss[oa]s?|ess[ea]|est[ea]) (numero|telefone|celular|contatos?|whats|whatsapp|zap|wpp|e-?mail|nome|endereco|cadastro|conversas?|historico|registros?|ficha|chat|conta)\M', 'coisa', 'g');
+  END IF;
+  RETURN CASE WHEN ml.chat_site_pede_sobre_os_dados(t) THEN 'duvida' ELSE 'nada' END;
+END
+$fn$;
+COMMENT ON FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(text, boolean) IS 'O pedido sobre os dados pessoais no WhatsApp (DEC-558, DEC-600, travas 59 e 69): claro (apagar, excluir ou parar de usar os dados, as informações ou o número da pessoa, sem sinal de correção, adiamento, outro canal, suporte ou mensagem errada), que pausa e vai ao Jean; duvida, que só avisa o Jean; ou nada.';
+REVOKE ALL ON FUNCTION ml.leitura_sobre_os_dados_no_whatsapp(text, boolean) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_anotar_leitura(p_conversa uuid, p_texto text, p_leitura text)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c ml.chat_site_conversas; v text := p_leitura; v_frase text; v_ambiguo boolean := p_leitura = 'ambiguo'; v_repetida boolean := false; v_dados constant boolean := ml.chat_site_segura_pelos_dados(p_texto);
+BEGIN
+  -- Falou de apagar, tirar ou não usar os dados sem ser o pedido claro: a conversa segue, e o Jean é avisado, uma vez por conversa (DEC-600).
+  IF NOT v_dados AND ml.chat_site_cita_os_dados(p_texto) THEN
+    UPDATE ml.chat_site_conversas SET citou_dados_em = now(), citou_dados_frase = ml.chat_site_frase(p_texto), avisar_citou = true
+    WHERE id = p_conversa AND contato_em IS NOT NULL AND citou_dados_em IS NULL AND NOT pedido_dados;
+  END IF;
+  -- O pedido sobre os dados (DEC-554) sempre segura e avisa: o parar da regra fica, e o resto vira dúvida, que não promete nada.
+  IF v_dados THEN v := CASE WHEN v = 'parar' THEN v ELSE 'duvida' END; v_ambiguo := false; END IF;
+  -- O ambíguo, que só a demonstração lê, é anotado como a preferência: avisa o Jean e não segura.
+  IF v_ambiguo THEN v := 'preferencia'; END IF;
+  IF v IS NULL OR v = 'nada' THEN RETURN NULL; END IF;
+  SELECT * INTO c FROM ml.chat_site_conversas WHERE id = p_conversa FOR UPDATE;
+  IF NOT FOUND OR c.contato_em IS NULL THEN RETURN NULL; END IF;
+  -- Já segurada, a frase ambígua não muda nada, nem gasta o aviso.
+  IF c.parar_em IS NOT NULL AND v_ambiguo THEN RETURN NULL; END IF;
+  IF c.parar_em IS NOT NULL AND v IN ('convite', 'whatsapp', 'preferencia') THEN v := 'duvida'; END IF;
+  IF v = 'convite' THEN RETURN NULL; END IF;
+  IF v = 'whatsapp' AND c.pedido = 'preferencia' THEN v := 'preferencia'; END IF;
+  v_frase := ml.chat_site_frase(p_texto);
+  IF v_ambiguo THEN
+    SELECT COALESCE(bool_or(btrim(regexp_replace(ml.simplificar(x), '[^a-z0-9]+', ' ', 'g')) = btrim(regexp_replace(ml.simplificar(v_frase), '[^a-z0-9]+', ' ', 'g'))), false)
+    INTO v_repetida FROM string_to_table(c.pedido_frase, ' / ') x;
+  END IF;
+  UPDATE ml.chat_site_conversas SET pedido = v, pedido_em = now(),
+    pedido_frase = CASE WHEN c.pedido IN ('preferencia', 'whatsapp', 'duvida') OR c.pedido_dados THEN ml.chat_site_juntar_frase(c.pedido_frase, v_frase) ELSE v_frase END,
+    parar_em = CASE WHEN v IN ('parar', 'duvida') THEN COALESCE(parar_em, now()) END,
+    -- Com uma preferência clara antes, ou uma depois, o aviso é o dela, com as frases juntas.
+    pedido_ambiguo = v = 'preferencia' AND v_ambiguo AND (c.pedido IS DISTINCT FROM 'preferencia' OR c.pedido_ambiguo),
+    pedido_dados = pedido_dados OR v_dados,
+    -- O primeiro "não me chamem" também avisa (DEC-600). O primeiro pedido sobre os dados avisa sempre, mesmo com o teto gasto. Até 3 avisos por conversa, e até 2 do ambíguo, à parte: a mensagem repetida no limite não enche o WhatsApp do Jean. O que já espera, sai.
+    avisar_pedido = avisar_pedido OR (v_dados AND NOT pedido_dados) OR (v = 'parar' AND c.parar_em IS NULL) OR ((v_dados OR v IN ('duvida', 'preferencia')) AND CASE WHEN v_ambiguo THEN ambiguo_avisos < 2 AND NOT v_repetida ELSE pedido_avisos < 3 END)
+  WHERE id = c.id;
+  PERFORM ml.chat_site_aplicar_pedido(c.id);
+  RETURN CASE WHEN v IN ('parar', 'duvida') THEN v END;
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_anotar_leitura(uuid, text, text) IS 'O chat do site da AVX (DEC-506, DEC-549, DEC-554, DEC-600, trava 147): anota na conversa que já tem o contato o que a pessoa disse sobre ser chamada, com a frase, e aplica no contato ligado; o pedido sobre os dados sempre segura e avisa; o que só cita apagar, tirar ou não usar os dados avisa uma vez, sem segurar; devolve parar ou duvida quando segura.';
+REVOKE ALL ON FUNCTION ml.chat_site_anotar_leitura(uuid, text, text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_ligar(e ml.api_eventos, p_origem_antes bigint)
+ RETURNS text
+ LANGUAGE plpgsql
+ SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c ml.chat_site_conversas; v_contato bigint; m record; v text; v_antes text; v_pref boolean := false; v_hmac text;
+BEGIN
+  IF e.marca IS DISTINCT FROM 'avx' OR e.tipo IS DISTINCT FROM 'formulario.enviado' OR e.evento_id IS NULL THEN RETURN NULL; END IF;
+  SELECT * INTO c FROM ml.chat_site_conversas x WHERE x.evento_id = e.evento_id AND x.contato_em IS NOT NULL FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  -- Só com o e-mail (DEC-561), o contato é o do resumo do e-mail.
+  v_hmac := COALESCE(e.telefone_hmac, ml.marca_do_email(ml.email_do_evento(e.corpo)));
+  IF v_hmac IS NULL THEN RETURN 'sem_vinculo'; END IF;
+  SELECT o.contato_id INTO v_contato
+  FROM ml.origens_do_contato o JOIN ml.contatos k ON k.id = o.contato_id
+  WHERE o.id > COALESCE(p_origem_antes, 0) AND o.marca = 'avx' AND o.evento = 'formulario.enviado'
+    AND k.marca = 'avx' AND k.numero_hmac = v_hmac AND k.esquecido_em IS NULL AND k.apagado_em IS NULL
+  ORDER BY o.id DESC LIMIT 1;
+  IF v_contato IS NULL THEN RETURN 'sem_vinculo'; END IF;
+  PERFORM set_config('ml.chat_site_ligando', c.id::text, true);
+  UPDATE ml.chat_site_conversas SET contato_id = v_contato, ligada_em = COALESCE(ligada_em, now()),
+    -- A única origem do contato é a deste evento: ele nasceu agora, desta conversa (DEC-561).
+    criou_contato = (SELECT count(*) = 1 AND min(o.id) > COALESCE(p_origem_antes, 0) FROM ml.origens_do_contato o WHERE o.contato_id = v_contato)
+  WHERE id = c.id;
+  PERFORM set_config('ml.chat_site_ligando', '', true);
+  -- O telefone que chegou depois do e-mail, na mesma conversa: a conversa passa ao contato do telefone, e o do e-mail sai (DEC-561).
+  IF c.contato_id IS DISTINCT FROM v_contato THEN PERFORM ml.avx_juntar_so_email(c.contato_id, v_contato, c.criou_contato); END IF;
+  -- O que já estava gravado passa pelo gatilho ml.chat_site_texto_ligado (o telefone sem o DDD sai).
+  UPDATE ml.chat_site_mensagens SET texto = texto WHERE conversa_id = c.id;
+  -- O pedido sobre os dados dito antes, na mesma conversa, vale: quem pediu para apagar pode ter deixado o contato só para ser
+  -- achada (DEC-554). Segura e avisa, e o Jean decide.
+  -- Na troca do e-mail pelo telefone, o de antes já foi lido na primeira vez.
+  IF NOT c.pedido_dados AND c.ligada_em IS NULL THEN
+    FOR m IN SELECT x.texto FROM ml.chat_site_mensagens x
+             WHERE x.conversa_id = c.id AND x.quem = 'pessoa' AND x.modo IN ('maria', 'mordomo') AND x.em <= c.contato_em ORDER BY x.id LOOP
+      IF ml.chat_site_cita_os_dados(m.texto) AND NOT ml.chat_site_segura_pelos_dados(m.texto) THEN
+        UPDATE ml.chat_site_conversas SET citou_dados_em = now(), citou_dados_frase = ml.chat_site_frase(m.texto), avisar_citou = true WHERE id = c.id AND citou_dados_em IS NULL;
+      END IF;
+      IF ml.chat_site_segura_pelos_dados(m.texto) THEN c.pedido_dados := true; v_antes := ml.chat_site_juntar_frase(v_antes, ml.chat_site_frase(m.texto)); END IF;
+    END LOOP;
+    IF c.pedido_dados THEN
+      UPDATE ml.chat_site_conversas SET pedido = CASE WHEN pedido = 'parar' THEN pedido ELSE 'duvida' END, pedido_em = now(), pedido_dados = true, pedido_ambiguo = false,
+        parar_em = COALESCE(parar_em, now()), pedido_frase = ml.chat_site_juntar_frase(v_antes, pedido_frase), avisar_pedido = true
+      WHERE id = c.id RETURNING parar_em INTO c.parar_em;
+    END IF;
+    v_antes := NULL;
+  END IF;
+  -- O que ela disse antes de deixar o contato também vale, junto com o de depois; e a preferência dita noutra conversa do
+  -- mesmo contato, nos últimos 30 dias. O "não me chamem" e o ambíguo de antes, não: ela deixou o contato depois.
+  IF c.parar_em IS NULL THEN
+    SELECT o.pedido_frase INTO v_antes FROM ml.chat_site_conversas o
+    WHERE o.contato_id = v_contato AND o.id <> c.id AND o.pedido = 'preferencia' AND NOT o.pedido_ambiguo AND o.pedido_em > now() - interval '30 days'
+    ORDER BY o.pedido_em DESC LIMIT 1;
+    v_pref := FOUND;
+    FOR m IN SELECT x.texto, x.leitura_ia, x.modo FROM ml.chat_site_mensagens x
+             WHERE x.conversa_id = c.id AND x.quem = 'pessoa' AND x.modo IN ('maria', 'mordomo') AND x.em <= c.contato_em AND c.ligada_em IS NULL ORDER BY x.id LOOP
+      v := CASE WHEN m.modo = 'mordomo' THEN ml.chat_site_ler_na_demonstracao(m.texto) ELSE ml.chat_site_leitura(m.texto, NULLIF(m.leitura_ia, 'parar')) END;
+      IF v IN ('preferencia', 'whatsapp') THEN
+        v_pref := v_pref OR v = 'preferencia';
+        v_antes := ml.chat_site_juntar_frase(v_antes, ml.chat_site_frase(m.texto));
+        IF c.pedido IS NULL THEN c.pedido := 'whatsapp'; END IF;
+      END IF;
+    END LOOP;
+    IF v_antes IS NOT NULL THEN
+      UPDATE ml.chat_site_conversas SET pedido = CASE WHEN v_pref THEN 'preferencia' ELSE c.pedido END, pedido_em = now(), pedido_ambiguo = pedido_ambiguo AND NOT v_pref,
+        pedido_frase = ml.chat_site_juntar_frase(v_antes, c.pedido_frase), avisar_pedido = avisar_pedido OR (v_pref AND pedido_avisos < 3)
+      WHERE id = c.id;
+    END IF;
+  END IF;
+  PERFORM ml.chat_site_aplicar_pedido(c.id);
+  IF c.parar_em IS NOT NULL THEN RETURN 'ligada_segurada'; END IF;
+  RETURN 'ligada';
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_ligar(ml.api_eventos, bigint) IS 'O motor (DEC-504, DEC-506, trava 147): liga a conversa do site que gerou o formulario.enviado da AVX ao contato da marca AVX que o evento criou ou juntou, na mesma transação; sem contato da AVX, sem vínculo. Com o pedido para não ser chamada, ou o pedido sobre os dados, também dito antes do contato (DEC-554), segura o contato; o que só cita os dados avisa (DEC-600). Só com o e-mail, no site da AVX: DEC-561.';
+REVOKE ALL ON FUNCTION ml.chat_site_ligar(ml.api_eventos, bigint) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_avisos()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE c ml.chat_site_conversas; v jsonb := '[]'; v_apelido text;
+BEGIN
+  FOR c IN SELECT * FROM ml.chat_site_conversas WHERE (avisar_pedido OR avisar_citou) AND contato_id IS NOT NULL ORDER BY ultima_em LIMIT 10 FOR UPDATE SKIP LOCKED LOOP
+    v_apelido := ml.apelido_do_contato(c.contato_id);
+    UPDATE ml.chat_site_conversas SET avisar_pedido = false, avisar_citou = false,
+      pedido_avisos = pedido_avisos + CASE WHEN NOT c.avisar_pedido OR c.pedido = 'preferencia' AND c.pedido_ambiguo THEN 0 ELSE 1 END,
+      ambiguo_avisos = ambiguo_avisos + CASE WHEN c.avisar_pedido AND c.pedido = 'preferencia' AND c.pedido_ambiguo THEN 1 ELSE 0 END WHERE id = c.id;
+    CONTINUE WHEN v_apelido IS NULL;
+    -- O que ela só citou (DEC-600) vai à parte, sem dizer que a conversa foi segurada; o pedido sobre os dados, se veio junto, já diz tudo.
+    IF c.avisar_citou AND NOT (c.avisar_pedido AND c.pedido_dados) THEN
+      v := v || jsonb_build_array(jsonb_build_object('evento', 'chat_site_pedido', 'detalhe', jsonb_strip_nulls(jsonb_build_object(
+        'apelido', v_apelido, 'email', (SELECT k.email FROM ml.contatos k WHERE k.id = c.contato_id AND k.numero IS NULL), 'tipo', 'dados_citou', 'segurada', CASE WHEN c.parar_em IS NOT NULL THEN true END, 'frase', c.citou_dados_frase))::text));
+    END IF;
+    CONTINUE WHEN NOT c.avisar_pedido;
+    v := v || jsonb_build_array(jsonb_build_object('evento', 'chat_site_pedido', 'detalhe', jsonb_strip_nulls(jsonb_build_object(
+      'apelido', v_apelido, 'email', (SELECT k.email FROM ml.contatos k WHERE k.id = c.contato_id AND k.numero IS NULL), 'tipo', CASE WHEN c.pedido_dados THEN 'dados' WHEN c.pedido = 'preferencia' AND c.pedido_ambiguo THEN 'ambiguo' ELSE c.pedido END, 'frase', c.pedido_frase,
+      'ja_escrevi', CASE WHEN EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = c.contato_id AND m.direcao = 'saida' AND m.estado = 'enviada') THEN true END))::text));
+  END LOOP;
+  RETURN v;
+END
+$fn$;
+COMMENT ON FUNCTION ml.chat_site_avisos() IS 'O motor (DEC-506, trava 147): os avisos chat_site_pedido ao Jean, o pedido para não ser chamada, a dúvida e o pedido sobre os dados pessoais (segurados), a preferência de hora ou de meio e o que só cita os dados (DEC-600, sem segurar), com o apelido e a frase da pessoa, até 3 por conversa, até 2 da frase ambígua e 1 do que só cita, à parte. Só com o e-mail, no site da AVX: DEC-561.';
+REVOKE ALL ON FUNCTION ml.chat_site_avisos() FROM PUBLIC;
