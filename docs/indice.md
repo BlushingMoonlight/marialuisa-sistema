@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (523)
+## Decisões (524)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-560 | O texto que ficou velho numa pausa espera o "pode" do Jean e sai com a data de hoje, sem rajada | sql/307; trava 30, 159; workflow 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
 | DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
@@ -566,7 +567,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
 | 28 | Os números que ela não responde | n8n, banco |
 | 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha; o e-mail (…) | n8n, banco, Dokploy |
-| 30 | O ritmo da prospecção, o do Jean | n8n, banco |
+| 30 | O ritmo da prospecção, o do Jean; na volta de uma pausa, o texto de mais de 24 horas espera o "pode" do Jean, sai com a data de hoje, um a cada 10 minutos e (…) | n8n, banco |
 | 31 | Quem fala na mensagem a frio | Projeto, Git |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
 | 33 | A secretária não abre a vida do Jean | n8n, banco, Projeto |
