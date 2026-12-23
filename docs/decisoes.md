@@ -18,10 +18,11 @@ DEC-168, a DEC-199 e a DEC-527.**
 - **A marca por contato:** abre quando sai uma mensagem dela que pede as fotos das páginas da agenda, só na RXSync. Na publicação, abre também
   para quem recebeu esse pedido nos últimos 30 dias e não teve notícia de que está lançada, sem aviso nem mensagem.
 - **O aviso:** um por leva, na fila do envio confirmado, com o nome de sempre, quantas e de que tipo; outro se chegar mais. Nunca a legenda.
-- **O dado do paciente:** enquanto espera, a imagem e a legenda não vão à IA nem ao banco. O custo é a IA não ver um print sem legenda nesse
-  meio-tempo; a pessoa conta por escrito, e o Jean abre a conversa.
-- **O que ela não diz:** que lançou, que está pronto ou que já pode conectar. A conferência da saída retém e avisa; a fila recusa por qualquer
-  outro caminho. O recado do Jean e o que ele liberou passam.
+- **O dado do paciente:** enquanto espera, nenhuma imagem e nenhuma legenda dela vai à IA nem ao banco. O custo é a IA não ver um
+  print de erro nesse meio-tempo; o Jean recebe o aviso e abre a conversa.
+- **O que ela não diz:** que lançou, que está pronto ou que já pode conectar. A conferência da saída retém, avisa o
+  Jean na hora e manda à clínica a espera curta de sempre; a fila recusa por qualquer outro caminho. O recado do Jean e o que ele liberou
+  passam, mas só a mensagem com as palavras dele dizendo que a agenda foi lançada confirma.
 - **A confirmação:** "lancei a agenda do contato 37", numa nota do "atualizar o CRM", que passa a aceitar o número do contato. Solta a trava e
   não manda nada. A promessa de avisar tem um tipo próprio e só fecha com a mensagem que conta à clínica, ou com o "pode fechar a promessa".
 

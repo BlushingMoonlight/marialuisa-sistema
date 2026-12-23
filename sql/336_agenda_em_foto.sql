@@ -7,7 +7,7 @@
 -- Apaga dado: não na publicação. No uso, a nota antiga "lancei a agenda" sai quando ela pede as fotos de novo, para o Jean poder repeti-la.
 -- Muda dado de produção: abre a marca e a promessa de quem já recebeu o pedido das fotos. Nenhuma mensagem e nenhum aviso nascem disso.
 -- Funções recriadas a partir da última versão: receber_e_atender (327), promessa_da_mensagem e promessas_para_o_projeto (276),
---   conferir_resposta_na_saida (237) e aviso_com_confirmacao (326).
+--   conferir_resposta_na_saida (237), registrar_retida (275) e aviso_com_confirmacao (326).
 -- Sem BEGIN/COMMIT: o arquivo inteiro já roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -71,30 +71,36 @@ BEGIN
   FOR f IN SELECT x FROM regexp_split_to_table(regexp_replace(COALESCE(p_texto, ''), '\.(?=[^[:space:]])', ' ', 'g'), '[.!?;\n]+') x LOOP
     s := btrim(regexp_replace(ml.simplificar(f), '[[:space:]]+', ' ', 'g'));
     CONTINUE WHEN s = '';
-    IF s ~ '\m(fotos?|imagem|imagens|pdf|escanead[oa]s?)\M' AND s ~ '\m(paginas?|agenda|caderno|consultas|papel)\M'
-       AND s ~ '\m(mand(a|ar|e|em|ando)|envi(a|ar|e|em)|encaminh(a|ar|e)|tir(a|ar|e)|passa(r)?|esperando|espero|aguardo|aguardando)\M'
-       AND s !~ '\mnao (precisa|envi|mand|encaminh)' AND s !~ '\m(erro|tela|print|prints)\M' THEN v := v || 'pede'::text; END IF;
+    -- O pedido à clínica: as fotos das páginas, da agenda ou das consultas dela. A oferta ("quer que eu te mande"), o que o produto faz com o
+    -- paciente e a foto do que aparece na tela ficam de fora.
+    IF (s ~ '\m(fotos?|imagem|imagens|pdf)\M' AND s ~ '\m(paginas?|agenda|caderno|consultas)\M' OR s ~ '\mfotograf(a|ar|e)\M' OR s ~ '\mpaginas?\M' AND s ~ '\mfalt')
+       AND s ~ '\m(me (mand|envi|encaminh)(a|ar|e|em|ie|a)|(pode|podem|so|e) (mandar|enviar|encaminhar)|(manda|mande|mandem|envia|encaminha) (aqui|pra (mim|gente|ca)|a foto|as fotos))\M'
+       AND s !~ '\m((te|lhe) (mand|envi)|(o|um|cada) paciente\M|aparec|erro\M|tela\M|prints?\M|nao (precisa|envi|mand|encaminh|me ))' THEN v := v || 'pede'::text; END IF;
+    -- O que ainda vai acontecer: "te aviso quando der pra conectar", "primeiro a equipe lança, aí a gente conecta".
+    v_adia := s ~ '\m(aviso|avisamos|avisar|falo|chamo)\M.*\m(quando|assim que|logo que)\M' OR s ~ '\mprimeiro\M'
+      OR s ~ '\m(vai|vao|vamos|pra equipe|para a equipe|a gente) lancar\M' OR s ~ '\m(equipe|gente) (ja )?(lanca|passa)\M'
+      OR s ~ '\m(amanha|ai|dai|depois) (voce |vc |a gente |ja )*conect';
     -- "Quando quiser" e "assim que puder" não adiam nada.
     s := regexp_replace(s, '\m(quando|assim que|se) (voce |vc |voces )?(quiser|puder|der|tiver um tempo|tiver um tempinho|preferir)\M', ' ', 'g');
-    v_adia := (s ~ '\m(assim que|logo que|quando|depois (que|de|disso)|so depois|antes (de|que|disso)|enquanto)\M' OR s ~ '\m(espera|espere|esperar|aguarda|aguarde|aguardar|segura|segure|segurar|deixa|deixe) (?!eu\M).*\mconect')
-              AND s !~ '\mja (da|pode|podem|podemos|esta|estao|ta|tao|foi|foram|lancei|lancou|lancamos)\M'
-           OR s ~ '\m(nao|nunca) (?!esquec)([^ ]+ ){0,3}(lanc|conect|pront|no painel|na agenda|la\M)';
-    v_lancou := NOT v_adia AND s !~ '\m(ser|sera|serao|serem|vai ficar|vao ficar) ([^ ]+ )?(lancad|pront)'
-      AND (s ~ '\m(lancei|lancou|lancaram|lancamos|lancad[oa]s?)\M' OR s ~ '\m(acabei|acabamos|acabou|terminei|terminamos|terminou|terminaram) (de )?(tudo|lancar|passar|cadastrar)'
-           OR s ~ '\m(passei|passamos|passou|cadastrei|cadastramos|cadastrou|coloquei|colocamos|colocou) [^,]*\m(no painel|na agenda|no sistema)\M' AND s ~ '\m(tudo|todas|consultas|pacientes|agenda|paginas)\M'
-           OR (s ~ '\m(esta|estao|ta|tao|ficou|ficaram|foi|foram)( [^ ]+){0,3} (no painel|na agenda|no sistema|pront[oa]s?|la|no ar)\M'
-               AND s !~ '\m(conta|cadastro|medic[oa]s?|equipe)\M'));
-    v_conecta := NOT v_adia AND s ~ '\mconect(ar|a|e|em|ou|ando|amos|ad[oa])\M';
+    v_adia := v_adia OR (s ~ '\m(assim que|logo que|quando|depois (que|de|disso)|so depois|antes (de|que|disso)|enquanto)\M' OR s ~ '\m(espera|espere|esperar|aguarda|aguarde|aguardar|segura|segure|segurar|deixa|deixe) (?!eu\M).*\mconect')
+              AND s !~ '\mja (pode|podem|podemos|esta|estao|ta|tao|foi|foram|lancei|lancou|lancamos)\M' AND s !~ '\mlancou\M.*\mja da\M'
+           OR s ~ '\m(nao|nunca) (?!esquec)([^ ]+ ){0,3}(lanc|conect|termin|acab|finaliz|pront|no painel|na agenda|la\M)';
+    -- A pergunta a quem lê ("você já cadastrou as consultas?") não diz que a equipe lançou.
+    v_lancou := NOT v_adia AND s !~ '\mvoces? (ja |ainda )?(cadastr|pass|coloc|termin|acab|lanc)' AND s !~ '\m(ser|sera|serao|serem|vai ficar|vao ficar) ([^ ]+ )?(lancad|pront)'
+      AND (s ~ '\m(lancei|lancou|lancaram|lancamos|lancad[oa]s?)\M' OR s ~ '\m(acabei|acabamos|acabou|terminei|terminamos|terminou|terminaram|finalizei|finalizamos|finalizou)\M(?! de (receb|cheg|mand|envi|encaminh|ver\M|olhar|falar|pedir|fotograf|tirar))'
+           OR s ~ '\m(passei|passamos|passou|cadastrei|cadastramos|cadastrou|coloquei|colocamos|colocou|cadastrad[oa]s|passad[oa]s|colocad[oa]s|atualizad[oa]s?|aparecem)\M' AND s ~ '\m(tudo|todas|consultas|pacientes|agenda|paginas)\M' AND s !~ '\m(pra|para a) equipe\M'
+           OR s ~ '\m(agenda|consultas|paginas|fotos|pacientes|tudo|todas|elas)\M.*\m(esta|estao|ta|tao|ficou|ficaram|foi|foram|ja)( [^ ]+){0,3} (no painel|na agenda|no sistema|pront[oa]s?|la|no ar)\M'
+           OR s ~ '\m(esta|ta|ficou) tudo (pronto|la|no painel|no sistema|certinho la)\M' OR s ~ '(tudo pronto|agenda no ar)$');
+    v_conecta := NOT v_adia AND s !~ '\m(amanha|tambem|conseguiu|igual|desconect[a-z]*)\M' AND (
+      s ~ '\m(ja|agora|pode|podem|podemos|vamos|bora|da pra|da para|so falta|falta|e so)\M( [^ ]+){0,4} (conect(ar|a|e)|ligar o whatsapp|(fazer )?a conexao|ler o qr code)\M'
+      OR s ~ '^[ ,]*((recebi|pronto|prontinho)[ ,]+)?conect(a|e)\M');
+    IF s ~ '^(pra|para) conectar\M' THEN v_conecta := false; END IF;
     IF v_lancou THEN
       v := v || 'lancou'::text;
       IF s ~ '\m(agendas?|consultas?|paginas?|fotos?|pacientes?|tudo|todas|elas|papel|caderno)\M' AND s !~ '\m(falta|faltam|faltou|faltaram|metade|parte|quase|comecei|comecamos|menos|algum|alguma|algumas|alguns)\M'
-         -- "Só falta conectar" não diz que falta lançar.
          OR s ~ '\m(agenda|consultas|paginas|tudo|todas)\M' AND s ~ '\mfalta conectar\M' THEN v := v || 'lancou_a_agenda'::text; END IF;
     END IF;
-    IF v_conecta THEN
-      v := v || 'conectar'::text;
-      IF s ~ '\m(pode|podem|podemos|da pra|da para|falta|e so|vamos|agora|conecta|conecte)\M' THEN v := v || 'pode_conectar'::text; END IF;
-    END IF;
+    IF v_conecta THEN v := v || ARRAY['conectar','pode_conectar']; END IF;
   END LOOP;
   RETURN v;
 END
@@ -143,7 +149,7 @@ AS $fn$
   SELECT ml.espera_a_agenda(p_contato) AND ml.agenda_no_texto(p_texto) && ARRAY['lancou', 'conectar']
      AND NOT EXISTS (SELECT 1 FROM ml.escaladas e WHERE e.contato_id = p_contato
                        AND (e.estado = 'liberada' OR e.estado = 'usada' AND e.usada_em > now() - interval '1 hour')
-                       AND ml.agenda_no_texto(e.orientacao) && ARRAY['lancou_a_agenda', 'pode_conectar']);
+                       AND 'lancou_a_agenda' = ANY (ml.agenda_no_texto(e.orientacao)));
 $fn$;
 COMMENT ON FUNCTION ml.agenda_sem_confirmar(bigint, text) IS 'Se o texto dela diz que lançou, que está pronto ou que já pode conectar, com a agenda em foto esperando o Jean (DEC-596, trava 172).';
 REVOKE ALL ON FUNCTION ml.agenda_sem_confirmar(bigint, text) FROM PUBLIC;
@@ -177,11 +183,12 @@ AS $fn$
 DECLARE d text[] := ml.agenda_no_texto(NEW.texto); r ml.mensagens; v_por text; v_quando timestamptz := COALESCE(NEW.enviada_em, now()); v_n integer;
 BEGIN
   IF cardinality(d) = 0 OR (TG_OP = 'UPDATE' AND OLD.estado IS NOT DISTINCT FROM 'enviada') THEN RETURN NULL; END IF;
-  -- O Jean contou à clínica: o recado, a resposta que ele liberou ou escreveu, ou a escrita com a orientação dele.
-  IF d && ARRAY['lancou_a_agenda', 'pode_conectar'] THEN
+  -- O Jean contou à clínica que está lançada: o recado, a resposta com as palavras dele ou a escrita com a orientação dele que diz isso.
+  -- "Pode conectar", sozinho, não confirma; e soltar uma resposta retida também não.
+  IF 'lancou_a_agenda' = ANY (d) THEN
     SELECT * INTO r FROM ml.mensagens WHERE id = COALESCE(NEW.parte_de, NEW.id);
     v_por := CASE WHEN EXISTS (SELECT 1 FROM ml.lotes l WHERE l.id = COALESCE(NEW.lote_id, r.lote_id) AND l.tipo = 'recado') THEN 'recado'
-      WHEN NEW.liberada_pelo_jean OR NEW.palavras_do_jean OR r.liberada_pelo_jean OR r.palavras_do_jean OR NOT ml.agenda_sem_confirmar(NEW.contato_id, NEW.texto) THEN 'resposta' END;
+      WHEN NEW.palavras_do_jean OR r.palavras_do_jean OR ml.espera_a_agenda(NEW.contato_id) AND NOT ml.agenda_sem_confirmar(NEW.contato_id, NEW.texto) THEN 'resposta' END;
     IF v_por IS NOT NULL THEN
       UPDATE ml.agendas_em_foto a SET lancada_em = v_quando, lancada_por = v_por
       FROM ml.contatos k, ml.contatos o WHERE k.id = NEW.contato_id AND o.numero_hmac = k.numero_hmac AND a.contato_id = o.id AND a.lancada_em IS NULL;
@@ -275,19 +282,14 @@ COMMENT ON FUNCTION ml.anotar_no_crm(jsonb) IS 'Workflow 60: a ml.comando_atuali
 REVOKE ALL ON FUNCTION ml.anotar_no_crm(jsonb) FROM PUBLIC;
 
 -- ---------- 4. O arquivo que chega ----------
--- Enquanto espera, toda foto e todo arquivo dela vale como página da agenda. Só a foto com a legenda dizendo claramente que é outra coisa (o
--- erro ou a tela do painel) vai à IA, como sempre; na dúvida, protege.
-CREATE OR REPLACE FUNCTION ml.arquivo_da_agenda(p_hmac text, p_tipo text, p_legenda text)
+-- Enquanto espera, toda foto e todo arquivo deste número vale como página da agenda, diga a legenda o que disser: nada vai à IA nem ao banco.
+CREATE OR REPLACE FUNCTION ml.arquivo_da_agenda(p_hmac text)
 RETURNS boolean
 LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT EXISTS (SELECT 1 FROM ml.contatos k WHERE k.numero_hmac = p_hmac AND ml.espera_a_agenda(k.id))
-     AND NOT (p_tipo = 'foto' AND ml.simplificar(p_legenda) ~ '\m(erro|errado|print|tela|mensagem|codigo|senha|qr code|boleto|comprovante)\M'
-              AND ml.simplificar(p_legenda) !~ '\m(agendas?|paginas?|pacientes?|consultas?|folhas?|caderno|horarios?|marcad[oa]s?)\M');
-$fn$;
-COMMENT ON FUNCTION ml.arquivo_da_agenda(text, text, text) IS 'Se o arquivo que chegou deste número entra como página da agenda em foto: a imagem não vai à IA nem ao banco (DEC-596, trava 172).';
-REVOKE ALL ON FUNCTION ml.arquivo_da_agenda(text, text, text) FROM PUBLIC;
+AS $fn$ SELECT EXISTS (SELECT 1 FROM ml.contatos k WHERE k.numero_hmac = p_hmac AND ml.espera_a_agenda(k.id)) $fn$;
+COMMENT ON FUNCTION ml.arquivo_da_agenda(text) IS 'Se o arquivo que chegou deste número entra como página da agenda em foto: a imagem e a legenda não vão à IA nem ao banco (DEC-596, trava 172).';
+REVOKE ALL ON FUNCTION ml.arquivo_da_agenda(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.marca_do_arquivo(p_tipo text, p_com_texto boolean)
 RETURNS text
@@ -398,7 +400,7 @@ DECLARE r jsonb; v_antiga bigint; v_contato_antigo bigint; v_original text := p_
 BEGIN
   -- O arquivo de um contato (DEC-596, trava 172): conta para o aviso ao Jean, um por leva, e o da agenda em foto entra só como recebido.
   IF p_tipo IN ('foto', 'pdf', 'documento', 'video') AND NOT COALESCE(p_grupo, false) THEN
-    v_foto_da_agenda := ml.arquivo_da_agenda(p_hmac_conversa, p_tipo, p_texto);
+    v_foto_da_agenda := ml.arquivo_da_agenda(p_hmac_conversa);
     BEGIN
       PERFORM ml.contar_arquivo(p_hmac_conversa, p_tipo, p_texto, v_foto_da_agenda);
     EXCEPTION WHEN OTHERS THEN v_falha := SQLSTATE; END;
@@ -407,7 +409,7 @@ BEGIN
       EXCEPTION WHEN OTHERS THEN NULL; END;
     END IF;
     -- A legenda pode trazer nome de paciente: fica fora do banco e da IA. O pedido para sair escrito nela vale.
-    IF v_foto_da_agenda AND NOT (COALESCE(btrim(p_texto), '') <> '' AND (COALESCE((ml.conferir_entrada(p_texto)->>'sair')::boolean, false) OR ml.numero_errado(p_texto))) THEN
+    IF v_foto_da_agenda AND NOT (COALESCE(btrim(p_texto), '') <> '' AND (COALESCE((ml.conferir_entrada(p_texto)->>'sair')::boolean, false) OR ml.numero_errado(p_texto) AND ml.ela_escreveu_primeiro(p_hmac_conversa))) THEN
       p_texto := ml.marca_do_arquivo(p_tipo, COALESCE(btrim(p_texto), '') <> '');
       p_citados := '{}';
     END IF;
@@ -493,6 +495,59 @@ BEGIN
   IF v_agenda THEN v_prob := v_prob || '["agenda_sem_confirmar"]'::jsonb; END IF;
   IF v_marcador AND NOT v_prob ? 'marcador' THEN v_prob := '["marcador"]'::jsonb || v_prob; END IF;
   RETURN jsonb_build_object('ok', false, 'problemas', v_prob);
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION ml.registrar_retida(p_contato bigint, p_mensagem bigint, p_evento text, p_detalhe text, p_retido text, p_motivo text, p_retido_antes text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE r jsonb; v_espera text := ''; v_esc bigint; v_antes text; v_prosp boolean; v_frase jsonb; v_pronta text; k ml.contatos; v_simples boolean := false;
+  -- A agenda em foto que espera o Jean (DEC-596): a escalada e o aviso saem na hora, e a clínica ouve a espera curta, também na prospecção.
+  v_agenda boolean := COALESCE(p_motivo, '') ~ '\magenda_sem_confirmar\M';
+BEGIN
+  -- Só resposta automática, e nenhuma pessoa (DEC-526, trava 159): nem escalada, nem espera, nem o aviso da retenção (o 21).
+  IF p_mensagem IS NOT NULL AND ml.so_automatica(p_contato, p_mensagem) THEN
+    PERFORM ml.anotar_so_automatica(p_contato);
+    RETURN jsonb_build_object('calar', true, 'espera', '');
+  END IF;
+  IF p_mensagem IS NOT NULL AND COALESCE(p_motivo, '') !~ '\mopt_out\M' AND NOT v_agenda THEN
+    v_pronta := ml.resposta_pronta(p_contato, p_mensagem);
+    IF v_pronta IS NOT NULL THEN
+      SELECT * INTO k FROM ml.contatos WHERE id = p_contato;
+      INSERT INTO ml.diario (papel, operacao, de_quem, para_quem, missao_id, apelido, resultado, resumo)
+      VALUES ('n8n', 'reter', 'maria', 'contato', k.missao_id, ml.apelido_do_contato(k.id), 'resposta_pronta',
+              left(regexp_replace(COALESCE(p_motivo, ''), '[^a-z_ ]', '', 'g'), 100));
+      -- Vai no lugar da resposta, pelo mesmo caminho da espera curta (o "Voltar à resposta" do 21); nada espera o Jean.
+      RETURN jsonb_build_object('evento', 'resposta_retida', 'espera', v_pronta, 'missao_id', k.missao_id,
+        'detalhe', jsonb_build_object('contato', k.id, 'marca', (SELECT m.nome FROM ml.marcas m WHERE m.marca = k.marca),
+          'nome', CASE WHEN k.tipo = 'empresa' THEN left(COALESCE(ml.frase_limpa(k.nome, 60), ''), 60)
+                       ELSE left(COALESCE(split_part(ml.frase_limpa(k.nome, 60), ' ', 1), ''), 30) END,
+          'final', right(regexp_replace(COALESCE(k.numero, ''), '[^0-9]', '', 'g'), 4),
+          'frase', COALESCE(ml.frase_da_pessoa(k.id, p_mensagem), ''), 'motivo', COALESCE(p_motivo, ''), 'resposta_pronta', v_pronta)::text);
+    END IF;
+    v_simples := EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.id = p_mensagem AND ml.pergunta_simples(m.texto) IS NOT NULL);
+  END IF;
+  IF p_mensagem IS NOT NULL AND ml.touch_point_ligado('geral.avisos_de_negocio') THEN
+    r := ml.perguntar_ao_jean(p_contato, p_mensagem, 'retida', p_retido, p_motivo);
+    IF r IS NOT NULL THEN
+      v_esc := NULLIF((r->>'detalhe')::jsonb->>'escalada', '')::bigint;
+      v_antes := ml.frase_limpa(p_retido_antes, 600);
+      IF v_antes IS NOT DISTINCT FROM ml.frase_limpa(p_retido, 600) THEN v_antes := NULL; END IF;
+      v_prosp := ml.contato_na_prospeccao(p_contato);
+      UPDATE ml.escaladas SET texto_retido_antes = v_antes, retida_em = now(), espera_em = NULL WHERE id = v_esc;
+      IF v_agenda OR NOT v_prosp AND NOT v_simples THEN v_espera := ml.espera_curta(p_contato); END IF;
+      -- A frase do roteiro (DEC-491, trava 143): só na prospecção, na retenção da Revisora depois das reescritas (a
+      -- primeira resposta veio junto).
+      IF v_prosp AND p_evento = 'revisora_reteve' AND COALESCE(btrim(p_retido_antes), '') <> '' THEN v_frase := ml.frase_do_roteiro_na_retida(p_contato, p_mensagem, v_esc); END IF;
+      RETURN jsonb_set(r, '{detalhe}', to_jsonb(((r->>'detalhe')::jsonb
+               || jsonb_build_object('espera', v_espera <> '', 'espera_em_2h', v_prosp AND NOT v_agenda AND v_frase IS NULL, 'retido_antes', COALESCE(v_antes, ''),
+                                     'frase_roteiro', COALESCE(v_frase->>'frase', ''), 'momento', COALESCE(v_frase->>'momento', '')))::text))
+             || jsonb_build_object('espera', v_espera);
+    END IF;
+  END IF;
+  RETURN jsonb_build_object('evento', p_evento, 'detalhe', COALESCE(p_detalhe, ''), 'espera', '');
 END
 $fn$;
 
@@ -625,7 +680,7 @@ BEGIN
              AND NOT EXISTS (SELECT 1 FROM ml.agendas_em_foto a WHERE a.contato_id = k.id)
            GROUP BY k.id, k.pessoa_id LOOP
     CONTINUE WHEN EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = x.id AND m.direcao = 'saida' AND m.estado = 'enviada' AND m.enviada_em > x.pedida
-                            AND ml.agenda_no_texto(m.texto) && ARRAY['lancou_a_agenda', 'pode_conectar'])
+                            AND 'lancou_a_agenda' = ANY (ml.agenda_no_texto(m.texto)))
                OR EXISTS (SELECT 1 FROM ml.notas_pessoa t WHERE t.pessoa_id = x.pessoa_id AND t.quem = 'jean' AND t.criada_em > x.pedida
                             AND 'lancou_a_agenda' = ANY (ml.agenda_no_texto(t.texto)));
     INSERT INTO ml.agendas_em_foto (contato_id, pedida_em) VALUES (x.id, x.pedida);

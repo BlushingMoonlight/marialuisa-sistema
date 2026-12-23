@@ -30,6 +30,11 @@ caso('o 20: a foto da agenda não leva a imagem ao 21; a de sempre leva', () => 
   assert.deepEqual(passa({}, 'foto'), ['FOTO', 'image/jpeg']);
   assert.deepEqual(passa({}, 'documento'), ['', '']);
 });
+caso('o 20: o documento e o vídeo de um LID que não casa não geram aviso nem gastam o do dia', () => {
+  const p = no(w20, 'Anotar o aviso do dia').parameters;
+  assert.match(p.query, /CASE WHEN \$2 IN \('documento', 'video'\) THEN false ELSE ml\.avisar_sem_numero/);
+  assert.deepEqual(new Function('$', '$json', 'return ' + p.options.queryReplacement.replace(/^=\{\{|\}\}$/g, ''))(() => mk({ tipo: 'documento' }), { hmac_lid: 'x' }), ['x', 'documento']);
+});
 caso('o 21: a IA sabe só quantas chegaram e o que não pode dizer; sem a agenda, nada muda', () => {
   const montar = ag => new Function('$', no(w21, 'Montar o pedido').parameters.jsCode)(nome => ({
     'Ler o contexto': mk({ c: { papel: 'prospeccao', negocio: 'rxsync', briefing: {}, contato: {}, conversa: [{ de: 'contato', tipo: 'foto', texto: '[1 foto recebida para a agenda, sem abrir]' }], contato_id: 1 }, agenda_em_foto: ag }),

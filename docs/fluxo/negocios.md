@@ -1752,8 +1752,11 @@ flowchart TD
   avisar a clínica (o recado, com o "pode" de sempre). O recado que diz que está lançado, sozinho, faz as duas coisas.
 - **O que lê e grava:** `ml.agendas_em_foto` (a marca e quantas chegaram), `ml.arquivos_a_avisar` (a leva, que sai quando vira aviso) e
   `ml.promessas`, com o tipo `agenda`. Nunca a imagem, o nome do arquivo nem a legenda.
-- **A foto que não é da agenda:** enquanto espera, só a que vem com a legenda dizendo que é um erro ou uma tela, sem falar em agenda, paciente
-  ou consulta, vai à IA. Sem legenda, ou na dúvida, não vai: a pessoa conta por escrito o que aparece, e o Jean vê a foto na conversa.
+- **A foto que não é da agenda** (um print de erro) segue o mesmo caminho enquanto espera, diga a legenda o que disser: ela diz que recebeu e que
+  a equipe vê, e o Jean vê a foto na conversa.
+- **A resposta retida por isso** vai ao Jean na hora, e a clínica ouve a espera curta de sempre, uma por dia.
+- **O que confirma:** só dizer que a agenda foi lançada (a nota, o recado, ou a orientação dele numa escalada). "Pode conectar", sozinho, não
+  confirma, e soltar uma resposta retida também não.
 - **O pedido para sair e o pedido claro sobre os dados** escritos na legenda valem como sempre.
 - **Nas outras conversas,** a foto segue como antes. O PDF, o documento e o vídeo, que sumiam calados, agora avisam o Jean; na prospecção, só
   os de quem já mostrou interesse. Ela não responde a eles.
