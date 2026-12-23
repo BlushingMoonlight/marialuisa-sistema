@@ -97,6 +97,13 @@ caso('o 01 e o 30: o alarme que veio da fila diz o mesmo que o direto (DEC-559)'
   assert.match(no(w01, 'Juntar as falhas em sequência').parameters.query, /SELECT evento, detalhe, missao_id FROM/); assert.match(no(w01, 'Avisar o Jean (falhas juntas)').parameters.workflowInputs.value.missao_id, /\$json\.missao_id/);
   for (const w of ['01 - Sistema - Falhas', '30 - Avisos - Avisar o Jean']) assert.doesNotMatch(JSON.stringify(ler(w)), /falhas_para_avisar/);
 });
+caso('o 30: a volta da falha que o Jean ainda não soube diz desde quando foi e o que ela deixou para trás (DEC-564)', () => {
+  const J = x => 'juntas ' + JSON.stringify(x), v = { fora: 'das 14h02 às 15h31 de 22/12', ficou: ['lead'] }, d = '90 - API - Receber eventos (Erro) no nó Gravar o evento';
+  assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d, v }])), aviso('falha_voltou', d, { fechou: 'caminho' }) + ' Ela deu problema das 14h02 às 15h31 de 22/12. Um lead pode não ter chegado.');
+  assert.equal(aviso('falha_voltou', J([{ w: '90 - API - Receber eventos', n: 1, e: ['lead'], f: ['caminho'], v }, { w: '21 - Conversas - Responder', n: 1, e: ['resposta'], f: ['caminho'] }])),
+    '2 falhas saíram das abertas, em 2 workflows. 90 - API - Receber eventos, rodou bem de novo, deu problema das 14h02 às 15h31 de 22/12, um lead pode não ter chegado. 21 - Conversas - Responder, rodou bem de novo. Se alguma voltar, eu aviso.');
+  assert.equal(aviso('falha_voltou', J([{ w: 'x', n: 1, e: ['lead'], f: ['caminho'], d, v: { fora: 'x' } }])), aviso('falha_voltou', d, { fechou: 'caminho' }), 'o período fora do formato entrou');
+});
 caso('o 30: as voltas e as rotinas do GitHub, com texto próprio', () => {
   assert.match(aviso('banco_voltou'), /^O banco voltou a responder\./);
   assert.match(aviso('teto_voltou', 'teto_do_mes'), /^O teto de verba do mês não segura mais a IA\./);
