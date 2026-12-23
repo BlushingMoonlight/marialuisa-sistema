@@ -233,7 +233,7 @@ BEGIN
   UPDATE ml.retomadas SET estado = 'parada', motivo = 'desligada', acabou_em = now() WHERE id = ret;
   -- A mensagem pedida: o mesmo modelo à mesma pessoa em 7 dias, por outro contato, é repetida; e a fila do outro contato
   -- segura a pedida.
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1100', arq, '{}', 1);
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1100', arq, '{}', 1);
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.mensagem_pedido', 'rxsync.conhecimento');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em) VALUES (kb, h5, 'entrada', 'texto', 'oi', 'recebida', now() - interval '3 days');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em) VALUES (ka, h5, 'entrada', 'texto', 'oi', 'recebida', now() - interval '3 days');
