@@ -4,7 +4,7 @@
 // chamado pelo 21, que é chamado pelo 05 e pelo 22. Workflows inventados, numa pasta temporária.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/publicacao.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
-import assert from 'node:assert/strict'; import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict'; import { spawn, execFileSync } from 'node:child_process';
 
 const SCRIPT = path.resolve('scripts/publicar_n8n.mjs');
 let n = 0;
@@ -215,5 +215,20 @@ await caso('o SQL: a lista do que o banco já tem vem na resposta do 001, e só 
   // O 00 só devolve a lista no 001.
   const w00 = JSON.parse(fs.readFileSync('n8n/00 - Sistema - Aplicar SQL (GitHub).json', 'utf8')), no = x => w00.nodes.find(y => y.name === x).parameters;
   assert.match(no('Aplicar no banco').query, /CASE WHEN \$1 = '001_sistema\.sql' THEN \(SELECT jsonb_object_agg\(s\.arquivo, s\.resumo\) FROM ml\.sql_aplicados s\) END AS aplicados;$/); assert.match(no('Responder ok').responseBody, /aplicados: \$json\.aplicados \|\| undefined/);
+});
+await caso('o workflow que sai do git é arquivado pelo id ou, se o n8n não conhece o id do arquivo, pelo nome único (DEC-604)', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'arquivar-')), git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@exemplo.invalid', ...a], { cwd: pasta, encoding: 'utf8' }).trim();
+  const por = (nome, id) => fs.writeFileSync(path.join(pasta, 'n8n', nome + '.json'), JSON.stringify({ ...wf(nome, [], false), id }));
+  fs.mkdirSync(path.join(pasta, 'n8n')); git('init', '-q');
+  por('40 - Teste - Fica', 'f1'); por('41 - Teste - Id certo', 'w41'); por('42 - Teste - Id do git', 'InventadoNoGit'); por('43 - Teste - Dois', 'OutroInventado'); git('add', '-A'); git('commit', '-qm', 'a');
+  for (const x of ['41 - Teste - Id certo', '42 - Teste - Id do git', '43 - Teste - Dois']) fs.rmSync(path.join(pasta, 'n8n', x + '.json'));
+  git('add', '-A'); git('commit', '-qm', 'b');
+  const vivos = [['f1', '40 - Teste - Fica'], ['w41', '41 - Teste - Id certo'], ['w42', '42 - Teste - Id do git'], ['w43', '43 - Teste - Dois'], ['w44', '43 - Teste - Dois']].map(([id, name]) => ({ id, name, active: false })), arquivados = [];
+  const srv = http.createServer((req, res) => { const m = req.url.match(/workflows\/([^/]+)\/archive$/); if (m) arquivados.push(m[1]); res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(m ? {} : { data: vivos })); });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  const r = await new Promise(ok => { let t = ''; const f = spawn('node', [path.resolve('scripts/despublicar_n8n.mjs'), git('rev-parse', 'HEAD~1'), git('rev-parse', 'HEAD')], { cwd: pasta, env: { ...process.env, N8N_URL: `http://127.0.0.1:${srv.address().port}`, N8N_API_KEY: 'teste' } });
+    f.stdout.on('data', d => { t += d; }); f.stderr.on('data', d => { t += d; }); f.on('close', c => ok({ c, t })); });
+  srv.close(); fs.rmSync(pasta, { recursive: true });
+  assert.deepEqual(arquivados.sort(), ['w41', 'w42'], r.t); assert.equal(r.c, 1); assert.match(r.t, /há 2 workflows chamados "43 - Teste - Dois"/);
 });
 console.log(`A publicação de baixo para cima: ${n} casos certos.`);

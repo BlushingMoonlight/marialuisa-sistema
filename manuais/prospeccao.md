@@ -136,7 +136,7 @@ vez, antes de você (trava 1). "Número errado" e "é engano" valem o mesmo (tra
 Quem respondeu e parou de responder (só cumprimentou, disse que não era com ela, caiu num robô ou se interessou)
 recebe um retorno seu só, pelo servidor, 2 dias úteis depois da sua última mensagem (DEC-228, DEC-364); ele é sempre
 o último. Na venda da RXSync, quem já conversou recebe até 3, em cerca de duas semanas (DEC-603): cada um com um assunto diferente,
-tirado do manual do negócio, e não o mesmo com outras palavras; o 3º tem duas frases no máximo e avisa com leveza que você não vai insistir (DEC-604). A quem passou o contato de quem decide, nenhum: o seu pedido de encaminhamento já foi o único (DEC-364). A
+tirado do manual do negócio, e não o mesmo com outras palavras; o 2º tem três frases curtas no máximo; o 3º tem duas e avisa com leveza que você não vai insistir (DEC-604). A quem passou o contato de quem decide, nenhum: o seu pedido de encaminhamento já foi o único (DEC-364). A
 quem nunca respondeu, não sai retorno, salvo um só, quando o Jean liga a missão "com um retorno" (DEC-183). A quem
 disse não, nunca.
 

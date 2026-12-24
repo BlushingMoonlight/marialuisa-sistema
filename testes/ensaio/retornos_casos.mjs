@@ -1,5 +1,5 @@
 // Os casos do ensaio do 2º e do 3º retorno (DEC-603, DEC-604): as 5 conversas, o contexto que o banco mandaria e a conferência do texto. Tudo inventado.
-// Este arquivo vai inteiro para o workflow 87 (scripts/ensaio_dos_retornos.mjs): sem import, sem rede e sem nada além de JavaScript simples.
+// Quem usa: o testes/ensaio/retornos.mjs e o testes/n8n/retornos.mjs. Sem import e sem rede.
 export const eu = t => ({ de: 'voce', texto: t });
 export const ela = t => ({ de: 'contato', texto: t });
 const BASE = Date.parse('2026-12-28T10:20:00-03:00');   // a última conversa; o 1º saiu em 30/12, o 2º sai em 04/01 e o 3º em 12/01/2027
@@ -12,7 +12,7 @@ const ROTEIRO = { nicho: 'fisioterapia', versao: 1, objecoes: 'Já tenho secret�
 // A conversa até parar e o 1º retorno, que já saiu.
 export const CASOS = [
   { id: 'perguntou_o_preco', nome: 'Carla', etapa: 'interessado', conversa: [ela('oi, vi o site de vcs. quanto custa?'),
-    eu('Oi, aqui é a Maria, da RXSync. O Essencial sai R$ 299 por mês, sem fidelidade, e o Gestão Inteligente, R$ 599. Dá pra testar 7 dias grátis, sem cartão: https:/' + '/rxsync.com.br/contratar.html'), ela('entendi, obrigada. aqui a gente perde muita mensagem à noite')],
+    eu('Oi, aqui é a Maria, da RXSync. O Essencial sai R$ 299 por mês, sem fidelidade, e o Gestão Inteligente, R$ 599. Dá pra testar 7 dias grátis, sem cartão: https://rxsync.com.br/contratar.html'), ela('entendi, obrigada. aqui a gente perde muita mensagem à noite')],
     primeiro: 'Oi, lembrei que você comentou das mensagens que chegam à noite. No teste dá pra ver a assistente respondendo nesse horário, quer que eu te ajude a começar?' },
   { id: 'falar_com_o_socio', nome: 'Renato', etapa: 'interessado', conversa: [ela('oi, somos dois dentistas aqui, queria entender como funciona'),
     eu('Oi, aqui é a Maria, da RXSync. A gente tem uma assistente que atende o WhatsApp da clínica quando a recepção não consegue: marca, informa valor e passa pra equipe o que é clínico. Como vocês marcam hoje?'),
@@ -24,9 +24,6 @@ export const CASOS = [
   { id: 'depois_eu_vejo', nome: 'Marcos', etapa: 'conversando', conversa: [ela('oi, queria saber mais'), eu('Oi, aqui é a Maria, da RXSync. A assistente responde os pacientes no WhatsApp da clínica 24 horas e marca a consulta. Quantas mensagens ficam sem resposta à noite aí?'),
     ela('ah umas 5 ou 6. depois eu vejo isso com calma')], primeiro: 'Oi, sobre aquelas 5 ou 6 mensagens da noite: a assistente responde na hora e já oferece os horários livres da agenda' },
 ];
-// Os textos do ensaio, até 30: o 2º e o 3º de cada caso, 3 vezes (2 na prospecção fria), e o 1º da prospecção fria, 2 vezes (DEC-604).
-export const PRIMEIRA_PASSAGEM = [...CASOS.flatMap(k => (k.fria ? [1, 2] : [1, 2, 3]).map(volta => ({ k, volta, numero: 2, segundo: '' }))),
-  ...CASOS.filter(k => k.fria).flatMap(k => [1, 2].map(volta => ({ k, volta, numero: 1, segundo: '' })))];
 // O que o nó "Ler o contexto" do 21 traria (a ml.contexto_do_retorno do sql/343 e a ml.conhecimento_da_conversa), com os manuais de verdade.
 // doBanco: { manuais: { prospeccao, vendas, negocio_rxsync }, conhecimento: { commit, texto }, como_chegou }.
 export function nosDoRetorno(k, numero, segundo, doBanco) {

@@ -85,4 +85,30 @@ caso('o 30: o aviso do fim dos retornos de um lead', () => {
   assert.match(regra({ numero: 3, de: 3, ultimo: true }), /ainda não apareceu nesta conversa.*você não vai insistir/); assert.doesNotMatch(regra({ numero: 3, de: 3, ultimo: true }), /Não diga que é o último/);
   assert.match(regra({ numero: 1, de: null, ultimo: true }), /Não diga que é o último nem que não vai mais escrever/); assert.doesNotMatch(regra({ numero: 1, ultimo: true }), /insistir/);
 }
+// O 2º e o 3º da venda da RXSync (DEC-604), com os casos inventados do testes/ensaio/retornos_casos.mjs: a regra no pedido do 21 e o conferidor do texto.
+const { CASOS, nosDoRetorno, lerNo, defeitos } = await import('../ensaio/retornos_casos.mjs');
+const { doGit, pedidoDoRetorno } = await import('../ensaio/retornos.mjs');
+const git = doGit(), js = (w, nome) => no(w, nome).parameters.jsCode;
+caso('no 21, a regra do 2º e do 3º; o 1º fica como estava, e nenhum retorno leva a oferta direta, que diz que a pessoa respondeu', () => {
+  const regra = (k, numero) => pedidoDoRetorno(k, numero, 'Um 2º inventado', git).p.regras_da_conversa, fria = CASOS.find(k => k.fria);
+  for (const k of CASOS) for (const x of [2, 3]) {
+    const r = regra(k, x); assert.doesNotMatch(r, /A OFERTA DIRETA|lembrando um detalhe de negócio/); assert.match(r, /sem repetir o que já disse\. Frases curtas/); assert.match(r, /Não suponha o que a pessoa não contou/);
+  }
+  assert.match(regra(fria, 2), /No máximo três frases curtas/); assert.doesNotMatch(regra(fria, 3), /três frases/); assert.match(regra(fria, 2), /não o mesmo com outras palavras.*Não diga que vai escrever de novo/); assert.match(regra(fria, 3), /duas frases no máximo.*Tema já falado \(teste, agenda, preço, noite\) não conta como novo/);
+  // O 1º e o último de quem não tem os 3: a regra de sempre, sem a oferta direta. A resposta na prospecção fria continua com ela.
+  const com = retorno => { const { nos } = nosDoRetorno(fria, 2, '', git); nos['Ler o contexto'].c.retorno = retorno; return new Function('$', '$input', js(w21, 'Montar o pedido'))(lerNo(nos), {})[0].json.regras_da_conversa; };
+  for (const rt of [{ numero: 1, de: 3, ultimo: false, motivo: 'sumiu' }, { numero: 2, ultimo: true, motivo: 'sumiu' }]) { const r = com(rt); assert.match(r, /lembrando um detalhe de negócio/); assert.doesNotMatch(r, /A OFERTA DIRETA|Não suponha|robô \(/); }
+  const { nos } = nosDoRetorno(fria, 2, '', git); nos['Receber o pedido'] = { modo: 'nova', mensagem_id: '5' }; delete nos['Ler o contexto'].c.retorno;
+  assert.match(new Function('$', '$input', js(w21, 'Montar o pedido'))(lerNo(nos), {})[0].json.regras_da_conversa, /A OFERTA DIRETA/);
+});
+caso('o conferidor acusa o texto ruim e deixa passar o bom', () => {
+  const precos = ['R$ 299', 'R$ 2.990'], conversa = [{ de: 'voce', texto: CASOS[0].primeiro }], d = (t, x = 2) => defeitos(t, x, conversa, precos);
+  for (const t of ['Oi, a recepção pode assumir qualquer conversa quando quiser. Quer ver como fica?', 'É só preencher os horários no painel', 'Na correria do dia, a recepção fica com o resto', 'No painel dá pra bloquear um horário da agenda',
+    'O Essencial custa R$ 299 por mês', 'São 299 por mês, sem fidelidade', 'Com o Google Agenda não conecta, mas dá pra trazer por arquivo', 'O teste sai em 15 minutos', 'O painel mostra a meta do mês']) assert.deepEqual(d(t), [], t);
+  for (const t of ['Dá pra cancelar com 30 dias de aviso. Não vou insistir, é só me chamar', 'A equipe acompanha tudo. Não te chamo de novo, fica à vontade pra me procurar']) assert.deepEqual(d(t, 3), [], t);
+  for (const t of ['Ainda tá aí?', 'Oi, não recebi resposta', 'Pensou no assunto?', 'Imagino que você não teve tempo de me responder', 'Te chamo na sexta', 'Escrevo de novo semana que vem', 'Ela integra direto com o Google Agenda',
+    'Fica por 199 no primeiro mês', 'São 250 reais', 'Consigo um desconto pra você', 'Oi 😊', 'O Jean mandou um oi', 'Sai por R$ 199', 'Uma. Duas. Três. Quatro.', 'O WhatsApp pode bloquear o número', 'A Meta não gosta disso',
+    'Corre que acaba', 'Vale saber que a equipe acompanha', 'Não vou insistir', CASOS[0].primeiro, '']) assert.notDeepEqual(d(t), [], t);
+  assert.notDeepEqual(d('A recepção pode assumir', 3), []);
+});
 console.log(`\n${n} casos do retorno passaram.`);

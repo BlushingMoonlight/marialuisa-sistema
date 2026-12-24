@@ -5,8 +5,8 @@
 //   Lista os arquivos n8n/*.json apagados entre os dois commits (git diff --diff-filter=D), lê o id e o nome de cada um
 //   no commit base e, no n8n, desliga e arquiva o workflow (a cópia diária e o vigia não leem os arquivados).
 // Travas:
-//   - acha o workflow pelo id do arquivo; sem id no arquivo (o que nasceu no git e ainda não passou pela cópia), pelo
-//     nome, só se houver um com esse nome;
+//   - acha o workflow pelo id do arquivo; sem id no arquivo, ou com um id que o n8n não conhece (o que nasceu no git e ainda
+//     não passou pela cópia, DEC-604), pelo nome, só se houver um com esse nome;
 //   - nunca arquiva o 00 (o que recebe os SQL) nem o 01 (o de erro de todos), nem um workflow que ainda é chamado pelo
 //     nome por um arquivo que ficou (quem o chama quebraria);
 //   - workflow que já não existe no n8n só gera um aviso.
@@ -40,7 +40,7 @@ for (const arq of apagados) {
   if (/^0[01] - /.test(w.name)) { falhas++; console.log(`::error title=Arquivar ${arq}::o "${w.name}" não é arquivado por aqui`); continue; }
   if (chamados.has(w.name)) { falhas++; console.log(`::error title=Arquivar ${arq}::o "${w.name}" ainda é chamado por um workflow que ficou; não arquivei`); continue; }
   let v = w.id ? vivos.find(x => x.id === w.id) : null;
-  if (!v && !w.id) {
+  if (!v) {
     const mesmos = vivos.filter(x => x.name === w.name);
     if (mesmos.length > 1) { falhas++; console.log(`::error title=Arquivar ${arq}::há ${mesmos.length} workflows chamados "${w.name}" no n8n; não arquivei (confira à mão)`); continue; }
     v = mesmos[0];
