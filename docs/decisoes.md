@@ -20,9 +20,11 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   o 3º não roda se o 2º passou de R$ 12. O gasto entra no diário como teste e conta no teto de sempre. O teto da resposta é o do 06.
 - **As duas exceções, só para ele:** entra na lista do "Available in MCP" (trava 15), como ensaio e não como comando, e guarda a execução (trava 14), porque o
   `execute_workflow` não traz a resposta e tudo ali é inventado. O `regras_n8n.mjs`, que o vigia também usa, só as aceita com esta forma exata.
+- **A fronteira com os negócios** (DEC-572): os dois nós de código do 87 entram nas permitidas do `scripts/fronteira.json`, porque a conversa inventada cita
+  a oferta e o preço que a pessoa já ouviu. O que a IA pode dizer continua vindo só do que a RXSync publicou.
 - **A instrução do 2º e do 3º**, achada na revisão: o assunto é outro de verdade; o 3º tem duas frases no máximo; frases curtas; nada suposto. A oferta
   direta da prospecção fria não vai neles, porque diz que a pessoa respondeu, e o manual de vendas deixou de dizer que sem resposta ela para. O 1º fica igual.
-- **Para apagar depois:** um PR que tira o `n8n/87`, o script, o teste e as exceções dele em `regras_n8n.mjs` e `conferir_n8n.mjs`; o Merge arquiva o 87.
+- **Para apagar depois:** um PR que tira o `n8n/87`, o script, o teste e as exceções dele em `regras_n8n.mjs`, `conferir_n8n.mjs` e `fronteira.json`; o Merge arquiva o 87.
 
 ## DEC-603 — Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas
 

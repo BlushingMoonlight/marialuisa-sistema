@@ -1,7 +1,7 @@
 // O workflow 87, o ensaio do 2º e do 3º retorno com a IA de verdade (DEC-604), montado daqui: os nós de código levam a cópia exata do código do 21 (o
 // pedido, o acabamento e a conferência da conversa) e os casos inventados do testes/ensaio/retornos_casos.mjs. Mudou um dos dois: --gravar.
 // Uso: node scripts/ensaio_dos_retornos.mjs --gravar | --conferir   (o testes/n8n/ensaio_dos_retornos.mjs confere na CI)
-// Para apagar depois: tire do repositório o n8n/87, este arquivo, o teste dele e a exceção do 87 em regras_n8n.mjs e conferir_n8n.mjs; o Merge arquiva o 87.
+// Para apagar depois: tire do repositório o n8n/87, este arquivo, o teste dele e as exceções do 87 em regras_n8n.mjs, conferir_n8n.mjs e fronteira.json; o Merge arquiva o 87.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { mesmoConteudo } from './conteudo_json.mjs';
 import { CONSULTA_DO_ENSAIO } from './regras_n8n.mjs';
