@@ -14,12 +14,13 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 - **O nome:** o que a pessoa escolheu no aplicativo, o Mordomo ou a Ava. O site manda no campo novo e opcional `assistente`; sem ele, vazio ou com
   outro valor, é o Mordomo. O site que ainda não manda o campo continua funcionando.
-- **Nunca a Maria:** a regra da casa não cita a Maria, o conhecimento da AVX não vai mais a ela, e o banco segura a fala que se apresenta como Maria ou
-  que cita uma Maria que a pessoa não citou. A pessoa que se chama Maria pode ser chamada pelo nome.
-- **O que ela fala:** só da casa de demonstração. Perguntada, diz que é uma assistente virtual, uma IA. Proposta, preço, projeto, visita e reunião vão ao
-  "Marcar a reunião" do site.
+- **Nunca a Maria:** a regra da casa não cita a Maria, o conhecimento da AVX não vai mais a ela, e o banco segura a fala com o nome dela (Maria, Luísa,
+  Malu), menos quando nega ("não sou a Maria") ou chama a pessoa que escreveu esse nome à casa ("Pronto, Maria."). Na dúvida, segura.
+- **O que ela fala:** só da casa de demonstração. Perguntada, diz que é uma assistente virtual, uma IA. A pergunta de produto, a proposta, o preço, o projeto,
+  a visita e a reunião recebem uma frase curta que indica o "Marcar a reunião" do site.
 - **Cada uma com a sua conversa:** o site manda o mesmo id nos dois lugares, e o banco juntava tudo; agora cada modo só lê o que foi dito nele. O id, os
-  limites, o contato e o pedido para não ser chamada continuam um só, porque são da pessoa.
+  limites, o contato e o pedido para não ser chamada continuam um só, porque são da pessoa: com o contato deixado na casa, a Maria sabe só
+  que a equipe já o tem e não pede de novo (`ml.chat_site_ja_deixou_contato`).
 - **O que não mudou:** a conversa do site, as ações, os limites, a verba, o contato e a guarda do texto de terceiro. No WhatsApp, a conversa do site
   que ela lê continua a da DEC-504, com o que a pessoa escreveu à casa.
 

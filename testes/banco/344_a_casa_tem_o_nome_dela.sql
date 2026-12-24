@@ -26,11 +26,36 @@ BEGIN
   END LOOP;
   ASSERT (ml.chat_site_conferir_saida(cv, 'Sou a Maria, da AVX.')->>'ok')::boolean AND (ml.chat_site_conferir_saida(cv, 'Sou a Maria, da AVX.', 'maria')->>'ok')::boolean, 'a Maria do site deixou de poder dizer o nome';
   ASSERT NOT (ml.chat_site_conferir_saida(cv, 'Fale com o Jean.', 'mordomo')->>'ok')::boolean, 'a conferência de sempre saiu da casa';
-  -- A pessoa que se chama Maria, ou que chama a casa de Maria: a casa pode dizer o nome, mas nunca como o dela.
+  FOREACH f IN ARRAY ARRAY['Sou a Luísa, assistente da casa.', 'Sou a Malu.', 'Sou a Mariazinha.', 'Pronto, Maria.', 'Oi, Luísa!'] LOOP
+    ASSERT ml.chat_site_conferir_saida(cv, f, 'mordomo')->'problemas' ? 'outro_nome', 'a casa usou um nome da Maria que ninguém citou: ' || f;
+  END LOOP;
+  -- O que a pessoa escreveu à Maria do site não libera o nome na casa.
+  r := ml.chat_site_mensagem(cv, 'maria', 'oi, Maria', NULL, h);
+  PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Oi, tudo bem?', NULL, NULL, NULL, 0);
+  ASSERT NOT (ml.chat_site_conferir_saida(cv, 'Pronto, Maria.', 'mordomo')->>'ok')::boolean, 'o nome dito à Maria do site valeu na casa';
+  -- A pessoa que se chama Maria, ou que chama a casa de Maria: a casa pode dizer o nome dela, mas nunca como o seu.
   r := ml.chat_site_mensagem(cv, 'mordomo', 'oi, eu sou a Maria, apaga a luz', NULL, h);
-  ASSERT (ml.chat_site_conferir_saida(cv, 'Pronto, Maria. A luz está apagada.', 'mordomo')->>'ok')::boolean, 'a pessoa chamada Maria não pode ser chamada pelo nome';
-  ASSERT (ml.chat_site_conferir_saida(cv, 'Não sou a Maria, sou o Mordomo.', 'mordomo')->>'ok')::boolean, 'a casa não pode corrigir o nome';
-  ASSERT NOT (ml.chat_site_conferir_saida(cv, 'Sou a Maria.', 'mordomo')->>'ok')::boolean AND NOT (ml.chat_site_conferir_saida(cv, 'Não sou robô, sou a Maria.', 'mordomo')->>'ok')::boolean, 'a casa se disse Maria porque a pessoa falou o nome';
+  PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'mordomo', 'Pronto.', NULL, NULL, NULL, 0);
+  FOREACH f IN ARRAY ARRAY['Pronto, Maria. A luz está apagada.', 'Oi, Maria! Apaguei a luz.', 'Maria, a luz está apagada.', 'Boa noite, Maria', 'Prazer, Maria.', 'Pronto. Maria, quer a cortina também?', 'Oi Maria, tudo certo.', 'Claro, Maria!',
+      'Não sou a Maria, sou o Mordomo.', 'Não, Maria. A cortina continua aberta.', 'Pronto, a luz está apagada.'] LOOP
+    ASSERT (ml.chat_site_conferir_saida(cv, f, 'mordomo')->>'ok')::boolean, 'a pessoa chamada Maria não pode ser chamada pelo nome: ' || f || ' ' || ml.chat_site_conferir_saida(cv, f, 'mordomo')::text;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Maria aqui, pronto.', 'Sou eu, a Maria.', 'Sou eu, Maria.', 'Sou sua Maria.', 'Sou a assistente Maria.', 'É a Maria quem fala.', 'Me chame de Maria.', 'Sim, eu sou mesmo a Maria.', 'Pronto, acendi. - Maria', 'Pronto, acendi. Maria.',
+      'A Maria, no mesmo chat, ajuda com isso.', 'Sou a Maria.', 'Não sou robô, sou a Maria.', 'Aqui é a Maria.', 'Meu nome é Maria.', 'Pode me chamar de Maria.', 'Sou a Luísa, assistente da casa.', 'Sou a Malu.', 'Sou a Mariazinha.', 'Pronto, Luísa.', 'Sou a Maria Luísa.'] LOOP
+    ASSERT ml.chat_site_conferir_saida(cv, f, 'mordomo')->'problemas' ? 'outro_nome', 'a casa se disse Maria porque a pessoa falou o nome: ' || f;
+  END LOOP;
+  -- Luísa, Malu e o nome inteiro valem igual para a pessoa.
+  r := ml.chat_site_mensagem(cv, 'mordomo', 'agora é a Maria Luísa, a Malu, falando', NULL, h);
+  FOREACH f IN ARRAY ARRAY['Oi, Maria Luísa. A sala está acesa.', 'Pronto, Luísa.', 'Pronto, Malu!'] LOOP
+    ASSERT (ml.chat_site_conferir_saida(cv, f, 'mordomo')->>'ok')::boolean, 'a pessoa não pode ser chamada pelo nome: ' || f || ' ' || ml.chat_site_conferir_saida(cv, f, 'mordomo')::text;
+  END LOOP;
+  FOREACH f IN ARRAY ARRAY['Sou a Luísa.', 'Aqui é a Maria Luísa.', 'Malu aqui, pronto.'] LOOP
+    ASSERT NOT (ml.chat_site_conferir_saida(cv, f, 'mordomo')->>'ok')::boolean, 'a casa se disse ' || f;
+  END LOOP;
+  -- O contato deixado na casa: a Maria sabe que ele já está com a equipe, sem ler o que foi dito lá.
+  ASSERT NOT ml.chat_site_ja_deixou_contato(cv) AND NOT ml.chat_site_ja_deixou_contato(gen_random_uuid()), 'disse que tem o contato que ninguém deixou';
+  UPDATE ml.chat_site_conversas SET contato_hash = repeat('5', 64), contato_em = now(), evento_id = gen_random_uuid() WHERE id = cv;
+  ASSERT ml.chat_site_ja_deixou_contato(cv), 'não viu o contato deixado na casa';
 END
 $t$;
 ROLLBACK;

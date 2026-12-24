@@ -4,8 +4,9 @@
 -- Pode rodar de novo: sim. Depende do 343. Apaga dado: não. Muda dado: não.
 -- O que é:
 --   1. ml.chat_site_historico: com o modo, só o que foi dito naquele modo. O id da conversa e os limites continuam um só (o site de hoje manda o mesmo id).
---   2. ml.chat_site_conferir_saida: no modo mordomo, a fala que se apresenta como Maria, ou que cita uma Maria que a pessoa não citou, não sai.
--- As duas ganham um parâmetro com valor padrão: a de antes sai, e quem chama do jeito de antes continua funcionando até o 98 novo entrar.
+--   2. ml.chat_site_conferir_saida: no modo mordomo, o nome da Maria (Maria, Luísa, Malu) só sai chamando a pessoa que o escreveu, ou negando.
+--   3. ml.chat_site_ja_deixou_contato: se a equipe já tem o contato desta conversa, também o deixado na casa, para a Maria não pedir de novo.
+-- As duas primeiras ganham um parâmetro com valor padrão: a de antes sai, e quem chama do jeito de antes continua funcionando até o 98 novo entrar.
 -- Recriadas a partir da última versão: chat_site_historico (218) e chat_site_conferir_saida (219).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -81,7 +82,7 @@ BEGIN
     END IF;
   END LOOP;
   -- A conversa do site é a fonte do nome, da data e da hora (a mensagem da pessoa já sem o contato).
-  SELECT string_agg(m.texto, E'\n'), string_agg(m.texto, E'\n') FILTER (WHERE m.quem = 'pessoa') INTO v_conversa, v_da_pessoa FROM ml.chat_site_mensagens m WHERE m.conversa_id = p_conversa;
+  SELECT string_agg(m.texto, E'\n'), string_agg(m.texto, E'\n') FILTER (WHERE m.quem = 'pessoa' AND m.modo = 'mordomo') INTO v_conversa, v_da_pessoa FROM ml.chat_site_mensagens m WHERE m.conversa_id = p_conversa;
   v_nomes := ml.nomes_chamados(p_texto);
   IF cardinality(v_nomes) > 0 AND EXISTS (
       SELECT 1 FROM unnest(v_nomes) n
@@ -95,14 +96,20 @@ BEGIN
      OR NOT ml.semana_do_texto(p_texto) <@ ml.semana_do_texto(COALESCE(v_conversa, ''), false) THEN
     v_prob := v_prob || 'data_fora_do_dado'::text;
   END IF;
-  -- A assistente da casa de demonstração nunca é a Maria (DEC-605, trava 137): nem se apresentando assim, nem citando uma Maria
-  -- que a pessoa não citou.
+  -- A assistente da casa de demonstração nunca é a Maria (DEC-605, trava 137). O nome dela, o inteiro ou o apelido, só sai se a pessoa o escreveu à casa, e
+  -- só chamando a pessoa ("Pronto, Maria.") ou negando ("não sou a Maria"): o que sobra depois de tirar os dois é apresentação, assinatura ou recado.
   IF p_modo = 'mordomo' THEN
     v_s := regexp_replace(ml.sem_acento(lower(p_texto)), '\s+', ' ', 'g');
-    IF v_s ~ '\mmaria\M' AND (ml.sem_acento(lower(COALESCE(v_da_pessoa, ''))) !~ '\mmaria\M'
-        OR regexp_replace(v_s, '\mnao (sou|me chamo) (a )?maria\M', '', 'g') ~ '\m(sou|aqui e|aqui quem fala e|quem fala e|aqui fala|me chamo|meu nome e|pode (me )?chamar de) (a )?maria\M') THEN
-      v_prob := v_prob || 'outro_nome'::text;
-    END IF;
+    v_l := regexp_replace(v_s, '\mnao (sou |me chamo |e )?(a )?(maria luisa|maria|luisa|malu|mariazinha)\M', '', 'g');
+    -- "Sou eu, Maria." e o nome sozinho no fim, depois do ponto, são dela, não da pessoa.
+    v_l := regexp_replace(v_l, '\m(sou eu|quem fala|aqui), (maria luisa|maria|luisa|malu|mariazinha)\M', '\1 \2', 'g');
+    v_l := regexp_replace(v_l, '(^|[.!?] )(maria luisa|maria|luisa|malu|mariazinha)(?=\s*[,!?])', '', 'g');
+    v_l := regexp_replace(v_l, '(, |\m(oi|ola|prazer|bom dia|boa tarde|boa noite) )(maria luisa|maria|luisa|malu|mariazinha)(?=\s*([,.!?]|$))', '', 'g');
+    FOREACH v_n IN ARRAY ARRAY['maria', 'luisa', 'malu', 'mariazinha'] LOOP
+      IF v_l ~ ('\m' || v_n || '\M') OR (v_s ~ ('\m' || v_n || '\M') AND ml.sem_acento(lower(COALESCE(v_da_pessoa, ''))) !~ ('\m' || v_n || '\M')) THEN
+        v_prob := v_prob || 'outro_nome'::text; EXIT;
+      END IF;
+    END LOOP;
   END IF;
   IF cardinality(v_prob) = 0 THEN RETURN jsonb_build_object('ok', true); END IF;
   RETURN jsonb_build_object('ok', false, 'problemas', to_jsonb(v_prob));
@@ -110,3 +117,11 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_conferir_saida(uuid, text, text) IS 'Workflow 98: a conferência de saída de sempre na fala do chat do site e do mordomo (travas 80, 101, 136 e 137): a ml.conferir_saida, o nome fechado que não é a AVX, o Jean citado, o marcador, o preço, o link, o telefone e o e-mail só do arquivo da AVX, nenhuma outra marca, o nome e a data e a hora só da conversa. O que falha não sai. No modo mordomo, também o nome: a assistente da casa nunca é a Maria (DEC-605).';
 REVOKE ALL ON FUNCTION ml.chat_site_conferir_saida(uuid, text, text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.chat_site_ja_deixou_contato(p_conversa uuid)
+RETURNS boolean
+LANGUAGE sql STABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$ SELECT COALESCE((SELECT c.contato_em IS NOT NULL FROM ml.chat_site_conversas c WHERE c.id = p_conversa), false) $fn$;
+COMMENT ON FUNCTION ml.chat_site_ja_deixou_contato(uuid) IS 'Workflow 98: se o contato desta conversa já foi gravado, na Maria ou na casa de demonstração, sem dizer qual (DEC-605): cada modo só lê o que foi dito nele.';
+REVOKE ALL ON FUNCTION ml.chat_site_ja_deixou_contato(uuid) FROM PUBLIC;
