@@ -23,6 +23,9 @@ on:
       - 'manuais/**'
       - 'testes/papeis/**'
       - 'testes/ensaio/corte.mjs'
+      - 'testes/ensaio/retornos.mjs'
+      - 'testes/ensaio/retornos_casos.mjs'
+      - 'scripts/ensaio_dos_retornos.mjs'
       - 'docs/vendas/**'
       - 'scripts/conferir_no_ar.mjs'
       - 'scripts/publicar_n8n.mjs'
@@ -330,3 +333,5 @@ jobs:
         run: node testes/n8n/agenda_em_foto.mjs
       - name: O e-mail das caixas da AVX vira aviso ao Jean (DEC-529, trava 161)
         run: node testes/n8n/email_da_avx.mjs
+      - name: O ensaio do 2º e do 3º retorno, no 87 (DEC-604, travas 14, 15 e 52)
+        run: node testes/n8n/ensaio_dos_retornos.mjs

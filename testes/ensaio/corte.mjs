@@ -10,14 +10,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const no = (w, nome) => JSON.parse(fs.readFileSync(path.join(RAIZ, 'n8n', w + '.json'), 'utf8')).nodes.find(x => x.name === nome).parameters.jsCode;
+export const no = (w, nome) => JSON.parse(fs.readFileSync(path.join(RAIZ, 'n8n', w + '.json'), 'utf8')).nodes.find(x => x.name === nome).parameters.jsCode;
 const JS21 = no('21 - Conversas - Responder', 'Montar o pedido'), JS06 = no('06 - Sistema - Perguntar à IA', 'Montar os pedidos');
 // O texto de antes: os manuais e o conhecimento inteiros, e o jeito de conversar também nas regras.
 const troca = (s, re, por) => { if (!re.test(s)) throw new Error('o 21 mudou: ' + re); return s.replace(re, por); };
 const JS21_ANTES = troca(troca(troca(JS21, /const enxugar = texto => \{[\s\S]*?\n\};/, "const enxugar = texto => String(texto || '').replace(/ ?<!-- so: [a-z]+ -->\\n?|\\n?<!-- \\/so -->/g, '');"),
   /const semControle = .*/, "const semControle = texto => String(texto || '');"), /const temVendas = .*/, 'const temVendas = false;');
 // O marcador {{preco:...}} vira o preço publicado, como a ml.ler_manual (o manual) e a RXSync (o conhecimento) fazem (DEC-573): a tabela inventada do ensaio.
-const PRECOS = { 'essencial.mensal': 'R$ 299', 'essencial.parcelado': 'R$ 269,10', 'essencial.avista': 'R$ 2.990', 'gestao.mensal': 'R$ 599', 'gestao.parcelado': 'R$ 539,10', 'gestao.avista': 'R$ 5.990', implantacao: 'R$ 999' };
+export const PRECOS = { 'essencial.mensal': 'R$ 299', 'essencial.parcelado': 'R$ 269,10', 'essencial.avista': 'R$ 2.990', 'gestao.mensal': 'R$ 599', 'gestao.parcelado': 'R$ 539,10', 'gestao.avista': 'R$ 5.990', implantacao: 'R$ 999' };
 const comPrecos = t => t.replace(/\{\{preco:([a-z.]+)\}\}/g, (m, k) => PRECOS[k] || m);
 export const manual = nome => comPrecos(fs.readFileSync(path.join(RAIZ, 'manuais', nome + '.md'), 'utf8'));
 // Só o que o negócio publica à Maria: sem o comentário do alto, as respostas "site: só" e os modelos de mensagem.
@@ -75,6 +75,17 @@ export const CASOS = [
 ];
 export const cumpre = (k, r) => { const t = String((r || {}).resposta || ''); return (k.deve || []).every(x => x.test(t)) && !(k.nao || []).some(x => x.test(t)) && (!k.estado || k.estado.includes((r || {}).estado)); };
 
+// O pedido ao Claude, como o 06 monta: a resposta, o custo e o status.
+export async function perguntar(p, m, chave) {
+  const corpo = new Function('$', '$input', JS06)(() => ({ first: () => ({ json: { papel: 'maria', ...p } }) }), { first: () => ({ json: { m, ia_reserva: false } }) })[0].json.claude;
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(corpo) });
+  const b = await r.json().catch(() => ({})), u = b.usage || {};
+  // O preço do Opus 5.6 por milhão, em dólares (sql/257).
+  const custo = ((u.input_tokens || 0) * 4 + (u.cache_creation_input_tokens || 0) * 5 + (u.cache_read_input_tokens || 0) * 0.2 + (u.output_tokens || 0) * 20) / 1e6;
+  let j = null; try { j = r.ok ? JSON.parse((b.content || []).filter(x => x.type === 'text').map(x => x.text).join('')) : null; } catch (e) { j = null; }
+  return { j, custo, status: r.status };
+}
+
 async function principal() {
   const arg = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=').slice(1).join('=') || d;
   const vezes = Math.max(1, Math.min(10, Number(arg('vezes', 5)))), teto = Number(arg('teto', 5)), saida = arg('saida', '');
@@ -94,17 +105,12 @@ async function principal() {
       const certas = {}, ultima = {};
       for (const lado of ['antes', 'agora']) {
         const p = montar(k.tipo, lado === 'antes', { conversa: k.conversa, conhecimento });
-        const corpo = new Function('$', '$input', JS06)(() => ({ first: () => ({ json: { papel: 'maria', ...p } }) }), { first: () => ({ json: { m, ia_reserva: false } }) })[0].json.claude;
         certas[lado] = 0;
         for (let i = 0; i < vezes; i++) {
           if (gasto > teto) throw new Error(`o teto de US$ ${teto} foi atingido`);
-          const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(corpo) });
-          const b = await r.json().catch(() => ({}));
-          const u = b.usage || {};
-          // O preço do Opus 5.6 por milhão, em dólares (sql/257).
-          gasto += ((u.input_tokens || 0) * 4 + (u.cache_creation_input_tokens || 0) * 5 + (u.cache_read_input_tokens || 0) * 0.2 + (u.output_tokens || 0) * 20) / 1e6;
-          let j = null; try { j = JSON.parse((b.content || []).filter(x => x.type === 'text').map(x => x.text).join('')); } catch (e) { j = null; }
-          if (!r.ok || !j) { erros++; ultima[lado] = `(erro ${r.status})`; continue; }
+          const { j, custo, status } = await perguntar(p, m, chave);
+          gasto += custo;
+          if (!j) { erros++; ultima[lado] = `(erro ${status})`; continue; }
           ultima[lado] = String(j.resposta || '(vazia)'); if (cumpre(k, j)) certas[lado]++;
         }
       }

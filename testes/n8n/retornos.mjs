@@ -80,7 +80,7 @@ caso('o 30: o aviso do fim dos retornos de um lead', () => {
 {
   // Os 3 retornos da venda da RXSync (DEC-603): um assunto diferente em cada, e só o 3º diz que não vai insistir; nos outros, como antes.
   const js = JSON.parse(fs.readFileSync('n8n/21 - Conversas - Responder.json', 'utf8')).nodes.map(n => n.parameters.jsCode || '').find(c => c.includes('const RETORNO = !retorno'));
-  const regra = rt => new Function('rt', 'retorno', js.slice(js.indexOf('const RETORNO = !retorno'), js.indexOf('\n];', js.indexOf('const RETORNO = !retorno')) + 3) + '\nreturn RETORNO.join(" ");')(rt, true);
+  const regra = rt => new Function('rt', 'retorno', js.slice(js.indexOf('const outroRetorno ='), js.indexOf('\n];', js.indexOf('const RETORNO = !retorno')) + 3) + '\nreturn RETORNO.join(" ");')(rt, true);
   assert.doesNotMatch(regra({ numero: 1, de: 3, ultimo: false }), /insistir|o assunto é outro/); assert.match(regra({ numero: 2, de: 3, ultimo: false }), /É o 2º retorno: o assunto é outro.*Não diga que vai escrever de novo/);
   assert.match(regra({ numero: 3, de: 3, ultimo: true }), /ainda não apareceu nesta conversa.*você não vai insistir/); assert.doesNotMatch(regra({ numero: 3, de: 3, ultimo: true }), /Não diga que é o último/);
   assert.match(regra({ numero: 1, de: null, ultimo: true }), /Não diga que é o último nem que não vai mais escrever/); assert.doesNotMatch(regra({ numero: 1, ultimo: true }), /insistir/);

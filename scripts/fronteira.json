@@ -42,6 +42,9 @@
       "porque": "O banco do outro nunca é lido nem escrito daqui.", "conserto": "Peça pela API dele." }
   ],
   "permitidas": [
+    { "regra": "fato-da-marca", "onde": "^87: (Montar os pedidos|Conferir os textos)$", "motivo": "O ensaio (DEC-604): a conversa inventada que já aconteceu, a cópia do código do 21 e o que o conferidor acusa. Nada disso vai a ninguém." },
+    { "regra": "texto-da-marca", "onde": "^87: (Montar os pedidos|Conferir os textos)$", "motivo": "O ensaio (DEC-604): a mensagem de antes, na conversa inventada." },
+    { "regra": "preco", "onde": "^87: (Montar os pedidos|Conferir os textos)$", "motivo": "O ensaio (DEC-604): o preço dito na conversa inventada. O que o texto novo pode dizer vem do que a RXSync publica." },
     { "regra": "fato-da-marca", "onde": "^(95|98): Webhook", "motivo": "De que site ela aceita o pedido: é a porta dela." },
     { "regra": "fato-da-marca", "onde": "^ml\\.avx_email_receber$", "motivo": "De que domínio é a caixa que recebeu o e-mail." },
     { "regra": "fato-da-marca", "onde": "^ml\\.(passo_da_ajuda|pergunta_simples)$", "motivo": "Palavras que a pessoa escreve e ela reconhece; nada disso sai." },
