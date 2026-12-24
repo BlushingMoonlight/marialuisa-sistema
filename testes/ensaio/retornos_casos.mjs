@@ -24,12 +24,15 @@ export const CASOS = [
   { id: 'depois_eu_vejo', nome: 'Marcos', etapa: 'conversando', conversa: [ela('oi, queria saber mais'), eu('Oi, aqui é a Maria, da RXSync. A assistente responde os pacientes no WhatsApp da clínica 24 horas e marca a consulta. Quantas mensagens ficam sem resposta à noite aí?'),
     ela('ah umas 5 ou 6. depois eu vejo isso com calma')], primeiro: 'Oi, sobre aquelas 5 ou 6 mensagens da noite: a assistente responde na hora e já oferece os horários livres da agenda' },
 ];
+// Os textos do ensaio, até 30: o 2º e o 3º de cada caso, 3 vezes (2 na prospecção fria), e o 1º da prospecção fria, 2 vezes (DEC-604).
+export const PRIMEIRA_PASSAGEM = [...CASOS.flatMap(k => (k.fria ? [1, 2] : [1, 2, 3]).map(volta => ({ k, volta, numero: 2, segundo: '' }))),
+  ...CASOS.filter(k => k.fria).flatMap(k => [1, 2].map(volta => ({ k, volta, numero: 1, segundo: '' })))];
 // O que o nó "Ler o contexto" do 21 traria (a ml.contexto_do_retorno do sql/343 e a ml.conhecimento_da_conversa), com os manuais de verdade.
 // doBanco: { manuais: { prospeccao, vendas, negocio_rxsync }, conhecimento: { commit, texto }, como_chegou }.
 export function nosDoRetorno(k, numero, segundo, doBanco) {
   const n = k.conversa.length, m = doBanco.manuais, em = t => new Date(t).toISOString();
   const conversa = k.conversa.map((x, i) => ({ ...x, em: em(BASE - (n - 1 - i) * 4 * 60000) }));
-  conversa.push({ ...eu(k.primeiro), em: em(QUANDO[1]) });
+  if (numero > 1) conversa.push({ ...eu(k.primeiro), em: em(QUANDO[1]) });
   if (numero === 3) conversa.push({ ...eu(segundo), em: em(QUANDO[2]) });
   const c = { ok: true, relacao_id: 5, contato_id: 7, missao_id: 3, reserva: false, parada: false, papel: 'prospeccao', negocio: 'rxsync', depois_da_missao: false, ja_respondeu_depois: false,
     missao_encerrada: false, retorno: { numero, ultimo: numero === 3, de: 3, etapa: k.etapa, motivo: 'sumiu' }, manual: [m.prospeccao, m.vendas, m.negocio_rxsync].join('\n\n'),
@@ -71,7 +74,7 @@ export function defeitos(texto, numero, conversa, precos) {
   for (const v of new Set(valores)) if (!vale(v)) d.push('preço que não existe: ' + v);
   if (/\d\s*%/.test(texto)) d.push('porcentagem');
   if (numero === 3 && !INSISTIR.test(texto)) d.push('não avisa que não vai insistir');
-  if (numero === 2 && INSISTIR.test(texto)) d.push('já se despede no 2º');
+  if (numero < 3 && INSISTIR.test(texto)) d.push('já se despede no ' + numero + 'º');
   for (const m of conversa.filter(x => x.de === 'voce')) { const a = palavras(texto), b = palavras(m.texto), igual = [...a].filter(x => b.has(x)).length; if (a.size && igual / a.size > 0.5) { d.push('repete uma mensagem anterior'); break; } }
   return d;
 }

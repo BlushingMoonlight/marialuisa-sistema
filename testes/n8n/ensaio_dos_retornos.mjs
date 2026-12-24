@@ -27,13 +27,13 @@ function rodar(ia, db = DB) {
   }
   return { pedidos, r: code('Montar o resultado', entrada)[0].json };
 }
-const responde = p => ({ ok: true, modelo: 'm', custo_reais: 0.2, r: { estado: 'respondeu', resposta: p.numero === 2 ? 'Oi, a equipe pode assumir qualquer conversa quando quiser' : 'Dá pra cancelar com 30 dias de aviso. Não vou insistir, é só me chamar' } });
+const responde = p => ({ ok: true, modelo: 'm', custo_reais: 0.2, r: { estado: 'respondeu', resposta: p.numero < 3 ? 'Oi, a equipe pode assumir qualquer conversa quando quiser' : 'Dá pra cancelar com 30 dias de aviso. Não vou insistir, é só me chamar' } });
 
 caso('o 87 do git é o gerado, com o código do 21 de agora (mudou o 21 ou os casos: node scripts/ensaio_dos_retornos.mjs --gravar)', () => assert.ok(igual(w, montar87())));
-caso('30 textos: 15 do 2º e, em cima deles, 15 do 3º, com o custo e os defeitos', () => {
+caso('30 textos: 14 do 2º, 2 do 1º da prospecção fria e, em cima do 2º, 14 do 3º, com o custo e os defeitos', () => {
   const { pedidos, r } = rodar(responde);
   assert.equal(pedidos.length, 30); assert.deepEqual([r.ok, r.chamadas, r.custo_reais], [true, 30, 6]); assert.equal(r.textos.length, 30);
-  assert.ok(pedidos.slice(15).every(p => p.numero === 3 && p.pedido.includes('a equipe pode assumir qualquer conversa'))); assert.equal(r.com_defeito, 0, r.textos.join('\n'));
+  assert.deepEqual([1, 2, 3].map(x => pedidos.filter(p => p.numero === x).length), [2, 14, 14]); assert.ok(pedidos.slice(16).every(p => p.numero === 3 && p.pedido.includes('a equipe pode assumir qualquer conversa'))); assert.equal(r.com_defeito, 0, r.textos.join('\n'));
 });
 caso('o pedido é, letra por letra, o que o 21 monta com o que o banco daria', () => {
   for (const p of rodar(responde).pedidos) {
@@ -44,10 +44,10 @@ caso('o pedido é, letra por letra, o que o 21 monta com o que o banco daria', (
 });
 caso('com pouca verba, o parar tudo ou a reserva, nenhuma chamada; caro demais ou sem resposta, sem a segunda passagem', () => {
   const x = rodar(responde, { motivo: 'pouca_verba' }); assert.deepEqual([x.pedidos.length, x.r.ok, x.r.motivo], [0, false, 'pouca_verba']);
-  assert.equal(rodar(p => ({ ...responde(p), custo_reais: 1 })).pedidos.length, 15);
-  const falhou = rodar(() => ({ ok: false, motivo: 'ia_parada' })); assert.equal(falhou.pedidos.length, 15); assert.equal(falhou.r.ok, false); assert.match(falhou.r.textos[0], /ia_parada/);
+  assert.equal(rodar(p => ({ ...responde(p), custo_reais: 1 })).pedidos.length, 16);
+  const falhou = rodar(() => ({ ok: false, motivo: 'ia_parada' })); assert.equal(falhou.pedidos.length, 16); assert.equal(falhou.r.ok, false); assert.match(falhou.r.textos[0], /ia_parada/);
 });
-caso('a exceção é só esta: desligado, a consulta fixa, só o 06 sem contato, sem HTTP nem outro workflow', () => {
+caso('a exceção é só esta: o nome, desligado, a consulta e a credencial fixas, só o 06 sem contato, sem rede nem outro workflow', () => {
   assert.deepEqual([...perigos(w), ...regrasDoGit(w)], []);
   const com = f => { const c = JSON.parse(JSON.stringify(w)); f(c, nome => c.nodes.find(x => x.name === nome).parameters); return perigos(c).join(' '); };
   assert.match(com(c => { c.active = true; }), /desligado/);
@@ -55,17 +55,29 @@ caso('a exceção é só esta: desligado, a consulta fixa, só o 06 sem contato,
   assert.match(com((c, p) => { p('Perguntar à IA (06)').workflowId.value = 'nome:22 - Conversas - Enviar'; }), /só chama o 06/);
   assert.match(com((c, p) => { p('Perguntar à IA (06)').workflowInputs.value.contato_id = '7'; }), /sem contato/);
   assert.match(com(c => { c.nodes.push({ name: 'X', type: 'n8n-nodes-base.httpRequest', parameters: { url: 'https://api.anthropic.com' } }); }), /não pode ter/);
+  assert.match(com(c => { c.name = '87 - Empresa - Outro'; }), /é só o "87/);
+  const IA = 'Perguntar à IA (06)', banco = c => c.nodes.find(x => x.name === 'Ler os manuais');
+  assert.match(com(c => { c.nodes.push({ ...c.nodes.find(x => x.name === IA), name: 'Outra vez' }); }), /um nó só/); assert.match(com(c => { c.nodes = c.nodes.filter(x => x.name !== IA); }), /um nó só/);
+  for (const f of [p => { p.source = 'parameter'; }, p => { p.source = 'url'; }, p => { p.workflowJson = '{}'; }, p => { p.workflowPath = '/x'; }, p => { p.workflowUrl = 'https://exemplo.invalid'; },
+    p => { p.workflowInputs.value.papel = 'diretora'; }, p => { delete p.workflowInputs.value.papel; }, p => { p.workflowInputs.value.troca = '7'; }]) assert.match(com((c, p) => f(p(IA))), /só chama o 06/);
+  assert.match(com((c, p) => { p('Ler os manuais').options = { queryReplacement: 'x' }; }), /sem opção/);
+  for (const f of [c => { banco(c).credentials.postgres.name = 'Banco da Maria Luísa (leitura)'; }, c => { delete banco(c).credentials; }, c => { banco(c).credentials.httpHeaderAuth = { name: 'API do Claude (Maria Luísa)' }; }]) assert.match(com(f), /só usa a credencial/);
+  assert.match(com(c => { c.nodes.find(x => x.name === IA).credentials = { httpHeaderAuth: { name: 'API do Claude (Maria Luísa)' } }; }), /não usa credencial/);
+  for (const t of ['await this.helpers.httpRequest({})', 'return $env.X', "require('crypto')"]) assert.match(com((c, p) => { p('Montar o resultado').jsCode += '\n' + t; }), /não usa a rede/, t);
+  assert.match(com((c, p) => { p('Pode ensaiar?').conditions.conditions[0].leftValue = '={{ $env.X }}'; }), /não usa a rede/);
   assert.match(com(c => { c.name = '88 - Empresa - Outro'; }), /Available in MCP[\s\S]*guarda execuções/);
 });
-caso('no 21, a regra do 2º e do 3º; o 1º e as outras vendas ficam como estavam', () => {
+caso('no 21, a regra do 2º e do 3º; o 1º fica como estava, e nenhum retorno leva a oferta direta, que diz que a pessoa respondeu', () => {
   const regra = (k, numero) => pedidoDoRetorno(k, numero, 'Um 2º inventado', git).p.regras_da_conversa, fria = CASOS.find(k => k.fria);
   for (const k of CASOS) for (const x of [2, 3]) {
     const r = regra(k, x); assert.doesNotMatch(r, /A OFERTA DIRETA|lembrando um detalhe de negócio/); assert.match(r, /sem repetir o que já disse\. Frases curtas/); assert.match(r, /Não suponha o que a pessoa não contou/);
   }
   assert.match(regra(fria, 2), /não o mesmo com outras palavras.*Não diga que vai escrever de novo/); assert.match(regra(fria, 3), /duas frases no máximo.*Tema já falado \(teste, agenda, preço, noite\) não conta como novo/);
-  // O 1º, com a oferta direta na prospecção fria, e o último de quem não tem os 3.
+  // O 1º e o último de quem não tem os 3: a regra de sempre, sem a oferta direta. A resposta na prospecção fria continua com ela.
   const com = retorno => { const { nos } = nosDoRetorno(fria, 2, '', BANCO); nos['Ler o contexto'].c.retorno = retorno; return new Function('$', '$input', js(w21, 'Montar o pedido'))(lerNo(nos), {})[0].json.regras_da_conversa; };
-  for (const rt of [{ numero: 1, de: 3, ultimo: false, motivo: 'sumiu' }, { numero: 2, ultimo: true, motivo: 'sumiu' }]) { const r = com(rt); assert.match(r, /A OFERTA DIRETA[\s\S]*lembrando um detalhe de negócio/); assert.doesNotMatch(r, /Não suponha|robô \(/); }
+  for (const rt of [{ numero: 1, de: 3, ultimo: false, motivo: 'sumiu' }, { numero: 2, ultimo: true, motivo: 'sumiu' }]) { const r = com(rt); assert.match(r, /lembrando um detalhe de negócio/); assert.doesNotMatch(r, /A OFERTA DIRETA|Não suponha|robô \(/); }
+  const { nos } = nosDoRetorno(fria, 2, '', BANCO); nos['Receber o pedido'] = { modo: 'nova', mensagem_id: '5' }; delete nos['Ler o contexto'].c.retorno;
+  assert.match(new Function('$', '$input', js(w21, 'Montar o pedido'))(lerNo(nos), {})[0].json.regras_da_conversa, /A OFERTA DIRETA/);
 });
 caso('o conferidor acusa o texto ruim e deixa passar o bom', () => {
   const precos = ['R$ 299', 'R$ 2.990'], conversa = [{ de: 'voce', texto: CASOS[0].primeiro }], d = (t, x = 2) => defeitos(t, x, conversa, precos);

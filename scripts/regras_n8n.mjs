@@ -102,14 +102,25 @@ SELECT CASE WHEN g.parado THEN 'parar_tudo' WHEN g.ia_parada THEN 'ia_parada' WH
        ml.touch_point_ligado('rxsync.como_chegou') AS como_chegou
 FROM ml.estado_geral g CROSS JOIN (SELECT ml.verba_conta() AS c) v LEFT JOIN ml.conhecimento k ON k.marca = 'rxsync' AND k.atual WHERE g.id;`;
 const TIPOS_87 = ['stickyNote', 'manualTrigger', 'postgres', 'if', 'code', 'executeWorkflow'].map(t => 'n8n-nodes-base.' + t);
+// O que a regra confere: o nome, desligado, os tipos de nó, a consulta e a credencial do banco, a única chamada ao 06 e, nos outros nós, nada de rede,
+// variável do servidor nem módulo. O texto do código não: quem o prende ao gerado é o testes/n8n/ensaio_dos_retornos.mjs (e, no n8n, o vigia, pelo git).
+// O texto como ele é: no JSON, a quebra de linha vira "\\n" e gruda na palavra seguinte ("\\nrequire"), que passaria.
+const textos = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textos) : []);
 export function foraDoEnsaio(w) {
-  const out = [];
+  const out = [], chamadas = (w.nodes || []).filter(n => n.type === 'n8n-nodes-base.executeWorkflow').length;
+  if (w.name !== '87 - Empresa - Ensaiar os retornos') out.push('o 87 é só o "87 - Empresa - Ensaiar os retornos" (DEC-604)');
   if (w.active === true) out.push('o 87 fica sempre desligado: roda só à mão (DEC-604)');
+  if (chamadas !== 1) out.push(`o 87 tem um nó só que chama outro workflow, não ${chamadas} (DEC-604)`);
   for (const n of w.nodes || []) {
-    const p = n.parameters || {}, v = (p.workflowInputs || {}).value || {};
+    const p = n.parameters || {}, v = (p.workflowInputs || {}).value || {}, credenciais = Object.entries(n.credentials || {});
     if (!TIPOS_87.includes(n.type)) out.push(`o 87 não pode ter o nó "${n.name}" (${n.type}, DEC-604)`);
-    else if (n.type === 'n8n-nodes-base.postgres' && (p.operation !== 'executeQuery' || String(p.query || '') !== CONSULTA_DO_ENSAIO)) out.push(`o nó "${n.name}" do 87 só faz a consulta fixa do ensaio (DEC-604)`);
-    else if (n.type === 'n8n-nodes-base.executeWorkflow' && (!chama(p.workflowId, '06 - Sistema - Perguntar à IA') || v.contato_id !== '' || v.troca !== '0')) out.push(`o nó "${n.name}" do 87 só chama o 06, sem contato e como teste (DEC-604)`);
+    if (n.type === 'n8n-nodes-base.postgres') {
+      if (p.operation !== 'executeQuery' || String(p.query || '') !== CONSULTA_DO_ENSAIO || Object.keys(p.options || {}).length) out.push(`o nó "${n.name}" do 87 só faz a consulta fixa do ensaio, sem opção nenhuma (DEC-604)`);
+      if (credenciais.length !== 1 || credenciais[0][0] !== 'postgres' || credenciais[0][1]?.name !== 'Banco da Maria Luísa') out.push(`o nó "${n.name}" do 87 só usa a credencial "Banco da Maria Luísa" (DEC-604)`);
+    } else if (credenciais.length) out.push(`o nó "${n.name}" do 87 não usa credencial (DEC-604)`);
+    if (n.type === 'n8n-nodes-base.executeWorkflow' && (!chama(p.workflowId, '06 - Sistema - Perguntar à IA') || (p.source || 'database') !== 'database' || ['workflowJson', 'workflowPath', 'workflowUrl'].some(k => k in p)
+        || v.contato_id !== '' || v.troca !== '0' || v.papel !== 'maria')) out.push(`o nó "${n.name}" do 87 só chama o 06, sem contato, no papel da Maria e como teste (DEC-604)`);
+    if (n.type !== 'n8n-nodes-base.stickyNote' && textos(p).some(t => /\bhelpers\b|\$env|\brequire\b/.test(t))) out.push(`o nó "${n.name}" do 87 não usa a rede, a variável do servidor nem módulo (DEC-604)`);
   }
   return out;
 }

@@ -10,20 +10,24 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-604 — O 2º e o 3º retorno são ensaiados com a IA de verdade, sem a chave sair do n8n, e trazem mesmo outro assunto
 
 24/12/2026. Decisão do Jean, às 9h41: não precisa de uma chave só para testes, pode rodar com a normal. Workflows 21 e 87; travas 14, 15 e 52; o fluxo:
-[`fluxo/crm.md`](fluxo/crm.md), seção 4. Testes: `testes/n8n/ensaio_dos_retornos.mjs` e `testes/n8n/retornos.mjs`. **Completa a DEC-603 e muda em parte a DEC-134.**
+[`fluxo/crm.md`](fluxo/crm.md), seção 4. Testes: `testes/n8n/ensaio_dos_retornos.mjs` e `testes/n8n/retornos.mjs`. **Completa a DEC-603 e muda em parte a DEC-134 e a DEC-516.**
 
-- **O 87, "Ensaiar os retornos":** 5 conversas inventadas, o 2º e o 3º retorno, 3 vezes cada. O pedido é montado pelo código do 21, copiado pelo
+- **O 87, "Ensaiar os retornos":** 5 conversas inventadas, o 2º e o 3º retorno, 3 vezes cada (2 na
+  prospecção fria, que ensaia também o 1º, 2 vezes). O pedido é montado pelo código do 21, copiado pelo
   `scripts/ensaio_dos_retornos.mjs`, com os manuais e o conhecimento do banco, e vai ao 06, com o modelo que ela usa. Devolve os textos, os defeitos e o custo.
 - **O que ele não faz:** não manda mensagem, não lê nem grava contato, não tem horário nem endereço e fica desligado. Só roda à mão, pelo
   `execute_workflow`, no modo manual.
 - **O teto:** 30 chamadas, no código. Não começa com menos de R$ 25 livres no teto do dia ou do mês, com o parar tudo nem com a IA parada ou na reserva;
   o 3º não roda se o 2º passou de R$ 12. O gasto entra no diário como teste e conta no teto de sempre. O teto da resposta é o do 06.
 - **As duas exceções, só para ele:** entra na lista do "Available in MCP" (trava 15), como ensaio e não como comando, e guarda a execução (trava 14), porque o
-  `execute_workflow` não traz a resposta e tudo ali é inventado. O `regras_n8n.mjs`, que o vigia também usa, só as aceita com esta forma exata.
+  `execute_workflow` não traz a resposta e tudo ali é inventado. O `regras_n8n.mjs`, que o vigia também usa, confere o nome, que
+  está desligado, os tipos de nó, a consulta e a credencial do banco, a única chamada (ao 06, sem contato, no papel da Maria) e que o código não usa rede,
+  variável do servidor nem módulo. Que o código é o gerado, cópia do 21, quem confere é o `testes/n8n/ensaio_dos_retornos.mjs`, na CI.
 - **A fronteira com os negócios** (DEC-572): os dois nós de código do 87 entram nas permitidas do `scripts/fronteira.json`, porque a conversa inventada cita
   a oferta e o preço que a pessoa já ouviu. O que a IA pode dizer continua vindo só do que a RXSync publicou.
 - **A instrução do 2º e do 3º**, achada na revisão: o assunto é outro de verdade; o 3º tem duas frases no máximo; frases curtas; nada suposto. A oferta
-  direta da prospecção fria não vai neles, porque diz que a pessoa respondeu, e o manual de vendas deixou de dizer que sem resposta ela para. O 1º fica igual.
+  direta da prospecção fria não vai em retorno nenhum, nem no 1º, porque diz que a pessoa respondeu, e o manual de vendas deixou de dizer que sem resposta
+  ela para. O resto da regra do 1º fica igual.
 - **Para apagar depois:** um PR que tira o `n8n/87`, o script, o teste e as exceções dele em `regras_n8n.mjs`, `conferir_n8n.mjs` e `fronteira.json`; o Merge arquiva o 87.
 
 ## DEC-603 — Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas

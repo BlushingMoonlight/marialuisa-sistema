@@ -228,7 +228,7 @@ flowchart TD
   flowchart TD
     A["O orquestrador dispara o 87, à mão"] --> B{"R$ 25 livres no teto, IA no ar e sem o parar tudo?"}
     B -->|"não"| Z["Nenhuma chamada: devolve o motivo"]
-    B -->|"sim"| C["5 conversas inventadas, 3 vezes: o 2º, pelo pedido do 21 e pelo 06"]
+    B -->|"sim"| C["5 conversas inventadas: o 2º e, na prospecção fria, também o 1º, pelo pedido do 21 e pelo 06"]
     C --> D["O 3º, em cima do 2º que saiu, até 30 chamadas no total"]
     D --> E["Os textos, os defeitos e o custo, na execução do 87"]
   ```

@@ -13,8 +13,8 @@ export const copiaDo21 = (w, nome) => w.nodes.find(n => n.name === nome).paramet
 const funcao = (w, nome, no, extra = '') => `const ${nome} = (no21, $input${extra}) => {\n${copiaDo21(w, no)}\n};\n`;
 const casos = () => fs.readFileSync(path.join(RAIZ, 'testes', 'ensaio', 'retornos_casos.mjs'), 'utf8').replace(/^export /gm, '');
 
-const MONTAR = `// Os pedidos, um por texto: na primeira passagem, o 2º retorno dos 5 casos, 3 vezes cada; na segunda, o 3º, em cima do 2º que saiu (DEC-604).
-// O teto: 15 pedidos por passagem, duas passagens, 30 no total; cada pedido até 130.000 letras, e a resposta até o limite do 06.
+const MONTAR = `// Os pedidos, um por texto: na primeira passagem, o 2º retorno dos 5 casos e o 1º da prospecção fria; na segunda, o 3º, em cima do 2º que saiu (DEC-604).
+// O teto: 16 pedidos na primeira passagem e 14 na segunda, 30 no total; cada pedido até 130.000 letras, e a resposta até o limite do 06.
 const db = $('Ler os manuais').first().json;
 // O conhecimento como a ml.conhecimento_da_conversa manda: sem os modelos de mensagem e com o preço no lugar do marcador.
 let texto = '\\n' + String(db.arquivo || '');
@@ -24,8 +24,8 @@ for (const [k, v] of Object.entries(db.precos || {})) texto = texto.split('{' + 
 const banco = { manuais: db.manuais, conhecimento: { commit: db.commit, texto: texto.replace(/^\\n+|\\n+$/g, '') }, como_chegou: db.como_chegou === true };
 const segundos = $input.all().map(i => i.json || {}).filter(x => x.numero === 2 && x.texto);
 const lista = segundos.length ? segundos.map(x => ({ k: CASOS.find(k => k.id === x.caso), volta: x.volta, numero: 3, segundo: x.texto }))
-  : CASOS.flatMap(k => [1, 2, 3].map(volta => ({ k, volta, numero: 2, segundo: '' })));
-return lista.slice(0, 15).map(({ k, volta, numero, segundo }) => {
+  : PRIMEIRA_PASSAGEM;
+return lista.slice(0, segundos.length ? 14 : 16).map(({ k, volta, numero, segundo }) => {
   const { conversa, nos } = nosDoRetorno(k, numero, segundo, banco);
   const p = montarDo21(lerNo(nos), {}, relogio(QUANDO[numero]))[0].json;
   if (JSON.stringify(p).length > 130000) throw new Error('pedido_grande_demais');
@@ -53,7 +53,7 @@ const itens = pedidos.map((p, i) => {
 });
 // O 3º só com algum 2º escrito, e só se a primeira passagem custou o esperado.
 const custo = itens.reduce((a, x) => a + x.custo_reais, 0);
-const seguir = pedidos.length > 0 && pedidos[0].numero === 2 && custo <= 12 && itens.some(x => x.texto);
+const seguir = custo <= 12 && itens.some(x => x.numero === 2 && x.texto);
 return itens.map(json => ({ json: { ...json, seguir } }));
 `;
 const RESULTADO = `// O resultado, num item só, para ler na execução: os textos, os defeitos e o custo.
@@ -70,7 +70,7 @@ const NOTA = `## Ensaiar os retornos (87)
 O ensaio do 2º e do 3º retorno da venda da RXSync com a IA de verdade (DEC-604), só com 5 conversas inventadas. Fica desligado: não tem horário nem endereço, e só roda à mão (execute_workflow, no modo manual).
 
 1. Lê os manuais, o conhecimento e a verba, com uma consulta fixa. Com o parar tudo, a IA na reserva ou parada, ou menos de R$ 25 livres no teto do dia ou do mês, não chama nada.
-2. Monta o pedido com o código do 21 e chama o 06, sem contato: até 15 textos do 2º e 15 do 3º, e nunca mais de 30. O gasto conta no teto dela, como teste.
+2. Monta o pedido com o código do 21 e chama o 06, sem contato: 14 textos do 2º, 2 do 1º da prospecção fria e até 14 do 3º, nunca mais de 30. O gasto conta no teto dela, como teste.
 3. "Montar o resultado" traz os textos, os defeitos e o custo.
 
 Não manda mensagem, não lê nem grava contato. Guarda a execução, porque tudo aqui é inventado. Gerado pelo scripts/ensaio_dos_retornos.mjs: não edite aqui.`;

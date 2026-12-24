@@ -349,7 +349,9 @@ conectados (DEC-074). Esse aparelho é um celular antigo do Jean, só dela, na t
 **14. O conteúdo das execuções** (ADR 0009, DEC-037, DEC-039). O n8n dela já está com "não guardar execuções"
 (sucesso, erro e manual), e cada workflow repete isso nas próprias configurações; o aviso de falha leva só o tipo do
 erro. O `conferir_n8n.mjs` (Action "Conferir n8n e SQL") cobra isso em cada arquivo de `n8n/`. A única exceção é o 87, o ensaio dos retornos (DEC-604):
-só tem conversa inventada, e o `regras_n8n.mjs` reprova nele qualquer nó que leia contato, chame a rede ou outro workflow que não o 06.
+só tem conversa inventada. O `regras_n8n.mjs`, que o vigia também usa, reprova nele outro nome, ligado, outro tipo de nó, outra consulta ou credencial, mais de
+uma chamada, chamada que não seja ao 06 sem contato, e código com rede, variável do servidor ou módulo. O texto do código quem confere é o teste do gerado
+(`testes/n8n/ensaio_dos_retornos.mjs`), na CI.
 
 **15. Só a lista fechada de comandos** (ADR 0009, DEC-013, DEC-028, DEC-038, DEC-057, DEC-060, DEC-066). Só os
 workflows 10 a 16, o 19, o 50, o 54, o 55, o 60, o 73, o 74, o 77, o 79, o 81 e o 82 (os 19 comandos; o 19, "mudar janela", DEC-094; o 50, "lembrete", DEC-111;
