@@ -144,7 +144,7 @@ caso('o 02 e o 23 anotam que rodaram bem só no fim do caminho, uma vez por exec
   assert.match(no(w01, 'Leia-me').parameters.content, /só sai das abertas pela `ml\.regra_que_fecha`[\s\S]*só fecha pelo caminho dela/);
 });
 caso('todo workflow tem o sinal, menos as exceções explicadas; quem é chamado devolve o mesmo resultado de antes', () => {
-  const EXCECOES = ['07', '08', '18', '30', '84'];
+  const EXCECOES = ['07', '08', '18', '30', '84', '87'];
   let com = 0;
   for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json'))) {
     const w = JSON.parse(fs.readFileSync('n8n/' + f, 'utf8'));

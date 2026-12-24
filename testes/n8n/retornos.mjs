@@ -80,26 +80,9 @@ caso('o 30: o aviso do fim dos retornos de um lead', () => {
 {
   // Os 3 retornos da venda da RXSync (DEC-603): um assunto diferente em cada, e só o 3º diz que não vai insistir; nos outros, como antes.
   const js = JSON.parse(fs.readFileSync('n8n/21 - Conversas - Responder.json', 'utf8')).nodes.map(n => n.parameters.jsCode || '').find(c => c.includes('const RETORNO = !retorno'));
-  const regra = rt => new Function('rt', 'retorno', js.slice(js.indexOf('const RETORNO = !retorno'), js.indexOf('\n];', js.indexOf('const RETORNO = !retorno')) + 3) + '\nreturn RETORNO.join(" ");')(rt, true);
+  const regra = rt => new Function('rt', 'retorno', js.slice(js.indexOf('const outroRetorno ='), js.indexOf('\n];', js.indexOf('const RETORNO = !retorno')) + 3) + '\nreturn RETORNO.join(" ");')(rt, true);
   assert.doesNotMatch(regra({ numero: 1, de: 3, ultimo: false }), /insistir|o assunto é outro/); assert.match(regra({ numero: 2, de: 3, ultimo: false }), /É o 2º retorno: o assunto é outro.*Não diga que vai escrever de novo/);
   assert.match(regra({ numero: 3, de: 3, ultimo: true }), /ainda não apareceu nesta conversa.*você não vai insistir/); assert.doesNotMatch(regra({ numero: 3, de: 3, ultimo: true }), /Não diga que é o último/);
   assert.match(regra({ numero: 1, de: null, ultimo: true }), /Não diga que é o último nem que não vai mais escrever/); assert.doesNotMatch(regra({ numero: 1, ultimo: true }), /insistir/);
-}
-{
-  // O ensaio do 2º e do 3º com o modelo de verdade (testes/ensaio/retornos.mjs): aqui, sem a chave, o pedido que ele monta e o que ele acusa.
-  const { CASOS, pedidoDoRetorno, defeitos, acabado } = await import('../ensaio/retornos.mjs');
-  for (const k of CASOS) {
-    const dois = pedidoDoRetorno(k, 2), tres = pedidoDoRetorno(k, 3, 'Um 2º inventado');
-    assert.match(dois.p.regras_da_conversa, /É o 2º retorno: o assunto é outro/); assert.match(dois.p.pedido, /Agora é segunda-feira, 4 de janeiro de 2027/);
-    assert.match(tres.p.regras_da_conversa, /É o último dos 3 retornos/); assert.match(tres.p.pedido, /Agora é terça-feira, 12 de janeiro de 2027[\s\S]*Um 2º inventado/);
-    assert.equal(tres.p.modo, 'retorno'); assert.equal(tres.p.relacao_id, '5');
-  }
-  const conversa = [{ de: 'voce', texto: CASOS[0].primeiro }], d = (t, x = 2) => defeitos(t, x, conversa);
-  assert.deepEqual(d('Oi, a recepção pode assumir qualquer conversa quando quiser. Quer ver como fica?'), []);
-  assert.deepEqual(d('Oi, a recepção pode assumir qualquer conversa quando quiser. Não vou insistir, se fizer sentido é só me chamar', 3), []);
-  for (const [t, x] of [['Ainda tá aí?', 2], ['Oi, não recebi resposta', 2], ['Consigo um desconto pra você', 2], ['Oi 😊', 2], ['O Jean mandou um oi', 2], ['Sai por R$ 199', 2], ['Uma. Duas. Três. Quatro.', 2],
-    ['A recepção pode assumir', 3], ['Não vou insistir', 2], [CASOS[0].primeiro, 2], ['', 2]]) assert.notDeepEqual(d(t, x), [], t);
-  assert.equal(acabado('Oi, tudo certo por aqui.', conversa).endsWith('.'), false);
-  n++; console.log('✅ o ensaio do 2º e do 3º retorno monta os 5 casos e acusa o texto ruim');
 }
 console.log(`\n${n} casos do retorno passaram.`);

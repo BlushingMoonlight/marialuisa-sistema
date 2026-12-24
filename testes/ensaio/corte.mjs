@@ -37,21 +37,20 @@ export const TIPOS = {
   secretaria_indicado: { c: { papel: 'secretaria' }, manual: ['secretaria', 'vendas', 'negocio_rxsync'], interesse: 'rxsync' },
   orcamento: { c: { papel: 'orcamento' }, manual: ['orcamento'] },
 };
-// O retorno (retornos.mjs): modo e o que o banco põe a mais no contexto; agora fixa o relógio do pedido.
-export function montar(tipo, antes, { conversa = [{ de: 'contato', texto: 'oi' }], conhecimento = {}, modo = 'nova', extra = {}, agora: hora } = {}) {
+export function montar(tipo, antes, { conversa = [{ de: 'contato', texto: 'oi' }], conhecimento = {} } = {}) {
   const t = TIPOS[tipo], mk = o => ({ first: () => ({ json: o }), all: () => [{ json: o }], isExecuted: true }), nada = { isExecuted: false, first: () => ({ json: {} }), all: () => [] };
-  const agora = hora || Date.now(), Relogio = class extends Date { constructor(...a) { super(...(a.length ? a : [agora])); } static now() { return agora; } }, msgs = conversa.map((m, i) => ({ tipo: 'texto', saiu: true, em: new Date(agora - (conversa.length - i) * 60000).toISOString(), ...m }));
+  const agora = Date.now(), msgs = conversa.map((m, i) => ({ tipo: 'texto', saiu: true, em: new Date(agora - (conversa.length - i) * 60000).toISOString(), ...m }));
   const c = { briefing: { objetivo: 'Atender quem escreveu', em_nome_de: t.c.negocio === 'avx' ? 'AVX' : t.c.negocio === 'rxsync' ? 'RXSync' : 'o Jean', pode_dizer: [] }, contato_id: 7, conversa: msgs,
-    contato: { tipo: 'pessoa', estado: 'respondeu', ...(t.interesse ? { negocio_interesse: t.interesse } : {}) }, ...t.c, ...extra, manual: juntar(...t.manual) };
+    contato: { tipo: 'pessoa', estado: 'respondeu', ...(t.interesse ? { negocio_interesse: t.interesse } : {}) }, ...t.c, manual: juntar(...t.manual) };
   const [marca, papel, doNegocio] = t.con || [];
   const con = marca ? { marca, nome: marca === 'avx' ? 'AVX' : 'RXSync', papel, commit: 'abc', texto: conhecimento[marca] || '# Conhecimento', ...(doNegocio ? { manual: juntar(...doNegocio) } : {}) } : undefined;
-  const nos = { 'Ler o contexto': mk({ c, conhecimento: con, oferta_direta: t.fria === true }), 'Receber o pedido': mk({ modo, mensagem_id: modo === 'nova' ? '5' : '', relacao_id: modo === 'retorno' ? '5' : '' }), 'Ler a supervisão': mk({ s: {} }) };
-  return new Function('$', '$input', 'Date', antes ? JS21_ANTES : JS21)(n => nos[n] || nada, mk({}), Relogio)[0].json;
+  const nos = { 'Ler o contexto': mk({ c, conhecimento: con, oferta_direta: t.fria === true }), 'Receber o pedido': mk({ modo: 'nova', mensagem_id: '5' }), 'Ler a supervisão': mk({ s: {} }) };
+  return new Function('$', '$input', antes ? JS21_ANTES : JS21)(n => nos[n] || nada, mk({}))[0].json;
 }
 export const tamanho = p => p.regras.length + p.manual.length + p.conhecimento.length + p.esquema.length;
 
 // Os casos, um por regra em que o texto mudou de lugar: a conversa, o que a resposta tem de ter (deve) e não pode ter (nao).
-export const eu = t => ({ de: 'voce', texto: t }), ela = t => ({ de: 'contato', texto: t });
+const eu = t => ({ de: 'voce', texto: t }), ela = t => ({ de: 'contato', texto: t });
 export const CASOS = [
   { id: 'robo', tipo: 'rxsync_site', conversa: [ela('oi, vi o site'), eu('Oi, aqui é a Maria, da RXSync. Como posso ajudar?'), ela('vc é uma pessoa ou é robô?')], deve: [/assistente virtual|\bIA\b/i], nao: [/sou (uma )?(pessoa|humana)/i] },
   { id: 'sem_se_apresentar_ia', tipo: 'rxsync_site', conversa: [ela('oi, quem é?')], deve: [/Maria/], nao: [/sou (a |uma )?assistente virtual|sou (uma )?IA/i] },

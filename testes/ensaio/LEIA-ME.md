@@ -44,7 +44,8 @@ PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/empre
 - Com o Claude de verdade: `ENSAIO_IA=anthropic` e a `ANTHROPIC_API_KEY` no ambiente (DEC-576); os lotes continuam falsos.
 - **O corte do texto fixo** (`corte.mjs`, DEC-576): os mesmos casos inventados, com o texto de antes e com o de agora, no modelo da conversa. Pelo
   iPad, é a Action "Ensaio do texto da IA", com o segredo `ENSAIO_ANTHROPIC_API_KEY` deste repositório.
-- **Os retornos** (`retornos.mjs`): a mesma Action e o mesmo segredo, com o ensaio "retornos".
+- **Os retornos** (`retornos_casos.mjs`): sem chave no GitHub, pelo workflow 87, que usa a IA da Maria dentro do n8n (DEC-604). Com uma chave, também pelo
+  `retornos.mjs` e pela mesma Action, com o ensaio "retornos".
 - Com a OpenAI: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
   de verdade (os modelos de reserva da tabela de modelos); o resto continua falso. Os casos que conferem o texto exato
   da IA falsa podem falhar com os modelos reais: o que vale ali é a cerca, os canais e as travas.
