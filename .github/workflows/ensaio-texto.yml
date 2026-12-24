@@ -1,10 +1,16 @@
 name: Ensaio do texto da IA
 
-# O texto fixo de antes contra o de agora, no Claude de verdade, com conversas inventadas (testes/ensaio/corte.mjs, DEC-576).
+# No Claude de verdade, com conversas inventadas: o texto fixo de antes contra o de agora (testes/ensaio/corte.mjs, DEC-576) ou o 2º e o 3º
+# retorno da venda da RXSync (testes/ensaio/retornos.mjs, DEC-603).
 # O repositório é público (o resumo também): só à mão, nunca em PR nem em push; só leitura; a chave entra só no passo que chama a IA.
 on:
   workflow_dispatch:
     inputs:
+      ensaio:
+        description: Qual ensaio
+        type: choice
+        options: ['texto fixo', 'retornos']
+        default: 'texto fixo'
       vezes:
         description: Quantas vezes cada conversa (1 só testa; 5 decide)
         type: choice
@@ -45,10 +51,11 @@ jobs:
           curl -fsS -o "$RUNNER_TEMP/avx.md" https://raw.githubusercontent.com/BlushingMoonlight/avxautomacao/main/maria/conhecimento.md
       - name: Rodar
         env:
+          ARQUIVO: ${{ inputs.ensaio == 'retornos' && 'retornos' || 'corte' }}
           VEZES: ${{ inputs.vezes }}
           TETO: ${{ inputs.teto }}
           ANTHROPIC_API_KEY: ${{ secrets.ENSAIO_ANTHROPIC_API_KEY }}
-        run: CONHECIMENTO_RXSYNC="$RUNNER_TEMP/rxsync.md" CONHECIMENTO_AVX="$RUNNER_TEMP/avx.md" node testes/ensaio/corte.mjs --vezes="$VEZES" --teto="$TETO" --saida="$RUNNER_TEMP/ensaio.md"
+        run: CONHECIMENTO_RXSYNC="$RUNNER_TEMP/rxsync.md" CONHECIMENTO_AVX="$RUNNER_TEMP/avx.md" node "testes/ensaio/$ARQUIVO.mjs" --vezes="$VEZES" --teto="$TETO" --saida="$RUNNER_TEMP/ensaio.md"
       - name: Pôr o resultado no resumo
         if: always()
         run: if [ -f "$RUNNER_TEMP/ensaio.md" ]; then cat "$RUNNER_TEMP/ensaio.md" >> "$GITHUB_STEP_SUMMARY"; fi
