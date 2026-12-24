@@ -20,7 +20,7 @@ desligada com o `avx.chat_site`, que só o Jean liga.**
 - **Pede o contato o quanto antes**, com a Política junto. **WhatsApp nunca no site** (o padrão de marca do
   `avxautomacao`): quem deixou o contato segue com ela depois pelos canais que já existem (seção 3.8 do
   [`negocios.md`](negocios.md)).
-- **O mesmo chat faz o mordomo** da demonstração do app: devolve só `{fala, acoes[]}`, de uma lista fechada que a
+- **O mesmo workflow faz o mordomo** da demonstração do app (desde 24/12/2026, com o nome Mordomo ou Ava, à escolha da pessoa, e nunca como a Maria, DEC-605): devolve só `{fala, acoes[]}`, de uma lista fechada que a
   página aplica. Nunca executa nada real.
 - **Sem Turnstile e sem conta nova** em serviço nenhum: a proteção é o limite de conversa por pessoa igual ao que já
   existe na RXSync (seção 5).
@@ -71,7 +71,7 @@ flowchart TD
   T -- não --> L
   T -- sim --> M{o modo}
   M -- maria --> N[06: Sonnet, com o manual da AVX, o conhecimento da AVX e o histórico lido do banco]
-  M -- mordomo --> O[06 com o papel mordomo: Haiku, teto de saída de 600 tokens no Claude e de 8.000 na reserva da OpenAI, com o retrato da casa de demonstração e a lista fechada das ações]
+  M -- mordomo --> O[06 com o papel mordomo: Haiku, como o Mordomo ou a Ava, nunca a Maria, teto de saída de 600 tokens no Claude e de 8.000 na reserva da OpenAI, com o retrato da casa de demonstração e a lista fechada das ações]
   N --> P[a conferência de saída de sempre: preço, link, outra marca, o Jean, nome e data]
   O --> Q[o 98 tira toda ação fora da lista fechada]
   Q --> P
@@ -89,7 +89,7 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | Webhook (o 98) | o POST do site, com o cabeçalho de origem do site da AVX | `200` com a fala (e as ações, no mordomo), `desligado`, `limite` com o código, `400` ou `503` | — | nada nas execuções do n8n (ADR 0009) |
 | Abrir a conversa | a primeira mensagem, sem id | o id sorteado pelo banco | a contagem do dia por hash do endereço (o IP do último salto, como o 95) | a conversa: o id, a hora, o modo, as contagens e o hash do endereço |
-| Cada mensagem | o id, a mensagem, o modo (`maria` ou `mordomo`) e o contexto curto | a fala | o histórico da conversa **no banco** (o site nunca manda o histórico) | a mensagem da pessoa (texto de terceiro), **já com o telefone e o e-mail trocados por "[contato recebido]"**, e a fala dela |
+| Cada mensagem | o id, a mensagem, o modo (`maria` ou `mordomo`), o contexto curto e, no mordomo, o `assistente` (`mordomo` ou `ava`; sem ele ou com outro valor, `mordomo`) | a fala | o histórico do mesmo modo **no banco** (o site nunca manda o histórico) | a mensagem da pessoa (texto de terceiro), **já com o telefone e o e-mail trocados por "[contato recebido]"**, e a fala dela |
 | O contexto do simulador | os ambientes e os itens escolhidos, só com os nomes do catálogo do site, até 30 itens de até 60 letras | — | — | junto da mensagem, como dado |
 | O retrato da casa (mordomo) | a hora da demonstração, os cômodos e o estado de cada aparelho, só com as chaves conhecidas | as ações | a lista fechada | nada além da conversa |
 | O contato | o telefone ou o e-mail que a pessoa escreveu, achado por regra fixa (só dígitos, tamanho, formato) **antes** de gravar a mensagem e de montar o histórico; no texto fica só "[contato recebido]" | o ok na conversa | — | o evento `formulario.enviado` da marca `avx`, entrada "chat do site", base legal do pedido do titular (trava 95), com a versão da Política |
@@ -106,9 +106,12 @@ A lista fechada (DEC-456): `luz` (0 a 100), `cortina` (0 a 100), `clima` (deslig
 `musica` (desligado ou volume de 0 a 100) e `cena` (só as cenas da demonstração), em cômodos da demonstração. Nenhuma
 ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração vive toda no navegador.
 
-**Quem fala com quem:** o modo vem do lugar onde a pessoa está (na demonstração do app, o mordomo; no resto, a Maria),
-na mesma conversa e no mesmo histórico. Pergunta de preço, projeto ou visita feita ao mordomo recebe uma fala curta de
-que é a demonstração e que a Maria, no mesmo chat, ajuda com isso. O mordomo não pede contato; se a pessoa escrever um ali, ele
+**Quem fala com quem:** o modo vem do lugar onde a pessoa está (na demonstração do app, a assistente da casa; no resto, a Maria).
+**A Maria não existe na casa de demonstração** (decisão do Jean de 24/12/2026, DEC-605): ali quem fala é o **Mordomo** ou a **Ava**, o nome
+que a pessoa escolheu no aplicativo (o campo `assistente`). Ela fala só daquela casa, diz que é uma assistente virtual, uma IA, se
+perguntarem, e nunca se diz Maria; a fala que fizer isso não sai (o código `segurou`). Cada uma só lê o que foi dito a ela: o
+id da conversa e os limites (as 20 mensagens, o contato, o pedido para não ser chamada) continuam um só, e o histórico, não. Pedido de
+proposta, preço, projeto, visita ou reunião feito à casa recebe uma fala curta que indica o "Marcar a reunião" do site. O mordomo não pede contato; se a pessoa escrever um ali, ele
 entra como no chat (seção 3), e o mordomo agradece e diz que a equipe da AVX vai falar com ela, só quando o contato
 foi gravado; se não foi, indica o formulário (DEC-541). **A Maria também só agradece o contato gravado:** com o telefone ou
 o e-mail fora do formato, pede de novo uma vez e, na segunda, indica o formulário; com a gravação que não entrou, o formulário.

@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (566)
+## Decisões (567)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-605 | Na demonstração do aplicativo da AVX, a assistente da casa é o Mordomo ou a Ava, nunca a Maria | sql/344; trava 136, 137; workflow 98 |
 | DEC-604 | O 2º e o 3º retorno foram ensaiados com a IA de verdade e trazem mesmo outro assunto | trava 52 |
 | DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas | sql/343; trava 52; workflow 21 |
 | DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
@@ -148,7 +149,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-459 | O chat do site da AVX e o mordomo: o workflow 98, desligado | sql/219; trava 136, 137 |
 | DEC-458 | O chat do site da AVX e o mordomo: o banco, desligado | sql/218; trava 136, 137; workflow 98 |
 | DEC-457 | A resposta que o Jean libera sai inteira: o e-mail e o telefone do próprio contato e nenhuma palavra cortada (mudou em parte: DEC-473) | sql/217; trava 127 |
-| DEC-456 | Fluxo aprovado: a Maria no site da AVX | trava 87; workflow 98 |
+| DEC-456 | Fluxo aprovado: a Maria no site da AVX (mudou em parte: DEC-605) | trava 87; workflow 98 |
 | DEC-455 | Como a pessoa chegou: o resumo, o CRM, a fonte sem perguntar e o tom no manual, ainda desligado (mudou em parte: DEC-475) | sql/216; trava 135; workflow 30, 18 |
 | DEC-454 | Como a pessoa chegou: a base no banco e no 21, desligada (mudou em parte: DEC-475) | sql/215; trava 135; trava 87; workflow 21 |
 | DEC-453 | Como a pessoa chegou até a gente, pela boca dela: o fluxo aprovado, sem texto fixo (mudou em parte: DEC-598) | trava 87 |
