@@ -49,7 +49,7 @@ como via de escrita). O que muda:
   e trocar o número; DEC-028, DEC-060, DEC-094, DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227, DEC-242,
   DEC-243, DEC-244, DEC-256, DEC-261), nos workflows 10 a 16, 19, 50, 54, 55, 60, 73, 74, 77, 79, 81 e 82, os únicos
   com "Available in MCP". O ADR 0014 acrescentou 4: o "mudar um touch point" (o 81) e o "trocar o número" (o 82,
-  DEC-261) já entraram; fora dos comandos, só o 87, o ensaio dos retornos com conversas inventadas (DEC-604); responder a uma pergunta passa pelo 73 (DEC-259), e desfazer a última espera o token do
+  DEC-261) já entraram; responder a uma pergunta passa pelo 73 (DEC-259), e desfazer a última espera o token do
   GitHub. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas gerais do n8n, e os
   comandos passam pelo `execute_workflow`. E a leitura do Projeto, o workflow 18, num conector só de leitura
   (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app

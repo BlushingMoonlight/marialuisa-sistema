@@ -91,53 +91,18 @@ function chama(alvo, nome) {
 // As ferramentas do 18 que chamam outro workflow: cada uma só o seu (DEC-108, DEC-126).
 const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA, 'Consultar os dados': CONSULTA_LIVRE };
 
-// O ensaio dos retornos (o 87, DEC-604): à mão, desligado, só com dado inventado. É a única exceção da trava 14 (guarda a execução, para o texto ser
-// lido) e está na lista da trava 15 só com esta forma: lê os manuais com a consulta fixa, chama só o 06 sem contato e mais nada.
-export const CONSULTA_DO_ENSAIO = `-- O que o 21 leria do banco para um retorno da RXSync, sem contato nenhum (DEC-604): só leitura, e só manual, conhecimento e verba.
-SELECT CASE WHEN g.parado THEN 'parar_tudo' WHEN g.ia_parada THEN 'ia_parada' WHEN g.ia_reserva THEN 'ia_na_reserva'
-            WHEN v.c->>'corta' IS NOT NULL OR LEAST((v.c->>'teto_dia')::numeric - (v.c->>'gasto_dia')::numeric, (v.c->>'teto_mes')::numeric - (v.c->>'gasto_mes')::numeric) < 25 THEN 'pouca_verba'
-            WHEN NOT ml.touch_point_ligado('rxsync.conhecimento') OR k.arquivo IS NULL THEN 'sem_conhecimento' ELSE '' END AS motivo,
-       jsonb_build_object('prospeccao', ml.ler_manual('prospeccao'), 'vendas', ml.ler_manual('vendas'), 'negocio_rxsync', ml.ler_manual('negocio_rxsync')) AS manuais,
-       k.commit_git AS commit, k.arquivo, (SELECT jsonb_object_agg(p.key, ml.preco_em_reais((p.value #>> '{}')::numeric)) FROM jsonb_each(k.precos) p) AS precos,
-       ml.touch_point_ligado('rxsync.como_chegou') AS como_chegou
-FROM ml.estado_geral g CROSS JOIN (SELECT ml.verba_conta() AS c) v LEFT JOIN ml.conhecimento k ON k.marca = 'rxsync' AND k.atual WHERE g.id;`;
-const TIPOS_87 = ['stickyNote', 'manualTrigger', 'postgres', 'if', 'code', 'executeWorkflow'].map(t => 'n8n-nodes-base.' + t);
-// O que a regra confere: o nome, desligado, os tipos de nó, a consulta e a credencial do banco, a única chamada ao 06 e, nos outros nós, nada de rede,
-// variável do servidor nem módulo. O texto do código não: quem o prende ao gerado é o testes/n8n/ensaio_dos_retornos.mjs (e, no n8n, o vigia, pelo git).
-// O texto como ele é: no JSON, a quebra de linha vira "\\n" e gruda na palavra seguinte ("\\nrequire"), que passaria.
-const textos = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textos) : []);
-export function foraDoEnsaio(w) {
-  const out = [], chamadas = (w.nodes || []).filter(n => n.type === 'n8n-nodes-base.executeWorkflow').length;
-  if (w.name !== '87 - Empresa - Ensaiar os retornos') out.push('o 87 é só o "87 - Empresa - Ensaiar os retornos" (DEC-604)');
-  if (w.active === true) out.push('o 87 fica sempre desligado: roda só à mão (DEC-604)');
-  if (chamadas !== 1) out.push(`o 87 tem um nó só que chama outro workflow, não ${chamadas} (DEC-604)`);
-  for (const n of w.nodes || []) {
-    const p = n.parameters || {}, v = (p.workflowInputs || {}).value || {}, credenciais = Object.entries(n.credentials || {});
-    if (!TIPOS_87.includes(n.type)) out.push(`o 87 não pode ter o nó "${n.name}" (${n.type}, DEC-604)`);
-    if (n.type === 'n8n-nodes-base.postgres') {
-      if (p.operation !== 'executeQuery' || String(p.query || '') !== CONSULTA_DO_ENSAIO || Object.keys(p.options || {}).length) out.push(`o nó "${n.name}" do 87 só faz a consulta fixa do ensaio, sem opção nenhuma (DEC-604)`);
-      if (credenciais.length !== 1 || credenciais[0][0] !== 'postgres' || credenciais[0][1]?.name !== 'Banco da Maria Luísa') out.push(`o nó "${n.name}" do 87 só usa a credencial "Banco da Maria Luísa" (DEC-604)`);
-    } else if (credenciais.length) out.push(`o nó "${n.name}" do 87 não usa credencial (DEC-604)`);
-    if (n.type === 'n8n-nodes-base.executeWorkflow' && (!chama(p.workflowId, '06 - Sistema - Perguntar à IA') || (p.source || 'database') !== 'database' || ['workflowJson', 'workflowPath', 'workflowUrl'].some(k => k in p)
-        || v.contato_id !== '' || v.troca !== '0' || v.papel !== 'maria')) out.push(`o nó "${n.name}" do 87 só chama o 06, sem contato, no papel da Maria e como teste (DEC-604)`);
-    if (n.type !== 'n8n-nodes-base.stickyNote' && textos(p).some(t => /\bhelpers\b|\$env|\brequire\b/.test(t))) out.push(`o nó "${n.name}" do 87 não usa a rede, a variável do servidor nem módulo (DEC-604)`);
-  }
-  return out;
-}
-
 export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 19 comandos e o ensaio (o 87, DEC-604) ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete"), o 54 ("esquecer
+  // Só os 19 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 50 ("lembrete"), o 54 ("esquecer
   // alguém"), o 55 ("mudar a agenda de reunião"), o 60 ("atualizar o CRM"), o 73 ("liberar contato", DEC-227), o 74 ("bora trabalhar" e "mudar verba e meta", DEC-242), o 77 ("aprovar e vetar o plano", DEC-243), o 79 ("trocar modelo", DEC-244), o 81 ("mudar um touch point", ADR 0014, DEC-256) e o 82 ("trocar o número", ADR 0014, DEC-261), os da lista fechada do ADR 0009 (trava 15,
   // DEC-094, DEC-111, DEC-142, DEC-185, DEC-202; o 51, "confirmar marcação", saiu com a DEC-114).
-  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54 || num === 55 || num === 60 || num === 73 || num === 74 || num === 77 || num === 79 || num === 81 || num === 82 || num === 87)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50, do 54, do 55, do 60, do 73, do 74, do 77, do 79, do 81, do 82 e do 87 (trava 15)');
-  if (num === 87) out.push(...foraDoEnsaio(w));
+  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || num === 19 || num === 50 || num === 54 || num === 55 || num === 60 || num === 73 || num === 74 || num === 77 || num === 79 || num === 81 || num === 82)) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 50, do 54, do 55, do 60, do 73, do 74, do 77, do 79, do 81 e do 82 (trava 15)');
   // Guardar execuções põe no n8n o que passou por elas (o texto das conversas, os números): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
-  if (num !== 87 && (['saveDataSuccessExecution', 'saveDataErrorExecution'].some(k => k in s && s[k] !== 'none') || ('saveManualExecutions' in s && s.saveManualExecutions !== false)))
+  if (['saveDataSuccessExecution', 'saveDataErrorExecution'].some(k => k in s && s[k] !== 'none') || ('saveManualExecutions' in s && s.saveManualExecutions !== false))
     out.push('guarda execuções (trava 14)');
   // Guardar o progresso grava os dados de cada nó durante a execução (o texto, os números): também não (trava 14).
   if (s.saveExecutionProgress === true) out.push('guarda o progresso das execuções (trava 14)');

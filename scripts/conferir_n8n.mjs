@@ -70,7 +70,6 @@ const SEM_SINAL = {
   '08': 'a pesquisa na internet não usa o banco (trava 38): a falha dela fecha como a do 07 (DEC-538)',
   '18': 'a leitura do Projeto (MCP Server Trigger): só ferramentas, sem caminho principal onde pôr o sinal; a falha dele fecha como a do 07 (DEC-538)',
   '84': 'o painel de TV entra no banco só com o usuário do painel, pela porta dele (trava 70); a falha dele fecha como a do 07 (DEC-538)',
-  '87': 'o ensaio dos retornos (DEC-604) só roda à mão e não grava nada: quem o dispara lê a execução',
   '30': 'a falha do 30 nunca dá o "voltou" (DEC-038, DEC-402): fecha em silêncio depois de 6 horas sem se repetir',
 };
 const SINAL = 'Anotar que rodou bem';
@@ -112,13 +111,9 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   if (numTxt && area !== areaDaFaixa(Number(numTxt))) erro(f, `o ${numTxt} é da faixa "${areaDaFaixa(Number(numTxt))}", não "${area}" (n8n/LEIA-ME.md)`);
   if (numTxt && Number(numTxt) >= 90 && (w.settings || {}).availableInMCP === true) erro(f, 'a API dos negócios nunca fica "Available in MCP" (ADR 0014, DEC-255)');
   const s = w.settings || {};
-  // O 87 (o ensaio, DEC-604) guarda: só tem dado inventado, e o texto é lido na execução; o que ele pode ter é a foraDoEnsaio (regras_n8n.mjs).
-  if (numTxt === '87') { if (s.saveDataSuccessExecution !== 'all' || s.saveDataErrorExecution !== 'all' || s.saveManualExecutions !== true) erro(f, 'o 87 guarda a execução, para o texto do ensaio ser lido (DEC-604)'); }
-  else {
   if (s.saveDataSuccessExecution !== 'none') erro(f, 'precisa de "não guardar execuções que dão certo" (saveDataSuccessExecution: none, trava 14)');
   if (s.saveDataErrorExecution !== 'none') erro(f, 'precisa de "não guardar execuções com erro" (saveDataErrorExecution: none, trava 14)');
   if (s.saveManualExecutions !== false) erro(f, 'precisa de "não guardar execuções manuais" (saveManualExecutions: false, trava 14)');
-  }
   if (s.timezone !== 'America/Sao_Paulo') erro(f, 'precisa do fuso de Brasília (timezone: America/Sao_Paulo)');
   const ehErro = /^01 - /.test(w.name || '');
   if (!ehErro && s.errorWorkflow !== ERRO_DE_TODOS) erro(f, `sem workflow de erro (errorWorkflow: "${ERRO_DE_TODOS}")`);

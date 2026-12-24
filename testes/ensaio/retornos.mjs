@@ -2,7 +2,7 @@
 // O 3º é escrito em cima do 2º que saiu na mesma volta, como em produção. O texto passa pelo acabamento e pela conferência do 21, e aí é conferido;
 // se o assunto é mesmo outro, quem diz é quem lê: o resultado traz todos os textos.
 //
-// Os casos e a conferência: retornos_casos.mjs. Com a chave da Maria, sem ela sair do n8n, é o workflow 87 (DEC-604).
+// Os casos e a conferência: retornos_casos.mjs. Para rodar com a chave da Maria, sem ela sair do n8n, veja a DEC-604 (o workflow 87, que saiu).
 //
 // Uso: ANTHROPIC_API_KEY=... CONHECIMENTO_RXSYNC=<arquivo> node testes/ensaio/retornos.mjs [--vezes=3] [--teto=5] [--saida=arquivo.md]
 //      Sem a chave, só monta os pedidos. Pelo iPad: a Action "Ensaio do texto da IA", com o ensaio "retornos". Nada sai para ninguém.
