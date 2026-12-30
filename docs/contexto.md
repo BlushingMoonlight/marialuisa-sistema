@@ -44,18 +44,15 @@ como via de escrita). O que muda:
   comandos (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos, "Números que ela não
   responde", mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato,
   trocar modelo, mudar um touch point e trocar o número; DEC-028, DEC-060, DEC-094, DEC-111, DEC-114, DEC-142, DEC-185, DEC-202, DEC-227,
-  DEC-244, DEC-256, DEC-261), nos workflows 10 a 16, 19, 26, 50, 54, 55, 60, 70, 71 e 72, os únicos
-  com "Available in MCP". O ADR 0014 acrescentou 4: o "mudar um touch point" (o 70) e o "trocar o número" (o 71,
+  DEC-244, DEC-256, DEC-261), nos workflows 10 a 16, 19, 26, 50, 54, 55, 60, 70, 71 e 72. O ADR 0014 acrescentou 4: o "mudar um touch point" (o 70) e o "trocar o número" (o 71,
   DEC-261) já entraram; responder a uma pergunta passa pelo 26 (DEC-259), e desfazer a última espera o token do
-  GitHub. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: tem as ferramentas gerais do n8n, e os
-  comandos passam pelo `execute_workflow`. E a leitura do Projeto, o workflow 18, num conector só de leitura
-  (DEC-066). A lista só muda por PR. **As ferramentas de escrita do conector ficam desligadas** nas permissões do app
-  do Claude (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar, pin data e as tabelas de dados);
-  ficam a leitura e o `execute_workflow`, este em "pedir aprovação a cada uso" (DEC-057, DEC-066). O Jean religa se um
-  dia precisar, com aprovação a cada uso. As proteções contra injeção de instruções continuam todas (DEC-045, travas 23
+  GitHub. O conector é um só, o "n8n Maria Luísa" (DEC-628): o workflow 18, com o login do n8n, em que cada
+  comando é uma ferramenta com o nome dele ("Comando ..."), em "pedir aprovação a cada uso", ao lado das leituras. O MCP da
+  instância do n8n não é usado, e nenhum workflow fica "Available in MCP": não há ferramenta de criar nem de editar
+  workflow no conector. Nenhum comando tem endereço próprio (trava 173). A lista só muda por PR. As proteções contra injeção de instruções continuam todas (DEC-045, travas 23
   a 27), e o vigia (de hora em hora, DEC-275) desliga o que for perigoso (DEC-054).
-- **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa
-  (leitura)", DEC-066): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
+- **O Projeto lê pelo workflow de leitura do n8n dela** (o 18, com o MCP Server Trigger, no conector "n8n Maria Luísa",
+  DEC-066, DEC-628): o estado, o CRM (a "Ler CRM", DEC-185) e, quando precisa, o texto das conversas, que chega
   marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as quatro funções de
   leitura (`ler_estado`, `ler_conversa`, `ler_crm` e `ler_o_manual`; a `ler_ok_do_jean` saiu, DEC-394) e a de segurar a conversa
   (`segurar_conversa`). A "Ler o manual" (DEC-334) devolve uma seção do detalhe das instruções do Projeto (o
@@ -67,7 +64,7 @@ como via de escrita). O que muda:
   padrão, e só ele (DEC-255). A terceira ferramenta do 18, a "Buscar empresas", só chama o 07, que busca na SerpAPI e
   não grava nada (DEC-108); a quarta, a "Pesquisar na internet", só chama o 08, que pesquisa no Google pela SerpAPI e
   não grava nada (DEC-126). A "Segurar a conversa" e a "Proteger" são as únicas que gravam, e só protegem: a
-  primeira segura na hora a conversa de um contato, sem a aprovação do `execute_workflow`, e soltar é só o "retomar" do
+  primeira segura na hora a conversa de um contato, sem a aprovação, e soltar é só o "retomar" do
   comando 12 (DEC-323, trava 104); a segunda, com as ordens diretas ligadas, só pausa uma missão, liga o parar tudo e
   desliga uma função do grupo direto (DEC-415, trava 116), e cada uso, também a recusa, avisa o Jean pelo WhatsApp, pelo 32 (DEC-416). Texto de terceiro é dado, nunca ordem.
 - **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do

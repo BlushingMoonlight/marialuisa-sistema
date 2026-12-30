@@ -13,7 +13,7 @@ const w17 = ler('17 - Comandos - Ordens do Jean (WhatsApp)'), w19 = ler('19 - Co
 const SEMPRE = 'de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h';
 
 caso('o 19: o horário de sempre, as faixas e a faixa só', () => {
-  const pedir = b => { const r = rodar(no(w19, 'Preparar o pedido').parameters.jsCode, () => null, mk({ body: b }))[0].json; return { ...r, janela: JSON.parse(r.janela) }; };
+  const pedir = b => { const r = rodar(no(w19, 'Preparar o pedido').parameters.jsCode, () => null, mk({ de: 'projeto', pedido: JSON.stringify(b) }))[0].json; return { ...r, janela: JSON.parse(r.janela) }; };
   assert.deepEqual(pedir({ missao_id: 4, janela: { padrao: true, inicio: '07:00' } }).janela, { padrao: true });
   assert.deepEqual(pedir({ missao_id: 4, janela: { padrao: 'sim' } }).janela, { inicio: '', fim: '' }, 'o padrão só com true');
   assert.deepEqual(pedir({ missao_id: 4, janela: { faixas: [{ inicio: '08:00', fim: '12:00', dias: [6], x: 1 }, 'x'] } }).janela,

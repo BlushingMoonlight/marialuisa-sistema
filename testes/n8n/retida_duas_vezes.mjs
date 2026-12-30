@@ -34,7 +34,7 @@ caso('o "pode" leva o modo ao banco e a ação certa ao 26', () => {
   assert.match(contar({ ok: false, motivo: 'nao_e_retida', escalada_id: 3 }), /libera a escalada 3/);
 });
 caso('o 26 aceita soltar e responder, e só o responder chama o 21', () => {
-  const prep = b => new Function('$input', no(w26, 'Preparar o pedido').parameters.jsCode)(mk({ body: b }))[0].json;
+  const prep = b => new Function('$input', no(w26, 'Preparar o pedido').parameters.jsCode)(mk({ de: 'projeto', pedido: JSON.stringify(b) }))[0].json;
   assert.equal(prep({ acao: 'soltar_retida', escalada_id: '3' }).acao, 'soltar_retida');
   assert.equal(prep({ acao: 'responder_retida', escalada_id: '3', orientacao: 'x' }).acao, 'responder_retida');
   assert.equal(prep({ acao: 'apagar' }).acao, '');

@@ -50,10 +50,10 @@ caso('o 54: pelo 17, sempre "apagar" com os campos; pelo Projeto, "ver" ou "apag
   const d17 = rodar(js, () => null, mk({ pedido: JSON.stringify({ acao: 'ver', contato_id: 12, final: '0701', nao_responder: true }) }))[0].json;
   assert.equal(d17.acao, 'apagar'); assert.equal(JSON.parse(d17.campos).contato_id, '12'); assert.equal(JSON.parse(d17.campos).nao_responder, true);
   assert.equal(JSON.parse(d17.campos).final, '0701');
-  const p = rodar(js, () => null, mk({ body: { acao: 'ver', contato_id: '12', nao_responder: true } }))[0].json;
+  const p = rodar(js, () => null, mk({ de: 'projeto', pedido: JSON.stringify({ acao: 'ver', contato_id: '12', nao_responder: true }) }))[0].json;
   assert.equal(p.acao, 'ver'); assert.equal(p.origem, 'projeto'); assert.deepEqual(Object.keys(JSON.parse(p.campos)).sort(), ['agradecer', 'contato_id', 'final', 'mensagem', 'nao_responder']);
   // O final do número: só os 4 últimos dígitos, do que vier.
-  assert.equal(JSON.parse(rodar(js, () => null, mk({ body: { acao: 'apagar', contato_id: '12', final: 'final 98765-0701' } }))[0].json.campos).final, '0701');
+  assert.equal(JSON.parse(rodar(js, () => null, mk({ de: 'projeto', pedido: JSON.stringify({ acao: 'apagar', contato_id: '12', final: 'final 98765-0701' }) }))[0].json.campos).final, '0701');
   assert.ok(!('codigo' in p));
   const q = no(w54, 'Ver ou apagar').parameters.query;
   assert.match(q, /ml\.conferir_esquecer\(NULLIF\(\$2::text, ''\)::jsonb\)/); assert.match(q, /ml\.esquecer\(NULLIF\(\$2::text, ''\)::jsonb\)/); assert.ok(!/pedir_esquecer|pelo_codigo/.test(q));
@@ -83,7 +83,7 @@ caso('o lote: o 10 manda o número ao 30, e o aviso diz o número', () => {
   assert.match(t, /^No orçamento das placas, tem um lote esperando a sua aprovação \(o lote 41\)\. Confira a lista e a mensagem no Projeto e me diga, pelo WhatsApp ou pelo Projeto, se aprova ou recusa\.$/);
 });
 caso('o lote: o 11 recebe o número', () => {
-  const p = rodar(no(w11, 'Preparar o pedido').parameters.jsCode, () => null, mk({ body: { lote_id: '41', decisao: 'Aprovar', codigo: 'ABC123' } }))[0].json;
+  const p = rodar(no(w11, 'Preparar o pedido').parameters.jsCode, () => null, mk({ de: 'projeto', pedido: JSON.stringify({ lote_id: '41', decisao: 'Aprovar', codigo: 'ABC123' }) }))[0].json;
   assert.deepEqual(p, { lote_id: '41', decisao: 'aprovar' });
   assert.match(no(w11, 'Aprovar ou recusar').parameters.query, /ml\.aprovar_lote\(NULLIF\(\$1::text, ''\)::bigint, \$2\)/);
 });
@@ -111,9 +111,9 @@ caso('nenhum código de confirmação nos workflows do lote e do esquecer, nem n
   for (const nome of ['Preparar a ordem confirmada', 'Pedir o pode', 'Contar ao Jean', 'Ler a ordem', 'Leia-me'])
     assert.ok(!/codigo|o código da|com o código|sem código\b(?! nenhum)/.test(JSON.stringify(no(w17, nome).parameters)), 'o 17 ainda fala em código: ' + nome);
 });
-caso('o 54: "Available in MCP" vale; fora da lista, não', () => {
-  assert.equal(w54.settings.availableInMCP, true);
+caso('o 54 só pelo conector do 18 e pelo 17 (trava 15)', () => {
+  assert.equal(w54.settings.availableInMCP, false);
   assert.ok(!perigos(w54).some(x => /Available in MCP/.test(x)));
-  assert.ok(perigos({ ...w54, name: '56 - Secretária - Outro' }).some(x => /Available in MCP/.test(x)));
+  assert.ok(perigos({ ...w54, settings: { ...w54.settings, availableInMCP: true } }).some(x => /Available in MCP/.test(x)));
 });
 console.log(`Esquecer e lote: ${n} casos certos.`);

@@ -78,11 +78,11 @@ flowchart LR
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, num conector próprio (DEC-066); manda os comandos pelo conector do n8n, com a escrita desligada e cada comando pedindo aprovação no app (DEC-057, DEC-066); sem o conector do GitHub |
+| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, e manda os comandos pelo mesmo conector, com login e cada comando pedindo aprovação no app (DEC-066, DEC-628); sem o conector do GitHub |
 | As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI para o áudio e de reserva quando os créditos acabam; DEC-055, DEC-056 e DEC-069); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | O banco `ml`, no Postgres do projeto `ml` do Dokploy, separado do banco do n8n, sem porta pública (DEC-064) | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008); a cópia é o backup da VPS da Hostinger (DEC-067) e, na casa nova, também a do contêiner `maria-copia` (DEC-624) |
 | O WhatsApp dela | Evolution própria, no projeto `ml` do Dokploy (DEC-034) | Um número virtual da BR DID, só dela, num celular antigo do Jean (DEC-076, DEC-077), conectado só no fim, com o token só da instância dela (DEC-011, DEC-073, DEC-074) |
-| O resumo, quando houver | Relógio do n8n (o workflow 31), pelo WhatsApp ou pelo e-mail; uma tarefa agendada do Claude, só com o conector da leitura, mostraria no app (DEC-066) | Manda o resumo na hora escolhida |
+| O resumo, quando houver | Relógio do n8n (o workflow 31), pelo WhatsApp ou pelo e-mail; uma tarefa agendada do Claude, só com as leituras, mostraria no app (DEC-066, DEC-628) | Manda o resumo na hora escolhida |
 | O aviso de reserva | Resend, do domínio do Jean | E-mail ao Jean quando o número dela cair (DEC-046) |
 | Os manuais e as regras | Este repositório | O git é a fonte; o banco tem só a cópia do Merge |
 
@@ -152,8 +152,7 @@ secretária (DEC-090). Ficam de fora:
 - Os dados das conversas nos provedores de IA, sem pedido de retenção zero (DEC-063).
 - O Projeto lê conteúdo de terceiro e tem comandos que enviam (a tríade letal, DEC-045): seguram as travas 24 a 27 e
   a aprovação de cada comando no app (DEC-066).
-- O endereço do conector da leitura e os dos comandos são segredos de caminho: quem os tiver lê o estado e as
-  conversas, ou dispara um comando sem o Projeto; eles ficam só no n8n e guardados com o Jean, nunca no repositório (DEC-066,
-  DEC-071).
+- O conector do Projeto lê o estado e as conversas e manda os comandos: quem entrar na conta do n8n dela entra nele. Seguram o login
+  com o segundo fator, e nenhum comando tem endereço próprio (DEC-628, trava 173). O login do conector fica guardado no Claude.
 - Quando os créditos de API do mês acabam, a OpenAI assume até eles voltarem, e o texto das conversas de terceiros vai
   também a ela nesses dias (DEC-069).

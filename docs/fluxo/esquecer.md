@@ -72,8 +72,8 @@ novo, ela entra como qualquer pessoa nova, com a origem de novo.
 - A `ml.esquecer` confere tudo de novo antes de apagar: a pessoa que já foi esquecida não é esquecida duas vezes.
 - Grupo não se esquece por aqui; agradecer e pôr na lista ao mesmo tempo não vale (quem vai para a lista não recebe
   mensagem).
-- O comando 54 entra na lista fechada do ADR 0009 (o 10º comando); o `regras_n8n.mjs` aceita "Available in MCP" só
-  nos 10 a 16, no 19, no 50 e no 54.
+- O comando 54 entra na lista fechada do ADR 0009 (o 10º comando); desde a DEC-628, é uma ferramenta do
+  conector único (o 18).
 
 ## 4. Cada passo: o que entra, o que sai, o que lê e o que grava
 

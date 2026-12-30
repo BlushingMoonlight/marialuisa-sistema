@@ -10,7 +10,7 @@
 //   segredo escrito; nenhuma consulta do Postgres por expressão ou com chaves duplas (os valores vão nos parâmetros);
 //   o "Criar o aplicador" do 00 com o mesmo texto do sql/001_sistema.sql; o caminho de todo Webhook e do MCP Server
 //   Trigger é o marcador, menos no 00 e no 03, nunca igual ao webhookId e sem parâmetro (DEC-071); e as regras de
-//   perigo e de quem cita o quê (regras_n8n.mjs: "Available in MCP" só nos 10 a 16, no 19, no 50 e no 54, a leitura só no 18, as variáveis,
+//   perigo e de quem cita o quê (regras_n8n.mjs: nada "Available in MCP", o 18 só com o login, os comandos só pelo 18 e pelo 17, a leitura só no 18, as variáveis,
 //   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03); e todo
 //   workflow chamado por outro com "active": true (DEC-113); e o "Anotar que rodou bem" em todo workflow, menos nas
 //   exceções da SEM_SINAL (DEC-405, trava 125).

@@ -19,7 +19,7 @@ mexe nas duas partes e para o revisor.
 
 **Hoje** (DEC-095, DEC-199, DEC-227, DEC-255, DEC-326):
 
-- **Pelo Projeto**, cada comando da lista fechada (ADR 0009) passa pelo `execute_workflow`, com a aprovação do app do
+- **Pelo Projeto**, cada comando da lista fechada (ADR 0009) é uma ferramenta do conector único (DEC-628), com a aprovação do app do
   Claude a cada uso, inclusive o que só liga um aviso.
 - **Pelo WhatsApp**, toda ordem vira a ordem pendente do 17, que ela mostra e só faz com o "pode" do Jean em 15
   minutos (trava 29). O jeito de pedir é quase um comando: "liga rxsync.lead".
@@ -479,8 +479,8 @@ As travas 115 a 124 (em [travas.md](../travas.md)), construídas (DEC-404 a DEC-
 
 O Jean decidiu não ligar (DEC-411, DEC-415). O caminho, se um dia ele mudar de ideia:
 
-1. **No app do Claude**, no conector "n8n Maria Luísa (leitura)", pôr só a "Proteger" e a "Segurar a conversa" em
-   "sempre permitir" (DEC-411); o resto continua pedindo a aprovação a cada uso.
+1. **No app do Claude**, no conector "n8n Maria Luísa", pôr só a "Proteger" e a "Segurar a conversa" em
+   "sempre permitir" (DEC-411); os comandos continuam pedindo a aprovação a cada uso.
 2. **Ligar o `geral.ordens_diretas`**, pelo Projeto: pedir "liga o geral.ordens_diretas" e aprovar o comando
    "mudar um touch point" (o 70). Para desligar, o mesmo, com "desliga"; desligado, tudo volta a ser como antes (o 17 pede o "pode" do que
    pedia, e a "Proteger" recusa).

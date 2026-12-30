@@ -76,10 +76,10 @@ caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () =
   assert.equal(r.telefone, '5511934560' + '981');
 });
 
-caso('o 70: no MCP, só a ação e o nome, e a regra no banco', () => {
-  assert.equal(w70.settings.availableInMCP, true);
+caso('o 70: pelo conector do 18, só a ação e o nome, e a regra no banco', () => {
+  assert.equal(w70.settings.availableInMCP, false);
   assert.equal(no(w70, 'Rodar o comando').parameters.query, 'SELECT ml.mudar_touch_point(NULLIF($1::text, \'\')::jsonb) AS r;');
-  const r = rodar(w70, 'Preparar o pedido', { body: { acao: ' ligar ', nome: 'teste.eventos', marca: 'avx', ligado: true } })[0].json;
+  const r = rodar(w70, 'Preparar o pedido', { de: 'projeto', pedido: JSON.stringify({ acao: ' ligar ', nome: 'teste.eventos', marca: 'avx', ligado: true }) })[0].json;
   assert.deepEqual(JSON.parse(r.pedido), { acao: 'ligar', nome: 'teste.eventos' });
 });
 console.log(`api: ${n} casos certos.`);

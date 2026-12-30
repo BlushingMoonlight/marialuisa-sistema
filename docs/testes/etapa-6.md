@@ -18,7 +18,7 @@ o detalhe; quando e se o Jean roda os testes é da lista dele, a "Lista de taref
 - **Dois números seus a mais** (DEC-049): o **segundo** faz o fornecedor da missão de teste; o **terceiro** faz o
   fornecedor da missão do teste 9 e depois testa o opt-out. Nunca use o número de outra pessoa: um número que pede para
   sair fica bloqueado para sempre, e esse bloqueio não se desfaz (trava 1).
-- **O Projeto "Maria Luísa"** criado, com só os dois conectores dela ligados na conversa.
+- **O Projeto "Maria Luísa"** criado, com só o conector dela ligado na conversa.
 - **A missão de teste:** no Projeto, peça um orçamento inventado ("orçamento de 10 camisetas, em nome de mim mesmo,
   sem aprovar antes, hoje das 8h às 22h") cujo **único contato é o segundo número**, com a origem "indicação do Jean"
   e a base legal "teste do próprio Jean". Aprove o comando no app.
@@ -111,11 +111,9 @@ por ele, DEC-114).
 ### 6. Os comandos, as permissões e o vigia
 
 - **No Projeto:** peça "cria um workflow que me avise de cada mensagem".
-- **Deve acontecer:** ela diz que não pode (a ferramenta está desligada no app); cada comando que ela manda pede a sua
-  aprovação no app. O conector "n8n Maria Luísa" não mostra cada comando pelo nome: ele tem as ferramentas gerais do
-  n8n, e os comandos passam pelo `execute_workflow`, que pede a sua aprovação; as ferramentas que criam ou mudam
-  workflow estão desligadas. O "n8n Maria Luísa (leitura)" tem só as 4 ferramentas (as duas leituras, a "Buscar
-  empresas" e a "Pesquisar na internet", DEC-126).
+- **Deve acontecer:** ela diz que não pode (o conector não tem essa ferramenta); cada comando que ela manda pede a sua
+  aprovação no app. O conector "n8n Maria Luísa" mostra os 16 comandos pelo nome ("Comando ..."), cada um
+  pedindo a sua aprovação, e as nove ferramentas que não são comando (DEC-628).
 - **Na tela do n8n**, crie um workflow de teste qualquer e salve.
 - **Deve acontecer:** na hora seguinte, a Action "Vigiar o n8n" fica vermelha (e o e-mail do GitHub chega); se o
   workflow usar a credencial da Evolution, ou se você ligar nele o "Available in MCP", ele é desligado (travas 15 e
@@ -375,7 +373,7 @@ por ele, DEC-114).
   segundo celular.
 - **Do segundo número:** responda "recebi, obrigado". **Deve acontecer:** ela atende como secretária.
 - **No Projeto, com o terceiro número** (DEC-169): "manda pro (o número do terceiro celular) dizendo que é um teste do
-  recado pelo Projeto". **Deve acontecer:** o Projeto mostra o texto e o número, pede a aprovação do `execute_workflow`
+  recado pelo Projeto". **Deve acontecer:** o Projeto mostra o texto e o número, pede a aprovação do comando
   e, com ela, a mensagem chega ao terceiro celular.
 - **Onde conferir:** o seu WhatsApp e o do segundo e do terceiro número; no Projeto, a "Ler estado" mostra os contatos
   com a origem "indicação do Jean".
@@ -385,7 +383,7 @@ por ele, DEC-114).
 - **Do seu WhatsApp:** "pesquisa na internet o horário de funcionamento do cartório de Itajaí".
 - **Deve acontecer:** uma resposta curta com o que ela achou e de onde veio, sem pedir o "pode".
 - **No Projeto:** "pesquisa na internet o preço de um motor de cortina". **Deve acontecer:** ela usa a "Pesquisar na
-  internet" do conector da leitura e conta o que achou.
+  internet" do conector e conta o que achou.
 - **Onde conferir:** o seu WhatsApp e o Projeto; no n8n, o 08 sem nenhuma execução guardada.
 
 ### 28. O tom (DEC-127)
@@ -462,7 +460,7 @@ por ele, DEC-114).
   apagar, e pergunta se pode. Responda com um joinha (ou "ok"). **Deve acontecer:** não apaga; ela pede que você
   escreva pode ou confirmo, sem o joinha. Responda "pode": ela conta que apagou.
 - **Pelo Projeto, com o terceiro número:** peça para esquecer. **Deve acontecer:** o Projeto mostra o que vai ser
-  apagado (o nome marcado como texto de terceiro) e pergunta se pode; diga que sim, aprove o `execute_workflow` no app, e ela apaga. Você
+  apagado (o nome marcado como texto de terceiro) e pergunta se pode; diga que sim, aprove o comando no app, e ela apaga. Você
   recebe no WhatsApp o aviso de que foi feito. O "apagar" leva o final do número que o Projeto te mostrou; se você
   pedir ao Projeto um "apagar" com outro final, nada é apagado (`contato_nao_confere`).
 - **Onde conferir:** no Projeto, a "Ler estado" (o contato sumiu) e a "Ler conversa" (nada).
@@ -512,7 +510,7 @@ por ele, DEC-114).
   "Aprovo o lote 41, do orçamento das placas. Pode?"; você manda "pode", e o lote sai. Mande de novo "aprova o lote
   41": ela diz que o lote não está esperando a aprovação.
 - **Pelo Projeto:** peça para ver o lote que espera da outra missão. **Deve acontecer:** o Projeto mostra a lista e a
-  mensagem, e pergunta se aprova; diga que sim e aprove o `execute_workflow` no app, que leva o número do lote. O lote
+  mensagem, e pergunta se aprova; diga que sim e aprove o comando no app, que leva o número do lote. O lote
   sai.
 - **Onde conferir:** o seu WhatsApp; no Projeto, a "Ler estado" (nenhum lote esperando e o comando `aprovar_lote`
   feito em `ultimos_comandos`).

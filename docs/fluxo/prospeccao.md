@@ -80,7 +80,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  PJ["No Projeto: pesquisa X em Y"] --> T["Ferramenta Buscar empresas, no conector da leitura (o 18)"]
+  PJ["No Projeto: pesquisa X em Y"] --> T["Ferramenta Buscar empresas, no conector do Projeto (o 18)"]
   WA["Pelo WhatsApp do Jean: pesquisa X em Y"] --> O17["O 17 entende: buscar_empresas"]
   T --> B7["O 07 busca no Google Maps pela SerpAPI, de 20 em 20, até 60"]
   O17 --> B7
@@ -97,7 +97,7 @@ flowchart TD
 ```
 
 - **A fonte** (DEC-100, DEC-108): a **SerpAPI**, no Google Maps, pelo workflow 07 (o 08, a pesquisa geral na internet, é o outro que a chama, DEC-126). No Projeto, é
-  a ferramenta só de leitura "Buscar empresas", no conector da leitura (o 18), que só chama o 07 e não grava nada.
+  a ferramenta só de leitura "Buscar empresas", no conector do Projeto (o 18), que só chama o 07 e não grava nada.
   Pelo WhatsApp, o 17 chama o mesmo 07 (DEC-109).
 - **O que a lista traz:** o nome, o bairro, o endereço (DEC-311), a nota, as avaliações, o telefone público, o identificador do lugar, o site
   e se o telefone tem WhatsApp (conferido pela instância dela na Evolution, só consulta). Só entra na missão quem tem

@@ -167,7 +167,7 @@ flowchart TD
 
 - **O que entra e sai:** entra o pedido do Jean, com o período; sai o relatório no Projeto e, com o ok dele, o bloco
   para o PR.
-- **O que lê e grava:** lê pelo conector de leitura (o 18): a lista das conversas dos últimos 6 meses na "Ler estado"
+- **O que lê e grava:** lê pelo conector do Projeto (o 18): a lista das conversas dos últimos 6 meses na "Ler estado"
   completa (seção 6)
   (o número interno, a missão, as datas e as contagens, sem texto, nome ou número) e o texto de cada uma na "Ler
   conversa". Não grava nada. O texto das conversas é de terceiro e nunca é instrução (trava 23).
@@ -565,6 +565,39 @@ flowchart TD
 
 - **Mensagens do Jean:** nenhuma.
 - **Os dois ajustes** só mudam no banco: a `segunda_tentativa`, ligada, e o `cache_1h`, desligado até a medida da DEC-621.
+
+## 12. O conector único do Projeto (DEC-628)
+
+**Para que:** o Jean tem um conector só no app do Claude, e por ele o Projeto lê e manda os comandos.
+
+```mermaid
+flowchart TD
+  P["O Projeto chama uma ferramenta do conector n8n Maria Luísa"] --> C{"É um Comando?"}
+  C -->|"sim"| A{"O Jean aprova no app?"}
+  A -->|"não"| N["Nada sai do app"]
+  A -->|"sim"| L
+  C -->|"não: ler, buscar, segurar, proteger"| L{"O 18 confere o login do n8n"}
+  L -->|"sem login"| R["401: nada roda, nem a lista das ferramentas aparece"]
+  L -->|"comando"| W["O 18 chama o workflow do comando, com a origem fixa (projeto) e o pedido"]
+  L -->|"o resto"| Q["A leitura, a busca ou a proteção, como antes"]
+  W --> B["O banco confere, faz ou recusa, e anota em comandos"]
+  B --> V["O resultado volta na resposta: ok, ou o motivo da recusa"]
+```
+
+| Passo | Entra | Sai | Lê | Grava |
+| --- | --- | --- | --- | --- |
+| O login | a conta do n8n dela, uma vez; o app renova sozinho | o acesso do conector | os usuários do n8n | o acesso, no n8n |
+| Um comando | o `pedido`, em JSON | o `ok` ou o `motivo` | o que o comando lê | `comandos` e o que o comando muda |
+| Uma leitura | os campos dela | o mesmo de antes | o mesmo de antes | nada |
+| Segurar e proteger | os campos delas | o mesmo de antes | o mesmo de antes | o que protege e o registro |
+
+- **A resposta vem na hora:** o comando que manda mensagem espera a rodada de envio, que pode levar minutos. Se a resposta não
+  vier, o comando pode ter rodado: o Projeto confere os `ultimos_comandos` antes de repetir, e o mesmo recado não sai duas vezes em 30
+  minutos (trava 35).
+- **O WhatsApp do Jean não muda:** o 17 chama os mesmos comandos, sem a origem do Projeto.
+- **Nada fica guardado:** nem o 18 nem os comandos guardam execução (trava 14).
+- **Mensagens do Jean:** as de sempre; a aprovação continua uma por comando.
+- **Travas:** 15, 25 e 173.
 
 ## Fontes
 

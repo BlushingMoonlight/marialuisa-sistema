@@ -1456,7 +1456,7 @@ que espera o ok, que sai mesmo depois do fim e já vence sozinha.
 
 ### 3.18 Segurar a conversa na hora (DEC-323)
 
-Também do incidente de 07/12/2026: a pausa pedida pelo Projeto esperou a aprovação do `execute_workflow`, e a
+Também do incidente de 07/12/2026: a pausa pedida pelo Projeto esperou a aprovação do comando no app, e a
 resposta à contato que tinha acabado de aceitar saiu em menos de dois minutos, sem reler a conversa. Vale em toda
 conversa do 21.
 

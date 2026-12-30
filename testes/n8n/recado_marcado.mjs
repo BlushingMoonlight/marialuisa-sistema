@@ -11,7 +11,7 @@ const caso = (n, f) => { try { f(); certos++; } catch (e) { console.error('ERRO 
 caso('o 10 leva o quando, a opção e o cancelar, e chama a função que nunca manda na hora', () => {
   const w = ler('10');
   const f = new Function('$input', '$', no(w, 'Preparar o pedido').parameters.jsCode);
-  const j = f(mk({ body: { briefing: { tipo_lote: 'recado', quando: '2027-01-05 09:00', so_se_nao_responder: true, cancelar_agendado: 3, outro: 1 }, contatos: [{ contato_id: 7 }], mensagem: 'Oi' } }), () => ({ isExecuted: false }))[0].json;
+  const j = f(mk({ de: 'projeto', pedido: JSON.stringify({ briefing: { tipo_lote: 'recado', quando: '2027-01-05 09:00', so_se_nao_responder: true, cancelar_agendado: 3, outro: 1 }, contatos: [{ contato_id: 7 }], mensagem: 'Oi' }) }), () => ({ isExecuted: false }))[0].json;
   assert.deepEqual(j.briefing, { tipo_lote: 'recado', quando: '2027-01-05 09:00', so_se_nao_responder: true, cancelar_agendado: 3 });
   assert.match(no(w, 'Criar a missão').parameters.query, /SELECT ml\.criar_missao_ou_agendar\(/);
 });
