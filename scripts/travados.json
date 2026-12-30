@@ -1,0 +1,19 @@
+{
+  "descricao": "O que está travado (DEC-204, trava 67): a régua, as travas, as regras e o juiz da Revisora, os conjuntos de teste, a régua (DEC-299), o catálogo das ordens (trava 115) e as regras da fronteira com os negócios (DEC-572). O PR que muda um destes caminhos diz \"travado\" no título; o verificar.mjs confere. Um caminho que termina em / vale para a pasta inteira. O SQL novo que cita a ml.modelos (a troca de modelo, trava 63), o teto de verba ou a Revisora também conta (o verificar.mjs, seção 10).",
+  "caminhos": [
+    "docs/travas.md",
+    "manuais/papeis/revisora.md",
+    "testes/papeis/",
+    "scripts/travados.json",
+    "scripts/verificar.mjs",
+    "scripts/fronteira.mjs",
+    "scripts/fronteira.json",
+    ".github/workflows/verificar.yml",
+    "n8n/72 - Ajustes - Trocar modelo.json",
+    "n8n/73 - Ajustes - Testar o modelo.json",
+    "testes/regua/",
+    ".github/workflows/regua.yml",
+    "scripts/consulta_colunas.json",
+    "manuais/ordens.json"
+  ]
+}

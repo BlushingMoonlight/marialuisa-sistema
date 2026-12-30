@@ -1,0 +1,253 @@
+{
+  "id": "rQoF26G4vEFj09pD",
+  "name": "94 - API - Avisar a saída",
+  "active": true,
+  "nodes": [
+    {
+      "id": "71e90415-f922-5240-afd9-2d048123a6e9",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 520,
+        "content": "## Avisar a saída (API dos negócios)\n\nDe minuto em minuto, por negócio: o `pessoa.saiu` (o \"pare\" e o \"esquecer\" do Jean) vai ao webhook `/webhook/maria/saida` do negócio de onde a pessoa veio (DEC-279, trava 93).\n\n- a fila é do banco: a `ml.saidas_a_enviar` devolve o envelope pronto (só o código do negócio e o HMAC) e já marca a próxima tentativa;\n- a chave da Maria para o negócio vai no cabeçalho `x-ml-chave`, pela credencial;\n- a `ml.saida_resultado` decide pelo código: 2xx entregue; 400, 401, 403 e 409 erro; o resto reenvia, com espera dobrada, até 7 dias;\n- o erro e a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) param este workflow com erro, sem dado da pessoa, e o 01 avisa.\n\nGerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`: não edite à mão."
+      }
+    },
+    {
+      "id": "b6d58d73-2ea8-511c-a321-bf4ba120e7a9",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dae41c49-3652-5ece-a48f-f142a676bb4d",
+      "name": "Ler a saída (RXSync)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "options": {},
+        "query": "-- As pendentes da RXSync na vez, com o envelope pronto (DEC-279); a lista vazia, com a saída desligada.\nSELECT ml.saidas_a_enviar('rxsync', 20) AS s;"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "51583bc2-70fc-53fa-ad33-2573c564ddbd",
+      "name": "Separar os avisos (RXSync)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Um item por aviso, com o id e o envelope que o banco montou (DEC-279); nada, se não houver. A desistência de 7\n// dias, sem aviso na vez, para aqui com erro, e o 01 avisa; com aviso na vez, quem para é o \"Conferir o resultado\".\nconst s = $input.first().json.s || {};\nconst desistiu = Number(s.desistiu) || 0;\nconst lista = (Array.isArray(s.avisos) ? s.avisos : [])\n  .filter(a => a && /^[0-9]{1,18}$/.test(String(a.id)) && a.corpo && typeof a.corpo === 'object');\nif (!lista.length && desistiu) throw new Error('A saída para a RXSync desistiu de ' + desistiu + ' aviso(s) depois de 7 dias sem entregar: confira o endereço e a chave (DEC-279).');\nreturn lista.map(a => ({ json: { id: String(a.id), corpo: a.corpo, desistiu } }));"
+      }
+    },
+    {
+      "id": "a00e99c2-ef7d-5b14-a5d3-472ae8f5d290",
+      "name": "Avisar a RXSync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1280,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io/webhook/maria/saida",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Q2sD8W1mz44MKY4O",
+          "name": "Saída para o RXSync (x-ml-chave)"
+        }
+      }
+    },
+    {
+      "id": "2b05b978-f0e9-5279-ad42-0b16b556fa03",
+      "name": "Gravar o resultado (RXSync)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>'id')::bigint, (x->>'codigo')::integer) AS estado FROM jsonb_array_elements(NULLIF($1::text, '')::jsonb) x;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($('Separar os avisos (RXSync)').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c4b8051d-47df-51b3-a9fd-aec30750bf34",
+      "name": "Conferir o resultado (RXSync)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "position": [
+        1720,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.\nconst ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');\nconst antes = Number(($('Separar os avisos (RXSync)').first() || { json: {} }).json.desistiu) || 0;\nfor (let k = 0; k < antes; k++) ruins.push('desistiu');\nif (ruins.length) throw new Error('A saída para a RXSync não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');\nreturn [];"
+      }
+    },
+    {
+      "id": "b12d48ea-4116-5d6e-a2c9-320cb98808bc",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1940,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(94::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Ler a saída (RXSync)\",\"Separar os avisos (RXSync)\",\"Avisar a RXSync\",\"Gravar o resultado (RXSync)\",\"Conferir o resultado (RXSync)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ler a saída (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a saída (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Separar os avisos (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os avisos (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Avisar a RXSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar a RXSync": {
+      "main": [
+        [
+          {
+            "node": "Gravar o resultado (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar o resultado (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Conferir o resultado (RXSync)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o resultado (RXSync)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

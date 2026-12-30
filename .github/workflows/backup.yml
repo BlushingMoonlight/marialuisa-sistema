@@ -1,0 +1,126 @@
+name: Cópia diária do n8n
+
+# Todo dia, e quando o Claude pede uma cópia nova (mudando .github/backup-agora), lê todos os workflows pela API do n8n
+# e grava um arquivo por workflow em n8n/, num commit [backup] na main (DEC-059), com o caminho de cada gatilho trocado
+# pelo marcador (DEC-071). Antes, confere as publicações desde a última cópia, para não gravar uma versão velha por cima
+# de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Espera as publicações
+# na fila ou rodando e não grava se outra entrar no meio (DEC-536). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
+# ar) e fica vermelha; o vigia desliga o que for perigoso.
+# Por que essa frequência: uma vez por dia basta para o git ter o que está no ar, e o pedido de cópia nova cobre o resto;
+# fica como estava (ADR 0016, DEC-269).
+# A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
+on:
+  schedule:
+    - cron: '0 9 * * *'   # 6h da manhã (Brasília)
+  workflow_dispatch:
+    inputs:
+      ignorar_publicacao:
+        description: 'Copiar mesmo assim (pula a conferência das publicações; só depois de conferir que nada ficou fora do n8n)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/backup-agora']
+
+permissions:
+  contents: write
+  actions: read   # para conferir as execuções de "Publicar no banco e no n8n"
+
+concurrency:
+  # Fila própria: a do "publicar" guarda um só na espera, e a cópia derrubava a publicação que esperava (DEC-536).
+  group: copia
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    # Só na main: a cópia grava na main.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # Quase tudo é espera: até 12 minutos por vez, 3 vezes.
+    timeout-minutes: 60
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      # A conexão que falha tenta de novo por até 2 minutos (scripts/n8n_api.mjs, DEC-536).
+      N8N_CONEXAO_S: '30'
+      N8N_ESPERA_MAX_S: '120'
+    steps: &passos
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-556).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/testar_conexao.mjs
+      # Até 3 vezes: espera as publicações, atualiza a main, copia e só grava se nenhuma publicação entrou nem a main andou
+      # nesse meio tempo. O código 75 é "ainda há publicação": fica adiada, sem gravar.
+      - name: Esperar as publicações, copiar e guardar
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
+        id: copia
+        env:
+          IGNORAR: ${{ inputs.ignorar_publicacao }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "ml-backup"
+          git config user.email "ml-backup@users.noreply.github.com"
+          for vez in 1 2 3; do
+            codigo=0; node scripts/conferir_publicacao.mjs || codigo=$?
+            if [ "$codigo" = 75 ]; then break; fi
+            if [ "$codigo" != 0 ]; then exit "$codigo"; fi
+            inicio=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            git clean -fdq n8n
+            node scripts/backup_n8n.mjs
+            reprovou=nao; node scripts/conferir_n8n.mjs || reprovou=sim
+            if ! node scripts/conferir_publicacao.mjs --entrou "$inicio"; then echo "Uma publicação entrou durante a cópia; descarto e começo de novo."; continue; fi
+            git add -A n8n
+            if git diff --cached --quiet; then echo "Nada mudou no n8n."
+            else
+              git commit -q -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+              if ! git push -q origin HEAD:main; then echo "A main andou durante a cópia; descarto e começo de novo."; continue; fi
+            fi
+            echo "copiou=sim" >> "$GITHUB_OUTPUT"; echo "reprovou=$reprovou" >> "$GITHUB_OUTPUT"
+            exit 0
+          done
+          # Adiada: verde, ou vermelha se a última cópia feita é velha ou se a última rodada não adiada falhou.
+          node scripts/conferir_publicacao.mjs --adiada
+      # O nome deste passo diz ao conferir_publicacao.mjs qual foi a última cópia de verdade.
+      - name: A cópia foi feita
+        if: steps.copia.outputs.copiou == 'sim'
+        run: echo "Cópia feita."
+      - name: A cópia reprovou na conferência
+        if: steps.copia.outputs.reprovou == 'sim'
+        run: |
+          echo "::error title=Cópia::A cópia foi gravada, mas o conferir_n8n.mjs reprovou o que está no n8n (veja o passo acima). O vigia desliga o que for perigoso."
+          exit 1
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada:
+  # a fila (concurrency) é uma só, nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  copiar_2:
+    needs: copiar
+    if: ${{ needs.copiar.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_3:
+    needs: copiar_2
+    if: ${{ needs.copiar_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  copiar_4:
+    needs: copiar_3
+    if: ${{ needs.copiar_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos

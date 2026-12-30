@@ -1,0 +1,1495 @@
+{
+  "id": "oGkMPR4I7bYxw6eg",
+  "name": "06 - Sistema - Perguntar à IA",
+  "active": true,
+  "nodes": [
+    {
+      "id": "74a06032-0d37-491a-bf61-e92cbc4df7ae",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ],
+      "parameters": {
+        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O papel** (DEC-233): quem chama diz o papel; hoje, a Maria (o padrão), a Revisora (o juiz, pelo 24) ou o mordomo da demonstração do site da AVX (pelo 98, DEC-468: o Haiku da linha dele e o teto de saída de 600 tokens no Claude, para uma fala curta). Outro nome vale como a Maria. A linha do diário e o modelo são os do papel.\n- **O modelo vem da tabela de modelos** (a linha do papel, ml.modelo_do_papel, DEC-205): na da Maria, o Claude Sonnet 5.6 (DEC-508), esforço baixo, a resposta num JSON fixo; com a reserva ligada, direto **a OpenAI**, no modelo de reserva da linha (gpt-6.2-sol; gpt-6-luna nas linhas do Haiku), com o mesmo pedido (DEC-069) e o limite de saída de 8.000 tokens, porque o raciocínio dela gasta o mesmo limite (DEC-600; no gpt-6-luna, com o esforço baixo). Se a linha disser OpenAI, a OpenAI responde sempre. Sem ferramentas (trava 8).\n- **O teste de uma troca** (o 73, DEC-244): com a troca, o modelo em teste vem da ml.modelo_da_troca, só enquanto ela está testando e só naquele papel; a resposta diz o modelo que respondeu.\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outro erro (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido ou a chave recusados, 400, 401, 403, 404 e 413, vão direto); depois, a OpenAI responde só esta mensagem, sem ligar a reserva, e o Jean é avisado no máximo uma vez por dia (DEC-160). Só vale o JSON da parada normal, do último bloco de texto; o limite de saída é de 8.000 tokens. A recusa do Claude abre a falha no 01.\n- **A segunda tentativa** (DEC-620, beta da Anthropic): na recusa, o próprio Claude tenta com outro modelo dele, no mesmo pedido, só nos modelos com reserva na documentação (a marca de cada um, na ml.ia_config; o Haiku não tem). Para desligar: UPDATE ml.ia_config SET segunda_tentativa = false WHERE id.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois. O pedido que a OpenAI recusa (400, 404, 413, 422), com ou sem a reserva, abre a falha no 01 sem parar a IA.\n- **O teto de verba** (DEC-206, DEC-225, trava 62): antes de chamar, a ml.verba_livre soma o gasto do dia e do mês em reais, das duas empresas, pelo diário de bordo. Se um teto cortou, nada vai à IA: o Jean é avisado uma vez, quem chamou guarda a mensagem, e o 05 a manda de novo quando a verba voltar.\n- **O cache de prompt** (DEC-330): as regras, o manual e o conhecimento (o que é fixo do papel) vêm antes do ponto de cache; as regras desta conversa (regras_da_conversa, opcional) e o contexto, depois, sem cache. O bloco vazio não vai. O texto fixo fica 5 minutos no cache; com o ajuste ml.ia_config.cache_1h, desligado, fica 1 hora (DEC-621).\n- Cada resposta soma o gasto em números e grava a linha do diário de bordo, com o custo em reais (ml.registrar_resposta_ia, DEC-217, uma linha por tentativa paga, DEC-620): a entrada sem cache, a escrita no cache (à parte, a 1,25x da entrada, DEC-330, ou a 2x quando é por 1 hora, DEC-621; na OpenAI também, DEC-509) e a leitura do cache; se a gravação falhar, o passo para. O aviso dos 80% saiu (DEC-161).",
+        "height": 430,
+        "width": 520
+      }
+    },
+    {
+      "id": "c9016e0b-6573-4d78-90f6-d0601037393c",
+      "name": "Receber o pedido",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "regras",
+              "type": "string"
+            },
+            {
+              "name": "manual",
+              "type": "string"
+            },
+            {
+              "name": "conhecimento",
+              "type": "string"
+            },
+            {
+              "name": "regras_da_conversa",
+              "type": "string"
+            },
+            {
+              "name": "contexto",
+              "type": "string"
+            },
+            {
+              "name": "pedido",
+              "type": "string"
+            },
+            {
+              "name": "esquema",
+              "type": "string"
+            },
+            {
+              "name": "imagem",
+              "type": "string"
+            },
+            {
+              "name": "imagem_tipo",
+              "type": "string"
+            },
+            {
+              "name": "imagens",
+              "type": "string"
+            },
+            {
+              "name": "contato_id",
+              "type": "string"
+            },
+            {
+              "name": "papel",
+              "type": "string"
+            },
+            {
+              "name": "troca",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0b9fc5bd-f7fc-42fa-8f7b-bffb22be65c0",
+      "name": "Ler a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A linha do papel que chamou na tabela de modelos (a Maria, ou a Revisora no juiz, DEC-233) e a verba. No teste de uma\n-- troca (o 73, DEC-244), o modelo em teste, só enquanto ela está testando e só naquele papel. A verba com o true: só o 06\n-- avisa o teto, uma vez por corte (DEC-422, trava 128). E os dois ajustes da IA (sql/358): a segunda tentativa do próprio\n-- Claude na recusa, só no modelo com a marca de que tem reserva (DEC-620), e o cache de 1 hora do texto fixo (DEC-621).\nSELECT g.ia_reserva, q.m, ml.verba_livre(true) AS verba,\n  c.segunda_tentativa AND COALESCE((c.precos #>> ARRAY[q.m->>'modelo', 'segunda_tentativa'])::boolean, false) AS segunda_tentativa, c.cache_1h\nFROM ml.estado_geral g, ml.ia_config c,\n  LATERAL (SELECT COALESCE(ml.modelo_da_troca(NULLIF($2::text, '')::bigint, $1), ml.modelo_do_papel($1)) AS m) q WHERE g.id AND c.id;",
+        "options": {
+          "queryReplacement": "={{ [ ['maria', 'revisora', 'mordomo'].includes(String($('Receber o pedido').first().json.papel || '')) ? String($('Receber o pedido').first().json.papel) : 'maria', /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.troca || '')) ? String($('Receber o pedido').first().json.troca) : '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "07a782ce-defb-4cb0-824e-3115dae030f4",
+      "name": "Montar os pedidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Os dois pedidos, iguais (DEC-069): as regras, o manual, o conhecimento oficial da marca (DEC-258, só nas conversas\n// com o <marca>.conhecimento ligado), as regras desta conversa e o contexto como instrução, e o pedido (com a conversa\n// marcada como texto de terceiro, trava 23) como mensagem. Sem ferramentas (trava 8). A resposta vem no JSON do esquema.\n// O cache de prompt (DEC-330): o que é fixo do papel (as regras, o manual e o conhecimento) vem antes do ponto de cache;\n// o que muda a cada conversa (as regras_da_conversa, o contexto, o pedido) vem depois. O bloco vazio não vai.\nconst p = $('Receber o pedido').first().json;\nconst esquema = JSON.parse(p.esquema);\n// As imagens: até 3, em imagens (um JSON, DEC-168), ou a imagem sozinha, como antes.\nlet lista = [];\ntry { lista = JSON.parse(p.imagens || '[]'); } catch (e) { lista = []; }\nlet imgs = (Array.isArray(lista) ? lista : [])\n  .filter(f => f && typeof f.imagem === 'string' && f.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(String(f.tipo)))\n  .slice(0, 3).map(f => ({ dados: f.imagem, tipo: f.tipo }));\nif (!imgs.length && p.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(p.imagem_tipo)) imgs = [{ dados: p.imagem, tipo: p.imagem_tipo }];\n// O modelo vem da tabela de modelos (DEC-205, sql/062), nunca do arquivo: a linha do papel (o mordomo tem a dele, DEC-468; outro nome vale como a Maria). Sem a linha, para aqui.\n// O conhecimento oficial da marca (DEC-258): vem depois do manual, também no cache (é o mesmo a cada conversa da marca).\nconst conhecimento = String(p.conhecimento || '');\n// As regras desta conversa (DEC-330): as linhas das regras que mudam de uma conversa para outra (a abertura, o retorno,\n// os horários, a biblioteca), depois do ponto de cache e antes do contexto, com o mesmo texto e na mesma ordem.\nconst daConversa = String(p.regras_da_conversa || '');\nconst contexto = String(p.contexto || '');\nconst linha = $input.first().json;\nconst m = linha.m;\nif (!m || !m.modelo) throw new Error('modelo_sem_linha');\nconst naOpenAI = m.empresa === 'openai';\n// O teto de saída (DEC-468): o mordomo da demonstração do site da AVX (o 98) responde só uma fala curta e as ações da\n// lista fechada. Nos outros papéis, 8.000: no Sonnet 5.6 o raciocínio não desliga e gasta o mesmo limite, e com 4.000 a\n// resposta podia vir cortada (DEC-620). Só se paga o que sair.\nconst saidaMax = p.papel === 'mordomo' ? 600 : 8000;\n// Na OpenAI, o raciocínio gasta o mesmo limite da resposta: com 600, ela podia voltar vazia. São 8.000 tokens: o nó espera 120\n// segundos, e o limite inteiro cabe a partir de 67 tokens por segundo (25.000 pediriam 208, e o tempo esgotado duas vezes\n// para a IA para todos). O esforço baixo só vai ao Luna, onde a documentação o confirma (DEC-600).\nconst saidaMaxOpenAI = 8000;\nconst modeloOpenAI = naOpenAI ? m.modelo : m.reserva;\n// O cache do texto fixo (DEC-621): 5 minutos, ou 1 hora com o ajuste ml.ia_config.cache_1h, que nasce desligado. Os dois pontos\n// levam o mesmo tempo, porque o de 1 hora não pode vir depois de um de 5 minutos.\nconst cacheDeUmaHora = linha.cache_1h === true;\nconst ponto = { type: 'ephemeral', ...(cacheDeUmaHora ? { ttl: '1h' } : {}) };\n// A segunda tentativa do próprio Claude na recusa (beta da Anthropic, DEC-620), com o ajuste ml.ia_config.segunda_tentativa: com\n// \"default\", ela escolhe o modelo pelo tipo da recusa, no mesmo pedido. Só vai aos modelos que têm\n// reserva na documentação: a marca é do modelo, na ml.ia_config (sql/358), e já vem conferida do \"Ler a reserva\". O campo e o\n// cabeçalho do beta vão sempre juntos: desligado o ajuste, o pedido não leva nada do beta.\nconst segunda = linha.segunda_tentativa === true && !naOpenAI;\nconst cabecalhos = { 'anthropic-version': '2026-10-21', ...(segunda ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) };\n// O esforço da linha vale só para o Claude; a OpenAI não recebe o da linha (DEC-231).\nconst claude = {\n  model: naOpenAI ? null : m.modelo, max_tokens: saidaMax,\n  system: [{ type: 'text', text: p.regras }, { type: 'text', text: p.manual, cache_control: ponto },\n    ...(conhecimento ? [{ type: 'text', text: conhecimento, cache_control: ponto }] : []),\n    ...(daConversa ? [{ type: 'text', text: daConversa }] : []), ...(contexto ? [{ type: 'text', text: contexto }] : [])],\n  messages: [{ role: 'user', content: [ ...imgs.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.tipo, data: img.dados } })), { type: 'text', text: p.pedido } ] }],\n  output_config: { effort: m.esforco || 'low', format: { type: 'json_schema', schema: esquema } },\n  ...(segunda ? { fallbacks: 'default' } : {}),\n};\nconst openai = {\n  model: modeloOpenAI, max_completion_tokens: saidaMaxOpenAI, ...(/-luna$/.test(String(modeloOpenAI)) ? { reasoning_effort: 'low' } : {}),\n  messages: [{ role: 'system', content: p.regras + '\\n\\n' + p.manual + (conhecimento ? '\\n\\n' + conhecimento : '') + (daConversa ? '\\n\\n' + daConversa : '') + (contexto ? '\\n\\n' + contexto : '') },\n    { role: 'user', content: [{ type: 'text', text: p.pedido }, ...imgs.map(img => ({ type: 'image_url', image_url: { url: 'data:' + img.tipo + ';base64,' + img.dados } }))] }],\n  response_format: { type: 'json_schema', json_schema: { name: 'resposta', strict: true, schema: esquema } },\n};\n// A OpenAI responde quando a reserva está ligada (os créditos da Anthropic acabaram, DEC-069) ou quando o papel é dela.\nreturn [{ json: { reserva: naOpenAI || linha.ia_reserva === true, cabecalhos, cache_1h: cacheDeUmaHora, claude, openai } }];\n"
+      }
+    },
+    {
+      "id": "209739d6-24ee-456a-a9d4-88904d6e2525",
+      "name": "Na reserva?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1cde85ea-a343-41eb-9872-d718b17aded2",
+              "leftValue": "={{ $json.reserva === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f30925af-aa5a-4732-8478-0b7dbeb6a7b2",
+      "name": "Perguntar ao Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        460
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.claude) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($('Montar os pedidos').first().json.cabecalhos) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
+          "name": "API do Claude (Maria Luísa)"
+        }
+      }
+    },
+    {
+      "id": "2ac0ccdb-1a7c-4b65-8ae1-d1eac2e1683a",
+      "name": "Ver a resposta do Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        460
+      ],
+      "parameters": {
+        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069), ou outro erro (limite,\n// sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, a OpenAI responde\n// só esta mensagem, sem ligar a reserva (DEC-160). A recusa do Claude não é erro: abre a falha no 01, e só depois da segunda\n// tentativa do próprio Claude, quando ela está ligada (DEC-620).\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nconst montado = $('Montar os pedidos').first().json;\n// O gasto que não virou resposta (a tentativa recusada, a resposta cortada ou fora do formato) também é cobrado: vai junto\n// até o \"Somar o gasto\", com o do pedido anterior desta mesma mensagem (DEC-620).\nconst antes = $runIndex > 0 && $('Esperar (Claude)').isExecuted ? ($('Esperar (Claude)').first().json.outras || []) : [];\n// A entrada sem cache, a escrita no cache e a leitura do cache, cada uma à parte (DEC-330). Da escrita, a parte de 1 hora custa\n// 2x a entrada, e a de 5 minutos, 1,25x (DEC-621); onde a API não separa, vale o tempo que o pedido levou.\nconst contar = (u, modelo) => {\n  const escrita = u.cache_creation_input_tokens || 0, partes = u.cache_creation;\n  const umaHora = partes && partes.ephemeral_1h_input_tokens != null ? partes.ephemeral_1h_input_tokens : (montado.cache_1h === true ? escrita : 0);\n  return { modelo, entrada: String(u.input_tokens || 0), escrita: String(escrita), escrita_1h: String(Math.min(umaHora, escrita)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) };\n};\nif (st === 200) {\n  // Com a segunda tentativa, o usage de fora é só o do modelo que respondeu; o de cada um fica em usage.iterations. Todas contam:\n  // na dúvida sobre a recusada, a mais, nunca a menos.\n  const u = body.usage || {};\n  const tentativas = Array.isArray(u.iterations) ? u.iterations : [];\n  const trocou = tentativas.some(x => x && x.type === 'fallback_message');\n  const contas = trocou ? tentativas.map(x => contar(x, x.model || body.model)) : [contar(u, montado.claude.model)];\n  const final = contas.pop();\n  const outras = [...antes, ...contas.map(c => ({ ...c, resultado: 'recusada' }))];\n  if (body.stop_reason === 'refusal') throw new Error('claude_recusou');\n  // O JSON só vale quando a parada é a normal (end_turn): o corte (max_tokens), a resposta fora do formato\n  // (schema_enforcement_failed) e qualquer outra parada tentam de novo. O texto é o do último bloco: um bloco anterior pode\n  // trazer um JSON pela metade.\n  let j = null;\n  if (body.stop_reason === 'end_turn') { const b = (body.content || []).filter(x => x && x.type === 'text').pop(); try { j = JSON.parse(b.text); } catch (e) { j = null; } }\n  if (!j || typeof j !== 'object' || Array.isArray(j)) return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia', outras: [...outras, { ...final, resultado: 'descartada' }] } }];\n  return [{ json: { resultado: 'ok', r: j, ...final, outras } }];\n}\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca', outras: antes } }];\n// O erro de rede (o tempo acabou, a conexão caiu) chega sem status (o nó segue com o erro, st = 0). O pedido ou a chave\n// recusados (400, 401, 403, 404, 413) não mudam em 30 segundos: vão direto à OpenAI.\nif ([400, 401, 403, 404, 413].includes(st)) return [{ json: { resultado: 'outra_ia', outras: antes } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia', outras: antes } }];\n"
+      }
+    },
+    {
+      "id": "f82b47ea-47f8-4fb3-a166-a22fc9323e79",
+      "name": "O Claude respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d55c2ae1-40ce-41ba-8645-8cf918ab563e",
+              "leftValue": "={{ $json.resultado === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a0910819-59e1-4260-a579-c502bde91d32",
+      "name": "Os créditos acabaram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8da05dda-2a01-4869-a17f-4072628ee515",
+              "leftValue": "={{ $json.resultado === 'cobranca' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d0df29d6-19fd-40b3-bda4-2f86da06d686",
+      "name": "Esperar (Claude)",
+      "webhookId": "d36a4853-66aa-4b9d-b0ff-f03aae9589b6",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        760
+      ],
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "16b0a5a6-ab16-41d3-932c-7317ee4c2d6c",
+      "name": "Ligar a reserva",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_reserva(true) AS mudou;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "3fdf6e43-c583-4972-943f-055cf63e0a80",
+      "name": "A reserva mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc1cfc8d-b403-4649-9301-8ae6125082b6",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1924d393-7788-40e3-8b3d-52b1d8311c65",
+      "name": "Avisar: a OpenAI assumiu",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2200,
+        460
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_reserva' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "1b91e52e-327b-4162-8374-c5030a32a769",
+      "name": "Perguntar à OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.openai) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "bYjOseVJUz0QM7em",
+          "name": "OpenAI (áudio e reserva)"
+        }
+      }
+    },
+    {
+      "id": "9be526bb-9fe1-4905-a1aa-122e843ae4f3",
+      "name": "Ver a resposta da OpenAI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  // Cortada no limite, com ou sem texto: a falha diz o motivo certo (DEC-600), e a mensagem fica para depois.\n  if (ch.finish_reason === 'length') throw new Error('openai_resposta_cortada');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const d = u.prompt_tokens_details || {};\n  // A leitura e a escrita no cache fazem parte do prompt_tokens; cada uma tem o seu preço e vai à parte (DEC-509).\n  const cache = d.cached_tokens || 0, escrita = d.cache_write_tokens || 0;\n  // O que o Claude gastou nesta mensagem sem virar resposta entra na mesma conta (DEC-620).\n  const outras = $('Ver a resposta do Claude').isExecuted ? ($('Ver a resposta do Claude').first().json.outras || []) : [];\n  return [{ json: { resultado: 'ok', outras, modelo: $('Montar os pedidos').first().json.openai.model, r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache - escrita, 0)), escrita: String(escrita), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\n// O pedido recusado (400, 404, 413, 422) é desta mensagem, não da OpenAI: abre a falha no 01 e a mensagem fica para\n// depois, sem parar a IA (uma mensagem ruim não para todas, DEC-160).\nif ([400, 404, 413, 422].includes(st)) throw new Error('openai_pedido_recusado_' + st);\nreturn [{ json: { resultado: 'parou' } }];\n"
+      }
+    },
+    {
+      "id": "68cc6f7a-7853-4dec-8862-7bc5b14f35db",
+      "name": "A OpenAI respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d06de9b9-412c-4440-bc5f-cdf35105ac57",
+              "leftValue": "={{ $json.resultado === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0aaddf5f-08b8-4e1a-bf2e-63d2295ee1bb",
+      "name": "Tentar de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cfc99ffe-1add-40b6-a95e-ced804cb26e0",
+              "leftValue": "={{ $json.resultado === 'de_novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "01db4665-af09-4e95-9947-b3bed889937c",
+      "name": "Esperar (OpenAI)",
+      "webhookId": "f7b0d1be-d9a2-4662-93ce-e8743328c042",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -60
+      ],
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "b5e1ff2e-472d-4a1d-9c12-c044be17031d",
+      "name": "Parar a IA",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        100
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_ia_parada(true) AS mudou;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "e59cfd04-6166-45e2-80f7-f2d5763de27c",
+      "name": "A parada mudou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b39254ef-d8f6-4be6-9a79-bbdf6c53c0db",
+              "leftValue": "={{ $json.mudou === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c437af90-3e87-4653-8a41-d08e7965debb",
+      "name": "Avisar: a IA parou",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2200,
+        40
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_parada' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "51d2428f-0f10-44c7-aa86-e7e9644bfb03",
+      "name": "Devolver: a IA parou",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// As duas IAs fora: quem chamou guarda a mensagem para depois (DEC-069).\nreturn [{ json: { ok: false, motivo: 'ia_parada' } }];\n"
+      }
+    },
+    {
+      "id": "2cb8b6b9-8623-4950-896f-2e735335f6d5",
+      "name": "Somar o gasto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O gasto e as linhas do diário (DEC-217, DEC-225), no papel que chamou, com a missão e o apelido do contato quando quem chamou os passou.\n-- Uma linha por tentativa paga desta mensagem, cada uma pelo preço do modelo que rodou: a que respondeu e, antes dela, a recusada\n-- e a descartada (DEC-620). O teste de uma troca (o 73) entra como \"teste_de_troca\".\n-- A escrita no cache vem à parte: a 1,25x da entrada, e a de 1 hora a 2x (DEC-330, DEC-621, sql/358).\nSELECT ml.registrar_resposta_ia($1, NULLIF($2::text, '')::jsonb, CASE WHEN $3 = 'troca' THEN 'teste_de_troca' ELSE 'ok' END, NULLIF($4::text, '')::bigint) AS uso, NULLIF($5::text, '')::jsonb AS r, $6::text AS modelo;",
+        "options": {
+          "queryReplacement": "={{ [ ['maria', 'revisora', 'mordomo'].includes(String($('Receber o pedido').first().json.papel || '')) ? String($('Receber o pedido').first().json.papel) : 'maria', JSON.stringify([ ...($json.outras || []), { modelo: $json.modelo, entrada: $json.entrada, saida: $json.saida, cache: $json.cache, escrita: $json.escrita, escrita_1h: $json.escrita_1h || '0' } ]), /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.troca || '')) ? 'troca' : 'normal', /^[0-9]{1,18}$/.test(String($('Receber o pedido').first().json.contato_id || '')) ? String($('Receber o pedido').first().json.contato_id) : '', JSON.stringify($json.r), $json.modelo ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "3790a732-231f-4e0f-8322-6edd97e6987f",
+      "name": "Avisar: o Claude falhou",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2420,
+        820
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'ia_claude_falhou' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "aa93ee64-6d16-4012-980b-4dada79aa3ce",
+      "name": "Devolver a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// A resposta da IA, já no JSON do esquema, para quem chamou, com o modelo que respondeu (o teste de uma troca, o 73,\n// confere que foi o modelo em teste, e não a reserva, DEC-244).\nconst s = $('Somar o gasto').first().json;\n// E o custo da chamada em reais (ml.registrar_ia), para quem soma uma parte do gasto (o 98, DEC-459).\nreturn [{ json: { ok: true, r: s.r, modelo: s.modelo, custo_reais: Number((s.uso || {}).custo_reais) || 0 } }];"
+      }
+    },
+    {
+      "id": "b3872d84-832b-4b89-9ec0-475de2b13f21",
+      "name": "Tentar o Claude de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        700
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ab29ec75-12ad-4931-8346-3361c3ef8ccb",
+              "leftValue": "={{ $json.resultado === 'de_novo' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8bfac1c3-9d4e-4f93-80ca-eb72ee7e676e",
+      "name": "Avisar hoje?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1980,
+        880
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O aviso de que a OpenAI respondeu no lugar do Claude, no máximo uma vez por dia (DEC-160).\nSELECT ml.avisar_claude_falhou() AS avisar;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "74f90901-8e05-4156-9a21-c3a7b812ee0d",
+      "name": "Avisar o Jean hoje?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f73c5254-62c4-4e1c-bece-58145efa26da",
+              "leftValue": "={{ $json.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f0c350fe-f134-4ea6-a284-f8ba645d89fd",
+      "name": "Dentro da verba?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dce7eb60-02d5-4b0c-9959-c8ecaac4d892",
+              "leftValue": "={{ $json.verba && $json.verba.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ff665473-123f-419b-8a39-496878d1962c",
+      "name": "Avisar o teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "afb99c0f-672d-4a71-a12a-e5a02cc4be6d",
+              "leftValue": "={{ $json.verba && $json.verba.avisar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6f4b151-d1cd-4690-8454-865686b93c34",
+      "name": "Avisar: o teto de verba",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        480
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $('Ler a reserva').first().json.verba.motivo }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "d5aa322e-880a-4a3e-8411-220907bfc442",
+      "name": "Devolver: o teto de verba",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// O teto de verba do dia ou do mês cortou (DEC-206, DEC-225, trava 62): nada vai à IA, e quem chamou guarda a mensagem\n// para depois; o 05 a manda de novo quando a verba voltar (ml.verba_livre_agora).\nreturn [{ json: { ok: false, motivo: 'teto_de_verba' } }];"
+      }
+    },
+    {
+      "id": "98fa1dc4-5589-561f-92b0-b6d3e0d14897",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        2660,
+        320
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(6::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler a reserva\",\"Montar os pedidos\",\"Na reserva?\",\"Perguntar ao Claude\",\"Ver a resposta do Claude\",\"O Claude respondeu?\",\"Os créditos acabaram?\",\"Esperar (Claude)\",\"Ligar a reserva\",\"A reserva mudou?\",\"Avisar: a OpenAI assumiu\",\"Perguntar à OpenAI\",\"Ver a resposta da OpenAI\",\"A OpenAI respondeu?\",\"Tentar de novo?\",\"Esperar (OpenAI)\",\"Parar a IA\",\"A parada mudou?\",\"Avisar: a IA parou\",\"Devolver: a IA parou\",\"Somar o gasto\",\"Avisar: o Claude falhou\",\"Devolver a resposta\",\"Tentar o Claude de novo?\",\"Avisar hoje?\",\"Avisar o Jean hoje?\",\"Dentro da verba?\",\"Avisar o teto?\",\"Avisar: o teto de verba\",\"Devolver: o teto de verba\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "3ff9b955-7ef2-5f85-b154-5f16d3512ffd",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        320
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a resposta\", \"Devolver: a IA parou\", \"Devolver: o teto de verba\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Receber o pedido": {
+      "main": [
+        [
+          {
+            "node": "Ler a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a reserva": {
+      "main": [
+        [
+          {
+            "node": "Dentro da verba?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar os pedidos": {
+      "main": [
+        [
+          {
+            "node": "Na reserva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao Claude": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta do Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta do Claude": {
+      "main": [
+        [
+          {
+            "node": "O Claude respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ligar a reserva": {
+      "main": [
+        [
+          {
+            "node": "A reserva mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: a OpenAI assumiu": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta da OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta da OpenAI": {
+      "main": [
+        [
+          {
+            "node": "A OpenAI respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parar a IA": {
+      "main": [
+        [
+          {
+            "node": "A parada mudou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: a IA parou": {
+      "main": [
+        [
+          {
+            "node": "Devolver: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Somar o gasto": {
+      "main": [
+        [
+          {
+            "node": "Devolver a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Na reserva?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar ao Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O Claude respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Somar o gasto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Os créditos acabaram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Os créditos acabaram?": {
+      "main": [
+        [
+          {
+            "node": "Ligar a reserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar o Claude de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A reserva mudou?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: a OpenAI assumiu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A OpenAI respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Somar o gasto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar de novo?": {
+      "main": [
+        [
+          {
+            "node": "Esperar (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar a IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A parada mudou?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver: a IA parou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar o Claude de novo?": {
+      "main": [
+        [
+          {
+            "node": "Esperar (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar hoje?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean hoje?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean hoje?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: o Claude falhou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: o Claude falhou": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro da verba?": {
+      "main": [
+        [
+          {
+            "node": "Montar os pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar o teto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o teto?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Devolver: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: o teto de verba": {
+      "main": [
+        [
+          {
+            "node": "Devolver: o teto de verba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver a resposta": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: a IA parou": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver: o teto de verba": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

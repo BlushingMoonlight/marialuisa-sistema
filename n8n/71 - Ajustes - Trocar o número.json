@@ -1,0 +1,253 @@
+{
+  "id": "7FgjZsl0ZWmyZAFp",
+  "name": "71 - Ajustes - Trocar o número",
+  "active": true,
+  "nodes": [
+    {
+      "id": "a7011a18-be28-51fd-87f8-b71669ca6149",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 400,
+        "content": "## Trocar o número (comando 71)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar o número\" da lista fechada, ADR 0014; seção 7.9 do plano dos negócios; DEC-261, DEC-307):\n\n- `{\"acao\": \"ver\"}`: se o número está no ar e a última troca;\n- `{\"acao\": \"trocar\"}`: a `ml.pedir_troca_de_numero` confere o `geral.trocar_numero` e abre a troca, com 30 minutos. O Jean emite o número novo (um clique na BR DID), desconecta o número antigo e escaneia o QR do novo na instância de sempre. O 04 confere a cada 5 minutos: viu desconectar e conectar de novo, o número está no ar, ela segue com o mesmo histórico e as conversas em andamento recebem o aviso do número novo; senão, nada muda e o Jean recebe o e-mail.\n\nSem instância reserva e sem número no pedido: nenhum número de telefone passa por aqui nem vai ao banco. Nunca manda mensagem."
+      }
+    },
+    {
+      "id": "acda01cb-57b8-5bea-b565-7eedd2e76302",
+      "name": "Receber o comando",
+      "webhookId": "ce1e8595-d9a9-5671-aa9e-5a3b6621c741",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-fora-do-git",
+        "options": {}
+      }
+    },
+    {
+      "id": "56f8d276-f0d7-5b6f-b826-819a46dd3c37",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: só a ação (\"ver\" ou \"trocar\"). O número novo nunca passa por aqui: o Jean conecta na instância de\n// sempre (DEC-307). A regra fica no banco.\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst acao = typeof b.acao === 'string' ? b.acao.trim().slice(0, 10) : '';\nreturn [{ json: { acao } }];\n"
+      }
+    },
+    {
+      "id": "15891639-2c00-5e8d-b307-d2b39767bbd5",
+      "name": "É para trocar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -20,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2801b38-da2d-529c-b88a-9e7fae5abcbd",
+              "leftValue": "={{ $json.acao === 'trocar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ab35abeb-b2c4-52db-a3dc-5e5cd409bfda",
+      "name": "Ver o número",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "position": [
+        200,
+        420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.situacao_do_numero() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0a0d962a-cc42-5cd2-83d9-0f7c2355955c",
+      "name": "Pedir a troca",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        420,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.pedir_troca_de_numero() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "3684b8d6-5030-5f31-8bab-95dafa5050a0",
+      "name": "Montar a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "alwaysOutputData": true,
+      "position": [
+        640,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// O que volta ao Projeto: o resultado do banco e, na troca aberta, o passo a passo do Jean (DEC-307). O número antigo\n// ainda no ar: desconectar e escanear o QR do novo; já fora do ar: escanear direto. Ela confere pelo número conectado\n// (o 04, de 5 em 5 minutos), em até 30 minutos.\nconst r = $input.first().json.r || {};\nif (r.ok !== true) return [{ json: r }];\nconst passos = r.antigo_conectado === true\n  ? 'Desconecte o número antigo na instância de sempre e escaneie o QR do número novo na mesma instância. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.'\n  : 'O número antigo já está fora. Escaneie o QR do número novo na instância de sempre. Eu confiro que o número conectado mudou, em até 30 minutos, e sigo com o mesmo histórico.';\nreturn [{ json: { ...r, espera_min: 30, passos } }];\n"
+      }
+    },
+    {
+      "id": "9c76e57b-80a7-5ba3-8d66-a518a16e3e6b",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        880,
+        290
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(71::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"É para trocar?\",\"Ver o número\",\"Pedir a troca\",\"Montar a resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "É para trocar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É para trocar?": {
+      "main": [
+        [
+          {
+            "node": "Pedir a troca",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ver o número",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir a troca": {
+      "main": [
+        [
+          {
+            "node": "Montar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a resposta": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver o número": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}

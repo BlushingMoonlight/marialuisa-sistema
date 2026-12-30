@@ -1,0 +1,270 @@
+{
+  "id": "FGnR5eaTK3Moxyxn",
+  "name": "23 - Conversas - Lembrar",
+  "active": true,
+  "nodes": [
+    {
+      "id": "a09a3f07-4899-4ff3-865b-f71d570c356c",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ],
+      "parameters": {
+        "content": "## Lembrar (23)\n\nTodo dia às 10h07. ml.contatos_para_lembrar: quem recebeu uma só mensagem há mais de 2 dias e não respondeu, numa missão em andamento e dentro do prazo de decisão. Para cada um, o 21 (modo lembrar) decide se vale um lembrete; se valer, ele vai para a fila e sai pelas travas de sempre (DEC-029, DEC-031). Um lembrete no máximo por contato. Na prospecção, só quando o Jean liga o retorno a frio na missão: um só, de 3 a 5 dias úteis depois da abertura, a quem nunca respondeu (DEC-183).\n\n**Ligado desde a DEC-084:** a IA anda pela OpenAI (a reserva) até a chave do Claude entrar.\n\n**No fim, o \"Anotar que rodou bem\"** (ml.marcar_sucesso, DEC-405, trava 125): é o sinal de que a rodada terminou sem erro; só 3 seguidos, sem falha no meio, fecham uma falha aberta deste workflow, com o \"voltou a funcionar\". Sem ninguém a lembrar, o \"Quem lembrar\" segue com um item vazio (o \"sempre seguir\"), e o \"Tem quem lembrar?\" vai direto ao sinal.",
+        "height": 260,
+        "width": 520
+      }
+    },
+    {
+      "id": "f7054613-69de-4c2a-b78c-6ae753725259",
+      "name": "Todo dia às 10h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 10,
+              "triggerAtMinute": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "45ee2255-f42d-427b-a16e-73c6908192f5",
+      "name": "Quem lembrar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT contato_id FROM ml.contatos_para_lembrar();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2abb02bd-702a-465c-bf84-51a021a1cff8",
+      "name": "Perguntar à IA (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'lembrar' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ String($json.contato_id) }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "6552d1cf-f206-43bc-9061-e5e0bafc760e",
+      "name": "Tem quem lembrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        330,
+        460
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97cf5a7e-9954-4590-b54f-da4e48a5cc88",
+              "leftValue": "={{ !!$json.contato_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09f0e4fe-7fff-48f4-8088-2f384beff182",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        460
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(23::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Todo dia às 10h\",\"Quem lembrar\",\"Perguntar à IA (21)\",\"Tem quem lembrar?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 10h": {
+      "main": [
+        [
+          {
+            "node": "Quem lembrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem lembrar": {
+      "main": [
+        [
+          {
+            "node": "Tem quem lembrar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem quem lembrar?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar à IA (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à IA (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": false
+  }
+}

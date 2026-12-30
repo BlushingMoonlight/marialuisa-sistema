@@ -1,0 +1,103 @@
+name: Conferir se o n8n está no ar
+
+# De meia em meia hora, das 7h às 21h de Brasília, todos os dias (DEC-275, decisão do orquestrador; de 05/12, pela
+# DEC-269, foi de hora em hora, no horário dela): confere se o n8n dela e o banco dele estão prontos e se o 20, o 21 e
+# o 22 estão ligados (scripts/conferir_no_ar.mjs). Se não, fica vermelha e manda o e-mail de emergência (o job "avisar",
+# scripts/avisar_no_ar.mjs, DEC-626), um por queda; sem o segredo RESEND_API_KEY, só o GitHub manda o e-mail dele. Só lê;
+# nunca liga, desliga nem muda nada. O GitHub atrasa e pula rodadas do agendamento (de 19 a 22/12/2026, rodaram de 2 a
+# 4 por dia, e não as 28 pedidas): é um aviso, não um relógio. Durante uma publicação (o 20, o 21 ou o 22 sendo
+# trocados), pode ficar vermelha por um instante; se a rodada seguinte ficar verde, foi isso.
+# Por que essa frequência (DEC-275, ADR 0016, item 6, uma exceção ao "no máximo de hora em hora" decidida pelo
+# orquestrador): com as marcas ligando a Maria aos sites (o lead novo, DEC-272, e as entradas dos negócios), uma queda
+# do n8n perde atendimento; sem atraso, ela é vista em até meia hora, das 7h às 21h, também no fim de semana; com as
+# rodadas puladas, pode levar horas. Cada rodada leva uns 10 segundos, e o GitHub cobra 1 minuto: são uns 840 minutos por mês (com a DEC-269, uns 310). À noite, das 20h40 às
+# 7h10, uma queda só é vista na primeira rodada da manhã; quem escrever com o n8n fora pode não ter a mensagem
+# recebida, e o 22 avisa o Jean da queda, com o começo e o fim, só quando volta (DEC-172).
+# A conexão com o n8n (DEC-556): cada job testa por uns 50 segundos e, sem conexão, passa a outro, em outra máquina, até 4.
+on:
+  schedule:
+    # Aos 10 e aos 40 minutos, das 7h10 às 20h40 de Brasília (10h a 23h UTC), todos os dias.
+    - cron: '10,40 10-23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Só para o "avisar" ler as últimas rodadas desta Action (DEC-626).
+  actions: read
+
+concurrency:
+  group: no-ar
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: &saidas
+      conectou: ${{ steps.conexao.outputs.conectou }}
+    env: &ambiente
+      N8N_URL: ${{ secrets.N8N_URL }}
+      N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      # A conexão que falha tenta de novo por até 2 minutos antes de ficar vermelha (scripts/n8n_api.mjs, DEC-536).
+      N8N_CONEXAO_S: '30'
+      N8N_ESPERA_MAX_S: '120'
+    steps: &passos
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # Sem conexão, nenhum dos passos abaixo roda, e o próximo job tenta em outra máquina (DEC-556).
+      - name: Testar a conexão com o n8n
+        id: conexao
+        run: node scripts/testar_conexao.mjs
+      - name: Conferir
+        if: ${{ steps.conexao.outputs.conectou == 'sim' }}
+        run: node scripts/conferir_no_ar.mjs
+
+  # A mesma coisa em outra máquina, só se a de antes não conectou (e, por isso, não fez nada). Os jobs são da mesma rodada:
+  # a fila (concurrency) é uma só, nunca há dois trabalhando, e o que conectou é o último, dê certo ou não.
+  conferir_2:
+    needs: conferir
+    if: ${{ needs.conferir.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  conferir_3:
+    needs: conferir_2
+    if: ${{ needs.conferir_2.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+  conferir_4:
+    needs: conferir_3
+    if: ${{ needs.conferir_3.outputs.conectou == 'nao' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: *saidas
+    env: *ambiente
+    steps: *passos
+
+  # O e-mail de emergência (DEC-626): quando a conferência terminou vermelha. A máquina que só não conectou
+  # termina verde e passa a vez, então um "success" não quer dizer que o n8n está no ar: vale a que ficou vermelha. Vazio o segredo, o passo não faz nada.
+  avisar:
+    needs: [conferir, conferir_2, conferir_3, conferir_4]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+          && contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Mandar o e-mail de emergência
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/avisar_no_ar.mjs

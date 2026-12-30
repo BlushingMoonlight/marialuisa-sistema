@@ -1,0 +1,328 @@
+name: Conferir n8n e SQL
+
+# Em todo PR que mexe em n8n/, sql/ ou nos scripts de publicação: o padrão dos workflows e dos arquivos SQL e as regras
+# de perigo (scripts/conferir_n8n.mjs, scripts/regras_n8n.mjs). A "Publicar no banco e no n8n" roda o mesmo antes de
+# publicar, e a "Cópia diária do n8n", depois de copiar. Só com n8n/, sql/ ou os arquivos que ela mesma confere (os
+# scripts, os testes e as Actions da publicação): mudar a regra de perigo também passa por ela (ADR 0016).
+on:
+  pull_request:
+    # ADR 0016, item 13: "ready_for_review" roda quando o rascunho fica pronto; "edited", só com a base nova (o if do job).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    paths:
+      - 'n8n/**'
+      - '.github/workflows/**'
+      - 'sql/**'
+      - 'scripts/conferir_n8n.mjs'
+      - 'scripts/sinal_caminho.mjs'
+      - 'scripts/regras_n8n.mjs'
+      - 'scripts/credenciais.json'
+      - 'testes/n8n/**'
+      - 'scripts/hosts_permitidos.json'
+      - 'scripts/vigiar_n8n.mjs'
+      - 'scripts/publicar_manuais.mjs'
+      - 'manuais/**'
+      - 'testes/papeis/**'
+      - 'testes/ensaio/corte.mjs'
+      - 'testes/ensaio/retornos.mjs'
+      - 'testes/ensaio/retornos_casos.mjs'
+      - 'docs/vendas/**'
+      - 'scripts/conferir_no_ar.mjs'
+      - 'scripts/avisar_no_ar.mjs'
+      - 'scripts/publicar_n8n.mjs'
+      - 'scripts/despublicar_n8n.mjs'
+      - 'scripts/aplicar_sql.mjs'
+      - 'scripts/n8n_api.mjs'
+      - 'scripts/testar_conexao.mjs'
+      - 'scripts/n8n_00.mjs'
+      - 'scripts/backup_n8n.mjs'
+      - 'scripts/conferir_publicacao.mjs'
+      - 'scripts/antes_da_publicacao.mjs'
+      - 'scripts/saida_negocio.mjs'
+      - 'scripts/saida_destinos.json'
+      - 'scripts/lead_negocio.mjs'
+      - 'scripts/verificar.mjs'
+      - 'scripts/travados.json'
+      - 'scripts/versoes_das_funcoes.mjs'
+      - 'scripts/copia_compose.mjs'
+      - 'instalacao/**'
+      - 'testes/copia/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # ADR 0016: um push novo no mesmo PR cancela a rodada velha, que já não vale.
+  # A edição só do título ou da descrição fica num grupo só dela (o número da rodada): não cancela o teste que está
+  # rodando nem outra edição (ADR 0016, item 13; DEC-431).
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-edicao-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    # A edição só do título ou da descrição pula este job com outro nome: o "pulado" dela não fica por cima do resultado
+    # do teste no mesmo commit (no PR, vale a última conferência de cada nome; DEC-431).
+    name: ${{ github.event.action == 'edited' && !github.event.changes.base && 'conferir (edição do PR)' || 'conferir' }}
+    # ADR 0016, item 13: numa pilha de PRs, só o topo roda o pesado. Só o PR com base na main e fora de rascunho (o
+    # meio da pilha abre como rascunho); o "edited" só conta quando a base muda (o Merge de baixo muda a base de cima
+    # para a main). O "Run workflow" roda sempre.
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false
+          && (github.event.action != 'edited' || github.event.changes.base != null))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node scripts/conferir_n8n.mjs
+      # A função recriada num sql/ novo sai da última versão (DEC-585). A diferença de cada uma contra a de antes fica no resumo desta rodada.
+      - name: Nenhuma correção perdida ao recriar uma função do banco (DEC-585)
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/versoes_das_funcoes.mjs --base "$BASE_SHA"
+      - name: Testar a conferência das versões das funções (DEC-585)
+        run: node testes/n8n/versoes_das_funcoes.mjs
+      - name: Cada credencial da RXSync só no caminho e nos workflows dela (DEC-445)
+        run: node testes/n8n/credenciais.mjs
+      - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
+        run: node testes/n8n/copia.mjs
+      - name: Testar a cópia do banco, o trecho do Compose e o aviso (DEC-624, DEC-625)
+        run: node testes/n8n/copia_do_banco.mjs
+      - name: Testar a comparação com o n8n
+        run: node testes/n8n/comparacao.mjs
+      - name: Testar a publicação que tenta de novo quando a conexão não abre (DEC-380)
+        run: node testes/n8n/publicar_tenta_de_novo.mjs
+      - name: Testar a reunião pelos horários livres do Jean (DEC-384)
+        run: node testes/n8n/reuniao_oferece.mjs
+      - name: Testar a consulta livre (DEC-404, travas 120 a 124)
+        run: node testes/n8n/consulta_livre.mjs
+      - name: Testar as ordens diretas no 17 (DEC-406, DEC-407; travas 116, 117 e 119)
+        run: node testes/n8n/ordens_diretas.mjs
+      - name: Testar o aviso da Proteger ao Jean (DEC-416, trava 116)
+        run: node testes/n8n/aviso_da_protecao.mjs
+      - name: Testar a "Ler estado" do Projeto, o resumo e o completo (DEC-487, DEC-489)
+        run: node testes/n8n/ler_estado.mjs
+      - name: Testar os avisos que contam quem é (DEC-435, trava 111)
+        run: node testes/n8n/avisos_com_quem_e.mjs
+      - name: Testar as faixas dos workflows (DEC-255)
+        run: node testes/n8n/faixas.mjs
+      - name: Testar a API dos negócios e o comando dos touch points (DEC-256)
+        run: node testes/n8n/api.mjs
+      - name: Testar a ficha do site da AVX direto à Maria (DEC-331)
+        run: node testes/n8n/ficha_avx.mjs
+      - name: Todo e-mail com a chave que impede o repetido (DEC-622)
+        run: node testes/n8n/email_chave.mjs
+      - name: Testar o conhecimento nas conversas (DEC-258)
+        run: node testes/n8n/conhecimento.mjs
+      - name: Testar os avisos de negócio e o touch point pelo WhatsApp (DEC-259)
+        run: node testes/n8n/avisos_de_negocio.mjs
+      - name: Testar a retomada e a reunião por marca (DEC-260)
+        run: node testes/n8n/retomada.mjs
+      - name: A situação da clínica antes de toda iniciativa da RXSync (DEC-530)
+        run: node testes/n8n/situacao_da_rxsync.mjs
+      - name: A troca do número (DEC-261)
+        run: node testes/n8n/troca_do_numero.mjs
+      - name: Na hora ou não sai (DEC-522, DEC-616, trava 155)
+        run: node testes/n8n/avisos_na_hora.mjs
+      - name: Teste do número fora do ar
+        run: node testes/n8n/numero_fora.mjs
+      - name: A ajuda no teste da RXSync (DEC-535, trava 166)
+        run: node testes/n8n/ajuda_no_teste.mjs
+      - name: Os alarmes por e-mail e WhatsApp (DEC-536, trava 167)
+        run: node testes/n8n/alarmes.mjs
+      - name: A conexão com o n8n e a troca de máquina (DEC-556)
+        run: node testes/n8n/conexao.mjs
+      - name: A janela padrão (DEC-263)
+        run: node testes/n8n/janela_padrao.mjs
+      - name: As clínicas do RXSync (DEC-266)
+        run: node testes/n8n/clientes_rxsync.mjs
+      - name: O lembrete de indicação da RXSync (DEC-543, trava 168)
+        run: node testes/n8n/lembrete_de_indicacao.mjs
+      - name: Quem apagou a conta no teste continua sendo lead (DEC-610)
+        run: node testes/n8n/conta_apagada.mjs
+      - name: O concierge da AVX (DEC-267)
+        run: node testes/n8n/concierge_avx.mjs
+      - name: As entradas do site do RXSync (DEC-276)
+        run: node testes/n8n/entradas_rxsync.mjs
+      - name: O lead novo (DEC-272)
+        run: node testes/n8n/lead_novo.mjs
+      - name: O nome que é rótulo e a marca uma vez no aviso (DEC-449)
+        run: node testes/n8n/nome_rotulo.mjs
+      - name: A mesma pessoa com outro número (DEC-450, trava 133)
+        run: node testes/n8n/mesma_pessoa.mjs
+      - name: O e-mail do contato pelo Jean (DEC-474)
+        run: node testes/n8n/email_do_contato.mjs
+      - name: Como a pessoa chegou (DEC-454, trava 135)
+        run: node testes/n8n/como_chegou.mjs
+      - name: Os ajustes antes de ligar (DEC-285)
+        run: node testes/n8n/antes_de_ligar.mjs
+      - name: O aviso de que o contato respondeu (DEC-353)
+        run: node testes/n8n/resposta_do_contato.mjs
+      - name: O lembrete das escaladas que esperam o Jean e o "›" dos caminhos (DEC-426, DEC-428)
+        run: node testes/n8n/escaladas_esperando.mjs
+      - name: Testar os sub-workflows ligados e a chamada à agenda
+        run: node testes/n8n/chamados.mjs
+      - name: Testar o aviso com o banco fora, o envio e o LID
+        run: node testes/n8n/robustez.mjs
+      - name: Testar o texto de terceiro e o pode
+        run: node testes/n8n/terceiros.mjs
+      - name: Testar as mensagens seguidas (DEC-122)
+        run: node testes/n8n/mensagens_seguidas.mjs
+      - name: Testar o aviso, o sim e o ajuste (DEC-123, DEC-124)
+        run: node testes/n8n/sim_e_ajuste.mjs
+      - name: Testar o recado avulso (DEC-125)
+        run: node testes/n8n/recado_avulso.mjs
+      - name: Testar a pesquisa na internet (DEC-126)
+        run: node testes/n8n/pesquisa.mjs
+      - name: Testar a venda (DEC-128, DEC-137)
+        run: node testes/n8n/vendas.mjs
+      - name: Testar a publicação dos manuais no Run workflow (DEC-138)
+        run: node testes/n8n/publicar.mjs
+      - name: Testar o "antes" da publicação com Merges seguidos (DEC-278)
+        run: node testes/n8n/antes_publicacao.mjs
+      - name: Testar o pessoa.saiu de volta ao negócio (DEC-279)
+        run: node testes/n8n/saida_negocio.mjs
+      - name: Testar o lead.atualizado à RXSync (DEC-396)
+        run: node testes/n8n/lead_negocio.mjs
+      - name: O CRM dos leads da RXSync (DEC-580, DEC-581, trava 171)
+        run: node testes/n8n/crm_rxsync.mjs
+      - name: Testar a noção de tempo (DEC-139)
+        run: node testes/n8n/tempo.mjs
+      - name: Testar quem volta (DEC-140)
+        run: node testes/n8n/quem_volta.mjs
+      - name: Testar quem chega por indicação (DEC-141)
+        run: node testes/n8n/indicacao.mjs
+      - name: Testar o esquecer (DEC-142)
+        run: node testes/n8n/esquecer.mjs
+      - name: Testar o acabamento do tom (DEC-143)
+        run: node testes/n8n/tom.mjs
+      - name: Testar a operação (DEC-144)
+        run: node testes/n8n/operacao.mjs
+      - name: A publicação de baixo para cima (DEC-237)
+        run: node testes/n8n/publicacao.mjs
+      - name: A ordem da publicação, com o workflow de erro numa corrente de chamadas
+        run: node testes/n8n/ordem_publicacao.mjs
+      - name: Testar as conversas (DEC-145)
+        run: node testes/n8n/conversas.mjs
+      - name: Testar as ordens do Jean (DEC-147)
+        run: node testes/n8n/ordens.mjs
+      - name: Testar o PR automático das respostas oficiais (DEC-507)
+        run: node testes/n8n/respostas_oficiais.mjs
+      - name: Testar os textos de terceiro (DEC-148)
+        run: node testes/n8n/injecao.mjs
+      - name: Testar o sim fraco e o joinha (DEC-154, DEC-155)
+        run: node testes/n8n/sim_fraco.mjs
+      - name: Testar a OpenAI no lugar do Claude e o fim dos 80% (DEC-160, DEC-161)
+        run: node testes/n8n/ia_reserva.mjs
+      - name: Testar a falha que continua, a que voltou e os comandos demais (DEC-162, DEC-163)
+        run: node testes/n8n/falhas.mjs
+      - name: Testar a falha depois do envio (nunca manda de novo nem fica sem registro)
+        run: node testes/n8n/falha_depois_do_envio.mjs
+      - name: Testar a prospecção sem manual e a missão parada (DEC-164, DEC-165)
+        run: node testes/n8n/missoes.mjs
+      - name: Testar as próximas da busca (DEC-167)
+        run: node testes/n8n/proximas.mjs
+      - name: Testar as fotos seguidas (DEC-168)
+        run: node testes/n8n/fotos.mjs
+      - name: Testar a conferência de que o n8n está no ar (DEC-172)
+        run: node testes/n8n/no_ar.mjs
+      - name: Testar o tempo de pessoa (DEC-173)
+        run: node testes/n8n/tempo_de_pessoa.mjs
+      - name: Testar como uma pessoa conversa (DEC-174)
+        run: node testes/n8n/conversa.mjs
+      - name: Testar o registro do preço (DEC-175)
+        run: node testes/n8n/registro.mjs
+      - name: Testar quem volta depois da missão (DEC-178)
+        run: node testes/n8n/depois_da_missao.mjs
+      - name: Testar os retornos e o acompanhamento do CRM (DEC-182 a DEC-184)
+        run: node testes/n8n/retornos.mjs
+      - name: Testar o atualizar o CRM (DEC-185)
+        run: node testes/n8n/atualizar_crm.mjs
+      - name: Testar a leitura do CRM (DEC-185)
+        run: node testes/n8n/ler_crm.mjs
+      - name: Testar o aviso de quem ficou sem a primeira mensagem (DEC-195)
+        run: node testes/n8n/partes.mjs
+      - name: Testar quem decide, indicado pela empresa (DEC-196)
+        run: node testes/n8n/quem_decide.mjs
+      - name: Testar a leitura da agenda e a conferência do horário (DEC-197)
+        run: node testes/n8n/agenda.mjs
+      - name: Testar a biblioteca de material (DEC-199)
+        run: node testes/n8n/biblioteca.mjs
+      - name: Testar o comando da agenda de reunião (DEC-202)
+        run: node testes/n8n/agenda_reuniao.mjs
+      - name: Testar a tabela de modelos (DEC-205)
+        run: node testes/n8n/modelos.mjs
+      - name: Testar o diário de bordo e o teto de verba (DEC-217, DEC-225)
+        run: node testes/n8n/diario.mjs
+      - name: Testar a Revisora (DEC-215, DEC-233, DEC-236)
+        run: node testes/n8n/revisora.mjs
+      - name: A resposta retida duas vezes (DEC-470, trava 142)
+        run: node testes/n8n/retida_duas_vezes.mjs
+      - name: A apresentação e a pergunta simples (DEC-517)
+        run: node testes/n8n/apresentacao.mjs
+      - name: O pedido concreto, o preço aprovado e quem volta com interesse
+        run: node testes/n8n/pedido_concreto.mjs
+      - name: Testar a abertura cortada (DEC-234)
+        run: node testes/n8n/abertura_cortada.mjs
+      - name: Testar o "Gravar a resposta" e a saída da Revisora (DEC-235)
+        run: node testes/n8n/gravar_resposta.mjs
+      - name: Testar as escaladas e o liberar contato (DEC-227, DEC-241)
+        run: node testes/n8n/liberar_contato.mjs
+      - name: Testar a troca de modelo (72, 73, 06 e 30)
+        run: node testes/n8n/trocar_modelo.mjs
+      - name: O resumo do painel pelo WhatsApp do Jean (o 17, DEC-499)
+        run: node testes/n8n/painel_whatsapp.mjs
+      - name: Conferir as regras e o esquema dos conjuntos de teste (os mesmos dos workflows)
+        run: node scripts/conjuntos_regras.mjs --conferir
+      - name: O chat do site do RXSync (o 21 e o 93, DEC-284)
+        run: node testes/n8n/chat_rxsync.mjs
+      - name: As regras do GitHub Actions econômico (ADR 0016, DEC-269)
+        run: node testes/n8n/actions.mjs
+      - name: O caderno de vendas, as regras e os casos (DEC-270)
+        run: node testes/n8n/caderno_vendas.mjs
+      - name: A citação na leitura pelo WhatsApp do Jean, só da conversa daquele contato (DEC-317)
+        run: node testes/n8n/citacao.mjs
+      - name: A conversa recente com o Jean no 17, sem texto de terceiro nos comandos (DEC-318)
+        run: node testes/n8n/memoria.mjs
+      - name: O combinado pelo Jean vale como fato, e a resposta que desdiz espera o pode (DEC-321, DEC-322)
+        run: node testes/n8n/combinado.mjs
+      - name: O recado com dia e hora marcados nunca sai na hora por engano (DEC-568)
+        run: node testes/n8n/recado_marcado.mjs
+      - name: O número que o Jean passou é uma indicação na conversa, nunca do Google (DEC-501)
+        run: node testes/n8n/numero_do_jean.mjs
+      - name: Segurar a conversa pelo Projeto na hora e reler antes de responder ao lead quente (DEC-323, DEC-324)
+        run: node testes/n8n/segurar.mjs
+      - name: Testar o retorno que a pessoa pediu, a quem só pediu a resposta (DEC-327)
+        run: node testes/n8n/chamar_depois.mjs
+      - name: O soltar de uma retida para quem já saiu, com o motivo em frase de gente (DEC-371)
+        run: node testes/n8n/soltar_quem_saiu.mjs
+      - name: O cache de prompt, com o fixo antes do ponto e o que muda depois (DEC-330)
+        run: node testes/n8n/cache_prefixo.mjs
+      - name: O corte do texto fixo que vai à IA, sem perder regra (DEC-576)
+        run: node testes/n8n/texto_fixo.mjs
+      - name: As instruções do Projeto enxutas, o detalhe pela "Ler o manual" do 18 e o 17 com os dois (DEC-334)
+        run: node testes/n8n/ler_o_manual.mjs
+      - name: O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498)
+        run: node testes/n8n/valor_vazio.mjs
+      - name: A resposta automática passa pela IA, sem corte antes do 21 (DEC-500, trava 129)
+        run: node testes/n8n/automatica_sem_ia.mjs
+      - name: A conversa do site com o contato no 21 e o "não me chamem" no 98 (DEC-506, trava 147)
+        run: node testes/n8n/chat_site_com_o_contato.mjs
+      - name: Testar se a conversa do site da AVX está no ar, no 98 (DEC-541, trava 136)
+        run: node testes/n8n/chat_site_no_ar.mjs
+      - name: Quem deixa só o e-mail no site da AVX (DEC-561)
+        run: node testes/n8n/chat_site_so_email.mjs
+      - name: O contato do chat do site que não entra abre a falha, e a pessoa recebe a resposta (DEC-538)
+        run: node testes/n8n/chat_site_contato_falhou.mjs
+      - name: A oferta direta, só na prospecção fria da RXSync (DEC-516, trava 151)
+        run: node testes/n8n/oferta_direta.mjs
+      - name: A promessa vira pendência, e o pedido por e-mail vai ao Jean (DEC-527, trava 160)
+        run: node testes/n8n/promessas.mjs
+      - name: A agenda de papel em foto (DEC-596, trava 172)
+        run: node testes/n8n/agenda_em_foto.mjs

@@ -1,0 +1,311 @@
+{
+  "id": "Y6d5UsjCPsatUsgE",
+  "name": "25 - Conversas - Falar com a Evolution",
+  "active": true,
+  "nodes": [
+    {
+      "id": "b93ee6dc-3aa6-5e1b-bdd7-23bad5a8277b",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -200
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 380,
+        "content": "## Falar com a Evolution (25)\n\nChamado pelo 04, 07, 17, 20, 22, 30 e 84 (DEC-261, DEC-307, seção 7.9 do plano dos negócios). É o único lugar com o nome da instância dela e o endereço da Evolution: quem chama passa só a ação (`estado`, `dono`, `enviar_texto`, `enviar_midia`, `numeros`) e o corpo.\n\n- Uma instância só, a de sempre: na troca do número, o Jean conecta o número novo nela, e nada aqui muda (DEC-307). O `dono` (só o 04) devolve a instância dela com o número conectado, que o 04 transforma em HMAC na hora.\n- Só as rotas da instância, com o token dela; nunca a chave geral (travas 17 e 78).\n- A Evolution que recusa ou não responde volta como `evolucao_falhou`, e quem chamou segue o caminho de falha dele.\n\nA execução não guarda o conteúdo."
+      }
+    },
+    {
+      "id": "da01af0d-dc93-5a29-9f3f-40de09579a92",
+      "name": "Receber o pedido",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -460,
+        260
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "acao",
+              "type": "string"
+            },
+            {
+              "name": "lado",
+              "type": "string"
+            },
+            {
+              "name": "corpo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ed79724c-092b-5310-a654-7630d198dcca",
+      "name": "Montar a chamada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// O único lugar com o nome da instância dela (o endereço da Evolution fica fixo nos dois nós HTTP) (trava 78): os outros\n// workflows pedem a ação. Uma instância só, a de sempre: na troca do número, o Jean conecta o número novo nela (DEC-307).\n// Só as rotas da instância, com o token dela; nunca a chave geral (trava 17).\nconst p = $('Receber o pedido').first().json;\nconst INSTANCIA = 'maria-luisa';\nconst ACOES = {\n  estado: ['GET', 'instance/connectionState', 15000],\n  // O dono da instância (o número conectado), só para o 04 conferir a troca (DEC-307); o número não sai do 04.\n  dono: ['GET', 'instance/fetchInstances', 15000],\n  enviar_texto: ['POST', 'message/sendText', 45000],\n  enviar_midia: ['POST', 'message/sendMedia', 120000],\n  numeros: ['POST', 'chat/whatsappNumbers', 30000],\n};\nconst a = ACOES[p.acao];\nif (!a) throw new Error('ação da Evolution desconhecida');\nlet corpo = {};\ntry { corpo = p.corpo ? JSON.parse(p.corpo) : {}; } catch (e) { throw new Error('corpo inválido para a Evolution'); }\nconst caminho = p.acao === 'dono' ? a[1] + '?instanceName=' + INSTANCIA : a[1] + '/' + INSTANCIA;\nreturn [{ json: { lado: 'principal', metodo: a[0], caminho, tempo: a[2], corpo: a[0] === 'POST' ? JSON.stringify(corpo) : '' } }];\n"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "0f357a5d-3b21-56c6-a654-d98c34271fa3",
+      "name": "Manda algo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d30069f2-a237-5b7f-b7c4-e0b474cf71d0",
+              "leftValue": "={{ $json.metodo === 'POST' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "68412080-a530-59cc-a43e-d28f0e63ead0",
+      "name": "Mandar pela principal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        640,
+        60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://maria-evolutionapi-dcafe8-187-127-49-110.sslip.io/{{ $json.caminho }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.corpo }}",
+        "options": {
+          "timeout": "={{ $json.tempo }}"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      }
+    },
+    {
+      "id": "4091379c-29a5-5b60-a9a8-b43f93ed7ec5",
+      "name": "Perguntar à principal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        640,
+        260
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://maria-evolutionapi-dcafe8-187-127-49-110.sslip.io/{{ $json.caminho }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": "={{ $json.tempo }}"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "MABE8Sna1oYIz2zJ",
+          "name": "Evolution (instância maria-luisa)"
+        }
+      }
+    },
+    {
+      "id": "cdde41ec-471a-51f7-9f0f-e46cf88e9e4e",
+      "name": "Devolver a falha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// A Evolution recusou ou não respondeu: o 25 nunca falha por isso (o workflow de erro não é chamado a cada envio); quem\n// chamou confere o evolucao_falhou e segue o caminho de falha dele, como antes. O erro vai como veio.\nreturn $input.all().map(i => ({ json: { evolucao_falhou: true, error: (i.json && i.json.error) || { message: 'a Evolution não respondeu' } } }));\n"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "db26559a-dc10-566d-ab16-7806f28d1337",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1100,
+        260
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(25::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Montar a chamada\",\"Manda algo?\",\"Mandar pela principal\",\"Perguntar à principal\",\"Devolver a falha\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "0183d013-16fc-51c0-ac42-6585bab380c5",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Devolver a falha\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Receber o pedido": {
+      "main": [
+        [
+          {
+            "node": "Montar a chamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a chamada": {
+      "main": [
+        [
+          {
+            "node": "Manda algo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manda algo?": {
+      "main": [
+        [
+          {
+            "node": "Mandar pela principal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à principal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar pela principal": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Devolver a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à principal": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Devolver a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devolver a falha": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

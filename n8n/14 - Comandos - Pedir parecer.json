@@ -1,0 +1,302 @@
+{
+  "id": "rstUk7OH6C15H0i6",
+  "name": "14 - Comandos - Pedir parecer",
+  "active": true,
+  "nodes": [
+    {
+      "id": "278adbd2-d98b-46fd-8552-4f167459b142",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ],
+      "parameters": {
+        "content": "## Pedir parecer (comando 14)\n\nChamado pelo Projeto, pelo execute_workflow do conector \"n8n Maria Luísa\", com a aprovação do Jean a cada uso, e pelo 17 (a ordem do Jean pelo WhatsApp, que roda na hora, DEC-061). Recebe a missão.\n\nml.pedir_parecer confere a missão (não encerrada, com contatos) e anota o comando; o 40 escreve o parecer, e o Jean recebe o aviso \"parecer pronto\". O Projeto lê o parecer pela \"Ler estado\".",
+        "height": 360,
+        "width": 520
+      }
+    },
+    {
+      "id": "c1b6412b-e593-4fcf-b93d-d0b5d4eda151",
+      "name": "Receber o comando",
+      "webhookId": "8cb1f4fb-98c8-4db4-8de8-1f5f862d0866",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "caminho-guardado-fora-do-git",
+        "options": {}
+      }
+    },
+    {
+      "id": "b1f90aea-9401-4a91-94d3-8a8cd075e08b",
+      "name": "Receber do 17",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ff1b9a86-10ee-46ab-82f5-715841bf898d",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto (o execute_workflow manda o corpo do Webhook) ou do 17 (a ordem do Jean, o pedido em JSON). Fica\n// só a missão. A regra fica no banco (DEC-037).\nconst j0 = $input.first().json || {};\nconst b = j0.body || (typeof j0.pedido === 'string' && j0.pedido ? JSON.parse(j0.pedido) : {}) || {};\nconst numeroInterno = v => (/^[0-9]{1,18}$/.test(String(v ?? '')) ? String(v) : '');\nreturn [{ json: { missao_id: numeroInterno(b.missao_id) } }];\n"
+      }
+    },
+    {
+      "id": "6021bf3b-8130-47a1-9b77-b0086e4f2052",
+      "name": "Pedir o parecer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.pedir_parecer(NULLIF($1::text, '')::bigint) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.missao_id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "b3baa579-ec4e-48c2-9190-f7f1efc9d55d",
+      "name": "Pode fazer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a2557528-31a6-42a1-9249-35e50ecd7981",
+              "leftValue": "={{ $json.r && $json.r.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e4774031-9414-48fe-9881-aa23e8b29183",
+      "name": "Montar o parecer (40)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        280
+      ],
+      "parameters": {
+        "mode": "once",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:40 - Parecer - Montar parecer",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "missao_id": "={{ String($json.r.missao_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "d67c4625-b45d-5aa3-92e6-b72602991972",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        280
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(14::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Receber do 17\",\"Preparar o pedido\",\"Pedir o parecer\",\"Pode fazer?\",\"Montar o parecer (40)\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "8f111b21-a63a-56ed-9017-306873e26092",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        280
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Montar o parecer (40)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\n// Só o dado do item: o nó que chama outro workflow deixa nele o \"metadata\", que o nó de código recusa devolver (DEC-542).\nconst limpo = i => Object.fromEntries(['json', 'binary', 'pairedItem'].filter(c => i[c] !== undefined).map(c => [c, i[c]]));\nreturn feitos.length ? $(feitos[feitos.length - 1]).all().map(limpo) : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber do 17": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Pedir o parecer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir o parecer": {
+      "main": [
+        [
+          {
+            "node": "Pode fazer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode fazer?": {
+      "main": [
+        [
+          {
+            "node": "Montar o parecer (40)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Montar o parecer (40)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  }
+}
