@@ -102,6 +102,8 @@ jobs:
         run: node testes/n8n/reuniao_oferece.mjs
       - name: Testar a consulta livre (DEC-404, travas 120 a 124)
         run: node testes/n8n/consulta_livre.mjs
+      - name: O conector único, com login
+        run: node testes/n8n/um_conector.mjs
       - name: Testar as ordens diretas no 17 (DEC-406, DEC-407; travas 116, 117 e 119)
         run: node testes/n8n/ordens_diretas.mjs
       - name: Testar o aviso da Proteger ao Jean (DEC-416, trava 116)

@@ -109,7 +109,7 @@ caso('o 30: o comando de desligar a retomada só com o touch point da marca exis
   assert.match(lead('AVX', ['rxsync']), /e retomo uma vez, se a pessoa não responder\./);
 });
 caso('o 55 passa a marca da faixa', () => {
-  const prep = body => JSON.parse(rodar(no(w55, 'Preparar o pedido').parameters.jsCode, {}, { body }).pedido);
+  const prep = body => JSON.parse(rodar(no(w55, 'Preparar o pedido').parameters.jsCode, {}, { de: 'projeto', pedido: JSON.stringify(body) }).pedido);
   assert.deepEqual(prep({ acao: 'faixa', marca: 'avx', faixas: [] }), { acao: 'faixa', marca: 'avx', faixas: [] });
   assert.deepEqual(prep({ acao: 'faixa', faixas: [] }), { acao: 'faixa', faixas: [] });
   assert.equal(prep({ acao: 'faixa', marca: 'avxxxxxxxxxxxxxx', faixas: [] }).marca, 'avxxxxxxxx');

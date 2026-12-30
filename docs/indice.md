@@ -9,6 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
 | DEC-626 | O Jean recebe o mínimo de avisos: um canal só, e só quando alguém fica parado sem ele | sql/361; trava 63, 76, 83, 91, 142, 155, 167; workflow 01, 30, 34, 93, 95 |
 | DEC-625 | A cópia que volta não traz quem saiu nem quem foi esquecido, e nada sai sozinho dela | sql/360; trava 1, 13, 43 |
@@ -500,12 +501,11 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-074 | O número dela é um número virtual da BR DID (mudou em parte: DEC-076, DEC-077) | — |
 | DEC-073 | Construir tudo já, com o número conectado só no fim | — |
 | DEC-072 | Abrir o projeto: como sugerido, depois da primeira missão testada (mudou em parte: DEC-116) | — |
-| DEC-071 | Os comandos seguem pelo `execute_workflow`, com o endereço de cada Webhook guardado como segredo (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150) | — |
 | DEC-070 | Abrir o projeto: primeiro o plano, nada público por enquanto (mudou em parte: DEC-072, DEC-116) | — |
 | DEC-069 | Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar (mudou em parte: DEC-160, DEC-161, DEC-205, DEC-300) | — |
 | DEC-068 | As 6 escolhas do #9 aprovadas pelo Jean (mudou em parte: DEC-097, DEC-120) | — |
 | DEC-067 | A cópia: o backup da VPS da Hostinger (mudou em parte: DEC-624, DEC-625) | — |
-| DEC-066 | O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-170) | — |
+| DEC-066 | O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-170, DEC-628) | — |
 | DEC-065 | O gatilho: o pipeline do Toada funcionando no banco do Dokploy | — |
 | DEC-064 | O banco dela: o banco `ml` no Postgres do projeto `ml` do Dokploy | — |
 | DEC-063 | Sem pedido de retenção zero nem registro jurídico extra | — |
@@ -514,7 +514,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-060 | "Números que ela não responde" (mudou em parte: DEC-066) | — |
 | DEC-059 | A cópia diária volta ao padrão do Toada | — |
 | DEC-058 | Os segredos seguem nas variáveis do Dokploy, com o risco de antes | — |
-| DEC-057 | As ferramentas de escrita do conector do n8n desligadas | — |
+| DEC-057 | As ferramentas de escrita do conector do n8n desligadas (mudou em parte: DEC-628) | — |
 | DEC-056 | Os modelos: o Claude nas conversas e a OpenAI no áudio (mudou em parte: DEC-069) | — |
 | DEC-055 | A API do Claude para tudo o que for possível; a OpenAI só no áudio (mudou em parte: DEC-068, DEC-069, DEC-205, DEC-206) | — |
 | DEC-054 | O vigia do n8n: a única escrita em produção fora do Merge (mudou em parte: DEC-066, DEC-150, DEC-269) | — |
@@ -562,7 +562,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (163)
+## Travas (164)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -719,6 +719,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 170 | O recado com dia e hora marcados sai com o texto e na hora que o Jean aprovou, ou não sai: o pedido com hora errada, fora do horário do contato, num dia sem (…) | banco e n8n |
 | 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
 | 172 | A agenda de papel em foto: enquanto a clínica espera, a foto, o PDF, o documento e o vídeo dela entram só como recebidos, sem a imagem e sem a legenda na IA (…) | n8n, banco |
+| 173 | O conector do Projeto é um só e só atende com o login do n8n; nenhum comando tem endereço próprio, e só o 18 e o 17 os chamam: sem o login, a resposta é 401 e (…) | n8n, Git |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

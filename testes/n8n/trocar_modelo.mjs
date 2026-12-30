@@ -1,4 +1,4 @@
-// Teste: a troca de modelo nos workflows (DEC-205, DEC-244; trava 63). O 72 é um comando da lista fechada (no MCP) e só
+// Teste: a troca de modelo nos workflows (DEC-205, DEC-244; trava 63). O 72 é um comando da lista fechada (pelo conector do 18) e só
 // anota o pedido no banco; o 73 monta um pedido ao 06 por caso do conjunto, com a troca, confere as respostas só por
 // código (todas as conferências do testes/papeis/LEIA-ME.md) e não conta a resposta da reserva; o 06 usa o modelo em
 // teste só com a troca; o 30 diz o papel e os números, sem dois-pontos, e o resultado fica no registro técnico, que o Projeto lê (DEC-626).
@@ -16,12 +16,12 @@ const w72 = ler('72 - Ajustes - Trocar modelo'), w73 = ler('73 - Ajustes - Testa
 const w06 = ler('06 - Sistema - Perguntar à IA'), w30 = ler('30 - Avisos - Avisar o Jean');
 const conjunto = p => JSON.parse(fs.readFileSync(`testes/papeis/${p}.json`, 'utf8'));
 
-caso('o 72: no MCP, o pedido só com o que o banco confere, e a regra no banco', () => {
-  assert.equal(w72.settings.availableInMCP, true);
+caso('o 72: pelo conector do 18, o pedido só com o que o banco confere, e a regra no banco', () => {
+  assert.equal(w72.settings.availableInMCP, false);
   assert.deepEqual(liga(w72, 'Receber o comando'), ['Preparar o pedido']);
   assert.deepEqual(liga(w72, 'Preparar o pedido'), ['Rodar o comando']);
   assert.match(no(w72, 'Rodar o comando').parameters.query, /^SELECT ml\.trocar_modelo\(NULLIF\(\$1::text, ''\)::jsonb\) AS r;$/);
-  const pedir = b => JSON.parse(rodar(w72, 'Preparar o pedido', {}, mk({ body: b }))[0].json.pedido);
+  const pedir = b => JSON.parse(rodar(w72, 'Preparar o pedido', {}, mk({ de: 'projeto', pedido: JSON.stringify(b) }))[0].json.pedido);
   assert.deepEqual(pedir({ papel: 'maria', empresa: 'anthropic', modelo: 'claude-haiku-5-5', extra: 'sai', mudou_por: 'sai' }),
     { papel: 'maria', empresa: 'anthropic', modelo: 'claude-haiku-5-5' });
   assert.deepEqual(Object.keys(pedir({ papel: 'maria', empresa: 'openai', modelo: 'gpt-6-luna', reserva: 'x', esforco: 'low' })),

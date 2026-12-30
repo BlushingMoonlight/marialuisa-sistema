@@ -6,7 +6,7 @@
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/ler_o_manual.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 import { textoCru, LIMITE } from '../../scripts/texto_cru.mjs';
-import { perigos, regrasDoGit, LEITURAS } from '../../scripts/regras_n8n.mjs';
+import { COMANDOS_18, perigos, regrasDoGit, LEITURAS } from '../../scripts/regras_n8n.mjs';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
 let n = 0;
@@ -67,10 +67,10 @@ caso('os limites que protegem alguém estão no projeto.md, sem depender de ler 
     assert.ok(p.includes(s), `falta no projeto.md: ${s}`);
 });
 
-caso('cada comando da lista fechada está no projeto.md, com o nome exato do workflow, e os campos na seção 4 ou na 4.1', () => {
-  const lista = [...projeto.matchAll(/^- [^\n]+: (\d\d - [^\n]+)$/gm)].map(m => m[1]);
-  assert.equal(lista.length, 16);
-  for (const w of lista) {
+caso('cada comando da lista fechada está no projeto.md, com o nome exato da ferramenta (DEC-628), e os campos na seção 4 ou na 4.1', () => {
+  const lista = [...projeto.matchAll(/^- [^\n]+: (Comando_\w+)$/gm)].map(m => m[1]);
+  assert.deepEqual([...lista].sort(), Object.keys(COMANDOS_18).map(x => x.replaceAll(' ', '_')).sort());
+  for (const w of Object.values(COMANDOS_18)) {
     assert.ok(fs.existsSync(`n8n/${w}.json`), `não há o workflow ${w}`);
     assert.ok(detalhe.includes(`| ${w} |`), `os campos do ${w} não estão no detalhe`);
   }

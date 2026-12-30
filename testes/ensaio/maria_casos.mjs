@@ -609,7 +609,7 @@ export async function casos(c) {
   };
 
   // 23. Segurar a conversa na hora (DEC-323, trava 104), a causa 3 do incidente de 07/12/2026: o Projeto segura a
-  // conversa pela leitura (o 18, sem a aprovação do execute_workflow); a resposta que estava na fila não sai, a resposta
+  // conversa pela leitura (o 18, sem a aprovação); a resposta que estava na fila não sai, a resposta
   // nova também não, o recado do Jean sai, liberar uma escalada não solta, e só o "retomar" do comando 12 solta, sem
   // retomar a missão; a última mensagem da pessoa, que ficou sem resposta, é respondida depois.
   await caso('segurar a conversa: a resposta na fila não sai, o recado do Jean sai, e o retomar solta', async k => {
@@ -1271,8 +1271,8 @@ export async function casos(c) {
     const kc = await abrir(LEAD, 'Clínica Combinada Inventada', '2027-02-08T15:00:00Z', 'Oi, boa tarde. Maria aqui, da RXSync\n' + PERGUNTA);
     await fila(3);
     const antes = para(LEAD).length;
-    await m.tentar('60 - CRM - Atualizar o CRM', { gatilho: 'Receber o comando', itens: [{ headers: {}, body: { acao: 'preco_combinado', contato_id: String(kc), valor: '250',
-      por: 'unidade', plano: 'gestao', duracao_meses: '12', inclui: 'tudo do plano Gestão Inteligente', condicoes: 'depois dos 7 dias grátis, sem fidelidade, sem multa' } }] });
+    await m.tentar('60 - CRM - Atualizar o CRM', { gatilho: 'Receber o comando', itens: [{ de: 'projeto', pedido: JSON.stringify({ acao: 'preco_combinado', contato_id: String(kc), valor: '250',
+      por: 'unidade', plano: 'gestao', duracao_meses: '12', inclui: 'tudo do plano Gestão Inteligente', condicoes: 'depois dos 7 dias grátis, sem fidelidade, sem multa' }) }] });
     await fila(5);
     exigir(m.sql('SELECT count(*)::int AS n FROM ml.precos_aprovados WHERE contato_id = $1 AND combinado IS NOT NULL', [kc])[0].n === 1, 'o 60 não gravou');
     exigir(para(LEAD).length === antes, 'o comando mandou mensagem');

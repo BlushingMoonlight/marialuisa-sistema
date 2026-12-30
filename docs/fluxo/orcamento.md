@@ -31,7 +31,7 @@ stateDiagram-v2
 ```
 
 **Os comandos e as transições.** Só existem os comandos da lista fechada do ADR 0009: os 8 (DEC-013, DEC-028,
-DEC-060, DEC-094). O Projeto ainda lê o estado e uma conversa pelo workflow 18, num conector só de leitura (DEC-066); ler não muda nada. Cada
+DEC-060, DEC-094). O Projeto ainda lê o estado e uma conversa pelo workflow 18, no mesmo conector dos comandos (DEC-066, DEC-628); ler não muda nada. Cada
 transição cabe num comando, por um campo dele:
 
 | Comando | Campo | O que faz |
@@ -262,7 +262,7 @@ flowchart TD
   continua esperando o "pode", como sempre.
   **Ele também pede pesquisas na internet** ("pesquisa na internet o horário do cartório"): o 17 chama o 08, que só
   lê o Google pela SerpAPI, e a IA conta o que achou, sem nenhum comando e sem o "pode"; o resultado é texto de
-  terceiro (DEC-126). No Projeto, é a ferramenta "Pesquisar na internet" do conector da leitura.
+  terceiro (DEC-126). No Projeto, é a ferramenta "Pesquisar na internet" do conector.
 - **Os números que ela não responde** (DEC-060): conferidos logo depois do número do Jean. Mensagem deles não vai à
   IA, não ganha resposta nem confirmação e não fica guardada (só a contagem). Se pedir para sair, o bloqueio é gravado
   em silêncio, para valer mesmo se o Jean tirar o número da lista. A lista só muda pelo Jean.
@@ -506,7 +506,7 @@ DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 
 Mais as do sistema: `sql_aplicados`, `estado_workflows` e `falhas` (só o tipo do erro, DEC-039).
 
-O Projeto lê pelo workflow de leitura do n8n dela, o 18, num conector só de leitura (DEC-066): o estado pela "Ler
+O Projeto lê pelo workflow de leitura do n8n dela, o 18, no conector único (DEC-066, DEC-628): o estado pela "Ler
 estado" (a `ml.ler_estado`), sem o texto das `mensagens`, sem os `bloqueios` e sem telefone inteiro, e o texto das
 conversas, quando precisa, pela "Ler conversa" (a `ml.ler_conversa`), com cada mensagem marcada como conteúdo de
 terceiro. O 18 entra no banco com o usuário `ml_leitura`, que só roda essas duas funções, e responde na hora, sem nada

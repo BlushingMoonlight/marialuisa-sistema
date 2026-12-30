@@ -68,7 +68,7 @@ caso('"lancei a agenda do contato 37": o 17 só aceita o número que o Jean escr
   assert.deepEqual(JSON.parse(entender(nota, 'lancei a agenda do contato 37').pedido), nota);
   assert.equal(entender(nota, 'lancei a agenda').acao, 'responder');
   assert.equal(entender({ ...nota, acao: 'etapa', etapa: 'ganho' }, 'o contato 37 fechou').acao, 'responder');
-  const p = new Function('$input', no(w60, 'Preparar o pedido').parameters.jsCode)(mk({ body: nota }))[0].json;
+  const p = new Function('$input', no(w60, 'Preparar o pedido').parameters.jsCode)(mk({ de: 'projeto', pedido: JSON.stringify(nota) }))[0].json;
   assert.deepEqual(JSON.parse(p.campos), nota);
   const volta = new Function('$', '$input', no(w60, 'Devolver só o resultado').parameters.jsCode)(() => mk({ r: { ok: true, acao: 'nota', pessoa: 'Fulana Inventada', agenda_confirmada: true } }), mk({}))[0].json;
   assert.equal(volta.agenda_confirmada, true);

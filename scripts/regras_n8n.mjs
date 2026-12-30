@@ -23,7 +23,7 @@ export const LEITURAS = ['SELECT ml.ler_estado_do_projeto($1) AS estado;', 'SELE
   // O detalhe das instruções do Projeto, uma seção por vez (DEC-334): só o projeto_detalhe, nunca outro manual.
   'SELECT ml.ler_o_manual($1) AS manual;'];
 // A única ferramenta do 18 que grava, e só protege (DEC-323, trava 104): segurar a conversa de um contato na hora, sem a
-// aprovação do execute_workflow. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
+// aprovação. Pelo nome e pela consulta fixa; o contato vai só como parâmetro.
 export const PROTECAO_18 = { nome: 'Segurar a conversa', consulta: 'SELECT ml.segurar_conversa($1) AS segurada;' };
 // A segunda, e a última (DEC-411, DEC-415, trava 116): a "Proteger" só pausa uma missão, liga o parar tudo ou desliga
 // um touch point do grupo direto, com as ordens diretas ligadas, registrada e com o limite (ml.proteger_pelo_projeto).
@@ -85,17 +85,45 @@ function chama(alvo, nome) {
   return v === 'nome:' + nome || (alvo?.cachedResultName === nome && /^[A-Za-z0-9]{8,40}$/.test(v));
 }
 // As ferramentas do 18 que chamam outro workflow: cada uma só o seu (DEC-108, DEC-126).
-const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA, 'Consultar os dados': CONSULTA_LIVRE };
+// Os 16 comandos da lista fechada (ADR 0009, trava 15; DEC-628): a ferramenta do 18 e o workflow de cada um.
+export const COMANDOS_18 = {
+  'Comando criar missao': '10 - Comandos - Criar missão',
+  'Comando aprovar lote': '11 - Comandos - Aprovar lote',
+  'Comando pausar missao': '12 - Comandos - Pausar missão',
+  'Comando parar tudo': '13 - Comandos - Parar tudo',
+  'Comando pedir parecer': '14 - Comandos - Pedir parecer',
+  'Comando mudar avisos': '15 - Comandos - Mudar avisos',
+  'Comando numeros que ela nao responde': '16 - Comandos - Números que ela não responde',
+  'Comando mudar janela': '19 - Comandos - Mudar janela',
+  'Comando liberar contato': '26 - Conversas - Liberar contato',
+  'Comando lembrete': '50 - Secretária - Lembrete',
+  'Comando esquecer alguem': '54 - Secretária - Esquecer alguém',
+  'Comando mudar a agenda de reuniao': '55 - Secretária - Mudar a agenda de reunião',
+  'Comando atualizar o CRM': '60 - CRM - Atualizar o CRM',
+  'Comando mudar touch point': '70 - Ajustes - Mudar touch point',
+  'Comando trocar o numero': '71 - Ajustes - Trocar o número',
+  'Comando trocar modelo': '72 - Ajustes - Trocar modelo',
+};
+const NUMEROS_DOS_COMANDOS = Object.values(COMANDOS_18).map(n => Number(n.slice(0, 2)));
+// Só pelo Projeto, com a aprovação do Jean no app: o 17 (o WhatsApp) não chama estes.
+const SO_DO_PROJETO = [55, 70, 71, 72];
+// O que cada comando do 18 leva: a origem fixa e o pedido da IA, e mais nada (a origem nunca vem da IA).
+export const PEDIDO_DO_COMANDO = "={{ $fromAI('pedido', 'Os campos do comando num objeto JSON, escrito como texto', 'string') }}";
+const FERRAMENTAS_18 = { 'Buscar empresas': BUSCA, 'Pesquisar na internet': PESQUISA, 'Consultar os dados': CONSULTA_LIVRE, ...COMANDOS_18 };
 
 export function perigos(w) {
   const out = [];
   const num = numero(w);
   const s = w.settings || {};
-  // Só os 16 comandos ficam "Available in MCP": os 10 a 16, o 19 ("mudar janela"), o 26 ("liberar contato", DEC-227), o 50
-  // ("lembrete"), o 54 ("esquecer alguém"), o 55 ("mudar a agenda de reunião"), o 60 ("atualizar o CRM"), o 70 ("mudar um
-  // touch point", ADR 0014, DEC-256), o 71 ("trocar o número", ADR 0014, DEC-261) e o 72 ("trocar modelo", DEC-244), os da
-  // lista fechada do ADR 0009 (trava 15, DEC-094, DEC-111, DEC-142, DEC-185, DEC-202).
-  if (s.availableInMCP === true && !((num >= 10 && num <= 16) || [19, 26, 50, 54, 55, 60, 70, 71, 72].includes(num))) out.push('"Available in MCP" fora dos 10 a 16, do 19, do 26, do 50, do 54, do 55, do 60, do 70, do 71 e do 72 (trava 15)');
+  // Nenhum workflow fica "Available in MCP" (trava 15, DEC-628): o MCP da instância não tem o que rodar. Os 16 comandos da
+  // lista fechada do ADR 0009 são ferramentas do 18, o único conector.
+  if (s.availableInMCP === true) out.push('"Available in MCP" ligado: os comandos são só pelo conector do 18 (trava 15)');
+  // Comando nenhum tem porta própria (trava 173): só o gatilho de quem é chamado por outro workflow, nunca um endereço.
+  if (NUMEROS_DOS_COMANDOS.includes(num)) {
+    for (const n of w.nodes || []) if (n.type !== 'n8n-nodes-base.executeWorkflowTrigger' && (/trigger$/i.test(n.type || '') || n.type === 'n8n-nodes-base.webhook' || n.webhookId))
+      out.push(`o comando tem outra entrada, o nó "${n.name}": só o 18 e o 17 o chamam (trava 173)`);
+    if ('callerPolicy' in s && s.callerPolicy !== 'workflowsFromSameOwner') out.push('o comando aceita ser chamado por qualquer workflow (trava 173)');
+  }
   // Guardar execuções põe no n8n o que passou por elas (o texto das conversas, os números): o vigia desliga
   // (trava 14, DEC-080).
   // Só o valor que está lá e não é o "não guardar": a ausência no vivo é conferida no git (conferir_n8n.mjs).
@@ -107,17 +135,36 @@ export function perigos(w) {
     const txt = textoDe(n);
     // O MCP Server Trigger e a credencial da leitura só no 18 (DEC-066).
     if (n.type === '@n8n/n8n-nodes-langchain.mcpTrigger' && num !== 18) out.push(`o nó "${n.name}" é um MCP Server Trigger fora do 18`);
+    // O conector do 18 só com o login do n8n (trava 173, DEC-628): sem ele, quem soubesse o endereço mandaria mensagem.
+    if (n.type === '@n8n/n8n-nodes-langchain.mcpTrigger') {
+      const p = n.parameters || {};
+      if (p.authentication !== 'n8nOAuth2' || !(Number(n.typeVersion) >= 2)) out.push(`o nó "${n.name}" atende sem o login do n8n (trava 173)`);
+      if ('requireExecuteAccess' in p && p.requireExecuteAccess !== true) out.push(`o nó "${n.name}" aceita usuário sem a permissão de rodar (trava 173)`);
+    }
+    // Quem chama um comando: o 18 e o 17; os só do Projeto, só o 18 (trava 173).
+    if (/^(n8n-nodes-base\.executeWorkflow|@n8n\/n8n-nodes-langchain\.toolWorkflow)$/.test(n.type || '')) {
+      const wf = (n.parameters || {}).workflowId, v = ((n.parameters || {}).workflowInputs || {}).value || {};
+      const comando = Object.values(COMANDOS_18).find(c => chama(wf, c) || (wf && typeof wf === 'object' && wf.cachedResultName === c));
+      const soDoProjeto = !!comando && SO_DO_PROJETO.includes(Number(comando.slice(0, 2)));
+      if (comando && num !== 18 && (num !== 17 || soDoProjeto)) out.push(`o nó "${n.name}" chama o comando ${comando} fora do ${soDoProjeto ? '18' : '18 e do 17'} (trava 173)`);
+      // Só o 18 diz que o pedido é do Projeto (com a aprovação do app): o 17 não se passa por ele.
+      if (comando && num === 17 && 'de' in v) out.push(`o nó "${n.name}" do 17 diz de onde veio o comando: só o 18 diz (trava 173)`);
+      if (num === 18 && Object.hasOwn(COMANDOS_18, n.name)) {
+        if (Object.keys(v).sort().join() !== 'de,pedido' || v.de !== 'projeto' || v.pedido !== PEDIDO_DO_COMANDO) out.push(`o nó "${n.name}" do 18 leva mais que a origem fixa e o pedido (trava 173)`);
+        if (!/^COMANDO, só com a ordem do Jean e a aprovação dele no app a cada uso/.test(String((n.parameters || {}).description || ''))) out.push(`o nó "${n.name}" do 18 não diz que é comando e pede a aprovação (trava 173)`);
+      }
+    }
     for (const c of Object.values(n.credentials || {})) {
       if (c && c.name === CREDENCIAL_LEITURA && num !== 18) out.push(`o nó "${n.name}" usa a credencial da leitura fora do 18`);
     }
     if (num === 18 && !['@n8n/n8n-nodes-langchain.mcpTrigger', 'n8n-nodes-base.postgresTool', 'n8n-nodes-base.stickyNote',
         '@n8n/n8n-nodes-langchain.toolWorkflow'].includes(n.type))
-      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco, a "Buscar empresas", a "Pesquisar na internet" e a "Consultar os dados": "${n.name}" (${n.type}) não pode`);
+      out.push(`o 18 só tem o MCP Server Trigger, os nós do banco, a "Buscar empresas", a "Pesquisar na internet", a "Consultar os dados" e os comandos: "${n.name}" (${n.type}) não pode`);
     // As ferramentas do 18 que chamam outro workflow (ADR 0009, DEC-108, DEC-126): a "Buscar empresas", que chama o 07, e
-    // a "Pesquisar na internet", que chama o 08; nada mais.
+    // a "Pesquisar na internet", que chama o 08; a consulta livre e os 16 comandos (DEC-628), cada um o seu; nada mais.
     if (num === 18 && n.type === '@n8n/n8n-nodes-langchain.toolWorkflow'
         && (!Object.hasOwn(FERRAMENTAS_18, n.name) || !chama((n.parameters || {}).workflowId, FERRAMENTAS_18[n.name])))
-      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}, o ${PESQUISA} nem o ${CONSULTA_LIVRE}`);
+      out.push(`o nó "${n.name}" do 18 chama outro workflow que não o ${BUSCA}, o ${PESQUISA}, o ${CONSULTA_LIVRE} nem o comando do nome dele`);
     // A consulta livre (trava 120): a credencial do ml_consulta só no "Rodar a consulta" do 56, com a consulta fixa, na
     // transação (queryBatching), e o texto da IA só como o $1:raw; o 56 não chama outro workflow nem a rede.
     for (const c of Object.values(n.credentials || {})) if (c && (c.name === CREDENCIAL_CONSULTA || c.id === CREDENCIAL_CONSULTA_ID)

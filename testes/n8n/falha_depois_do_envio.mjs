@@ -82,7 +82,7 @@ caso('o "Devolver o resultado" tenta 3 vezes em todo workflow chamado, e só lê
     // O $('nó').all() de um nó que não rodou estoura no n8n: todo fim é conferido antes.
     const fins = JSON.parse(d.parameters.jsCode.match(/const fins = (\[.*\]);/)[1]);
     for (const rodou of [null, ...fins]) {
-      const $ = nome => ({ isExecuted: nome === rodou, all: () => { if (nome !== rodou) throw new Error(`Node '${nome}' hasn't been executed`); return [{ json: { fim: nome } }]; } });
+      const $ = nome => ({ isExecuted: nome === rodou, first: () => ({ json: {} }), all: () => { if (nome !== rodou) throw new Error(`Node '${nome}' hasn't been executed`); return [{ json: { fim: nome } }]; } });
       assert.deepEqual(new Function('$', d.parameters.jsCode)($), rodou ? [{ json: { fim: rodou } }] : [], w.name);
     }
   }
@@ -100,7 +100,7 @@ caso('o fim que chama outro workflow deixa o "metadata" no item, e o "Devolver o
       if (no(w, fim).type !== 'n8n-nodes-base.executeWorkflow') continue;
       quantos++;
       const item = { json: { ok: true }, pairedItem: { item: 0 }, metadata: { subExecution: { executionId: '1', workflowId: 'inventado' } } };
-      const $ = nome => ({ isExecuted: nome === fim, all: () => [item] });
+      const $ = nome => ({ isExecuted: nome === fim, first: () => ({ json: {} }), all: () => [item] });
       const saiu = new Function('$', d.parameters.jsCode)($);
       for (const i of saiu) for (const c of Object.keys(i)) assert.ok(ACEITAS.includes(c), `${w.name}, ${fim}: o n8n recusa "${c}"`);
       assert.deepEqual(saiu, [{ json: { ok: true }, pairedItem: { item: 0 } }], w.name);

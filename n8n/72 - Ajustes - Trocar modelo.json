@@ -19,20 +19,28 @@
       }
     },
     {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "de",
+              "type": "string"
+            },
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
       "id": "79e6fca0-2f23-5c8f-b40c-a0efd32805a6",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
       "name": "Receber o comando",
-      "webhookId": "dd38e266-fa7b-5c2c-87ca-4201953802e1",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
       "position": [
         0,
         0
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-fora-do-git",
-        "options": {}
-      }
+      ]
     },
     {
       "id": "05949edf-2359-551d-8c65-8725eccfd8cc",
@@ -44,7 +52,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva, o esforço e a acao (\"so_testar\" roda o conjunto de\n// testes no modelo de hoje, sem trocar, DEC-303); o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.acao, 12)) p.acao = texto(b.acao, 12);\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
+        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva, o esforço e a acao (\"so_testar\" roda o conjunto de\n// testes no modelo de hoje, sem trocar, DEC-303); o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst e0 = $input.first().json || {};\nconst lerPedido = t => { try { const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };\n// Quem chamou (DEC-628): o 18, o conector do Projeto, marca de = \"projeto\"; o 17 não marca, e é a ordem do Jean pelo WhatsApp.\nconst j0 = e0.de === 'projeto' ? { body: lerPedido(e0.pedido) } : { pedido: e0.pedido };\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.acao, 12)) p.acao = texto(b.acao, 12);\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
       }
     },
     {
@@ -87,7 +95,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(72::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"Rodar o comando\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"Rodar o comando\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -96,6 +104,22 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "id": "50a1df11-64ee-5eb1-8004-c33987b026bb",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Rodar o comando\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -131,6 +155,17 @@
           }
         ]
       ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -141,6 +176,6 @@
     "timezone": "America/Sao_Paulo",
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }

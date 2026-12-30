@@ -67,16 +67,16 @@ caso('o 17: todo $(...) do código cita um nó que existe (o "Contar ao Jean" l�
   for (const n of w17.nodes) for (const m of JSON.stringify(n.parameters || {}).matchAll(/\$\('([^']+)'\)/g)) assert.ok(nomes.has(m[1]), n.name + ' cita ' + m[1]);
 });
 
-caso('o 26: o 13º comando, no MCP, libera só pelo banco e chama o 21 para responder', () => {
-  assert.equal(w26.settings.availableInMCP, true);
-  assert.equal(no(w26, 'Receber o comando').parameters.path, 'caminho-guardado-fora-do-git');
+caso('o 26: o 13º comando, pelo conector do 18, libera só pelo banco e chama o 21 para responder', () => {
+  assert.equal(w26.settings.availableInMCP, false);
+  assert.equal(no(w26, 'Receber o comando').type, 'n8n-nodes-base.executeWorkflowTrigger');
   const prep = j => rodar(w26, 'Preparar o pedido', {}, mk(j))[0].json;
-  assert.deepEqual(prep({ body: { acao: 'liberar', escalada_id: '4', orientacao: ' Diga\nque liga ' } }),
+  assert.deepEqual(prep({ de: 'projeto', pedido: JSON.stringify({ acao: 'liberar', escalada_id: '4', orientacao: ' Diga\nque liga ' }) }),
     { origem: 'projeto', acao: 'liberar', escalada_id: '4', orientacao: 'Diga que liga' });
   assert.deepEqual(prep({ pedido: JSON.stringify({ acao: 'liberar', escalada_id: 4, orientacao: 'x' }) }),
     { origem: 'whatsapp', acao: 'liberar', escalada_id: '4', orientacao: 'x' });
-  assert.equal(prep({ body: { acao: 'apagar', escalada_id: '4; drop' } }).acao, '');
-  assert.equal(prep({ body: { acao: 'liberar', escalada_id: '4; drop' } }).escalada_id, '');
+  assert.equal(prep({ de: 'projeto', pedido: JSON.stringify({ acao: 'apagar', escalada_id: '4; drop' }) }).acao, '');
+  assert.equal(prep({ de: 'projeto', pedido: JSON.stringify({ acao: 'liberar', escalada_id: '4; drop' }) }).escalada_id, '');
   assert.match(no(w26, 'Ver ou liberar').parameters.query, /ml\.liberar_contato\(NULLIF\(\$2::text, ''\)::bigint/);
   const r = no(w26, 'Responder (21)');
   assert.equal(r.parameters.workflowId.value, 'nome:21 - Conversas - Responder');

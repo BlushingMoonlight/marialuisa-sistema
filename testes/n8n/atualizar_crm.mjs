@@ -1,7 +1,7 @@
 // Teste: o "atualizar o CRM" (o 60, DEC-185, trava 53). No 17, a ordem roda na hora, sem o "pode" (só anota), e vai ao
 // 60; sem a pessoa, ela pergunta; o resultado vem do 60, com as pessoas achadas quando ela não sabe qual. No 60, o pedido
 // do Projeto e o do 17 viram os mesmos campos, a regra fica na ml.comando_atualizar_crm, nada manda mensagem e o nome
-// volta marcado como texto de terceiro; o 60 é o 11º comando com "Available in MCP". Roda na Action "Conferir n8n e SQL"
+// volta marcado como texto de terceiro; o 60 é o 11º comando, só pelo 18 e pelo 17 (DEC-628). Roda na Action "Conferir n8n e SQL"
 // e no computador: node testes/n8n/atualizar_crm.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 import { perigos } from '../../scripts/regras_n8n.mjs';
@@ -60,7 +60,7 @@ caso('a data do próximo retorno (DEC-569): o 17 leva, o 60 devolve o que ficou,
   const pedido = { acao: 'mudar_retorno', pessoa: 'Clínica Exemplo', data: '2027-01-05' };
   assert.match(no(w17, 'Montar o pedido').parameters.jsCode, /nota, mudar_retorno, parar_retornos/);
   const r = entender(pedido, 'o retorno da clínica passa para 5 de janeiro'); assert.equal(r.comando, '60'); assert.deepEqual(JSON.parse(r.pedido), pedido);
-  const prep = rodar(no(w60, 'Preparar o pedido').parameters.jsCode, null, mk({ body: { ...pedido, data: '2027-01-05 14:30' } }))[0].json;
+  const prep = rodar(no(w60, 'Preparar o pedido').parameters.jsCode, null, mk({ de: 'projeto', pedido: JSON.stringify({ ...pedido, data: '2027-01-05 14:30' }) }))[0].json;
   assert.deepEqual(JSON.parse(prep.campos), { ...pedido, data: '2027-01-05 14:30' });
   const volta = x => rodar(no(w60, 'Devolver só o resultado').parameters.jsCode, () => mk({ r: x }), null)[0].json;
   const v = volta({ ok: true, acao: 'mudar_retorno', pessoa: 'Clínica Exemplo', data: '2027-01-04 09:00', pedida: '2027-01-02 10:00', antes: '2026-12-28 10:00', segura: 'conversa_segurada' });
@@ -86,7 +86,7 @@ caso('o 17: com várias pessoas, lista as achadas com o final; sem nenhuma, perg
 });
 caso('o 60: o Projeto e o 17 viram os mesmos campos, com tamanho máximo', () => {
   const js = no(w60, 'Preparar o pedido').parameters.jsCode;
-  const p = rodar(js, () => null, mk({ body: { acao: 'ETAPA', pessoa: 'Clínica Exemplo', etapa: 'ganho', final: 'final 98765-0951', extra: 'x' } }))[0].json;
+  const p = rodar(js, () => null, mk({ de: 'projeto', pedido: JSON.stringify({ acao: 'ETAPA', pessoa: 'Clínica Exemplo', etapa: 'ganho', final: 'final 98765-0951', extra: 'x' }) }))[0].json;
   assert.equal(p.origem, 'projeto');
   assert.deepEqual(JSON.parse(p.campos), { acao: 'etapa', pessoa: 'Clínica Exemplo', final: '0951', etapa: 'ganho' });
   const d = rodar(js, () => null, mk({ pedido: JSON.stringify({ acao: 'nota', pessoa: 'X'.repeat(300), nota: 'n'.repeat(500) }) }))[0].json;
@@ -105,7 +105,7 @@ caso('o 60: só anota, pela função do banco; o nome volta marcado', () => {
 caso('o 60: o preço combinado sem mensagem só entra pelo Projeto, e a volta diz o texto e os contatos (DEC-567, trava 42)', () => {
   const js = no(w60, 'Preparar o pedido').parameters.jsCode;
   const corpo = { acao: 'preco_combinado', contato_id: 12, valor: '250', cobranca: 'mes', por: 'unidade', plano: 'gestao', duracao_meses: 12, inclui: 'tudo do Gestão', condicoes: 'sem multa', vale_ate: '2027-01-31' };
-  assert.deepEqual(JSON.parse(rodar(js, () => null, mk({ body: corpo }))[0].json.campos), { ...corpo, contato_id: '12', duracao_meses: '12' });
+  assert.deepEqual(JSON.parse(rodar(js, () => null, mk({ de: 'projeto', pedido: JSON.stringify(corpo) }))[0].json.campos), { ...corpo, contato_id: '12', duracao_meses: '12' });
   for (const acao of ['preco_combinado', 'retirar_preco'])
     assert.deepEqual(JSON.parse(rodar(js, () => null, mk({ pedido: JSON.stringify({ ...corpo, acao }) }))[0].json.campos), { acao: 'so_pelo_projeto' });
   assert.equal(entender({ acao: 'preco_combinado', pessoa: 'Clínica Exemplo', valor: '250' }).acao, 'responder');
@@ -116,11 +116,11 @@ caso('o 60: o preço combinado sem mensagem só entra pelo Projeto, e a volta di
   assert.equal(volta({ ok: false, motivo: 'qual_preco', contato_id: 12, precos: [{ preco_id: 3, contato_id: 12, texto: 't', vale_ate: null }] }).precos.length, 1);
   assert.ok(!('texto' in volta({ ok: true, acao: 'nota', pessoa: 'X' })));
 });
-caso('o 60: "Available in MCP" vale (o 11º comando); fora da lista, não', () => {
-  assert.equal(w60.settings.availableInMCP, true); assert.equal(w60.settings.callerPolicy, 'workflowsFromSameOwner');
+caso('o 60, o 11º comando, só pelo conector do 18 e pelo 17 (trava 15)', () => {
+  assert.equal(w60.settings.availableInMCP, false); assert.equal(w60.settings.callerPolicy, 'workflowsFromSameOwner');
   assert.equal(w60.settings.saveDataSuccessExecution, 'none'); assert.equal(w60.settings.errorWorkflow, 'nome:01 - Sistema - Falhas');
   assert.ok(!('id' in w60) || /^[A-Za-z0-9]{16}$/.test(w60.id), 'o id do 60 é o do n8n (a cópia diária o grava)');
   assert.deepEqual(perigos(w60).filter(x => /Available in MCP/.test(x)), []);
-  assert.ok(perigos({ ...w60, name: '62 - CRM - Outro' }).some(x => /Available in MCP/.test(x)));
+  assert.ok(perigos({ ...w60, settings: { ...w60.settings, availableInMCP: true } }).some(x => /Available in MCP/.test(x)));
 });
 console.log(`Atualizar o CRM: ${n} casos certos.`);

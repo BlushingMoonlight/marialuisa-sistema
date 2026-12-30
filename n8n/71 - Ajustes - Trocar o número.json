@@ -19,20 +19,28 @@
       }
     },
     {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "de",
+              "type": "string"
+            },
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
       "id": "acda01cb-57b8-5bea-b565-7eedd2e76302",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
       "name": "Receber o comando",
-      "webhookId": "ce1e8595-d9a9-5671-aa9e-5a3b6621c741",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
       "position": [
         -460,
         260
-      ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "caminho-guardado-fora-do-git",
-        "options": {}
-      }
+      ]
     },
     {
       "id": "56f8d276-f0d7-5b6f-b826-819a46dd3c37",
@@ -44,7 +52,7 @@
         260
       ],
       "parameters": {
-        "jsCode": "// O pedido do Projeto: só a ação (\"ver\" ou \"trocar\"). O número novo nunca passa por aqui: o Jean conecta na instância de\n// sempre (DEC-307). A regra fica no banco.\nconst j0 = $input.first().json || {};\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst acao = typeof b.acao === 'string' ? b.acao.trim().slice(0, 10) : '';\nreturn [{ json: { acao } }];\n"
+        "jsCode": "// O pedido do Projeto: só a ação (\"ver\" ou \"trocar\"). O número novo nunca passa por aqui: o Jean conecta na instância de\n// sempre (DEC-307). A regra fica no banco.\nconst e0 = $input.first().json || {};\nconst lerPedido = t => { try { const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };\n// Quem chamou (DEC-628): o 18, o conector do Projeto, marca de = \"projeto\"; o 17 não marca, e é a ordem do Jean pelo WhatsApp.\nconst j0 = e0.de === 'projeto' ? { body: lerPedido(e0.pedido) } : { pedido: e0.pedido };\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst acao = typeof b.acao === 'string' ? b.acao.trim().slice(0, 10) : '';\nreturn [{ json: { acao } }];\n"
       }
     },
     {
@@ -154,7 +162,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(71::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"É para trocar?\",\"Ver o número\",\"Pedir a troca\",\"Montar a resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"É para trocar?\",\"Ver o número\",\"Pedir a troca\",\"Montar a resposta\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -163,6 +171,22 @@
           "name": "Banco da Maria Luísa"
         }
       }
+    },
+    {
+      "id": "ab1f0c2d-e3fa-5dab-b071-fa106b66c0c2",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        290
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Montar a resposta\", \"Ver o número\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
     }
   ],
   "connections": {
@@ -238,6 +262,17 @@
           }
         ]
       ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -248,6 +283,6 @@
     "timezone": "America/Sao_Paulo",
     "executionOrder": "v1",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": true
+    "availableInMCP": false
   }
 }

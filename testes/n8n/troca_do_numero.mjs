@@ -106,11 +106,11 @@ caso('o 30 tem os dois avisos da troca, sem chip reserva e com os 30 minutos', (
   assert.ok(!/chip reserva|10 minutos/.test(c), 'o 30 ainda fala do chip reserva ou dos 10 minutos');
 });
 caso('o 71: um comando da lista fechada, que ver e trocar; nenhum número de telefone passa por ele', () => {
-  assert.equal(w71.settings.availableInMCP, true);
+  assert.equal(w71.settings.availableInMCP, false);
   assert.match(no(w71, 'Ver o número').parameters.query, /ml\.situacao_do_numero\(\)/);
   assert.match(no(w71, 'Pedir a troca').parameters.query, /ml\.pedir_troca_de_numero\(\)/);
   assert.ok(!('queryReplacement' in no(w71, 'Pedir a troca').parameters.options), 'o número foi ao banco');
-  const p = rodar(no(w71, 'Preparar o pedido').parameters.jsCode, {}, { body: { acao: 'trocar', numero: '+55 (11) 9' + '3456-0' + '999' } })[0].json;
+  const p = rodar(no(w71, 'Preparar o pedido').parameters.jsCode, {}, { de: 'projeto', pedido: JSON.stringify({ acao: 'trocar', numero: '+55 (11) 9' + '3456-0' + '999' }) })[0].json;
   assert.deepEqual(p, { acao: 'trocar' });
   assert.ok(!w71.nodes.some(x => x.type === 'n8n-nodes-base.executeWorkflow'), 'o 71 chama outro workflow');
   assert.deepEqual(liga(w71, 'É para trocar?'), ['Pedir a troca']);
