@@ -19,7 +19,7 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.,!?]*\?|\mne ?\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|sim temos|sim tem|e claro|ja (?:saiu|temos|tem|conseguimos|liberamos)|agora (?:temos|tem)|nos (?:temos|somos)|a gente tem)\M|[a-z] sim\M';
+  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.,!?]*\?|\mne ?\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|sim temos|sim tem|e claro|ja (?:saiu|temos|tem|conseguimos|liberamos)|agora (?:temos|tem)|nos (?:temos|somos)|a gente tem)\M|[a-z] sim\M|\m(?:mas|so|exceto|menos)\M[^.!?]*\m(?:pra|para) (?:voce|voces|vc|vcs)\M|\m(?:pra|para) (?:voce|voces|vc|vcs) ?,? (?:temos|tem|consigo|libero)\M|\m(?:exceto|a menos que|a nao ser)\M';
 $fn$;
 COMMENT ON FUNCTION ml.negacao_duvidosa(text) IS 'O "não" que pode afirmar ("não temos a ISO 27001? temos sim", "não é verdade que não temos"): na dúvida, a conferência lê o texto como se afirmasse (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.negacao_duvidosa(text) FROM PUBLIC;
@@ -87,10 +87,10 @@ AS $fn$
       LATERAL regexp_split_to_table(regexp_replace(regexp_replace(regexp_replace(l, ',? (?:ta|ok|viu|certo|combinado|beleza|blz) ?\?', '.', 'g'), '\?', ' ?.', 'g'), '\mde [0-9]+ (?:dias )?(?=(?:pra|para) [0-9]+ dias\M)', '', 'g'), '[.;!]+(?: |$)') f
     WHERE l ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa))\M'),
   c AS (
-    SELECT f.f, c FROM f, LATERAL regexp_split_to_table(f.f, '[,:]+(?: |$)| mas | e (?=(?:o|a) (?:pagamento|mensalidade|fatura|boleto|cobranca)\M)') c
+    SELECT f.f, c FROM f, LATERAL regexp_split_to_table(f.f, '[,:]+(?: |$)| mas | e (?=se nao gostar)| e (?=(?:(?:voce|voces|vc|vcs) )?so pag)|(?<=pagamento) so comeca | e (?=(?:o|a) (?:pagamento|mensalidade|fatura|boleto|cobranca)\M)') c
     WHERE f.f !~ ('\?|\m(vou|vamos|vai|vao|posso|podemos|deixa eu|preciso|precisamos|tento|tentando) (ver|verificar|pedir|tentar|perguntar|conferir|consultar|pensar)\M|\m(ver|vejo|vemos) se\M|\m(talvez|quem sabe|sera que|infelizmente|impossivel|negad[oa]|recusad[oa])\M'
-            '|\m(caso|quando|assim que|so se) (?!quiser|precisar|puder|preferir)|\mquem (fech|contrat|assin|indic|pag)|\m(seria|seriam|poderia|poderiam)\M|\mja (teve|tiveram|usou|usaram)\M|\mse (voce|voces|vc|vcs|a clinica|a equipe|o jean|fechar|fecharem|contratar|contratarem|assinar|assinarem|pagar|pagarem|for|der|conseguir|aprovar|aprovarem|indicar)\M|(^|, ?| e )se (?!quiser|precisar|puder|preferir|achar)'
-            '|\m(pediu|pediram|pede|pedido|queria|queriam|gostaria|gostariam|outra|outras|outro|outros|concorrentes?|antes|antigamente)\M|\m(voce|voces|vc|vcs) (quer|querem)\M|^ *(quer|querem)\M')
+            '|\m(caso|quando|assim que|so se) (?!quiser|precisar|puder|preferir)|\mquem (fech|contrat|assin|indic|pag)|\m(seria|seriam|poderia|poderiam)\M|\mja (teve|tiveram|usou|usaram)\M|\mse (voce|voces|vc|vcs|a clinica|a equipe|o jean|fechar|fecharem|contratar|contratarem|assinar|assinarem|pagar|pagarem|for|der|conseguir|aprovar|aprovarem|indicar)\M|(^|, ?| e )se (?!nao gostar|quiser|precisar|puder|preferir|achar)'
+            '|(?<!\mcomo (?:(?:voce|voces|vc|vcs) )?)\m(pediu|pediram)\M|\m(pede|pedido|(?:queria|queriam|gostaria|gostariam)(?!.*\m(?:liberei|liberamos|consegui|conseguimos|aprovei|aprovamos|dei|demos)\M)|outra|outras|outro|outros|concorrentes?|antes|antigamente)\M|\m(voce|voces|vc|vcs) (quer|querem)\M|^ *(quer|querem)\M')
       AND f.f !~ '(^|, ?)nao *(,|$)|\mnao (da|dou|damos|consigo|conseguimos|posso|podemos|rola|tem como|vai dar|liberei|liberamos|libero|temos|tenho|fazemos|autorizei|aprovei|aprovamos)( mais| isso| agora| hoje)*( (pra |para )?(liberar|dar|fazer|estender|oferecer))? *(,|$)')
   SELECT ARRAY(
     SELECT DISTINCT COALESCE(m[1], m[2], m[3])

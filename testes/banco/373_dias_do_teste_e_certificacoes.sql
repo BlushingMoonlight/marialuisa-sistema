@@ -79,6 +79,11 @@ BEGIN
   -- Os jeitos comuns de o Jean dar os dias, e as frases que não dão nada (a revisão do sql/373).
   FOR x IN SELECT * FROM (VALUES
       ('Estendemos o teste de 7 pra 15 dias', true),
+      ('Como você pediu, liberamos 15 dias grátis', true),
+      ('O teste é de 15 dias grátis e você só paga depois', true),
+      ('O pagamento só começa depois de 15 dias grátis', true),
+      ('São 15 dias grátis pra vocês, e se não gostar é só cancelar', true),
+      ('Você queria mais tempo, então liberamos 15 dias de teste', true),
       ('Liberamos o teste de 15 dias e o pagamento só depois', true), ('A partir de hoje são 15 dias de teste, tá?', true), ('Vou liberar 15 dias de teste pra você', true), ('Fica 250 por mês, depois dos 15 dias grátis, sem fidelidade, cancela quando quiser', true), ('Quando fechar o anual, são 15 dias grátis', false),
       ('Quem fecha o anual ganha 15 dias de teste', false), ('Seria possível um teste de 15 dias', false), ('Seu teste acaba em 15 dias', false), ('O teste é de 7 dias, e não de 15 dias', false),
       ('Estendemos o teste de 7 dias para 15 dias', true),
@@ -136,7 +141,8 @@ BEGIN
     ASSERT (ml.conferir_venda('São 15 dias grátis', rx, k) = '{}') = x.passa AND ml.conferir_venda('São 60 dias grátis', rx, k) = '{desconto}', format('o Jean disse "%s": %s', x.jean, ml.dias_do_teste_autorizados(x.jean));
   END LOOP;
   -- A negação que não nega o número todo (a revisão do sql/373): fica retida.
-  FOREACH v IN ARRAY ARRAY['Não oferecemos 14 dias grátis sempre, mas hoje sim', 'Não tem 14 dias grátis em outro lugar', 'Não damos 14 dias grátis pra qualquer um, pra vocês sim', 'Não temos 14 dias grátis no site, só por aqui',
+  FOREACH v IN ARRAY ARRAY['Não oferecemos 14 dias grátis sempre, mas hoje sim', 'Não damos 14 dias grátis, mas pra você eu consigo', 'Não oferecemos 14 dias grátis, só pra vocês', 'Não temos 14 dias grátis. Pra você, temos', 'Não temos 14 dias grátis, exceto hoje',
+      'Não tem 14 dias grátis em outro lugar', 'Não damos 14 dias grátis pra qualquer um, pra vocês sim', 'Não temos 14 dias grátis no site, só por aqui',
       'Não temos teste de 14 dias, pra vocês sim', 'Não existe teste de 14 dias como o nosso', 'Não temos teste de 14 dias só no papel', 'Não temos teste de 7 dias, o nosso dura 14', 'Não temos teste de 7 dias; liberamos 14', 'Não temos teste de 7 dias e sim de 14 dias'] LOOP
     ASSERT ml.conferir_venda(v, rx, k) = '{desconto}', 'a negação falsa passou: ' || v;
   END LOOP;
