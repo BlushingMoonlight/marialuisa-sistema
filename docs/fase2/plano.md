@@ -42,10 +42,10 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"o conector único (o 18), com login: os 16 comandos, com aprovação a cada uso, e as leituras"| N["n8n dela<br/>projeto ml do Dokploy"]
-    N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto ml<br/>esquema ml")]
+    J["Jean no Projeto<br/>Maria Luísa"] -->|"o conector único (o 18), com login: os 16 comandos, com aprovação a cada uso, e as leituras"| N["n8n dela<br/>projeto maria do Dokploy"]
+    N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto maria<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
-    N -->|"token só da instância"| E["Evolution dela<br/>projeto ml do Dokploy"]
+    N -->|"token só da instância"| E["Evolution dela<br/>projeto maria do Dokploy"]
     E -->|"WhatsApp"| C["Contatos"]
     E -->|"mensagem que chega (webhook)"| N
     N -->|"API, sem ferramentas"| A["API do Claude<br/>créditos do plano Max"]

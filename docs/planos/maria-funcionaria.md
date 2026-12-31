@@ -186,7 +186,7 @@ flowchart LR
   AVF -- "evento com a chave da AVX" --> API
   RXG[rxsync-sistema: arquivo padrão] -- "publicar no Merge" --> CON
   AVG[avxautomacao-sistema: arquivo padrão] -- "publicar no Merge" --> CON
-  subgraph ML[Maria Luísa, projeto ml]
+  subgraph ML[Maria Luísa, projeto maria]
     API[porta dos eventos] --> MB[(banco ml)]
     CON[porta do conhecimento] --> MB
     TP[touch points] --> MOT
