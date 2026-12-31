@@ -99,8 +99,8 @@ BEGIN
 
   -- 2. A lista do Jean tem todos os touch points, e nenhum dos que saíram (DEC-637).
   p := ml.painel_touch_points();
-  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' IN ('rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida')), 'o que saiu ainda aparece: ' || p::text;
-  ASSERT jsonb_array_length(p->'touch_points') = (SELECT count(*) FROM ml.touch_points), 'a lista perdeu um touch point';
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' IN ('rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida', 'rxsync.mensagem_pedido', 'avx.mensagem_pedido')), 'o que saiu ainda aparece: ' || p::text;
+  ASSERT jsonb_array_length(p->'touch_points') = (SELECT count(*) - 6 FROM ml.touch_points) AND (SELECT count(*) FROM ml.touch_points WHERE aposentado AND NOT ligado AND NOT construido) = 6, 'a lista perdeu um touch point, ou um dos seis voltou';
 END
 $t$;
 ROLLBACK;

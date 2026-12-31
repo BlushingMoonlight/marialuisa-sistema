@@ -118,7 +118,9 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31) | **ligada** desde 16/12 | DEC-439, DEC-530 |
 | `rxsync.como_chegou` | RXSync | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
 | `rxsync.conhecimento` | RXSync | usar o arquivo oficial publicado | **ligada** desde 13/12 | DEC-258 |
+| `rxsync.mensagem_pedido` | RXSync | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | saiu, não liga | DEC-637 |
 | `rxsync.saida` | RXSync | avisar a RXSync de que a pessoa saiu, no "pare" e no "esquecer" (seção 3.16) | **ligada** desde 06/12 | DEC-279, DEC-298 |
+| `rxsync.aviso_ia` | RXSync | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
 | `avx.tudo` | AVX | parar ou soltar tudo da AVX, sem mexer no resto | **ligada** desde 04/12 | DEC-256 |
 | `avx.site` | AVX | a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8) | **ligada** desde 09/12 | DEC-331 |
 | `avx.ficha` | AVX | a resposta à ficha do site, no tom de concierge, uma vez, com os dois horários de reunião | **ligada** desde 06/12 | DEC-267, DEC-331 |
@@ -127,10 +129,14 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `avx.conhecimento` | AVX | usar o arquivo oficial publicado | **ligada** desde 23/12 | DEC-258 |
 | `avx.como_chegou` | AVX | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
 | `avx.prospeccao` | AVX | a prospecção da AVX que o Jean manda: só empresas, nos nichos dela ([`prospeccao-avx.md`](prospeccao-avx.md)) | **ligada** desde 17/12 | sem ele, o "criar missão" recusa a AVX (DEC-462, trava 140) |
+| `avx.mensagem_pedido` | AVX | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | saiu, não liga | DEC-637 |
+| `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu, não liga | DEC-331 |
+| `avx.saida` | AVX | avisar a AVX de que a pessoa saiu | saiu, não liga | DEC-331, DEC-337 |
+| `avx.aviso_ia` | AVX | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
 <!-- funcoes: fim -->
 
-O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia`, o `avx.aviso_ia`, o `rxsync.mensagem_pedido` e o `avx.mensagem_pedido` saíram do banco, com o
-registro deles (DEC-637): o 70 não os acha.
+O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia`, o `avx.aviso_ia`, o `rxsync.mensagem_pedido` e o `avx.mensagem_pedido` saíram de vez (DEC-331,
+DEC-337, DEC-347, DEC-637): não ligam (o 70 recusa) nem aparecem na lista. A linha de cada um fica no banco, com o registro.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam

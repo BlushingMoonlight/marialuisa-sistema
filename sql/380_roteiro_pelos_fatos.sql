@@ -251,7 +251,7 @@ BEGIN
     END LOOP;
     -- As frases por momento: só os dias do teste, no cumprimento. O roteiro sem frases continua sem.
     v_fra := regexp_replace(ant.frases_por_momento::text, 'Dá pra testar [0-9]+ dias [^?"]*, e eu', 'Dá pra testar {{fato:teste_curto}}, e eu');
-    IF concat_ws(' ', v_obj, v_fra) ~* 'R\$|https?://|[0-9]+ dias|\.com\.br' THEN
+    IF concat_ws(' ', v_obj, v_fra) ~* 'R\$|https?://|[0-9]+ dias|\.com\.br|[0-9] ?(mil )?rea(l|is)\M|\msemanas?( de teste)? (gr[aá]tis|gratuitas?|de graça)|(gr[aá]tis|teste) (de|por) ([0-9]+|uma|duas) semanas?' THEN
       RAISE EXCEPTION 'o roteiro "%", versão %, tem um preço, um link ou os dias do teste num trecho que este arquivo não conhece. Nada mudou.', v_nicho, ant.versao;
     END IF;
     CONTINUE WHEN v_obj IS NOT DISTINCT FROM ant.objecoes AND v_fra IS NOT DISTINCT FROM ant.frases_por_momento::text;

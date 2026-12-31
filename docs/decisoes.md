@@ -30,27 +30,26 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-637 — Sai o que a API tinha e ninguém usava
 
-31/12/2026. Do plano da API entre os projetos, com a prova de cada item refeita nos quatro repositórios; o apagar dos seis touch points com o registro é
-decisão do Jean do mesmo dia. `sql/382` e `sql/383`; workflows 91, 92, 93 e 99; contrato 1.10.0; travas 71, 95, 108, 116, 135, 154 e 174, e a 92 sai
+31/12/2026. Do plano da API entre os projetos, com a prova de cada item refeita nos quatro repositórios. `sql/382` e `sql/383`; workflows 91, 92, 93 e 99; contrato 1.10.0; travas 71, 95, 108, 116, 135, 154 e 174, e a 92 sai
 (travado). **Substitui** a DEC-274 (a mensagem que o negócio pede) e **muda em parte** a DEC-256 (a consulta e a chave do conhecimento), a DEC-285, a DEC-331 (a
 importação), a DEC-572, a DEC-586, a DEC-615 e a DEC-630. Teste: `testes/banco/382`.
 
-- **A mensagem que o negócio pedia** (`mensagem.pedido`): a RXSync nunca mandou uma, e a AVX não tem chave. Saem três funções, a tabela, os dois touch
-  points, a iniciativa "pedida" e a trava 92. A DEC-615 a tinha guardado porque "a RXSync já manda o pedido": não mandava.
+- **A mensagem que o negócio pedia** (`mensagem.pedido`): a RXSync nunca mandou uma, e a AVX não tem chave. Saem três funções, a tabela, a
+  iniciativa "pedida" e a trava 92; os dois touch points ficam aposentados. A DEC-615 a tinha guardado porque "a RXSync já manda o pedido": não mandava.
 - **A importação da AVX** (`contato.importacao`) e **o resto do pedido de orçamento** (`orcamento.pedido`): a remessa acabou vazia (DEC-340) e quem mandaria
   o pedido não existe. Saem as duas funções e o prazo de guarda (`guardar_ate`). O contato do site segue o prazo de sempre, 6 meses.
-- **Os touch points que já não ligavam** (`rxsync.aviso_ia`, `avx.aviso_ia`, `avx.retomada`, `avx.saida`), com o registro de liga e desliga e a coluna
-  `aposentado`. O nome montado por marca (`<marca>.retomada`, `<marca>.saida`) continua dando desligado para a AVX.
-- **A consulta do lead** (`/leads`): só a RXSync perguntaria, para um e-mail que nunca ligou e saiu lá (DEC-528 de lá). Sai a `ml.api_consultar`, e as
-  chaves perdem o uso "consulta". O 92 fica com dois passos, receber e responder 403: dentro da v1 nenhuma porta some, e o `fronteira.mjs` exige o
+- **Os seis touch points que saíram** (`rxsync.mensagem_pedido`, `avx.mensagem_pedido`, `rxsync.aviso_ia`, `avx.aviso_ia`, `avx.retomada`, `avx.saida`): desligados,
+  sem código, fora da lista do Jean, e o 70 recusa ligar. A linha e o registro de cada um ficam no banco.
+- **A consulta do lead** (`/leads`): só a RXSync perguntaria, para um e-mail que nunca ligou e saiu lá (DEC-528 de lá). Sai a `ml.api_consultar`. O 92 fica com dois passos, receber e responder 403: dentro da v1 nenhuma porta some, e o `fronteira.mjs` exige o
   workflow dela no ar.
-- **A chave do conhecimento:** as duas Actions já publicam com a prova do GitHub. O 91 não lê mais o `x-ml-chave`, e as chaves desse uso saem do banco,
-  também a de teste, se houver. Ficam a linha "prova do github" de cada marca, que é a passagem dela e o jeito de desligar uma marca, e as chaves dos eventos.
+- **A chave do conhecimento:** as duas Actions já publicam com a prova do GitHub. O 91 não lê mais o `x-ml-chave`, e a linha das chaves desse
+  uso fica no banco sem abrir nada. A linha "prova do github" de cada marca é a passagem dela e o jeito de desligar uma marca.
+- **Nada é apagado:** só sai o que está vazio, conferido antes.
 - **O nome do repositório da AVX** é o de hoje (`avxautomacao-website`) na `ml.repositorio_da_marca` e no 99. O nome não fica guardado em nenhuma resposta.
 - **No contrato** nada some: o que saiu diz "sem uso desde a DEC-637", e a porta responde 403. Os três tipos continuam na lista da marca de teste, que é a
   do contrato; nela, só registram.
 - **As travas do SQL:** ele para inteiro, sem mudar nada, se houver pedido guardado, contato com prazo, origem, evento ou mensagem desses tipos, se um dos
-  seis estiver ligado ou, na chave, se faltar a prova de uma marca.
+  seis estiver ligado ou se faltar a prova de uma marca.
 - **Fica:** o `pessoa.esquecer`, a `ml.esquecidos`, o `teste.eventos` e o 99, desligado.
 
 ## DEC-636 — O roteiro da RXSync diz o que ela publicou

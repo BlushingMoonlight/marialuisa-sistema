@@ -1,6 +1,6 @@
 -- Teste do sql/382 e do sql/383 (DEC-637; travas 71, 87, 108 e 174): nada do banco cita o que saiu; os três tipos sem uso voltam 403 para a RXSync e a
 -- AVX, sem gravar nada, e continuam valendo na marca de teste, que é a lista do contrato; o telefone ruim é sempre 400; as chaves dos eventos ficam,
--- as do conhecimento saíram, e a prova do GitHub publica; o contato antigo sem conversa sai na limpeza de sempre. Dados inventados.
+-- as velhas não abrem nada, e a prova do GitHub publica; o contato antigo sem conversa sai na limpeza de sempre. Dados inventados.
 BEGIN;
 \ir textos_publicados.psql
 DO $t$
@@ -15,14 +15,18 @@ BEGIN
   SELECT string_agg(DISTINCT x, ', ') INTO citam FROM (
     SELECT p.proname::text AS x FROM pg_proc p WHERE p.pronamespace IN ('ml'::regnamespace, 'consulta'::regnamespace)
       AND (p.proname ~ 'pedida_|mensagens_pedidas|importa|texto_do_modelo|api_consultar'
-        OR p.prosrc ~ 'mensagens?_pedid|mensagem\.pedido|contato\.importacao|orcamento\.pedido|orcamento_fornecedores|guardar_ate|aposentado|aviso_ia|api_consultar|texto_do_modelo|''pedida'', ''cobranca''|''avxautomacao''')
+        OR p.prosrc ~ 'mensagens?_pedid|mensagem\.pedido|contato\.importacao|orcamento\.pedido|orcamento_fornecedores|guardar_ate|aviso_ia|api_consultar|texto_do_modelo|''pedida'', ''cobranca''|''avxautomacao''')
     UNION ALL SELECT c.relname || '.' || a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relnamespace = 'ml'::regnamespace AND NOT a.attisdropped
-      AND (c.relname LIKE 'mensagens_pedidas%' OR a.attname IN ('guardar_ate', 'aposentado'))
+      AND (c.relname LIKE 'mensagens_pedidas%' OR a.attname = 'guardar_ate')
     UNION ALL SELECT 'comentário: ' || d.description FROM pg_description d WHERE d.description ~ 'mensagem\.pedido|mensagens_pedidas|contato\.importacao|guardar_ate|api_consultar|mensagem_pedido'
       AND (d.objoid IN (SELECT oid FROM pg_class WHERE relnamespace IN ('ml'::regnamespace, 'consulta'::regnamespace)) OR d.objoid IN (SELECT oid FROM pg_proc WHERE pronamespace = 'ml'::regnamespace))
-    UNION ALL SELECT 'touch point ' || nome FROM ml.touch_points WHERE nome ~ 'mensagem_pedido|aviso_ia' OR nome IN ('avx.retomada', 'avx.saida')
-    UNION ALL SELECT 'registro ' || nome FROM ml.touch_points_registro WHERE nome ~ 'mensagem_pedido|aviso_ia' OR nome IN ('avx.retomada', 'avx.saida')) y;
+    UNION ALL SELECT 'na lista do Jean: ' || (x->>'nome') FROM jsonb_array_elements(ml.painel_touch_points()->'touch_points') x
+      WHERE x->>'nome' ~ 'mensagem_pedido|aviso_ia' OR x->>'nome' IN ('avx.retomada', 'avx.saida')) y;
   ASSERT citam IS NULL, 'ainda no banco: ' || citam;
+  -- As linhas dos seis ficam, e não ligam nem pelo comando.
+  FOREACH v IN ARRAY ARRAY['rxsync.mensagem_pedido', 'avx.mensagem_pedido', 'rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida'] LOOP
+    ASSERT (SELECT NOT ligado AND NOT construido AND aposentado FROM ml.touch_points WHERE nome = v) AND ml.mudar_touch_point(jsonb_build_object('acao', 'ligar', 'nome', v))->>'motivo' = 'ainda_nao_construido', v || ' ligou';
+  END LOOP;
   -- O nome montado (a marca mais o fim) dá desligado, nunca nulo.
   ASSERT ml.touch_point_ligado('avx' || '.retomada') IS FALSE AND ml.saida_ligada('avx') IS FALSE AND ml.repositorio_da_marca('avx') = 'avxautomacao-website', 'os nomes montados';
 
@@ -45,13 +49,14 @@ BEGIN
     ASSERT ml.api_receber_evento(m, ev || jsonb_build_object('tipo', 'pessoa.esquecer', 'evento_id', gen_random_uuid()), 300, '')->>'codigo' = '202', 'o esquecer saiu da porta';
   END LOOP;
 
-  -- 3. As chaves: a dos eventos da RXSync (sql/112) igual; nenhuma do conhecimento fora da passagem; o uso "consulta" não entra mais.
+  -- 3. As chaves: a dos eventos da RXSync (sql/112) igual; a passagem da prova de cada marca.
   ASSERT (SELECT pode = '{eventos}' AND vale_ate IS NULL FROM ml.marcas_chaves WHERE rotulo = 'rxsync eventos 2026-12'), 'a chave dos eventos mudou';
   ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE 'conhecimento' = ANY (pode)), 'as do conhecimento';
-  BEGIN
-    INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', repeat('a', 64), '{consulta}', 'x'); RAISE EXCEPTION 'aceitou o uso consulta';
-  EXCEPTION WHEN check_violation THEN NULL;
-  END;
+  -- A linha antiga que ficou não abre a porta dos eventos.
+  INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', repeat('a', 64), '{consulta}', 'velha da consulta'), ('rxsync', repeat('b', 64), '{conhecimento}', 'velha do conhecimento');
+  FOREACH v IN ARRAY ARRAY[repeat('a', 64), repeat('b', 64)] LOOP
+    ASSERT ml.api_receber_evento(v, ev || jsonb_build_object('tipo', 'pessoa.esquecer', 'evento_id', gen_random_uuid()), 300, '')->>'codigo' = '401', 'a chave velha abriu a porta';
+  END LOOP;
   r := ml.api_publicar_conhecimento_github('{"conferida": true, "repository": "BlushingMoonlight/avxautomacao-website", "repository_owner_id": "223376636", "ref": "refs/heads/main", "ref_type": "branch", "event_name": "push",
     "job_workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main", "workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main"}',
     (SELECT jsonb_build_object('versao_modelo', 1, 'commit', 'abc3820', 'arquivo', E'# Conhecimento\n\n## As respostas\n### O que é?\n- id: R-001\n- resposta: Uma coisa inventada.\n',

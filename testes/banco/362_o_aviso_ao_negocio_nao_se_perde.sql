@@ -15,7 +15,8 @@ DO $t$
 DECLARE s bigint; k bigint; x record; r jsonb; n integer;
 BEGIN
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.saida', 'rxsync.lead');
-  INSERT INTO ml.touch_points (nome, marca, o_que, ordem, ligado, construido) VALUES ('avx.saida', 'avx', 'uma saída inventada, para o teste ter duas marcas', 999, true, true);
+  INSERT INTO ml.touch_points (nome, marca, o_que, ordem, ligado, construido) VALUES ('avx.saida', 'avx', 'uma saída inventada, para o teste ter duas marcas', 999, true, true)
+  ON CONFLICT (nome) DO UPDATE SET ligado = true, construido = true;
   -- 1. A regra.
   FOR x IN SELECT * FROM (VALUES
     (202, '{"recebido": true}', 'entregue'), (200, '{"recebido": true, "duplicado": true}', 'entregue'), (200, NULL, 'reenvia'), (200, '{"recebido": false}', 'reenvia'),

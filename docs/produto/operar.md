@@ -118,7 +118,9 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.estado` | perguntar à RXSync o estado da clínica antes de toda iniciativa | **ligada** desde 16/12 | "desliga rxsync.estado" |
 | `rxsync.como_chegou` | perguntar como a pessoa chegou e gravar só a chave | **ligada** desde 18/12 | "desliga rxsync.como_chegou" |
 | `rxsync.conhecimento` | usar o arquivo oficial publicado | **ligada** desde 13/12 | "desliga rxsync.conhecimento" |
+| `rxsync.mensagem_pedido` | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial | saiu, não liga | nada |
 | `rxsync.saida` | avisar a RXSync de que a pessoa saiu, no "pare" e no "esquecer" | **ligada** desde 06/12 | "desliga rxsync.saida" |
+| `rxsync.aviso_ia` | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | nada |
 | `avx.tudo` | parar ou soltar tudo da AVX, sem mexer no resto | **ligada** desde 04/12 | "desliga avx.tudo" |
 | `avx.site` | a porta de toda entrada do site direto à Maria | **ligada** desde 09/12 | "desliga avx.site" |
 | `avx.ficha` | a resposta à ficha do site, no tom de concierge, uma vez, com os dois horários de reunião | **ligada** desde 06/12 | "desliga avx.ficha" |
@@ -127,6 +129,10 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `avx.conhecimento` | usar o arquivo oficial publicado | **ligada** desde 23/12 | "desliga avx.conhecimento" |
 | `avx.como_chegou` | perguntar como a pessoa chegou e gravar só a chave | **ligada** desde 18/12 | "desliga avx.como_chegou" |
 | `avx.prospeccao` | a prospecção da AVX que o Jean manda: só empresas, nos nichos dela | **ligada** desde 17/12 | "desliga avx.prospeccao" |
+| `avx.mensagem_pedido` | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial | saiu, não liga | nada |
+| `avx.retomada` | a 2ª e a 3ª vez da ficha | saiu, não liga | nada |
+| `avx.saida` | avisar a AVX de que a pessoa saiu | saiu, não liga | nada |
+| `avx.aviso_ia` | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | nada |
 <!-- funcoes: fim -->
 
 ## 5. O que chega para você e o que fazer

@@ -1,25 +1,23 @@
 -- 382_sai_o_que_a_api_nao_usa.sql — Sai o que a API dos negócios tinha e ninguém usa (DEC-637, travado; travas 92, 108 e 116).
 -- O que é:
---   1. A mensagem que o negócio pedia (mensagem.pedido): 3 funções, a tabela ml.mensagens_pedidas, os 2 touch points e a iniciativa "pedida".
+--   1. A mensagem que o negócio pedia (mensagem.pedido): 3 funções, a tabela ml.mensagens_pedidas e a iniciativa "pedida". Os 2 touch points ficam aposentados.
 --   2. A importação dos contatos antigos da AVX (contato.importacao): 2 funções e a coluna ml.contatos.guardar_ate.
 --   3. O pedido de orçamento da AVX (orcamento.pedido): o que sobrava dele na porta.
---   4. Os 4 touch points que já não ligavam (rxsync.aviso_ia, avx.aviso_ia, avx.retomada e avx.saida) e a coluna "aposentado", que só servia a eles.
---   5. O repositório da AVX com o nome de hoje, para o 99.
+--   4. O repositório da AVX com o nome de hoje, para o 99.
 -- Os três tipos saem da RXSync e da AVX: a porta responde 403 (tipo_nao_permitido). Continuam na lista da marca de teste, que é a do contrato (dentro
 -- da v1 nada some, ADR 0026).
 -- Quem usa: o 90 (a porta), o 93 (os eventos), o 21 e o 22 (a fila), o 02 (a limpeza), o 18 (o estado) e o 99. Nada muda para quem conversa.
 -- Recomeço: os arquivos de antes criam o que este tira, e não rodam mais depois dele (o testar_banco.sh aplica cada grupo duas vezes).
--- Apaga dado: SIM, com o ok do Jean de 31/12/2026: as 6 linhas da ml.touch_points e o registro de liga e desliga delas. A tabela e a coluna só saem
--- vazias: com qualquer linha, este arquivo para inteiro, diz onde, e nada muda.
+-- Apaga dado: não. A tabela e a coluna só saem vazias: com qualquer linha, este arquivo para inteiro, diz onde, e nada muda. As linhas dos 6 touch
+-- points que saíram (com o rxsync.aviso_ia, o avx.aviso_ia, o avx.retomada e o avx.saida) e o registro delas ficam, desligadas e fora da lista.
 -- Pode rodar de novo: sim (a segunda vez não acha mais nada para tirar).
 -- Função recriada a partir da última versão: anotar_a_clinica (348), api_receber_evento_da_marca (361), api_touch_point (281), api_trabalhar_eventos (352),
--- como_chegou_da_conversa (234), fila_para_enviar (345), limpar_permanente (124), limpeza_diaria (124), painel_touch_points (329),
+-- como_chegou_da_conversa (234), fila_para_enviar (345), limpar_permanente (124), limpeza_diaria (124),
 -- repositorio_da_marca (256), tirar_respostas_na_fila (350).
 -- Sai de propósito: api_touch_point — a importação e a mensagem pedida saíram.
 -- Sai de propósito: api_trabalhar_eventos — a mensagem pedida saiu.
 -- Sai de propósito: limpar_permanente — a importação saiu.
 -- Sai de propósito: limpeza_diaria — a importação saiu.
--- Sai de propósito: painel_touch_points — a coluna "aposentado" saiu.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
@@ -892,26 +890,6 @@ BEGIN
 END
 $fn$;
 
-CREATE OR REPLACE FUNCTION ml.painel_touch_points()
-RETURNS jsonb
-LANGUAGE sql STABLE
-SET search_path = ml, pg_catalog, pg_temp
-AS $fn$
-  SELECT jsonb_build_object(
-    'touch_points', COALESCE((SELECT jsonb_agg(jsonb_build_object('nome', x.nome, 'o_que', x.o_que,
-               'estado', CASE WHEN x.nome = 'geral.lead_novo' THEN 'sempre ligado'
-                              WHEN x.comando IS NOT NULL THEN 'pelo comando ' || x.comando
-                              WHEN NOT x.construido THEN 'a construir'
-                              WHEN ml.touch_point_ligado(x.nome) THEN 'ligado'
-                              WHEN x.ligado THEN 'ligado, mas parado (o "tudo" da empresa ou o "parar tudo")'
-                              ELSE 'desligado' END,
-               'mudado_em', to_char(x.mudado_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI'),
-               'mudado_por', x.mudado_por) ORDER BY x.ordem, x.nome) FROM ml.touch_points x), '[]'::jsonb),
-    'eventos_7_dias', COALESCE((SELECT jsonb_object_agg(e.marca || ' ' || e.estado, e.n) FROM (
-        SELECT marca, estado, count(*) AS n FROM ml.api_eventos WHERE recebido_em > now() - interval '7 days'
-        GROUP BY marca, estado) e), '{}'::jsonb));
-$fn$;
-
 CREATE OR REPLACE FUNCTION ml.repositorio_da_marca(p_marca text)
 RETURNS text
 LANGUAGE sql IMMUTABLE
@@ -931,15 +909,8 @@ DROP FUNCTION IF EXISTS ml.api_resposta_da_importacao(text, text, boolean);
 UPDATE ml.marcas m SET tipos = ARRAY(SELECT t FROM unnest(m.tipos) WITH ORDINALITY x(t, i) WHERE t <> ALL ('{mensagem.pedido,contato.importacao,orcamento.pedido}'::text[]) ORDER BY i)
 WHERE m.marca IN ('rxsync', 'avx') AND m.tipos && '{mensagem.pedido,contato.importacao,orcamento.pedido}'::text[];
 
--- ---------- 5. Os seis touch points, com o registro deles, e a coluna que só servia a eles ----------
-DELETE FROM ml.touch_points_registro WHERE nome = ANY (ARRAY['rxsync.mensagem_pedido', 'avx.mensagem_pedido', 'rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida']);
-DELETE FROM ml.touch_points WHERE nome = 'rxsync.mensagem_pedido';
-DELETE FROM ml.touch_points WHERE nome = 'avx.mensagem_pedido';
-DELETE FROM ml.touch_points WHERE nome = 'rxsync.aviso_ia';
-DELETE FROM ml.touch_points WHERE nome = 'avx.aviso_ia';
-DELETE FROM ml.touch_points WHERE nome = 'avx.retomada';
-DELETE FROM ml.touch_points WHERE nome = 'avx.saida';
-ALTER TABLE ml.touch_points DROP COLUMN IF EXISTS aposentado;
+-- ---------- 5. Os dois touch points da mensagem pedida: fora da lista do Jean e sem ligar, como os outros quatro ----------
+UPDATE ml.touch_points SET aposentado = true, construido = false WHERE nome IN ('rxsync.mensagem_pedido', 'avx.mensagem_pedido') AND NOT ligado AND NOT aposentado;
 
 -- ---------- 6. A tabela, a coluna e a iniciativa, conferidas vazias na parte 1 ----------
 DROP TABLE IF EXISTS ml.mensagens_pedidas;

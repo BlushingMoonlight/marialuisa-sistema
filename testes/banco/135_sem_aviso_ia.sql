@@ -21,8 +21,8 @@ BEGIN
   VALUES (ma, 'empresa', 'Construtora Inventada', '5548900' || '000135', encode(sha256('sem-aviso-135-avx'::bytea), 'hex'), 'pesquisa', 'teste', 'teste', true)
   RETURNING id INTO ka;
 
-  -- 1. Os touch points do aviso saíram (DEC-637), e o comando não os acha.
-  ASSERT (ml.mudar_touch_point('{"acao": "ligar", "nome": "avx.aviso_ia"}')->>'motivo') = 'nome_invalido', 'o comando ligou o aviso da AVX';
+  -- 1. Os touch points do aviso saíram (DEC-347), e o comando não os liga.
+  ASSERT (ml.mudar_touch_point('{"acao": "ligar", "nome": "avx.aviso_ia"}')->>'motivo') = 'ainda_nao_construido', 'o comando ligou o aviso da AVX';
 
   -- 2. O caso de produção (com um nome inventado): a primeira mensagem sai como foi aprovada, com o nome e a marca
   -- acertados, sem o balão do aviso e sem citar a IA.

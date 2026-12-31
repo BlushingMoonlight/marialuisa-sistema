@@ -42,7 +42,8 @@ BEGIN
   -- 2. Ligada (o PR que liga marca como construída; o Jean liga): também com o "parar tudo" e sem o "tudo" da empresa.
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome = 'rxsync.saida';
   -- A saída da AVX saiu (DEC-637): o teste a inventa, para conferir que uma marca não recebe o que é da outra.
-  INSERT INTO ml.touch_points (nome, marca, o_que, ordem, ligado, construido) VALUES ('avx.saida', 'avx', 'uma saída inventada, para o teste ter duas marcas', 999, true, true);
+  INSERT INTO ml.touch_points (nome, marca, o_que, ordem, ligado, construido) VALUES ('avx.saida', 'avx', 'uma saída inventada, para o teste ter duas marcas', 999, true, true)
+  ON CONFLICT (nome) DO UPDATE SET ligado = true, construido = true;
   UPDATE ml.touch_points SET ligado = false WHERE nome IN ('rxsync.tudo', 'avx.tudo');
   UPDATE ml.estado_geral SET parado = true WHERE id;
   PERFORM ml.registrar_saida(h1);

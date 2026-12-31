@@ -143,4 +143,32 @@ BEGIN
   ASSERT (SELECT count(*) FROM ml.roteiros)::text = current_setting('teste380.n') AND NOT EXISTS (SELECT 1 FROM ml.roteiros WHERE negocio = 'rxsync' AND nicho = 'clínicas odontológicas' AND versao > 9), 'gravou por cima do texto que não conhece';
 END
 $t$;
+-- O mesmo com o valor em "reais" e com os dias em semanas: o arquivo olha o trecho que sobrou, e não só o "R$" e os "dias".
+UPDATE ml.roteiros SET objecoes = 'Quanto custa. Sai por 300 reais.' WHERE negocio = 'rxsync' AND nicho = 'clínicas odontológicas' AND versao = 9;
+SAVEPOINT s3;
+\set ON_ERROR_STOP off
+\ir ../../sql/380_roteiro_pelos_fatos.sql
+ROLLBACK TO SAVEPOINT s3;
+\set ON_ERROR_STOP on
+SELECT set_config('teste380.erro', :'LAST_ERROR_MESSAGE', true) \g /dev/null
+DO $t$ BEGIN ASSERT current_setting('teste380.erro') LIKE 'o roteiro "clínicas odontológicas", versão 9,%Nada mudou.', 'não recusou "Quanto custa. Sai por 300 reais.": ' || current_setting('teste380.erro'); END $t$;
+SELECT set_config('teste380.erro', '', true) \g /dev/null
+UPDATE ml.roteiros SET objecoes = 'Quer testar. É uma semana grátis.' WHERE negocio = 'rxsync' AND nicho = 'clínicas odontológicas' AND versao = 9;
+SAVEPOINT s3;
+\set ON_ERROR_STOP off
+\ir ../../sql/380_roteiro_pelos_fatos.sql
+ROLLBACK TO SAVEPOINT s3;
+\set ON_ERROR_STOP on
+SELECT set_config('teste380.erro', :'LAST_ERROR_MESSAGE', true) \g /dev/null
+DO $t$ BEGIN ASSERT current_setting('teste380.erro') LIKE 'o roteiro "clínicas odontológicas", versão 9,%Nada mudou.', 'não recusou "Quer testar. É uma semana grátis.": ' || current_setting('teste380.erro'); END $t$;
+SELECT set_config('teste380.erro', '', true) \g /dev/null
+UPDATE ml.roteiros SET objecoes = 'Quer testar. O teste de 2 semanas é grátis.' WHERE negocio = 'rxsync' AND nicho = 'clínicas odontológicas' AND versao = 9;
+SAVEPOINT s3;
+\set ON_ERROR_STOP off
+\ir ../../sql/380_roteiro_pelos_fatos.sql
+ROLLBACK TO SAVEPOINT s3;
+\set ON_ERROR_STOP on
+SELECT set_config('teste380.erro', :'LAST_ERROR_MESSAGE', true) \g /dev/null
+DO $t$ BEGIN ASSERT current_setting('teste380.erro') LIKE 'o roteiro "clínicas odontológicas", versão 9,%Nada mudou.', 'não recusou "Quer testar. O teste de 2 semanas é grátis.": ' || current_setting('teste380.erro'); END $t$;
+SELECT set_config('teste380.erro', '', true) \g /dev/null
 ROLLBACK;
