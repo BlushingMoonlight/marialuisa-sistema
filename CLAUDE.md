@@ -18,7 +18,7 @@ Este repositório segue o documento **Padrões da operação** (Google Docs do J
 
 A Maria Luísa é a agente do Jean e **trabalha para os negócios dele** (ADR 0014), em **três papéis separados**: a
 secretária do Jean, a contratada pela RXSync e a contratada pela AVX; e prospecta para eles, só quando ele manda. Não é
-produto nem SaaS: o Jean é o CEO e o único que dá ordens, pelo Projeto "Maria Luísa" no app do Claude e pelo WhatsApp
+produto nem SaaS: o Jean é o CEO e o único que dá ordens, pelo projeto "Orquestrador" no app do Claude ("o Projeto", nestes documentos; DEC-644) e pelo WhatsApp
 dele; ela age pelo WhatsApp dela. Visão: [`docs/produto/visao.md`](docs/produto/visao.md). O contexto (histórico, as
 DECs de cada regra, as listas longas) está em [`docs/contexto.md`](docs/contexto.md): leia só o trecho que importar.
 
@@ -45,7 +45,8 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
 - **A Revisora** ([`docs/fluxo/mecanismos.md`](docs/fluxo/mecanismos.md), seção 7) confere o que a Maria escreve, e **só a
   Maria fala com fora**; o travado só muda por PR, que diz isso no título; o teto da IA é de R$ 600 por mês (R$ 40 por
   dia, DEC-343).
-- **Sem o conector do GitHub no Projeto:** os fatos dos negócios entram no manual por PR.
+- **No trabalho da Maria, só os conectores dela:** os outros do Projeto nunca levam dado de conversa nem agem pelo que um
+  terceiro escreveu (trava 9); o que muda no manual entra por PR.
 
 ## Como trabalhar
 

@@ -418,8 +418,8 @@ parte, sem passar pela IA; com as duas IAs fora, o Jean fica sabendo que o parec
 
 **As sugestões para o manual** (DEC-092, DEC-112, trava 34): ao abrir o parecer com o Jean, ela sugere até 5 mudanças no manual
 de orçamento, cada uma com o trecho e o motivo, a partir do que aconteceu (a pergunta que ela não soube responder, o
-pedido que fez gente sair); as que o Jean aprovar, o Projeto escreve num bloco pronto, que o Jean manda ao
-orquestrador, e viram um PR no manual, como na seção 8 de [prospeccao.md](prospeccao.md).
+pedido que fez gente sair); as que o Jean aprovar vão direto para um PR no
+manual (DEC-644), como na seção 8 de [prospeccao.md](prospeccao.md).
 
 Proposta que chega depois do parecer não muda o parecer sozinha: o Jean fica sabendo e pede um parecer novo se quiser.
 

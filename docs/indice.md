@@ -9,6 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-644 | O Projeto da Maria no app do Claude passa a ser o "Orquestrador" | trava 9, 25, 34 |
 | DEC-643 | Os workflows valem no n8n 2 e no n8n 3: nó de duas saídas não usa o "Always Output Data" | — |
 | DEC-642 | A conduta na conversa da RXSync mora no manual, e a fronteira confere o nome de cada campo | — |
 | DEC-641 | Quem é o Mordomo vem do que a AVX publica | sql/388; trava 137 |
@@ -29,7 +30,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-626 | O Jean recebe o mínimo de avisos: um canal só, e só quando alguém fica parado sem ele | sql/361; trava 63, 76, 83, 91, 142, 155, 167; workflow 01, 30, 34, 93, 95 |
 | DEC-625 | A cópia que volta não traz quem saiu nem quem foi esquecido, e nada sai sozinho dela | sql/360; trava 1, 13, 43 |
 | DEC-624 | O banco ganha uma cópia própria a cada 2 dias, provada, e o Jean é avisado se ela atrasar | sql/359; trava 83, 167; workflow 30 |
-| DEC-623 | As instruções do Projeto cabem em 16.000 letras, e os limites que protegem alguém ficam todos nelas | — |
+| DEC-623 | As instruções do Projeto cabem em 16.000 letras, e os limites que protegem alguém ficam todos nelas (mudou em parte: DEC-644) | — |
 | DEC-622 | Todo e-mail que sai daqui leva a chave que impede o repetido | trava 167 |
 | DEC-621 | O cache de 1 hora do texto fixo fica pronto e desligado, até medir se compensa | sql/358; trava 62, 65; workflow 06 |
 | DEC-620 | A resposta fora do formato não segue adiante, e na recusa o próprio Claude tenta com outro modelo dele | sql/358; trava 62, 65; workflow 05, 06 |
@@ -474,7 +475,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-115 | O teto de respostas por contato | — |
 | DEC-114 | A agenda só pelo Projeto: sem Google no n8n dela (mudou em parte: DEC-126, DEC-142, DEC-150) | — |
 | DEC-113 | Todo workflow chamado por outro fica sempre ligado, com a mesma regra na publicação e no vigia | — |
-| DEC-112 | As sugestões para o manual nas três missões, e a Fase 2 construída | — |
+| DEC-112 | As sugestões para o manual nas três missões, e a Fase 2 construída (mudou em parte: DEC-644) | — |
 | DEC-111 | A secretária, parte 2: os lembretes e a agenda (mudou em parte: DEC-114) | — |
 | DEC-110 | A secretária, parte 1: atender quem escreve de fora e os recados (mudou em parte: DEC-145, DEC-178) | — |
 | DEC-109 | A pesquisa e a prospecção também pelo WhatsApp do Jean (mudou em parte: DEC-403) | — |
@@ -490,7 +491,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-099 | A mesma ordem não roda duas vezes, e o acerto da missão 1 | — |
 | DEC-098 | Ela fala com o Jean como uma pessoa, e sem dois-pontos nem travessão (mudou em parte: DEC-121, DEC-428) | — |
 | DEC-097 | O que o Jean manda é cumprido na hora, e o "pode" não tem código (mudou em parte: DEC-124, DEC-147) | trava 29 |
-| DEC-096 | O texto cru das instruções do Projeto, para colar | — |
 | DEC-095 | Ler pelo WhatsApp do Jean: como estão as missões e o que um contato respondeu | — |
 | DEC-094 | O comando 19, "mudar janela" | — |
 | DEC-093 | A janela limita só a iniciativa dela, e ela responde no tempo de uma pessoa (mudou em parte: DEC-097) | — |
@@ -558,7 +558,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-023 | Avisos: sem padrão fixo; ela decide como uma secretária (mudou em parte: DEC-088) | — |
 | DEC-021 | A IA das conversas 24 h: Claude Sonnet 5.5 pela API (mudou em parte: DEC-051, DEC-055) | — |
 | DEC-020 | Sem limite fixo de envio nem aquecimento (mudou em parte: DEC-091) | — |
-| DEC-019 | O que ela pode prometer, e de onde vêm os fatos (mudou em parte: DEC-634) | — |
+| DEC-019 | O que ela pode prometer, e de onde vêm os fatos (mudou em parte: DEC-634, DEC-644) | — |
 | DEC-018 | O que ela diz do Jean: nada por padrão | — |
 | DEC-017 | A personalidade | — |
 | DEC-016 | O repositório adota o `saas-standards` e confere links e Markdown (mudou em parte: DEC-064, DEC-614) | — |
