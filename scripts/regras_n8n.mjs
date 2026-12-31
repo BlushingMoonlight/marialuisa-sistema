@@ -52,6 +52,8 @@ export const RODAR_CONSULTA = { nome: 'Rodar a consulta', consulta: "SET TRANSAC
 // um dos dois, e o ramo começa sempre por maria/ (nunca a main, nunca ausente); nada de Merge, de apagar nem de outro
 // arquivo. O token dele só ali.
 export const CREDENCIAL_RESPOSTAS = 'Token das respostas oficiais (GitHub)';
+// A prova do GitHub (o token OIDC; DEC-037, trava 174): só o 00, o 03 e o 91 buscam as chaves públicas dela, sempre neste endereço.
+export const CHAVES_DO_GITHUB = 'https://token.actions.githubusercontent.com/.well-known/jwks';
 export const RODADAS_DO_34 = 'https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100';
 // Os passos de uma rodada que falhou, para saber se foi só a conexão (DEC-556).
 export const PASSOS_DO_34 = '=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs/{{ $json.id }}/jobs?per_page=50';
@@ -209,6 +211,14 @@ export function perigos(w) {
     if (num === 99 && n.type === 'n8n-nodes-base.httpRequest' && !/api\.github\.com/i.test(txt)) out.push(`o nó "${n.name}" do 99 chama outro endereço que não o GitHub (trava 79)`);
     if (num === 99 && !TIPOS_99.includes(n.type)) out.push(`o 99 só lê o banco, monta o arquivo e chama o GitHub: "${n.name}" (${n.type}) não pode (trava 79)`);
     if (num === 99) for (const c of Object.values(n.credentials || {})) if (c && ![CREDENCIAL_RESPOSTAS, 'Banco da Maria Luísa'].includes(c.name)) out.push(`o 99 usa outra credencial: "${c.name}" (trava 79)`);
+    // As chaves públicas do GitHub (trava 174): no 91, o único pedido para fora é este, um GET sem credencial, sem corpo, sem
+    // cabeçalho e sem outra opção além do tempo; e só o 00, o 03 e o 91 o fazem.
+    if (n.type === 'n8n-nodes-base.httpRequest' && (num === 91 || /token\.actions\.githubusercontent\.com/i.test(txt))) {
+      const p = n.parameters || {};
+      if (![0, 3, 91].includes(num)) out.push(`o nó "${n.name}" busca as chaves da prova do GitHub fora do 00, do 03 e do 91 (trava 174)`);
+      else if (Object.keys(p).some(k => !['url', 'options'].includes(k)) || p.url !== CHAVES_DO_GITHUB || Object.keys(p.options || {}).some(o => o !== 'timeout') || Object.keys(n.credentials || {}).length)
+        out.push(`o nó "${n.name}" não é só a leitura das chaves públicas do GitHub (trava 174)`);
+    }
     // Nenhum Google no n8n dela (DEC-114, trava 40): nem o endereço, nem uma credencial do Google.
     if (/googleapis\.com|accounts\.google\.com|oauth2\.googleapis/i.test(txt)) out.push(`o nó "${n.name}" chama o Google: a agenda do Jean só passa pelo Projeto (trava 40)`);
     for (const [t, c] of Object.entries(n.credentials || {})) if (/google|oAuth2Api/i.test(t) || /google/i.test((c && c.name) || '')) out.push(`o nó "${n.name}" usa uma credencial do Google ou OAuth2: a agenda do Jean só passa pelo Projeto (trava 40)`);

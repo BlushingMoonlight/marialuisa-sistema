@@ -5,11 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (553)
+## Decisões (555)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-631 | O fato de cada negócio chega à Maria só pela API: o motor | sql/370; trava 42, 80, 152 |
+| DEC-630 | A porta do conhecimento aceita a prova do GitHub, e nenhuma marca precisa mais guardar chave | sql/364; trava 71, 174; workflow 91 |
+| DEC-629 | O aviso à RXSync não se perde: uma regra só para a resposta, no 94 e no 96 | sql/362; sql/363; trava 93, 113; workflow 94, 96 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
 | DEC-626 | O Jean recebe o mínimo de avisos: um canal só, e só quando alguém fica parado sem ele | sql/361; trava 63, 76, 83, 91, 142, 155, 167; workflow 01, 30, 34, 93, 95 |
@@ -222,7 +224,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
 | DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
-| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync (mudou em parte: DEC-580) | sql/180; workflow 48; workflow 96 |
+| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync (mudou em parte: DEC-580, DEC-629) | sql/180; workflow 48; workflow 96 |
 | DEC-395 | Sai a tabela dos PRs que esperavam o ok do Jean (mudou em parte: DEC-398) | sql/179 |
 | DEC-394 | Sai o que restava da rodada diária e do ok de PR (mudou em parte: DEC-398) | sql/178; trava 29, 88 |
 | DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
@@ -312,7 +314,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-285 | Os ajustes antes de a primeira marca ligar | sql/095 |
 | DEC-284 | O chat do site do RXSync, do lado da Maria: construído e desligado (mudou em parte: DEC-606) | — |
 | DEC-283 | O PR 12 liga as entradas do site do RXSync | — |
-| DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado | — |
+| DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado (mudou em parte: DEC-629) | — |
 | DEC-278 | A publicação conta o que mudou desde a última publicação verde | — |
 | DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo (mudou em parte: DEC-606) | — |
 | DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351, DEC-364) | sql/088 |
@@ -563,7 +565,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (164)
+## Travas (165)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -721,6 +723,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
 | 172 | A agenda de papel em foto: enquanto a clínica espera, a foto, o PDF, o documento e o vídeo dela entram só como recebidos, sem a imagem e sem a legenda na IA (…) | n8n, banco |
 | 173 | O conector do Projeto é um só e só atende com o login do n8n; nenhum comando tem endereço próprio, e só o 18 e o 17 os chamam: sem o login, a resposta é 401 e (…) | n8n, Git |
+| 174 | A prova do GitHub só publica o conhecimento da marca dona do repositório: o token assinado pelo GitHub, feito para `maria-conhecimento` e no prazo, da `main` (…) | n8n, banco |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

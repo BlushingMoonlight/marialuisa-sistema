@@ -104,6 +104,8 @@ jobs:
         run: node testes/n8n/consulta_livre.mjs
       - name: O conector único, com login
         run: node testes/n8n/um_conector.mjs
+      - name: A prova do GitHub na porta do conhecimento (DEC-630, trava 174)
+        run: node testes/n8n/prova_do_github.mjs
       - name: Testar as ordens diretas no 17 (DEC-406, DEC-407; travas 116, 117 e 119)
         run: node testes/n8n/ordens_diretas.mjs
       - name: Testar o aviso da Proteger ao Jean (DEC-416, trava 116)

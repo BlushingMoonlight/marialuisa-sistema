@@ -30,7 +30,7 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
 - **Os papéis não se misturam** (trava 82): cada conversa tem uma marca e um papel, e a IA recebe só o manual
   e o conhecimento deles ([`docs/fluxo/negocios.md`](docs/fluxo/negocios.md)). Cada parte entra **desligada** e só
   liga pelo touch point dela (trava 87).
-- **Os negócios falam com ela só pela API dela** (ADR 0014; trava 71): uma chave por negócio, a marca vem da chave;
+- **Os negócios falam com ela só pela API dela** (ADR 0014; trava 71): uma chave por negócio, a marca vem da chave (no conhecimento, também a prova do GitHub, trava 174);
   faixa 90 a 99 do n8n, **não é MCP**; o código dela nunca vai para os repositórios dos negócios.
 - **Avisos:** o de negócio vai ao WhatsApp do Jean (trava 76); o técnico, ao registro técnico (trava 83); o alarme do
   sistema, por um canal só, e o e-mail só na emergência (trava 167).
