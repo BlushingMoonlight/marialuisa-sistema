@@ -2,22 +2,22 @@
 // Testa o scripts/fronteira.mjs com um repositório inventado, na memória (ADR 0026). O mesmo arquivo nos três
 // repositórios. Como rodar: node scripts/fronteira_teste.mjs
 import assert from 'node:assert/strict';
-import { conferir, conferirContrato, contar, procurar, quebras } from './fronteira.mjs';
+import { conferir, conferirContrato, contar, listaDoCodigo, procurar, quebras } from './fronteira.mjs';
 
 const copia = o => JSON.parse(JSON.stringify(o));
 const API = 'docs/api/loja.v1.json', FLUXO = 'n8n/90 - Receber.json';
-const contrato = { openapi: '3.0.3', info: { title: 'Loja', version: '1.0.0', 'x-dono': 'loja' }, paths: { '/webhook/api/v1/pedido': { post: {
+const contrato = { openapi: '3.0.3', info: { title: 'Loja', version: '1.0.0', 'x-dono': 'loja' }, security: [{ chave: [] }], paths: { '/webhook/api/v1/pedido': { post: {
   operationId: 'pedir', 'x-feito-em': { arquivo: FLUXO }, requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Pedido' } } } },
   responses: { 200: { description: 'ok', content: { 'application/json': { schema: { $ref: '#/components/schemas/Resposta' } } } } } } } },
-components: { schemas: {
+components: { securitySchemes: { chave: { type: 'apiKey', in: 'header', name: 'x-chave' }, token: { type: 'http', scheme: 'bearer' } }, schemas: {
   Pedido: { type: 'object', additionalProperties: false, required: ['id'], properties: { id: { type: 'string', maxLength: 10 }, tipo: { type: 'string', enum: ['a', 'b'] }, eu: { $ref: '#/components/schemas/Pedido' } } },
   Resposta: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, estado: { type: 'string', enum: ['x'] } } } } } };
 const fluxo = { active: true, nodes: [{ name: 'Receber', type: 'n8n-nodes-base.webhook', parameters: { httpMethod: 'POST', path: 'api/v1/pedido' } },
-  { name: 'Montar', type: 'n8n-nodes-base.code', parameters: { jsCode: '// custa 77 no comentário\nreturn "custa 77";' } }] };
+  { name: 'Montar', type: 'n8n-nodes-base.code', parameters: { jsCode: '// custa 77 no comentário\nreturn h["x-chave"] && "custa 77";' } }] };
 const sql = corpo => `CREATE OR REPLACE FUNCTION l.conta()\nRETURNS text LANGUAGE sql AS $fn$\n${corpo}\n$fn$;\n`;
 const cfg = { contratos: [API], escopos: { sql: { tipo: 'sql', caminhos: ['sql/'] }, n8n: { tipo: 'n8n', caminhos: ['n8n/'] }, manuais: { tipo: 'texto', caminhos: ['manuais/'], extensoes: ['.md'] } },
   provas: [{ nome: 'os campos', igual_a: `${API}#/components/schemas/Pedido/properties`, onde: [{ funcao: 'l.campos', lista: 'NOT IN \\(([^)]*)\\)' }] }],
-  regras: [{ id: 'preco', escopos: ['sql', 'n8n', 'manuais'], procura: '\\b77\\b', porque: 'O preço é da loja.', conserto: 'Leia da API.' }], permitidas: [] };
+  regras: [{ id: 'preco', classes: ['preco', 'link', 'etapa', 'regra', 'tabela', 'funcao'], escopos: ['sql', 'n8n', 'manuais'], procura: '\\b77\\b', porque: 'O preço é da loja.', conserto: 'Leia da API.' }], permitidas: [] };
 const arquivos = { [API]: JSON.stringify(contrato), [FLUXO]: JSON.stringify(fluxo),
   'sql/001_a.sql': `${sql("  SELECT 'custa 77, 77';")}-- 77 no comentário\nCREATE FUNCTION l.campos() RETURNS text AS $$ SELECT x NOT IN ('id', 'tipo', 'eu') $$;`,
   'sql/002_b.sql': sql("  SELECT 'custa 77'; -- o 77 d'antes não conta"), 'manuais/m.md': 'Nada aqui.', 'manuais/x.json': '77' };
@@ -46,6 +46,9 @@ caso('a lista só diminui', () => {
 });
 caso('a permitida vale só no lugar dela', () => {
   const c = { ...cfg, permitidas: [{ regra: 'preco', onde: '^manuais/m', motivo: 'teste' }] };
+  const p = (muda, o) => rodar({ cfg: { ...c, permitidas: [{ ...c.permitidas[0], ...muda }] }, repo: repo({ 'manuais/m.md': '77' }), ...o }).erros;
+  tem(p({ motivo: '' }), /falta o motivo/); tem(p({ onde: '^manuais/z' }), /não permite mais nada/);
+  tem(p({ ate: '2027-06-30' }, { hoje: '2027-07-01' }), /o prazo acabou em 2027-06-30/); assert.deepEqual(p({ ate: '2027-06-30' }, { hoje: '2027-06-30' }), []);
   assert.deepEqual(rodar({ cfg: c, repo: repo({ 'manuais/m.md': '77' }) }).erros, []);
   tem(rodar({ cfg: c, repo: repo({ 'manuais/n.md': '77' }) }).erros, /manuais\/n\.md/);
 });
@@ -77,6 +80,47 @@ caso('a quebra e o contrato que some aparecem na conferência do PR', () => {
   const velho = copia(contrato); velho.components.schemas.Pedido.properties.antigo = { type: 'string' };
   tem(rodar({ base: { ler: f => (f === API ? JSON.stringify(velho) : null) } }).erros, /antigo: o campo saiu.*arquivo v2/);
   tem(rodar({ base: { ler: f => (f === 'scripts/fronteira.json' ? JSON.stringify({ contratos: [API, 'docs/api/x.v1.json'] }) : null) } }).erros, /x\.v1\.json: o contrato saiu/);
+});
+caso('o contrato que sai da lista precisa do motivo e do arquivo apagado', () => {
+  const base = { ler: f => (f === 'scripts/fronteira.json' ? JSON.stringify({ contratos: [API, 'docs/api/x.v1.json'] }) : null) }, c = { ...cfg, sairam: { 'docs/api/x.v1.json': 'ninguém lia' } };
+  assert.deepEqual(rodar({ cfg: c, base }).erros, []); tem(rodar({ cfg: c, base, repo: repo({ 'docs/api/x.v1.json': '{}' }) }).erros, /o contrato saiu/);
+});
+caso('as seis classes têm regra, ou o motivo de não ter', () => {
+  const c = { ...cfg, regras: [{ ...cfg.regras[0], classes: ['preco', 'link', 'etapa', 'regra', 'tabela'] }] };
+  tem(rodar({ cfg: c }).erros, /nenhuma regra cobre "funcao"/); assert.deepEqual(rodar({ cfg: { ...c, sem_classe: { funcao: 'não há' } } }).erros, []);
+});
+caso('o COMMENT do SQL novo é documentação; a mesma função com outra lista é outra função', () => {
+  assert.deepEqual(rodar({ repo: repo({ 'sql/003_c.sql': "COMMENT ON TABLE l.t IS 'custa 77';" }, ['sql/003_c.sql']) }).erros, []);
+  const duas = "CREATE FUNCTION l.x(a int, b numeric(4,2)) RETURNS int AS $$ SELECT 77 $$;\nCREATE FUNCTION l.x(a int) RETURNS int AS $$ SELECT 1 $$;\n";
+  tem(rodar({ repo: repo({ 'sql/003_c.sql': duas }) }).erros, /l\.x/); tem(rodar({ repo: repo({ 'sql/003_c.sql': `${duas}DROP FUNCTION l.x(int);` }) }).erros, /l\.x/);
+  assert.deepEqual(rodar({ repo: repo({ 'sql/003_c.sql': `${duas}DROP FUNCTION IF EXISTS l.x(int, numeric);` }) }).erros, []);
+});
+caso('quem recebe pede a prova, e o workflow a lê', () => {
+  const ver = (muda, w = fluxo) => { const d = copia(contrato); muda(d.paths['/webhook/api/v1/pedido'].post, d); return conferirContrato(d, API, f => (f === FLUXO ? JSON.stringify(w) : null)); };
+  tem(ver((o, d) => { delete d.security; }), /não diz como quem envia prova quem é/); tem(ver(o => { o.security = [{ outra: [] }]; }), /não diz como/);
+  tem(ver(() => {}, { ...fluxo, nodes: fluxo.nodes.slice(0, 1) }), /não lê o cabeçalho x-chave/); tem(ver(o => { o['x-so-aceita'] = ['token']; }), /não lê o cabeçalho authorization/);
+  assert.deepEqual(ver(o => { o.security = []; o.parameters = [{ name: 'X-Chave', in: 'header', required: true }]; }), []);
+  tem(ver(o => { o['x-sem-uso'] = 'DEC-1'; }), /responde 403/); assert.deepEqual(ver(o => { o['x-sem-uso'] = 'DEC-1'; o.responses[403] = {}; }, { ...fluxo, nodes: fluxo.nodes.slice(0, 1) }), []);
+  tem(ver(o => { o.responses[202] = o.responses[200]; o.responses[400] = o.responses[200]; }), /resposta 202 não traz o "recebido"/);
+  tem(ver(o => { o.responses[202] = o.responses[200]; o.responses[400] = o.responses[200]; }), /resposta 400, definitiva, não traz o "erro"/);
+});
+caso('quem envia leva a prova, lê o recebido e manda só o que o contrato do outro aceita', () => {
+  const de = copia(contrato), porta = de.paths['/webhook/api/v1/pedido'].post; porta.responses[202] = porta.responses[200]; de.components.schemas.Pedido.properties.tipo['x-sem-uso'] = { b: 'DEC-1' };
+  const ENVIO = 'n8n/10 - Mandar.json', envio = { nodes: [{ name: 'Mandar', type: 'n8n-nodes-base.httpRequest', parameters: { url: 'https://loja/x' }, credentials: { h: { name: 'Loja (x-chave)' } } }] };
+  const L = { nome: 'os tipos', cabe_em: '/components/schemas/Pedido/properties/tipo/enum', onde: [{ arquivo: 'e.js', procura: "tipo: '(\\w+)'" }] };
+  const P = { porta: 'POST /webhook/api/v1/pedido', prova: 'x-chave', quem_envia: [{ arquivo: ENVIO, no: 'Mandar' }], listas: [L],
+    resposta: { entregue: [{ arquivo: 'e.js' }], definitivos: { arquivo: 'e.js', lista: 'fim = \\[([\\d, ]*)\\]' } } };
+  const ver = ({ p = {}, js = "tipo: 'a'; r.recebido; fim = [400, 409]", w = envio, doc = de } = {}) => rodar({ cfg: { ...cfg, usa: [{ projeto: 'x/loja', contrato: 'c.json', enderecos: '//loja/', portas: [{ ...P, ...p }] }] },
+    repo: repo({ [ENVIO]: JSON.stringify(w), 'e.js': js }), contratos: { 'x/loja/c.json': doc } });
+  assert.deepEqual(ver().erros, []);
+  tem(ver({ w: { nodes: [{ ...envio.nodes[0], credentials: {} }] } }).erros, /envia sem a prova/); tem(ver({ js: "tipo: 'c'; r.recebido; fim = [400]" }).erros, /não aceita: c/);
+  tem(ver({ js: "tipo: 'b'; r.recebido; fim = [400]" }).erros, /não aceita: b/); tem(ver({ js: "tipo: 'a'; fim = [400]" }).erros, /não olha o "recebido"/);
+  tem(ver({ js: "tipo: 'a'; r.recebido; fim = [401]" }).erros, /401 não é definitivo/); tem(ver({ p: { resposta: undefined } }).erros, /entrega de um fato/);
+  tem(ver({ p: { listas: [{ ...L, cabe_em: undefined, tem_de_ter: L.cabe_em }] } }).erros, /exige e o código não manda: b/); tem(ver({ p: { porta: 'POST /nada' } }).erros, /a porta não está no contrato/);
+  tem(ver({ w: { nodes: [...envio.nodes, { ...envio.nodes[0], name: 'Outro' }] } }).erros, /Outro: chama o x\/loja/);
+  const velho = copia(de); velho.paths['/webhook/api/v1/pedido'].post['x-so-aceita'] = ['token']; tem(ver({ doc: velho }).erros, /o contrato pede authorization/);
+  const so = ver({ doc: null, js: "tipo: 'c'; r.recebido; fim = [400]" }); assert.deepEqual(so.erros, []); assert.match(so.avisos[0], /sem rede/);
+  assert.deepEqual(listaDoCodigo([{ escopo: 'manuais', procura: '(\\w+) aqui' }], cfg, repo()), ['Nada']);
 });
 // A loja com a chave, um cabeçalho fixo e uma tabela de números, para as quebras de fora do corpo comum.
 const cheio = (() => { const d = copia(contrato), s = d.components.schemas, op = d.paths['/webhook/api/v1/pedido'].post;
