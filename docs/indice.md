@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (552)
+## Decisões (553)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-629 | O aviso à RXSync não se perde: uma regra só para a resposta, no 94 e no 96 | sql/362; sql/363; trava 93, 113; workflow 94, 96 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
 | DEC-626 | O Jean recebe o mínimo de avisos: um canal só, e só quando alguém fica parado sem ele | sql/361; trava 63, 76, 83, 91, 142, 155, 167; workflow 01, 30, 34, 93, 95 |
@@ -221,7 +222,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-399 | O chat do "Fale com o suporte" do RXSync é suporte, com o manual de clientes (mudou em parte: DEC-400) | sql/188; sql/182 |
 | DEC-398 | Sai o valor `ok_do_jean` das ordens; a revisão do agente fica com o orquestrador | sql/181; trava 29 |
 | DEC-397 | O único papel da Maria nas indicações é o lembrete no check-in do 30º dia | — |
-| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync (mudou em parte: DEC-580) | sql/180; workflow 48; workflow 96 |
+| DEC-396 | O que a Maria fez com cada lead volta à Central da RXSync (mudou em parte: DEC-580, DEC-629) | sql/180; workflow 48; workflow 96 |
 | DEC-395 | Sai a tabela dos PRs que esperavam o ok do Jean (mudou em parte: DEC-398) | sql/179 |
 | DEC-394 | Sai o que restava da rodada diária e do ok de PR (mudou em parte: DEC-398) | sql/178; trava 29, 88 |
 | DEC-393 | O CRM guarda o negócio que ligou a empresa à pessoa | sql/177; trava 111 |
@@ -311,7 +312,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-285 | Os ajustes antes de a primeira marca ligar | sql/095 |
 | DEC-284 | O chat do site do RXSync, do lado da Maria: construído e desligado (mudou em parte: DEC-606) | — |
 | DEC-283 | O PR 12 liga as entradas do site do RXSync | — |
-| DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado | — |
+| DEC-279 | O pessoa.saiu volta ao negócio de origem, pronto e desligado (mudou em parte: DEC-629) | — |
 | DEC-278 | A publicação conta o que mudou desde a última publicação verde | — |
 | DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo (mudou em parte: DEC-606) | — |
 | DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351, DEC-364) | sql/088 |
