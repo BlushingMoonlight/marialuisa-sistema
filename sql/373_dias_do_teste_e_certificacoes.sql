@@ -19,7 +19,7 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.!?]*\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|temos sim|tem sim|sim temos|sim tem|e claro)\M';
+  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.,!?]*\?|\mne ?\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|temos sim|tem sim|sim temos|sim tem|e claro)\M';
 $fn$;
 COMMENT ON FUNCTION ml.negacao_duvidosa(text) IS 'O "não" que pode afirmar ("não temos a ISO 27001? temos sim", "não é verdade que não temos"): na dúvida, a conferência lê o texto como se afirmasse (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.negacao_duvidosa(text) FROM PUBLIC;
@@ -32,17 +32,17 @@ AS $fn$
   -- "não temos teste de 30 dias" e "faltam 2 dias de teste" não dão nada. A pergunta, a ironia e o "não é verdade que" não contam como negação,
   -- e depois de uma negação vale também o número solto ("não temos teste de 30 dias, temos de 60").
   WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
-  b AS (SELECT t, regexp_replace(t, '\m(?:faltam?|restam?) (?:so |apenas )?[0-9]+ dias (?:de|do|no) teste\M', ' ', 'g') AS f FROM a),
+  b AS (SELECT t, regexp_replace(t, '\m(?:faltam?|restam?|ainda tem) (?:so |apenas )?[1-9] dias (?:de|do|no) teste\M', ' ', 'g') AS f FROM a),
   c AS (SELECT f, CASE WHEN ml.negacao_duvidosa(t) THEN f ELSE regexp_replace(f,
-      '\mnao (?:temos|tem|existe|ha|oferecemos|fazemos|damos) (?:um |o |esse |este )?(?:(?:periodo de )?teste (?:gratis |gratuito )?(?:de|por) [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste))\M(?! (?:so|apenas|somente)\M)',
-      ' ', 'g') END AS n FROM b)
+      '\mnao (?:temos|tem|existe|ha|oferecemos|fazemos|damos|liberamos|e|eh|(?:da|consigo|conseguimos) (?:(?:pra|para) )?(?:fazer|liberar|dar|oferecer)) (?:um |o |esse |este )?(?:(?:periodo de )?teste (?:gratis |gratuito )?(?:de|por) [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste))\M(?! (?:so|apenas|somente)\M)'
+      '|\mteste (?:gratis |gratuito )?de [0-9]+ dias (?:a gente |a empresa )?(?:ainda )?nao (?:temos|tem|existe)(?= ?(?:[.,;!?]|$))', ' ', 'g') END AS n FROM b)
   SELECT ARRAY(
     SELECT DISTINCT x FROM (
       SELECT COALESCE(m[1], m[2], m[3], m[4]) AS x FROM c, LATERAL regexp_matches(c.n,
-        '\m([0-9]+) dias (?:gratis|gratuitos?|de graca|de teste|(?:pra|para) (?:voce |voces |vc |vcs )?testar)\M'
+        '\m([0-9]+) dias (?:gratis|gratuitos?|de graca|de teste|(?:pra|para) (?:voce |voces |vc |vcs )?testar(?:em)?)\M'
         '|\mteste (?:gratis |gratuito )?(?:(?:e|eh|dura|tem|sao) )?(?:(?:de|por) )?([0-9]+) dias\M'
         '|\mtestar (?:gratis |de graca )?(?:por )?([0-9]+) dias\M'
-        '|\mtest(?:e|ar)\M[^.!?;]*\m(?:foi|passou|aumentou|aumentamos|mudou|ficou|subiu|estendi|estendemos|estendido|prorroguei|prorrogamos) (?:[a-z]+ ){0,3}?(?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M', 'g') m
+        '|\mtest(?:e|ar)\M[^.!?;]*\m(?:foi|vai|passou|aumentou|aumentamos|mudou|ficou|subiu|estendi|estendemos|estendido|prorroguei|prorrogamos) (?:[a-z]+ ){0,3}?(?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M', 'g') m
       UNION ALL
       SELECT m[1] FROM c, LATERAL regexp_matches(c.n, '\m(?:temos|tem|sao|e|eh|de) (?:so |apenas )?([0-9]{1,3})(?: dias\M| ?[.,;!?]| ?$)', 'g') m WHERE c.n <> c.f) y);
 $fn$;
@@ -59,8 +59,9 @@ AS $fn$
   WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
   b AS (SELECT t, CASE WHEN ml.negacao_duvidosa(t) THEN t ELSE regexp_replace(regexp_replace(t,
       '\mnao (?:temos|tem|possuimos|possui|(?:somos|e|eh|estamos|esta) certificad[oa]s?) (?:(?:a|na|pela) )?(?:certificacao (?:na |da )?)?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2}\M)?'
-      '(?: ?,? (?:nem|ou) (?:(?:a|na|pela) )?(?:iso ?)?(?:iec )?[0-9]{4,5}(?: 20[0-9]{2}\M)?)*\M(?! (?:so|apenas|somente)\M)', ' ', 'g'),
-      '(^ ?|[.,;!?] ?|\m(?:e|mas) )(?:a )?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2})?(?: (?:a gente|a empresa|a equipe|nos|ela))?(?: ainda)? nao (?:temos|tem|possuimos|possui)(?: ainda| hoje| no momento)?(?= ?(?:[.,;!?]|$))', '\1 ', 'g')
+      '(?: ?,? (?:e nem|nem|ou) (?:(?:a|na|pela) )?(?:iso ?)?(?:iec )?[0-9]{4,5}(?: 20[0-9]{2}\M)?)*\M(?! (?:so|apenas|somente)\M)'
+      '|\mnao (?:temos|tem|possuimos|possui) (?:as )?certificacoes iso ?[0-9]+ (?:e|nem|ou) (?:a )?(?:iso ?)?[0-9]{4,5}\M(?! (?:so|apenas|somente)\M)', ' ', 'g'),
+      '(^ ?|[.,;!?] ?|\m(?:e|mas|sobre) )(?:a )?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2})?(?: (?:a gente|a empresa|a equipe|nos|ela))?(?: ainda)? nao (?:temos|tem|possuimos|possui)(?: ainda| hoje| no momento)?(?= ?(?:[.,;!?]|$))', '\1 ', 'g')
       END AS n FROM a)
   SELECT ARRAY(
     SELECT DISTINCT x FROM (

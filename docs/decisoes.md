@@ -143,7 +143,7 @@ e as duas ISO escritos na conferência), a DEC-503 (o texto aprovado da indicaç
   Só o número dele, e não o da frase que nega ("não dá pra liberar 30 dias") nem o de implantação, prazo ou pagamento. A abertura do roteiro com os dias
   antigos não autoriza mais, como já era com o preço (DEC-573).
 - **Sem o fato,** nenhum número escrito nessas formas passa, e a mensagem segue o caminho da retida; "o teste é grátis" passa, e a conversa não para. O número
-  por extenso ("quatorze dias") e a frase que não fala do teste não são lidos por esta conferência.
+  por extenso ("quatorze dias") e a frase que não fala do teste não são lidos por esta conferência. O "faltam 3 dias de teste" (até 9) passa.
 - **A negação verdadeira passa** ("não temos teste de 30 dias", "não temos ISO 9001 nem ISO 27001", "a ISO 27001 a gente não tem"). Na dúvida ("não temos? temos
   sim", "não é verdade que não temos"), vale como se afirmasse, e o número solto depois da negação também é conferido.
 - **As certificações são da AVX:** numa conversa da RXSync, que não publica nenhuma, afirmar uma ISO fica retido; dizer que não tem passa.

@@ -10,6 +10,9 @@ BEGIN
       ('14 dias de teste', '{14}'), ('14 dias gratuitos', '{14}'), ('teste gratuito de 14 dias', '{14}'), ('O teste é de 14 dias', '{14}'), ('o teste dura 14 dias', '{14}'),
       ('dá pra testar por 30 dias, sem pagar nada', '{30}'), ('14 dias pra você testar', '{14}'), ('o teste de vocês foi pra 15 dias', '{15}'), ('o teste passou de 7 pra 15 dias', '{15}'),
       ('Não temos teste de 30 dias', '{}'), ('A gente não tem 30 dias grátis, são 7 dias grátis', '{7}'), ('faltam 2 dias de teste', '{}'),
+      ('consegui 30 dias pra vocês testarem', '{30}'), ('o teste vai pra 30 dias', '{30}'), ('você ainda tem 3 dias de teste', '{}'), ('você ainda tem 30 dias de teste', '{30}'),
+      ('teste de 30 dias a gente não tem', '{}'), ('Não dá pra liberar um teste de 30 dias', '{}'), ('Não é teste de 30 dias, são 7 dias grátis', '{7}'), ('Não é teste de 30 dias, é de 60', '{60}'),
+      ('Teste de 30 dias a gente não tem medo de dar', '{30}'), ('A gente não tem 30 dias grátis, né? Tem', '{30}'),
       -- Sem brecha: o "não" que afirma e o número solto depois dele.
       ('Não temos teste de 30 dias, temos de 60', '{60}'), ('Não temos teste de 30 dias? Temos sim', '{30}'), ('Não é verdade que não temos teste de 30 dias', '{30}'),
       ('não temos teste de 7 dias só, são 30 dias grátis', '{7,30}'),
@@ -19,6 +22,8 @@ BEGIN
   END LOOP;
   FOR x IN SELECT * FROM (VALUES ('Temos a ISO 9001 e a ISO 27001', '{27001,9001}'), ('ISO 9001, 14001 e 27001.', '{14001,27001,9001}'), ('ISO/IEC 27001', '{27001}'), ('ISO 9001:2015', '{9001}'),
       ('não temos ISO 9001 nem ISO 27001', '{}'), ('Não temos a ISO 9001 nem a 27001.', '{}'), ('A RXSync não é certificada na ISO 27001', '{}'), ('a ISO 27001 a gente não tem', '{}'), ('Temos a ISO 9001, a ISO 27001 a gente não tem.', '{9001}'),
+      ('não temos as certificações ISO 9001 e ISO 27001', '{}'), ('não temos ISO 27001 e nem ISO 9001', '{}'), ('Sobre a ISO 27001: não temos', '{}'), ('Não temos a ISO 27001, quer que eu confirme com a equipe?', '{}'),
+      ('Temos ISO 9001 e a ISO 27001 a gente não tem', '{9001}'), ('não somos certificados na ISO 9001 e temos a ISO 27001', '{27001}'), ('não só temos a ISO 27001', '{27001}'), ('Não tem concorrente com a ISO 27001', '{27001}'),
       -- Sem brecha: o "não" de outra coisa, o que afirma e o número solto depois dele.
       ('Temos a ISO 27001, não temos pressa', '{27001}'), ('A ISO 27001 a gente não tem medo de mostrar', '{27001}'), ('Não temos a ISO 27001? Temos sim', '{27001}'), ('Não é verdade que não temos a ISO 27001', '{27001}'),
       ('não temos a ISO 9001 só, temos a ISO 27001', '{9001,27001}'), ('não temos só a ISO 9001', '{9001}'), ('Não temos a ISO 14001, temos a 45001', '{45001}'), ('Não é à toa que temos a ISO 27001', '{27001}'),
