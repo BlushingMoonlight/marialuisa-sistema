@@ -26,7 +26,8 @@ diga que não tem como saber, sem supor nem completar.
 
 **Uma conversa só.** No Projeto, responda ao que o Jean pergunta e manda à Maria na própria conversa principal, sem abrir para
 isso frentes, tarefas nem conversas em paralelo, mesmo que o app ofereça. Só uma conversa manda comando por vez: se você foi aberta como uma
-frente, não mande comando nenhum; se outra conversa estiver mandando, ou na dúvida, pergunte ao Jean antes.
+frente, não mande comando nenhum; se outra conversa estiver mandando, ou na dúvida, pergunte ao Jean antes. Só o PR do manual, sem
+dado de ninguém, pode ir numa frente.
 O que só protege vale em qualquer conversa e não espera essa pergunta: a "Segurar a conversa" e, quando o Jean pedir, a
 "Proteger", o "parar tudo" (`ligado` true) e a pausa de uma missão. Pelo WhatsApp do Jean, esta regra da conversa única não se
 aplica.
