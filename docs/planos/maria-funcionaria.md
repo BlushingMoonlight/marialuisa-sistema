@@ -4,14 +4,14 @@
 > ele diz que "ainda não entrou" (como a DEC-226) já entrou, e o `avxautomacao-sistema` que ele cita foi apagado em
 > 09/12/2026. O estado de hoje está em [`docs/indice.md`](../indice.md) e em [`docs/contexto.md`](../contexto.md).
 
-Para o Jean, o orquestrador (a sessão do `saas-standards`) e as sessões que vão construir cada parte. Escrito em
+Para o Jean, o orquestrador (a sessão dos Padrões da operação) e as sessões que vão construir cada parte. Escrito em
 04/12/2026, a pedido do Jean, **só como plano**: este documento não liga nada e não muda código, workflow nem SQL. Ele
 junta as 17 decisões do Jean (DEC-246), as respostas dele às questões da primeira versão e a regra dos avisos
 (DEC-247), os quatro papéis, as melhorias pedidas pela própria Maria, os touch points, os lugares onde ela entra já e o
 painel da TV (DEC-248). Junta também o que a leitura do código mostrou nos 5 repositórios (o `marialuisa-sistema`, o
 `rxsync-sistema`, o `rxsync`, o `avxautomacao-sistema` e o `avxautomacao`, todos na `main` de 04/12/2026) e a fila do
 orquestrador (`orquestrador/fila/maria-e-rxsync-futuro.md`, itens 1 a 1k, e `orquestrador/fila/maria-funcionaria-pesquisa.md`,
-no `saas-standards`).
+nos Padrões da operação).
 
 O jeito de ler: o que o Jean decidiu (seção 1); quem a Maria é em cada papel (seção 2) e como ela trabalha em cada
 empresa (seção 3); o desenho, os touch points e os avisos (seções 4 a 6); os fluxos, sem visual (seção 7); o contrato
@@ -21,10 +21,10 @@ da API (seção 8); o arquivo padrão (seção 9); os PRs em ordem (seção 10);
 
 **Estado em 06/12/2026: o lado da Maria está concluído.** Todos os PRs deste repositório na seção 10 entraram, até o 21
 (a rodada diária, DEC-299, com a tarefa agendada criada pelo orquestrador em 06/12/2026; saiu na DEC-382 e na DEC-394) e o 22 (este fechamento). O
-que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (`saas-standards`), 9 a
+que não depende só da Maria fica com o orquestrador e com os outros repositórios: as linhas 1 (Padrões da operação), 9 a
 11, 13, 14, 16, 17c e 19. O `rxsync.indicacao` ficou construído e desligado em 22/12/2026 (DEC-543); o `jean.tudo` foi
 construído (DEC-308), e o `geral.trocar_numero` ficou construído e desligado, sem reserva (DEC-307). O detalhe do que
-o Jean faz à mão fica nos documentos; a lista é a saas-standards#88.
+o Jean faz à mão fica nos documentos; a lista é a "Lista de tarefas".
 
 ## 1. O que o Jean decidiu
 
@@ -63,7 +63,7 @@ As 17 decisões de 04/12/2026 (DEC-246) valem como estão:
     padrão fixo; e preço, nome, link, data e hora sempre certos.
 14. **No RXSync, junto:** o cadastro novo também manda e-mail ao Jean; e a contradição "Lead sem aceite" com "Aceite dos
     Termos ✓" (CLI-913 e CLI-914) é corrigida (seção 13.4).
-15. **As regras mudam:** um ADR novo no `saas-standards` e o `CLAUDE.md` daqui sem "só para uso do Jean".
+15. **As regras mudam:** um ADR novo nos Padrões da operação e o `CLAUDE.md` daqui sem "só para uso do Jean".
 16. **LGPD:** o Jean aceita o risco de forma, mas os Termos e as Políticas dizem o que acontece de verdade.
 17. **Tudo como o mercado faz**, com o padrão e a fonte em cada parte.
 
@@ -668,7 +668,7 @@ flowchart TD
 - **Alto risco:** o que manda mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas
   técnicas, o que está no `scripts/travados.json` e os touch points. Os testes, a CI e os conferidores ficam fora da
   rodada. O PR que apaga dado em produção continua com o ok
-  do Jean, como no bloco do `saas-standards`.
+  do Jean, como no bloco dos Padrões da operação.
 - **O registro técnico entra antes** (PR 5) e, até a fase 6, é lido pelo orquestrador, na rodada dele, com o Merge de
   sempre. A tarefa agendada nasce só no PR 21, e o Merge sozinho do baixo risco só vale depois da mudança do ADR 0008
   (seção 12.2). O PR 21 saiu (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt da tarefa
@@ -855,7 +855,7 @@ com espera crescente e um fim visível (Hookdeck, sobre os avisos do Stripe).
 ## 9. O arquivo padrão de cada negócio
 
 O mesmo nome e o mesmo modelo em todo repositório de negócio: **`maria/conhecimento.md`**, no repositório privado (o
-`rxsync-sistema` e o `avxautomacao-sistema`). O modelo nasce no `saas-standards` (`modelos/maria-conhecimento.md`),
+`rxsync-sistema` e o `avxautomacao-sistema`). O modelo nasce nos Padrões da operação (`modelos/maria-conhecimento.md`),
 junto com o ADR. Só entra o que pode ser dito ao cliente.
 
 ```markdown
@@ -918,7 +918,7 @@ O FAQ público de cada site sai do mesmo arquivo, das respostas com `site: sim`,
 ## 10. Os PRs, em ordem
 
 Cada PR entra desligado e só liga depois que o anterior funcionou, pelo touch point. O que o Jean faz para ligar cada um
-(a coluna "Como liga") é o detalhe; a lista é a saas-standards#88 (ADR 0024, DEC-494). Os números de DEC, Q, trava, SQL
+(a coluna "Como liga") é o detalhe; a lista é a "Lista de tarefas" (ADR 0024, DEC-494). Os números de DEC, Q, trava, SQL
 e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 ### Fase 0: os defeitos de hoje (independentes, podem ir já)
@@ -932,7 +932,7 @@ e workflow são os livres em 04/12/2026 e serão conferidos em cada PR.
 
 | # | Repositório | O que muda |
 | --- | --- | --- |
-| 1 | saas-standards | o ADR 0014 e a mudança do ADR 0008 que vale só na fase 6 (seção 12), escritos pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md`, com "O jeito" |
+| 1 | Padrões da operação | o ADR 0014 e a mudança do ADR 0008 que vale só na fase 6 (seção 12), escritos pelo orquestrador; o ADR 0009 e o 0011 marcados "alterados pelo 0014"; o modelo `modelos/maria-conhecimento.md`, com "O jeito" |
 | 2 | marialuisa-sistema | o `CLAUDE.md` sem "só para uso do Jean", com os quatro papéis; `docs/fluxo/negocios.md` com os fluxos da seção 7; as travas 71 a 88; a faixa 90 no `n8n/LEIA-ME.md` e no `conferir_n8n.mjs`; concluído (DEC-255, com as DEC-251 a DEC-254) |
 
 As travas novas:
@@ -1013,9 +1013,9 @@ As travas de hoje que mudam, cada uma no PR que a toca:
 
 | # | Repositório | O que muda | Como liga |
 | --- | --- | --- | --- |
-| 19 | saas-standards | a mudança do ADR 0008 (seção 12.2) passa a valer | no Merge |
+| 19 | Padrões da operação | a mudança do ADR 0008 (seção 12.2) passa a valer | no Merge |
 | 20 | marialuisa-sistema | os pedidos de melhoria como Issue, com o modelo fixo e a etiqueta; o token só de Issues e PRs, sem Contents, que cria a Issue, lê os PRs que esperam o Jean e põe a etiqueta; o "pode" do Jean no WhatsApp que põe a etiqueta "ok do Jean", e o "não" que põe a "não do Jean"; o resumo do dia em primeira pessoa com os pedidos (concluído em duas partes, DEC-291 e DEC-294) | `geral.melhorias` |
-| 21 | saas-standards + marialuisa-sistema | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco; concluído (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt em `docs/rodada/prompt.md`; a tarefa agendada "Maria: rodada diária", todo dia às 10h41 de Brasília, criada pelo orquestrador em 06/12/2026 | ligada pelo orquestrador |
+| 21 | Padrões da operação + marialuisa-sistema | a tarefa agendada do Claude Code, uma vez por dia, que lê os pedidos e o registro técnico, junta, planeja, abre os PRs com o revisor e dá o Merge do baixo risco; concluído (DEC-299): a lista de risco, a régua, a leitura do ok do Jean e o prompt em `docs/rodada/prompt.md`; a tarefa agendada "Maria: rodada diária", todo dia às 10h41 de Brasília, criada pelo orquestrador em 06/12/2026 | ligada pelo orquestrador |
 | 22 | marialuisa-sistema | o fechamento: este plano no estado de concluído do lado da Maria, a Issue #8 (o índice) atualizada; concluído em 06/12/2026 | — |
 
 **A ordem de ligar**, depois de tudo no ar: a marca `teste` de ponta a ponta → as entradas do RXSync (a ficha, o mini
@@ -1143,7 +1143,7 @@ direção; ela executa ("human on the loop").
 
 ## Decisão
 
-1. A Maria continua um projeto próprio (o `ml` no Dokploy), com o n8n, o banco e a Evolution dela. O código dela nunca
+1. A Maria continua um projeto próprio (o `maria` no Dokploy), com o n8n, o banco e a Evolution dela. O código dela nunca
    vai para os repositórios dos negócios.
 2. Os negócios falam com ela só por uma API HTTP dela, de servidor para servidor, com uma chave por negócio. A marca vem
    da chave. O navegador nunca chama a Maria. É a única ligação entre projetos que o ADR 0011 passa a aceitar.

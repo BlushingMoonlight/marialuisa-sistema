@@ -4,8 +4,7 @@
 Maria Luísa. Nada aqui está em andamento; o texto abaixo fica como estava, para quando ele quiser retomar.
 
 **O que mudou desde então:** este repositório já é público, de propósito e sem dado de terceiro. Onde o texto diz "o
-privado", leia o repositório de hoje; o `saas-standards` é o documento Padrões da operação (DEC-614), e o Bitwarden não
-é mais usado.
+privado", leia o repositório de hoje; e o Bitwarden não é mais usado.
 
 Escrito em 01/12/2026, a pedido do Jean (DEC-070); atualizado no mesmo dia com as respostas dele (DEC-072). Para a
 sessão que fizer a abertura e para o Jean conferir. O Jean quer que qualquer pessoa possa montar a própria Maria Luísa
@@ -37,19 +36,19 @@ Levantamento feito em 01/12/2026 nos arquivos deste repositório:
 | O quê | Onde aparece hoje | O que fazer |
 | --- | --- | --- |
 | Os fatos dos negócios do Jean (preços, produtos, prazos), que entram nos manuais por PR (DEC-019) | `manuais/` (por enquanto, nenhum fato escrito; os exemplos já citam negócios dele, linha abaixo) | Ficam só no privado. O público tem o manual com o lugar vazio e um exemplo inventado |
-| A lista fechada do "em nome de quem" (o Jean, a AVX, o RXSync), os exemplos que usam esses nomes (como a resposta de "pessoa ou robô" dos manuais) e os nomes dos outros projetos dele (o `saas-standards`) | `manuais/`, `docs/travas.md`, `docs/fluxo/`, `docs/produto/visao.md`, `CLAUDE.md`, `README.md`, `docs/fase2/plano.md` | No público, viram "o dono" e "os negócios do dono", com uma lista de exemplo inventada; os nomes reais ficam numa configuração no privado |
+| A lista fechada do "em nome de quem" (o Jean, a AVX, o RXSync), os exemplos que usam esses nomes (como a resposta de "pessoa ou robô" dos manuais) e os nomes dos outros projetos dele (os Padrões da operação) | `manuais/`, `docs/travas.md`, `docs/fluxo/`, `docs/produto/visao.md`, `CLAUDE.md`, `README.md`, `docs/fase2/plano.md` | No público, viram "o dono" e "os negócios do dono", com uma lista de exemplo inventada; os nomes reais ficam numa configuração no privado |
 | O nome do Jean | quase todos os documentos | No público, "o dono" (ou um nome de exemplo); o privado continua com "o Jean" |
 | O número de WhatsApp e o e-mail do Jean | só nas variáveis do Dokploy (DEC-050); nunca no repositório | Nada a tirar; o público explica as variáveis, sem valor |
 | O domínio do e-mail de reserva (`duartecavalheiro.com`) | `docs/fase2/plano.md`, `docs/travas.md`, `docs/decisoes.md` | No público, "o domínio do dono, verificado no Resend" |
 | Os endereços do n8n e da Evolution dela (o `sslip.io`, que traz o IP da VPS) | `docs/fase2/plano.md`, `docs/decisoes.md`, `scripts/hosts_permitidos.json` e os workflows que chamam a Evolution | Só no privado; o público mostra um endereço de exemplo |
 | A VPS, o Bitwarden, o plano Max do Jean, os créditos do Console | `docs/fase2/plano.md`, `docs/travas.md`, `CLAUDE.md` | No público, como escolhas possíveis ("um gerenciador de senhas", "uma organização do Console com créditos"), sem o que é do Jean |
 | O histórico das decisões (DEC-001 em diante), as questões e as respostas do Jean | `docs/decisoes.md`, `docs/questoes-abertas.md` | Ficam só no privado. O público começa com as decisões de desenho, reescritas sem as respostas pessoais e sem os números das DEC daqui (DEC-072) |
-| As regras de trabalho do Jean (PR do iPad, orquestrador, o bloco do `saas-standards`) | `CLAUDE.md`, `.github/pull_request_template.md` | Ficam só no privado; o público tem um `CLAUDE.md` e um modelo de PR próprios, curtos |
+| As regras de trabalho do Jean (PR do iPad, orquestrador, o bloco dos Padrões da operação) | `CLAUDE.md`, `.github/pull_request_template.md` | Ficam só no privado; o público tem um `CLAUDE.md` e um modelo de PR próprios, curtos |
 | O histórico do git | todos os commits deste repositório | **Nunca vai para o público.** O repositório público nasce sem histórico (DEC-072) |
 | Qualquer exemplo real (conversa, fornecedor, missão) | nenhum hoje (trava 20) | Continua proibido nos dois |
 | Os workflows do n8n, quando existirem: os caminhos dos Webhooks e do MCP Server Trigger (segredos de caminho, DEC-066), os ids das credenciais e dos workflows, a audiência da prova do GitHub | `n8n/` | No git daqui, os caminhos já são um marcador (DEC-071); no público, o marcador fica, e os ids saem |
 | As Actions (`.github/workflows/`) e os nomes dos segredos do GitHub | `.github/` | No público, versões genéricas, sem os nomes daqui |
-| As referências a ADR, PR e Issue (o `saas-standards` é privado; os PRs são daqui) | quase todos os documentos | No público, viram texto, sem link |
+| As referências a ADR, PR e Issue (os Padrões da operação são privados; os PRs são daqui) | quase todos os documentos | No público, viram texto, sem link |
 
 ## 3. A forma dos repositórios
 
@@ -100,7 +99,7 @@ No privado, antes de qualquer exportação (e no PR do público, pelo mesmo scri
    manuais sem emoji, sem se dizer humana e com a resposta de "pessoa ou robô" dizendo que é IA (trava 5).
 4. **Sem histórico:** o script recusa exportar para um repositório que tenha um commit vindo deste.
 5. **Os segredos de caminho:** nenhum caminho de Webhook nem do MCP Server Trigger igual ao daqui, nenhum id de
-   credencial ou de workflow e nenhum link para o `saas-standards` ou para PR e Issue daqui na árvore exportada.
+   credencial ou de workflow e nenhum link para os Padrões da operação ou para PR e Issue daqui na árvore exportada.
 6. **A licença e o aviso:** o público tem o `LICENSE` e o aviso dos serviços de terceiros no `README.md`.
 
 ## 6. A ordem
@@ -108,7 +107,7 @@ No privado, antes de qualquer exportação (e no PR do público, pelo mesmo scri
 1. ~~O Jean responde às perguntas~~: respondidas em 01/12/2026 (DEC-072).
 2. **Espera:** a Fase 2 funcionando de verdade, com a primeira missão testada (passo 7 do plano da Fase 2). Até lá,
    nada daqui em diante começa.
-3. O orquestrador registra no `saas-standards` (o repositório público novo é transversal e entra na lista dos
+3. O orquestrador registra nos Padrões da operação (o repositório público novo é transversal e entra na lista dos
    repositórios).
 4. Um PR aqui: o `exportar_publico.mjs`, as duas listas e a conferência nova no `verificar.mjs`.
 5. Um PR aqui com as trocas nos documentos que precisam de um texto genérico (os manuais-modelo) e o resumo das

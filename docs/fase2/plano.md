@@ -5,7 +5,7 @@
 > em [`docs/indice.md`](../indice.md) e em [`docs/contexto.md`](../contexto.md).
 
 Escrito em 01/12/2026, depois do fechamento da Fase 1 (o papel). A Fase 2 põe a Maria Luísa de pé (DEC-030): o servidor
-mínimo (o n8n, a Evolution e o banco dela no projeto `ml` do Dokploy), as instruções do Projeto e o manual de orçamento. Para
+mínimo (o n8n, a Evolution e o banco dela no projeto `maria` do Dokploy), as instruções do Projeto e o manual de orçamento. Para
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
 código:** diz o que entra, em que ordem, como se testa e o gatilho para começar (DEC-035, DEC-065).
 
@@ -27,14 +27,14 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 - **A conferência** (`scripts/verificar.mjs`): continua em todo PR e já cobre os manuais (sem emoji, sem se dizer
   humana, a resposta de "pessoa ou robô" dizendo que é IA, DEC-033).
 - **O que já está montado (01/12/2026):**
-  - o **n8n** no Dokploy, projeto `ml`: versão fixa 2.40.5, fuso de Brasília, sem guardar execuções (sucesso, erro e
+  - o **n8n** no Dokploy, projeto `maria`: versão fixa 2.40.5, fuso de Brasília, sem guardar execuções (sucesso, erro e
     manual), no endereço `https://maria-n8nwithpostgres-41028a-187-127-49-110.sslip.io` (DEC-627), conta de dono com 2FA e o
     conector **"n8n Maria Luísa"** no Claude; vazio. Desde a DEC-628, ele é o workflow 18, com o login do n8n:
     as leituras e os comandos num conector só;
-  - a **Evolution própria** no projeto `ml` está instalada desde 01/12/2026, com a instância `maria-luisa` criada e o número ainda não conectado (DEC-034, DEC-080). Sem Telegram
+  - a **Evolution própria** no projeto `maria` está instalada desde 01/12/2026, com a instância `maria-luisa` criada e o número ainda não conectado (DEC-034, DEC-080). Sem Telegram
     em nenhum lugar (ADR 0011, item 5).
 - **O Supabase saiu** (ADR 0012, DEC-064): o Toada já roda no banco novo, e o projeto `marialuisa` de lá, vazio, é
-  apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `ml` (passo 1.1).
+  apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `maria` (passo 1.1).
 - **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, o primeiro da construção), o número virtual da BR DID no WhatsApp, conectado só no fim (DEC-073, DEC-074), a organização no Claude Console com os créditos do plano Max e a
   conta da OpenAI dela para o áudio e a reserva (DEC-055, DEC-069).
 
@@ -66,7 +66,7 @@ Nenhum passo põe senha, token ou chave no chat, no GitHub (fora dos segredos da
 
 **1.1 O banco `ml`, os usuários e o esquema (o passo zero; o Jean, no terminal do Postgres)** (DEC-064, ADR 0012)
 
-O banco dela é o banco **`ml`** do Postgres que vem com o modelo "n8n with Postgres" do projeto `ml` do Dokploy,
+O banco dela é o banco **`ml`** do Postgres que vem com o modelo "n8n with Postgres" do projeto `maria` do Dokploy,
 separado do banco interno do n8n. Fica fora dos `sql/` porque o workflow 00 precisa de um usuário para entrar no banco
 antes de existir qualquer arquivo aplicado. Não envia nada a ninguém e é o primeiro passo do Jean na construção. Antes de tudo, o snapshot do dia da VPS na
 Hostinger (ADR 0012, item 4).
@@ -74,7 +74,7 @@ Hostinger (ADR 0012, item 4).
 
 1. No Bitwarden, gerar **duas senhas** longas e aleatórias, só com letras e números, e guardar como "Banco da Maria
    Luísa (ml_n8n)" e "Banco da Maria Luísa (ml_leitura)".
-2. Dokploy › projeto **`ml`** › o serviço Compose (o "n8n with Postgres") › aba **Docker** › na lista dos contêineres,
+2. Dokploy › projeto **`maria`** › o serviço Compose (o "n8n with Postgres") › aba **Docker** › na lista dos contêineres,
    o do **Postgres** (o nome termina com o do serviço do banco, como `postgres` ou `db`; não o do n8n) › **Terminal** ›
    `sh` › **Connect**. Entrar no Postgres com o usuário do próprio modelo:
 
@@ -145,7 +145,7 @@ nada no esquema aqui: o `002` dá a ele só o `USAGE` no esquema e o `EXECUTE` n
 
 **1.2 Sem porta pública e sem Adminer (o Jean confere)** (ADR 0012, item 3)
 
-No Compose do projeto `ml`, o serviço do Postgres não tem `ports:`, só a rede interna, e não há Adminer no projeto. O
+No Compose do projeto `maria`, o serviço do Postgres não tem `ports:`, só a rede interna, e não há Adminer no projeto. O
 orquestrador confere com o Jean antes do primeiro PR de SQL.
 
 **1.3 As credenciais do banco no n8n (o Jean)**
@@ -165,7 +165,7 @@ conector "n8n Maria Luísa" que as duas existem (o conector não mostra a senha)
 
 **1.4 A Evolution no Dokploy (o Jean)** (DEC-034)
 
-1. No Dokploy, projeto `ml` › Create Service › Template › **Evolution API**.
+1. No Dokploy, projeto `maria` › Create Service › Template › **Evolution API**.
 2. Fixar a versão **v2.3.8** no Compose (a estável na consulta de 01/12/2026, DEC-048), nunca `latest`. A 2.4.0 pede
    ativação num servidor de licença: não subir para ela sem DEC nova.
 3. **Sem porta publicada no servidor:** nada em "Ports"; o acesso de fora é só pelo domínio automático do Dokploy, com
@@ -173,7 +173,7 @@ conector "n8n Maria Luísa" que as duas existem (o conector não mostra a senha)
    (trava 17).
 4. Desligar o que ela não usa: o Typebot, o Chatwoot, o RabbitMQ e o armazenamento de mídia em S3, se o template trouxer
    ligado. Fuso de Brasília.
-**Feito em 01/12/2026** (DEC-080): a v2.3.8, com o Postgres e o Redis próprios no projeto `ml`, sem porta publicada, sem guardar as conversas, sem Typebot, Chatwoot, OpenAI, Dify, n8n nem EvoAI. O n8n a chama pelo domínio automático, com HTTPS (`https://maria-evolutionapi-dcafe8-187-127-49-110.sslip.io`, DEC-627): ela é outro serviço do Dokploy, numa rede separada da do n8n.
+**Feito em 01/12/2026** (DEC-080): a v2.3.8, com o Postgres e o Redis próprios no projeto `maria`, sem porta publicada, sem guardar as conversas, sem Typebot, Chatwoot, OpenAI, Dify, n8n nem EvoAI. O n8n a chama pelo domínio automático, com HTTPS (`https://maria-evolutionapi-dcafe8-187-127-49-110.sslip.io`, DEC-627): ela é outro serviço do Dokploy, numa rede separada da do n8n.
 
 5. **A Evolution não guarda as conversas** (trava 19): nas variáveis do Dokploy, `DATABASE_SAVE_DATA_NEW_MESSAGE`,
    `DATABASE_SAVE_DATA_MESSAGE_UPDATE`, `DATABASE_SAVE_DATA_CONTACTS`, `DATABASE_SAVE_DATA_CHATS` e
@@ -249,7 +249,7 @@ para a `ML_HMAC_CHAVE` e para a chave geral da Evolution.
 
 **Como uma variável entra no n8n dela** (o que o Toada aprendeu, toada-sistema, passo 2.7 do plano da Fase 3): o
 modelo "n8n with Postgres" lista as variáveis uma a uma no `environment:` do serviço `n8n`, no próprio Compose, e não
-lê a aba Environment do Dokploy. Então: Dokploy › projeto `ml` › o serviço Compose › a aba do Compose (o editor do
+lê a aba Environment do Dokploy. Então: Dokploy › projeto `maria` › o serviço Compose › a aba do Compose (o editor do
 `docker-compose.yml`) › dentro de `n8n:` › `environment:`, acrescentar uma linha por variável (`- NOME=valor`) › **Save**
 › **Deploy**. Conferir que a imagem continua fixa em `n8nio/n8n:2.40.5`. Na mesma vez, acrescentar
 `- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (o `crypto` do Node nos nós de código, para o 00 e o 03 conferirem a prova do
@@ -270,7 +270,7 @@ A chave secreta que embaralha os números dos bloqueios (DEC-025). **Sem ela, os
 **1.10 A cópia (o Jean, com o orquestrador)** (DEC-067, ADR 0012, item 4)
 
 A cópia do banco dela é o **backup da VPS inteira da Hostinger**, o mesmo do RXSync e do Toada; não há cópia à parte
-nem plano de banco a assinar. Na casa nova, o projeto `maria`, entra também a cópia própria, a cada 2 dias ([`copia-do-banco.md`](../copia-do-banco.md),
+nem plano de banco a assinar. No projeto `maria` há também a cópia própria, a cada 2 dias ([`copia-do-banco.md`](../copia-do-banco.md),
 DEC-624). Antes de mudança grande (SQL que apaga ou muda tabela com dado), o Jean tira o snapshot do
 dia na Hostinger. A restauração de teste é uma só para a VPS inteira (recurso compartilhado): **a primeira missão de
 verdade só começa depois de ela ter dado certo pelo menos uma vez** (passo 6). O Jean a testou, e ela volta (DEC-153). Ao voltar de uma restauração, o "parar

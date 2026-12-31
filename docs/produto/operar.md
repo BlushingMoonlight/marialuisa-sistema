@@ -149,8 +149,8 @@ Fonte: `docs/fluxo/negocios.md` seção 1.4, trava 76, DEC-300, DEC-309, DEC-536
 | aviso da RXSync: dinheiro, clínica parada, contrato novo, segurança (DEC-626) | o que o próprio aviso diz |
 | ficha da AVX | o aviso traz o telefone, o e-mail e a mensagem; se ela não chama, ele diz por quê, e quem responde é você ou a equipe |
 
-**Técnico: registro técnico.** Uma Issue por problema no GitHub do `marialuisa-sistema`, com a etiqueta "registro
-técnico" (trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entra aqui, e só aqui, o que é
+**Técnico: registro técnico.** Uma linha por problema no banco dela, lida pela "Ler estado"
+(trava 83). Quem lê é o orquestrador. Você só olha se perguntar. Entra aqui, e só aqui, o que é
 técnico e não deixou ninguém para trás, mesmo que dure: a falha, a agenda sem ler, o parecer que não saiu, as rotinas do GitHub e o resultado da troca de
 modelo (DEC-626). Parte do que é alarme (a lista abaixo) também fica guardada no registro, mas chega a você.
 
@@ -199,6 +199,5 @@ Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só
 - **O Projeto "Maria Luísa" no app do Claude:** a conversa com ela, a "Ler estado" e a "Ler CRM". Diga "como estão as
   coisas?" e ela responde do banco, nunca de memória. Para uma regra, ela lê o detalhe (`manuais/projeto_detalhe.md`)
   pela "Ler o manual".
-- **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge), as Issues, só com o detalhe e o histórico, e o registro
-  técnico. A lista do que você faz à mão é a "Lista de tarefas". Para achar uma regra: `docs/indice.md`; o resumo da
+- **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge) e as Issues, só com o detalhe e o histórico. A lista do que você faz à mão é a "Lista de tarefas". Para achar uma regra: `docs/indice.md`; o resumo da
   Maria: `docs/produto/visao.md`.

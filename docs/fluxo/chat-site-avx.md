@@ -346,8 +346,8 @@ reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio da OpenAI ga
 1. Aqui: o SQL (a conversa, os limites com trava, a limpeza de 24 horas, os dois touch points; saiu no `sql/218`,
    DEC-458) e o 98, desligados (saiu, DEC-459).
 2. No `avxautomacao-website`: o chat e a demonstração, pelo método do site (fluxo, prancheta, código), o endereço do 98 na CSP,
-   a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede). A ordem do Merge: o
-   PR #85 do repositório antigo do site (a DEC-239 de lá, que muda a DEC-221 e deixa a demonstração voltar) entra antes do PR deste
+   a linha do chat e da IA na Política no mesmo PR (o `CLAUDE.md` de lá pede). A ordem do Merge: a
+   decisão do site que deixa a demonstração voltar (a DEC-239 de lá, que muda a DEC-221) entra antes deste
    fluxo; na construção, o PR daqui (o banco e o 98) entra antes do PR do chat no site, e os dois se citam.
 3. O manual: uma parte curta do chat do site no `manuais/negocio_avx.md` (DEC-456), escrita a partir do jeito que já
    existe, por PR; o Jean aprovou o texto em 21/12/2026 (saiu, DEC-502).
@@ -374,8 +374,7 @@ As seis questões do fluxo foram respondidas em 17/12/2026, como as sugestões:
 
 - **As mensagens por conversa:** 20 mensagens por conversa, a Maria e o mordomo somados, e até 23 chamadas à IA; o resto igual ao mini
   teste.
-- **A demonstração e o mordomo no site:** a demonstração e o mordomo voltam ao site só como demonstração (a DEC-239 do `avxautomacao-website`, PR #85 do repositório antigo, que
-  entra antes); até o conhecimento da AVX dizer o que o mordomo é, ele só mexe na casa da demonstração, e o que for
+- **A demonstração e o mordomo no site:** a demonstração e o mordomo voltam ao site só como demonstração (a DEC-239 do `avxautomacao-website`); até o conhecimento da AVX dizer o que o mordomo é, ele só mexe na casa da demonstração, e o que for
   sobre produto vai à Maria e à reunião com a equipe.
 - **A parte do chat no manual:** uma parte curta no `manuais/negocio_avx.md`, escrita a partir do jeito que já existe; o Jean aprova o
   texto no PR.
