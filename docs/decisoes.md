@@ -36,6 +36,8 @@ chave) e a DEC-340 (a chave da AVX).
 - **O resto da porta não mudou:** a `ml.api_publicar_conhecimento` é a mesma. A prova chega a ela por uma linha da marca na `ml.marcas_chaves`, "prova do
   github", com um resumo sorteado no banco que não é de chave nenhuma. Pôr o `vale_ate` dela no passado desliga a prova daquela marca.
 - **O mesmo token dentro do prazo** pode ser mandado de novo: é a nova tentativa da Action, e só republica pela mesma marca.
+- **Provado num n8n 2.40.5 de teste,** com um par de chaves de teste: 200, 401, 403, 400 e 500 como acima, e nada do token no registro do n8n. A execução
+  não fica guardada, mas o n8n anota a chegada do pedido, já marcada como apagada, até a faxina dele; o token vence em minutos, e a chave não vencia.
 - **A chave continua por enquanto,** para nenhuma marca parar; com as duas no pedido, vale a chave. **O que sai depois,** quando as duas Actions tiverem
   publicado com a prova: as linhas das chaves do conhecimento na `ml.marcas_chaves` (do `sql/112` e do `sql/128`), o caminho da `x-ml-chave` no 91 e o
   segredo `MARIA_CHAVE_CONHECIMENTO` no GitHub. A chave dos eventos e da consulta da RXSync não muda.
