@@ -12,11 +12,6 @@
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"reservio","vezes":3},
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"rxsync.com.br","vezes":2},
     {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem cartão","vezes":2},
-    {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem fidelidade","vezes":3},
-    {"regra":"fato-da-marca","onde":"ml.abrir_retornos_fixos","achado":"rxsync\\.com\\.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.corrigir_agenda_do_google","achado":"google agenda","vezes":2},
-    {"regra":"fato-da-marca","onde":"ml.corrigir_agenda_do_google","achado":"reservio","vezes":2},
-    {"regra":"fato-da-marca","onde":"ml.lead_pela_mensagem","achado":"rxsync\\.com\\.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.link_de_pagamento_oficial","achado":"asaas","vezes":1}
+    {"regra":"fato-da-marca","onde":"manuais/negocio_rxsync.md","achado":"sem fidelidade","vezes":3}
   ]
 }

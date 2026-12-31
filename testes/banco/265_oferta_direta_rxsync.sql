@@ -3,7 +3,7 @@
 BEGIN;
 \ir textos_publicados.psql
 DO $t$
-DECLARE fr text; a text := ml.oferta_direta_texto('a'); b text := ml.oferta_direta_texto('b'); mt bigint; v_neg text; v_ori text; n int := 0;
+DECLARE a text := ml.oferta_direta_texto('a'); b text := ml.oferta_direta_texto('b'); mt bigint; v_neg text; v_ori text; n int := 0;
 BEGIN
   -- O texto aprovado, exato, num balão só.
   ASSERT a = 'Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?', 'a A mudou';
@@ -28,16 +28,6 @@ BEGIN
   ASSERT (SELECT bool_and(ml.oferta_direta_da_conversa(k.id) = (k.nome LIKE 'Teste265 rxsync %' AND k.origem <> 'site')) FROM ml.contatos k WHERE k.nome LIKE 'Teste265%'), 'a conversa da oferta direta';
   ASSERT (SELECT texto LIKE '%Exceção, sempre sim%' FROM ml.revisora_regras WHERE regra = 'nao_vende_cedo' AND tipo = 'estilo' AND ativa), 'a regra da Revisora';
 
-  -- O fato da agenda: sai só o trecho que afirma a conexão com o Google Agenda.
-  FOREACH fr IN ARRAY ARRAY['Planos a partir de R$ 299 por mês, 7 dias grátis, sem cartão, e integra com Google Agenda',
-      'Avisar a clínica que a reunião está marcada no Google Agenda para quinta às 15h', 'Perguntar qual agenda usam, Google Agenda ou papel',
-      'Não prometer integração com o Google Agenda', 'Funciona com Google Agenda (R$ 1.299,00)',
-      'Não diga que com Google Agenda ou Reservio, a assistente se conecta direto', 'Com Google Agenda ou Reservio, a assistente se conecta direto?',
-      'O Google Agenda não se conecta. Traga por arquivo .ics do Outlook'] LOOP
-    ASSERT ml.corrigir_agenda_do_google(fr) = fr, 'mexeu em: ' || fr;
-  END LOOP;
-  ASSERT ml.corrigir_agenda_do_google('Preço R$ 299. Se a clínica usa Google Agenda ou Reservio, a assistente se conecta direto; o resto fica')
-    = 'Preço R$ 299. só com o Reservio a assistente se conecta direto (do Google Agenda, dá para trazer a agenda por um arquivo, sem ligar a conta); o resto fica', 'o resto da frase mudou';
   -- "Da RXSync" e "da AVX", com e sem o artigo na missão.
   ASSERT ml.de_quem('RXSync') = 'da RXSync' AND ml.de_quem('a RXSync') = 'da RXSync' AND ml.de_quem('AVX') = 'da AVX'
      AND ml.de_quem('o Jean') = 'do Jean' AND ml.de_quem('Padaria Exemplo') = 'de Padaria Exemplo', 'o artigo da marca';
