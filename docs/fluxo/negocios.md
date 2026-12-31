@@ -1176,12 +1176,13 @@ flowchart TD
   "desliga rxsync.indicacao".
 - **Mensagens do Jean:** 2 para ligar; nenhuma depois.
 
-**Regras a confirmar com o Jean no PR 17c** (sugestões):
-- sem autoindicação: o mesmo CNPJ, CPF ou telefone não vale;
+**As regras finas** foram aprovadas pelo Jean em 07/12/2026 e moram na RXSync (`rxsync-sistema`, DEC-297 e `docs/front/indicacao.md`; o
+Anexo V dos Termos):
+- autoindicação: o mesmo CPF ou CNPJ, WhatsApp, e-mail ou cliente do Asaas não dá nada sozinho e espera o Jean conferir;
 - o indicado que desiste nos 7 dias e recebe a devolução não gera o mês;
 - no plano anual, o mês grátis vira mais um mês no fim do período.
 
-O texto vai para os Termos e a Política na versão seguinte à do PR 17 (o PR 17c sobe a versão) e para uma página do site, com os preços oficiais. **A conferir no PR 17c:** que o Asaas aceita o mês grátis como crédito na próxima cobrança e os 15% só na primeira. O dinheiro é alto risco: o mês grátis
+O programa está no ar na RXSync. O dinheiro é alto risco: o mês grátis
 e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
 
 ### 3.15 A mensagem que o negócio pedia (saiu, DEC-637)
@@ -2220,7 +2221,7 @@ flowchart TD
   ramo da AVX saiu do 94 (DEC-337).
 
 As outras: as do plano estão na DEC-247 e na DEC-249, e as respostas do Jean de 04/12 na DEC-251 a DEC-254 e na DEC-257. As regras finas do
-programa de indicação são confirmadas com o Jean no PR 17c.
+programa de indicação estão na seção 3.14.
 
 ### 3.31 A situação da clínica antes de toda iniciativa dela (DEC-530)
 
