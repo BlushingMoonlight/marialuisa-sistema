@@ -503,13 +503,13 @@ flowchart TD
   C --> E
   E -- passa --> F[sai]
   E -- retida depois das reescritas --> G{a mensagem inteira da pessoa é uma pergunta simples?}
-  G -- sim --> H[sai na hora o fato do manual, conferido na saída; o Jean só é informado]
+  G -- sim, e o fato está publicado --> H[sai na hora o fato da marca, conferido na saída; o Jean só é informado]
   G -- não --> I[a seção 6.1: a escalada e o aviso ao Jean na hora, com a frase da pessoa]
 ```
 
 - **As perguntas simples** (palavras fixas, a mensagem inteira; na dúvida, nada): qual site, quem é, de onde veio o número, o que
-  é, quanto custa e se o teste é grátis. As respostas são os fatos do manual do negócio (`ml.fatos_da_marca`); de onde veio o
-  número, pela origem que o banco tem.
+  é, quanto custa e se o teste é grátis. As respostas são os fatos que a marca publicou (`ml.fatos_da_marca`, DEC-631); de onde veio o
+  número, pela origem que o banco tem. Sem o fato publicado, a resposta pronta não sai, e a pergunta vai ao Jean (a seção 6.1).
 - **A verdade nunca é trocada** (DEC-033): "sou uma assistente virtual, uma IA" o servidor não reescreve; sem a pergunta, pede outra
   versão e, se ela insistir, sai.
 - **O comando 10** passa pela mesma conferência: a apresentação simples sai consertada, e o resultado diz.

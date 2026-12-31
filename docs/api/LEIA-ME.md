@@ -21,9 +21,11 @@ No contrato, as duas do site aparecem como `/site/ficha` e `/site/chat`: o ender
 O `aviso.negocio` (1.7.0, DEC-626) é o aviso que a RXSync pede para levar ao Jean: em `dados`, o `aviso` (um dos treze da lista fechada, `x-avisos` no contrato), a
 `clinica`, a `clinica_nome` e o `decidir`. O 202 com `jean_avisado` diz que ele já está na fila.
 
-O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. Os
-12 textos da RXSync são os que ela manda (DEC-579), e a versão sem um deles é recusada. Os fatos são opcionais e, por enquanto, só ficam
-guardados.
+O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. É daqui que
+ela lê o que diz de cada marca: os 12 textos da RXSync (DEC-579) e, desde a 1.9.0 (DEC-631), as 6 aberturas da AVX e os fatos, 18 da RXSync e 13 da
+AVX. As listas são o `x-momentos` e o `x-fatos` do contrato. Eles continuam opcionais no esquema, para não quebrar a v1, mas a versão sem um da
+lista é recusada: 400, com o motivo `faltando` e a `chave` ou o `momento`; a de antes segue valendo. Fato novo se acrescenta; fato errado se corrige
+e publica de novo.
 
 ## O que ela chama
 
