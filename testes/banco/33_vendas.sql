@@ -57,7 +57,7 @@ BEGIN
   r := ml.contexto_da_resposta(m, NULL);
   ASSERT r->>'manual' LIKE 'manual da prospecção%manual de vendas%manual da RXSync', 'os manuais não vieram juntos: ' || COALESCE(r->>'manual', r::text);
   -- A ordem dos planos vem do banco (DEC-132), pelo número do contato.
-  ASSERT r->>'ordem_planos' = CASE WHEN k % 2 = 0 THEN 'do maior para o menor (o Gestão Inteligente primeiro)' ELSE 'do menor para o maior (o Essencial primeiro)' END, 'a ordem dos planos: ' || COALESCE(r->>'ordem_planos', '(nada)');
+  ASSERT r->>'ordem_planos' = CASE WHEN k % 2 = 0 THEN 'do mais caro para o mais barato' ELSE 'do mais barato para o mais caro' END, 'a ordem dos planos: ' || COALESCE(r->>'ordem_planos', '(nada)');
 END
 $t$;
 ROLLBACK;

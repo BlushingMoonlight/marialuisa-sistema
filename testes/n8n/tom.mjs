@@ -166,15 +166,15 @@ caso('o registro formal (DEC-156): sem "tô", "tá", "pro" nem minúscula; o res
 });
 caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários depois do interesse, o e-mail e o desconto', () => {
   const js = w21.nodes.find(x => x.name === 'Montar o pedido').parameters.jsCode;
-  assert.match(js, /na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias[^]*quando for a reunião, termine perguntando que dia e horário ficam bons/);
+  assert.match(js, /na RXSync, depois de um sinal de interesse, ofereça o teste grátis[^]*quando for a reunião, termine perguntando que dia e horário ficam bons/);
   assert.match(js, /para quem só pediu o link, nada de horário \(DEC-157, DEC-197\)/);
   assert.match(js, /Desconto \(DEC-159, DEC-174\): o briefing não manda pedir/);
   const man = f => fs.readFileSync('manuais/' + f, 'utf8');
   assert.match(man('negocio_avx.md'), /que cuida pessoalmente de cada projeto/);
-  // O tom da AVX num lugar só, leve (DEC-598); o "único App AVX" saiu, e o que vale fora do Sul só a quem pergunta.
+  // O tom da AVX num lugar só, leve (DEC-598); o "único App AVX" saiu, e o que vale fora do Sul só a quem pergunta, com o que a AVX publica (DEC-634).
   const avx = man('negocio_avx.md');
   assert.match(avx, /## O tom \(DEC-598\)\s+Leve, como gente no WhatsApp/); assert.doesNotMatch(avx, /registro formal|único App/i);
-  assert.match(avx, /app no celular, voz e toque no interruptor/); assert.match(avx, /Só fale disso a quem é de fora do Sul e perguntar/);
+  assert.match(avx, /app no celular, voz e toque no interruptor/); assert.match(avx, /Só fale disso a quem é de fora do Sul e perguntar/); assert.match(avx, /no Paraná e no Rio Grande do Sul também\), não prometa prazo nem check-up/); assert.doesNotMatch(avx, /modelo misto|pré-montada|viagem curta/i);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
   assert.match(man('negocio_avx.md'), /passo\s+pra equipe te mandar"/);
   // Para fora, a equipe (DEC-319): a frase de apresentação é a da equipe da marca, nunca a do Jean.

@@ -7,9 +7,8 @@ DECLARE m bigint; k bigint; lt bigint; x bigint; citam text;
 BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'ml' AND table_name = 'mensagens'
                      AND column_name IN ('aviso_ia', 'aviso_ia_antigo')), 'uma coluna do aviso de IA ficou';
-  -- O nome do touch point ("rxsync.aviso_ia"), a chave 'aviso_ia' e os nomes de função continuam; a coluna, não.
   SELECT string_agg(p.proname, ', ') INTO citam FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'ml' AND regexp_replace(p.prosrc, '(rxsync|avx)\.aviso_ia|''aviso_ia''', '', 'g') ~ '\maviso_ia';
+  WHERE n.nspname = 'ml' AND p.prosrc ~ '\maviso_ia';
   ASSERT citam IS NULL, 'uma função ainda cita as colunas: ' || citam;
 
   -- A trava 35: a mesma mensagem, para o mesmo contato, nos últimos 30 minutos, é achada (na fila e enviada).

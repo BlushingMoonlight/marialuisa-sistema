@@ -15,8 +15,8 @@ DECLARE mi bigint; ma bigint; c jsonb := '{}'; x record; i int := 0; id bigint; 
   a bigint; a2 bigint; o bigint; d bigint; av bigint; base jsonb;
 BEGIN
   UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3131', 'inventado',
-    '{"essencial.mensal": 299, "gestao.mensal": 599, "essencial.anual": 2990, "gestao.anual": 5990, "implantacao": 999}', 1);
+  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, fatos) VALUES ('rxsync', 'abc3131', 'inventado',
+    '{"essencial.mensal": 299, "gestao.mensal": 599, "essencial.anual": 2990, "gestao.anual": 5990, "implantacao": 999}', 1, '{"teste": "São 7 dias grátis, sem cartão"}');
   INSERT INTO ml.missoes (papel, negocio, marca, objetivo, publico, em_nome_de, aprovar_antes, estado) VALUES ('prospeccao', 'rxsync', 'rxsync', 'clinicas do 313', 'clinicas', 'a RXSync', false, 'em_andamento') RETURNING ml.missoes.id INTO mi;
   INSERT INTO ml.missoes (papel, negocio, marca, objetivo, publico, em_nome_de, aprovar_antes, estado) VALUES ('prospeccao', 'avx', 'avx', 'casas do 313', 'arquitetos', 'a AVX', false, 'em_andamento') RETURNING ml.missoes.id INTO ma;
   FOR x IN SELECT * FROM (VALUES ('a', 'CLI-313-1', 'dona' || '@' || 'ensaio.exemplo'), ('a2', 'CLI-313-1', NULL), ('o', 'CLI-313-2', NULL), ('d', 'CLI-313-3', 'dona' || '@' || 'ensaio.exemplo'), ('av', NULL, NULL)) t(n, ref, mail) LOOP

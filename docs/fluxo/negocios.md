@@ -4,7 +4,7 @@ O que a Maria faz para os negócios do Jean (a RXSync, a AVX e os que vierem), s
 cada empresa, os touch points do Jean, os avisos e cada fluxo, com o que entra, o que sai e o que é gravado. Para quem
 constrói cada parte e para o revisor. A decisão é a DEC-246 a DEC-249 e o ADR 0014 do documento Padrões da operação; o plano, com
 o "como o mercado faz" e as fontes de cada parte, é o [`docs/planos/maria-funcionaria.md`](../planos/maria-funcionaria.md)
-(seções 2 a 7). As travas são as 71 a 88, a 91 e a 92 de [`travas.md`](../travas.md).
+(seções 2 a 7). As travas são as 71 a 88 e a 91 de [`travas.md`](../travas.md).
 
 **O estado:** os fluxos daqui estão construídos, uma parte por PR, e cada um só age com o touch point dele ligado pelo Jean (seção 1.3). O que está ligado
 agora sai da tabela de touch points (a "Ler estado" ou o "ver" do 70), e não deste texto (DEC-588). A coluna "Entra no PR" de cada parte diz onde ela
@@ -66,7 +66,7 @@ quiser (DEC-252, que vale também na prospecção).
 
 | O quê | Como |
 | --- | --- |
-| O caminho | entender o consultório → o link de contratar → os 7 dias grátis; a reunião só se a pessoa quiser |
+| O caminho | entender o consultório → o link de contratar → o teste grátis; a reunião só se a pessoa quiser |
 | O que perguntar | no máximo 2: se atende sozinho ou com equipe; que agenda usa hoje |
 | O tom | WhatsApp, o da decisão 13 do plano (DEC-246) |
 | Quando levar à reunião | quando a pessoa pedir, ou travar duas vezes no mesmo ponto (a dúvida que não se resolve por mensagem) |
@@ -118,7 +118,7 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `rxsync.estado` | RXSync | perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31) | **ligada** desde 16/12 | DEC-439, DEC-530 |
 | `rxsync.como_chegou` | RXSync | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
 | `rxsync.conhecimento` | RXSync | usar o arquivo oficial publicado | **ligada** desde 13/12 | DEC-258 |
-| `rxsync.mensagem_pedido` | RXSync | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | desligada | DEC-274 |
+| `rxsync.mensagem_pedido` | RXSync | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | saiu, não liga | DEC-637 |
 | `rxsync.saida` | RXSync | avisar a RXSync de que a pessoa saiu, no "pare" e no "esquecer" (seção 3.16) | **ligada** desde 06/12 | DEC-279, DEC-298 |
 | `rxsync.aviso_ia` | RXSync | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
 | `avx.tudo` | AVX | parar ou soltar tudo da AVX, sem mexer no resto | **ligada** desde 04/12 | DEC-256 |
@@ -129,14 +129,14 @@ Lido em produção em 23/12/2026. O estado de agora é o que ela responde a "tou
 | `avx.conhecimento` | AVX | usar o arquivo oficial publicado | **ligada** desde 23/12 | DEC-258 |
 | `avx.como_chegou` | AVX | perguntar como a pessoa chegou e gravar só a chave (seção 3.23) | **ligada** desde 18/12 | DEC-453, DEC-475 |
 | `avx.prospeccao` | AVX | a prospecção da AVX que o Jean manda: só empresas, nos nichos dela ([`prospeccao-avx.md`](prospeccao-avx.md)) | **ligada** desde 17/12 | sem ele, o "criar missão" recusa a AVX (DEC-462, trava 140) |
-| `avx.mensagem_pedido` | AVX | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | desligada | DEC-274 |
+| `avx.mensagem_pedido` | AVX | a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15) | saiu, não liga | DEC-637 |
 | `avx.retomada` | AVX | a 2ª e a 3ª vez da ficha | saiu, não liga | DEC-331 |
 | `avx.saida` | AVX | avisar a AVX de que a pessoa saiu | saiu, não liga | DEC-331, DEC-337 |
 | `avx.aviso_ia` | AVX | o aviso de IA na primeira mensagem de prospecção | saiu, não liga | DEC-347 |
 <!-- funcoes: fim -->
 
-O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia` e o `avx.aviso_ia` saíram de vez (DEC-331, DEC-337, DEC-347): não ligam (o 70 recusa) e, desde a
-DEC-586, não aparecem na lista do 70 nem na "Ler estado". A linha de cada um fica no banco, por causa do registro.
+O `avx.retomada`, o `avx.saida`, o `rxsync.aviso_ia`, o `avx.aviso_ia`, o `rxsync.mensagem_pedido` e o `avx.mensagem_pedido` saíram de vez (DEC-331,
+DEC-337, DEC-347, DEC-637): não ligam (o 70 recusa) nem aparecem na lista. A linha de cada um fica no banco, com o registro.
 
 **O `jean.tudo` (DEC-308).** É o "parar tudo" só da parte pessoal (o papel 1: a secretária, os orçamentos e os
 lembretes aos contatos). Desligado, nada do papel 1 sai aos contatos: a resposta, o lote, o lembrete e o retorno ficam
@@ -382,12 +382,12 @@ flowchart TD
 
 ### 1.5 A API
 
-Os negócios falam com a Maria só pela API dela, de servidor para servidor, com uma chave por negócio; a marca vem da
-chave (trava 71). No conhecimento, também com a prova do GitHub, e a marca vem dela (trava 174). O navegador nunca chama a Maria. O site do negócio grava primeiro e avisa a Maria depois, por uma
+Os negócios falam com a Maria só pela API dela, de servidor para servidor. Os eventos entram com uma chave por negócio, e a marca vem da
+chave (trava 71). O conhecimento entra só com a prova do GitHub, e a marca vem dela (trava 174, DEC-637). O navegador nunca chama a Maria. O site do negócio grava primeiro e avisa a Maria depois, por uma
 fila de saída com reenvio. O contrato (as portas, a chave, o envelope, os tipos e as respostas) é a seção 8 do plano,
 e os workflows ficam na faixa 90 a 99, "API" ([`n8n/LEIA-ME.md`](../../n8n/LEIA-ME.md)).
 
-**A publicação do conhecimento (DEC-630),** a cada Merge do negócio:
+**A publicação do conhecimento (DEC-630, DEC-637),** a cada Merge do negócio:
 
 ```mermaid
 flowchart TD
@@ -400,13 +400,14 @@ flowchart TD
   F -- sim --> H{o arquivo passa nas conferências de sempre?}
   H -- não --> I[400, com o motivo]
   H -- sim --> J[(a versão nova da marca)]
-  K[quem ainda manda a chave] --> L{a chave vale?}
-  L -- não --> E
-  L -- sim --> H
 ```
 
 - **Entra e sai:** entram a prova e o arquivo; sai só a resposta. O 91 lê as chaves públicas do GitHub, e o token não vai ao banco.
 - **Mensagens do Jean:** nenhuma, e nenhuma chave para ele criar ou guardar.
+- **Quem só manda a chave** (`x-ml-chave`) nesta porta recebe 401: ela não é mais lida (DEC-637).
+
+**Sem uso** (DEC-637): a porta `/leads` (o 92), que responde sempre 403, `sem_uso`; e os tipos `mensagem.pedido`, `contato.importacao` e
+`orcamento.pedido`, que voltam 403 para a RXSync e a AVX. Os nomes ficam no contrato até a v2.
 
 ### 1.6 O conhecimento numa resposta (DEC-258)
 
@@ -656,7 +657,7 @@ Maria (`sql/094`, com o `rxsync.chat`):
 - o pedido do titular (DEC-312, trava 95, `sql/111`): o `chat.iniciado` traz `base_legal: "pedido_do_titular"` e a
   versão do texto; a origem e o contato novo guardam "pedido do titular (art. 7º, V)", sem contar como consentimento. O
   contato fica só para responder: ela responde ao pedido e à conversa que a pessoa continuar, mas nada sai a esse número
-  na marca por iniciativa dela (a prospecção, a mensagem pedida, a retomada, o retorno), e a entrada seguinte do site
+  na marca por iniciativa dela (a prospecção, a retomada, o retorno), e a entrada seguinte do site
   não abre a vez dela. A iniciativa volta quando a própria pessoa marca a caixa do WhatsApp num formulário do site,
   conclui o cadastro ou vira cliente; o pedido feito na conversa para ser chamado depois solta só aquele retorno (DEC-327,
   seção 3.19). O evento antigo, sem a base legal,
@@ -1067,8 +1068,8 @@ e-mail ao Jean do mesmo jeito: a pessoa vê o ok, e a falha vai ao 01. Só quand
 pessoa vê o erro, para tentar de novo.
 
 **O que ela faz com a entrada** (DEC-331, trava 108): a resposta é a resposta a um pedido, como a do chat do RXSync
-(seção 3.3): sai uma vez só, com a hora do pedido, e não é iniciativa dela. A 2ª e a 3ª vez (o `avx.retomada`) saíram.
-Se a pessoa responde, a conversa segue pelo 21; se não, nada mais sai: o lote, a pedida, o retorno e a vez da retomada
+(seção 3.3): sai uma vez só, com a hora do pedido, e não é iniciativa dela. A 2ª e a 3ª vez saíram.
+Se a pessoa responde, a conversa segue pelo 21; se não, nada mais sai: o lote, o retorno e a vez da retomada
 para esse número ficam descartados (trava 95). A prospecção da AVX volta só pelo `avx.prospeccao`
 ([prospeccao-avx.md](prospeccao-avx.md), DEC-462): a missão da AVX só com ele ligado, e nunca a pessoa física
 a frio. Os contatos que a prospecção antiga da AVX já tinha ficam só para responder: quem responder é atendido, e nada mais sai por iniciativa dela.
@@ -1081,109 +1082,22 @@ não é segredo: a proteção é a origem conferida, a armadilha contra robô e 
 o marcador do caminho, como todo gatilho daqui (DEC-071). É uma exceção ao ADR 0014: um site falando direto com a
 Maria, registrada pelo orquestrador no documento Padrões da operação.
 
-**Os contatos antigos do banco da AVX.** Antes de o n8n da AVX sair, os contatos que o site da AVX já tinha guardado
-chegam à Maria pelo aviso de hoje (o workflow 11 da AVX, pela chave dos eventos), um a um, como o tipo
-`contato.importacao` (a importação), com a origem "site da AVX" e a data original. Ela grava cada um no CRM, sem
-conversa nenhuma: são antigos, e a regra de não incomodar vale. O "ok" de cada aviso só sai depois de o contato estar
-gravado, e é ele que a fila da AVX conta como entregue antes de apagar o banco de lá (o plano da AVX,
-`avxautomacao-sistema#107`, repositório apagado em 09/12/2026).
-
-```mermaid
-flowchart TD
-  A[o banco da AVX enfileira cada contato antigo, sem a mensagem] --> B[workflow 11 da AVX manda o contato.importacao pela chave]
-  B --> C[workflow 90: a chave, o envelope e o reenvio, como qualquer evento]
-  C --> D{tem telefone ou e-mail?}
-  D -- não --> R1[422 sem_contato]
-  D -- sim --> E{saiu, foi esquecido ou está na lista do Jean?}
-  E -- sim --> R2[422 saiu, esquecido ou nao_responder: não entra]
-  E -- não --> P{a data original mais 2 anos já passou?}
-  P -- sim --> R5[422 prazo_vencido: não entra]
-  P -- não --> F
-  F{o mesmo telefone, e-mail ou número da AVX já está no CRM, na AVX?}
-  F -- sim --> R3[(junta: o contato ganha a origem com a data original e o e-mail ou a referência que faltavam)]
-  F -- não --> G[(o contato novo na AVX, só para responder, com o telefone ou só com o e-mail; a pessoa no CRM; a origem site da AVX com a data original)]
-  R3 --> H[200 gravado true, juntado]
-  G --> H2[200 gravado true, gravado]
-  H & H2 --> I[a fila da AVX marca entregue; nenhuma mensagem, nenhuma vez e nenhum aviso de lead novo]
-  R1 & R2 & R5 --> J[a fila da AVX não conta como entregue]
-```
-
-| Passo | Entra | Sai | Grava |
-| --- | --- | --- | --- |
-| A fila da AVX | os contatos do banco `avx`, menos quem saiu da Maria | um `contato.importacao` por contato, sem a mensagem | `avx.maria_saida` (do lado da AVX) |
-| A entrada (o 90) | o evento, a chave da AVX, o HMAC do telefone | 200 `gravado: true` (gravado ou juntado), 422 com o motivo (sem_contato, saiu, esquecido, nao_responder ou prazo_vencido), 429 no limite por minuto ou 500 se o banco cai | `api_eventos`, já trabalhado e sem o corpo |
-| O CRM | o nome, o telefone, o e-mail, a data original, a página, o aceite | nada para fora | o contato (missão permanente da AVX, só para responder, com o fim do prazo), a pessoa no CRM pelo gatilho e a origem com a data original |
-| A limpeza da noite (o 02) | o contato importado sem conversa | nada para fora | apaga o contato e a pessoa do CRM na noite do dia em que o prazo vence |
-
-O `contato.importacao` não tem touch point: ele só grava no CRM, nunca manda nada, e quem liga o envio é o banco da AVX
-(o passo 3 do plano de encerramento de lá). Só a AVX (e a marca de teste, que recebe 200 sem gravar) manda esse tipo.
-
-**A remessa terminou vazia** (DEC-340): o banco da AVX não tinha nenhum contato, e nada entrou por ela.
+**Os contatos antigos do banco da AVX** não vieram: a remessa terminou vazia (DEC-340), e a importação (`contato.importacao`) saiu (DEC-637).
 
 **A chave dos eventos da AVX não existe** (a leitura de 09/12 deu 0 linhas, DEC-340): o 90 já recusa tudo da AVX (401),
 e não há o que revogar; quem pedir para apagar escreve à AVX, que repassa ao Jean, e o 95 não depende de chave. O
 ramo da AVX saiu do 94 depois que o Jean desligou o 11 e o 02 da AVX (DEC-337). **A chave do conhecimento da AVX** é
 uma nova, só do repositório do site (`avxautomacao-website`), para onde vão o `maria/` e a Action "Publicar na Maria" (o
-`sql/128`); não havia chave antiga (DEC-340). A Action pode entrar sem ela, com a prova do GitHub (DEC-630, seção 1.5).
+`sql/128`); não havia chave antiga (DEC-340). Ela também saiu: a Action entra só com a prova do GitHub (DEC-630 e DEC-637, seção 1.5).
 
-**As três coisas que o plano da AVX pede a este fluxo:**
-
-- **(a) O tipo:** `contato.importacao`. O contato entra no CRM sem conversa nenhuma: nenhuma mensagem, nenhuma vez,
-  nenhum aviso de lead novo.
-- **(b) Uma pessoa, um registro:** antes de criar, ela procura o contato da AVX (a marca, ou uma missão da AVX) pelo
-  telefone, pelo e-mail e pelo número da AVX (o `ref_externa`). Achou, junta: o contato ganha a origem com a data
-  original e o e-mail ou a referência que faltavam (o contato que só tinha o e-mail ganha também o telefone que chegou,
-  e o que já tem outro telefone fica com o dele); a resposta é `juntado`. Não achou, cria. Quem só tem e-mail entra
-  sem número (identificado pelo hash do e-mail, só na AVX): fica no CRM e não recebe nada, porque sem número não há
-  conversa. O e-mail fica no contato (só na AVX), e a entrada nova do site também o guarda; ele some quando o contato é
-  esquecido ou apagado. O telefone que não vira número sai do evento, e o contato entra pelo e-mail (ou volta 422, sem
-  contato). O mesmo evento mandado de novo é duplicado e repete a resposta da primeira vez.
-- **(c) O "ok" só depois de gravar:** a resposta 200 (`{"recebido":true,"gravado":true,"evento_id":"…",
-  "duplicado":false,"resultado":"gravado"}`, ou `juntado`) sai depois de o contato e a origem estarem gravados, na mesma
-  transação. O que não entra volta 422 (`{"erro":"recusado","motivo":"saiu"}`, e assim para `esquecido`,
-  `nao_responder` e `sem_contato`). Se o banco cai, a resposta é 500 e a fila da AVX tenta de novo. Só o 200 com
-  `gravado: true` é "entregue". A importação divide o limite de 60 eventos por minuto da marca avx com a entrada do
-  site: passou, volta 429, e a fila da AVX tenta de novo. A fila manda um por vez (dois eventos da mesma pessoa ao
-  mesmo tempo podem virar dois contatos).
-- **Quem saiu ou foi esquecido:** a AVX não reenvia, mas, se chegar, ela recusa: o bloqueio (o "pare"), o estado
-  "saiu", a lista "Números que ela não responde" e quem foi esquecido, também quando o evento chega só pelo e-mail ou
-  pela referência de um contato que saiu. O "esquecer" apaga o contato, então passa a guardar só o hash do número e do
-  e-mail numa lista à parte (a `ml.esquecidos`, sem nome nem texto), e a importação confere nela. O "esquecer" do Jean
-  vale para todas as marcas; o `pessoa.esquecer` de um negócio, só para a marca dele. O resumo do e-mail é calculado
-  sem a chave do servidor; vira o HMAC com a chave do servidor nos upgrades de 14/12 (DEC-338).
-
-O evento, para o passo 3 da AVX: o envelope de sempre (`versao` 1, um `evento_id` novo, o `tipo` `contato.importacao`, o
-`ocorrido_em` com a data original e o `ref_externa` com o id do contato na AVX); a `pessoa` com o nome, o telefone só
-com dígitos (quando houver) e o e-mail; a `origem` com o canal, a página e as utm; o `consentimento` com a base legal do
-pedido do titular, o aceite do WhatsApp e a versão do texto. A mensagem não vai.
-
-**O que o plano de encerramento da AVX pergunta a este PR** (`avxautomacao-sistema`, `docs/planos/encerramento.md`,
-seções 3 e 4; repositório apagado em 09/12/2026):
-
-- **O aviso de cada entrada:** sai pelo Resend da Maria (a credencial "Resend (aviso de reserva)", com o remetente do
-  domínio dela), ao e-mail do Jean, e não ao `sac@` da AVX; a chave do Resend da AVX não é usada aqui.
-- **O workflow 12 da AVX** (quem saiu da Maria) deixa de ser avisado: o `avx.saida` fica desligado e fora do ar.
-- **A origem:** vai no próprio contato (a origem `site`, com o detalhe "O site da AVX, contato de DD/MM/AAAA") e na
-  origem do CRM (o evento `contato.importacao`, a página e o aceite), além da chave da AVX.
-- **Duas fichas para a mesma pessoa:** não acontecem na importação (a regra do item b). O que ficou de fora: a entrada
-  nova do site junta só pelo telefone, então quem entrou só com e-mail e depois manda a ficha com telefone vira um
-  segundo contato; a entrada passa a procurar também pelo e-mail nos upgrades de 14/12 (DEC-338).
-- **"Entregue" é "gravado":** só o 200 com `gravado: true` (o item c).
-- **Por quanto tempo ela guarda** (a Política da AVX v8, seção 7): o contato importado fica só pelo prazo que ainda
-  restava no cadastro da AVX, contado da data original, e nunca mais que isso. O cadastro da AVX guarda quem não
-  contratou até 2 anos depois do último contato ou da última proposta; então o contato fica até a data original mais
-  2 anos (o `guardar_ate`), e a limpeza da noite (o 02) apaga, na noite do dia em que vence, o contato e a pessoa dele
-  no CRM (a limpeza do CRM espera o prazo; a pessoa só fica se tiver uma relação, que só nasce de conversa). O que já
-  venceu não entra (422, `prazo_vencido`). A importação não estende o prazo de ninguém: o contato que já estava com
-  ela (a ficha nova, uma conversa) segue o dele, e a origem da importação não o mantém ativo nem guardado por mais
-  tempo. Se a pessoa voltar a conversar, vale o prazo da missão permanente
-  (DEC-260: 6 meses depois da última conversa). Sai antes, na hora, com o "pare" ou o "esquecer". Para isso, o
-  `ocorrido_em` que a AVX manda é a data de onde o prazo dela conta (o último contato ou a última proposta). Quem
-  contratou um projeto: o que a lei manda guardar fica com a AVX; com a Maria, o mesmo teto de 2 anos.
+**Quem foi esquecido** fica só no hash do número e do e-mail, numa lista à parte (a `ml.esquecidos`, sem nome nem texto). O "esquecer" do Jean vale para
+todas as marcas; o `pessoa.esquecer` de um negócio, só para a marca dele. **O aviso de cada entrada** sai pelo Resend da Maria (a credencial "Resend
+(aviso de reserva)"), ao e-mail do Jean, e não ao `sac@` da AVX. **Por quanto tempo ela guarda:** o prazo da missão permanente (DEC-260: 6 meses depois
+da última conversa ou entrada); sai antes, na hora, com o "esquecer".
 
 **O orçamento a fornecedores da AVX** usa a missão de orçamento que já existe (papel 3, em nome da AVX): o Jean cria
 pelo comando de hoje, com o briefing. O pedido que o sistema da AVX mandaria pela API (`orcamento.pedido`) saiu: quem o mandaria era o
-n8n da AVX, que não existe mais. A porta ainda aceita o tipo, porque da v1 do contrato nada se tira (DEC-572), e guarda só o id (DEC-615).
+n8n da AVX, que não existe mais. O nome do tipo fica no contrato, sem uso, e a porta responde 403 (DEC-637).
 
 ### 3.9 A troca do número
 
@@ -1251,7 +1165,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045, que traz as condições, o caminho do link e o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503, DEC-632) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |
@@ -1286,44 +1200,14 @@ flowchart TD
 O texto vai para os Termos e a Política na versão seguinte à do PR 17 (o PR 17c sobe a versão) e para uma página do site, com os preços oficiais. **A conferir no PR 17c:** que o Asaas aceita o mês grátis como crédito na próxima cobrança e os 15% só na primeira. O dinheiro é alto risco: o mês grátis
 e os 15% só saem das regras gravadas, nunca da conversa da Maria (trava 85).
 
-### 3.15 A mensagem que o negócio pede (DEC-274)
+### 3.15 A mensagem que o negócio pedia (saiu, DEC-637)
 
-O negócio pede, pela API, uma mensagem a quem já conversa com ela (o tipo `mensagem.pedido`, com o nome de um modelo).
-Ela nunca escreve o texto: manda só a linha "- texto:" daquele modelo, na seção "Os modelos de mensagem" do arquivo
-oficial da marca, que mudou por PR. O negócio não leva nada para dentro do texto (o modelo com marcador não sai), e o de
-alto risco (a cobrança) tem o caminho dele (trava 85). Só anda com o `<marca>.conhecimento` também ligado, e o
-"parar tudo" para o pedido.
+Pela API, o negócio pediria uma mensagem a quem já conversa com ela (`mensagem.pedido`, DEC-274). Nenhum negócio pediu nenhuma, e tudo saiu. A clínica que
+indicou fica sabendo do mês ganho pelo e-mail da RXSync.
 
-| Passo | O que acontece | O que lê e grava |
-| --- | --- | --- |
-| O pedido chega | o 90 guarda o evento; com o `<marca>.mensagem_pedido` desligado, fica só o id | `ml.api_eventos` |
-| O 93 trabalha | confere o modelo, a pessoa (um contato da marca, numa missão em andamento, que já escreveu a ela), o "pare", a lista do Jean e o mesmo modelo à mesma pessoa (o número na marca) em 7 dias; nunca cria contato | `ml.contatos`, `ml.mensagens`, grava `ml.mensagens_pedidas` (o nome do modelo, nunca o texto do negócio) |
-| A vez | a cada minuto, na janela da missão e do contato, com o contato ativo e sem nada da pessoa na fila em nenhum contato da marca, vai à fila | `ml.mensagens` |
-| O que aconteceu | a cada minuto, o pedido cuja mensagem saiu da fila passa a enviada, descartada (com o motivo) ou retida (DEC-285) | `ml.mensagens_pedidas` |
-| O envio | o 22 manda, com a conferência de saída, a de venda e a trava 35 | `ml.mensagens` |
-| O que para | o pedido de mais de 2 dias, o touch point desligado (o dela, o do conhecimento, o "parar tudo"), o modelo que saiu do arquivo e quem disse "pare" | `ml.mensagens_pedidas` (apagada com 30 dias) |
-
-```mermaid
-flowchart TD
-  A[o negócio pede: o modelo e a pessoa] --> B{a mensagem pedida e o conhecimento da marca estão ligados?}
-  B -- não --> X[fica só o id do evento]
-  B -- sim --> C{o modelo existe no arquivo, sem marcador e sem alto risco?}
-  C -- não --> X
-  C -- sim --> D{a pessoa já conversa com ela na marca, sem o pare e fora da lista do Jean?}
-  D -- não --> X
-  D -- sim --> E[(o pedido guardado, uma vez por modelo e pessoa em 7 dias)]
-  E --> F{na janela, o contato livre?}
-  F -- não, até 2 dias --> F
-  F -- sim --> G[a fila do 22, com as conferências de sempre]
-```
-
-Mensagens do Jean: nenhuma. Ele liga o touch point da marca pelo painel, quando o negócio estiver pronto para pedir, e
-o modelo entra no arquivo da marca por PR.
-
-**A mensagem pedida que ficou velha na fila** (DEC-277): se ela passar de 24 horas na fila (a missão pausada ou o
-número fora), sai da fila e o pedido para pelo prazo. Ela nunca volta ao 21, que responderia de novo à última mensagem
-da pessoa. O mesmo vale para a cobrança e para a vez da retomada. A marcada também espera a janela na hora de sair,
-mesmo a quem já escreveu, e a pedida e a cobrança não saem da fila quando o 21 responde de novo.
+**A iniciativa dela que ficou velha na fila** (DEC-277), que são a cobrança e a vez da retomada: depois de 24 horas (a missão pausada ou o número fora),
+sai da fila e nunca volta ao 21, que responderia de novo à última mensagem da pessoa. Ela também espera a janela na hora de sair, mesmo a quem já
+escreveu, e a cobrança não sai da fila quando o 21 responde de novo.
 
 ### 3.16 O caminho de volta: a pessoa que saiu (DEC-279)
 
@@ -1387,7 +1271,7 @@ como o `pessoa.esquecer`, que está sempre ligado.
   telefone;
 - nada de nome, telefone, e-mail, empresa nem texto da conversa;
 - o negócio acha a pessoa pela `ref_externa` e para de mandar à Maria os eventos que geram mensagem a ela (a retomada,
-  a mensagem pedida, os casos das clínicas); o código que ele não conhece também recebe 202 e não faz nada;
+  os casos das clínicas); o código que ele não conhece também recebe 202 e não faz nada;
 - as respostas são as da seção 8.5 do plano: 202 `{"recebido":true,"evento_id":"…","duplicado":false}`; 200 com
   `"duplicado":true` para o mesmo `evento_id` e o mesmo conteúdo; 409 `{"erro":"evento_id_repetido"}` com outro
   conteúdo; 401 `{"erro":"chave"}`; 403 `{"erro":"tipo_nao_permitido"}` para outro tipo; 400
@@ -1552,7 +1436,7 @@ Quem está em conversa e só diz um dia ("a gerente só volta dia 18/01") usa o 
   pessoa voltar a escrever depois dela (a conversa já voltou por ela) ou se a IA achar melhor não escrever. Se o
   retorno ficar velho na fila (20 horas), ele cai e o pedido volta a valer até os 7 dias. O pedido para 24, 25 ou 31/12 ou
   1º/01 sai no próximo dia útil, na mesma hora (DEC-521), e a resposta já diz esse dia (DEC-590).
-- **O resto continua só para responder:** a retomada, as boas-vindas, os outros retornos da cadência, a mensagem pedida
+- **O resto continua só para responder:** a retomada, as boas-vindas, os outros retornos da cadência
   pelo negócio e a prospecção não saem. Sem pedido, o retorno de quem só pediu a resposta nem é escrito.
 - **Quem não é só para responder** segue como antes: o "agora não" com a data (DEC-189) e a cadência de sempre.
 - **Mensagens do Jean:** nenhuma.
@@ -1882,7 +1766,7 @@ ligou os dois touch points em 18/12/2026 (trava 87, DEC-475).
 | A prospecção (e o lead que ela passa ao papel 2) | não | foi ela que chamou: a fonte é "prospecção", gravada sem perguntar |
 | Quem chegou por indicação do Jean (a secretária, o `negocio_interesse`) | não | a fonte já é "indicação", gravada sem perguntar |
 | O cliente da RXSync (onboarding, teste, cobrança, check-in), o suporte, a secretária comum e o orçamento | não | não é lead |
-| O contato antigo da AVX importado (`contato.importacao`) e o evento de mais de 72 horas | não | não há conversa |
+| Quem é do site sem nenhuma entrada registrada, e o evento de mais de 72 horas | não | não há conversa |
 
 **Uma vez por pessoa e marca, para sempre:** respondida, perguntada sem resposta ou dita sozinha, não volta a ser
 perguntada, nem numa ficha nova da mesma pessoa.

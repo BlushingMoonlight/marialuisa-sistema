@@ -38,8 +38,11 @@
 //      nome do Jean (DEC-032, DEC-320): os manuais deles não estão na lista, e no 21 o texto deles passa pela EQUIPE;
 //  13. as colunas da consulta livre (DEC-404, DEC-408, trava 122): cada visão do esquema consulta nos sql/ traz
 //      exatamente as colunas de scripts/consulta_colunas.json, e nenhuma é proibida;
-//  14. o marcador do que o negócio publica (DEC-631): {{fato:...}}, {{texto:...}} e {{preco:...}} só no manual do negócio, e o fato e o texto,
-//      só da lista que ele tem de publicar (o x-fatos e o x-momentos do contrato, iguais aos do banco pelo fronteira.mjs).
+//  14. o marcador do que o negócio publica (DEC-631): {{fato:...}}, {{texto:...}} e {{preco:...}} só no manual do negócio e, como ensino de como
+//      escrever o roteiro, no projeto_detalhe.md (DEC-636); o fato e o texto, só da lista que ele tem de publicar (o x-fatos e o x-momentos do
+//      contrato, iguais aos do banco pelo fronteira.mjs);
+//  15. o juiz da Revisora lê o conhecimento e o manual da marca inteiros (DEC-635): o 24 não corta nenhum dos dois, e cada manual de negócio
+//      cabe no limite da ml.limite_do_juiz, com folga para os fatos. O conhecimento mora nos negócios: quem o mede é o testes/ensaio/corte.mjs.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,16 +118,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
   }
   if (nums.length === 0) erro(DEC, 'nenhuma decisão');
   if (decs.size !== nums.length) erro(DEC, 'há número de decisão repetido');
-  // Os números pulados: os que ficaram sem uso e os reservados para um PR aberto. O que entrou sai desta lista.
+  // Os números pulados: os que ficaram sem uso e, quando houver, os reservados para um PR aberto. O que entrou sai desta lista.
   const reservadas = new Set([348, 349, 359, 360, 361, 362, 366, 388, 389, 413, 436, 471, 483, 486, 537,
-    // 22/12/2026: a DEC-552 está reservada (o sql/299).
-    552,
-    // 23/12/2026: a 591 a 594 estão reservadas.
-    591, 592, 593, 594,
-    // 27/12/2026: a DEC-609 e a 610 são de dois PRs abertos (o #432 e o #434).
-    609, 610,
-    // 29/12/2026: a DEC-619 está reservada a outro PR.
-    619]);
+    552, 591, 592, 593, 594, 619]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
@@ -527,12 +523,33 @@ const MANUAIS_DE_PAPEL = ['revisora'], PAPEIS = ['maria', 'revisora'];
   const c = JSON.parse(ler('docs/api/maria.v1.json')).components.schemas.Conhecimento.properties;
   const listas = { fato: c.fatos['x-fatos'], texto: c.textos['x-momentos'] };
   for (const a of listar(path.join(RAIZ, 'manuais')).filter((f) => /\.(md|txt|json)$/.test(f))) {
-    const marca = (a.match(/^manuais\/negocio_([a-z]+)\.md$/) || [])[1];
+    // O projeto_detalhe.md ensina o marcador do roteiro (DEC-636): os da RXSync, e ninguém os troca, porque a ler_o_manual o lê como está.
+    const marca = a === 'manuais/projeto_detalhe.md' ? 'rxsync' : (a.match(/^manuais\/negocio_([a-z]+)\.md$/) || [])[1];
     for (const m of ler(a).matchAll(/\{\{\s*(fato|texto|preco)\s*:([^{}]*)\}\}/gi)) {
       if (!marca) erro(a, `o marcador ${m[0]} só vale no manual do negócio (DEC-631)`);
       else if (!/^\{\{(fato|texto|preco):[a-z0-9_.]+\}\}$/.test(m[0])) erro(a, `o marcador ${m[0]} é escrito {{fato:chave}}, sem espaço nem maiúscula (DEC-631)`);
       else if (listas[m[1]] && !(listas[m[1]][marca] || []).includes(m[2])) erro(a, `o marcador ${m[0]} não está na lista que o negócio tem de publicar (DEC-631)`);
     }
+  }
+}
+
+// ---------- 15. O juiz lê tudo (DEC-635) ----------
+{
+  const W24 = 'n8n/24 - Conversas - Revisar a resposta.json';
+  const js = JSON.parse(ler(W24)).nodes.find((n) => n.name === 'Montar o pedido do juiz').parameters.jsCode;
+  for (const campo of ['conhecimento', 'manual']) {
+    const linha = js.split('\n').find((l) => l.includes(`String(pm.${campo} || '')`));
+    if (!linha) erro(W24, `o juiz não recebe o ${campo} da marca (DEC-635)`);
+    else if (/\.(slice|substring|substr)\(/.test(linha)) erro(W24, `o juiz recebe o ${campo} cortado: o limite, com o aviso, é só o da ml.limite_do_juiz (DEC-635)`);
+  }
+  // A versão que vale da ml.limite_do_juiz.
+  const sql = fs.readdirSync(path.join(RAIZ, 'sql')).filter((n) => /^[0-9]{3}_[a-z0-9_]+\.sql$/.test(n)).sort().map((n) => ler(`sql/${n}`)).filter((t) => /FUNCTION ml\.limite_do_juiz\(/.test(t)).pop() || '';
+  const limite = Number((sql.match(/WHEN 'manual' THEN ([0-9]+)/) || [])[1]);
+  if (!limite) erro('sql', 'não achei o limite do manual na ml.limite_do_juiz (DEC-635)');
+  for (const a of listar(path.join(RAIZ, 'manuais')).filter((f) => /^manuais\/negocio_[a-z]+\.md$/.test(f))) {
+    // Um fato ou um texto publicado tem até 1.000 letras (a ml.erro_no_texto_do_negocio); os de hoje, menos de 300. Conta-se 300 por marcador.
+    const t = ler(a), total = t.length + 300 * (t.match(/\{\{(fato|texto):/g) || []).length;
+    if (limite && total > limite) erro(a, `com os fatos, passa de ${limite} letras, e o juiz não o leria inteiro (DEC-635)`);
   }
 }
 

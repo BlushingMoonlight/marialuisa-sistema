@@ -22,8 +22,8 @@ caso('o 21 lê do banco se a conversa é da prospecção fria da RXSync', () => 
 caso('nela, a regra explica, oferece o teste e responde a objeção com fato, acima do ouvir antes', () => {
   const r = pedido(true).regras_da_conversa;
   assert.ok(r.startsWith(TITULO), 'a regra não veio primeiro');
-  for (const t of [/vale acima das regras do papel, do manual, do briefing e da abertura/, /diz o que é, o que resolve e oferece o teste de 7 dias grátis/,
-    /No máximo uma pergunta na resposta toda/, /nenhuma pergunta de volta a uma objeção/, /Objeção se responde com fato/, /comece pelo Essencial/,
+  for (const t of [/vale acima das regras do papel, do manual, do briefing e da abertura/, /diz o que é, o que resolve e oferece o teste grátis, com a sua ajuda/,
+    /No máximo uma pergunta na resposta toda/, /nenhuma pergunta de volta a uma objeção/, /Objeção se responde com fato/, /comece pelo plano mais barato/,
     /"não tenho interesse", só agradecer e deixar a porta aberta, sem nenhuma pergunta e sem oferta/, /diga que é uma assistente virtual, uma IA/]) assert.match(r, t);
 });
 caso('as regras fixas, no cache, são as mesmas com e sem a oferta direta', () => {
@@ -44,9 +44,9 @@ caso('o fato da agenda vem do manual, acima de um briefing antigo que diga que o
   const manual = fs.readFileSync('manuais/negocio_rxsync.md', 'utf8');
   const p = pedido(true, { manual, briefing: { pode_dizer: ['7 dias grátis', 'integra com Google Agenda'] } });
   const m = p.manual.replace(/\s+/g, ' ');
-  assert.match(m, /se a clínica usa o Reservio, a assistente se conecta direto; é o único sistema de fora que conecta/);
-  assert.match(m, /se usa o Google Agenda, o Outlook ou o Calendário do Mac, não conecta: dá para trazer a agenda por um arquivo/);
-  assert.match(m, /Este fato da agenda vale acima do briefing, do "pode dizer" e do roteiro/);
+  assert.match(m, /\*\*O fato da agenda:\*\* \{\{fato:agenda\}\}\./, 'o fato vem do que a RXSync publica (DEC-634)');
+  assert.match(m, /nem que a agenda que só entra por arquivo conecta/);
+  assert.match(m, /O fato da agenda vale acima do briefing, do "pode dizer" e do roteiro/);
   assert.match(p.contexto, /integra com Google Agenda/, 'o briefing é do Jean e chega como ele escreveu');
   for (const f of fs.readdirSync('manuais').filter(x => x.endsWith('.md'))) assert.doesNotMatch(fs.readFileSync('manuais/' + f, 'utf8'), /Google Agenda ou (o )?Reservio, a assistente se conecta/, f);
 });

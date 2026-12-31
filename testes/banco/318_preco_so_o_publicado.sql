@@ -31,7 +31,7 @@ BEGIN
   FOREACH v IN ARRAY ARRAY['O Essencial é R$ 317 por mês', 'O Essencial é R$ 299 por mês', 'O Gestão fica 599'] LOOP
     ASSERT ml.conferir_venda(v, mi, k) @> ARRAY['preco_fora_da_tabela'], 'sem publicação, passou: ' || v;
   END LOOP;
-  ASSERT ml.conferir_venda('São 7 dias grátis, sem cartão. Quer testar?', mi, k) = '{}', 'sem publicação, barrou o que não é preço';
+  ASSERT ml.conferir_venda('O teste é grátis, sem cartão. Quer testar?', mi, k) = '{}', 'sem publicação, barrou o que não é preço';
   ASSERT ml.fatos_da_marca('rxsync') = '{}' AND ml.fatos_da_marca('avx') = '{}', 'os fatos sem publicação (DEC-631)';
   ASSERT ml.ler_manual('negocio_rxsync') !~ 'R\$|\{\{', 'o manual sem publicação: ' || ml.ler_manual('negocio_rxsync');
   -- O que o Jean combinou com este contato vale do mesmo jeito.

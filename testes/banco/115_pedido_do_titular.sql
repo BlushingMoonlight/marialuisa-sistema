@@ -1,7 +1,7 @@
 -- Teste: o pedido do titular no chat do site (sql/111, DEC-312, trava 95). Dados inventados.
 -- O chat sem a caixa manda consentimento.base_legal = 'pedido_do_titular': a origem e o contato guardam a base legal do
 -- art. 7º, V, com a versão do texto, sem contar como consentimento; a vez do chat abre e a resposta sai; nada sai por
--- iniciativa dela (a mensagem pedida, a vez da retomada, o retorno, o lote de outra missão da marca com o mesmo número),
+-- iniciativa dela (a cobrança, a vez da retomada, o retorno, o lote de outra missão da marca com o mesmo número),
 -- o recado do Jean sai, e a entrada seguinte do site não abre a retomada. A caixa do WhatsApp marcada depois, o cadastro
 -- concluído e a clínica que vira cliente soltam a iniciativa. O evento antigo, sem o campo, segue como antes (a caixa marcada é consentimento).
 BEGIN;
@@ -50,9 +50,9 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (ka, h1, 'saida', 'Uma resposta inventada.', 'na_fila') RETURNING id INTO m1;
   r := ml.liberar_envio(m1);
   ASSERT (r->>'liberar')::boolean, 'a resposta ao pedido não saiu: ' || r::text;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (ka, h1, 'saida', 'Uma pedida inventada.', 'na_fila', 'pedida') RETURNING id INTO m1;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (ka, h1, 'saida', 'Uma cobrança inventada.', 'na_fila', 'cobranca') RETURNING id INTO m1;
   r := ml.liberar_envio(m1);
-  ASSERT r->>'motivo' = 'so_responder' AND (SELECT estado = 'descartada' AND motivo = 'so_responder' FROM ml.mensagens WHERE id = m1), 'a pedida saiu: ' || r::text;
+  ASSERT r->>'motivo' = 'so_responder' AND (SELECT estado = 'descartada' AND motivo = 'so_responder' FROM ml.mensagens WHERE id = m1), 'a cobrança saiu: ' || r::text;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (ka, h1, 'saida', 'Uma retomada inventada.', 'na_fila', 'retomada') RETURNING id INTO m1;
   ASSERT ml.liberar_envio(m1)->>'motivo' = 'so_responder', 'a vez da retomada saiu';
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, retorno) VALUES (ka, h1, 'saida', 'Um retorno inventado.', 'na_fila', true) RETURNING id INTO m1;
@@ -90,7 +90,7 @@ BEGIN
   PERFORM ml.api_trabalhar_eventos();
   ASSERT (SELECT NOT so_responder AND base_legal LIKE 'consentimento: a caixa do WhatsApp%' FROM ml.contatos WHERE id = ka),
     'a caixa marcada não soltou: ' || (SELECT base_legal FROM ml.contatos WHERE id = ka);
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (ka, h1, 'saida', 'Outra pedida inventada.', 'na_fila', 'pedida') RETURNING id INTO m1;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (ka, h1, 'saida', 'Outra iniciativa inventada.', 'na_fila', 'retomada') RETURNING id INTO m1;
   ASSERT ml.liberar_envio(m1)->>'motivo' IS DISTINCT FROM 'so_responder', 'a iniciativa não voltou com a caixa marcada';
 
   -- 5. Quem conclui o cadastro (a ficha.concluida) solta, e as boas-vindas abrem.

@@ -158,6 +158,22 @@ BEGIN
   k2 := pg_temp.contato('edu'); p2 := pg_temp.registra(k2); m := pg_temp.ela(k2, 'São R$ 299'); UPDATE ml.mensagens SET enviada_em = now() - interval '9 days' WHERE id = m; DELETE FROM ml.crm_fila;
   UPDATE ml.crm_estado SET mostrado_em = NULL; PERFORM ml.crm_contar_o_mostrado();
   ASSERT (SELECT count(*) = 1 AND bool_and(carga AND assunto = 'preco' AND ocorrido_em < now() - interval '8 days') FROM ml.crm_fila WHERE pessoa_id = p2) AND ml.crm_contar_o_mostrado() = 0, 'o preço de antes';
+  -- A RXSync trocou o link do teste (DEC-633): o novo conta na mensagem, no balão que sai depois e na conta do que já foi; o de antes também.
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
+  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos, fatos) SELECT marca, 'abc6330', arquivo, precos, respostas, textos, fatos || '{"link_teste": "https://novo.exemplo.com.br/comecar"}'
+    FROM ml.conhecimento WHERE marca = 'rxsync' ORDER BY id DESC LIMIT 1;
+  k2 := pg_temp.contato('gil'); p2 := pg_temp.registra(k2);
+  FOREACH v IN ARRAY ARRAY['É aqui: https://novo.exemplo.com.br/comecar', 'É aqui: https://rxsync.com.br/contratar.html'] LOOP
+    DELETE FROM ml.crm_fila; m := pg_temp.ela(k2, v); c := pg_temp.corpo(p2);
+    ASSERT ml.crm_assunto(m) = 'link' AND ml.crm_mostrou(m) = '["link"]' AND c->>'assunto' = 'link' AND c->'mostrou' = '["link"]', 'o link trocado: ' || c::text;
+    DELETE FROM ml.crm_fila; m := pg_temp.ela(k2, 'Olha só'); UPDATE ml.crm_fila SET corpo = '{}' WHERE mensagem_id = m;
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, parte_de) VALUES (k2, pg_temp.h('gil'), 'saida', v, 'na_fila', m) RETURNING id INTO m2;
+    UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m2;
+    ASSERT (SELECT assunto = 'link' FROM ml.crm_fila WHERE mensagem_id = m2), 'o link trocado no segundo balão se perdeu';
+  END LOOP;
+  DELETE FROM ml.crm_fila; UPDATE ml.crm_estado SET mostrado_em = NULL; PERFORM ml.crm_contar_o_mostrado();
+  ASSERT (SELECT count(*) = 1 AND bool_and(carga AND assunto = 'link') FROM ml.crm_fila WHERE pessoa_id = p2), 'o link de antes';
+  DELETE FROM ml.crm_fila;
   INSERT INTO g VALUES ('k', pg_temp.contato('fim')::text);
 END
 $t$;

@@ -1,6 +1,6 @@
 -- Teste: a API dos negócios (sql/074; ADR 0014, DEC-256; travas 71 e 87). A marca vem da chave; o envelope, o tipo da
 -- marca, o reenvio e o limite; com o touch point desligado fica só o id; o que não foi construído não liga; o "tudo" e
--- o "parar tudo" param; o pessoa.esquecer apaga só o que é daquela marca; o conhecimento e a consulta. Dados inventados.
+-- o "parar tudo" param; o pessoa.esquecer apaga só o que é daquela marca; o conhecimento. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
@@ -17,7 +17,7 @@ DECLARE
   arq text := E'# Conhecimento da Maria: teste\n\n## As respostas\n### Quanto custa\n- id: R-001\n- resposta: {{preco:essencial.mensal}} por mês\n### Como funciona\n- id: R-002\n- resposta: assim\n\n## O que ela nunca diz\n- nada\n';
 BEGIN
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES
-    ('teste', chave, '{eventos,consulta}', 'teste eventos'), ('rxsync', chave_rx, '{eventos}', 'rxsync eventos'),
+    ('teste', chave, '{eventos}', 'teste eventos'), ('rxsync', chave_rx, '{eventos}', 'rxsync eventos'),
     ('teste', chave_con, '{conhecimento}', 'teste conhecimento');
 
   -- A marca e o papel: a prospecção é do negócio (papel 4); o resto, do Jean (papel 1); o contato segue a missão.
@@ -53,7 +53,7 @@ BEGIN
   ASSERT ml.api_receber_evento(chave, f_ev || '{"dados": {"mensagem": "outro"}}', 300, '')->'codigo' = '409', 'o mesmo id com outro conteúdo';
 
   -- O painel: o que não foi construído não liga.
-  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "avx.saida"}')->>'motivo' = 'ainda_nao_construido', 'a saída da AVX ainda não existe';
+  ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "geral.respostas_oficiais"}')->>'motivo' = 'ainda_nao_construido', 'o que não foi construído ligou';
   ASSERT ml.mudar_touch_point('{"acao": "ligar", "nome": "nada.disso"}')->>'motivo' = 'nome_invalido', 'o nome';
   ASSERT ml.mudar_touch_point('{"acao": "trocar", "nome": "teste.eventos"}')->>'motivo' = 'acao_invalida', 'a ação';
   ASSERT ml.mudar_touch_point('{"acao": "desligar", "nome": "teste.eventos"}')->>'motivo' = 'nada_muda', 'nada muda';
@@ -92,17 +92,8 @@ BEGIN
   ASSERT ml.api_receber_evento(chave_rx, f_ev, 300, '')->'codigo' = '202', 'o limite é por marca';
   DELETE FROM ml.api_eventos WHERE marca = 'teste';
 
-  -- A consulta: só na marca da chave, sem o texto.
-  ASSERT ml.api_consultar(chave, '{"ref_externa": "CLI-000"}', 30, '')->'corpo'->>'achou' = 'false', 'a RXSync não aparece para a marca de teste';
   UPDATE ml.missoes SET marca = 'teste' WHERE id = m;
   UPDATE ml.contatos SET marca = 'teste' WHERE id = k;
-  r := ml.api_consultar(chave, '{"ref_externa": "CLI-000"}', 30, '');
-  ASSERT r->'corpo'->>'achou' = 'true' AND r->'corpo'->>'papel' = 'teste' AND NOT r->'corpo' ? 'texto', 'achou: ' || r::text;
-  r := ml.api_consultar(chave, jsonb_build_object('telefone', tel), 30, h);
-  ASSERT r->'corpo'->>'achou' = 'true', 'pelo telefone';
-  ASSERT ml.api_consultar(chave, '{"ref_externa": "CLI-000", "marca": "rxsync"}', 30, '')->'corpo'->>'campo' = 'marca', 'a marca na consulta';
-  ASSERT ml.api_consultar(chave, '{}', 30, '')->'codigo' = '400', 'sem ninguém';
-  ASSERT ml.api_consultar(chave_rx, '{"ref_externa": "CLI-000"}', 30, '')->'codigo' = '401', 'a chave sem consulta';
 
   -- O pessoa.esquecer: sempre ligado; só esta marca conhece o número, e sai tudo.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) VALUES (k, h, 'entrada', 'oi inventado', 'texto', 'recebida');

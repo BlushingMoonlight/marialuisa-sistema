@@ -26,7 +26,7 @@ interesse de cada um está em [`docs/juridico/`](../juridico/LEIA-ME.md). A orde
 
 ```mermaid
 flowchart TD
-  A["O roteiro do nicho, no manual da AVX,<br/>aprovado pelo Jean no PR"] --> B["O Jean pede a prospecção no Projeto:<br/>o nicho, a cidade e a lista dele ou a busca"]
+  A["O roteiro do nicho, no manual da AVX, com as aberturas<br/>que a AVX publica, aprovadas pelo Jean"] --> B["O Jean pede a prospecção no Projeto:<br/>o nicho, a cidade e a lista dele ou a busca"]
   B --> C{"O avx.prospeccao está ligado,<br/>e o nicho é da AVX?"}
   C -->|"não"| D["Recusada, com o motivo"]
   C -->|"sim"| E["A Maria mostra o lote com a abertura; o Jean dá o pode"]
@@ -43,8 +43,9 @@ flowchart TD
   a IA nem o Jean, com a origem "do Google", ou "por indicação" no número que o Jean passou (DEC-501; os limites do `CLAUDE.md`, trava 36, DEC-347). Na construtora e
   incorporadora, o ângulo é o empreendimento de alto padrão e o que deixar previsto na obra (a ficha técnica).
 - **Como o roteiro chega ao banco:** o roteiro de cada nicho fica no `manuais/negocio_avx.md`, aprovado pelo Jean no
-  PR. Antes da primeira rodada, o Projeto faz a pesquisa do nicho, como sempre (DEC-105), e monta o roteiro a partir do
-  do manual, sem trocar o texto aprovado; o "criar missão" grava a versão na `ml.roteiros` com o negócio `avx` e o
+  PR, e as aberturas, no `maria/conhecimento.md` do `avxautomacao-website`, de onde chegam ao manual pela API (DEC-634).
+  Antes da primeira rodada, o Projeto faz a pesquisa do nicho, como sempre (DEC-105), e monta o roteiro a partir dos
+  dois, sem trocar o texto aprovado; o "criar missão" grava a versão na `ml.roteiros` com o negócio `avx` e o
   nicho.
 - **A abertura é por negócio e por nicho:** a da RXSync nunca vai a uma missão da AVX, nem a da AVX a uma da RXSync
   (`ml.roteiros` guarda o negócio).

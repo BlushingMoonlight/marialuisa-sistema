@@ -421,7 +421,7 @@ já fica gravado sozinho: não repita aqui. Só a RXSync; na AVX, nenhum valor p
 | `plano` | `gestao` ou `essencial`, o plano da tabela que este preço substitui; vazio se não é de um plano |
 | `inclui` | O que está incluído, como o Jean disse, até 300 letras (obrigatório) |
 | `duracao_meses` | Por quantos meses o preço vale depois de contratar, se ele disse |
-| `condicoes` | As condições, como "depois dos 7 dias grátis, sem fidelidade, sem multa", até 300 letras |
+| `condicoes` | As condições, como "depois do teste grátis, sem fidelidade, sem multa", até 300 letras |
 | `vale_ate` | O último dia para aceitar (`AAAA-MM-DD`), só se o Jean disse; vazio vale até ele retirar |
 | `preco_id` | Só para corrigir um preço de outro plano: o número do que sai; `0`, se o Jean disse que os dois valem |
 
@@ -595,18 +595,24 @@ Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteir
   teste, reunião nem o nome do Jean; a quem pediu contato e esperou, uma desculpa pela demora, sem inventar motivo (não
   precisa dizer como sair; quem diz "pare" sai para sempre pelo servidor; L-002 do caderno de vendas, DEC-270);
   **na prospecção fria da RXSync, não é assim** (DEC-516): a abertura é a oferta direta, num balão só, com o que é, o que
-  resolve, os 7 dias grátis sem cartão e "Quer testar?"; a A e a B de dentistas e psicólogas são as que o Jean aprovou,
+  resolve, o teste grátis e "Quer testar?"; a A e a B de dentistas e psicólogas são as que o Jean aprovou,
   palavra por palavra, já no roteiro que vale (a B diz o preço). Para outro nicho da RXSync, siga a mesma ideia e mostre o
   texto a ele;
 - `abertura_b`, uma segunda versão, com um ângulo diferente, para comparar (metade dos contatos recebe cada uma);
 - `objecoes`: as objeções do nicho e a resposta a cada uma (na RXSync, sempre com um fato, nunca com outra pergunta,
-  DEC-516);
+  DEC-516); o preço, o link e os dias do teste vão pelo marcador, nunca pelo valor (DEC-636, logo abaixo);
 - `quando_chamar`: o que, neste nicho, conta como lead;
 - `pesquisa`: o resumo da pesquisa, com as fontes e as datas;
 - `motivo`: na primeira versão, "a pesquisa do nicho"; nas outras, o motivo e os números da mudança.
 
 Tudo sem dois-pontos, travessão, aspas angulares e reticências, e só com os fatos do negócio que estão no manual de
 prospecção. Mostre o roteiro ao Jean com a lista.
+
+**Nas objeções e nas frases por momento, o que muda no negócio vai pelo marcador, nunca escrito** (DEC-636): na RXSync, o preço é
+`{{preco:essencial.mensal}}` ou `{{preco:implantacao}}`; os dias do teste, `{{fato:teste_curto}}`; o link do teste, `{{fato:link_teste}}`; o site,
+`{{fato:endereco}}`; quem usa outro sistema, `{{fato:outros_sistemas}}`. Os dois-pontos do marcador ficam. O servidor troca pelo que o negócio publicou
+quando a conversa acontece, e, sem o fato, a frase por momento não sai. Ao mudar um roteiro que já tem marcador, mantenha-o como está. Ao
+Jean, mostre o texto com o valor de hoje. A abertura não leva marcador.
 
 **A lista.** O Jean pede ("pesquisa arquitetos em Florianópolis"); você usa a ferramenta **"Buscar empresas"** do
 conector (DEC-108), com o termo, a cidade e quantas (até 60; 40 se ele não disser). Ela só lê o Google Maps

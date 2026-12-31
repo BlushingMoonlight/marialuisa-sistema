@@ -66,8 +66,8 @@ flowchart TD
 
 - **Em nome de quem:** ela sempre diz para quem fala, na abertura: é o negócio do briefing (DEC-032). Ela não fala do
   Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
-- **O manual do negócio:** cada negócio tem os seus fatos no manual de prospecção (`manuais/prospeccao.md`), copiados
-  do repositório do negócio por PR (DEC-019), e o manual de cada negócio (`manuais/negocio_<nome>.md`, DEC-128). Sem o
+- **O manual do negócio:** cada negócio tem o seu (`manuais/negocio_<nome>.md`, DEC-128), com o jeito de conversar e um marcador
+  no lugar de cada fato, que é o que o negócio publicou (DEC-631, DEC-634). Sem o
   manual do negócio, o Projeto não cria a missão e diz ao Jean que falta o manual, que entra por PR; se o pedido chegar
   assim mesmo, o "criar missão" recusa com `sem_manual` (DEC-164). Na AVX, as frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107).
 - **A AVX:** só empresas, só nos nichos da AVX da lista (`escritorios de arquitetura`, `escritorios de design de
@@ -423,8 +423,9 @@ flowchart TD
 
 **Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478) e construídos**
 (`sql/244` e o aviso do 30; DEC-491). As frases entram no roteiro numa versão nova aprovada pelo Jean (as
-`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro (os de hoje), nada muda e vale a seção
-6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
+`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro, nada muda e vale a seção
+6.1 inteira. O marcador da frase (`{{fato:teste_curto}}`) vira o que o negócio publicou na hora de sair, sem a IA; sem o fato, ela não sai, e
+vale a seção 6.1 (DEC-636, `sql/380`). Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
 conversa ficava parada até ele responder ou até a espera curta das 2 horas (hoje, o lembrete do dia, DEC-626).
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
@@ -522,7 +523,7 @@ de cima.
 
 ```mermaid
 flowchart TD
-  A["Abertura aprovada, num balão só: o que é, 7 dias grátis, Quer testar?<br/>metade A, metade B (com o preço)"] --> R{"A pessoa respondeu o quê?"}
+  A["Abertura aprovada, num balão só: o que é, o teste grátis, Quer testar?<br/>metade A, metade B (com o preço)"] --> R{"A pessoa respondeu o quê?"}
   R -- "parar, ou número errado" --> S[bloqueio e confirmação, como sempre]
   R -- "não tenho interesse" --> N["agradece e para, sem pergunta"]
   R -- "resposta automática ou robô" --> B["não explica o produto; espera a pessoa"]

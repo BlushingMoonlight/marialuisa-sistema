@@ -116,6 +116,15 @@ BEGIN
   ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k1 AND texto ~ 'contratar' AND id > m), 'a mensagem caiu com a fila';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.leads_negocio), 'a fila quebrada gravou';
   ALTER TABLE ml.leads_negocio DROP CONSTRAINT quebra_teste;
+
+  -- 11. A RXSync trocou o link do teste (DEC-633): o novo conta na hora, e o parecido, não.
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
+  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos, fatos) SELECT marca, 'abc6330', arquivo, precos, respostas, textos, fatos || '{"link_teste": "https://novo.exemplo.com.br/comecar"}'
+    FROM ml.conhecimento WHERE marca = 'rxsync' ORDER BY id DESC LIMIT 1;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (k1, h1, 'saida', 'Olha: https://novo.exemplo.com.br.golpe.com/comecar', 'enviada', now());
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.leads_negocio WHERE estado_lead = 'pediu_link'), 'o link parecido contou';
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em) VALUES (k1, h1, 'saida', 'É por aqui: https://novo.exemplo.com.br/comecar', 'enviada', now());
+  ASSERT (SELECT count(*) FROM ml.leads_negocio WHERE estado_lead = 'pediu_link') = 1, 'o link novo não contou';
 END
 $t$;
 ROLLBACK;

@@ -97,11 +97,10 @@ BEGIN
   v := ml.conferir_venda('No anual, fica R$ 259', rx, k);
   ASSERT NOT ('preco_fora_da_tabela' = ANY (v)), 'o R$ 259 do "pode dizer" ficou retido: ' || v::text;
 
-  -- 2. O que saiu do ar continua no banco, e não aparece na lista do Jean (DEC-586).
+  -- 2. A lista do Jean tem todos os touch points, e nenhum dos que saíram (DEC-637).
   p := ml.painel_touch_points();
-  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' IN ('rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida')), 'o que saiu ainda aparece: ' || p::text;
-  ASSERT (SELECT count(*) FROM ml.touch_points WHERE aposentado AND NOT ligado AND NOT construido) = 4, 'os quatro aposentados';
-  ASSERT jsonb_array_length(p->'touch_points') = (SELECT count(*) - 4 FROM ml.touch_points), 'a lista perdeu outro touch point';
+  ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p->'touch_points') x WHERE x->>'nome' IN ('rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida', 'rxsync.mensagem_pedido', 'avx.mensagem_pedido')), 'o que saiu ainda aparece: ' || p::text;
+  ASSERT jsonb_array_length(p->'touch_points') = (SELECT count(*) - 6 FROM ml.touch_points) AND (SELECT count(*) FROM ml.touch_points WHERE aposentado AND NOT ligado AND NOT construido) = 6, 'a lista perdeu um touch point, ou um dos seis voltou';
 END
 $t$;
 ROLLBACK;

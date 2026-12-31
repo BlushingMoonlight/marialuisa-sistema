@@ -1,5 +1,5 @@
 -- Teste: o aviso de IA saiu inteiro (sql/135, DEC-347). A primeira mensagem de prospecção sai sem o balão "assistente
--- virtual", também com o touch point marcado à força; para fora, um nome só (a Maria) e a marca no feminino (DEC-314,
+-- virtual"; para fora, um nome só (a Maria) e a marca no feminino (DEC-314,
 -- que fica); a trava 35 compara com o texto aprovado; o painel não mede nem compara o aviso; as
 -- funções só dele não existem; o limite de nunca negar ser IA (DEC-033) continua. Dados inventados.
 BEGIN;
@@ -21,11 +21,8 @@ BEGIN
   VALUES (ma, 'empresa', 'Construtora Inventada', '5548900' || '000135', encode(sha256('sem-aviso-135-avx'::bytea), 'hex'), 'pesquisa', 'teste', 'teste', true)
   RETURNING id INTO ka;
 
-  -- 1. Os touch points do aviso saíram: desligados, não construídos, e o comando não os liga.
-  ASSERT (SELECT bool_and(NOT ligado AND NOT construido) FROM ml.touch_points WHERE nome IN ('rxsync.aviso_ia', 'avx.aviso_ia')), 'o aviso de IA ainda liga';
+  -- 1. Os touch points do aviso saíram (DEC-347), e o comando não os liga.
   ASSERT (ml.mudar_touch_point('{"acao": "ligar", "nome": "avx.aviso_ia"}')->>'motivo') = 'ainda_nao_construido', 'o comando ligou o aviso da AVX';
-  -- Marcado à força, nada muda.
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.aviso_ia', 'avx.aviso_ia');
 
   -- 2. O caso de produção (com um nome inventado): a primeira mensagem sai como foi aprovada, com o nome e a marca
   -- acertados, sem o balão do aviso e sem citar a IA.

@@ -64,10 +64,10 @@ caso('as regras do caderno só nas conversas de venda: nunca no orçamento nem n
     'faltou no papel 2 de uma marca');
 });
 caso('o próximo passo é o mesmo no pedido e no manual: na RXSync o teste, na AVX o Jean', () => {
-  assert.equal((pedido.match(/na RXSync, depois de um sinal de interesse, ofereça o teste de 7 dias/g) || []).length, 2);
+  assert.equal((pedido.match(/na RXSync, depois de um sinal de interesse, ofereça o teste grátis/g) || []).length, 2);
   assert.doesNotMatch(pedido, /e o próximo passo é o Jean falar com a pessoa/);
   assert.doesNotMatch(manuais, /O próximo passo é o Jean falar com a pessoa|O próximo passo é\no Jean falar com a pessoa/);
-  assert.match(fs.readFileSync('manuais/vendas.md', 'utf8'), /\*\*na RXSync,\*\* ofereça o teste de 7 dias/);
+  assert.match(fs.readFileSync('manuais/vendas.md', 'utf8'), /\*\*na RXSync,\*\* ofereça o teste grátis/);
   assert.match(pedido, /nunca vão na ficha nem no recado/);
 });
 

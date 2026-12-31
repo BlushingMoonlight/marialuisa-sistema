@@ -2,14 +2,14 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da Maria",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "x-dono": "marialuisa-sistema",
     "description": "O que a RXSync e a AVX podem pedir à Maria (ADR 0014 e ADR 0026; DEC-572). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O caminho começa no endereço do n8n dela, que cada negócio guarda. As portas de saída dela (94, 96 e 97) seguem o contrato da RXSync; o 99 (GitHub) não é porta dos negócios."
   },
   "tags": [
     {
       "name": "negocios",
-      "description": "De servidor para servidor, com chave; o conhecimento, também com a prova do GitHub. A marca vem da chave ou da prova, nunca do corpo (travas 71 e 174)."
+      "description": "De servidor para servidor: os eventos, com chave; o conhecimento, só com a prova do GitHub. A marca vem da chave ou da prova, nunca do corpo (travas 71 e 174)."
     },
     {
       "name": "site-da-avx",
@@ -55,7 +55,7 @@
             }
           },
           "200": {
-            "description": "Já tinha chegado igual; ou o contato.importacao gravado",
+            "description": "Já tinha chegado igual",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,7 +85,7 @@
             }
           },
           "403": {
-            "description": "Tipo que esta marca não manda",
+            "description": "Tipo que esta marca não manda, ou tipo sem uso (x-sem-uso)",
             "content": {
               "application/json": {
                 "schema": {
@@ -105,7 +105,7 @@
             }
           },
           "422": {
-            "description": "Só no contato.importacao: o contato foi recusado",
+            "description": "Sem uso desde a DEC-637: era só do contato.importacao, e nenhum tipo responde mais isto",
             "content": {
               "application/json": {
                 "schema": {
@@ -133,13 +133,13 @@
         "tags": [
           "negocios"
         ],
-        "summary": "Onde está esta pessoa nesta marca",
+        "summary": "Sem uso desde a DEC-637: perguntava onde está uma pessoa",
         "security": [
           {
             "chave_consulta": []
           }
         ],
-        "description": "Só leitura, até 2 KB, com um dos dois: o código ou o telefone. Nunca o texto da conversa.",
+        "description": "Sem uso desde a DEC-637: nenhum negócio pergunta mais, e a porta responde 403 com o erro sem_uso a qualquer pedido, sem ler a chave nem o corpo. O nome fica até a v2; o 200, o 400 e o 401 não voltam mais.",
         "x-feito-em": {
           "arquivo": "n8n/92 - API - Consultar leads.json"
         },
@@ -183,6 +183,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Sempre: o erro sem_uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
           }
         }
       }
@@ -199,10 +209,10 @@
             "chave_conhecimento": []
           }
         ],
-        "x-aceita-tambem": [
+        "x-so-aceita": [
           "prova_do_github"
         ],
-        "description": "Troca a versão da marca de uma vez e guarda as 5 últimas. Até 512 KB. Fora da seção \"O que ela nunca diz\", o arquivo não traz valor em reais nem desconto: preço só pelo marcador {{preco:...}}, que precisa existir em precos. Entra com a prova do GitHub ou, enquanto ela valer, com a chave; com as duas, vale a chave. O 5xx e a falta de rede podem ser repetidos, com uma prova nova.",
+        "description": "Troca a versão da marca de uma vez e guarda as 5 últimas. Até 512 KB. Fora da seção \"O que ela nunca diz\", o arquivo não traz valor em reais nem desconto: preço só pelo marcador {{preco:...}}, que precisa existir em precos. Entra só com a prova do GitHub (x-so-aceita, DEC-637). O security ainda diz a chave porque trocar o que ele pede é quebra dentro da v1; ela não é lida, e quem só manda a chave recebe 401, prova, formato. O 5xx e a falta de rede podem ser repetidos, com uma prova nova.",
         "x-feito-em": {
           "arquivo": "n8n/91 - API - Receber conhecimento.json"
         },
@@ -448,13 +458,13 @@
         "type": "apiKey",
         "in": "header",
         "name": "x-ml-chave",
-        "description": "A chave do negócio com o uso \"consulta\" (pode ser a mesma dos eventos)."
+        "description": "Sem uso desde a DEC-637. Era o uso \"consulta\" da chave do negócio."
       },
       "chave_conhecimento": {
         "type": "apiKey",
         "in": "header",
         "name": "x-ml-chave",
-        "description": "A chave só do conhecimento, nos segredos do GitHub do negócio."
+        "description": "Sem uso desde a DEC-637: a porta do conhecimento só aceita a prova do GitHub."
       },
       "prova_do_github": {
         "type": "http",
@@ -517,6 +527,7 @@
               "crm.saiu",
               "aviso.negocio"
             ],
+            "description": "A lista inteira da v1. Quem manda o quê está em x-por-marca; os de x-sem-uso nenhuma marca manda mais e voltam 403 (tipo_nao_permitido).",
             "x-por-marca": {
               "rxsync": [
                 "ficha.iniciada",
@@ -534,18 +545,19 @@
                 "cliente.pagou",
                 "cobranca.atrasada",
                 "pessoa.esquecer",
-                "mensagem.pedido",
                 "crm.mudou",
                 "crm.saiu",
                 "aviso.negocio"
               ],
               "avx": [
                 "formulario.enviado",
-                "orcamento.pedido",
-                "contato.importacao",
-                "pessoa.esquecer",
-                "mensagem.pedido"
+                "pessoa.esquecer"
               ]
+            },
+            "x-sem-uso": {
+              "orcamento.pedido": "DEC-637",
+              "contato.importacao": "DEC-637",
+              "mensagem.pedido": "DEC-637"
             }
           },
           "ocorrido_em": {
@@ -755,11 +767,11 @@
           },
           "gravado": {
             "type": "boolean",
-            "description": "Só no contato.importacao"
+            "description": "Sem uso desde a DEC-637: não vem mais"
           },
           "resultado": {
             "type": "string",
-            "description": "Só no contato.importacao: gravado, juntado ou registrado"
+            "description": "Sem uso desde a DEC-637: não vem mais"
           },
           "jean_avisado": {
             "type": "boolean",
@@ -774,6 +786,7 @@
       },
       "ImportacaoRecusada": {
         "type": "object",
+        "description": "Sem uso desde a DEC-637",
         "properties": {
           "erro": {
             "type": "string"
@@ -800,7 +813,7 @@
         "properties": {
           "erro": {
             "type": "string",
-            "description": "chave, prova, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos"
+            "description": "chave, prova, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos; e sem_uso, só na porta /leads"
           },
           "campo": {
             "type": "string",
@@ -837,6 +850,7 @@
       },
       "Consulta": {
         "type": "object",
+        "description": "Sem uso desde a DEC-637",
         "properties": {
           "ref_externa": {
             "type": "string",
@@ -853,6 +867,7 @@
       },
       "Lead": {
         "type": "object",
+        "description": "Sem uso desde a DEC-637",
         "properties": {
           "achou": {
             "type": "boolean"
