@@ -32,7 +32,8 @@ fica no contrato até a v2, porque dentro da v1 nada some, e a porta responde 40
 
 O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. É daqui que
 ela lê o que diz de cada marca: os 12 textos da RXSync (DEC-579) e, desde a 1.9.0 (DEC-631), as 6 aberturas da AVX e os fatos, 18 da RXSync e 13 da
-AVX. As listas são o `x-momentos` e o `x-fatos` do contrato. Eles continuam opcionais no esquema, para não quebrar a v1, mas a versão sem um da
+AVX. As listas são o `x-momentos` e o `x-fatos` do contrato. O `x-fatos-opcionais` (1.11.0, DEC-641) é o que pode faltar: sem o `mordomo` da AVX, o
+assistente da casa de demonstração não usa a IA, e o site responde pela própria página. Eles continuam opcionais no esquema, para não quebrar a v1, mas a versão sem um da
 lista é recusada: 400, com o motivo `faltando` e a `chave` ou o `momento`; a de antes segue valendo. Fato novo se acrescenta; fato errado se corrige
 e publica de novo.
 
@@ -68,5 +69,8 @@ repositórios, confere no PR (DEC-640), e a lista `scripts/fronteira_conhecidas.
 
 - **As regras** (`regras`, no `scripts/fronteira.json`) cobrem as seis classes. A exceção vai em `permitidas`, com o motivo e, se for provisória, o prazo (`ate`).
 - **A prova de quem envia:** cada porta daqui diz no contrato a prova que pede, e o workflow a lê. A porta sem uso (`x-sem-uso`) só responde 403.
+- **O nome de cada campo** (`monta`, DEC-642): o que as funções do banco montam para a RXSync tem de estar no contrato dela, campo por campo, e nenhum nó muda o
+  corpo depois. A linha inteira de uma tabela (`to_jsonb(k)`) não entra num corpo.
+- **Por onde se sai** (`saidas_livres`, aqui vazia): nó que chama um endereço montado na hora, ou de dentro do código, é erro.
 - **O que ela manda** (`usa`): cada porta da RXSync que ela chama, o nó que envia, a prova, quem lê a resposta e as listas do código que têm de caber no contrato de lá,
   lido na `main` dele. Sem rede, só avisa. Para conferir contra um ramo ainda não mergeado: `FRONTEIRA_PASTA=pasta`, com um clone de cada repositório dentro.

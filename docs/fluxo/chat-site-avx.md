@@ -116,6 +116,10 @@ entra como no chat (seção 3), e o mordomo agradece e diz que a equipe da AVX v
 foi gravado; se não foi, indica o formulário (DEC-541). **A Maria também só agradece o contato gravado:** com o telefone ou
 o e-mail fora do formato, pede de novo uma vez e, na segunda, indica o formulário; com a gravação que não entrou, o formulário.
 
+**De quem é cada parte do Mordomo (DEC-641):** quem ele é, a casa e o que ele não responde são o fato `mordomo`, que a AVX publica pela porta do
+conhecimento e muda lá. Daqui são a porta e as regras dela: a lista fechada das ações, o contato, os limites fixos (não nega ser IA, sem preço, sem
+outra marca) e o formato da resposta. O campo `assistente` do pedido não vale mais nada.
+
 **O que vai à IA** (trava 81 e 82): o manual da AVX e o conhecimento da AVX, nunca de outra marca; o histórico como
 texto de terceiro; o contexto do simulador e o retrato da casa como dado. O contato nunca vai à IA: o 98 o tira do
 texto antes de gravar e antes de montar o histórico, e a IA vê só "[contato recebido]". A fala da Maria e a do
@@ -334,8 +338,8 @@ reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio da OpenAI ga
   (seção 4.1).
 - **O mordomo da demonstração (trava 137):** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
   dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
-  chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`,
-  nada chama a IA.
+  chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`, ou
+  sem o texto dele publicado pela AVX (DEC-641), nada chama a IA, e o site responde pela própria página.
 
 ## 8. A ordem de construir
 

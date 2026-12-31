@@ -20,7 +20,9 @@
 //      classes (preço, link, etapa, regra, tabela e função), e a permitida tem motivo, prazo se for provisória, e uso;
 //   5. quem envia prova quem é e cumpre o contrato, dos dois lados. Aqui, como dono: cada porta que recebe diz a prova que
 //      pede, e o workflow a lê; a sem uso não atende. Aqui, como quem chama ("usa"): o envio leva a prova que o contrato do
-//      outro pede, só o "recebido: true" vale como entregue, e as listas que o código manda cabem nas de lá. O contrato do
+//      outro pede, só o "recebido: true" vale como entregue, e as listas que o código manda cabem nas de lá, com o NOME de
+//      cada campo do corpo ("monta": quem monta o corpo, no SQL). Nó que chama endereço montado na hora, ou que chama de
+//      dentro do código, só o que está em "saidas_livres", com o motivo. O contrato do
 //      outro é lido na main do repositório dele, que é público. Sem rede, essa parte só avisa.
 //      Para conferir contra outro ramo: FRONTEIRA_PASTA=pasta, com um clone de cada repositório dentro.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -278,6 +280,93 @@ export function listaEm(doc, ponto, vivos = false) {
   return ordenar((Array.isArray(v) ? v : Object.keys(v)).filter(x => x !== null && !fora.includes(x)));
 }
 
+// ---------- Os campos do corpo ----------
+// Os pedaços separados por vírgula de uma lista entre parênteses que abre em i, sem contar o que está entre aspas ou dentro de outra.
+function partes(t, i) {
+  const r = []; let fundo = 0, ini = i + 1;
+  for (const c of t.slice(i).matchAll(/'(?:[^']|'')*'|[()[\],]/g)) {
+    const k = c[0], onde = i + c.index;
+    if (k === '(' || k === '[') fundo++;
+    else if (k === ')' || k === ']') { if (!--fundo) { if (t.slice(ini, onde).trim()) r.push(t.slice(ini, onde).trim()); return { itens: r, fim: onde + 1 }; } }
+    else if (k === ',' && fundo === 1) { r.push(t.slice(ini, onde).trim()); ini = onde + 1; }
+  }
+  return { itens: r, fim: t.length };
+}
+// Os objetos JSON que um pedaço de SQL monta (jsonb_build_object e o texto '{...}'), por fora; cada um com as chaves e os objetos de dentro.
+export function objetosDoSql(t) {
+  const r = [], re = /jsonb?_build_object\s*\(|'(\{(?:[^']|'')*\})'/gi; let m;
+  while ((m = re.exec(t))) {
+    if (m[1] !== undefined) {
+      let v; try { v = json(m[1].replace(/''/g, "'")); } catch { continue; }   // '{a,b}' é lista do Postgres
+      const doJson = o => new Map(Object.entries(o).map(([k, x]) => [k, x && typeof x === 'object' ? [x].flat().filter(y => y && typeof y === 'object').map(doJson) : []]));
+      r.push(doJson(v)); continue;
+    }
+    const { itens, fim } = partes(t, m.index + m[0].length - 1), o = new Map(); re.lastIndex = fim;
+    for (let i = 0; i < itens.length; i += 2) o.set(itens[i].match(/^'([^']*)'(?:::text)?$/)?.[1] ?? `(${itens[i].slice(0, 40)})`, objetosDoSql(itens[i + 1] || ''));
+    r.push(o);
+  }
+  return r;
+}
+// As propriedades de um lugar do contrato. O campo livre com a lista por tipo ao lado (x-dados) vale pela soma dela.
+const semRef = (doc, s) => { let n = 0; while (s?.$ref && n++ < 20) s = apontar(doc, s.$ref); return s || {}; };
+function campos(doc, s0) {
+  const s = semRef(doc, s0);
+  if (s.items) return campos(doc, s.items);
+  if (s['x-dados']) return new Map(Object.values(s['x-dados']).flat().map(k => [k, {}]));
+  const m = new Map(Object.entries(s.properties || {})); for (const c of ['oneOf', 'anyOf', 'allOf']) for (const x of s[c] || []) for (const [k, v] of campos(doc, x) || []) m.set(k, v);
+  return m.size ? m : null;
+}
+const aninhados = (doc, s0, visto = new Set()) => { const s = semRef(doc, s0); if (visto.has(s)) return []; visto.add(s); const m = campos(doc, s); return m ? [m, ...[...m.values()].flatMap(v => aninhados(doc, v, visto))] : []; };
+// O que sobra num objeto para ele caber num lugar do contrato; o de dentro cabe no campo dele.
+const sobras = (doc, o, m, mais) => [...o].flatMap(([k, dentro]) => {
+  if (!m.has(k)) return mais.includes(k) ? [] : [k];
+  const d = campos(doc, m.get(k)); return dentro.flatMap(x => (d ? sobras(doc, x, d, mais) : [...x.keys()])).map(y => `${k}.${y}`);
+});
+// Quem monta o corpo só usa os campos do contrato. O objeto que embrulha o corpo ({id, corpo}) vale pelo corpo.
+export function conferirCorpo(m, doc, cfg, repo) {
+  const erros = [], lugares = [m.cabe_em].flat().flatMap(p => { const s = apontar(doc, `#${p}`); if (!s) erros.push(`#${p} não existe no contrato`); return s ? aninhados(doc, s) : []; }), nomes = new Set(lugares.flatMap(x => [...x.keys()]));
+  for (const o of m.onde) {
+    let ts;
+    if (o.chamada) ts = pedacos(cfg.escopos[o.escopo], repo).filter(p => p.onde !== o.chamada).flatMap(p => [...p.texto.matchAll(new RegExp(`\\b${o.chamada.replace('.', '\\.')}\\s*\\(`, 'g'))].map(c => partes(p.texto, c.index + c[0].length - 1).itens.join(', ')));
+    else ts = [lugar(o, cfg, repo)];
+    if (ts[0] === undefined) { erros.push(`não achei quem monta o corpo (${o.chamada || nomeDe(o)})`); continue; }
+    const quem = o.chamada ? `quem chama a ${o.chamada}` : nomeDe(o);
+    for (const t of ts) {
+      if (/\b(?:row_to_json|jsonb?_object_agg|jsonb?_populate_record)\s*\(|\bto_jsonb?\s*\(\s*(?!v_)[a-z_]\w*(?:\.\*)?\s*\)/i.test(t)) erros.push(`${quem}: monta o corpo com a linha inteira de uma tabela; escreva campo por campo`);
+      for (const c of t.matchAll(/jsonb_(?:set|insert)\s*\([^;]*?'\{([^{}']*)\}'/gi)) for (const k of c[1].split(',').map(x => x.trim())) if (!nomes.has(k)) erros.push(`${quem}: põe o campo "${k}", que não está no contrato`);
+      for (const fora of objetosDoSql(t).filter(x => !o.so_no_corpo || x.has('corpo'))) for (const x of fora.has('corpo') ? fora.get('corpo') : [fora]) {
+        const s = lugares.map(l => sobras(doc, x, l, m.a_mais || [])).sort((a, b) => a.length - b.length)[0] || [...x.keys()];
+        if (s.length) erros.push(`${quem}: põe o campo "${s.join('", "')}", que não está no contrato`);
+      }
+    }
+  }
+  return [...new Set(erros)];
+}
+// O nó que manda não muda o corpo que o banco montou: vai o $json.corpo, inteiro, e nenhum nó antes dele acrescenta campo.
+function corpoIntacto(arquivo, no, repo, sabe) {
+  const e = [], w = json(repo.ler(arquivo)), n = w.nodes.find(x => x.name === no);
+  if (n.parameters?.sendBody && n.parameters.jsonBody !== '={{ JSON.stringify($json.corpo) }}') e.push(`${arquivo}, ${no}: o corpo não é o $json.corpo como o banco montou`);
+  const antes = new Set([no]);
+  for (let n0 = 0; n0 !== antes.size;) { n0 = antes.size; for (const [de, s] of Object.entries(w.connections || {})) if (Object.values(s).flat(2).some(c => c && antes.has(c.node))) antes.add(de); }
+  for (const x of w.nodes.filter(y => antes.has(y.name))) {
+    const t = pedacos({ tipo: 'n8n', caminhos: [arquivo] }, repo).find(p => p.onde.endsWith(`: ${x.name}`))?.texto || '';
+    if (/\.\.\.\s*\(?[\w.$]*\bcorpo\b|\bcorpo\b(?:\.\w+|\[[^\]]+\])\s*=(?!=)|Object\.assign\([^)]*\bcorpo\b|\bcorpo\s*\|\|/.test(t)) e.push(`${arquivo}, ${x.name}: muda o corpo depois de montado`);
+    for (const c of t.matchAll(/\bcorpo:\s*\{([^}]*)\}/g)) for (const k of c[1].matchAll(/(?:^|,)\s*['"]?(\w+)['"]?\s*(?=:|,|$)/g)) if (sabe && !sabe.has(k[1])) e.push(`${arquivo}, ${x.name}: põe o campo "${k[1]}", que não está no contrato`);
+  }
+  return e;
+}
+// O nó que chama um endereço que não se lê (uma variável) ou chama de dentro do código: só o que está em "saidas_livres".
+const CHAMA_NO_CODIGO = /\bhttpRequest(?:WithAuthentication)?\b\s*(?:\.call\s*)?\(|\bfetch\s*\(|\baxios\b|\bXMLHttpRequest\b|require\(\s*['"](?:node:)?(?:https?|http2|net|tls|undici|child_process)['"]|\bimport\s*\(/;
+export function saidas(cfg, repo) {
+  const r = []; if (!cfg.saidas_livres) return r;
+  for (const f of repo.listar().filter(x => /^n8n\/.*\.json$/.test(x))) for (const n of json(repo.ler(f)).nodes || []) {
+    const url = String(n.parameters?.url ?? ''), http = /httpRequest/i.test(n.type);
+    const como = http && !/^=?https?:\/\/[a-z0-9.-]+(?:[/?]|$)/i.test(url) ? 'chama um endereço montado na hora' : CHAMA_NO_CODIGO.test(JSON.stringify(n.parameters || {}).replace(/\\"/g, '"')) ? 'chama de dentro do código' : null;
+    if (como) r.push({ onde: `${path.basename(f).slice(0, 2)}: ${n.name}`, arquivo: f, no: n.name, como });
+  }
+  return r;
+}
+
 // ---------- O que este repositório manda ao outro ----------
 // "contratos" traz o contrato do outro (null: sem rede). Sem ele, só o que se vê daqui é conferido.
 export function conferirUso(cfg, repo, contratos) {
@@ -293,11 +382,15 @@ export function conferirUso(cfg, repo, contratos) {
       }
       let codigos = [];
       if (p.resposta) {
-        if (!p.resposta.entregue.some(o => /recebido/.test(lugar(o, cfg, repo) || ''))) erro('quem lê a resposta não olha o "recebido": só 2xx com recebido = true é entregue');
+        const le = re => p.resposta.entregue.some(o => re.test(lugar(o, cfg, repo) || ''));
+        if (!le(/recebido/)) erro('quem lê a resposta não olha o "recebido": só 2xx com recebido = true é entregue');
+        if (!le(/->>?\s*'erro'|\.erro\b/)) erro('quem lê a resposta não olha o "erro": sem ele no corpo, nenhum código é definitivo');
         const o = p.resposta.definitivos, m = lugar(o, cfg, repo)?.match(new RegExp(o.lista, 'su'));
         if (!m) erro(`não achei os códigos definitivos em ${nomeDe(o)}`); else codigos = m[1].match(/\d{3}/g).map(Number);
         for (const c of codigos) if (!DEFINITIVOS.includes(c)) erro(`${c} não é definitivo (só ${DEFINITIVOS.join(', ')}): o fato se perderia`);
       }
+      const sabe = doc && p.monta ? new Set([p.monta.cabe_em].flat().flatMap(x => aninhados(doc, apontar(doc, `#${x}`) || {})).flatMap(m => [...m.keys()])) : null;
+      for (const o of p.quem_envia) if (o.no && lugar(o, cfg, repo) !== undefined) for (const x of corpoIntacto(o.arquivo, o.no, repo, sabe)) erros.push(x);
       const listas = (p.listas || []).map(l => { try { return { ...l, daqui: listaDoCodigo(l.onde, cfg, repo) }; } catch (x) { erro(`lista "${l.nome}": ${x.message}`); return null; } }).filter(Boolean);
       if (!doc) continue;
       const op = operacoes(doc).find(x => x.chave === p.porta)?.op;
@@ -305,18 +398,23 @@ export function conferirUso(cfg, repo, contratos) {
       if (op['x-sem-uso']) erro(`a porta está sem uso (${op['x-sem-uso']})`);
       const provas = provasDaPorta(doc, op); if (!provas.includes(p.prova.toLowerCase())) erro(`o contrato pede ${provas.join(' ou ')}, e aqui vai ${p.prova}`);
       if (op.responses?.[202] && !p.resposta) erro('é a entrega de um fato (tem o 202): diga em "resposta" quem lê o recebido e os códigos definitivos');
+      if (p.monta) for (const x of conferirCorpo(p.monta, doc, cfg, repo)) erro(x); else if (p.quem_envia.some(o => o.no)) erro('diga em "monta" quem monta o corpo, para conferir o nome de cada campo');
       for (const l of listas) try {
         const sobra = l.cabe_em ? l.daqui.filter(x => !listaEm(doc, l.cabe_em, true).includes(x)) : [], falta = l.tem_de_ter ? listaEm(doc, l.tem_de_ter).filter(x => !l.daqui.includes(x)) : [];
         if (sobra.length) erro(`lista "${l.nome}": o código manda e o contrato dele não aceita: ${sobra.join(', ')}`);
         if (falta.length) erro(`lista "${l.nome}": o contrato dele exige e o código não manda: ${falta.join(', ')}`);
       } catch (x) { erro(`lista "${l.nome}": ${x.message}`); }
     }
-    // O nó que chama o outro e não está em nenhuma porta: ninguém confere o que ele manda.
+    // O nó que cita o endereço do outro (no pedido, no código ou numa variável) e não está em nenhuma porta: ninguém confere o que ele manda.
     const dito = new Set(u.portas.flatMap(p => p.quem_envia.map(o => `${o.arquivo}|${o.no}`)));
     if (u.enderecos) for (const f of repo.listar().filter(x => /^n8n\/.*\.json$/.test(x))) for (const n of json(repo.ler(f)).nodes || []) {
-      if (/httpRequest/.test(n.type) && new RegExp(u.enderecos, 'iu').test(String(n.parameters?.url || '')) && !dito.has(`${f}|${n.name}`)) erros.push(`${f}, ${n.name}: chama o ${u.projeto} e não está no "usa" do scripts/fronteira.json`);
+      if (!/stickyNote$/.test(n.type) && !/\.webhook$/.test(n.type) && new RegExp(u.enderecos, 'iu').test(JSON.stringify(n.parameters || {})) && !dito.has(`${f}|${n.name}`)) erros.push(`${f}, ${n.name}: chama o ${u.projeto} e não está no "usa" do scripts/fronteira.json`);
     }
   }
+  // O endereço montado na hora e a chamada de dentro do código: o que não está em "saidas_livres" é erro, também quando o nó é de uma porta acima.
+  const livres = cfg.saidas_livres || [], achadas = saidas(cfg, repo);
+  for (const s of achadas) if (!livres.some(x => x.nos.includes(s.onde))) erros.push(`${s.arquivo}, ${s.no}: ${s.como}. Escreva o endereço no nó, ou ponha o nó em "saidas_livres" (scripts/fronteira.json), com o motivo`);
+  for (const x of livres) { if (!x.motivo) erros.push(`saidas_livres "${x.nos[0]}": falta o motivo`); for (const n of x.nos) if (!achadas.some(s => s.onde === n)) erros.push(`saidas_livres: "${n}" não chama mais assim. Tire o nome`); }
   return { erros, avisos };
 }
 const CLASSES = ['preco', 'link', 'etapa', 'regra', 'tabela', 'funcao'];
@@ -341,6 +439,8 @@ export function conferir({ cfg, conhecidas, repo, base, contratos, hoje = new Da
       if (so(contrato, codigo).length) erros.push(`prova "${p.nome}": está no contrato e o código não aceita: ${so(contrato, codigo).join(', ')}`);
     } catch (x) { erros.push(`prova "${p.nome}": ${x.message}`); }
   }
+  // O corpo que este repositório monta para o contrato dele (o que ele responde ou manda no formato dele).
+  for (const m of cfg.monta || []) for (const x of conferirCorpo(m, json(repo.ler(m.contrato)), cfg, repo)) erros.push(`corpo "${m.nome}": ${x}`);
   // O SQL novo que mexe numa lista que a prova lê de arquivos: sem entrar na prova, o contrato ficaria velho sem ninguém ver.
   for (const x of cfg.exige_prova || []) {
     const lidos = new Set((cfg.provas || []).find(p => p.nome === x.prova)?.onde.map(o => o.arquivo));
