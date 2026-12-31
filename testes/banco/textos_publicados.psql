@@ -1,7 +1,8 @@
 -- Os 12 textos aprovados, como a RXSync publica (DEC-579), para os testes que os usam: \ir textos_publicados.psql, dentro da transação do
 -- teste. Não é um teste. São os textos de 22/12/2026, palavra por palavra; o resto do conhecimento é inventado.
 UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
-INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos) VALUES ('rxsync', 'abc3230', '# Conhecimento inventado', '{"essencial.mensal": 299}', 0, $j$[
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, fatos, textos) VALUES ('rxsync', 'abc3230', '# Conhecimento inventado', '{"essencial.mensal": 299, "gestao.mensal": 599}', 0,
+  (SELECT c.fatos FROM ml.conhecimento c WHERE c.marca = 'rxsync' AND c.commit_git = 'abc3180'), $j$[
   {"id": "T-001", "momento": "mini_teste", "texto": "Oi, boa tarde, aqui é a Maria, da RXSync. Vi que você fez o teste no site, me conta como foi?", "aprovado_em": "2026-12-22"},
   {"id": "T-002", "momento": "cadastro_parado", "texto": "Oi [nome], boa tarde, aqui é a Maria, da RXSync. Vi que você começou o cadastro no nosso site e não chegou a terminar. Ficou alguma dúvida em que eu possa ajudar?", "aprovado_em": "2026-12-22"},
   {"id": "T-003", "momento": "conta_sem_whatsapp", "texto": "Oi [nome], boa tarde, aqui é a Maria, da RXSync. Sua conta tá pronta e falta conectar o WhatsApp da clínica. Quer que eu te passe o passo a passo por aqui?", "aprovado_em": "2026-12-22"},

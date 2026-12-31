@@ -73,9 +73,12 @@ DO $$ DECLARE r record; BEGIN
       regexp_replace(r.e, '(pg_catalog\\.)?\\mnow\\(\\)', 'ml.now()', 'g'));
   END LOOP;
 END $$;
--- A tabela que a RXSync publicou (DEC-573): sem ela, nenhum preço passa.
-INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3180', 'Publicação de teste. O site é https://rxsync.com.br, e o teste grátis, https://rxsync.com.br/contratar.',
-  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0);`, stdio: ['pipe', 'pipe', 'pipe'] });
+-- A tabela e os fatos que cada marca publicou (DEC-573, DEC-631): sem eles, nenhum preço nem resposta pronta passa.
+\\set fatos \`cat testes/banco/fatos_publicados.json\`
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos, fatos) VALUES ('avx', 'abc3700', 'Publicação de teste. O site é https://avxautomacao.com.br.', '{}', 0,
+  :'fatos'::jsonb->'avx_textos', :'fatos'::jsonb->'avx');
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, fatos) VALUES ('rxsync', 'abc3180', 'Publicação de teste. O site é https://rxsync.com.br, e o teste grátis, https://rxsync.com.br/contratar.',
+  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0, :'fatos'::jsonb->'rxsync');`, stdio: ['pipe', 'pipe', 'pipe'] });
   return { host, nome, usuario: 'ml_n8n', senha };
 }
 

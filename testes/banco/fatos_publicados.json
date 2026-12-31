@@ -1,0 +1,76 @@
+{
+  "_leia": "Os fatos das duas marcas e as aberturas da AVX para os testes (DEC-631), no formato que elas publicam. As respostas prontas são as de verdade; o resto é inventado.",
+  "rxsync": {
+    "site": "O site da RXSync, rxsync.com.br",
+    "quem_e": "Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico",
+    "o_que_e": "É sobre a RXSync, uma assistente virtual que atende o WhatsApp da clínica quando a recepção não consegue, agenda e passa pra equipe tudo o que é clínico",
+    "preco": "O Essencial é {{preco:essencial.mensal}} por mês e o Gestão é {{preco:gestao.mensal}} por mês, os dois sem fidelidade. Antes tem 7 dias grátis, sem cartão",
+    "teste": "São 7 dias grátis, sem cartão, contados de quando a assistente entra no ar",
+    "teste_curto": "7 dias grátis, sem cartão",
+    "endereco": "rxsync.com.br",
+    "link_teste": "https://rxsync.com.br/contratar.html",
+    "link_pagamento": "https://pagamento.exemplo.invalid/i/",
+    "oferta_essencial": "{{preco:essencial.mensal}} por mês, oferta inventada",
+    "oferta_gestao": "{{preco:gestao.mensal}} por mês, oferta inventada",
+    "oferta_implantacao": "A implantação inventada",
+    "oferta_teste": "O teste inventado, de 7 dias grátis",
+    "agenda": "A agenda inventada, no painel",
+    "outros_sistemas": "Os outros sistemas inventados não sincronizam",
+    "lembrete_do_sistema": "O lembrete inventado é de mão única",
+    "cadastro_parado": "O que já foi preenchido fica guardado",
+    "conexao": "A conexão inventada é por QR Code"
+  },
+  "avx": {
+    "site": "O site da AVX, avxautomacao.com.br",
+    "quem_e": "Aqui é a Maria, da AVX. A gente faz automação residencial, com iluminação, cortinas, climatização, multimídia e segurança num só sistema",
+    "o_que_e": "É sobre a AVX, que faz automação residencial, com iluminação, cortinas, climatização, multimídia e segurança num só sistema",
+    "preco": "Cada projeto é desenhado para a casa, e o valor vem na proposta, que a equipe da AVX trata na reunião",
+    "endereco": "avxautomacao.com.br",
+    "onde_atende": "Atende das 8h às 18h na Cidade Inventada",
+    "instalacao": "instalação sem obras, em média 7 dias úteis",
+    "garantia": "5 anos de garantia com check-ups anuais inclusos",
+    "sem_internet": "processamento 100% local — a casa funciona com ou sem internet",
+    "interruptor": "O interruptor da parede funciona sempre",
+    "valorizacao": "valorização estimada, em texto inventado",
+    "certificacoes": "ISO 9001 e ISO 27001",
+    "cidades_da_prospeccao": "Cidade Inventada e Outra Cidade"
+  },
+  "avx_textos": [
+    {
+      "id": "T-001",
+      "momento": "arquitetura_a",
+      "texto": "Abertura inventada para arquitetura, versão a",
+      "aprovado_em": "2026-12-17"
+    },
+    {
+      "id": "T-002",
+      "momento": "arquitetura_b",
+      "texto": "Abertura inventada para arquitetura, versão b",
+      "aprovado_em": "2026-12-17"
+    },
+    {
+      "id": "T-003",
+      "momento": "interiores_a",
+      "texto": "Abertura inventada para interiores, versão a",
+      "aprovado_em": "2026-12-17"
+    },
+    {
+      "id": "T-004",
+      "momento": "interiores_b",
+      "texto": "Abertura inventada para interiores, versão b",
+      "aprovado_em": "2026-12-17"
+    },
+    {
+      "id": "T-005",
+      "momento": "construtoras_a",
+      "texto": "Abertura inventada para construtoras, versão a",
+      "aprovado_em": "2026-12-17"
+    },
+    {
+      "id": "T-006",
+      "momento": "construtoras_b",
+      "texto": "Abertura inventada para construtoras, versão b",
+      "aprovado_em": "2026-12-17"
+    }
+  ]
+}

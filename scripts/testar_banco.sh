@@ -77,10 +77,14 @@ ALTER FUNCTION ml.hoje_tem_retorno() RENAME TO hoje_tem_retorno_de_verdade;
 CREATE FUNCTION ml.hoje_tem_retorno() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT true $$;
 SQL
 
-# O preço de tabela é só o que a RXSync publicou (DEC-573): os testes rodam com uma publicação inventada. O 318 confere sem ela.
+# O preço de tabela e os fatos são só o que cada marca publicou (DEC-573, DEC-631): os testes rodam com uma publicação inventada de cada uma
+# (testes/banco/fatos_publicados.json). O 318 e o 370 conferem sem ela.
 "${COMO_N8N[@]}" <<'SQL'
-INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3180', 'Publicação de teste.',
-  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0);
+\set fatos `cat testes/banco/fatos_publicados.json`
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos, fatos) VALUES ('avx', 'abc3700', 'Publicação de teste.', '{}', 0,
+  :'fatos'::jsonb->'avx_textos', :'fatos'::jsonb->'avx');
+INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, fatos) VALUES ('rxsync', 'abc3180', 'Publicação de teste.',
+  '{"essencial.mensal": 299, "essencial.parcelado": 269.1, "essencial.avista": 2990, "gestao.mensal": 599, "gestao.parcelado": 539.1, "gestao.avista": 5990, "implantacao": 999}', 0, :'fatos'::jsonb->'rxsync');
 SQL
 
 falhas=0

@@ -6,8 +6,8 @@ DECLARE mi bigint; k bigint; ro bigint; v text; r jsonb;
 BEGIN
   -- Uma tabela inventada, diferente da de hoje.
   UPDATE ml.conhecimento SET atual = false WHERE atual;
-  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc3181', 'inventado',
-    '{"essencial.mensal": 317, "essencial.parcelado": 285.5, "gestao.mensal": 641, "implantacao": 1050}', 0);
+  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, fatos) SELECT 'rxsync', 'abc3181', 'inventado',
+    '{"essencial.mensal": 317, "essencial.parcelado": 285.5, "gestao.mensal": 641, "implantacao": 1050}', 0, c.fatos FROM ml.conhecimento c WHERE c.commit_git = 'abc3180';
   INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b, objecoes, quando_chamar, pesquisa, motivo)
   VALUES ('rxsync', 'nicho 318', 1, 'Oi, quer testar?', 'Oi, quer testar? Depois é R$ 299 por mês', 'nada', 'sempre', 't', 't') RETURNING id INTO ro;
   INSERT INTO ml.missoes (papel, negocio, marca, objetivo, publico, em_nome_de, aprovar_antes, estado, roteiro_id)
@@ -32,7 +32,7 @@ BEGIN
     ASSERT ml.conferir_venda(v, mi, k) @> ARRAY['preco_fora_da_tabela'], 'sem publicação, passou: ' || v;
   END LOOP;
   ASSERT ml.conferir_venda('São 7 dias grátis, sem cartão. Quer testar?', mi, k) = '{}', 'sem publicação, barrou o que não é preço';
-  ASSERT NOT ml.fatos_da_marca('rxsync') ? 'preco' AND ml.fatos_da_marca('rxsync') ? 'teste' AND ml.fatos_da_marca('avx') ? 'preco', 'os fatos sem publicação';
+  ASSERT ml.fatos_da_marca('rxsync') = '{}' AND ml.fatos_da_marca('avx') = '{}', 'os fatos sem publicação (DEC-631)';
   ASSERT ml.ler_manual('negocio_rxsync') !~ 'R\$|\{\{', 'o manual sem publicação: ' || ml.ler_manual('negocio_rxsync');
   -- O que o Jean combinou com este contato vale do mesmo jeito.
   r := ml.comando_preco_combinado(jsonb_build_object('acao', 'preco_combinado', 'contato_id', k::text, 'valor', '250', 'plano', 'gestao', 'inclui', 'tudo do Gestão'));

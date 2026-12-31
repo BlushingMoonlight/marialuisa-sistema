@@ -6,8 +6,8 @@ DO $$
 DECLARE r jsonb; x record; v_antes bigint; v_txt text;
   c_chave text := encode(sha256(convert_to('chave-inventada-364', 'UTF8')), 'hex');
   arq text := E'# Conhecimento\n\n## As respostas\n### O que é?\n- id: R-001\n- resposta: Uma coisa inventada.\n';
-  corpo jsonb := jsonb_build_object('versao_modelo', 1, 'commit', 'abc3641', 'arquivo', arq, 'precos', '{}'::jsonb);
-  corpo_rx jsonb := corpo || (SELECT jsonb_build_object('textos', textos, 'precos', precos) FROM ml.conhecimento WHERE marca = 'rxsync' AND atual);
+  corpo jsonb := jsonb_build_object('versao_modelo', 1, 'commit', 'abc3641', 'arquivo', arq, 'precos', '{}'::jsonb) || (SELECT jsonb_build_object('textos', textos, 'fatos', fatos) FROM ml.conhecimento WHERE marca = 'avx' AND atual);
+  corpo_rx jsonb := corpo || (SELECT jsonb_build_object('textos', textos, 'precos', precos, 'fatos', fatos) FROM ml.conhecimento WHERE marca = 'rxsync' AND atual);
   avx jsonb := '{"conferida": true, "repository": "BlushingMoonlight/avxautomacao-website", "repository_owner_id": "223376636", "ref": "refs/heads/main", "ref_type": "branch", "event_name": "push",
     "job_workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main", "workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main"}';
   rx jsonb := replace(avx::text, 'avxautomacao-website', 'rxsync-sistema')::jsonb;

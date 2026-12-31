@@ -27,9 +27,11 @@ marca, nos eventos `push`, `schedule` e `workflow_dispatch`; a marca sai dela. A
 erro `prova` e o motivo. No contrato ela está no `x-aceita-tambem`: o conferidor da fronteira, igual nos três repositórios, toma qualquer
 mudança no `security` por quebra. Com a chave junto, vale a chave, que continua por enquanto.
 
-O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. Os
-12 textos da RXSync são os que ela manda (DEC-579), e a versão sem um deles é recusada. Os fatos são opcionais e, por enquanto, só ficam
-guardados.
+O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. É daqui que
+ela lê o que diz de cada marca: os 12 textos da RXSync (DEC-579) e, desde a 1.9.0 (DEC-631), as 6 aberturas da AVX e os fatos, 18 da RXSync e 13 da
+AVX. As listas são o `x-momentos` e o `x-fatos` do contrato. Eles continuam opcionais no esquema, para não quebrar a v1, mas a versão sem um da
+lista é recusada: 400, com o motivo `faltando` e a `chave` ou o `momento`; a de antes segue valendo. Fato novo se acrescenta; fato errado se corrige
+e publica de novo.
 
 ## O que ela chama
 

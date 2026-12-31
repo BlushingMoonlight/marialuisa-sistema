@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (554)
+## Decisões (555)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-631 | O fato de cada negócio chega à Maria só pela API: o motor | sql/370; trava 42, 80, 152 |
 | DEC-630 | A porta do conhecimento aceita a prova do GitHub, e nenhuma marca precisa mais guardar chave | sql/364; trava 71, 174; workflow 91 |
 | DEC-629 | O aviso à RXSync não se perde: uma regra só para a resposta, no 94 e no 96 | sql/362; sql/363; trava 93, 113; workflow 94, 96 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |

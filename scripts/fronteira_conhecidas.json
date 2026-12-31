@@ -21,16 +21,7 @@
     {"regra":"fato-da-marca","onde":"ml.abrir_retornos_fixos","achado":"rxsync\\.com\\.br","vezes":1},
     {"regra":"fato-da-marca","onde":"ml.corrigir_agenda_do_google","achado":"google agenda","vezes":2},
     {"regra":"fato-da-marca","onde":"ml.corrigir_agenda_do_google","achado":"reservio","vezes":2},
-    {"regra":"fato-da-marca","onde":"ml.fatos_da_marca","achado":"7 dias grátis","vezes":2},
-    {"regra":"fato-da-marca","onde":"ml.fatos_da_marca","achado":"avxautomacao.com.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.fatos_da_marca","achado":"rxsync.com.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.fatos_da_marca","achado":"sem cartão","vezes":2},
-    {"regra":"fato-da-marca","onde":"ml.fatos_da_marca","achado":"sem fidelidade","vezes":1},
     {"regra":"fato-da-marca","onde":"ml.lead_pela_mensagem","achado":"rxsync\\.com\\.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.link_de_pagamento_oficial","achado":"asaas","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.resposta_pronta","achado":"avxautomacao.com.br","vezes":1},
-    {"regra":"fato-da-marca","onde":"ml.resposta_pronta","achado":"rxsync.com.br","vezes":1},
-    {"regra":"texto-da-marca","onde":"ml.fatos_da_marca","achado":"aqui é a maria, da avx","vezes":1},
-    {"regra":"texto-da-marca","onde":"ml.fatos_da_marca","achado":"aqui é a maria, da rxsync","vezes":1}
+    {"regra":"fato-da-marca","onde":"ml.link_de_pagamento_oficial","achado":"asaas","vezes":1}
   ]
 }

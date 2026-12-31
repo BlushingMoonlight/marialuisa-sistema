@@ -16,10 +16,15 @@ const JS21 = no('21 - Conversas - Responder', 'Montar o pedido'), JS06 = no('06 
 const troca = (s, re, por) => { if (!re.test(s)) throw new Error('o 21 mudou: ' + re); return s.replace(re, por); };
 const JS21_ANTES = troca(troca(troca(JS21, /const enxugar = texto => \{[\s\S]*?\n\};/, "const enxugar = texto => String(texto || '').replace(/ ?<!-- so: [a-z]+ -->\\n?|\\n?<!-- \\/so -->/g, '');"),
   /const semControle = .*/, "const semControle = texto => String(texto || '');"), /const temVendas = .*/, 'const temVendas = false;');
+// Os fatos e as aberturas publicados (DEC-631), os mesmos dos testes do banco.
+const PUBLICADO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'testes', 'banco', 'fatos_publicados.json'), 'utf8'));
 // O marcador {{preco:...}} vira o preço publicado, como a ml.ler_manual (o manual) e a RXSync (o conhecimento) fazem (DEC-573): a tabela inventada do ensaio.
 export const PRECOS = { 'essencial.mensal': 'R$ 299', 'essencial.parcelado': 'R$ 269,10', 'essencial.avista': 'R$ 2.990', 'gestao.mensal': 'R$ 599', 'gestao.parcelado': 'R$ 539,10', 'gestao.avista': 'R$ 5.990', implantacao: 'R$ 999' };
 const comPrecos = t => t.replace(/\{\{preco:([a-z.]+)\}\}/g, (m, k) => PRECOS[k] || m);
-export const manual = nome => comPrecos(fs.readFileSync(path.join(RAIZ, 'manuais', nome + '.md'), 'utf8'));
+// O manual do negócio como a ml.ler_manual o entrega: {{fato:...}} e {{texto:...}} viram o que a marca publicou, e o que falta, o aviso.
+export const comFatos = (marca, t) => t.replace(/\{\{(fato|texto):([^{}]*)\}\}/g, (m, tipo, k) => (tipo === 'fato' ? PUBLICADO[marca]?.[k] : (PUBLICADO[marca + '_textos'] || []).find(x => x.momento === k)?.texto)
+  ?.replace(/\s+[—–]\s+/g, ', ') || '(sem esta informação agora, veja com a equipe)');
+export const manual = nome => comPrecos(comFatos(nome.replace(/^negocio_/, ''), fs.readFileSync(path.join(RAIZ, 'manuais', nome + '.md'), 'utf8')));
 // Só o que o negócio publica à Maria: sem o comentário do alto, as respostas "site: só" e os modelos de mensagem.
 export const publicado = t => comPrecos(t.replace(/^\s*<!--[\s\S]*?-->\s*/, '').split('\n## Os modelos de mensagem')[0].split(/\n(?=##?#? )/).filter(b => !/\n- site: só\s*(\n|$)/.test(b)).join('\n'));
 
