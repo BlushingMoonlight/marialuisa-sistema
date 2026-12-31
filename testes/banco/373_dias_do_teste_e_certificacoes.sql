@@ -7,10 +7,21 @@ DECLARE rx bigint; av bigint; k bigint; v text; x record; v_teste CONSTANT text 
 BEGIN
   -- 1. Os leitores.
   FOR x IN SELECT * FROM (VALUES ('São 14 dias grátis', '{14}'), ('o teste grátis de 7 dias, sem cartão', '{7}'), ('Teste de 30 dias.', '{30}'), ('3 dias de graça', '{3}'),
+      ('14 dias de teste', '{14}'), ('14 dias gratuitos', '{14}'), ('teste gratuito de 14 dias', '{14}'), ('O teste é de 14 dias', '{14}'), ('o teste dura 14 dias', '{14}'),
+      ('dá pra testar por 30 dias, sem pagar nada', '{30}'), ('14 dias pra você testar', '{14}'), ('o teste de vocês foi pra 15 dias', '{15}'), ('o teste passou de 7 pra 15 dias', '{15}'),
+      ('Não temos teste de 30 dias', '{}'), ('A gente não tem 30 dias grátis, são 7 dias grátis', '{7}'), ('faltam 2 dias de teste', '{}'),
+      -- Sem brecha: o "não" que afirma e o número solto depois dele.
+      ('Não temos teste de 30 dias, temos de 60', '{60}'), ('Não temos teste de 30 dias? Temos sim', '{30}'), ('Não é verdade que não temos teste de 30 dias', '{30}'),
+      ('não temos teste de 7 dias só, são 30 dias grátis', '{7,30}'),
+      ('A conversa não para, são 30 dias grátis', '{30}'), ('O teste é grátis. A conta foi pra 15 dias', '{}'),
       ('O teste é grátis', '{}'), ('Respondo em 2 dias. Grátis é o teste', '{}'), ('7 dias para desistir', '{}'), ('faltam 2 dias do teste', '{}'), (NULL, '{}')) t(texto, dias) LOOP
-    ASSERT ml.dias_do_teste_no_texto(x.texto) = x.dias::text[], COALESCE(x.texto, 'nulo') || ': ' || ml.dias_do_teste_no_texto(x.texto)::text;
+    ASSERT ml.dias_do_teste_no_texto(x.texto) @> x.dias::text[] AND ml.dias_do_teste_no_texto(x.texto) <@ x.dias::text[], COALESCE(x.texto, 'nulo') || ': ' || ml.dias_do_teste_no_texto(x.texto)::text;
   END LOOP;
   FOR x IN SELECT * FROM (VALUES ('Temos a ISO 9001 e a ISO 27001', '{27001,9001}'), ('ISO 9001, 14001 e 27001.', '{14001,27001,9001}'), ('ISO/IEC 27001', '{27001}'), ('ISO 9001:2015', '{9001}'),
+      ('não temos ISO 9001 nem ISO 27001', '{}'), ('Não temos a ISO 9001 nem a 27001.', '{}'), ('A RXSync não é certificada na ISO 27001', '{}'), ('a ISO 27001 a gente não tem', '{}'), ('Temos a ISO 9001, a ISO 27001 a gente não tem.', '{9001}'),
+      -- Sem brecha: o "não" de outra coisa, o que afirma e o número solto depois dele.
+      ('Temos a ISO 27001, não temos pressa', '{27001}'), ('A ISO 27001 a gente não tem medo de mostrar', '{27001}'), ('Não temos a ISO 27001? Temos sim', '{27001}'), ('Não é verdade que não temos a ISO 27001', '{27001}'),
+      ('não temos a ISO 9001 só, temos a ISO 27001', '{9001,27001}'), ('não temos só a ISO 9001', '{9001}'), ('Não temos a ISO 14001, temos a 45001', '{45001}'), ('Não é à toa que temos a ISO 27001', '{27001}'),
       ('não temos a ISO 14001', '{}'), ('Não temos a ISO 9001, temos a ISO 14001', '{14001}'), ('o isolamento 9001', '{}'), (NULL, '{}')) t(texto, iso) LOOP
     ASSERT ml.isos_no_texto(x.texto) @> x.iso::text[] AND ml.isos_no_texto(x.texto) <@ x.iso::text[], COALESCE(x.texto, 'nulo') || ': ' || ml.isos_no_texto(x.texto)::text;
   END LOOP;
@@ -49,6 +60,18 @@ BEGIN
   INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (rx, 'recado', true, now()) RETURNING id INTO l;
   INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, enviada_em) VALUES (k, h, l, 'saida', 'A equipe libera 30 dias de teste grátis', 'texto', 'enviada', now());
   ASSERT ml.conferir_venda('São 30 dias grátis', rx, k) = '{}' AND ml.conferir_venda('O teste grátis de 30 dias', rx, k) = '{}' AND ml.conferir_venda('São 60 dias grátis', rx, k) = '{desconto}', 'a condição do Jean';
+
+  -- O jeito que o Jean escreveu (o recado liberado) e o que a Maria confirma: o N dele passa, e só ele.
+  FOR x IN SELECT * FROM (VALUES ('Liberamos um teste de 30 dias pra você, sem cartão', 'São 30 dias grátis, sem cartão', true), ('Liberamos um teste de 30 dias pra você, sem cartão', 'Isso, o teste é de 30 dias', true),
+      ('Liberamos um teste de 30 dias pra você, sem cartão', 'São 60 dias grátis', false), ('O teste de vocês foi pra 15 dias', 'São 15 dias de teste', true), ('Falei do teste com a equipe. Foi pra 15 dias', 'O teste grátis de 15 dias', true),
+      ('Passamos o seu teste, foi de 7 pra 15 dias', 'São 15 dias grátis', true), ('Passamos o seu teste, foi de 7 pra 15 dias', 'São 7 dias grátis', false), ('Pode testar por 30 dias, sem pagar nada', 'Testar por 30 dias, sem pagar nada', true),
+      ('Pode testar por 30 dias, sem pagar nada', 'O teste grátis de 30 dias', true), ('Não dá pra liberar 30 dias', 'São 30 dias grátis', false), ('Não dá pra liberar um teste de 30 dias', 'O teste é de 30 dias', false),
+      ('Sem teste de 30 dias, por enquanto', 'São 30 dias grátis', false), ('O teste é grátis. A implantação foi pra 30 dias', 'São 30 dias grátis', false), ('O boleto foi pra 30 dias', 'São 30 dias grátis', false),
+      ('Liberamos 30 dias grátis', 'São 30 dias grátis, e depois um teste de 60 dias', false)) t(jean, maria, passa) LOOP
+    UPDATE ml.mensagens SET texto = x.jean WHERE lote_id = l;
+    ASSERT (ml.conferir_venda(x.maria, rx, k) = '{}') = x.passa, format('o Jean disse "%s", e ela, "%s": %s', x.jean, x.maria, ml.conferir_venda(x.maria, rx, k));
+  END LOOP;
+  ASSERT ml.conferir_venda('Não temos teste de 60 dias', rx, k) = '{}' AND ml.conferir_venda('Não temos ISO 9001 nem ISO 27001', rx, k) = '{}', 'a negação verdadeira ficou retida';
 
   -- 5. As certificações: as da AVX só na AVX, e só as publicadas.
   FOREACH v IN ARRAY ARRAY['Temos a ISO 9001 e a ISO 27001', 'Certificação ISO 9001.', 'Não temos a ISO 14001'] LOOP

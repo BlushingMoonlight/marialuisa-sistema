@@ -3,9 +3,10 @@
 -- Quem usa: o 22 e o 24 (a ml.conferir_venda) e a resposta pronta à pergunta simples (a ml.pergunta_simples).
 -- Pode rodar de novo: sim. Apaga dado: não. Muda dado: não. Nada sai, nada entra na fila e nada liga. Precisa do sql/370 (a ml.fato_publicado).
 -- O que é:
---   1. ml.dias_do_teste_no_texto e ml.isos_no_texto: os números que um texto diz, os mesmos leitores para o fato e para a mensagem.
+--   1. ml.dias_do_teste_no_texto e ml.isos_no_texto: os números que um texto diz, os mesmos leitores para o fato e para a mensagem; e a
+--      ml.dias_do_teste_autorizados, os que o Jean deu ao contato.
 --   2. ml.conferir_venda: "N dias grátis" só com o N do fato teste, e "ISO N" só com o N do fato certificacoes, os da marca da conversa. Sem o fato,
---      nenhum número passa, e o "teste grátis" sem número continua passando. A condição que o Jean autorizou continua valendo (DEC-345); a abertura do
+--      nenhum número lido passa, e o "teste grátis" sem número continua passando. A condição que o Jean autorizou continua valendo (DEC-345); a abertura do
 --      roteiro com os dias antigos não autoriza mais (a ml.condicao_do_jean, como já era com o preço).
 --   3. ml.pergunta_simples: "são N dias grátis?" com qualquer N; quem responde é o fato.
 -- Função recriada a partir da última versão: condicao_do_jean (318), conferir_venda (318), pergunta_simples (266).
@@ -13,16 +14,39 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 -- ---------- 1. Os números do texto ----------
+CREATE OR REPLACE FUNCTION ml.negacao_duvidosa(p_simples text)
+RETURNS boolean
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.!?]*\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|temos sim|tem sim|sim temos|sim tem|e claro)\M';
+$fn$;
+COMMENT ON FUNCTION ml.negacao_duvidosa(text) IS 'O "não" que pode afirmar ("não temos a ISO 27001? temos sim", "não é verdade que não temos"): na dúvida, a conferência lê o texto como se afirmasse (DEC-632, trava 42).';
+REVOKE ALL ON FUNCTION ml.negacao_duvidosa(text) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.dias_do_teste_no_texto(p_texto text)
 RETURNS text[]
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ARRAY(SELECT DISTINCT COALESCE(m[1], m[2])
-    FROM regexp_matches(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,]+', ' ', 'g'),
-      '\m([0-9]+) dias (?:gratis|de graca)\M|\mteste (?:gratis )?de ([0-9]+) dias\M', 'g') m);
+  -- "não temos teste de 30 dias" e "faltam 2 dias de teste" não dão nada. A pergunta, a ironia e o "não é verdade que" não contam como negação,
+  -- e depois de uma negação vale também o número solto ("não temos teste de 30 dias, temos de 60").
+  WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
+  b AS (SELECT t, regexp_replace(t, '\m(?:faltam?|restam?) (?:so |apenas )?[0-9]+ dias (?:de|do|no) teste\M', ' ', 'g') AS f FROM a),
+  c AS (SELECT f, CASE WHEN ml.negacao_duvidosa(t) THEN f ELSE regexp_replace(f,
+      '\mnao (?:temos|tem|existe|ha|oferecemos|fazemos|damos) (?:um |o |esse |este )?(?:(?:periodo de )?teste (?:gratis |gratuito )?(?:de|por) [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste))\M(?! (?:so|apenas|somente)\M)',
+      ' ', 'g') END AS n FROM b)
+  SELECT ARRAY(
+    SELECT DISTINCT x FROM (
+      SELECT COALESCE(m[1], m[2], m[3], m[4]) AS x FROM c, LATERAL regexp_matches(c.n,
+        '\m([0-9]+) dias (?:gratis|gratuitos?|de graca|de teste|(?:pra|para) (?:voce |voces |vc |vcs )?testar)\M'
+        '|\mteste (?:gratis |gratuito )?(?:(?:e|eh|dura|tem|sao) )?(?:(?:de|por) )?([0-9]+) dias\M'
+        '|\mtestar (?:gratis |de graca )?(?:por )?([0-9]+) dias\M'
+        '|\mtest(?:e|ar)\M[^.!?;]*\m(?:foi|passou|aumentou|aumentamos|mudou|ficou|subiu|estendi|estendemos|estendido|prorroguei|prorrogamos) (?:[a-z]+ ){0,3}?(?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M', 'g') m
+      UNION ALL
+      SELECT m[1] FROM c, LATERAL regexp_matches(c.n, '\m(?:temos|tem|sao|e|eh|de) (?:so |apenas )?([0-9]{1,3})(?: dias\M| ?[.,;!?]| ?$)', 'g') m WHERE c.n <> c.f) y);
 $fn$;
-COMMENT ON FUNCTION ml.dias_do_teste_no_texto(text) IS 'Os dias que o texto dá de graça: "14 dias grátis", "teste grátis de 14 dias" (DEC-632, trava 42).';
+COMMENT ON FUNCTION ml.dias_do_teste_no_texto(text) IS 'Os dias que o texto dá de graça: "14 dias grátis", "14 dias de teste", "teste gratuito de 14 dias", "o teste é de 14 dias", "testar por 14 dias" (DEC-632, trava 42). O número por extenso não é lido.';
 REVOKE ALL ON FUNCTION ml.dias_do_teste_no_texto(text) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.isos_no_texto(p_texto text)
@@ -30,15 +54,43 @@ RETURNS text[]
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- "não temos a ISO 27001" não afirma nada; "ISO 9001 e 14001" são as duas; o "2015" de "ISO 9001:2015" é o ano.
-  SELECT ARRAY(SELECT DISTINCT n[1]
-    FROM regexp_matches(regexp_replace(regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9,]+', ' ', 'g'),
-           '\mnao (?:temos|tem|possuimos|possui) (?:a )?(?:certificacao )?iso ?(?:iec )?[0-9]+', ' ', 'g'),
-           '\miso ?(?:iec )?[0-9]+(?:(?: ?, ?| e | ou )(?:a )?[0-9]{4,5}\M)*', 'g') WITH ORDINALITY s(t, i),
-         LATERAL regexp_matches(s.t[1], '([0-9]+)', 'g') n);
+  -- A negação sai antes da leitura: "não temos ISO 9001 nem ISO 27001", "não é certificada na ISO 27001", "a ISO 27001 a gente não tem". Só ela:
+  -- "temos a ISO 27001, não temos pressa" continua afirmando. "ISO 9001 e 14001" são as duas; o "2015" de "ISO 9001:2015" é o ano.
+  WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
+  b AS (SELECT t, CASE WHEN ml.negacao_duvidosa(t) THEN t ELSE regexp_replace(regexp_replace(t,
+      '\mnao (?:temos|tem|possuimos|possui|(?:somos|e|eh|estamos|esta) certificad[oa]s?) (?:(?:a|na|pela) )?(?:certificacao (?:na |da )?)?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2}\M)?'
+      '(?: ?,? (?:nem|ou) (?:(?:a|na|pela) )?(?:iso ?)?(?:iec )?[0-9]{4,5}(?: 20[0-9]{2}\M)?)*\M(?! (?:so|apenas|somente)\M)', ' ', 'g'),
+      '(^ ?|[.,;!?] ?|\m(?:e|mas) )(?:a )?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2})?(?: (?:a gente|a empresa|a equipe|nos|ela))?(?: ainda)? nao (?:temos|tem|possuimos|possui)(?: ainda| hoje| no momento)?(?= ?(?:[.,;!?]|$))', '\1 ', 'g')
+      END AS n FROM a)
+  SELECT ARRAY(
+    SELECT DISTINCT x FROM (
+      SELECT q[1] AS x FROM b, LATERAL regexp_matches(b.n, '\miso ?(?:iec )?[0-9]+(?:(?: ?, ?| e | ou | nem )(?:a )?[0-9]{4,5}\M)*', 'g') WITH ORDINALITY s(t, i),
+           LATERAL regexp_matches(s.t[1], '([0-9]+)', 'g') q
+      UNION ALL
+      -- Depois da negação, o número solto: "não temos a ISO 14001, temos a 45001".
+      SELECT m[1] FROM b, LATERAL regexp_matches(b.n, '\m(?:temos|tem|possuimos|possui|mas|sim|so|e) (?:(?:so|sim) )?(?:a |na )?([0-9]{4,5})\M', 'g') m WHERE b.n <> b.t) y);
 $fn$;
 COMMENT ON FUNCTION ml.isos_no_texto(text) IS 'Os números das ISO que o texto afirma (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.isos_no_texto(text) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.dias_do_teste_autorizados(p_condicao text)
+RETURNS text[]
+LANGUAGE sql IMMUTABLE
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- Frase por frase, sem a que nega ("não dá pra liberar 30 dias"), como a ml.condicao_autorizada. O "foi pra 15 dias" vale quando começa a frase
+  -- e o recado, na mesma linha, fala do teste; o que fala de implantação, prazo ou pagamento, não.
+  SELECT ARRAY(
+    SELECT DISTINCT d FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '\n') l,
+      LATERAL regexp_split_to_table(l, '[.;!?]( |$)') f,
+      LATERAL (SELECT unnest(ml.dias_do_teste_no_texto(f)) AS d
+               UNION ALL SELECT (regexp_match(f, '^ *(?:(?:e|agora|ja|entao|ele|isso|consegui|pronto)[ ,]+)*(?:foi|passou|aumentou|mudou|ficou|subiu) (?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M'))[1]
+                 WHERE l ~ '\mtest(e|ar)\M') x
+    WHERE d IS NOT NULL AND f !~ '\m(nao|nunca|nem|jamais|sem (?:o |um )?teste|impossivel)\M'
+      AND f !~ '\m(setup|implantac|adesao|instalac|prazo|entrega|boleto|pagamento|fatura)');
+$fn$;
+COMMENT ON FUNCTION ml.dias_do_teste_autorizados(text) IS 'Os dias de teste que o Jean deu num recado a este contato, do jeito que ele escreveu: "liberamos um teste de 30 dias", "o teste foi de 7 pra 15 dias" (DEC-632, trava 42).';
+REVOKE ALL ON FUNCTION ml.dias_do_teste_autorizados(text) FROM PUBLIC;
 
 -- ---------- 2. A conferência de venda ----------
 CREATE OR REPLACE FUNCTION ml.condicao_do_jean(p_contato bigint)
@@ -78,8 +130,8 @@ DECLARE
                       || ml.precos_do_conhecimento(p_contato);
   v_pct  numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'pct'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'pct'), '{}');
   v_mais numeric[] := COALESCE(ml.numeros_no_sentido(v_aut, 'mais_de'), '{}') || COALESCE(ml.numeros_no_sentido(v_arq, 'mais_de'), '{}');
-  -- Os dias do teste grátis e as certificações que a marca publicou (DEC-632). Sem o fato, nenhum número passa.
-  v_dias text[]; v_iso text[];
+  -- Os dias do teste grátis e as certificações que a marca publicou (DEC-632). Sem o fato, nenhum passa.
+  v_dias text[]; v_iso text[]; v_cond text;
 BEGIN
   SELECT * INTO mi FROM ml.missoes WHERE id = p_missao;
   IF NOT FOUND THEN RETURN v_m; END IF;
@@ -107,10 +159,16 @@ BEGIN
     v_m := v_m || 'desconto'::text;
   -- O grátis e o "off" fora do teste oficial: "primeiro mês grátis", "3 meses de graça", "50% off", "metade do preço"
   -- (DEC-146). Os dias do teste são os do fato da marca (DEC-632), e os "12 meses pelo preço de 10" são da tabela e passam.
-  ELSIF v_s ~ ' (primeiro|1o|1) mes( [a-z]+)? (gratis|de graca)| ([0-9]+|dois|tres|quatro|seis) meses (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | metade do (preco|valor) '
-     OR EXISTS (SELECT 1 FROM unnest(ml.dias_do_teste_no_texto(p_texto)) d
-                WHERE NOT d = ANY (v_dias) AND NOT ml.condicao_autorizada(d || ' dias gratis', ml.condicao_do_jean(p_contato))) THEN
+  ELSIF v_s ~ ' (primeiro|1o|1) mes( [a-z]+)? (gratis|de graca)| ([0-9]+|dois|tres|quatro|seis) meses (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | metade do (preco|valor) ' THEN
     v_m := v_m || 'desconto'::text;
+  END IF;
+  -- Cada número de dias do teste, sempre, também na mensagem que repete outra condição do Jean: só o do fato ou o que ele deu a este contato.
+  IF NOT 'desconto' = ANY (v_m) THEN
+    v_cond := ml.condicao_do_jean(p_contato);
+    IF EXISTS (SELECT 1 FROM unnest(ml.dias_do_teste_no_texto(p_texto)) d
+               WHERE NOT d = ANY (v_dias) AND NOT d = ANY (ml.dias_do_teste_autorizados(v_cond)) AND NOT ml.condicao_autorizada(d || ' dias gratis', v_cond)) THEN
+      v_m := v_m || 'desconto'::text;
+    END IF;
   END IF;
   -- Promessa de resultado e número sem fonte, nos dois negócios (DEC-146): "reduz 40% das faltas", "mais de 500 clínicas".
   -- O número que está no conhecimento da marca ou no que o Jean disse tem fonte (DEC-345).

@@ -600,14 +600,19 @@ Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteir
   texto a ele;
 - `abertura_b`, uma segunda versão, com um ângulo diferente, para comparar (metade dos contatos recebe cada uma);
 - `objecoes`: as objeções do nicho e a resposta a cada uma (na RXSync, sempre com um fato, nunca com outra pergunta,
-  DEC-516), sem escrever o preço, o link, o nome do plano nem os dias do teste, que mudam no negócio: diga "o plano mais
-  barato", "o link do manual" e "o teste grátis" (DEC-632);
+  DEC-516); o preço, o link e os dias do teste vão pelo marcador, nunca pelo valor (DEC-636, logo abaixo);
 - `quando_chamar`: o que, neste nicho, conta como lead;
 - `pesquisa`: o resumo da pesquisa, com as fontes e as datas;
 - `motivo`: na primeira versão, "a pesquisa do nicho"; nas outras, o motivo e os números da mudança.
 
 Tudo sem dois-pontos, travessão, aspas angulares e reticências, e só com os fatos do negócio que estão no manual de
 prospecção. Mostre o roteiro ao Jean com a lista.
+
+**Nas objeções e nas frases por momento, o que muda no negócio vai pelo marcador, nunca escrito** (DEC-636): na RXSync, o preço é
+`{{preco:essencial.mensal}}` ou `{{preco:implantacao}}`; os dias do teste, `{{fato:teste_curto}}`; o link do teste, `{{fato:link_teste}}`; o site,
+`{{fato:endereco}}`; quem usa outro sistema, `{{fato:outros_sistemas}}`. Os dois-pontos do marcador ficam. O servidor troca pelo que o negócio publicou
+quando a conversa acontece, e, sem o fato, a frase por momento não sai. Ao mudar um roteiro que já tem marcador, mantenha-o como está. Ao
+Jean, mostre o texto com o valor de hoje. A abertura não leva marcador.
 
 **A lista.** O Jean pede ("pesquisa arquitetos em Florianópolis"); você usa a ferramenta **"Buscar empresas"** do
 conector (DEC-108), com o termo, a cidade e quantas (até 60; 40 se ele não disser). Ela só lê o Google Maps

@@ -5,11 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (559)
+## Decisões (561)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-638 | A saída que esperou o código da RXSync leva a hora em que a pessoa pediu | sql/384; trava 93, 171 |
 | DEC-637 | Sai o que a API tinha e ninguém usava | sql/382; sql/383; trava 71, 95, 108, 116, 135, 154, 174; workflow 91, 92, 93, 99 |
+| DEC-636 | O roteiro da RXSync diz o que ela publicou | sql/380; trava 143 |
 | DEC-635 | O juiz da Revisora lê o conhecimento e o manual da marca inteiros | sql/378; trava 64, 152; workflow 24 |
 | DEC-634 | O manual da RXSync e o da AVX ficam só com o jeito de conversar, e o fato vem do que cada uma publica | — |
 | DEC-633 | O link do teste, o link de cobrança e o e-mail da casa saem do que cada marca publicou | sql/374; sql/375; trava 85, 113, 160, 165 |
@@ -121,7 +123,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-520 | A Maria manda e-mail pelo Projeto, pelo conector do Resend, com o "pode" do Jean a cada um | trava 9, 25 |
 | DEC-519 | A falha de receber ou de responder uma mensagem avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536, DEC-540) | sql/268; trava 83; workflow 30 |
 | DEC-517 | Ela não se apresenta como assistente virtual sem ninguém perguntar, e a pergunta simples tem resposta na hora (mudou em parte: DEC-573) | sql/266; trava 67; trava 152 |
-| DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528, DEC-579, DEC-611, DEC-617) | sql/265; trava 151; workflow 21 |
+| DEC-516 | A prospecção fria da RXSync por oferta direta: as aberturas novas de dentistas e psicólogas, valendo já, e a resposta que explica e oferece o teste (mudou em parte: DEC-528, DEC-579, DEC-611, DEC-617, DEC-636) | sql/265; trava 151; workflow 21 |
 | DEC-515 | A abertura inteira com a resposta automática no meio, o número errado e o "não" que encerram, a saudação na hora do envio e o recesso com data (mudou em parte: DEC-523, DEC-607, DEC-612) | sql/264; trava 129, 149, 150; workflow 21 |
 | DEC-514 | A falha que pode perder um lead avisa o Jean pelo WhatsApp na hora (mudou em parte: DEC-536) | sql/263; trava 83; workflow 90; workflow 30 |
 | DEC-513 | O evento que chega atrasado não abre outra conversa com quem já foi procurado (mudou em parte: DEC-528, DEC-530) | sql/262; trava 97 |
@@ -146,7 +148,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-494 | Tudo o que falta mora só na saas-standards#88; aqui fica o detalhe (mudou em parte: DEC-614) | — |
 | DEC-493 | Os PDFs da AVX são os da própria AVX: o CamLift sai, ficam 3 | — |
 | DEC-492 | As métricas de resposta descontam a mensagem automática da empresa (mudou em parte: DEC-617) | sql/245; trava 129 |
-| DEC-491 | A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191) | sql/244; trava 143; workflow 30 |
+| DEC-491 | A frase do roteiro quando a Revisora segura duas vezes na prospecção, construída (a Q-191) (mudou em parte: DEC-636) | sql/244; trava 143; workflow 30 |
 | DEC-490 | A regra da Revisora sobre negar ser IA diz o que é negar: a apresentação pela marca não é | sql/244; trava 67; trava 146 |
 | DEC-489 | A "Ler estado" do Projeto devolve o resumo; o estado inteiro só com o "completo" (mudou em parte: DEC-617) | sql/243; trava 9; workflow 18 |
 | DEC-488 | O lote da indicação aparece como "indicacao" na "Ler estado" | sql/243 |

@@ -423,8 +423,9 @@ flowchart TD
 
 **Estado em 18/12/2026: o fluxo e os momentos e as frases do roteiro aprovados pelo Jean às 16h30 (DEC-478) e construídos**
 (`sql/244` e o aviso do 30; DEC-491). As frases entram no roteiro numa versão nova aprovada pelo Jean (as
-`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro (os de hoje), nada muda e vale a seção
-6.1 inteira. Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
+`frases_por_momento`, pelo `trocar_briefing` do comando 12); sem elas num roteiro, nada muda e vale a seção
+6.1 inteira. O marcador da frase (`{{fato:teste_curto}}`) vira o que o negócio publicou na hora de sair, sem a IA; sem o fato, ela não sai, e
+vale a seção 6.1 (DEC-636, `sql/380`). Pedido do Jean na fila de 18/12/2026: depois da segunda reprovação da Revisora na prospecção, nada saía e a
 conversa ficava parada até ele responder ou até a espera curta das 2 horas (hoje, o lembrete do dia, DEC-626).
 
 **A ideia:** depois da segunda reprovação, em vez de deixar a conversa parada, sai **uma frase já aprovada do roteiro da
