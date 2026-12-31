@@ -25,11 +25,13 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 DEC-595.
 
 - **O manual da RXSync:** a agenda, os outros sistemas, o lembrete do sistema, a conexão, as três ofertas, o teste, o endereço, o link e o cadastro
-  parado são `{{fato:...}}`. A resposta da consulta duplicada (R-020) e a causa do "não respondeu" (R-049) saem dele: estão nas respostas publicadas.
+  parado são `{{fato:...}}`. Da consulta duplicada (R-020) e do "não respondeu" (R-049) fica só o
+  essencial, numa frase: o juiz não lê essas respostas, e a secretária não recebe o conhecimento.
 - **O manual da AVX:** as frases fechadas, onde atende, o interruptor, a valorização, as certificações e as cidades da prospecção são `{{fato:...}}`, e as
   6 aberturas, `{{texto:...}}`, palavra por palavra. A lista das categorias sai: está no conhecimento.
 - **O modelo misto da AVX fora do Sul sai** (decisão do Jean, 31/12/2026): ela diz o mesmo que o site, que a equipe explica na reunião como chega até lá.
-  Continua sem prometer a cidade, o prazo nem parceiro, e só fala disso a quem pergunta.
+  Continua sem prometer a cidade nem parceiro, e só fala disso a quem pergunta. Fora de Santa Catarina, também no Paraná e no Rio Grande do Sul, continua
+  sem prometer prazo nem check-up (DEC-133, DEC-265).
 - **O que muda no que ela lê:** o plano se chama "Gestão", como a RXSync publica; o aviso de 30 dias e a permanência do anual aparecem também no
   Gestão; e o valor do anual à vista vai também com o conhecimento, porque a oferta é um fato só. O resto do sentido é o de antes.
 - **O trecho `semconhecimento` continua,** com o marcador dentro: serve à secretária com quem veio por indicação e ao conhecimento desligado.

@@ -174,7 +174,7 @@ caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários 
   // O tom da AVX num lugar só, leve (DEC-598); o "único App AVX" saiu, e o que vale fora do Sul só a quem pergunta, com o que a AVX publica (DEC-634).
   const avx = man('negocio_avx.md');
   assert.match(avx, /## O tom \(DEC-598\)\s+Leve, como gente no WhatsApp/); assert.doesNotMatch(avx, /registro formal|único App/i);
-  assert.match(avx, /app no celular, voz e toque no interruptor/); assert.match(avx, /Só fale disso a quem é de fora do Sul e perguntar/); assert.doesNotMatch(avx, /modelo misto|pré-montada|viagem curta/i);
+  assert.match(avx, /app no celular, voz e toque no interruptor/); assert.match(avx, /Só fale disso a quem é de fora do Sul e perguntar/); assert.match(avx, /no Paraná e no Rio Grande do Sul também\), não prometa prazo nem check-up/); assert.doesNotMatch(avx, /modelo misto|pré-montada|viagem curta/i);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
   assert.match(man('negocio_avx.md'), /passo\s+pra equipe te mandar"/);
   // Para fora, a equipe (DEC-319): a frase de apresentação é a da equipe da marca, nunca a do Jean.

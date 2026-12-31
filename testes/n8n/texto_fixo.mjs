@@ -51,7 +51,7 @@ caso('o fato que a RXSync publica vai uma vez só: pelo conhecimento ou, sem ele
     for (const [nome, re] of Object.entries(COPIAS)) assert.equal(re.test(p.manual), !TIPOS[t].con, `${t}: ${nome}`);
     assert.equal(!!p.conhecimento, !!TIPOS[t].con, t);
     // O jeito de conversar fica nas duas.
-    for (const re of [/Já vem no meu sistema/, /Nunca fale de bloqueio, Meta, banimento ou risco do número/, /quantos meses pelo preço de\s+quantos/, /Não prometa integração além da que o fato da agenda diz/, /A agenda inventada, no painel/, /oferta inventada/, /A conexão inventada/]) assert.match(p.manual, re, t);
+    for (const re of [/Já vem no meu sistema/, /Nunca fale de bloqueio, Meta, banimento ou risco do número/, /quantos meses pelo preço de\s+quantos/, /Não prometa integração além da que o fato da agenda diz/, /A agenda inventada, no painel/, /oferta inventada/, /A conexão inventada/, /só\s+oferece os horários livres/, /não responde ao\s+número que recebe os avisos/]) assert.match(p.manual, re, t);
   }
 });
 const cru = nome => fs.readFileSync('manuais/' + nome + '.md', 'utf8');
