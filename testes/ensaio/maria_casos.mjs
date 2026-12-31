@@ -233,7 +233,7 @@ export async function casos(c) {
   });
 
   // 13. A reserva: o Claude sem crédito liga a OpenAI, o Jean é avisado; o 05 volta ao Claude quando ele volta.
-  // O alarme vai uma vez por e-mail e pelo WhatsApp, e outra quando volta (DEC-536), pela fila do envio confirmado (o 01, DEC-559).
+  // O alarme vai uma vez pelo WhatsApp, sem e-mail, e outra quando volta (DEC-626), pela fila do envio confirmado (o 01, DEC-559).
   const avisosDe = (k, re) => ({ em: desde(k, 'em').filter(e => re.test(JSON.stringify(e))).length, wa: ultimaParaJean(k).filter(t => re.test(t)).length });
   await caso('reserva da OpenAI: o Claude sem crédito liga a reserva; o 05 volta ao Claude', async k => {
     // Em produção a reserva está ligada (os créditos do mês acabaram, sql/006). Primeiro, o Claude volta: o 05 desliga.
@@ -252,7 +252,7 @@ export async function casos(c) {
     exigir(para(RES).length === 1, 'a OpenAI não respondeu no lugar do Claude');
     exigir(falsos.enviados.ia.slice(k.ia).some(p => p.empresa === 'openai'), 'nenhum pedido à OpenAI');
     const foi = avisosDe(k, /OpenAI/i);
-    exigir(foi.em === 1 && foi.wa === 1, 'o alarme da reserva não foi uma vez por e-mail e uma pelo WhatsApp: ' + JSON.stringify([foi, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    exigir(foi.em === 0 && foi.wa === 1, 'o alarme da reserva não foi uma vez só pelo WhatsApp: ' + JSON.stringify([foi, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
     k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     falsos.opcoes.claude = 'ok';
     m.avancar(3600e3);
@@ -261,7 +261,7 @@ export async function casos(c) {
     exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === false, 'o 05 não voltou ao Claude');
     await fila(3);
     const volta = avisosDe(k, /Claude/i);
-    exigir(volta.em === 1 && volta.wa === 1, 'a volta ao Claude não foi uma vez por e-mail e uma pelo WhatsApp: ' + JSON.stringify([volta, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    exigir(volta.em === 0 && volta.wa === 1, 'a volta ao Claude não foi uma vez só pelo WhatsApp: ' + JSON.stringify([volta, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
     semFalha(k);
   });
 
@@ -299,9 +299,9 @@ export async function casos(c) {
     } finally { falsos.opcoes.claude = 'ok'; m.sql('UPDATE ml.ia_config SET segunda_tentativa = true WHERE id'); }
   });
 
-  // 14. A mensagem que a Evolution recusa três vezes é alarme do sistema: uma vez por e-mail e uma pelo WhatsApp (DEC-536), e nunca
+  // 14. A mensagem que a Evolution recusa três vezes é alarme do sistema: uma vez pelo WhatsApp, sem e-mail (DEC-626), e nunca
   // como "a conferência segurou" (a mensagem retida, que é do negócio, DEC-301).
-  await caso('falha no envio: o alarme vai uma vez por e-mail e uma pelo WhatsApp, não como mensagem retida', async k => {
+  await caso('falha no envio: o alarme vai uma vez pelo WhatsApp, sem e-mail, não como mensagem retida', async k => {
     falsos.opcoes.evolution = p => (/sendText/.test(p.url) && String((p.corpo || {}).number || '').endsWith('0013') ? { status: 500, body: { erro: 'fora' } } : null);
     const FAL = num('5548984', '550013');
     await fila(3);   // o "fiquei fora", do relógio que pulou, sai antes do caso
@@ -311,7 +311,7 @@ export async function casos(c) {
     falsos.opcoes.evolution = null;
     const em = desde(k, 'em').map(e => String(e.subject || '')), wa = ultimaParaJean(k);
     console.log('   (a falha de envio: e-mails ' + JSON.stringify(em) + '; WhatsApp ao Jean ' + JSON.stringify(wa.map(t => String(t).slice(0, 160))) + ')');
-    exigir(em.length === 1 && wa.length === 1, 'a falha de envio não foi uma vez por e-mail e uma pelo WhatsApp');
+    exigir(em.length === 0 && wa.length === 1, 'a falha de envio não foi uma vez só pelo WhatsApp');
     exigir(!wa.some(t => /conferência/.test(t)), 'a falha de envio foi ao Jean como "a conferência segurou": ' + JSON.stringify(wa));
   });
 
@@ -1182,7 +1182,7 @@ export async function casos(c) {
     await m.tentar('93 - API - Trabalhar eventos', { gatilho: 'A cada minuto' });
     await fila(3);
     const avisos = desde(k, 'wa').filter(x => x.para.endsWith(JEAN.slice(-8)) && /apagou a conta no teste/.test(x.texto));
-    exigir(avisos.length === 3 && avisos.every(x => /Continua sendo lead/.test(x.texto)), 'os avisos ao Jean: ' + JSON.stringify(desde(k, 'wa').map(x => x.texto)));
+    exigir(avisos.length === 0, 'a conta apagada no teste avisou o Jean: ' + JSON.stringify(desde(k, 'wa').map(x => x.texto)));
     for (let v = 0; v < 4; v++) { await m.tentar('61 - CRM - Retornos', { tipo: 'scheduleTrigger' }); await fila(8); }
     for (const i of [0, 1, 2]) exigir(para(tel(i)).filter(x => /o que faltou pra você\?/.test(x.texto)).length === 1, 'a pergunta não saiu uma vez a ' + i + ': ' + JSON.stringify(para(tel(i)).map(x => x.texto)));
     for (const i of [0, 1, 2]) {
