@@ -14,24 +14,23 @@ CREATE TEMP TABLE t385 AS SELECT (SELECT jsonb_agg(to_jsonb(t) - 'aposentado' OR
   (SELECT jsonb_agg(to_jsonb(c) ORDER BY c.chave_hash) FROM ml.marcas_chaves c WHERE c.rotulo NOT LIKE '385%' OR c.rotulo = '385 eventos') AS chaves;
 
 -- 1. Em uso: para inteiro, e nada muda.
-UPDATE ml.touch_points SET ligado = true WHERE nome = 'avx.saida';
-SAVEPOINT s1;
-\set ON_ERROR_STOP off
-\ir ../../sql/385_saem_as_linhas_sem_uso.sql
-ROLLBACK TO SAVEPOINT s1;
-\set ON_ERROR_STOP on
-SELECT set_config('teste385.erro', :'LAST_ERROR_MESSAGE', true) \g /dev/null
-DO $t$ BEGIN ASSERT current_setting('teste385.erro') LIKE 'nada mudou: há uso%ligado(s))', 'com um ligado: ' || current_setting('teste385.erro'); END $t$;
-UPDATE ml.touch_points SET ligado = false WHERE nome = 'avx.saida';
-UPDATE ml.marcas_chaves SET vale_ate = now() - interval '1 minute' WHERE marca = 'avx' AND rotulo = 'prova do github';
-SAVEPOINT s2;
-\set ON_ERROR_STOP off
-\ir ../../sql/385_saem_as_linhas_sem_uso.sql
-ROLLBACK TO SAVEPOINT s2;
-\set ON_ERROR_STOP on
-SELECT set_config('teste385.erro', :'LAST_ERROR_MESSAGE', true) \g /dev/null
-DO $t$ BEGIN ASSERT current_setting('teste385.erro') LIKE 'nada mudou: falta a passagem da prova%', 'sem a prova: ' || current_setting('teste385.erro'); END $t$;
-UPDATE ml.marcas_chaves SET vale_ate = NULL WHERE marca = 'avx' AND rotulo = 'prova do github';
+\set corpo `cat sql/385_saem_as_linhas_sem_uso.sql`
+SELECT set_config('teste385.corpo', :'corpo', true) \g /dev/null
+DO $t$
+DECLARE v_erro text;
+BEGIN
+  UPDATE ml.touch_points SET ligado = true WHERE nome = 'avx.saida';
+  BEGIN EXECUTE current_setting('teste385.corpo'); EXCEPTION WHEN raise_exception THEN v_erro := SQLERRM; END;
+  ASSERT v_erro LIKE 'nada mudou: há uso%ligado(s))', 'com um ligado: ' || COALESCE(v_erro, 'apagou');
+  UPDATE ml.touch_points SET ligado = false WHERE nome = 'avx.saida';
+  UPDATE ml.marcas_chaves SET vale_ate = now() - interval '1 minute' WHERE marca = 'avx' AND rotulo = 'prova do github';
+  v_erro := NULL;
+  BEGIN EXECUTE current_setting('teste385.corpo'); EXCEPTION WHEN raise_exception THEN v_erro := SQLERRM; END;
+  ASSERT v_erro LIKE 'nada mudou: falta a passagem da prova%', 'sem a prova: ' || COALESCE(v_erro, 'apagou');
+  UPDATE ml.marcas_chaves SET vale_ate = NULL WHERE marca = 'avx' AND rotulo = 'prova do github';
+  ASSERT (SELECT count(*) FROM ml.touch_points WHERE aposentado) = 6 AND (SELECT count(*) FROM ml.marcas_chaves WHERE rotulo LIKE '385%') = 4, 'a parada mudou alguma coisa';
+END
+$t$;
 
 -- 2. Sem uso: sai só o que tem de sair, também na segunda vez.
 \ir ../../sql/385_saem_as_linhas_sem_uso.sql
