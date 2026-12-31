@@ -66,8 +66,8 @@ flowchart TD
 
 - **Em nome de quem:** ela sempre diz para quem fala, na abertura: é o negócio do briefing (DEC-032). Ela não fala do
   Jean como pessoa, a não ser o que estiver no "pode dizer" (DEC-018).
-- **O manual do negócio:** cada negócio tem os seus fatos no manual de prospecção (`manuais/prospeccao.md`), copiados
-  do repositório do negócio por PR (DEC-019), e o manual de cada negócio (`manuais/negocio_<nome>.md`, DEC-128). Sem o
+- **O manual do negócio:** cada negócio tem o seu (`manuais/negocio_<nome>.md`, DEC-128), com o jeito de conversar e um marcador
+  no lugar de cada fato, que é o que o negócio publicou (DEC-631, DEC-634). Sem o
   manual do negócio, o Projeto não cria a missão e diz ao Jean que falta o manual, que entra por PR; se o pedido chegar
   assim mesmo, o "criar missão" recusa com `sem_manual` (DEC-164). Na AVX, as frases de redação fechada entram como estão, com a vírgula no lugar do travessão (DEC-107).
 - **A AVX:** só empresas, só nos nichos da AVX da lista (`escritorios de arquitetura`, `escritorios de design de
