@@ -47,7 +47,16 @@ BEGIN
 
   -- 3. As chaves: a dos eventos da RXSync (sql/112) igual; a passagem da prova de cada marca.
   ASSERT (SELECT pode = '{eventos}' AND vale_ate IS NULL FROM ml.marcas_chaves WHERE rotulo = 'rxsync eventos 2026-12'), 'a chave dos eventos mudou';
+<<<<<<< HEAD
   ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE 'conhecimento' = ANY (pode)), 'as do conhecimento';
+=======
+  ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE 'conhecimento' = ANY (pode)), 'as do conhecimento';
+  -- A linha antiga que ficou não abre a porta dos eventos.
+  INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', repeat('a', 64), '{consulta}', 'velha da consulta'), ('rxsync', repeat('b', 64), '{conhecimento}', 'velha do conhecimento');
+  FOREACH v IN ARRAY ARRAY[repeat('a', 64), repeat('b', 64)] LOOP
+    ASSERT ml.api_receber_evento(v, ev || jsonb_build_object('tipo', 'pessoa.esquecer', 'evento_id', gen_random_uuid()), 300, '')->>'codigo' = '401', 'a chave velha abriu a porta';
+  END LOOP;
+>>>>>>> fatos-e-limpeza
   r := ml.api_publicar_conhecimento_github('{"conferida": true, "repository": "BlushingMoonlight/avxautomacao-website", "repository_owner_id": "223376636", "ref": "refs/heads/main", "ref_type": "branch", "event_name": "push",
     "job_workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main", "workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main"}',
     (SELECT jsonb_build_object('versao_modelo', 1, 'commit', 'abc3820', 'arquivo', E'# Conhecimento\n\n## As respostas\n### O que é?\n- id: R-001\n- resposta: Uma coisa inventada.\n',
