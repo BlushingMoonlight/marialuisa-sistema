@@ -93,8 +93,8 @@ AS $fn$
             '|\m(pediu|pediram|pede|pedido|queria|queriam|gostaria|gostariam|outra|outras|outro|outros|concorrentes?|antes|antigamente)\M|\m(voce|voces|vc|vcs) (quer|querem)\M|^ *(quer|querem)\M')
       AND f.f !~ '(^|, ?)nao *(,|$)|\mnao (da|dou|damos|consigo|conseguimos|posso|podemos|rola|tem como|vai dar|liberei|liberamos|libero|temos|tenho|fazemos|autorizei|aprovei|aprovamos)( mais| isso| agora| hoje)*( (pra |para )?(liberar|dar|fazer|estender|oferecer))? *(,|$)')
   SELECT ARRAY(
-    SELECT DISTINCT COALESCE(m[1], m[2])
-    FROM c, LATERAL regexp_matches(c.c, '(?<!\m(?:em|ha|faz|daqui|dentro de|depois de|apos|dos|nos|cada|a cada) )\m([0-9]{1,3}) dias\M(?! (?:uteis|depois|antes|atras|de (?:aviso|antecedencia|garantia|atraso)|(?:pra|para) (?:pagar|cancelar|desistir|responder|decidir)))|\magora sao ([0-9]{1,3}) *$', 'g') m
+    SELECT DISTINCT COALESCE(m[1], m[2], m[3])
+    FROM c, LATERAL regexp_matches(c.c, '\m([0-9]{1,3}) dias (?:gratis|gratuitos|de graca|de teste)\M|(?<!\m(?:em|ha|faz|daqui|dentro de|depois de|apos|dos|nos|cada|a cada) )\m([0-9]{1,3}) dias\M(?! (?:uteis|depois|antes|atras|de (?:aviso|antecedencia|garantia|atraso)|(?:pra|para) (?:pagar|cancelar|desistir|responder|decidir)))|\magora sao ([0-9]{1,3}) *$', 'g') m
     WHERE (c.c ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa)|agora sao)\M'
            OR c.c ~ '^ *(?:(?:e|agora|ja|entao|ele|isso|consegui|pronto) +)*(?:foi|passou|aumentou|mudou|ficou|subiu|estendi|estendemos) (?:pra|para|por|em) (?:mais )?[0-9]+ dias\M'
            OR (c.f ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa))\M' AND c.c ~ '\m(dou|dei|demos|damos|libero|liberei|liberamos|liberou|consegui|conseguimos|aprovei|aprovamos) (?:pra (?:voce|voces) )?(?:mais |uns |os )?[0-9]+ dias\M'))
