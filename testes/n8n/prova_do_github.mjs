@@ -47,18 +47,18 @@ caso('o que não é um token: recusa sem quebrar; sem as chaves do GitHub, erro,
   for (const x of ['', 'a.b', 'a.b.c', 'a.b.c.d', '....', b('null') + '.' + b('null') + '.x', 'x'.repeat(9000), token(dados('avxautomacao-website')) + '=']) recusa(x, 'formato');
   for (const j of [{}, { keys: [] }, { message: 'fora' }]) assert.throws(() => conferir(token(dados('avxautomacao-website')), j), /sem_chaves_do_github/);
 });
-caso('o caminho: a chave continua como antes; a prova só sem a chave; o token nunca sai do cabeçalho', () => {
+caso('o caminho: só a prova; a chave não é lida (DEC-637); o token nunca sai do cabeçalho', () => {
   const pedido = headers => codigo('Conferir o pedido', { headers, body: { commit: 'abc1234' } }, headers), t = token(dados('avxautomacao-website'));
-  const chave = 'chave-inventada-com-mais-de-32-letras';
-  assert.equal(pedido({ authorization: 'Bearer ' + t }).prova, true); assert.equal(pedido({ authorization: 'bearer ' + t, 'x-ml-chave': '' }).prova, true);
-  const so = pedido({ 'x-ml-chave': chave }); assert.equal(so.prova, false); assert.equal(so.chave_hash, crypto.createHash('sha256').update(chave).digest('hex'));
-  assert.deepEqual(pedido({ 'x-ml-chave': chave, authorization: 'Bearer ' + t }), so, 'com os dois, vale a chave');
-  for (const h of [{}, { authorization: 'Basic abc' }, { authorization: '' }]) { const r = pedido(h); assert.equal(r.prova, false); assert.equal(r.chave_hash, ''); }
-  assert.ok(!JSON.stringify(pedido({ authorization: 'Bearer ' + t })).includes(t.slice(0, 40))); assert.ok(!JSON.stringify(conferir(t)).includes(t.slice(0, 40)));
-  const vai = (de, i = 0) => w.connections[de].main[i].map(x => x.node);
-  assert.deepEqual(vai('Conferir o pedido'), ['Veio com a prova do GitHub?']); assert.deepEqual(vai('Veio com a prova do GitHub?'), ['Buscar chaves do GitHub']); assert.deepEqual(vai('Veio com a prova do GitHub?', 1), ['Publicar o conhecimento']);
-  assert.deepEqual(vai('Buscar chaves do GitHub'), ['Conferir a prova']); assert.deepEqual(vai('Conferir a prova'), ['Publicar pela prova do GitHub']); assert.deepEqual(vai('Publicar pela prova do GitHub'), ['Responder']);
-  assert.ok(!/authorization/i.test(JSON.stringify(w.nodes.filter(x => !['Conferir o pedido', 'Conferir a prova', 'Leia-me'].includes(x.name)))));
+  const chave = 'chave-inventada-com-mais-de-32-letras', igual = { corpo: '{"commit":"abc1234"}', tamanho: 20 };
+  for (const h of [{}, { authorization: 'Bearer ' + t }, { 'x-ml-chave': chave }, { 'x-ml-chave': chave, authorization: 'Bearer ' + t }]) assert.deepEqual(pedido(h), igual);
+  // Sem a prova, ou só com a chave: 401 (o banco devolve o motivo).
+  for (const h of [{}, { 'x-ml-chave': chave }, { authorization: 'Basic abc' }, { authorization: '' }]) assert.deepEqual(codigo('Conferir a prova', jwks, h).prova, { conferida: false, motivo: 'formato' });
+  assert.equal(codigo('Conferir a prova', jwks, { authorization: 'Bearer ' + t, 'x-ml-chave': chave }).prova.conferida, true, 'a chave junto não atrapalha');
+  assert.ok(!JSON.stringify(conferir(t)).includes(t.slice(0, 40)));
+  const vai = de => w.connections[de].main[0].map(x => x.node), anda = ['Receber o conhecimento', 'Conferir o pedido', 'Buscar chaves do GitHub', 'Conferir a prova', 'Publicar pela prova do GitHub', 'Responder', 'Anotar que rodou bem'];
+  anda.slice(0, -1).forEach((n, i) => assert.deepEqual(vai(n), [anda[i + 1]])); assert.equal(w.nodes.length, anda.length + 1);
+  assert.doesNotMatch(JSON.stringify(w.nodes.filter(x => x.name !== 'Leia-me')), /x-ml-chave|chave_hash/);
+  assert.ok(!/authorization/i.test(JSON.stringify(w.nodes.filter(x => !['Conferir a prova', 'Leia-me'].includes(x.name)))));
   for (const k of ['saveDataSuccessExecution', 'saveDataErrorExecution']) assert.equal(w.settings[k], 'none');
 });
 caso('o vigia: as chaves só daquele endereço, sem credencial nem corpo, e só no 00, no 03 e no 91', () => {

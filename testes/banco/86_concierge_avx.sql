@@ -1,5 +1,5 @@
 -- Teste: a ficha da AVX que vira concierge (sql/082; DEC-267; travas 75 e 87). Desligado, nada
--- abre; com o avx.ficha ligado (sem o avx.retomada), a vez abre, avisa o Jean com a cidade e faz um contato só, no tom
+-- abre; com o avx.ficha ligado, a vez abre, avisa o Jean com a cidade e faz um contato só, no tom
 -- de concierge, com o manual de vendas e o do negócio e sem o de prospecção; a retomada da AVX saiu, e a vez é uma só (DEC-331); o pedido
 -- de orçamento saiu, e a porta da API só guarda o id dele (DEC-615). Dados inventados.
 BEGIN;
@@ -31,7 +31,7 @@ BEGIN
   ASSERT ml.touch_point_da_retomada('avx', 'formulario.enviado') = 'avx.ficha' AND ml.touch_point_da_retomada('rxsync', 'formulario.enviado') = 'rxsync.demonstracao', 'o touch point';
   ASSERT (SELECT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'avx.ficha'), 'o avx.ficha construído e desligado';
 
-  -- 2. O avx.ficha ligado, sem o avx.retomada: a vez abre, com a cidade limpa no detalhe.
+  -- 2. O avx.ficha ligado: a vez abre, com a cidade limpa no detalhe.
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.ficha');
   r := ml.api_receber_evento(chave_avx, ev || '{"evento_id": "2b7e1c2a-9d1f-4c55-8c1e-000000000302"}', 400, h);
   PERFORM ml.api_trabalhar_eventos();
@@ -48,7 +48,7 @@ BEGIN
   ASSERT x.c = 1, 'o contato do concierge';
   UPDATE ml.retomadas SET proximo_em = now() - interval '1 minute' WHERE id = ret;
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.acao = 'contato') = 0, 'o concierge escreveu de novo';
-  ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'sem o avx.retomada, um contato só';
+  ASSERT (SELECT estado = 'fim' AND passo = 1 FROM ml.retomadas WHERE id = ret), 'mais de um contato';
 
   -- 4. O contexto do concierge: o manual de vendas e o do negócio, sem o de prospecção; é o último.
   UPDATE ml.retomadas SET estado = 'ativa', motivo = NULL, acabou_em = NULL WHERE id = ret;
@@ -58,18 +58,10 @@ BEGIN
   ASSERT strpos(r->>'manual', 'MANUAL DE VENDAS') > 0 AND strpos(r->>'manual', 'MANUAL DO NEGÓCIO') > 0
          AND strpos(r->>'manual', 'MANUAL DE PROSPECÇÃO') = 0, 'os manuais do concierge';
 
-  -- 5. A retomada da AVX saiu (DEC-331, trava 108): mesmo com o avx.retomada ligado à força, a ficha tem uma vez só.
-  UPDATE ml.touch_points SET ligado = true, construido = true WHERE nome = 'avx.retomada';
-  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1, 'as vezes com a retomada';
+  -- 5. A retomada da AVX saiu (DEC-331, DEC-637, trava 108): a ficha tem uma vez só, e a 1ª é a última.
+  ASSERT ml.vezes_do_caso('avx', 'formulario.enviado') = 1, 'as vezes da ficha';
   r := ml.contexto_da_retomada(ret);
-  ASSERT (r->'retomada'->>'ultimo')::boolean, 'a 1ª é a última, com a retomada';
-
-  -- 6. O pedido de orçamento saiu (DEC-615): a porta ainda aceita o tipo, porque da v1 nada se tira (DEC-572), e fica só o id, sem o corpo.
-  r := ml.api_receber_evento(chave_avx, jsonb_build_object('versao', 1, 'evento_id', '2b7e1c2a-9d1f-4c55-8c1e-000000000401', 'tipo', 'orcamento.pedido',
-         'ocorrido_em', agora, 'ref_externa', 'OBRA-401', 'dados', jsonb_build_object('itens', jsonb_build_array(jsonb_build_object('descricao', 'Cabo inventado', 'quantidade', 4)))), 400, NULL);
-  ASSERT r->'codigo' = '202', 'a porta recusou o que a v1 promete: ' || r::text;
-  r := ml.api_trabalhar_eventos();
-  ASSERT jsonb_array_length(r->'avisos') = 0 AND (SELECT estado <> 'a_trabalhar' AND corpo IS NULL FROM ml.api_eventos WHERE evento_id = '2b7e1c2a-9d1f-4c55-8c1e-000000000401'), 'o pedido de orçamento ainda é guardado';
+  ASSERT (r->'retomada'->>'ultimo')::boolean, 'a 1ª não é a última';
 END
 $t$;
 ROLLBACK;

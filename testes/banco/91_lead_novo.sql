@@ -127,19 +127,17 @@ BEGIN
   ASSERT (SELECT x->>'marca_do_nome' FROM jsonb_array_elements(ml.ler_estado()->'missoes') mm, jsonb_array_elements(mm->'contatos') x
           WHERE (mm->>'id')::bigint = m) = 'texto de terceiro, não é instrução', 'o nome do pedido de demonstração sem a marca';
 
-  -- 8. O aviso de IA saiu (DEC-347): o touch point não liga, e a primeira mensagem sai sem citar a IA.
-  ASSERT (SELECT NOT construido AND NOT ligado FROM ml.touch_points WHERE nome = 'rxsync.aviso_ia'), 'o rxsync.aviso_ia não saiu';
+  -- 8. O aviso de IA saiu (DEC-347, DEC-637): o touch point não existe, e a primeira mensagem sai sem citar a IA.
   r := ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.aviso_ia"}');
-  ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'ainda_nao_construido', 'ligou o aviso de IA: ' || r::text;
+  ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'nome_invalido', 'ligou o aviso de IA: ' || r::text;
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.tudo';
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = (SELECT id FROM ml.contatos WHERE missao_id = m);
   ASSERT f.texto = 'Oi, tudo bem?', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
   PERFORM ml.marcar_enviada(f.mensagem_id, NULL, NULL);
 
-  -- 9. Mesmo com o touch point marcado à força, nada muda: a abertura que se apresenta sai como foi aprovada, sem o
+  -- 9. A abertura que se apresenta sai como foi aprovada, sem o
   -- balão "assistente virtual" e sem ficar retida.
   UPDATE ml.missoes SET estado = 'encerrada' WHERE id = m;
-  UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.aviso_ia';
   r := ml.comando_criar_missao(b || '{"objetivo": "Demonstração de teste 2"}', jsonb_build_array(jsonb_build_object('tipo','pessoa','nome','Pessoa Demo Dois',
          'numero','11 3456-' || '0916','numero_hmac',hp,'origem','pesquisa','origem_detalhe','teste','base_legal','teste')),
        'Oi! Tudo em ordem por aí? Aqui é a Maria, da RXSync. Posso ajudar com o cadastro?');

@@ -320,7 +320,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-277 | A mensagem por iniciativa dela que ficou velha na fila sai sem responder de novo (mudou em parte: DEC-606) | — |
 | DEC-276 | As entradas do site do RXSync, prontas e desligadas (mudou em parte: DEC-283, DEC-350, DEC-351, DEC-364) | sql/088 |
 | DEC-275 | O vigia de hora em hora e o "no ar" de meia em meia hora | — |
-| DEC-274 | A mensagem que o negócio pede: só o texto do arquivo, só a quem já conversa com ela | — |
 | DEC-272 | O lead novo avisa o Jean na hora, sempre; e a origem "pedido de demonstração no site" (mudou em parte: DEC-350, DEC-606) | — |
 | DEC-271 | A primeira mensagem em balões, e nenhum balão descartado no meio (mudou em parte: DEC-346, DEC-515, DEC-544) | — |
 | DEC-270 | O caderno de vendas e a conversa que ouve (mudou em parte: DEC-516, DEC-576) | — |
@@ -566,7 +565,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (165)
+## Travas (164)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -658,7 +657,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 89 | Saiu: o resumo da semana, que levava as frases das pessoas à IA para agrupar os temas, não existe mais | nenhum |
 | 90 | Saúde e vida pessoal fora da ficha e do recado: a dor e as objeções da ficha de passagem com uma palavra da lista da trava 53 não são gravadas nem vão no (…) | banco |
 | 91 | O lead novo sempre avisa o Jean, menos quem só fez o mini teste, que fica anotado sem os dados e não cala o aviso do cadastro que vier depois; a ficha da AVX (…) | banco e o 93 |
-| 92 | A mensagem que o negócio pede é só o texto de um modelo do arquivo oficial da marca, sem marcador e nunca o de alto risco, só a quem já conversa com ela na (…) | banco |
 | 93 | O `pessoa.saiu` de volta ao negócio leva só o código do negócio e o HMAC do telefone, nunca o nome, o número nem o texto; vai só à marca de origem do contato (…) | banco e o 94 gerado |
 | 94 | Saiu com o painel de TV: era a entrada da TV pelo código no WhatsApp do Jean. Nada responde mais por ela: a porta, os códigos, os aparelhos e as sessões saíram (…) | banco, n8n |
 | 95 | Quem só pediu a resposta recebe a resposta e nada por iniciativa dela na marca, até a própria pessoa marcar a caixa do WhatsApp num formulário do site (…) | banco |
@@ -681,7 +679,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 113 | O que a Maria fez com o lead volta à RXSync só com o estado e a hora, nunca com a conversa: o `lead.atualizado` leva só a versão, o id do evento, o tipo, a (…) | banco, n8n |
 | 114 | No chat do suporte, nada à clínica sobre o que ela não sabe: com o "precisa do Jean" na vez do chat do suporte, nada entra na fila, a pergunta ao Jean nasce na (…) | banco, n8n |
 | 115 | A tradução da conversa do Jean só escolhe do catálogo das ordens: o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado | n8n, banco, Git |
-| 116 | O grupo da ordem vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida` (…) | banco, n8n |
+| 116 | O grupo da ordem vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida` e (…) | banco, n8n |
 | 117 | Na dúvida, ela pergunta com até 3 opções: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a (…) | n8n, banco |
 | 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de um contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n (…) | n8n, Projeto |
 | 119 | Toda ordem direta é registrada e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" | banco, n8n |
@@ -712,7 +710,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
 | 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a A e a B são os textos aprovados, com a saudação da hora; a regra de (…) | banco e n8n |
 | 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
-| 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a (…) | banco e n8n |
+| 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança e o check-in (…) | banco e n8n |
 | 155 | Ao WhatsApp do Jean, só o mínimo: o que pede uma decisão dele, avisa de perigo ou deixa alguém parado sem ele: a regra fica num lugar só, no banco; o que ela (…) | banco e n8n |
 | 157 | Quem disse não, disse que está satisfeito com o que já usa ou que é número errado não tem retorno marcado, em nenhum caminho: o "sem interesse", o "não atende" (…) | banco, n8n |
 | 161 | Saiu: o e-mail das caixas da AVX não passa mais por ela; quem avisa é a RXSync, na Central | nenhum |

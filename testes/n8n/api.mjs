@@ -1,5 +1,5 @@
 // Teste: a API dos negócios nos workflows (ADR 0014, DEC-256; travas 71 e 87). O 90, o 91 e o 92 ficam nos endereços
-// fixos, fora do MCP, e só calculam o SHA-256 da chave e o HMAC do telefone: quem decide é o banco. O 93 só chama a
+// fixos, fora do MCP. O 90 só calcula o SHA-256 da chave e o HMAC do telefone: quem decide é o banco. O 92 está sem uso e só responde 403 (DEC-637). O 93 só chama a
 // ml.api_trabalhar_eventos. O 70 é um comando da lista fechada (no MCP) e só passa a ação e o nome.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/api.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
@@ -23,8 +23,7 @@ caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guar
     assert.equal(g.parameters.path, c); assert.equal(g.parameters.httpMethod, 'POST');
     assert.equal(g.parameters.responseMode, 'responseNode');
     assert.equal(w.settings.availableInMCP, false); assert.equal(w.settings.saveDataSuccessExecution, 'none');
-    const r = no(w, 'Responder');
-    assert.equal(r.parameters.options.responseCode, '={{ $json.r.codigo }}');
+    if (w !== w92) assert.equal(no(w, 'Responder').parameters.options.responseCode, '={{ $json.r.codigo }}');
   }
   assert.equal(w93.settings.availableInMCP, false);
 });
@@ -32,9 +31,8 @@ caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guar
 caso('a regra fica no banco: cada porta chama só a sua função', () => {
   const consultas = w => w.nodes.filter(x => x.type === 'n8n-nodes-base.postgres' && x.name !== 'Anotar que rodou bem').map(x => x.parameters.query);
   assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_receber_evento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
-  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento_github(NULLIF($1::text, \'\')::jsonb, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;',
-    'SELECT ml.api_publicar_conhecimento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;']);
-  assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_consultar($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
+  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento_github(NULLIF($1::text, \'\')::jsonb, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;']);
+  assert.deepEqual(consultas(w92), []);
   assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT t.r, ml.mesma_pessoa_do_site() AS mp, ml.textos_fixos_a_enfileirar() AS textos FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;', 'SELECT ml.leads_para_avisar() AS l;',
     'SELECT ml.leads_avisados(NULLIF($1::text, \'\')::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
     'SELECT ml.respostas_para_avisar() AS r;', 'SELECT ml.escaladas_para_lembrar() AS r;']);
@@ -66,16 +64,22 @@ caso('o 90: o SHA-256 da chave (nunca a chave), o tamanho e o telefone só com d
   assert.ok(!rodar(w90, 'Conferir o pedido', { headers: {}, body: { dados: { m: 'a\u0000b' } } })[0].json.corpo.includes('\\u0000'), 'o caractere nulo');
 });
 
-caso('o 90 e o 92: o HMAC do número normalizado, com a chave do servidor', () => {
-  for (const w of [w90, w92]) {
+caso('o 90: o HMAC do número normalizado, com a chave do servidor', () => {
+  for (const w of [w90]) {
     const nos = { 'Conferir o pedido': mk({ chave_hash: 'x', corpo: '{}', tamanho: 2 }) };
     const r = rodar(w, 'Calcular o HMAC', { numero: '5511934560' + '981' }, nos, { ML_HMAC_CHAVE: 'k' })[0].json;
     assert.equal(r.telefone_hmac, crypto.createHmac('sha256', 'k').update('5511934560' + '981').digest('hex'));
     assert.equal(rodar(w, 'Calcular o HMAC', { numero: null }, nos, {})[0].json.telefone_hmac, '');
     assert.throws(() => rodar(w, 'Calcular o HMAC', { numero: '5511934560' + '981' }, nos, {}), /sem_chave_hmac/);
   }
-  const r = rodar(w92, 'Conferir o pedido', { headers: { 'x-ml-chave': 'c' }, body: { telefone: '5511934560' + '981' } })[0].json;
-  assert.equal(r.telefone, '5511934560' + '981');
+});
+
+caso('o 92, sem uso: responde sempre 403, sem ler o pedido nem perguntar nada ao banco (DEC-637)', () => {
+  assert.deepEqual(w92.nodes.filter(x => x.type !== 'n8n-nodes-base.stickyNote').map(x => x.name), ['Receber a consulta', 'Responder', 'Anotar que rodou bem']);
+  const p = no(w92, 'Responder').parameters;
+  assert.equal(p.options.responseCode, 403); assert.deepEqual(JSON.parse(p.responseBody), { erro: 'sem_uso' });
+  assert.deepEqual(w92.connections['Receber a consulta'].main, [[{ node: 'Responder', type: 'main', index: 0 }]]); assert.equal(w92.active, true);
+  assert.doesNotMatch(JSON.stringify(w92.nodes.filter(x => x.type !== 'n8n-nodes-base.stickyNote')), /x-ml-chave|ML_HMAC_CHAVE|\.body|headers/);
 });
 
 caso('o 70: pelo conector do 18, só a ação e o nome, e a regra no banco', () => {

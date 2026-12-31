@@ -106,10 +106,11 @@ caso('o 99 inclui: o ramo fixo, só o arquivo, o próximo R-NNN depois dos que o
   assert.throws(() => rodar99(incluir(9, 'Uma.', { repo: 'marialuisa-sistema' }), github()), /repositorio_fora_da_lista/);
 });
 
-caso('o endereço de cada marca: o banco diz "avxautomacao", e o pedido vai ao avxautomacao-website, o repositório do site; a RXSync não muda', () => {
-  for (const [repo, vai] of [['avxautomacao', 'avxautomacao-website'], ['rxsync-sistema', 'rxsync-sistema']]) {
+caso('o endereço de cada marca: o do repositório que o banco diz, e o nome antigo da AVX é recusado (DEC-637)', () => {
+  for (const [repo, vai] of [['avxautomacao-website', 'avxautomacao-website'], ['rxsync-sistema', 'rxsync-sistema']]) {
     const g = github(); assert.equal(guardou(incluir(12, 'Inventada.', { repo }), g).r_id, 'R-010'); assert.deepEqual([...g.repos], [vai]);
   }
+  assert.throws(() => rodar99(incluir(12, 'Inventada.', { repo: 'avxautomacao' }), github()), /repositorio_fora_da_lista/);
 });
 
 caso('o 99 não abre PR em dobro: a tentativa que caiu em qualquer ponto continua do mesmo ramo (furo 2)', () => {

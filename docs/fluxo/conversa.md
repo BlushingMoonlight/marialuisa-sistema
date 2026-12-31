@@ -71,9 +71,9 @@ para muita gente" (DEC-406):
 | Aprovar lote | Pausar missão |
 | Trocar modelo | Pedir parecer; mudar avisos; mudar janela; lembrete; mudar a agenda de reunião |
 | Esquecer alguém; tirar material; tirar alguém dos "Números que ela não responde" | Pôr alguém nos "Números que ela não responde"; atualizar o CRM |
-| Ligar um touch point que manda mensagem por iniciativa dela a mais de 5 pessoas (ex.: `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca`, `<marca>.mensagem_pedido`) | Ligar um touch point que não manda mensagem a muita gente (ex.: `rxsync.lead`) |
-| Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar um touch point** (menos os três da linha abaixo), o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
-| Desligar o `<marca>.saida` (ele leva o "pare" e o "esquecer" ao negócio), o `geral.avisos_de_negocio` (os avisos e as perguntas ao Jean) e o `*.aviso_ia` | |
+| Ligar um touch point que manda mensagem por iniciativa dela a mais de 5 pessoas (ex.: `rxsync.checkin`, `rxsync.retencao`, `rxsync.cobranca`) | Ligar um touch point que não manda mensagem a muita gente (ex.: `rxsync.lead`) |
+| Trocar o número; o "soltar" de uma mensagem retida; o recado a um contato | **Desligar um touch point** (menos os dois da linha abaixo), o "parar tudo" e o `<empresa>.tudo` (proteger nunca espera) |
+| Desligar o `<marca>.saida` (ele leva o "pare" e o "esquecer" ao negócio) e o `geral.avisos_de_negocio` (os avisos e as perguntas ao Jean) | |
 | Criar missão que já sai com envio; liberar contato | Criar missão (o briefing continua antes de qualquer mensagem) |
 | | Gravar o e-mail de um contato que o Jean informou (DEC-474) |
 
@@ -99,7 +99,7 @@ flowchart LR
 
 **Proteger é sempre direto; soltar e gastar pedem o "pode".** O "parar tudo", o desligar, o pausar e o segurar só
 diminuem o que sai, então não esperam ninguém (como a "Segurar a conversa", trava 104). A exceção é o desligar que
-tira uma proteção em vez de pôr: o `<marca>.saida`, o `geral.avisos_de_negocio` e o `*.aviso_ia` pedem o "pode".
+tira uma proteção em vez de pôr: o `<marca>.saida` e o `geral.avisos_de_negocio` pedem o "pode".
 **Nenhum item do catálogo desfaz um opt-out** (o "pare" de um contato e o "esquecer" continuam para sempre, trava 1).
 
 **O desfazer segue o grupo do contrário.** Desfazer uma ordem é fazer o item contrário do catálogo, e ele vale com o
@@ -427,7 +427,7 @@ As travas 115 a 124 (em [travas.md](../travas.md)), construídas (DEC-404 a DEC-
 | # | A regra |
 | --- | --- |
 | 115 | A tradução só escolhe do catálogo das ordens; o n8n recusa item fora dele e campo que não vale; o catálogo só muda por PR travado |
-| 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida`, do `geral.avisos_de_negocio` e do `*.aviso_ia`, que pedem o "pode"; o desfazer vale com o grupo do item contrário; nenhum item desfaz um opt-out |
+| 116 | O grupo (direto ou com o "pode") vem do catálogo e do alcance calculado pelo banco, nunca da IA; desligar, pausar e segurar são diretos, menos o desligar do `<marca>.saida` e do `geral.avisos_de_negocio`, que pedem o "pode"; o desfazer vale com o grupo do item contrário; nenhum item desfaz um opt-out |
 | 117 | Na dúvida, ela pergunta: mais de um item, campo faltando, negação, condição ou data, duas ordens juntas ou a correção; nada roda até a resposta, que vale só para aquela pergunta, por 15 minutos |
 | 118 | Só a mensagem escrita pelo Jean vira ordem: o encaminhado, o citado e o lido de contato nunca são traduzidos para ordem. Limite conhecido no Projeto: o n8n não sabe se o texto veio do Jean, de um contato lido pela `ler_conversa` ou de um texto colado; ali quem segura é a aprovação do app a cada uso (DEC-411) |
 | 119 | Toda ordem direta é registrada (a frase, o item, os campos, a hora) e confirmada ao Jean com o jeito de desfazer; até 20 por hora, depois o "pode" |

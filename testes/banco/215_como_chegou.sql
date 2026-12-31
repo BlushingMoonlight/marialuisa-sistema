@@ -1,6 +1,6 @@
 -- Dados inventados. Teste: como a pessoa chegou (sql/215, DEC-453, DEC-454, trava 135): desligado, nada; nunca antes da
 -- 2ª mensagem da pessoa; uma vez por pessoa e marca; a chave fora da lista não grava; a "prospeccao" nunca pela IA;
--- sem resposta não pergunta de novo; o cliente, a prospecção e o importado ficam de fora; sai no esquecer;
+-- sem resposta não pergunta de novo; o cliente, a prospecção e quem é do site sem entrada registrada ficam de fora; sai no esquecer;
 -- os touch points ficam desligados (construídos desde o sql/233).
 BEGIN;
 DO $t$
@@ -74,21 +74,19 @@ BEGIN
   r := ml.como_chegou_gravar(ka, mb, '{"fonte": "google"}');
   ASSERT r->>'motivo' = 'nao_e_resposta', 'gravou com a mensagem de outro contato';
 
-  -- 5. Fora: o cliente, a prospecção (papel 4) e o importado da AVX.
+  -- 5. Fora: o cliente, a prospecção (papel 4) e quem é do site sem nenhuma entrada registrada.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, marca, papel_negocio)
   VALUES (prx, 'pessoa', 'Clínica Inventada', '5548988215003', h[3], 'cliente', 'teste', 'teste', 'rxsync', 2) RETURNING id INTO kc;
   ASSERT ml.como_chegou_da_conversa(kc) IS NULL, 'perguntaria ao cliente';
   UPDATE ml.contatos SET origem = 'pesquisa', papel_negocio = 4 WHERE id = kc;
   ASSERT ml.como_chegou_da_conversa(kc) IS NULL, 'perguntaria na prospecção';
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, marca, papel_negocio)
-  VALUES (pavx, 'pessoa', 'Antigo Inventado', '5548988215004', h[4], 'site', 'teste', 'teste', 'avx', 3) RETURNING id INTO kd;
-  INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal)
-  VALUES (kd, 'avx', 'contato.importacao', 'formulario', true, 'teste');
-  ASSERT ml.como_chegou_da_conversa(kd) IS NULL, 'perguntaria ao importado';
+  VALUES (pavx, 'pessoa', 'Sem Entrada Inventado', '5548988215004', h[4], 'site', 'teste', 'teste', 'avx', 3) RETURNING id INTO kd;
+  ASSERT ml.como_chegou_da_conversa(kd) IS NULL, 'perguntaria a quem é do site sem a entrada';
 
   -- 6. Disse sozinha: grava sem perguntar; a "prospeccao" só sem perguntar (a restrição da tabela).
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (kd, h[4], 'entrada', 'Vi no Instagram', 'recebida') RETURNING id INTO mc;
-  UPDATE ml.origens_do_contato SET evento = 'formulario.enviado' WHERE contato_id = kd;
+  INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal) VALUES (kd, 'avx', 'formulario.enviado', 'formulario', true, 'teste');
   r := ml.como_chegou_gravar(kd, mc, '{"fonte": "instagram", "perguntou": true}');
   ASSERT r->>'gravou' = 'disse_sozinha', 'não gravou o que ela disse sozinha: ' || r::text;
   BEGIN

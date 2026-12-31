@@ -105,7 +105,7 @@ BEGIN
   VALUES ('prospeccao', 'avx', 'em_andamento', 'teste', 'teste', 'AVX', true, '{"dias":[1,2,3,4,5,6,7]}') RETURNING id INTO n;
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, ativo, marca, papel_negocio)
   VALUES (n, 'empresa', 'Clínica Inventada', '55119' || '34305900', h, 'pesquisa', 'teste', 'teste', 'a_contatar', false, 'avx', 4) RETURNING id INTO k2;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (k2, h, 'saida', 'Uma iniciativa inventada.', 'na_fila', 'pedida') RETURNING id INTO m;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, iniciativa) VALUES (k2, h, 'saida', 'Uma iniciativa inventada.', 'na_fila', 'retomada') RETURNING id INTO m;
   ASSERT ml.motivo_de_descarte(m) = 'contato_pausado', 'a iniciativa sairia por outra conversa: ' || COALESCE(ml.motivo_de_descarte(m), 'nulo');
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k2, h, 'saida', 'Uma resposta inventada.', 'na_fila') RETURNING id INTO n;
   ASSERT ml.motivo_de_descarte(n) IS NULL, 'a resposta a quem escreveu caiu';
