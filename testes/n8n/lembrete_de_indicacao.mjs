@@ -1,5 +1,5 @@
 // Teste: o lembrete do programa de indicação da RXSync no 21 (DEC-503, DEC-543, trava 168). Só na resposta a uma mensagem, só
-// quando o servidor deixa e só com os fatos no conhecimento; o texto aprovado pelo Jean vai como modelo, palavra por palavra; a
+// quando o servidor deixa e só com os fatos no conhecimento, que traz também o texto aprovado (a R-045, DEC-632); a
 // regra manda ficar quieta na resposta que não é boa. Dados inventados.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/lembrete_de_indicacao.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -15,10 +15,11 @@ const montar = (pode, conhecimento = CON, modo = '') => new Function('$', '$inpu
     materiais: [], conhecimento, pode_indicacao: pode }),
   'Receber o pedido': mk({ mensagem_id: modo ? '' : '1', modo, relacao_id: modo ? '3' : '' }) })[nome] || nada, mk({}), {})[0].json;
 
-caso('com o servidor deixando, a regra entra com o modelo aprovado, palavra por palavra', () => {
-  const r = montar(true).regras_da_conversa;
+caso('com o servidor deixando, a regra entra e aponta para a R-045, que vai junto no conhecimento', () => {
+  const j = montar(true), r = j.regras_da_conversa;
   assert.match(r, /O PROGRAMA DE INDICAÇÃO \(DEC-503\)/);
-  assert.ok(r.includes('"Que bom que está ajudando. Se conhecer outra clínica que possa gostar, tem o link de indicação no painel: quando a clínica indicada paga a primeira mensalidade e passam 7 dias, você ganha 1 mês grátis."'));
+  assert.match(r, /o texto aprovado[^.]*só os da parte "A indicação de outra clínica" do conhecimento \(a R-045\)\. Diga sempre as duas condições/);
+  assert.ok(j.conhecimento.includes(CON.texto)); assert.doesNotMatch(r, /\d+ dias|mês grátis/);
   assert.match(r, /Só se a resposta for claramente boa/); assert.match(r, /uma reclamação ou qualquer problema[^.]*não fale de indicação/);
   assert.match(r, /Nunca prometa o mês, não diga se uma indicação vale, não calcule valor nem data/);
 });

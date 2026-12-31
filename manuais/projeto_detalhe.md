@@ -421,7 +421,7 @@ já fica gravado sozinho: não repita aqui. Só a RXSync; na AVX, nenhum valor p
 | `plano` | `gestao` ou `essencial`, o plano da tabela que este preço substitui; vazio se não é de um plano |
 | `inclui` | O que está incluído, como o Jean disse, até 300 letras (obrigatório) |
 | `duracao_meses` | Por quantos meses o preço vale depois de contratar, se ele disse |
-| `condicoes` | As condições, como "depois dos 7 dias grátis, sem fidelidade, sem multa", até 300 letras |
+| `condicoes` | As condições, como "depois do teste grátis, sem fidelidade, sem multa", até 300 letras |
 | `vale_ate` | O último dia para aceitar (`AAAA-MM-DD`), só se o Jean disse; vazio vale até ele retirar |
 | `preco_id` | Só para corrigir um preço de outro plano: o número do que sai; `0`, se o Jean disse que os dois valem |
 
@@ -595,12 +595,13 @@ Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteir
   teste, reunião nem o nome do Jean; a quem pediu contato e esperou, uma desculpa pela demora, sem inventar motivo (não
   precisa dizer como sair; quem diz "pare" sai para sempre pelo servidor; L-002 do caderno de vendas, DEC-270);
   **na prospecção fria da RXSync, não é assim** (DEC-516): a abertura é a oferta direta, num balão só, com o que é, o que
-  resolve, os 7 dias grátis sem cartão e "Quer testar?"; a A e a B de dentistas e psicólogas são as que o Jean aprovou,
+  resolve, o teste grátis e "Quer testar?"; a A e a B de dentistas e psicólogas são as que o Jean aprovou,
   palavra por palavra, já no roteiro que vale (a B diz o preço). Para outro nicho da RXSync, siga a mesma ideia e mostre o
   texto a ele;
 - `abertura_b`, uma segunda versão, com um ângulo diferente, para comparar (metade dos contatos recebe cada uma);
 - `objecoes`: as objeções do nicho e a resposta a cada uma (na RXSync, sempre com um fato, nunca com outra pergunta,
-  DEC-516);
+  DEC-516), sem escrever o preço, o link, o nome do plano nem os dias do teste, que mudam no negócio: diga "o plano mais
+  barato", "o link do manual" e "o teste grátis" (DEC-632);
 - `quando_chamar`: o que, neste nicho, conta como lead;
 - `pesquisa`: o resumo da pesquisa, com as fontes e as datas;
 - `motivo`: na primeira versão, "a pesquisa do nicho"; nas outras, o motivo e os números da mudança.
