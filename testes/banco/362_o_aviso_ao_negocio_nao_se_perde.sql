@@ -14,7 +14,8 @@ CREATE FUNCTION pg_temp.nova(p_ref text) RETURNS bigint LANGUAGE sql AS $$
 DO $t$
 DECLARE s bigint; k bigint; x record; r jsonb; n integer;
 BEGIN
-  UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.saida', 'rxsync.lead', 'avx.saida');
+  UPDATE ml.touch_points SET construido = true, ligado = true WHERE nome IN ('rxsync.saida', 'rxsync.lead');
+  INSERT INTO ml.touch_points (nome, marca, o_que, ordem, ligado, construido) VALUES ('avx.saida', 'avx', 'uma saída inventada, para o teste ter duas marcas', 999, true, true);
   -- 1. A regra.
   FOR x IN SELECT * FROM (VALUES
     (202, '{"recebido": true}', 'entregue'), (200, '{"recebido": true, "duplicado": true}', 'entregue'), (200, NULL, 'reenvia'), (200, '{"recebido": false}', 'reenvia'),

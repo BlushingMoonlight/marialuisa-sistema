@@ -320,7 +320,7 @@ flowchart TD
     E --> L["Sai com os limites de sempre (10 retornos por dia), os mais quentes primeiro"]
   ```
 
-  Vale para a abertura, o retorno, o lembrete, a retomada, a cobrança, o check-in e a mensagem pedida. Lê o calendário
+  Vale para a abertura, o retorno, o lembrete, a retomada, a cobrança e o check-in. Lê o calendário
   (`ml.dia_sem_iniciativa`) e grava só a data nova (`relacoes.retorno_em`, `retomadas.proximo_em`). O Jean não faz nada.
   Nesses dias, o aviso a ele de que o WhatsApp de uma clínica não voltou, ou de que a mensalidade está em aberto, sai no
   próprio dia, uma vez por caso; só a mensagem à clínica espera. Quem pede para ser chamado num desses dias ouve na

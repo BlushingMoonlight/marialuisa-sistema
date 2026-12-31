@@ -756,7 +756,7 @@ e o 2 esperam por ele.
   geral.painel_whatsapp." Depois, "desliga geral.painel_whatsapp" e "pode": desliga (o teste 67 liga de novo).
 - **Do seu WhatsApp:** "desliga geral.lead_novo". **Deve acontecer:** "Esse fica sempre ligado.", e nada muda
   (trava 91).
-- **Do seu WhatsApp:** "liga avx.saida". **Deve acontecer:** ela recusa, porque
+- **Do seu WhatsApp:** "liga geral.respostas_oficiais". **Deve acontecer:** ela recusa, porque
   ainda não foi construída ("Esse ainda não foi construído, então não liga.").
 - **No Projeto:** "mostra o painel dos touch points" (o "ver" do 70) e "mostra a troca do número" (o "ver" do 71).
   **Deve acontecer:** o mesmo painel do WhatsApp; a troca mostra o número no ar e a última troca. Pedir para trocar

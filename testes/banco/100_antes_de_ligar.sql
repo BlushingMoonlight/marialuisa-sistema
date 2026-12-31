@@ -1,14 +1,14 @@
--- Teste: os ajustes antes de a primeira marca ligar (sql/095, DEC-285, travas 75, 91 e 92). O teto de 10 avisos de lead
+-- Teste: os ajustes antes de a primeira marca ligar (sql/095, DEC-285, travas 75 e 91). O teto de 10 avisos de lead
 -- por marca e por hora, com o resumo (um por hora, sem perder lead nenhum, com a reserva e a confirmação do grupo); um
 -- aviso por pessoa (o lead leva a vez aberta, e o começo dela não avisa de novo; a vez aberta depois avisa como antes);
--- o "esquecer" limpa a fila do lead; a mesma pessoa em dois contatos da marca (a fila, os 7 dias, a vez aberta, o índice
--- único, sem pegar os casos das clínicas); e o estado da mensagem pedida que saiu da fila. Relógio relativo ao now() da
+-- o "esquecer" limpa a fila do lead; a mesma pessoa em dois contatos da marca (a fila, a vez aberta, o índice
+-- único, sem pegar os casos das clínicas). Relógio relativo ao now() da
 -- transação. Dados inventados.
 BEGIN;
 DO $t$
 DECLARE
   a jsonb; d jsonb; r jsonb; x record; i integer; ids jsonb; v_res bigint; mp bigint; ka bigint; kb bigint; ret bigint; m bigint; p bigint;
-  p2 bigint; p3 bigint; p4 bigint; m2 bigint; m3 bigint; m4 bigint; missao bigint; k bigint;
+  missao bigint; k bigint;
   chave_rx text := encode(sha256(convert_to('chave-inventada-do-rxsync-100', 'UTF8')), 'hex');
   tel1 text := '5511934' || '510' || '001'; tel2 text := '5511934' || '510' || '002'; tel3 text := '5511934' || '510' || '003';
   h1 text := encode(sha256('antes100a'::bytea), 'hex'); h2 text := encode(sha256('antes100b'::bytea), 'hex');
@@ -16,9 +16,6 @@ DECLARE
   h5 text := encode(sha256('antes100e'::bytea), 'hex'); h6 text := encode(sha256('antes100f'::bytea), 'hex');
   agora text := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
   ev jsonb;
-  arq text := E'# Conhecimento da Maria: RXSync\n\n## A marca\n- link oficial: https://rxsync.exemplo.com.br/contratar\n\n'
-    || E'## As respostas\n### Uma pergunta inventada\n- id: R-001\n- resposta: Uma resposta inventada.\n\n'
-    || E'## Os modelos de mensagem\n### aviso-inventado\n- texto: Um aviso inventado para o teste.\n';
 BEGIN
   -- ---------------------------------------------------------------------------------------------------------------
   -- 1. O teto: 12 leads da RXSync e 1 da AVX na mesma hora. 10 da RXSync e o da AVX avisam um por um; os 2 que passaram
@@ -231,53 +228,6 @@ BEGIN
   UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m;
   ASSERT (SELECT count(*) FROM ml.retomadas_a_fazer(5) f WHERE f.retomada_id = ret AND f.acao = 'contato') = 1, 'a vez não saiu com a fila livre';
   UPDATE ml.retomadas SET estado = 'parada', motivo = 'desligada', acabou_em = now() WHERE id = ret;
-  -- A mensagem pedida: o mesmo modelo à mesma pessoa em 7 dias, por outro contato, é repetida; e a fila do outro contato
-  -- segura a pedida.
-  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual; INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas) VALUES ('rxsync', 'abc1100', arq, '{}', 1);
-  UPDATE ml.touch_points SET ligado = true WHERE nome IN ('rxsync.mensagem_pedido', 'rxsync.conhecimento');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em) VALUES (kb, h5, 'entrada', 'texto', 'oi', 'recebida', now() - interval '3 days');
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado, criada_em) VALUES (ka, h5, 'entrada', 'texto', 'oi', 'recebida', now() - interval '3 days');
-  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo, estado, recebida_em, acabou_em) VALUES ('rxsync', ka, 'aviso-inventado', 'enviada', now() - interval '2 days', now() - interval '2 days');
-  r := ml.api_receber_evento(chave_rx, jsonb_build_object('versao', 1, 'evento_id', '5b7e1c2a-9d1f-4c55-8c1e-000000001010', 'tipo', 'mensagem.pedido',
-         'ocorrido_em', agora, 'pessoa', jsonb_build_object('telefone', '5511934' || '510' || '009'), 'dados', jsonb_build_object('modelo', 'aviso-inventado')), 400, h5);
-  PERFORM ml.api_trabalhar_eventos();
-  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '5b7e1c2a-9d1f-4c55-8c1e-000000001010') = 'repetida',
-    'o mesmo modelo à mesma pessoa por outro contato: ' || (SELECT COALESCE(motivo, '(nada)') FROM ml.api_eventos WHERE evento_id = '5b7e1c2a-9d1f-4c55-8c1e-000000001010');
-  -- A que foi descartada não conta: o pedido entra; e espera enquanto o outro contato tem mensagem na fila.
-  UPDATE ml.mensagens_pedidas SET estado = 'descartada', motivo = 'saiu' WHERE contato_id = ka;
-  UPDATE ml.mensagens SET estado = 'na_fila' WHERE id = m;
-  r := ml.api_receber_evento(chave_rx, jsonb_build_object('versao', 1, 'evento_id', '5b7e1c2a-9d1f-4c55-8c1e-000000001011', 'tipo', 'mensagem.pedido',
-         'ocorrido_em', agora, 'pessoa', jsonb_build_object('telefone', '5511934' || '510' || '009'), 'dados', jsonb_build_object('modelo', 'aviso-inventado')), 400, h5);
-  PERFORM ml.api_trabalhar_eventos();
-  ASSERT (SELECT motivo FROM ml.api_eventos WHERE evento_id = '5b7e1c2a-9d1f-4c55-8c1e-000000001011') = 'mensagem_guardada', 'a descartada contou nos 7 dias';
-  ASSERT (SELECT estado FROM ml.mensagens_pedidas WHERE contato_id = kb) = 'esperando', 'a pedida saiu com a pessoa já na fila';
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m;
-  PERFORM ml.mensagens_pedidas_a_enfileirar();
-  ASSERT (SELECT estado = 'na_fila' AND mensagem_id IS NOT NULL FROM ml.mensagens_pedidas WHERE contato_id = kb), 'a pedida não foi à fila com a pessoa livre';
-
-  -- ---------------------------------------------------------------------------------------------------------------
-  -- 5. A mensagem pedida conta o que aconteceu: enviada, descartada com o motivo, retida, apagada.
-  -- ---------------------------------------------------------------------------------------------------------------
-  SELECT id, mensagem_id INTO p, m FROM ml.mensagens_pedidas WHERE contato_id = kb;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado) VALUES (ka, h5, 'saida', 'texto', 'Outra inventada.', 'na_fila') RETURNING id INTO m2;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado) VALUES (ka, h5, 'saida', 'texto', 'Mais uma inventada.', 'na_fila') RETURNING id INTO m3;
-  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, tipo, texto, estado) VALUES (ka, h5, 'saida', 'texto', 'A última inventada.', 'na_fila') RETURNING id INTO m4;
-  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo, estado, mensagem_id) VALUES ('rxsync', ka, 'modelo-b', 'na_fila', m2) RETURNING id INTO p2;
-  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo, estado, mensagem_id) VALUES ('rxsync', ka, 'modelo-c', 'na_fila', m3) RETURNING id INTO p3;
-  INSERT INTO ml.mensagens_pedidas (marca, contato_id, modelo, estado, mensagem_id) VALUES ('rxsync', ka, 'modelo-d', 'na_fila', m4) RETURNING id INTO p4;
-  -- Ainda na fila: nada muda.
-  PERFORM ml.mensagens_pedidas_a_enfileirar();
-  ASSERT (SELECT bool_and(estado = 'na_fila') FROM ml.mensagens_pedidas WHERE id IN (p, p2, p3, p4)), 'mudou o que ainda está na fila';
-  UPDATE ml.mensagens SET estado = 'enviada', enviada_em = now() WHERE id = m OR parte_de = m;
-  UPDATE ml.mensagens SET estado = 'descartada', motivo = 'iniciativa_velha' WHERE id = m2;
-  UPDATE ml.mensagens SET estado = 'retida', motivo = 'saida_retida' WHERE id = m3;
-  DELETE FROM ml.mensagens WHERE id = m4;
-  PERFORM ml.mensagens_pedidas_a_enfileirar();
-  ASSERT (SELECT estado = 'enviada' AND motivo IS NULL FROM ml.mensagens_pedidas WHERE id = p), 'a enviada: ' || (SELECT estado FROM ml.mensagens_pedidas WHERE id = p);
-  ASSERT (SELECT estado = 'descartada' AND motivo = 'iniciativa_velha' FROM ml.mensagens_pedidas WHERE id = p2), 'a descartada';
-  ASSERT (SELECT estado = 'retida' AND motivo = 'saida_retida' FROM ml.mensagens_pedidas WHERE id = p3), 'a retida';
-  ASSERT (SELECT estado = 'descartada' AND motivo = 'apagada' FROM ml.mensagens_pedidas WHERE id = p4), 'a apagada';
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.mensagens_pedidas WHERE estado = 'na_fila'), 'ficou pedido na fila sem mensagem na fila';
 END
 $t$;
 ROLLBACK;

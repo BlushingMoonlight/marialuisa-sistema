@@ -2,8 +2,8 @@
   "descricao": "O catálogo das ordens (DEC-404, DEC-406, DEC-407; travas 115 e 116; docs/fluxo/conversa.md, seção 2.1). Uma linha por ordem possível: o item fixo, o que faz, os jeitos de pedir, o que precisa, o grupo (direto ou pode) e o contrário (o item que desfaz; null quando não se desfaz por esse caminho). O grupo é daqui, nunca da IA. Só muda por PR travado. Publicado no banco no Merge como o manual 'ordens' (ml.ler_manual('ordens')); o banco lê o grupo e o contrário daqui (ml.grupo_da_ordem). Nenhum item desfaz um opt-out (trava 1). Canais: onde o item existe hoje (whatsapp, o 17; projeto, a lista fechada do ADR 0009).",
   "touch_points": {
     "direto_ao_ligar": ["rxsync.lead"],
-    "pode_ao_desligar": ["*.saida", "geral.avisos_de_negocio", "*.aviso_ia"],
-    "nota": "Ligar: direto só os da lista direto_ao_ligar (não mandam mensagem a muita gente); os outros pedem o pode, porque podem mandar mensagem por iniciativa dela a mais de 5 pessoas (rxsync.checkin, rxsync.retencao, rxsync.cobranca, <marca>.mensagem_pedido). Desligar: direto, menos os da lista pode_ao_desligar, que tiram uma proteção. A lista só cresce por PR travado."
+    "pode_ao_desligar": ["*.saida", "geral.avisos_de_negocio"],
+    "nota": "Ligar: direto só os da lista direto_ao_ligar (não mandam mensagem a muita gente); os outros pedem o pode, porque podem mandar mensagem por iniciativa dela a mais de 5 pessoas (rxsync.checkin, rxsync.retencao, rxsync.cobranca). Desligar: direto, menos os da lista pode_ao_desligar, que tiram uma proteção. A lista só cresce por PR travado."
   },
   "itens": [
     { "item": "criar_missao", "o_que_faz": "criar uma missão que já sai com envio (o recado, a retomada, a prospecção, ou sem a aprovação antes) ou ligar a secretária", "jeitos": ["manda pra Fulana dizendo que eu ligo amanhã", "volta a falar com quem não respondeu", "liga a secretária"], "precisa": { "briefing": "objeto", "contatos": "lista", "mensagem": "texto" }, "grupo": "pode", "contrario": null, "canais": ["whatsapp", "projeto"] },

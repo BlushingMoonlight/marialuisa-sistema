@@ -74,7 +74,7 @@ BEGIN
   SELECT * INTO r FROM ml.resposta_oficial_a_abrir();
   ASSERT r.id = a AND r.acao = 'incluir' AND r.repo = 'rxsync-sistema' AND r.texto = 'Sim, a agenda ($& e $+) continua: a mesma.' AND r.maior_r = 0, 'a primeira não veio certa';
   SELECT * INTO r FROM ml.resposta_oficial_a_abrir();
-  ASSERT r.id = b AND r.repo = 'avxautomacao', 'a segunda não é a da AVX: a da RXSync tinha de esperar';
+  ASSERT r.id = b AND r.repo = 'avxautomacao-website', 'a segunda não é a da AVX: a da RXSync tinha de esperar';
   SELECT count(*) INTO n FROM ml.resposta_oficial_a_abrir(); ASSERT n = 0, 'pegou a da mesma marca com uma no meio, ou a mesma antes de 25 minutos';
   ASSERT NOT (ml.resposta_oficial_aberta(a, 'incluir', 12, 'X-1')->>'ok')::boolean, 'aceitou um id fora do R-NNN';
   ASSERT NOT (ml.resposta_oficial_aberta(a, 'incluir', NULL, 'R-042')->>'ok')::boolean, 'aceitou sem o PR';

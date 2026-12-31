@@ -22,14 +22,13 @@ BEGIN
   ASSERT ml.grupo_da_ordem('parar_tudo', '{}') = 'direto', 'parar tudo não é direto';
   ASSERT ml.grupo_da_ordem('desligar_parar_tudo', '{}') = 'pode', 'soltar o parar tudo não pede o pode';
   ASSERT ml.grupo_da_ordem('apagar_tudo', '{}') IS NULL, 'item fora do catálogo ganhou grupo';
-  -- O touch point: ligar o que não manda a muita gente é direto; o resto pede o pode. Desligar é direto, menos a saída,
-  -- os avisos de negócio e o aviso da IA.
+  -- O touch point: ligar o que não manda a muita gente é direto; o resto pede o pode. Desligar é direto, menos a saída
+  -- e os avisos de negócio.
   ASSERT ml.grupo_da_ordem('ligar_touch_point', '{"nome": "rxsync.lead"}') = 'direto', 'ligar rxsync.lead não é direto';
   ASSERT ml.grupo_da_ordem('ligar_touch_point', '{"nome": "rxsync.checkin"}') = 'pode', 'ligar rxsync.checkin não pede o pode';
-  ASSERT ml.grupo_da_ordem('ligar_touch_point', '{"nome": "avx.mensagem_pedido"}') = 'pode', 'ligar a mensagem do pedido não pede o pode';
+  ASSERT ml.grupo_da_ordem('ligar_touch_point', '{"nome": "avx.ficha"}') = 'pode', 'ligar a ficha da AVX não pede o pode';
   ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "rxsync.checkin"}') = 'direto', 'desligar não é direto';
-  ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "avx.saida"}') = 'pode', 'desligar a saída não pede o pode';
-  ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "rxsync.aviso_ia"}') = 'pode', 'desligar o aviso da IA não pede o pode';
+  ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "rxsync.saida"}') = 'pode', 'desligar a saída não pede o pode';
   ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "geral.avisos_de_negocio"}') = 'pode', 'desligar os avisos de negócio não pede o pode';
   ASSERT ml.grupo_da_ordem('desligar_touch_point', '{"nome": "rxsync_saida"}') IS NULL, 'nome inválido ganhou grupo';
 

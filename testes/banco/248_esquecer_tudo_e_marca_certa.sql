@@ -74,20 +74,6 @@ BEGIN
            'email', 'pessoa248@exemplo.com.br')), encode(sha256('outro248'::bytea), 'hex')) = kr, 'na própria marca, junta';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('avx', encode(sha256('outro248'::bytea), 'hex'),
            jsonb_build_object('nome', 'Pessoa Juncao Inventada', 'email', 'pessoa248@exemplo.com.br'))), 'a procura da AVX achou a RXSync';
-  -- A importação dos contatos antigos da AVX com o mesmo e-mail grava um contato novo da AVX, sem tocar no da RXSync.
-  INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo)
-  VALUES ('avx', encode(sha256(convert_to('chave-inventada-da-avx-248', 'UTF8')), 'hex'), '{eventos}', 'avx eventos 248');
-  r := ml.api_receber_evento(encode(sha256(convert_to('chave-inventada-da-avx-248', 'UTF8')), 'hex'),
-         jsonb_build_object('versao', 1, 'evento_id', '7d7e1c2a-9d1f-4c55-8c1e-000000248001', 'tipo', 'contato.importacao',
-           'ocorrido_em', date_trunc('second', now() - interval '3 months'),
-           'pessoa', jsonb_build_object('nome', 'Pessoa Juncao Inventada', 'telefone', '5548934' || '562251', 'email', 'pessoa248@exemplo.com.br'),
-           'origem', jsonb_build_object('canal', 'formulario', 'pagina', '/contato/'),
-           'consentimento', jsonb_build_object('base_legal', 'pedido_do_titular', 'whatsapp', true),
-           'dados', jsonb_build_object('formulario', 'contato')),
-         600, encode(sha256('outro248'::bytea), 'hex'));
-  ASSERT r->'corpo'->>'resultado' = 'gravado', 'a importação juntou com a RXSync: ' || r::text;
-  ASSERT (SELECT numero_hmac = hr AND ref_externa IS NULL AND email = 'pessoa248@exemplo.com.br' FROM ml.contatos WHERE id = kr), 'mexeu no contato da RXSync';
-  ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE marca = 'avx' AND email = 'pessoa248@exemplo.com.br' AND id <> kr), 'o contato novo da AVX';
 END
 $t$;
 ROLLBACK;

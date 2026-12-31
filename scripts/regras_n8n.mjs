@@ -57,7 +57,7 @@ export const CHAVES_DO_GITHUB = 'https://token.actions.githubusercontent.com/.we
 export const RODADAS_DO_34 = 'https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs?branch=main&per_page=100';
 // Os passos de uma rodada que falhou, para saber se foi só a conexão (DEC-556).
 export const PASSOS_DO_34 = '=https://api.github.com/repos/BlushingMoonlight/marialuisa-sistema/actions/runs/{{ $json.id }}/jobs?per_page=50';
-export const REPO_RESPOSTAS = "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao' ? 'avxautomacao-website' : 'rxsync-sistema' }}";
+export const REPO_RESPOSTAS = "=https://api.github.com/repos/BlushingMoonlight/{{ $('Conferir o pedido').first().json.repo === 'avxautomacao-website' ? 'avxautomacao-website' : 'rxsync-sistema' }}";
 const RAMO_99 = "'maria/resposta-oficial-' + $('Conferir o pedido').first().json.id + '-' + $('Conferir o pedido').first().json.acao";
 const ID_99 = "{{ $('Conferir o pedido').first().json.id }}", ARQUIVO_99 = '/contents/maria/conhecimento.md', MONTADO_99 = "$('Montar o arquivo').first().json";
 export const PEDIDOS_99 = [

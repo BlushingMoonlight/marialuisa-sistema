@@ -90,15 +90,11 @@ BEGIN
   -- Quem tem telefone e o mesmo e-mail não junta com quem digitou só o e-mail.
   ASSERT (SELECT count(*) FROM ml.contatos WHERE email = mail) = 2, 'juntou pelo e-mail digitado';
 
-  -- 5b. Quem já era contato só com o e-mail (a ficha, a importação do sql/124, outra conversa que saiu, a ficha do CRM que ficou) e outra
+  -- 5b. Quem já era contato só com o e-mail (a ficha, outra conversa que saiu, a ficha do CRM que ficou) e outra
   -- pessoa digita esse e-mail no chat e depois o próprio telefone: o contato e o CRM ficam com o dono, e só a conversa vai com o telefone.
-  FOREACH v IN ARRAY ARRAY['ficha', 'importado', 'crm', 'ficha_depois'] LOOP
+  FOREACH v IN ARRAY ARRAY['ficha', 'crm', 'ficha_depois'] LOOP
     i := i + 1; mail := v || '.dona@exemplo.com'; tel := '5548934' || '308' || '06' || i; h := encode(sha256(convert_to('end308-' || v, 'UTF8')), 'hex');
     IF v = 'ficha' THEN PERFORM pg_temp.ficha(mail);
-    ELSIF v = 'importado' THEN
-      PERFORM ml.api_receber_evento_da_marca('avx', jsonb_build_object('versao', 1, 'evento_id', gen_random_uuid(), 'tipo', 'contato.importacao', 'ocorrido_em', '2026-10-01T10:00:00Z',
-        'pessoa', jsonb_build_object('nome', 'Vera Inventada', 'email', mail)), 500, NULL);
-      ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE email = mail AND guardar_ate IS NOT NULL), 'não importou';
     ELSIF v = 'crm' THEN
       INSERT INTO ml.pessoas (numero_hmac, nome, tipo, origem, origem_detalhe, base_legal, criada_em) VALUES (ml.marca_do_email(mail), 'Vera Inventada', 'pessoa', 'site', 'teste', 'teste', now() - interval '1 year');
     END IF;

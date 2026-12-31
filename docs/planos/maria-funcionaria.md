@@ -262,7 +262,7 @@ daquela função (trava 87). Os comandos de hoje continuam e passam a aparecer n
 | `jean.tudo` · `rxsync.tudo` · `avx.tudo` | cada papel e empresa | parar ou soltar tudo de um papel ou de uma empresa, sem mexer nos outros | os três construídos e ligados; o `jean.tudo` construído com a DEC-308: desligado, segura tudo o que sai no papel 1, menos a ordem do Jean |
 
 Depois deste plano, o `avx.retomada`, o `avx.prospeccao` e o `avx.saida` saíram (DEC-331, DEC-337): desligados e
-fora do ar, não a construir. O estado de cada touch point fica em [`negocios.md`](../fluxo/negocios.md), seção 1.3.
+fora do ar, não a construir. Com a DEC-637, saíram também o `<marca>.mensagem_pedido`, a consulta `/leads`, a importação da AVX e a chave do conhecimento. O estado de cada touch point fica em [`negocios.md`](../fluxo/negocios.md), seção 1.3.
 
 **Como o mercado faz.** Liberação por interruptor, com um nome estável por função e o caminho de volta simples (Martin
 Fowler, "Feature Toggles"). O supervisor é avisado e pode parar ou voltar atrás sem aprovar cada passo (IDC, "Human on
