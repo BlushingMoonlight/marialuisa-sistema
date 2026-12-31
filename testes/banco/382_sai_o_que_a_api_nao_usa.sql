@@ -1,6 +1,6 @@
 -- Teste do sql/382 e do sql/383 (DEC-637; travas 71, 87, 108 e 174): nada do banco cita o que saiu; os três tipos sem uso voltam 403 para a RXSync e a
 -- AVX, sem gravar nada, e continuam valendo na marca de teste, que é a lista do contrato; o telefone ruim é sempre 400; as chaves dos eventos ficam,
--- as velhas não abrem nada, e a prova do GitHub publica; o contato antigo sem conversa sai na limpeza de sempre. Dados inventados.
+-- e a prova do GitHub publica; o contato antigo sem conversa sai na limpeza de sempre. Dados inventados.
 BEGIN;
 \ir textos_publicados.psql
 DO $t$
@@ -23,10 +23,6 @@ BEGIN
     UNION ALL SELECT 'na lista do Jean: ' || (x->>'nome') FROM jsonb_array_elements(ml.painel_touch_points()->'touch_points') x
       WHERE x->>'nome' ~ 'mensagem_pedido|aviso_ia' OR x->>'nome' IN ('avx.retomada', 'avx.saida')) y;
   ASSERT citam IS NULL, 'ainda no banco: ' || citam;
-  -- As linhas dos seis ficam, e não ligam nem pelo comando.
-  FOREACH v IN ARRAY ARRAY['rxsync.mensagem_pedido', 'avx.mensagem_pedido', 'rxsync.aviso_ia', 'avx.aviso_ia', 'avx.retomada', 'avx.saida'] LOOP
-    ASSERT (SELECT NOT ligado AND NOT construido AND aposentado FROM ml.touch_points WHERE nome = v) AND ml.mudar_touch_point(jsonb_build_object('acao', 'ligar', 'nome', v))->>'motivo' = 'ainda_nao_construido', v || ' ligou';
-  END LOOP;
   -- O nome montado (a marca mais o fim) dá desligado, nunca nulo.
   ASSERT ml.touch_point_ligado('avx' || '.retomada') IS FALSE AND ml.saida_ligada('avx') IS FALSE AND ml.repositorio_da_marca('avx') = 'avxautomacao-website', 'os nomes montados';
 
@@ -52,11 +48,6 @@ BEGIN
   -- 3. As chaves: a dos eventos da RXSync (sql/112) igual; a passagem da prova de cada marca.
   ASSERT (SELECT pode = '{eventos}' AND vale_ate IS NULL FROM ml.marcas_chaves WHERE rotulo = 'rxsync eventos 2026-12'), 'a chave dos eventos mudou';
   ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE 'conhecimento' = ANY (pode)), 'as do conhecimento';
-  -- A linha antiga que ficou não abre a porta dos eventos.
-  INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', repeat('a', 64), '{consulta}', 'velha da consulta'), ('rxsync', repeat('b', 64), '{conhecimento}', 'velha do conhecimento');
-  FOREACH v IN ARRAY ARRAY[repeat('a', 64), repeat('b', 64)] LOOP
-    ASSERT ml.api_receber_evento(v, ev || jsonb_build_object('tipo', 'pessoa.esquecer', 'evento_id', gen_random_uuid()), 300, '')->>'codigo' = '401', 'a chave velha abriu a porta';
-  END LOOP;
   r := ml.api_publicar_conhecimento_github('{"conferida": true, "repository": "BlushingMoonlight/avxautomacao-website", "repository_owner_id": "223376636", "ref": "refs/heads/main", "ref_type": "branch", "event_name": "push",
     "job_workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main", "workflow_ref": "BlushingMoonlight/avxautomacao-website/.github/workflows/maria.yml@refs/heads/main"}',
     (SELECT jsonb_build_object('versao_modelo', 1, 'commit', 'abc3820', 'arquivo', E'# Conhecimento\n\n## As respostas\n### O que é?\n- id: R-001\n- resposta: Uma coisa inventada.\n',

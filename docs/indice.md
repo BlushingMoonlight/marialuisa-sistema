@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (561)
+## Decisões (562)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-639 | As linhas que ficaram sem uso saem do banco | sql/385; trava 71, 87, 174 |
 | DEC-638 | A saída que esperou o código da RXSync leva a hora em que a pessoa pediu | sql/384; trava 93, 171 |
 | DEC-637 | Sai o que a API tinha e ninguém usava | sql/382; sql/383; trava 71, 95, 108, 116, 135, 154, 174; workflow 91, 92, 93, 99 |
 | DEC-636 | O roteiro da RXSync diz o que ela publicou | sql/380; trava 143 |

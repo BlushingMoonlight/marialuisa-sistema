@@ -37,9 +37,7 @@
     {"nome": "rxsync.estado", "empresa": "RXSync", "o_que": "perguntar à RXSync o estado da clínica antes de toda iniciativa (seções 3.22 e 3.31)", "ligado": true, "desde": "16/12/2026", "nota": "DEC-439, DEC-530"},
     {"nome": "rxsync.como_chegou", "empresa": "RXSync", "o_que": "perguntar como a pessoa chegou e gravar só a chave (seção 3.23)", "ligado": true, "desde": "18/12/2026", "nota": "DEC-453, DEC-475"},
     {"nome": "rxsync.conhecimento", "empresa": "RXSync", "o_que": "usar o arquivo oficial publicado", "ligado": true, "desde": "13/12/2026", "nota": "DEC-258"},
-    {"nome": "rxsync.mensagem_pedido", "empresa": "RXSync", "o_que": "a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15)", "ligado": false, "tipo": "saiu", "nota": "DEC-637"},
     {"nome": "rxsync.saida", "empresa": "RXSync", "o_que": "avisar a RXSync de que a pessoa saiu, no \"pare\" e no \"esquecer\" (seção 3.16)", "ligado": true, "desde": "06/12/2026", "nota": "DEC-279, DEC-298"},
-    {"nome": "rxsync.aviso_ia", "empresa": "RXSync", "o_que": "o aviso de IA na primeira mensagem de prospecção", "ligado": false, "tipo": "saiu", "nota": "DEC-347"},
     {"nome": "avx.tudo", "empresa": "AVX", "o_que": "parar ou soltar tudo da AVX, sem mexer no resto", "ligado": true, "desde": "04/12/2026", "nota": "DEC-256"},
     {"nome": "avx.site", "empresa": "AVX", "o_que": "a porta de toda entrada do site direto à Maria (o workflow 95, seção 3.8)", "ligado": true, "desde": "09/12/2026", "nota": "DEC-331"},
     {"nome": "avx.ficha", "empresa": "AVX", "o_que": "a resposta à ficha do site, no tom de concierge, uma vez, com os dois horários de reunião", "ligado": true, "desde": "06/12/2026", "nota": "DEC-267, DEC-331"},
@@ -47,10 +45,6 @@
     {"nome": "avx.mordomo_demo", "empresa": "AVX", "o_que": "o mordomo da demonstração do app no site ([`chat-site-avx.md`](chat-site-avx.md))", "ligado": true, "desde": "23/12/2026", "nota": "precisa também do `avx.conhecimento` (DEC-541)"},
     {"nome": "avx.conhecimento", "empresa": "AVX", "o_que": "usar o arquivo oficial publicado", "ligado": true, "desde": "23/12/2026", "nota": "DEC-258"},
     {"nome": "avx.como_chegou", "empresa": "AVX", "o_que": "perguntar como a pessoa chegou e gravar só a chave (seção 3.23)", "ligado": true, "desde": "18/12/2026", "nota": "DEC-453, DEC-475"},
-    {"nome": "avx.prospeccao", "empresa": "AVX", "o_que": "a prospecção da AVX que o Jean manda: só empresas, nos nichos dela ([`prospeccao-avx.md`](prospeccao-avx.md))", "ligado": true, "desde": "17/12/2026", "nota": "sem ele, o \"criar missão\" recusa a AVX (DEC-462, trava 140)"},
-    {"nome": "avx.mensagem_pedido", "empresa": "AVX", "o_que": "a mensagem que o negócio pede, só com o texto de um modelo do arquivo oficial (seção 3.15)", "ligado": false, "tipo": "saiu", "nota": "DEC-637"},
-    {"nome": "avx.retomada", "empresa": "AVX", "o_que": "a 2ª e a 3ª vez da ficha", "ligado": false, "tipo": "saiu", "nota": "DEC-331"},
-    {"nome": "avx.saida", "empresa": "AVX", "o_que": "avisar a AVX de que a pessoa saiu", "ligado": false, "tipo": "saiu", "nota": "DEC-331, DEC-337"},
-    {"nome": "avx.aviso_ia", "empresa": "AVX", "o_que": "o aviso de IA na primeira mensagem de prospecção", "ligado": false, "tipo": "saiu", "nota": "DEC-347"}
+    {"nome": "avx.prospeccao", "empresa": "AVX", "o_que": "a prospecção da AVX que o Jean manda: só empresas, nos nichos dela ([`prospeccao-avx.md`](prospeccao-avx.md))", "ligado": true, "desde": "17/12/2026", "nota": "sem ele, o \"criar missão\" recusa a AVX (DEC-462, trava 140)"}
   ]
 }
