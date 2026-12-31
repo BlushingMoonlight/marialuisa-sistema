@@ -1,11 +1,15 @@
 -- 384_a_hora_do_pedido_de_saida.sql — O pessoa.saiu que esperou o código da RXSync leva a hora em que a pessoa pediu (DEC-638; travas 93 e 171).
--- Quem usa: o 63, na resposta da RXSync ao registro de quem já tinha pedido para sair (o estado a_sair).
+-- Quem usa: o 63, na resposta da RXSync ao registro de quem já tinha pedido para sair (o estado a_sair), e o 94, que manda a saída.
 -- Pode rodar de novo: sim. Apaga dado: não. Muda dado: não. Nada sai a contato e nada liga.
 -- O que é: a ml.crm_resultado punha a saída na fila sem o ocorrido_em, e valia a hora da resposta. O p.mudou_em é a hora em que a ml.crm_apagar
---   guardou o pedido, e nada o muda enquanto a linha espera.
--- Função recriada a partir da última versão: crm_resultado (342).
+--   guardou o pedido, e nada o muda enquanto a linha espera. Os 7 dias de tentativa contam da entrada na fila (a coluna nova na_fila_em), para quem
+--   esperou o código não ficar com menos tempo de entrega; a saída de sempre não a usa, porque entra na fila na hora do pedido.
+-- Função recriada a partir da última versão: crm_resultado (342), saidas_a_enviar (090), saida_resultado (362).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
+
+ALTER TABLE ml.saidas_negocio ADD COLUMN IF NOT EXISTS na_fila_em timestamptz;
+COMMENT ON COLUMN ml.saidas_negocio.na_fila_em IS 'Quando entrou na fila, se foi depois do pedido (esperou o código da RXSync); os 7 dias de tentativa contam daqui. Vazia: contam do ocorrido_em (DEC-638).';
 
 CREATE OR REPLACE FUNCTION ml.crm_resultado(p_id text, p_codigo integer, p_corpo jsonb)
 RETURNS text
@@ -26,7 +30,7 @@ BEGIN
     IF p.estado = 'a_sair' THEN
       IF v_lead IS NOT NULL THEN
         -- A hora é a do pedido da pessoa, e não a da resposta da RXSync, que pode vir dias depois (DEC-638).
-        INSERT INTO ml.saidas_negocio (marca, motivo, ref_externa, telefone_hmac, ocorrido_em) VALUES ('rxsync', p.motivo_saida, v_lead, p.numero_hmac, p.mudou_em) ON CONFLICT (marca, ref_externa, motivo) DO NOTHING;
+        INSERT INTO ml.saidas_negocio (marca, motivo, ref_externa, telefone_hmac, ocorrido_em, na_fila_em) VALUES ('rxsync', p.motivo_saida, v_lead, p.numero_hmac, p.mudou_em, now()) ON CONFLICT (marca, ref_externa, motivo) DO NOTHING;
       END IF;
       DELETE FROM ml.crm_pessoas WHERE id = p.id;
       RETURN 'saiu';
@@ -89,5 +93,55 @@ BEGIN
   END IF;
   UPDATE ml.crm_fila SET estado = 'erro', corpo = NULL, ultimo_codigo = v_cod, terminada_em = now() WHERE id = f.id;
   RETURN 'erro';
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION ml.saidas_a_enviar(p_marca text, p_limite integer)
+RETURNS jsonb
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE v jsonb; v_desistiu integer;
+BEGIN
+  DELETE FROM ml.saidas_negocio WHERE marca = p_marca AND estado <> 'pendente' AND terminada_em < now() - interval '30 days';
+  UPDATE ml.saidas_negocio SET estado = 'desistiu', ref_externa = NULL, telefone_hmac = NULL, terminada_em = now()
+  WHERE marca = p_marca AND estado = 'pendente' AND COALESCE(na_fila_em, ocorrido_em) < now() - interval '7 days';
+  GET DIAGNOSTICS v_desistiu = ROW_COUNT;
+  IF NOT ml.saida_ligada(p_marca) THEN RETURN jsonb_build_object('avisos', '[]'::jsonb, 'desistiu', v_desistiu); END IF;
+  WITH vez AS (
+    SELECT s.id FROM ml.saidas_negocio s
+    WHERE s.marca = p_marca AND s.estado = 'pendente' AND s.proxima_em <= now()
+    ORDER BY s.id LIMIT GREATEST(1, LEAST(COALESCE(p_limite, 20), 50)) FOR UPDATE SKIP LOCKED
+  ), marcadas AS (
+    UPDATE ml.saidas_negocio s SET tentativas = s.tentativas + 1,
+      proxima_em = now() + LEAST(interval '1 minute' * power(2, LEAST(s.tentativas, 11)), interval '24 hours')
+    FROM vez WHERE s.id = vez.id
+    RETURNING s.id
+  )
+  -- O envelope não usa as colunas que a marcação mudou: a linha de antes serve.
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', x.id, 'corpo', ml.envelope_da_saida(x)) ORDER BY x.id), '[]') INTO v
+  FROM ml.saidas_negocio x JOIN marcadas m ON m.id = x.id;
+  RETURN jsonb_build_object('avisos', v, 'desistiu', v_desistiu);
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION ml.saida_resultado(p_id bigint, p_codigo integer, p_corpo jsonb)
+RETURNS text
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE s ml.saidas_negocio; v_cod integer := CASE WHEN p_codigo BETWEEN 100 AND 999 THEN p_codigo ELSE 0 END; v_estado text;
+BEGIN
+  SELECT * INTO s FROM ml.saidas_negocio WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND OR s.estado <> 'pendente' THEN RETURN 'nada'; END IF;
+  v_estado := ml.resposta_do_negocio(v_cod, p_corpo);
+  IF v_estado = 'reenvia' AND COALESCE(s.na_fila_em, s.ocorrido_em) < now() - interval '7 days' THEN v_estado := 'desistiu'; END IF;
+  IF v_estado = 'reenvia' THEN
+    UPDATE ml.saidas_negocio SET ultimo_codigo = v_cod WHERE id = p_id;
+    RETURN CASE WHEN ml.avisa_o_reenvio(v_cod, s.ultimo_codigo, s.tentativas) THEN 'avisa' ELSE 'reenvia' END;
+  END IF;
+  UPDATE ml.saidas_negocio SET estado = v_estado, ultimo_codigo = v_cod, ref_externa = NULL, telefone_hmac = NULL,
+    terminada_em = now() WHERE id = p_id;
+  RETURN v_estado;
 END
 $fn$;
