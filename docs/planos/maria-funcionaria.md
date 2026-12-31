@@ -834,8 +834,9 @@ para o "desfaz".
 | Limite | 429 | `{"erro":"limite","tente_depois_min":1}` |
 
 Com o touch point desligado, o evento é recebido (202) e guardado só o id: nada sai, e ligar depois não age sobre o que
-já passou. O trabalho (aviso, mensagem) roda depois, em outro workflow. O negócio trata 2xx como entregue; 409, 401, 403
-e 400 como erro definitivo (para e vai ao aviso de falha do negócio, seção 8.6); 429 e falta de rede como reenvio.
+já passou. O trabalho (aviso, mensagem) roda depois, em outro workflow. O negócio trata como entregue
+o 2xx com `recebido: true`; como definitivo, só o erro do contrato no corpo (seção 8.6); o resto, 401 inclusive, como reenvio
+(a regra inteira: [`../api/LEIA-ME.md`](../api/LEIA-ME.md), DEC-629).
 
 ### 8.6 O reenvio, do lado do negócio
 

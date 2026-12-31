@@ -40,6 +40,14 @@ guardados.
 
 O 93 é por dentro (trabalha a fila dos eventos).
 
+**O que quem envia um fato faz com a resposta** (DEC-629; ela no 94 e no 96, e o negócio na porta dos eventos):
+
+- **entregue:** só o 2xx com `recebido: true`;
+- **definitivo:** só o 400, 403, 404, 409, 410 ou 422 com o `erro` do contrato no corpo, salvo o que o contrato trata à parte (o CRM, no 63);
+- **todo o resto repete:** sem resposta, 401, 408, 429, 5xx ou sem o corpo do contrato, com o mesmo `evento_id` e espera dobrada, por até 7 dias.
+  O 401 e o 403 avisam na primeira vez; o resto, na 5ª;
+- o código da pessoa sai da fila só na entrega, no erro definitivo ou na desistência.
+
 ## Como mudar
 
 1. **Acrescentar** (campo opcional, tipo, porta): o contrato e o código no mesmo PR, e `info.version` sobe o número do meio (1.1.0). O PR

@@ -179,7 +179,7 @@ export function servicosFalsos(opcoes = {}) {
       // A prova do dia (DEC-562): a RXSync não conhece esse código, e é isso que prova o caminho.
       if ((p.corpo || {}).ref === 'prova-do-caminho') return { status: 404, body: { erro: 'desconhecido' } };
       return o.estado ? o.estado(p.corpo) : { status: 503, body: { erro: 'desligado' } }; }
-    if (/n8n/.test(h) && /maria\/saida/.test(url.pathname)) { enviados.negocios.push({ host: h, corpo: p.corpo }); return { status: 202, body: { ok: true } }; }
+    if (/n8n/.test(h) && /maria\/saida/.test(url.pathname)) { enviados.negocios.push({ host: h, corpo: p.corpo }); return { status: 202, body: { recebido: true, evento_id: (p.corpo || {}).evento_id, duplicado: false } }; }
     enviados.outros.push(p);
     if (o.outro) { const r = o.outro(p); if (r) return r; }
     return { status: 200, body: {} };

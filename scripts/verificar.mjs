@@ -122,9 +122,7 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // 27/12/2026: a DEC-609 e a 610 são de dois PRs abertos (o #432 e o #434).
     609, 610,
     // 29/12/2026: a DEC-619 está reservada a outro PR.
-    619,
-    // 31/12/2026: a DEC-629 está reservada a outro PR (o sql/362 e o 363).
-    629]);
+    619]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);

@@ -1,6 +1,6 @@
 // O workflow 96 ("API - Contar o lead"), gerado da lista scripts/saida_destinos.json (DEC-396, trava 113). Ele leva o
 // lead.atualizado da fila do banco (ml.leads_a_enviar) ao webhook /webhook/maria/lead da RXSync (o workflow 48 de lá,
-// rxsync-sistema#447) e grava o código HTTP de volta (ml.lead_resultado). Só a RXSync recebe o lead.atualizado: o
+// rxsync-sistema#447) e grava o código HTTP e o que o contrato usa do corpo (ml.lead_resultado, DEC-629). Só a RXSync recebe o lead.atualizado: o
 // destino é a linha "rxsync" da mesma lista do 94, com o mesmo host e a mesma chave da Maria (a credencial "Header
 // Auth" do cabeçalho x-ml-chave, pelo nome e pelo id de scripts/credenciais.json). Sem a linha "rxsync", o 96 não existe.
 // O 96 espera a resposta até 30 segundos; sem resposta, reenvia. A conferência compara o conteúdo, não o texto (como o
@@ -51,8 +51,8 @@ export function montar(d) {
       '',
       '- a fila é do banco: a `ml.leads_a_enviar` devolve o envelope pronto (o código do lead e o estado, nunca a conversa) e já marca a próxima tentativa;',
       '- a chave da Maria vai no cabeçalho `x-ml-chave`, pela credencial (a mesma do 94);',
-      '- a `ml.lead_resultado` decide pelo código: 2xx entregue; 429, 503 e sem resposta reenviam, até 7 dias; o resto é erro e não repete;',
-      '- o erro e a desistência param este workflow com erro, sem dado da pessoa, e o 01 avisa.',
+      '- a `ml.lead_resultado` decide pela resposta (DEC-629): 2xx com `recebido: true` entregue; 400, 403, 404, 409, 410 e 422 com o `erro` do contrato, erro; todo o resto, 401 inclusive, reenvia, com espera dobrada, até 7 dias;',
+      '- o erro, a desistência e o reenvio que pede atenção (401 e 403 na primeira vez, o resto na 5ª) param este workflow com erro, sem dado da pessoa, e o 01 avisa; a rodada que ainda espera não conta como sucesso.',
       '',
       'Desligado pelo touch point `rxsync.lead`: nada entra na fila e nada sai.',
       '',
@@ -91,20 +91,22 @@ export function montar(d) {
   }, {
     id: idDe('Gravar o resultado'), name: 'Gravar o resultado', type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, 200], executeOnce: true,
     parameters: { operation: 'executeQuery',
-      query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-396).\nSELECT ml.lead_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements(NULLIF($1::text, \'\')::jsonb) x;',
-      options: { queryReplacement: `={{ [ JSON.stringify($('Separar os leads').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
+      query: '-- O código HTTP e o que o contrato usa do corpo de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-629).\nSELECT ml.lead_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer, x->\'corpo\') AS estado FROM jsonb_array_elements(NULLIF($1::text, \'\')::jsonb) x;',
+      options: { queryReplacement: `={{ [ JSON.stringify($('Separar os leads').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' ? r.body : {}; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: { recebido: b.recebido === true, erro: typeof b.erro === 'string' ? b.erro.slice(0, 60) : null } }; })) ] }}` } },
     credentials: BANCO,
   }, {
     id: idDe('Conferir o resultado'), name: 'Conferir o resultado', type: 'n8n-nodes-base.code', typeVersion: 2, position: [1720, 200],
-    // Sem erro, segue com um item vazio até o sinal (DEC-405).
-    alwaysOutputData: true,
     parameters: { jsCode: [
-      `// O erro e a desistência param com erro, e o 01 avisa (DEC-396): sem o código do lead.`,
-      `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
+      `// O erro, a desistência e o reenvio que pede atenção param com erro, e o 01 avisa (DEC-396, DEC-629): sem o código do lead. A rodada`,
+      `// que ainda espera uma resposta termina aqui, sem contar como sucesso.`,
+      `const estados = $input.all().map(i => i.json.estado);`,
+      `const ruins = estados.filter(e => e === 'erro' || e === 'desistiu');`,
       `const antes = Number(($('Separar os leads').first() || { json: {} }).json.desistiu) || 0;`,
       `for (let k = 0; k < antes; k++) ruins.push('desistiu');`,
       `if (ruins.length) throw new Error('O lead.atualizado para a RXSync não entregou ' + ruins.length + ' evento(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-396).');`,
-      `return [];`,
+      `const espera = estados.filter(e => e === 'avisa').length;`,
+      `if (espera) throw new Error('O lead.atualizado para a RXSync ainda não entrou: ' + espera + ' evento(s) na fila, que tentam sozinhos por até 7 dias; confira o endereço e a chave (DEC-629).');`,
+      `return estados.includes('reenvia') ? [] : [{ json: {} }];`,
     ].join('\n') },
   }, noSinal(96, idDe(SINAL), [1940, 200])];
   const conexoes = {

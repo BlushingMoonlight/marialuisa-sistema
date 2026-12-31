@@ -1338,8 +1338,9 @@ do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o a
 | --- | --- | --- |
 | O "pare" ou o "esquecer" | com o `<marca>.saida` ligado, um aviso por marca de origem entra na fila; desligado, nada entra | lê `ml.contatos` (a marca e o código); grava `ml.saidas_negocio` (o código e o HMAC do telefone) |
 | A vez | o 94, a cada minuto, por negócio, manda o aviso ao webhook do negócio, com a chave da Maria para ele | `ml.saidas_negocio` (a próxima tentativa já marcada) |
-| A resposta | 2xx entregue; 400, 401, 403 e 409 erro definitivo; o resto (sem rede, 404, 429, 5xx) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias | `ml.saidas_negocio` |
-| O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora; fica só o id, 30 dias; o erro e a desistência (a leitura do 94 conta as de 7 dias) avisam pelo 01, sem dado da pessoa | `ml.saidas_negocio` |
+| A resposta (DEC-629) | entregue só com 2xx e `recebido: true`; erro definitivo só com 400, 403, 404, 409, 410 ou 422 e o `erro` do contrato no corpo; todo o resto (sem rede, 401, 429, 5xx, a resposta sem o corpo do contrato) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias | `ml.saidas_negocio` |
+| O aviso | o erro, a desistência (a leitura do 94 conta as de 7 dias) e a espera que pede atenção (o 401 e o 403 na primeira vez, o resto na 5ª tentativa) param o 94 com erro, e o 01 anota no registro técnico, sem dado da pessoa; a rodada que ainda espera não conta como "voltou a funcionar" | `ml.falhas` |
+| O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora, e nunca antes; fica só o id, 30 dias | `ml.saidas_negocio` |
 
 ```mermaid
 flowchart TD
@@ -1350,8 +1351,8 @@ flowchart TD
   C -- sim --> D[(um aviso na fila, por marca)]
   D --> E[o 94 manda ao webhook do negócio]
   E --> F{a resposta}
-  F -- 2xx --> G[entregue: o código e o HMAC saem]
-  F -- 400, 401, 403, 409 --> H[erro: sai e o 01 avisa]
+  F -- 2xx com o recebido --> G[entregue: o código e o HMAC saem]
+  F -- 400, 403, 404, 409, 410 ou 422, com o erro do contrato --> H[erro: sai e o 01 avisa]
   F -- outra, até 7 dias --> E
   F -- outra, depois de 7 dias --> H
 ```
@@ -1407,12 +1408,13 @@ detalhe; a lista é a "Lista de tarefas"):
 
 1. **"liga rxsync.saida"** e o "pode". *Confere:* no "Ler estado", o `rxsync.saida` ligado. Nada aparece na hora: o
    aviso só sai quando alguém do RXSync diz "pare" ou o Jean manda esquecer alguém do RXSync; aí o RXSync deixa de
-   mandar eventos daquela pessoa. (A saída da AVX saiu do 94, DEC-337.) *Se não der certo:* com "erro" (o
-   401), a chave não confere; com "desistiu" (a Maria tentou por 7 dias), a chave não está configurada no RXSync (o
-   503), o workflow de lá não está publicado (o 404) ou o n8n de lá ficou fora do ar. Para a chave, rode de novo `SELECT
+   mandar eventos daquela pessoa. (A saída da AVX saiu do 94, DEC-337.) *Se não der certo:* com "ainda não
+   entrou" logo no primeiro aviso (o 401), a chave não confere, e nada se perde: corrigida, o aviso entra sozinho; na 5ª
+   tentativa, a chave não está configurada no RXSync (o 503), o workflow de lá não está publicado (o 404) ou o n8n de lá
+   está fora do ar. Para a chave, rode de novo `SELECT
    rx_maria_saida_chave_nova();` no Postgres do RXSync e cole a chave nova na credencial "Saída para o RXSync
-   (x-ml-chave)"; para o resto, avise o orquestrador. O "desistiu" só aparece 7 dias depois do primeiro aviso: o
-   "Confere" logo depois de ligar não pega a chave que falta, então confira a chave no RXSync antes do "liga".
+   (x-ml-chave)"; para o resto, avise o orquestrador. O "desistiu" só aparece 7 dias depois do primeiro aviso, e
+   sem ninguém pedir para sair nada é testado: confira a chave no RXSync antes do "liga".
 
 Mensagens do Jean: 2 (o "liga" e o "pode"), pelo WhatsApp.
 
@@ -1735,9 +1737,9 @@ flowchart TD
   L -- sim --> F[a fila: o código do lead e o estado, nunca a conversa]
   F --> W[o 96, de minuto em minuto: POST /webhook/maria/lead com a chave do 94]
   W --> R{a resposta}
-  R -- 202 ou 200 --> OK[entregue: o código sai, fica só o estado por 90 dias]
-  R -- 429, 503 ou sem resposta --> T[tenta de novo, com espera dobrada, até 7 dias]
-  R -- 400, 401, 403, 404, 409 ou outro --> X[erro: não repete; o 01 avisa, sem o código]
+  R -- 202 ou 200 com o recebido --> OK[entregue: o código sai, fica só o estado por 90 dias]
+  R -- 401, 429, 5xx, sem resposta ou sem o corpo do contrato --> T[tenta de novo, com espera dobrada, até 7 dias]
+  R -- 400, 403, 404, 409, 410 ou 422, com o erro do contrato --> X[erro: não repete; o 01 avisa, sem o código]
   T -- 7 dias --> X
 ```
 
@@ -1753,8 +1755,9 @@ flowchart TD
   desligado (feito); (2) este lado entra desligado; (3) um SQL num PR da RXSync põe `SIM` na `maria_lead_atualizado`;
   (4) o Jean manda **"liga rxsync.lead"** e o "pode". *Confere:* no "Ler estado", o `rxsync.lead` ligado; na Central,
   o próximo lead que a Maria atender mostra o que ela fez. *Se não der certo:* o 96 para com erro (o 01 avisa): com
-  "erro", a chave ou o lead não conferem (401 ou 404); com "desistiu", o lado da RXSync está desligado (o 503) por 7
-  dias. Para desligar: **"desliga rxsync.lead"** e o "pode".
+  "erro", a RXSync não conhece o lead (404); com "ainda não entrou", a chave não confere (401, na primeira vez) ou o lado
+  da RXSync está desligado ou fora do ar (na 5ª tentativa); com "desistiu", isso durou 7 dias. A regra é a da seção 3.16
+  (DEC-629). Para desligar: **"desliga rxsync.lead"** e o "pode".
 - **Mensagens do Jean:** 2 para ligar ("liga rxsync.lead" e o "pode"); nenhuma depois.
 
 ### 3.22 O estado da clínica, perguntado à RXSync antes de agir (DEC-439 a DEC-441)
