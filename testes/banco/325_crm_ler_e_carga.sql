@@ -54,13 +54,13 @@ BEGIN
   ASSERT (ml.crm_carga_comecar('veio')->>'fatos')::int = 0, 'repetiu os fatos';
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT (c->'dados'->>'carga')::boolean AND left(c->>'ocorrido_em', 10) = to_char((now() - interval '20 days') AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'o registro da carga: ' || c::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000325', 'novo', true, 'retrato', pg_temp.retrato('LEAD-000325', 1, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'lead', 'LEAD-000325', 'novo', true, 'retrato', pg_temp.retrato('LEAD-000325', 1, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
   ASSERT NOT ml.crm_segura(k), 'a ação que nasceu com a carga segurou a conversa';
   FOR n IN 1..3 LOOP
     r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
     ASSERT (c->'dados'->>'carga')::boolean AND c->'dados'->>'o_que' = (ARRAY['respondeu', 'escreveu', 'respondeu'])[n] AND c::text !~ 'segredo', 'o fato ' || n || ': ' || c::text;
     ASSERT (c->'dados' ? 'proxima') = (n = 3), 'a próxima ação só no último';
-    PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato('LEAD-000325', 1 + n, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
+    PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato('LEAD-000325', 1 + n, '{"dono": "jean", "acao_id": 3, "acao": "outra", "acao_em": "2026-12-23"}')));
   END LOOP;
   ASSERT c->'dados'->'proxima'->>'em' >= to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'a ação nasceu vencida';
 
@@ -104,7 +104,7 @@ BEGIN
   -- O registro repetido traz o retrato de agora, também o "Eu cuido" que se perdeu no caminho.
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->>'tipo' = 'crm.contato', 'não registrou de novo: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('lead', 'LEAD-000326', 'novo', false, 'retrato', pg_temp.retrato('LEAD-000326', 4, '{"dono": "jean", "acao_id": 91, "acao": "outra"}')));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'lead', 'LEAD-000326', 'novo', false, 'retrato', pg_temp.retrato('LEAD-000326', 4, '{"dono": "jean", "acao_id": 91, "acao": "outra"}')));
   ASSERT (SELECT estado = 'registrada' AND versao = 4 AND diferente_desde IS NULL AND acao_id = 91 FROM ml.crm_pessoas) AND ml.crm_segura(k), 'o retrato de agora não entrou';
   UPDATE ml.crm_pessoas SET diferente_desde = now() - interval '1 day', mudou_em = now() - interval '2 days';
   ASSERT ml.crm_alerta() ~ 'versão diferente', 'não avisou no dia seguinte';

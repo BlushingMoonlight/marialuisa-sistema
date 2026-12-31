@@ -25,7 +25,7 @@ BEGIN
     n := n + 1;
     ASSERT e::text !~ 'segredo', 'o texto da conversa saiu';
     l := 'LEAD-' || lpad(CASE left(e->>'id', 1) WHEN 'p' THEN substr(e->>'id', 2) ELSE (SELECT pessoa_id::text FROM ml.crm_fila WHERE id = substr(e->>'id', 2)::bigint) END, 9, '0');
-    PERFORM ml.crm_resultado(e->>'id', p_codigo, CASE WHEN p_codigo = 403 THEN '{"erro": "procurados_desligado"}'::jsonb WHEN p_codigo <> 202 THEN '{"erro": "desligado"}' ELSE jsonb_build_object('lead', l, 'novo', true, 'retrato', jsonb_build_object('lead', l, 'versao',
+    PERFORM ml.crm_resultado(e->>'id', p_codigo, CASE WHEN p_codigo = 403 THEN '{"erro": "procurados_desligado"}'::jsonb WHEN p_codigo <> 202 THEN '{"erro": "desligado"}' ELSE jsonb_build_object('recebido', true, 'lead', l, 'novo', true, 'retrato', jsonb_build_object('lead', l, 'versao',
       1 + COALESCE((SELECT versao FROM ml.crm_pessoas WHERE lead = l), 0), 'relacao', 'lead', 'etapa_codigo', 'conversa', 'motivo_codigo', NULL, 'temperatura', 'morno', 'dono', 'maria',
       'acao_id', NULL, 'acao', NULL, 'acao_em', NULL, 'teste_fim', NULL, 'preco_combinado', NULL, 'cliente_id', NULL)) END);
   END LOOP;

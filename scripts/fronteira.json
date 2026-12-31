@@ -1,10 +1,11 @@
 {
-  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026, DEC-572). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. exige_prova: o SQL novo que mexe numa lista dessas tem de entrar na prova. regras: o que é dos negócios e não mora aqui. permitidas: o que a regra acharia e está certo, com o motivo.",
+  "_leia": "O que o scripts/fronteira.mjs confere aqui (ADR 0026, DEC-572). contratos: as APIs de que este repositório é dono. provas: a lista do código igual à do contrato. exige_prova: o SQL novo que mexe numa lista dessas tem de entrar na prova. regras: o que é dos negócios e não mora aqui, com as classes que cada uma cobre (as seis são obrigatórias). usa: as portas da RXSync que ela chama, com a prova, quem lê a resposta e as listas que cabem no contrato de lá (DEC-640). permitidas: o que a regra acharia e está certo, com o motivo e, se for provisória, o prazo (ate).",
   "contratos": ["docs/api/maria.v1.json"],
   "escopos": {
     "sql": { "tipo": "sql", "caminhos": ["sql/"] },
     "n8n": { "tipo": "n8n", "caminhos": ["n8n/"] },
-    "manuais": { "tipo": "texto", "caminhos": ["manuais/"], "extensoes": [".md"], "menos": ["manuais/projeto"] }
+    "manuais": { "tipo": "texto", "caminhos": ["manuais/"], "extensoes": [".md"], "menos": ["manuais/projeto"] },
+    "scripts": { "tipo": "texto", "caminhos": ["scripts/"], "extensoes": [".mjs", ".js", ".json", ".sh"], "menos": ["scripts/fronteira", "scripts/testar_banco.sh"] }
   },
   "provas": [
     { "nome": "os campos do evento", "igual_a": "docs/api/maria.v1.json#/components/schemas/Evento/properties",
@@ -24,6 +25,8 @@
       "onde": [{ "funcao": "ml.fatos_obrigatorios", "lista": "'rxsync' THEN ARRAY\\[([^\\]]*)\\]" }] },
     { "nome": "os fatos que a AVX publica", "igual_a": "docs/api/maria.v1.json#/components/schemas/Conhecimento/properties/fatos/x-fatos/avx",
       "onde": [{ "funcao": "ml.fatos_obrigatorios", "lista": "'avx' THEN ARRAY\\[([^\\]]*)\\]" }] },
+    { "nome": "o fato opcional da AVX", "igual_a": "docs/api/maria.v1.json#/components/schemas/Conhecimento/properties/fatos/x-fatos-opcionais/avx",
+      "onde": [{ "funcao": "ml.chat_site_ligado", "procura": "ml\\.fato_publicado\\('avx', '(\\w+)'\\)" }] },
     { "nome": "os textos que a RXSync publica", "igual_a": "docs/api/maria.v1.json#/components/schemas/Conhecimento/properties/textos/x-momentos/rxsync",
       "onde": [{ "funcao": "ml.momentos_da_marca", "lista": "'rxsync' THEN ARRAY\\[([^\\]]*)\\]" }] },
     { "nome": "os textos que a AVX publica", "igual_a": "docs/api/maria.v1.json#/components/schemas/Conhecimento/properties/textos/x-momentos/avx",
@@ -37,23 +40,59 @@
     { "prova": "os tipos de evento", "procura": "\\b(?:insert\\s+into|update|merge\\s+into)\\s+(?:only\\s+)?ml\\.marcas\\b[^;]*\\btipos\\b",
       "porque": "este SQL mexe nos tipos de evento da ml.marcas: ponha o arquivo na prova \"os tipos de evento\" (scripts/fronteira.json) e o tipo no contrato." }
   ],
+  "usa": [
+    { "projeto": "BlushingMoonlight/rxsync-sistema", "contrato": "docs/api/rxsync-maria.v1.json", "enderecos": "rxsync-n8nwithpostgres|/webhook/maria/", "portas": [
+      { "porta": "POST /webhook/maria/saida", "prova": "x-ml-chave", "quem_envia": [{ "arquivo": "n8n/94 - API - Avisar a saída.json", "no": "Avisar a RXSync" }], "monta": { "cabe_em": "/components/schemas/PessoaSaiu", "onde": [{ "funcao": "ml.envelope_da_saida" }] },
+        "resposta": { "entregue": [{ "funcao": "ml.resposta_do_negocio" }], "definitivos": { "funcao": "ml.resposta_do_negocio", "lista": "p_codigo IN \\(([\\d, ]*)\\)" } },
+        "listas": [{ "nome": "por que a pessoa saiu", "cabe_em": "/components/schemas/PessoaSaiu/properties/dados/properties/motivo/enum",
+          "onde": [{ "arquivo": "sql/090_saida_ao_negocio.sql", "lista": "CHECK \\(motivo IN \\(([^)]*)\\)" }] }] },
+      { "porta": "POST /webhook/maria/lead", "prova": "x-ml-chave", "quem_envia": [{ "arquivo": "n8n/96 - API - Contar o lead.json", "no": "Contar à RXSync" }], "monta": { "cabe_em": "/components/schemas/LeadAtualizado", "onde": [{ "funcao": "ml.envelope_do_lead" }] },
+        "resposta": { "entregue": [{ "funcao": "ml.resposta_do_negocio" }], "definitivos": { "funcao": "ml.resposta_do_negocio", "lista": "p_codigo IN \\(([\\d, ]*)\\)" } },
+        "listas": [{ "nome": "os estados do lead", "cabe_em": "/components/schemas/LeadAtualizado/properties/dados/properties/estado/enum",
+          "onde": [{ "arquivo": "sql/180_lead_de_volta_a_rxsync.sql", "lista": "CHECK \\(estado_lead IN \\(([^)]*)\\)" }] }] },
+      { "porta": "POST /webhook/maria/estado", "prova": "x-ml-chave", "quem_envia": [{ "arquivo": "n8n/97 - API - Ler estado da RXSync.json", "no": "Perguntar à RXSync" }],
+        "monta": { "cabe_em": "/components/schemas/Pergunta", "onde": [{ "funcao": "ml.rxsync_a_consultar" }, { "funcao": "ml.estados_a_consultar" }, { "funcao": "ml.prova_do_estado_a_pedir", "so_no_corpo": true }] },
+        "listas": [{ "nome": "os tipos da pergunta", "cabe_em": "/components/schemas/Pergunta/properties/tipo/enum",
+          "onde": [{ "arquivo": "n8n/97 - API - Ler estado da RXSync.json", "no": "Separar as perguntas", "lista": "\\[([^\\]]*)\\]\\.includes\\(a\\.corpo\\.tipo\\)" }] }] },
+      { "porta": "POST /webhook/maria/crm", "prova": "x-ml-chave", "quem_envia": [{ "arquivo": "n8n/63 - CRM - Mandar à RXSync.json", "no": "Mandar à RXSync" }],
+        "monta": { "cabe_em": ["/components/schemas/CrmContato", "/components/schemas/CrmAtividade", "/components/schemas/CrmAdiada", "/components/schemas/CrmPreco"],
+          "onde": [{ "funcao": "ml.crm_corpo_do_registro" }, { "funcao": "ml.crm_corpo" }, { "funcao": "ml.crm_preco" }] },
+        "resposta": { "entregue": [{ "funcao": "ml.resposta_do_negocio" }], "definitivos": { "funcao": "ml.resposta_do_negocio", "lista": "p_codigo IN \\(([\\d, ]*)\\)" } },
+        "listas": [
+          { "nome": "o que aconteceu", "cabe_em": "/components/schemas/CrmAtividade/properties/dados/properties/o_que/enum",
+            "onde": [{ "arquivo": "sql/342_a_maria_usa_o_crm.sql", "lista": "crm_fila_o_que_check CHECK \\(o_que IN \\(([^)]*)\\)" }] },
+          { "nome": "por que adiou", "cabe_em": "/components/schemas/CrmAdiada/properties/dados/properties/motivo/enum", "onde": [{ "funcao": "ml.crm_por_que_nao", "procura": "THEN '(\\w+)'" }] },
+          { "nome": "de onde a pessoa veio", "cabe_em": "/components/schemas/CrmContato/properties/dados/properties/origem/enum",
+            "onde": [{ "funcao": "ml.crm_corpo_do_registro", "procura": "(?<=v_origem := (?:CASE [^;]*(?:THEN|ELSE) )?)'(\\w+)'" }] },
+          { "nome": "a base legal", "cabe_em": "/components/schemas/CrmContato/properties/dados/properties/base_legal/enum",
+            "onde": [{ "funcao": "ml.crm_corpo_do_registro", "procura": "(?<=v_base := (?:CASE [^;]*(?:THEN|ELSE) )?)'(\\w+)'" }] }] },
+      { "porta": "POST /webhook/maria/crm/agenda", "prova": "x-ml-chave", "quem_envia": [{ "arquivo": "n8n/64 - CRM - Ler da RXSync.json", "no": "Perguntar à RXSync" }], "monta": { "cabe_em": "/components/schemas/PedidoDaAgenda", "onde": [{ "funcao": "ml.crm_perguntas" }] } }
+    ] }
+  ],
+  "saidas_livres": [],
   "regras": [
-    { "id": "preco", "escopos": ["sql", "n8n", "manuais"],
-      "procura": "(?<![\\d.,])(?<!and )(?:299|599|269[.,]10?|539[.,]10?|2\\.?990|5\\.?990|3\\.?229[.,]20?|6\\.?469[.,]20?)(?![\\d%]|[.,]\\d)|\\br\\$ ?999\\b|(?<=6469\\.2, )999\\b|(?<=opcional, )999\\b",
-      "porque": "O preço é da RXSync.", "conserto": "Use o que ela publica (ml.conhecimento.precos) ou o marcador {{preco:...}}." },
-    { "id": "texto-da-marca", "escopos": ["sql", "n8n"], "procura": "aqui (?:é|e) a maria, da (?:rxsync|avx)",
+    { "id": "preco", "classes": ["preco"], "escopos": ["sql", "n8n", "manuais"],
+      "procura": "(?<![\\d.,])(?<!and )(?:299|599|269[.,]10?|539[.,]10?|2\\.?990|5\\.?990|3\\.?229[.,]20?|6\\.?469[.,]20?)(?![\\d%]|[.,]\\d)|\\br\\$ ?\\d[\\d.,]*|(?<=6469\\.2, )999\\b|(?<=opcional, )999\\b",
+      "porque": "O preço é da RXSync, e a AVX não escreve valor.", "conserto": "Use o que o negócio publica (ml.conhecimento.precos) ou o marcador {{preco:...}}." },
+    { "id": "nome-do-plano", "classes": ["preco"], "escopos": ["sql", "n8n", "manuais"], "procura": "gest[aã]o inteligente|plano (?:essencial|gest[aã]o|enterprise)|\\bo essencial (?:custa|sai|fica)",
+      "porque": "O nome e a oferta de cada plano são da RXSync.", "conserto": "Diga \"o plano mais barato\" ou use o {{fato:oferta_...}}." },
+    { "id": "texto-da-marca", "classes": ["regra"], "escopos": ["sql", "n8n"], "procura": "aqui (?:é|e) a maria, da (?:rxsync|avx)",
       "porque": "O texto que sai pela marca é aprovado e mora no repositório dela.", "conserto": "Ponha no maria/conhecimento.md do negócio e leia da versão publicada." },
-    { "id": "fato-da-marca", "escopos": ["sql", "n8n", "manuais"],
-      "procura": "7 dias gr[aá]tis|sem cart[aã]o|sem fidelidade|reservio|google agenda|\\biclinic|clinicorp|feegow|amplimed|rxsync\\\\?\\.com\\\\?\\.br|avxautomacao\\\\?\\.com\\\\?\\.br|asaas|5 anos de garantia|7 dias [uú]teis|11,3%|iso 9001",
-      "porque": "O fato do produto (a oferta, a integração, o endereço, a garantia) é do negócio.", "conserto": "Ponha no maria/conhecimento.md do negócio; aqui fica só o jeito de conversar." },
-    { "id": "etapa-do-negocio", "escopos": ["sql", "n8n"], "sinais": "gu", "procura": "'(?:Em teste|No ar|Aguardando dados|Em implantação|Cancelada|Dados apagados|Teste encerrado|Suspensa|Congelada)'|é cliente nova",
+    { "id": "link", "classes": ["link"], "escopos": ["sql", "n8n", "manuais"], "procura": "rxsync\\\\?\\.com\\\\?\\.br|avxautomacao\\\\?\\.com\\\\?\\.br|/contratar\\b|asaas",
+      "porque": "O endereço e o link são do negócio.", "conserto": "Use o fato publicado (endereco, link_teste, link_pagamento) e a ml.tem_o_link." },
+    { "id": "fato-da-marca", "classes": ["regra"], "escopos": ["sql", "n8n", "manuais"],
+      "procura": "\\d+ dias (?:gr[aá]tis|de gra[cç]a)|teste (?:gr[aá]tis )?de \\d+ dias|sem cart[aã]o|sem fidelidade|m[eê]s gr[aá]tis|12 meses pelo pre[cç]o|reservio|google agenda|outlook|\\biclinic|clinicorp|feegow|amplimed|\\d+ anos de garantia|garantia de \\d+ anos|7 dias [uú]teis|sem obras|11,3%|\\biso ?(?:9001|27001)|\\bnr-?10\\b|nbr ?5410|balne[aá]rio cambori|itapema",
+      "porque": "O fato do produto e a regra da oferta (o teste, a integração, a garantia, onde atende) são do negócio.", "conserto": "Ponha no maria/conhecimento.md do negócio; aqui fica só o jeito de conversar." },
+    { "id": "etapa-do-negocio", "classes": ["etapa"], "escopos": ["sql", "n8n"], "sinais": "gu", "procura": "'(?:Em teste|No ar|Aguardando dados|Em implantação|Cancelada|Dados apagados|Teste encerrado|Suspensa|Congelada)'|é cliente nova",
       "porque": "O nome da etapa e quem é cliente são da RXSync.", "conserto": "Use o código do contrato dela (etapa_codigo e relacao)." },
-    { "id": "banco-do-negocio", "escopos": ["sql", "n8n"], "procura": "\\brx_[a-z_]+\\s*\\(|\\b(?:from|join|update|into)\\s+(?:public\\.)?(?:cadastro|maria_saida|maria_lead_eventos|central_config|config_segredos)\\b",
-      "porque": "O banco do outro nunca é lido nem escrito daqui.", "conserto": "Peça pela API dele." }
+    { "id": "banco-do-negocio", "classes": ["tabela", "funcao"], "escopos": ["sql", "n8n", "scripts"],
+      "procura": "\\brx_[a-z_]{2,}|\\b(?:from|join|update|into|table)\\s+(?:only\\s+)?(?:\"?public\"?\\.)?\"?(?:cadastro(?:_marcos)?|precos|crm_(?:leads|atividades|recebidos|saidas|marca)|maria_(?:saida|lead_eventos|estado_registro|saiu_recebidos|bloqueados)|central_[a-z_]+|config_segredos|chat_pedidos|pedidos_demonstracao|leads_marcas|mensalidades_pagas|combinados_comerciais|aviso_saida|retomada_[a-z]+|recursos_liberados|conta_exclusoes|clinicas_exclusoes)\\b",
+      "porque": "O banco do outro (a tabela e a função) nunca é lido nem escrito daqui.", "conserto": "Peça pela API dele." }
   ],
   "permitidas": [
-    { "regra": "fato-da-marca", "onde": "^(95|98): Webhook", "motivo": "De que site ela aceita o pedido: é a porta dela." },
-    { "regra": "fato-da-marca", "onde": "^ml\\.(passo_da_ajuda|pergunta_simples)$", "motivo": "Palavras que a pessoa escreve e ela reconhece; nada disso sai." },
-    { "regra": "texto-da-marca", "onde": "^(17: Contar ao Jean|24: Decidir)$", "motivo": "Exemplo de como ela se apresenta, dito ao Jean ou à revisora; não é texto que sai." }
+    { "regra": "link", "onde": "^(95|98): Webhook", "motivo": "De que site ela aceita o pedido: é a porta dela." },
+    { "regra": "fato-da-marca", "onde": "^ml\\.passo_da_ajuda$", "motivo": "Palavras que a pessoa escreve e ela reconhece; nada disso sai." },
+    { "regra": "texto-da-marca", "onde": "^(17: Contar ao Jean|24: Decidir)$", "motivo": "Exemplo de como ela se apresenta, dito ao Jean ou à revisora; não é texto que sai." },
+    { "regra": "preco", "onde": "^manuais/(orcamento|prospeccao|secretaria)\\.md$", "achado": "r$ 12.000.", "motivo": "O exemplo inventado de como não recapitular um orçamento; não é preço de negócio." }
   ]
 }

@@ -120,7 +120,7 @@ BEGIN
   UPDATE ml.crm_pessoas SET estado = 'registrada', passada_acao_id = NULL, carga = true WHERE id = p2; UPDATE ml.contatos SET nome = 'Lia I.' WHERE id = k2; ASSERT (SELECT estado = 'registrada' FROM ml.crm_pessoas WHERE id = p2), 'mandou à toa';
   -- O registro de novo não toma a ação "outra" que o Jean marcou.
   PERFORM ml.crm_registrar_de_novo(pg_temp.h('semnome')); v := (SELECT lead FROM ml.crm_pessoas WHERE id = p2);
-  PERFORM ml.crm_resultado('p' || p2, 200, jsonb_build_object('lead', v, 'novo', false, 'retrato', pg_temp.retrato(v, 50, '{"dono": "jean", "acao_id": 7, "acao": "outra"}'))); ASSERT ml.crm_segura(k2), 'soltou o que o Jean segurou';
+  PERFORM ml.crm_resultado('p' || p2, 200, jsonb_build_object('recebido', true, 'lead', v, 'novo', false, 'retrato', pg_temp.retrato(v, 50, '{"dono": "jean", "acao_id": 7, "acao": "outra"}'))); ASSERT ml.crm_segura(k2), 'soltou o que o Jean segurou';
   -- O esquecido de nome vazio não volta por causa do texto que fica no lugar do nome.
   UPDATE ml.contatos SET nome = '' WHERE id = k2; UPDATE ml.crm_pessoas SET estado = 'registrada' WHERE id = p2; UPDATE ml.contatos SET nome = 'esquecido a pedido do Jean', esquecido_em = now(), ativo = false WHERE id = k2;
   ASSERT NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE id = p2 AND estado = 'a_registrar'), 'o esquecido voltou';
@@ -148,7 +148,7 @@ BEGIN
   PERFORM pg_temp.pessoa(k2, 'oi'); PERFORM pg_temp.ela(k2, 'Oi!'); UPDATE ml.crm_fila SET proxima_em = now();
   FOREACH v IN ARRAY ARRAY['respondeu', 'escreveu'] LOOP
     r := ml.crm_da_rodada('55999' || '99990000')->'envios'; ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->'dados'->>'o_que' = v, 'a ordem: ' || r::text;
-    c := ml.crm_resultados(jsonb_build_array(jsonb_build_object('id', r->0->>'id', 'codigo', 202, 'corpo', '{}'::jsonb))); ASSERT (c->>'mais')::boolean = (v = 'respondeu') AND (c->>'bem')::boolean, 'o "mais": ' || c::text;
+    c := ml.crm_resultados(jsonb_build_array(jsonb_build_object('id', r->0->>'id', 'codigo', 202, 'corpo', '{"recebido": true}'::jsonb))); ASSERT (c->>'mais')::boolean = (v = 'respondeu') AND (c->>'bem')::boolean, 'o "mais": ' || c::text;
   END LOOP;
   PERFORM pg_temp.pessoa(k2, 'oi de novo'); UPDATE ml.crm_fila SET proxima_em = now() WHERE estado = 'pendente'; UPDATE ml.crm_estado SET minuto_n = 60;
   ASSERT jsonb_array_length(ml.crm_da_rodada('55999' || '99990000')->'envios') = 0 AND ml.crm_tem_na_vez(), 'passou do limite do minuto';
@@ -207,7 +207,7 @@ BEGIN
         d := x->'corpo'->'dados'; px := d->'proxima'; vistos := vistos || (d->>'o_que');
         IF d->>'precisa_jean' = 'nao' THEN v_dono := 'maria'; v_acao := NULL;
         ELSIF d ? 'precisa_jean' OR d->>'o_que' = 'passou_ao_jean' THEN v_dono := 'jean'; v_acao := 700 + i; END IF;
-        PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v_lead, (SELECT versao + 1 FROM ml.crm_pessoas WHERE id = pid)::integer, jsonb_build_object('quadro', 'leads', 'dono', v_dono,
+        PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(v_lead, (SELECT versao + 1 FROM ml.crm_pessoas WHERE id = pid)::integer, jsonb_build_object('quadro', 'leads', 'dono', v_dono,
           'acao_id', v_acao, 'acao', CASE WHEN v_dono = 'jean' THEN 'responder' END, 'precisa_jean', CASE WHEN v_dono = 'jean' THEN 'desconto_ou_pagamento' END))));
       END LOOP;
     END LOOP;
@@ -232,7 +232,7 @@ BEGIN
   ASSERT ml.crm_resultado(r->0->>'id', 409, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v_lead, 20, '{"quadro": "leads", "coluna": "proposta"}'))) = 'entregue', 'o 409';
   r := ml.crm_da_rodada('55999' || '99990000')->'envios'; d := r->0->'corpo'->'dados';
   ASSERT jsonb_array_length(r) = 1 AND d->>'o_que' = 'passou_ao_jean' AND d->>'precisa_jean' = 'preco' AND (d->>'versao_lida')::int = 20, 'a marca se perdeu no 409: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v_lead, 21, v_jean)));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(v_lead, 21, v_jean)));
   ASSERT (SELECT dono = 'jean' AND passada_acao_id = 800 FROM ml.crm_pessoas WHERE id = pid) AND NOT ml.crm_tem_na_vez(), 'a marca não ficou, ou repetiu depois de aceita';
   -- Ele liberou e mexeu no cartão, e ela respondeu no mesmo minuto: a marca sai na segunda.
   UPDATE ml.escaladas SET estado = 'usada', usada_em = now() WHERE id = e; PERFORM pg_temp.ela(k, 'Consegui, sim (inventado)');
@@ -367,7 +367,7 @@ BEGIN
     FOR x IN SELECT e FROM jsonb_array_elements(r) e LOOP
       n := n + 1; v_lead := COALESCE(x->'corpo'->>'lead', (SELECT lead FROM ml.crm_pessoas WHERE 'p' || id = x->>'id'), 'LEAD-9' || lpad(substr(x->>'id', 2), 6, '0'));
       v_acao := x->'corpo'->'dados'->'proxima';
-      PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('lead', v_lead, 'retrato', pg_temp.retrato(v_lead, COALESCE((SELECT versao FROM ml.crm_pessoas WHERE lead = v_lead), 0)::integer + 1,
+      PERFORM ml.crm_resultado(x->>'id', 202, jsonb_build_object('recebido', true, 'lead', v_lead, 'retrato', pg_temp.retrato(v_lead, COALESCE((SELECT versao FROM ml.crm_pessoas WHERE lead = v_lead), 0)::integer + 1,
         jsonb_build_object('quadro', 'leads', 'coluna', 'conversa') || CASE WHEN jsonb_typeof(v_acao) = 'object' THEN jsonb_build_object('dono', v_acao->>'dono', 'acao', v_acao->>'acao', 'acao_em', v_acao->>'em', 'acao_id', 9000 + n) ELSE '{}' END)));
     END LOOP;
   END LOOP;

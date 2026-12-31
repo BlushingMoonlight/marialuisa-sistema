@@ -85,7 +85,7 @@ BEGIN
   UPDATE ml.contatos SET nome = 'Outro Nome' WHERE id = k;
   PERFORM pg_temp.agora();
   ASSERT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo' = c, 'o reenvio mudou o corpo';
-  ASSERT ml.crm_resultado(v, 202, jsonb_build_object('lead', 'LEAD-000123', 'retrato', pg_temp.retrato('LEAD-000123', 1))) = 'entregue', 'o 202';
+  ASSERT ml.crm_resultado(v, 202, jsonb_build_object('recebido', true, 'lead', 'LEAD-000123', 'retrato', pg_temp.retrato('LEAD-000123', 1))) = 'entregue', 'o 202';
   ASSERT (SELECT estado = 'registrada' AND lead = 'LEAD-000123' AND versao = 1 AND corpo IS NULL FROM ml.crm_pessoas), 'o nome e o telefone ficaram';
 
   -- 5. O fato: espera os 5 minutos do robô, vai em ordem, só com códigos.
@@ -94,7 +94,7 @@ BEGIN
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->'dados'->>'o_que' = 'respondeu' AND r->0->'corpo'->'dados'->>'quem' = 'pessoa' AND r->0->'corpo'->>'lead' = 'LEAD-000123', 'a ordem: ' || r::text;
   ASSERT NOT r->0->'corpo'->'dados' ? 'proxima', 'a próxima ação foi num fato que não é o último';
-  ASSERT ml.crm_resultado(r->0->>'id', 200, jsonb_build_object('duplicado', true, 'retrato', pg_temp.retrato('LEAD-000123', 2))) = 'entregue', 'o 200 do repetido';
+  ASSERT ml.crm_resultado(r->0->>'id', 200, jsonb_build_object('recebido', true, 'duplicado', true, 'retrato', pg_temp.retrato('LEAD-000123', 2))) = 'entregue', 'o 200 do repetido';
   PERFORM pg_temp.agora();
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo';
   ASSERT c->'dados'->>'o_que' = 'escreveu' AND c->'dados'->>'assunto' = 'link' AND (c->'dados'->>'versao_lida')::int = 2, 'o link: ' || c::text;
@@ -149,7 +149,7 @@ BEGIN
   INSERT INTO ml.precos_aprovados (contato_id, valores, combinado, plano) VALUES (k, ARRAY[249.00], 'R$ 249 por mês, combinado pelo Jean (inventado)', 'essencial') RETURNING id INTO x;
   PERFORM pg_temp.agora(); c := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0;
   ASSERT c->'corpo'->>'tipo' = 'crm.preco' AND (c->'corpo'->'dados'->>'valor')::numeric = 249 AND c->'corpo'->'dados'->>'plano' = 'essencial', 'o preço: ' || c::text;
-  PERFORM ml.crm_resultado(c->>'id', 202, '{}');
+  PERFORM ml.crm_resultado(c->>'id', 202, '{"recebido": true}');
   UPDATE ml.precos_aprovados SET retirado_em = now() WHERE id = x; PERFORM pg_temp.agora();
   ASSERT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo'->'dados' = '{"valor": null}'::jsonb, 'o preço retirado';
   DELETE FROM ml.crm_fila;
@@ -190,7 +190,7 @@ BEGIN
   fotos := (SELECT count(*) FROM ml.mensagens);
   PERFORM pg_temp.rodada(); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios'; c := r->0->'corpo'->'dados'->'proxima';
   ASSERT c->>'dono' = 'maria' AND c->>'acao' IN ('retorno', 'voltar_a_falar') AND c->>'em' = to_char((SELECT retorno_em FROM ml.relacoes WHERE id = rel) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'), 'a próxima: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(r->0->'corpo'->>'lead', 5, c - 'em' || jsonb_build_object('acao_id', 70, 'acao_em', c->>'em'))));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(r->0->'corpo'->>'lead', 5, c - 'em' || jsonb_build_object('acao_id', 70, 'acao_em', c->>'em'))));
   pid := (SELECT id FROM ml.crm_pessoas); v := (SELECT lead FROM ml.crm_pessoas);
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 6, jsonb_build_object('acao_id', 71, 'acao', 'retorno', 'acao_em', amanha + 30)));
   ASSERT (SELECT (retorno_em AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN amanha + 30 AND amanha + 40 FROM ml.relacoes WHERE id = rel), 'a data do Jean não valeu';
@@ -199,21 +199,21 @@ BEGIN
   UPDATE ml.missoes SET estado = 'pausada' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT r->0->'corpo'->>'tipo' = 'crm.adiada' AND r->0->'corpo'->'dados' = '{"acao_id": 72, "motivo": "prospeccao_pausada"}'::jsonb, 'a adiada: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, '{}'); PERFORM pg_temp.agora();
+  PERFORM ml.crm_resultado(r->0->>'id', 202, '{"recebido": true}'); PERFORM pg_temp.agora();
   ASSERT jsonb_array_length(ml.crm_a_enviar(20, '55999' || '99990000')->'envios') = 0, 'adiou duas vezes';
   UPDATE ml.missoes SET estado = 'em_andamento' WHERE id = (SELECT missao_id FROM ml.contatos WHERE id = k);
   ASSERT (SELECT count(*) FROM ml.mensagens) = fotos, 'nasceu mensagem';
   -- A mensagem que fez a ação leva o número dela, uma vez só.
   PERFORM pg_temp.ela(k, 'Voltei!'); PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT (r->0->'corpo'->'dados'->>'acao_feita')::int = 72, 'a ação feita: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, '{}'); PERFORM pg_temp.ela(k, 'E mais isto'); PERFORM pg_temp.agora();
+  PERFORM ml.crm_resultado(r->0->>'id', 202, '{"recebido": true}'); PERFORM pg_temp.ela(k, 'E mais isto'); PERFORM pg_temp.agora();
   ASSERT NOT ml.crm_a_enviar(20, '55999' || '99990000')->'envios'->0->'corpo'->'dados' ? 'acao_feita', 'a mesma ação duas vezes';
 
   -- 12. O que ela passa ao Jean volta a ser dela quando a conversa anda; o que ele pega, não.
   DELETE FROM ml.crm_fila; INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco');
   PERFORM pg_temp.agora(); r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT r->0->'corpo'->'dados'->>'o_que' = 'passou_ao_jean' AND r->0->'corpo'->'dados'->'proxima'->>'dono' = 'jean' AND NOT r->0->'corpo'->'dados' ? 'tentativa', 'passou ao Jean: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 20, '{"dono": "jean", "acao_id": 80, "acao": "responder"}')));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(v, 20, '{"dono": "jean", "acao_id": 80, "acao": "responder"}')));
   ASSERT NOT ml.crm_segura(k), 'o que ela passou segurou a conversa';
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 21, '{"dono": "jean", "acao_id": 80, "acao": "responder", "etapa_codigo": "teste"}'));
   ASSERT NOT ml.crm_segura(k), 'o que mudou por fora sem ele mexer na ação segurou';
@@ -224,21 +224,21 @@ BEGIN
   INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'e aí?'); PERFORM pg_temp.agora();
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
   ASSERT r->0->'corpo'->'dados'->>'o_que' = 'passou_ao_jean' AND NOT r->0->'corpo'->'dados' ? 'proxima', 'foi com a próxima ação: ' || r::text;
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 24, '{"dono": "jean", "acao_id": 82, "acao": "responder"}')));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(v, 24, '{"dono": "jean", "acao_id": 82, "acao": "responder"}')));
   ASSERT (SELECT dono = 'jean' AND passada_acao_id = 82 FROM ml.crm_pessoas WHERE id = pid) AND NOT ml.crm_segura(k), 'o que ela passou sem a próxima ação virou "Eu cuido"';
   -- Quando a ação já era do Jean, passar de novo não a toma dele, nem com o fato que ficou gravado (409).
   FOREACH n IN ARRAY ARRAY[202, 409] LOOP
     PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, n, '{"dono": "jean", "acao_id": 83, "acao": "ligar"}')); DELETE FROM ml.crm_fila;
     INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'oi?'); PERFORM pg_temp.agora();
     r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
-    PERFORM ml.crm_resultado(r->0->>'id', n, jsonb_build_object('erro', 'versao_velha', 'retrato', pg_temp.retrato(v, n + 1, '{"dono": "jean", "acao_id": 84, "acao": "responder"}')));
+    PERFORM ml.crm_resultado(r->0->>'id', n, jsonb_build_object('recebido', n = 202, 'erro', 'versao_velha', 'retrato', pg_temp.retrato(v, n + 1, '{"dono": "jean", "acao_id": 84, "acao": "responder"}')));
     ASSERT (SELECT acao_id = 84 FROM ml.crm_pessoas WHERE id = pid) AND ml.crm_segura(k), 'tomou do Jean o que era dele, no ' || n;
   END LOOP;
   -- E o "Eu cuido" que ela ainda não tinha lido (a ação não é a "responder" que a RXSync cria) continua dele.
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 500)); DELETE FROM ml.crm_fila;
   INSERT INTO ml.escaladas (contato_id, saida, tipo) VALUES (k, 'escalar', 'preco'); PERFORM pg_temp.pessoa(k, 'oi!'); PERFORM pg_temp.agora();
   r := ml.crm_a_enviar(20, '55999' || '99990000')->'envios';
-  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('retrato', pg_temp.retrato(v, 501, '{"dono": "jean", "acao_id": 85, "acao": "ligar"}')));
+  PERFORM ml.crm_resultado(r->0->>'id', 202, jsonb_build_object('recebido', true, 'retrato', pg_temp.retrato(v, 501, '{"dono": "jean", "acao_id": 85, "acao": "ligar"}')));
   ASSERT ml.crm_segura(k), 'tomou do Jean o que ele tinha acabado de pegar';
   DELETE FROM ml.crm_fila;
   PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 502)); PERFORM ml.crm_guardar_retrato(pid, pg_temp.retrato(v, 503, '{"dono": "jean"}'));
@@ -261,7 +261,7 @@ BEGIN
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.crm'; PERFORM pg_temp.agora();
   c := ml.crm_a_enviar(50, '55999' || '99990000')->'envios';
   ASSERT jsonb_array_length(c) = 1 AND c->0->'corpo' = r->0->'corpo', 'não foi buscar o código: ' || c::text;
-  ASSERT ml.crm_resultado(c->0->>'id', 200, '{"lead": "LEAD-000777", "duplicado": true}') = 'saiu', 'o código que chegou';
+  ASSERT ml.crm_resultado(c->0->>'id', 200, '{"recebido": true, "lead": "LEAD-000777", "duplicado": true}') = 'saiu', 'o código que chegou';
   ASSERT EXISTS (SELECT 1 FROM ml.saidas_negocio WHERE ref_externa = 'LEAD-000777' AND motivo = 'esquecer')
      AND NOT EXISTS (SELECT 1 FROM ml.crm_pessoas WHERE numero_hmac = pg_temp.h('voa')), 'não apagou lá';
   -- O que a RXSync disse que não gravou (503) sai na hora.

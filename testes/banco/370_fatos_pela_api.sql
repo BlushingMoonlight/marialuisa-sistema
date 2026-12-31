@@ -89,7 +89,11 @@ BEGIN
   v_corpo := jsonb_build_object('versao_modelo', 1, 'commit', 'abc3701', 'arquivo', v_arq, 'precos', '{}'::jsonb, 'textos', v_textos, 'fatos', v_fatos);
   SELECT count(*) INTO v_msgs FROM ml.mensagens;
   r := ml.api_publicar_conhecimento(c_avx, v_corpo, 500);
-  ASSERT r->'corpo' = '{"publicado": true, "respostas": 1, "textos": 6, "fatos": 13}', 'a completa da AVX: ' || r;
+  ASSERT r->'corpo' = '{"publicado": true, "respostas": 1, "textos": 6, "fatos": 14}' AND ml.fato_publicado('avx', 'mordomo') LIKE 'Você é o Mordomo,%', 'a completa da AVX: ' || r::text;
+  -- O texto do Mordomo é opcional na porta (DEC-641): a publicação sem ele entra, e só ele falta.
+  r := ml.api_publicar_conhecimento(c_avx, v_corpo || jsonb_build_object('fatos', v_fatos - 'mordomo'), 500);
+  ASSERT r->'corpo'->>'fatos' = '13' AND ml.fato_publicado('avx', 'mordomo') IS NULL, 'sem o texto do Mordomo: ' || r::text;
+  r := ml.api_publicar_conhecimento(c_avx, v_corpo, 500);
   SELECT id INTO v_id FROM ml.conhecimento WHERE marca = 'avx' AND atual;
   FOREACH f IN ARRAY ml.fatos_obrigatorios('avx') LOOP
     r := ml.api_publicar_conhecimento(c_avx, v_corpo || jsonb_build_object('fatos', v_fatos - f), 500);
