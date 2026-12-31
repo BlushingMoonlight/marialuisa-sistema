@@ -51,7 +51,7 @@ BEGIN
 
   -- 3. As chaves: a dos eventos da RXSync (sql/112) igual; a passagem da prova de cada marca.
   ASSERT (SELECT pode = '{eventos}' AND vale_ate IS NULL FROM ml.marcas_chaves WHERE rotulo = 'rxsync eventos 2026-12'), 'a chave dos eventos mudou';
-  ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE 'conhecimento' = ANY (pode)), 'as do conhecimento';
+  ASSERT (SELECT array_agg(marca || ' ' || rotulo ORDER BY marca) = ARRAY['avx prova do github', 'rxsync prova do github'] FROM ml.marcas_chaves WHERE rotulo = 'prova do github' AND pode = '{conhecimento}'), 'a passagem da prova';
   -- A linha antiga que ficou não abre a porta dos eventos.
   INSERT INTO ml.marcas_chaves (marca, chave_hash, pode, rotulo) VALUES ('rxsync', repeat('a', 64), '{consulta}', 'velha da consulta'), ('rxsync', repeat('b', 64), '{conhecimento}', 'velha do conhecimento');
   FOREACH v IN ARRAY ARRAY[repeat('a', 64), repeat('b', 64)] LOOP
