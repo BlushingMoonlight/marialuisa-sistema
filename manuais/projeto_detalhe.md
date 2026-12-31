@@ -608,6 +608,12 @@ Separe o que é fato do que é opinião de fornecedor. Disso, escreva o **roteir
 Tudo sem dois-pontos, travessão, aspas angulares e reticências, e só com os fatos do negócio que estão no manual de
 prospecção. Mostre o roteiro ao Jean com a lista.
 
+**Nas objeções e nas frases por momento, o que muda no negócio vai pelo marcador, nunca escrito** (DEC-636): na RXSync, o preço é
+`{{preco:essencial.mensal}}` ou `{{preco:implantacao}}`; os dias do teste, `{{fato:teste_curto}}`; o link do teste, `{{fato:link_teste}}`; o site,
+`{{fato:endereco}}`; quem usa outro sistema, `{{fato:outros_sistemas}}`. Os dois-pontos do marcador ficam. O servidor troca pelo que o negócio publicou
+quando a conversa acontece, e, sem o fato, a frase por momento não sai. Ao mudar um roteiro que já tem marcador, mantenha-o como está. Ao
+Jean, mostre o texto com o valor de hoje. A abertura não leva marcador.
+
 **A lista.** O Jean pede ("pesquisa arquitetos em Florianópolis"); você usa a ferramenta **"Buscar empresas"** do
 conector (DEC-108), com o termo, a cidade e quantas (até 60; 40 se ele não disser). Ela só lê o Google Maps
 e não grava nada. Diga quantas achou e quantas têm WhatsApp, e mostre a lista, uma por linha, com o nome, o bairro, a
