@@ -27,7 +27,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 - **A conferência** (`scripts/verificar.mjs`): continua em todo PR e já cobre os manuais (sem emoji, sem se dizer
   humana, a resposta de "pessoa ou robô" dizendo que é IA, DEC-033).
 - **O que já está montado (01/12/2026):**
-  - o **n8n** no Dokploy, projeto `maria`: versão fixa 2.40.5, fuso de Brasília, sem guardar execuções (sucesso, erro e
+  - o **n8n** no Dokploy, projeto `maria`: versão fixa 3.7.9 (desde 31/12/2026, [`planos/n8n-3.md`](../planos/n8n-3.md)), fuso de Brasília, sem guardar execuções (sucesso, erro e
     manual), no endereço `https://maria-n8nwithpostgres-41028a-187-127-49-110.sslip.io` (DEC-627), conta de dono com 2FA e o
     conector **"n8n Maria Luísa"** no Claude; vazio. Desde a DEC-628, ele é o workflow 18, com o login do n8n:
     as leituras e os comandos num conector só;
@@ -251,7 +251,7 @@ para a `ML_HMAC_CHAVE` e para a chave geral da Evolution.
 modelo "n8n with Postgres" lista as variáveis uma a uma no `environment:` do serviço `n8n`, no próprio Compose, e não
 lê a aba Environment do Dokploy. Então: Dokploy › projeto `maria` › o serviço Compose › a aba do Compose (o editor do
 `docker-compose.yml`) › dentro de `n8n:` › `environment:`, acrescentar uma linha por variável (`- NOME=valor`) › **Save**
-› **Deploy**. Conferir que a imagem continua fixa em `n8nio/n8n:2.40.5`. Na mesma vez, acrescentar
+› **Deploy**. Conferir que a imagem continua fixa em `docker.n8n.io/n8nio/n8n:3.7.9`. Na mesma vez, acrescentar
 `- NODE_FUNCTION_ALLOW_BUILTIN=crypto` (o `crypto` do Node nos nós de código, para o 00 e o 03 conferirem a prova do
 GitHub, como no Toada). **Risco aceito:** com isso, o código dos workflows lê todas as variáveis do servidor, inclusive a
 que abre as credenciais e a senha do Postgres que o n8n usa para o banco dele (`DB_POSTGRESDB_PASSWORD`; se for o
