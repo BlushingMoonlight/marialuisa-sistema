@@ -383,9 +383,30 @@ flowchart TD
 ### 1.5 A API
 
 Os negócios falam com a Maria só pela API dela, de servidor para servidor, com uma chave por negócio; a marca vem da
-chave (trava 71). O navegador nunca chama a Maria. O site do negócio grava primeiro e avisa a Maria depois, por uma
+chave (trava 71). No conhecimento, também com a prova do GitHub, e a marca vem dela (trava 174). O navegador nunca chama a Maria. O site do negócio grava primeiro e avisa a Maria depois, por uma
 fila de saída com reenvio. O contrato (as portas, a chave, o envelope, os tipos e as respostas) é a seção 8 do plano,
 e os workflows ficam na faixa 90 a 99, "API" ([`n8n/LEIA-ME.md`](../../n8n/LEIA-ME.md)).
+
+**A publicação do conhecimento (DEC-630),** a cada Merge do negócio:
+
+```mermaid
+flowchart TD
+  A[a Action da marca, na main] --> B[pede ao GitHub a prova, feita para a Maria]
+  B --> C[manda o arquivo com a prova ao 91]
+  C --> D{a prova confere: assinatura, emissor, destino e prazo?}
+  D -- não --> E[401, e nada gravado]
+  D -- sim --> F{é o repositório de uma marca, do mesmo dono, na main, pela Action certa e sem ser PR?}
+  F -- não --> G[403, e nada gravado]
+  F -- sim --> H{o arquivo passa nas conferências de sempre?}
+  H -- não --> I[400, com o motivo]
+  H -- sim --> J[(a versão nova da marca)]
+  K[quem ainda manda a chave] --> L{a chave vale?}
+  L -- não --> E
+  L -- sim --> H
+```
+
+- **Entra e sai:** entram a prova e o arquivo; sai só a resposta. O 91 lê as chaves públicas do GitHub, e o token não vai ao banco.
+- **Mensagens do Jean:** nenhuma, e nenhuma chave para ele criar ou guardar.
 
 ### 1.6 O conhecimento numa resposta (DEC-258)
 
@@ -1103,7 +1124,7 @@ O `contato.importacao` não tem touch point: ele só grava no CRM, nunca manda n
 e não há o que revogar; quem pedir para apagar escreve à AVX, que repassa ao Jean, e o 95 não depende de chave. O
 ramo da AVX saiu do 94 depois que o Jean desligou o 11 e o 02 da AVX (DEC-337). **A chave do conhecimento da AVX** é
 uma nova, só do repositório do site (`avxautomacao-website`), para onde vão o `maria/` e a Action "Publicar na Maria" (o
-`sql/128`); não havia chave antiga (DEC-340).
+`sql/128`); não havia chave antiga (DEC-340). A Action pode entrar sem ela, com a prova do GitHub (DEC-630, seção 1.5).
 
 **As três coisas que o plano da AVX pede a este fluxo:**
 

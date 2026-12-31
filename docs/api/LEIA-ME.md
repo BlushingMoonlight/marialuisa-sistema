@@ -12,7 +12,7 @@ do documento Padrões da operação; aqui, a DEC-572.
 | --- | --- | --- | --- |
 | `POST /webhook/api/v1/eventos` | a RXSync (o servidor) | `x-ml-chave`, uso eventos | 90 |
 | `POST /webhook/api/v1/leads` | a RXSync (o servidor) | `x-ml-chave`, uso consulta | 92 |
-| `POST /webhook/api/v1/conhecimento` | a Action "Publicar na Maria" da RXSync e da AVX | `x-ml-chave`, uso conhecimento | 91 |
+| `POST /webhook/api/v1/conhecimento` | a Action "Publicar na Maria" da RXSync e da AVX | a prova do GitHub ou `x-ml-chave`, uso conhecimento | 91 |
 | a ficha do site | o site da AVX, do navegador | nenhuma: origem, limite e armadilha | 95 |
 | o chat e o mordomo do site | o site da AVX, do navegador | nenhuma: origem e limite | 98 |
 
@@ -20,6 +20,12 @@ No contrato, as duas do site aparecem como `/site/ficha` e `/site/chat`: o ender
 
 O `aviso.negocio` (1.7.0, DEC-626) é o aviso que a RXSync pede para levar ao Jean: em `dados`, o `aviso` (um dos treze da lista fechada, `x-avisos` no contrato), a
 `clinica`, a `clinica_nome` e o `decidir`. O 202 com `jean_avisado` diz que ele já está na fila.
+
+O `/conhecimento` aceita, desde a 1.8.0 (DEC-630), a prova do GitHub no lugar da chave: `Authorization: Bearer <token>`, o token OIDC que a
+Action pede com a audiência `maria-conhecimento` (`permissions: id-token: write`). Vale só do `.github/workflows/maria.yml` na `main` de cada
+marca, nos eventos `push`, `schedule` e `workflow_dispatch`; a marca sai dela. A que não confere volta 401, e a de quem não pode, 403, com o
+erro `prova` e o motivo. No contrato ela está no `x-aceita-tambem`: o conferidor da fronteira, igual nos três repositórios, toma qualquer
+mudança no `security` por quebra. Com a chave junto, vale a chave, que continua por enquanto.
 
 O `/conhecimento` leva o arquivo, os preços e, desde a 1.1.0 (DEC-577), os textos aprovados (`textos`) e os fatos (`fatos`) do negócio. Os
 12 textos da RXSync são os que ela manda (DEC-579), e a versão sem um deles é recusada. Os fatos são opcionais e, por enquanto, só ficam
