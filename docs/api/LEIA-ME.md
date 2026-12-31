@@ -45,10 +45,10 @@ e publica de novo.
 
 O 93 é por dentro (trabalha a fila dos eventos).
 
-**O que quem envia um fato faz com a resposta** (DEC-629; ela no 94 e no 96, e o negócio na porta dos eventos):
+**O que quem envia um fato faz com a resposta** (DEC-629; ela no 94, no 96 e, desde a DEC-640, no 63, e o negócio na porta dos eventos):
 
 - **entregue:** só o 2xx com `recebido: true`;
-- **definitivo:** só o 400, 403, 404, 409, 410 ou 422 com o `erro` do contrato no corpo, salvo o que o contrato trata à parte (o CRM, no 63);
+- **definitivo:** só o 400, 403, 404, 409, 410 ou 422 com o `erro` do contrato no corpo, salvo o que o contrato trata à parte (no CRM, o 63 faz outra coisa com o 404 e o 409, e também só com o `erro`, DEC-640);
 - **todo o resto repete:** sem resposta, 401, 408, 429, 5xx ou sem o corpo do contrato, com o mesmo `evento_id` e espera dobrada, por até 7 dias.
   O 401 e o 403 avisam na primeira vez; o resto, na 5ª;
 - o código da pessoa sai da fila só na entrega, no erro definitivo ou na desistência.
@@ -62,6 +62,11 @@ O 93 é por dentro (trabalha a fila dos eventos).
 
 ## A fronteira
 
-O preço, o texto aprovado, o fato do produto e a etapa são do negócio, e chegam pelo conhecimento publicado ou pelo contrato dele. O jeito
-de conversar, as travas, a fila e o ritmo são dela. O que ainda está escrito aqui e é deles fica em
-`scripts/fronteira_conhecidas.json`, que só diminui: tirou uma, `node scripts/fronteira.mjs --gravar` no mesmo PR.
+O preço, o link, a etapa, a regra, a tabela e a função de um não moram no outro. O preço, o texto aprovado, o fato do produto e a etapa são do negócio, e chegam pelo
+conhecimento publicado ou pelo contrato dele. O jeito de conversar, as travas, a fila e o ritmo são dela. O `scripts/fronteira.mjs`, o mesmo arquivo nos três
+repositórios, confere no PR (DEC-640), e a lista `scripts/fronteira_conhecidas.json` está vazia: achado novo é erro.
+
+- **As regras** (`regras`, no `scripts/fronteira.json`) cobrem as seis classes. A exceção vai em `permitidas`, com o motivo e, se for provisória, o prazo (`ate`).
+- **A prova de quem envia:** cada porta daqui diz no contrato a prova que pede, e o workflow a lê. A porta sem uso (`x-sem-uso`) só responde 403.
+- **O que ela manda** (`usa`): cada porta da RXSync que ela chama, o nó que envia, a prova, quem lê a resposta e as listas do código que têm de caber no contrato de lá,
+  lido na `main` dele. Sem rede, só avisa. Para conferir contra um ramo ainda não mergeado: `FRONTEIRA_PASTA=pasta`, com um clone de cada repositório dentro.

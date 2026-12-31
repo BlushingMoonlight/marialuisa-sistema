@@ -10,7 +10,7 @@ BEGIN
     -- O pedido foi há 2 dias. A RXSync fora do ar não muda a hora; a resposta vem agora.
     UPDATE ml.crm_pessoas SET mudou_em = pediu WHERE id = pid;
     ASSERT ml.crm_resultado('p' || pid, 0, NULL) = 'reenvia' AND ml.crm_resultado('p' || pid, 503, '{}') = 'reenvia' AND (SELECT mudou_em = pediu FROM ml.crm_pessoas WHERE id = pid), 'a espera mudou a hora';
-    ASSERT ml.crm_resultado('p' || pid, 200, jsonb_build_object('lead', 'LEAD-000384')) = 'saiu', 'o código que chegou';
+    ASSERT ml.crm_resultado('p' || pid, 200, jsonb_build_object('recebido', true, 'lead', 'LEAD-000384')) = 'saiu', 'o código que chegou';
     SELECT * INTO s FROM ml.saidas_negocio WHERE marca = 'rxsync' AND ref_externa = 'LEAD-000384' AND motivo = m;
     ASSERT s.ocorrido_em = pediu AND s.estado = 'pendente' AND s.telefone_hmac = h, 'a hora da saída: ' || COALESCE(s.ocorrido_em::text, 'nada');
     ASSERT (ml.envelope_da_saida(s)->>'ocorrido_em')::timestamptz = date_trunc('second', pediu), 'o envelope: ' || ml.envelope_da_saida(s)::text;

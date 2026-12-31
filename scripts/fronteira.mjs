@@ -16,7 +16,13 @@
 //      erro: quebra quem já usa, e vira um arquivo v2;
 //   4. a fronteira: preço, texto, regra ou nome de um negócio dentro do outro. O que já existia está em
 //      scripts/fronteira_conhecidas.json e só pode diminuir; achado novo é erro. No SQL vale só a última definição de cada
-//      função (arquivo aplicado nunca é editado) e, no PR, o que um SQL novo traz fora das funções.
+//      função (arquivo aplicado nunca é editado) e, no PR, o que um SQL novo traz fora das funções. As regras cobrem as 6
+//      classes (preço, link, etapa, regra, tabela e função), e a permitida tem motivo, prazo se for provisória, e uso;
+//   5. quem envia prova quem é e cumpre o contrato, dos dois lados. Aqui, como dono: cada porta que recebe diz a prova que
+//      pede, e o workflow a lê; a sem uso não atende. Aqui, como quem chama ("usa"): o envio leva a prova que o contrato do
+//      outro pede, só o "recebido: true" vale como entregue, e as listas que o código manda cabem nas de lá. O contrato do
+//      outro é lido na main do repositório dele, que é público. Sem rede, essa parte só avisa.
+//      Para conferir contra outro ramo: FRONTEIRA_PASTA=pasta, com um clone de cada repositório dentro.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -45,6 +51,7 @@ export function conferirContrato(doc, nome, ler) {
   })(doc);
   const ids = new Set();
   for (const { chave, caminho, metodo, op } of operacoes(doc)) {
+    e.push(...conferirQuemEnvia(doc, `${nome}: ${chave}`, op, ler));
     if (!op.operationId) erro(`${chave}: falta o operationId`);
     else if (ids.has(op.operationId)) erro(`${chave}: o operationId ${op.operationId} se repete`);
     ids.add(op.operationId);
@@ -61,6 +68,36 @@ export function conferirContrato(doc, nome, ler) {
       erro(`${chave}: o "${f.arquivo}" não tem o webhook ${metodo.toUpperCase()} ${quer ?? ''}`);
     }
     if (w.active !== true) erro(`${chave}: o "${f.arquivo}" está desligado no n8n`);
+  }
+  return e;
+}
+
+// ---------- Quem envia prova quem é ----------
+// O que cada prova põe no pedido: o cabeçalho da chave ou o Authorization do token.
+const cabecalhoDe = s => (s?.type === 'apiKey' && s.in === 'header' ? s.name : s?.type === 'http' ? 'authorization' : null)?.toLowerCase();
+// As provas que uma porta aceita. O security não muda dentro da v1: a troca de prova vai no x-so-aceita (no lugar) ou no
+// x-aceita-tambem (junto). A porta pública do site (security vazio) pede o cabeçalho obrigatório da origem.
+export function provasDaPorta(doc, op) {
+  const pede = op.security ?? doc.security ?? [], nomes = op['x-so-aceita'] || [...pede.flatMap(Object.keys), ...(op['x-aceita-tambem'] || [])];
+  if (nomes.length) return nomes.map(n => cabecalhoDe(doc.components?.securitySchemes?.[n]));
+  return (op.parameters || []).map(p => (p.$ref ? apontar(doc, p.$ref) : p)).filter(p => p?.in === 'header' && p.required).map(p => p.name.toLowerCase());
+}
+const campo = (doc, r, nome) => { let s = r?.$ref ? apontar(doc, r.$ref) : r; s = s?.content?.['application/json']?.schema; if (s?.$ref) s = apontar(doc, s.$ref);
+  return Boolean(s && [s, ...(s.oneOf || []), ...(s.anyOf || [])].map(x => (x.$ref ? apontar(doc, x.$ref) : x)).some(x => x?.properties?.[nome])); };
+const DEFINITIVOS = [400, 403, 404, 409, 410, 422];
+function conferirQuemEnvia(doc, onde, op, ler) {
+  const e = [], erro = m => e.push(`${onde}: ${m}`), arq = op['x-feito-em']?.arquivo, res = op.responses || {};
+  if (op['x-sem-uso']) { if (!res[403]) erro('está sem uso (x-sem-uso), e a porta sem uso responde 403'); return e; }
+  const provas = provasDaPorta(doc, op);
+  if (!provas.length || provas.includes(undefined)) return [`${onde}: não diz como quem envia prova quem é (o security com a chave ou o token; na porta do site, o cabeçalho obrigatório da origem)`];
+  if (arq && /^n8n\/.*\.json$/.test(arq) && ler(arq) != null) {
+    const lido = pedacos({ tipo: 'n8n', caminhos: [arq] }, { listar: () => [arq], ler }).map(p => p.texto).join('\n').toLowerCase();
+    for (const p of provas) if (!lido.includes(p)) erro(`o "${arq}" não lê o cabeçalho ${p}, que é a prova de quem envia`);
+  }
+  // A porta que recebe um fato (a que tem o 202): o recebido diz que entrou, e o erro definitivo se explica.
+  if (res[202]) {
+    for (const c of [200, 202]) if (res[c] && !campo(doc, res[c], 'recebido')) erro(`a resposta ${c} não traz o "recebido"`);
+    for (const c of DEFINITIVOS) if (res[c] && !campo(doc, res[c], 'erro')) erro(`a resposta ${c}, definitiva, não traz o "erro"`);
   }
   return e;
 }
@@ -144,9 +181,24 @@ export function funcoes(t) {
   }
   return r;
 }
+// Quantos argumentos há na lista que abre em i: a mesma função com outra lista é outra função.
+function argumentos(t, i) {
+  let fundo = 0, n = 0, vazio = true;
+  for (const c of t.slice(i).matchAll(/'(?:[^']|'')*'|[(),]|[^\s(),']+/g)) {
+    if (c[0] === '(') { if (fundo++) vazio = false; } else if (c[0] === ')') { if (!--fundo) break; } else if (c[0] === ',' && fundo === 1) n++; else vazio = false;
+  }
+  return vazio ? 0 : n + 1;
+}
 const linhaDe = (t, i) => t.slice(0, i).split('\n').length;
 
-export function pedacos(escopo, { listar, ler, novos }) {
+// Cada escopo é lido uma vez por repositório: as regras, as provas e as listas usam os mesmos pedaços.
+const lidos = new WeakMap();
+export function pedacos(escopo, repo) {
+  if (!lidos.has(repo)) lidos.set(repo, new Map());
+  const m = lidos.get(repo), k = JSON.stringify(escopo); if (!m.has(k)) m.set(k, lerPedacos(escopo, repo));
+  return m.get(k);
+}
+function lerPedacos(escopo, { listar, ler, novos }) {
   const arquivos = listar().filter(f => (escopo.caminhos || []).some(c => (c.endsWith('/') ? f.startsWith(c) : f === c))
     && (!escopo.extensoes || escopo.extensoes.some(x => f.endsWith(x))) && !(escopo.menos || []).some(c => f.startsWith(c)));
   if (escopo.tipo === 'texto') return arquivos.map(f => ({ onde: f, arquivo: f, linha: 1, texto: ler(f) }));
@@ -164,12 +216,14 @@ export function pedacos(escopo, { listar, ler, novos }) {
       const t = semComentario(ler(f)), fs_ = funcoes(t);
       // Na ordem do arquivo: a função que sai com DROP e não volta deixa de valer.
       const atos = fs_.map(x => ({ i: x.ini, f: x }));
-      for (const m of t.matchAll(/DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?([\w.]+)/gi)) atos.push({ i: m.index, sai: m[1] });
+      for (const m of t.matchAll(/DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?([\w.]+)\s*(\(?)/gi)) atos.push({ i: m.index, sai: m[1], n: m[2] ? argumentos(t, m.index + m[0].length - 1) : null });
       for (const a of atos.sort((x, y) => x.i - y.i)) {
-        if (a.sai) ultima.delete(a.sai); else ultima.set(a.f.nome, { onde: a.f.nome, arquivo: f, linha: linhaDe(t, a.f.ini), texto: a.f.corpo });
+        if (a.sai) { for (const k of [...ultima.keys()]) if (a.n === null ? k.startsWith(`${a.sai}/`) : k === `${a.sai}/${a.n}`) ultima.delete(k); }
+        else ultima.set(`${a.f.nome}/${argumentos(a.f.corpo, a.f.corpo.indexOf('('))}`, { onde: a.f.nome, arquivo: f, linha: linhaDe(t, a.f.ini), texto: a.f.corpo });
       }
       if (novos?.has(f)) {
         let resto = t; for (const x of fs_) resto = resto.slice(0, x.ini) + resto.slice(x.ini, x.fim).replace(/[^\n]/g, ' ') + resto.slice(x.fim);
+        resto = resto.replace(/COMMENT\s+ON\s[^;']*?\sIS\s+'(?:[^']|'')*'/gi, m => m.replace(/[^\n]/g, ' '));   // o COMMENT é documentação
         fora.push({ onde: `${f} (fora das funções)`, arquivo: f, linha: 1, texto: resto });
       }
     }
@@ -178,12 +232,12 @@ export function pedacos(escopo, { listar, ler, novos }) {
   throw new Error(`escopo desconhecido: ${escopo.tipo}`);
 }
 
+const permite = (x, a) => x.regra === a.regra && new RegExp(x.onde, 'u').test(a.onde) && (!x.achado || x.achado === a.achado);
 export function procurar(cfg, repo) {
-  const achados = [], cache = new Map();
-  const doEscopo = n => { if (!cache.has(n)) { if (!cfg.escopos[n]) throw new Error(`o escopo "${n}" não existe`); cache.set(n, pedacos(cfg.escopos[n], repo)); } return cache.get(n); };
+  const achados = [], doEscopo = n => { if (!cfg.escopos[n]) throw new Error(`o escopo "${n}" não existe`); return pedacos(cfg.escopos[n], repo); };
   for (const r of cfg.regras) for (const e of r.escopos) for (const p of doEscopo(e)) for (const m of p.texto.matchAll(new RegExp(r.procura, r.sinais ?? 'giu'))) {
     const achado = m[0].replace(/\s+/g, ' ').trim().toLowerCase();
-    if ((cfg.permitidas || []).some(x => x.regra === r.id && new RegExp(x.onde, 'u').test(p.onde) && (!x.achado || x.achado === achado))) continue;
+    if ((cfg.permitidas || []).some(x => permite(x, { regra: r.id, onde: p.onde, achado }))) continue;
     achados.push({ regra: r.id, onde: p.onde, achado, arquivo: p.arquivo, lugar: p.linha === null ? `${p.arquivo}, no nó, linha ${linhaDe(p.texto, m.index)}` : `${p.arquivo}:${p.linha + linhaDe(p.texto, m.index) - 1}` });
   }
   return achados;
@@ -191,27 +245,84 @@ export function procurar(cfg, repo) {
 const chaveDe = x => [x.regra, x.onde, x.achado].join(' | ');
 export const contar = achados => { const m = new Map(); for (const a of achados) m.set(chaveDe(a), (m.get(chaveDe(a)) || 0) + 1); return m; };
 
-// Lê uma lista no código (a prova): os textos entre aspas dentro do pedaço que a expressão captura, somando os lugares.
-export function listaDaProva(prova, cfg, repo) {
+// O texto de um lugar do código: uma função do SQL, um nó do n8n (com o nome da credencial, que diz o cabeçalho) ou um arquivo.
+function lugar(o, cfg, repo) {
+  if (o.funcao) return pedacos(cfg.escopos[o.escopo || 'sql'], repo).filter(p => p.onde === o.funcao).map(p => p.texto).join('\n') || undefined;
+  if (!o.no) return repo.ler(o.arquivo) ?? undefined;
+  const t = pedacos({ tipo: 'n8n', caminhos: [o.arquivo] }, repo).find(p => p.onde.endsWith(`: ${o.no}`))?.texto;
+  return t === undefined ? t : `${t}\n${Object.values(json(repo.ler(o.arquivo)).nodes.find(n => n.name === o.no).credentials || {}).map(c => c.name).join('\n')}`;
+}
+const nomeDe = o => o.funcao || (o.no ? `${o.arquivo}, ${o.no}` : o.arquivo) || `o escopo ${o.escopo}`;
+// Lê uma lista no código, somando os lugares: com "lista", os textos entre aspas dentro do pedaço que a expressão captura; com
+// "procura", o que ela captura cada vez que aparece (no lugar ou no escopo inteiro).
+export function listaDoCodigo(onde, cfg, repo, separador) {
   const itens = new Set();
-  for (const o of prova.onde) {
-    const t = o.funcao ? pedacos(cfg.escopos[o.escopo || 'sql'], repo).find(p => p.onde === o.funcao)?.texto
-      : o.no ? pedacos({ tipo: 'n8n', caminhos: [o.arquivo] }, repo).find(p => p.onde.endsWith(`: ${o.no}`))?.texto : repo.ler(o.arquivo);
-    const m = t?.match(new RegExp(o.lista, 'su'));
-    if (!m) throw new Error(`não achei a lista em ${o.funcao || `${o.arquivo}${o.no ? `, ${o.no}` : ''}`}`);
+  for (const o of onde) {
+    const ts = o.funcao || o.arquivo ? [lugar(o, cfg, repo)] : pedacos(cfg.escopos[o.escopo], repo).map(p => p.texto);
+    if (o.procura) {
+      const achou = ts.flatMap(t => [...(t ?? '').matchAll(new RegExp(o.procura, 'gsu'))].map(m => m[1]));
+      if (!achou.length) throw new Error(`não achei a lista em ${nomeDe(o)}`);
+      for (const x of achou) itens.add(x); continue;
+    }
+    const m = ts[0]?.match(new RegExp(o.lista, 'su'));
+    if (!m) throw new Error(`não achei a lista em ${nomeDe(o)}`);
     // Com o separador, a lista vem sem aspas (o array do Postgres: '{a,b}').
-    for (const x of prova.separador ? m[1].split(prova.separador) : [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map(y => y[1])) itens.add(x.trim());
+    for (const x of separador ? m[1].split(separador) : [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map(y => y[1])) itens.add(x.trim());
   }
   return ordenar(itens);
 }
-export function listaDoContrato(ref, ler) {
-  const [arq, ponto] = ref.split('#'), v = apontar(json(ler(arq)), `#${ponto}`);
-  if (v == null) throw new Error(`${ref} não existe`);
-  return ordenar(Array.isArray(v) ? v : Object.keys(v));
+// Uma lista do contrato, pelo ponteiro: os itens ou as chaves. "vivos" tira os que o x-sem-uso ao lado marca.
+export function listaEm(doc, ponto, vivos = false) {
+  const v = apontar(doc, `#${ponto}`); if (v == null) throw new Error(`#${ponto} não existe no contrato`);
+  const fora = vivos ? Object.keys(apontar(doc, `#${ponto.replace(/\/[^/]+$/, '')}`)?.['x-sem-uso'] || {}) : [];
+  return ordenar((Array.isArray(v) ? v : Object.keys(v)).filter(x => x !== null && !fora.includes(x)));
 }
 
+// ---------- O que este repositório manda ao outro ----------
+// "contratos" traz o contrato do outro (null: sem rede). Sem ele, só o que se vê daqui é conferido.
+export function conferirUso(cfg, repo, contratos) {
+  const erros = [], avisos = [];
+  for (const u of cfg.usa || []) {
+    const nome = `${u.projeto}/${u.contrato}`, doc = contratos?.[nome];
+    if (!doc) avisos.push(`não li o ${nome} (sem rede?): conferi só o que se vê daqui`);
+    for (const p of u.portas) {
+      const erro = m => erros.push(`${p.porta}, do ${u.projeto}: ${m}`);
+      for (const o of p.quem_envia) {
+        const t = lugar(o, cfg, repo);
+        if (t === undefined) erro(`não achei quem envia (${nomeDe(o)})`); else if (!t.toLowerCase().includes(p.prova.toLowerCase())) erro(`${nomeDe(o)} envia sem a prova (${p.prova})`);
+      }
+      let codigos = [];
+      if (p.resposta) {
+        if (!p.resposta.entregue.some(o => /recebido/.test(lugar(o, cfg, repo) || ''))) erro('quem lê a resposta não olha o "recebido": só 2xx com recebido = true é entregue');
+        const o = p.resposta.definitivos, m = lugar(o, cfg, repo)?.match(new RegExp(o.lista, 'su'));
+        if (!m) erro(`não achei os códigos definitivos em ${nomeDe(o)}`); else codigos = m[1].match(/\d{3}/g).map(Number);
+        for (const c of codigos) if (!DEFINITIVOS.includes(c)) erro(`${c} não é definitivo (só ${DEFINITIVOS.join(', ')}): o fato se perderia`);
+      }
+      const listas = (p.listas || []).map(l => { try { return { ...l, daqui: listaDoCodigo(l.onde, cfg, repo) }; } catch (x) { erro(`lista "${l.nome}": ${x.message}`); return null; } }).filter(Boolean);
+      if (!doc) continue;
+      const op = operacoes(doc).find(x => x.chave === p.porta)?.op;
+      if (!op) { erro('a porta não está no contrato dele'); continue; }
+      if (op['x-sem-uso']) erro(`a porta está sem uso (${op['x-sem-uso']})`);
+      const provas = provasDaPorta(doc, op); if (!provas.includes(p.prova.toLowerCase())) erro(`o contrato pede ${provas.join(' ou ')}, e aqui vai ${p.prova}`);
+      if (op.responses?.[202] && !p.resposta) erro('é a entrega de um fato (tem o 202): diga em "resposta" quem lê o recebido e os códigos definitivos');
+      for (const l of listas) try {
+        const sobra = l.cabe_em ? l.daqui.filter(x => !listaEm(doc, l.cabe_em, true).includes(x)) : [], falta = l.tem_de_ter ? listaEm(doc, l.tem_de_ter).filter(x => !l.daqui.includes(x)) : [];
+        if (sobra.length) erro(`lista "${l.nome}": o código manda e o contrato dele não aceita: ${sobra.join(', ')}`);
+        if (falta.length) erro(`lista "${l.nome}": o contrato dele exige e o código não manda: ${falta.join(', ')}`);
+      } catch (x) { erro(`lista "${l.nome}": ${x.message}`); }
+    }
+    // O nó que chama o outro e não está em nenhuma porta: ninguém confere o que ele manda.
+    const dito = new Set(u.portas.flatMap(p => p.quem_envia.map(o => `${o.arquivo}|${o.no}`)));
+    if (u.enderecos) for (const f of repo.listar().filter(x => /^n8n\/.*\.json$/.test(x))) for (const n of json(repo.ler(f)).nodes || []) {
+      if (/httpRequest/.test(n.type) && new RegExp(u.enderecos, 'iu').test(String(n.parameters?.url || '')) && !dito.has(`${f}|${n.name}`)) erros.push(`${f}, ${n.name}: chama o ${u.projeto} e não está no "usa" do scripts/fronteira.json`);
+    }
+  }
+  return { erros, avisos };
+}
+const CLASSES = ['preco', 'link', 'etapa', 'regra', 'tabela', 'funcao'];
+
 // ---------- A conferência ----------
-export function conferir({ cfg, conhecidas, repo, base }) {
+export function conferir({ cfg, conhecidas, repo, base, contratos, hoje = new Date().toISOString().slice(0, 10) }) {
   const erros = [], avisos = [];
   for (const c of cfg.contratos) {
     const t = repo.ler(c); if (t == null) { erros.push(`${c}: não existe`); continue; }
@@ -220,11 +331,11 @@ export function conferir({ cfg, conhecidas, repo, base }) {
     const velho = base?.ler(c); if (velho) erros.push(...quebras(json(velho), doc).map(q => `${c}: ${q}. Dentro da mesma versão só se acrescenta; isto pede um arquivo v2 (ADR 0026)`));
   }
   if (base?.ler('scripts/fronteira.json')) {
-    for (const c of json(base.ler('scripts/fronteira.json')).contratos) if (!cfg.contratos.includes(c)) erros.push(`${c}: o contrato saiu da lista; ele sai só quando ninguém mais usa a versão (ADR 0026)`);
+    for (const c of json(base.ler('scripts/fronteira.json')).contratos) if (!cfg.contratos.includes(c) && (!cfg.sairam?.[c] || repo.ler(c) != null)) erros.push(`${c}: o contrato saiu da lista; ele sai só quando ninguém mais usa a versão, com o arquivo apagado e o motivo em "sairam" (ADR 0026)`);
   }
   for (const p of cfg.provas || []) {
     try {
-      const codigo = listaDaProva(p, cfg, repo), contrato = listaDoContrato(p.igual_a, repo.ler);
+      const [arq, ponto] = p.igual_a.split('#'), codigo = listaDoCodigo(p.onde, cfg, repo, p.separador), contrato = listaEm(json(repo.ler(arq)), ponto);
       const so = (a, b) => a.filter(x => !b.includes(x));
       if (so(codigo, contrato).length) erros.push(`prova "${p.nome}": está no código e falta no contrato: ${so(codigo, contrato).join(', ')}`);
       if (so(contrato, codigo).length) erros.push(`prova "${p.nome}": está no contrato e o código não aceita: ${so(contrato, codigo).join(', ')}`);
@@ -234,6 +345,16 @@ export function conferir({ cfg, conhecidas, repo, base }) {
   for (const x of cfg.exige_prova || []) {
     const lidos = new Set((cfg.provas || []).find(p => p.nome === x.prova)?.onde.map(o => o.arquivo));
     for (const f of repo.novos || []) if (f.endsWith('.sql') && !lidos.has(f) && new RegExp(x.procura, 'iu').test(semComentario(repo.ler(f)))) erros.push(`${f}: ${x.porque}`);
+  }
+  const uso = conferirUso(cfg, repo, contratos); erros.push(...uso.erros); avisos.push(...uso.avisos);
+  for (const c of CLASSES) if (!cfg.regras.some(r => r.classes?.includes(c)) && !cfg.sem_classe?.[c]) erros.push(`scripts/fronteira.json: nenhuma regra cobre "${c}" do outro negócio (as classes da regra, ou o motivo em "sem_classe")`);
+  // A permitida é a exceção escrita: com o motivo, dentro do prazo e ainda usada.
+  const todos = cfg.permitidas?.length ? procurar({ ...cfg, permitidas: [] }, repo) : [];
+  for (const x of cfg.permitidas || []) {
+    const quem = `permitida "${x.regra}, ${x.onde}${x.achado ? `, ${x.achado}` : ''}"`;
+    if (!x.motivo) erros.push(`${quem}: falta o motivo`);
+    if (x.ate && x.ate < hoje) erros.push(`${quem}: o prazo acabou em ${x.ate}. Tire o que ela permite, e ela junto`);
+    if (!todos.some(a => permite(x, a))) erros.push(`${quem}: não permite mais nada. Tire a linha`);
   }
   const achados = procurar(cfg, repo), agora = contar(achados), lista = new Map(conhecidas.map(x => [chaveDe(x), x.vezes]));
   const regra = id => cfg.regras.find(r => r.id === id);
@@ -266,6 +387,21 @@ export function repositorio(raiz) {
     base: { ler: f => (antes.has(f) ? git('show', `${ref}:${f}`) : null) } };
 }
 
+// O contrato do outro, da main dele ou da FRONTEIRA_PASTA. Não achar o arquivo é erro; não ter rede devolve null.
+async function lerContratos(cfg) {
+  const r = {};
+  for (const u of cfg.usa || []) {
+    const nome = `${u.projeto}/${u.contrato}`, pasta = process.env.FRONTEIRA_PASTA;
+    if (pasta) { r[nome] = json(fs.readFileSync(path.join(pasta, u.projeto.split('/')[1], u.contrato), 'utf8')); continue; }
+    r[nome] = null;
+    for (let n = 0; n < 3 && !r[nome]; n++) {
+      let s; try { s = await fetch(`https://raw.githubusercontent.com/${u.projeto}/main/${u.contrato}`, { signal: AbortSignal.timeout(10000) }); if (s.ok) r[nome] = await s.json(); } catch { continue; }
+      if (s.status === 404) throw new Error(`o contrato ${nome} não existe na main de lá`);
+    }
+  }
+  return r;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), { repo, base } = repositorio(raiz);
   // Na Action do PR, sem a base não há como provar que nada quebrou: é erro, não aviso.
@@ -280,10 +416,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
     fs.writeFileSync(path.join(raiz, LISTA), `{\n  "_leia": ${JSON.stringify(leia)},\n  "conhecidas": [\n${nova.map(x => `    ${JSON.stringify(x)}`).join(',\n')}\n  ]\n}\n`);
     console.log(`A lista ficou com ${nova.length} linhas (${nova.reduce((s, x) => s + x.vezes, 0)} achados).`); process.exit(0);
   }
-  const { erros, avisos, achados } = conferir({ cfg, conhecidas: guardada.conhecidas || [], repo, base });
+  const { erros, avisos, achados } = conferir({ cfg, conhecidas: guardada.conhecidas || [], repo, base, contratos: await lerContratos(cfg) });
   if (process.argv.includes('--lista')) for (const a of achados) console.log(`${a.regra} | ${a.onde} | ${a.achado} | ${a.lugar}`);
   if (!base) console.log('Aviso: sem a base (a origin/main não está no clone), não comparei o contrato nem a lista com os de antes.');
   for (const a of avisos) console.log(`Aviso: ${a}`);
   if (erros.length) { console.error(`\nA fronteira tem ${erros.length} problema(s):`); for (const e of erros) console.error(`- ${e}`); process.exit(1); }
-  console.log(`Fronteira: tudo certo (${cfg.contratos.length} contrato(s), ${(cfg.provas || []).length} prova(s), ${achados.length} achado(s), todos na lista das conhecidas).`);
+  console.log(`Fronteira: tudo certo (${cfg.contratos.length} contrato(s), ${(cfg.provas || []).length} prova(s), ${(cfg.usa || []).reduce((s, u) => s + u.portas.length, 0)} porta(s) dos outros, ${achados.length} achado(s) na lista das conhecidas).`);
 }

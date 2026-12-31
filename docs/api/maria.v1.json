@@ -134,6 +134,7 @@
           "negocios"
         ],
         "summary": "Sem uso desde a DEC-637: perguntava onde está uma pessoa",
+        "x-sem-uso": "DEC-637",
         "security": [
           {
             "chave_consulta": []
