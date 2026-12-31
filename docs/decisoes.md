@@ -30,11 +30,6 @@ workflows 94 e 96; travas 93 e 113 (travado). **Muda em parte a DEC-279 e a DEC-
 - **O código da pessoa** sai da fila só na entrega, no erro definitivo ou na desistência.
 - **O aviso:** 401 e 403 na primeira vez; o resto, na 5ª tentativa; e, como antes, o erro e a desistência. É o de sempre: o workflow para com
   erro, e o 01 anota no registro técnico. A rodada que ainda espera não conta como sucesso: senão, três tentativas caladas diriam "voltou a funcionar".
-- **A recuperação, uma vez:** a linha que terminou não guarda o código, então o "pare" perdido se refaz do bloqueio, que nasceu na mesma hora da
-  saída. Volta à fila quem tem o contato com o código da RXSync e a falta provada (a saída terminou sem entregar, ou o "pare" é dos últimos 30 dias
-  e não deixou linha). Fica de fora quem deixou o telefone de novo num site depois. O "esquecer" e quem só tinha o código do CRM não têm volta
-  por aqui: o contato foi apagado, como se pediu.
-- **Os 7 dias da saída** contam de quando ela entrou na fila (`entrou_em`): o aviso refeito leva a hora de verdade.
 - **O 63, o 64 e o 97** não mudam: o 63 já repete o 401 e o 5xx e trata o 404, o 409 e o 410 pelo contrato do CRM; os outros dois só perguntam.
 
 ## DEC-628 — Um conector só no Claude, com login: as leituras e os comandos no workflow 18

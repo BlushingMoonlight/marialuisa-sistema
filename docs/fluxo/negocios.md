@@ -1317,7 +1317,7 @@ do ar). O "pare" nunca depende da fila: se ela falhar, o bloqueio fica e só o a
 | --- | --- | --- |
 | O "pare" ou o "esquecer" | com o `<marca>.saida` ligado, um aviso por marca de origem entra na fila; desligado, nada entra | lê `ml.contatos` (a marca e o código); grava `ml.saidas_negocio` (o código e o HMAC do telefone) |
 | A vez | o 94, a cada minuto, por negócio, manda o aviso ao webhook do negócio, com a chave da Maria para ele | `ml.saidas_negocio` (a próxima tentativa já marcada) |
-| A resposta (DEC-629) | entregue só com 2xx e `recebido: true`; erro definitivo só com 400, 403, 404, 409, 410 ou 422 e o `erro` do contrato no corpo; todo o resto (sem rede, 401, 429, 5xx, a resposta sem o corpo do contrato) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias na fila | `ml.saidas_negocio` |
+| A resposta (DEC-629) | entregue só com 2xx e `recebido: true`; erro definitivo só com 400, 403, 404, 409, 410 ou 422 e o `erro` do contrato no corpo; todo o resto (sem rede, 401, 429, 5xx, a resposta sem o corpo do contrato) tenta de novo com espera dobrada (1, 2, 4, 8 minutos... até 24 horas), por até 7 dias | `ml.saidas_negocio` |
 | O aviso | o erro, a desistência (a leitura do 94 conta as de 7 dias) e a espera que pede atenção (o 401 e o 403 na primeira vez, o resto na 5ª tentativa) param o 94 com erro, e o 01 anota no registro técnico, sem dado da pessoa; a rodada que ainda espera não conta como "voltou a funcionar" | `ml.falhas` |
 | O fim | entregue, com erro ou desistido, o código e o HMAC saem na hora, e nunca antes; fica só o id, 30 dias | `ml.saidas_negocio` |
 

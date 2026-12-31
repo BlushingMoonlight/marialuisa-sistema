@@ -131,7 +131,7 @@ BEGIN
   -- 9. Com a saída desligada, a pendente espera; 7 dias sem entregar, desiste e perde o código; 30 dias depois, sai.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.saida';
   ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 0}'::jsonb, 'desligada, mandou a pendente';
-  UPDATE ml.saidas_negocio SET entrou_em = now() - interval '8 days' WHERE ref_externa = 'CLI-953';
+  UPDATE ml.saidas_negocio SET ocorrido_em = now() - interval '8 days' WHERE ref_externa = 'CLI-953';
   -- A desistência é só da marca, e a leitura conta quantas desistiu, para o 94 avisar pelo 01.
   ASSERT ml.saidas_a_enviar('avx', 20)->>'desistiu' = '0', 'a AVX desistiu da pendente da RXSync';
   ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 1}'::jsonb, 'a desistência de 7 dias não foi contada';
