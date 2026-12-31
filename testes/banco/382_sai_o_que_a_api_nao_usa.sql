@@ -61,7 +61,7 @@ BEGIN
   -- 4. A limpeza da missão permanente: o contato do site de 7 meses sem conversa sai; o de 5 fica.
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, marca, papel_negocio, ativo)
   VALUES (ml.missao_permanente('avx'), 'pessoa', 'Pessoa Inventada', '5548934' || '382001', h, 'site', 'teste', 'teste', 'avx', 3, false) RETURNING id INTO k;
-  INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, base_legal, em) VALUES (k, 'avx', 'formulario.enviado', 'formulario', 'teste', now() - interval '5 months');
+  INSERT INTO ml.origens_do_contato (contato_id, marca, evento, canal, consentimento, base_legal, em) VALUES (k, 'avx', 'formulario.enviado', 'formulario', true, 'teste', now() - interval '5 months');
   PERFORM ml.limpeza_diaria(); PERFORM ml.limpar_permanente(); ASSERT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k), 'saiu antes dos 6 meses';
   UPDATE ml.origens_do_contato SET em = now() - interval '7 months' WHERE contato_id = k;
   PERFORM ml.limpar_permanente(); ASSERT NOT EXISTS (SELECT 1 FROM ml.contatos WHERE id = k), 'ficou depois dos 6 meses';
