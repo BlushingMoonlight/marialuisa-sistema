@@ -3,7 +3,7 @@
 Esta pasta descreve **o que** ela faz em cada missão, passo a passo, sem nenhum visual: o que entra e sai em cada
 passo, que dado ela lê e grava, as mensagens do Jean no Projeto, os avisos e as travas. É o passo 1 do método
 (a parte de fluxograma do documento Padrões da operação): primeiro o fluxo, depois o resto. Para quem desenha ou muda uma
-missão.
+missão. "O Projeto", nesta pasta, é o "Orquestrador", no app do Claude (DEC-644).
 
 ## A regra desta pasta
 

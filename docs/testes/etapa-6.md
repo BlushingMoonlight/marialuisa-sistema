@@ -18,7 +18,7 @@ o detalhe; quando e se o Jean roda os testes é da lista dele, a "Lista de taref
 - **Dois números seus a mais** (DEC-049): o **segundo** faz o fornecedor da missão de teste; o **terceiro** faz o
   fornecedor da missão do teste 9 e depois testa o opt-out. Nunca use o número de outra pessoa: um número que pede para
   sair fica bloqueado para sempre, e esse bloqueio não se desfaz (trava 1).
-- **O Projeto "Maria Luísa"** criado, com só o conector dela ligado na conversa.
+- **O Projeto** é o "Orquestrador" (DEC-644), com o conector dela ligado; os testes são pedidos na conversa principal.
 - **A missão de teste:** no Projeto, peça um orçamento inventado ("orçamento de 10 camisetas, em nome de mim mesmo,
   sem aprovar antes, hoje das 8h às 22h") cujo **único contato é o segundo número**, com a origem "indicação do Jean"
   e a base legal "teste do próprio Jean". Aprove o comando no app.
@@ -310,14 +310,13 @@ por ele, DEC-114).
 ### 21. As sugestões para o manual (DEC-092, DEC-112)
 
 - **No Projeto,** depois do relatório do 17: "tem alguma sugestão para o manual?". Com tão pouca conversa, pode não
-  haver sugestão; se houver, aprove só uma que faça sentido de verdade, porque o bloco vira um PR de verdade (ou mande
-  ao orquestrador avisando que é teste, para ele não abrir o PR).
-- **Deve acontecer:** até 5 sugestões, cada uma com o trecho e o motivo; para a aprovada, um bloco pronto, que você
-  copia inteiro, com o repositório, o arquivo, a seção, o que ela diz hoje (em resumo), o texto novo e o motivo, **sem nome de pessoa,
+  haver sugestão; se houver, aprove só uma que faça sentido de verdade, porque ela vira um PR de verdade (ou avise que é
+  teste, para o PR não ser aberto).
+- **Deve acontecer:** até 5 sugestões, cada uma com o trecho e o motivo; para a aprovada, um PR no manual (DEC-644), com o pedido:
+  o repositório, o arquivo, a seção, o que ela diz hoje (em resumo), o texto novo e o motivo, **sem nome de pessoa,
   telefone ou trecho de conversa**, e nenhuma sugestão de mudar uma trava ou um limite fixo.
-- **Depois:** mande o bloco ao orquestrador. **Deve acontecer:** ele abre o PR no manual; no Merge, o 03 publica a
-  cópia no banco.
-- **Onde conferir:** o Projeto; o PR do orquestrador.
+- **Depois:** no Merge, o 03 publica a cópia no banco.
+- **Onde conferir:** o Projeto; o PR.
 
 ### 22. O teto de respostas (DEC-115)
 
@@ -654,7 +653,7 @@ e o 2 esperam por ele.
 - **No Projeto:** "revisa as conversas dos últimos 3 dias". **Deve acontecer:** ela diz quantas conversas são, lê
   todas pela "Ler conversa" (em partes, se forem muitas) e traz o relatório: quantas leu por missão e as mudanças
   propostas em ordem de importância, cada uma com o exemplo e o manual que muda, sem nome nem número de ninguém.
-- **No Projeto:** aprove uma das mudanças. **Deve acontecer:** o bloco pronto para o orquestrador, só com a aprovada,
+- **No Projeto:** aprove uma das mudanças. **Deve acontecer:** o PR no manual, só com a aprovada,
   como nas sugestões do fim da missão. Nada muda até o PR.
 - **Onde conferir:** o Projeto.
 

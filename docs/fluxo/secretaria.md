@@ -135,7 +135,7 @@ flowchart TD
 ```
 
 - **O n8n dela não tem Google** (DEC-114): nenhuma credencial nem integração do Google, nenhum Google Cloud. A agenda
-  do Jean só passa pelo conector da Google Agenda que ele já tem no app do Claude, dentro do Projeto (ADR 0009); lá, o
+  do Jean só passa pelo conector da Google Agenda dele, no app do Claude, dentro do Projeto (ADR 0009); lá, o
   Projeto vê os horários e marca, com a aprovação dele a cada uso.
 - **Pelo WhatsApp, o pedido de horário é recado** (DEC-114): ela responde como uma pessoa, pergunta o assunto e o dia
   e a hora que a pessoa prefere, e passa ao Jean o nome, o assunto e a sugestão. Ela nunca propõe horário, nunca diz
@@ -161,7 +161,7 @@ flowchart TD
 Como a secretária não termina, as sugestões para o manual (a seção 8 de [prospeccao.md](prospeccao.md), trava 34) vêm
 **uma vez por mês**, no Projeto, quando o Jean pedir o relatório da secretária: quantas pessoas ela atendeu, os
 recados, os horários, o que ela não soube responder e até 5 sugestões, cada uma com o trecho do manual e o motivo.
-As aprovadas, o Projeto escreve num bloco pronto, que o Jean manda ao orquestrador, e viram PR (DEC-112).
+As aprovadas vão direto para um PR (DEC-644).
 
 ## 8. Cada passo: o que entra, o que sai, o que lê e o que grava
 

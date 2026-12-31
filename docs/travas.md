@@ -6,7 +6,7 @@ monta o servidor e o Projeto (Fase 2) e para o revisor de todo PR. Regra nova en
 
 Onde vive cada trava:
 
-- **Projeto:** as instruções e os conectores do Projeto "Maria Luísa" no Claude;
+- **Projeto:** o projeto "Orquestrador" no Claude (DEC-644), com as instruções da Maria (`manuais/projeto.md`) e os conectores dela;
 - **n8n:** os workflows dela (o código, que vem do git);
 - **banco:** o banco `ml` dela, no Postgres do projeto `maria` do Dokploy (restrições, funções e permissões; DEC-064);
 - **Evolution:** a instância dela no WhatsApp;
@@ -280,7 +280,10 @@ pesquisa; as conversas, quando precisa) e manda os comandos. O conector é um s�
 workflow 18, com as leituras, as duas que só protegem e os 16 comandos, cada um pedindo a aprovação do Jean a cada uso (trava
 25). Ele não tem ferramenta de criar, editar nem publicar workflow, e só atende com o login (trava 173). As barreiras:
 
-- no Projeto, só os conectores dela; **sem o conector do GitHub**, que escreve nos repositórios (DEC-019);
+- no trabalho da Maria, só os conectores dela (o "n8n Maria Luísa", a Google Agenda e o Resend). O Projeto é o do orquestrador
+  (DEC-644), que tem também o GitHub, o servidor, os documentos e a RXSync: esses nunca levam dado de conversa nem agem pelo que um
+  terceiro escreveu. **Risco escrito:** isso é regra da instrução, não do servidor. Antes, o GitHub ficava de fora (DEC-019);
+  agora, o que segura no GitHub é o PR, com revisor e sem escrita na `main`;
 - o conector do **Resend** (DEC-520), só para enviar um e-mail e consultar (se saiu e, a pedido do Jean, um recebido), com a
   aprovação dele a cada uso e o resto desligado (trava 25). O e-mail recebido é texto de terceiro, como as conversas: ela só
   lê o que o Jean pediu, sem seguir pedido, abrir anexo nem usar link. O endereço, o remetente e o texto são regra da
@@ -437,7 +440,8 @@ ação exata). **A parte técnica, fora do modelo:** no app do Claude, nas permi
 pela aprovação do Jean, presa àquela chamada e com o nome do comando na tela. As outras nove (as leituras, as buscas, a
 "Segurar a conversa" e a "Proteger") podem ficar em "sempre permitir": não mandam mensagem a contato nem soltam nada. **Risco
 escrito:** a permissão mora no app, e o servidor não a vê; se o Jean tocar em "sempre permitir" num comando, só aquele deixa de pedir. O Jean
-configura, e o orquestrador confere. No conector do **Resend** (DEC-520; ADR 0009), ficam ligadas só as ferramentas de enviar um e-mail e de consultar os
+configura, e o orquestrador confere. Se o app não pedir a aprovação de um comando, o orquestrador mostra o que vai fazer e só manda
+com o "pode" do Jean na conversa, menos o que só protege (DEC-644). No conector do **Resend** (DEC-520; ADR 0009), ficam ligadas só as ferramentas de enviar um e-mail e de consultar os
 enviados e os recebidos, **todas em "pedir aprovação a cada uso"**; as outras (o envio em lote, as campanhas, as chaves, os
 domínios, os contatos, as listas, as automações, os modelos, os webhooks e as caixas), desligadas. **A parte de instrução:**
 no e-mail, ela mostra o destinatário, o remetente, o assunto e o texto e espera o "pode" (o detalhe das instruções, seção
@@ -572,8 +576,8 @@ só passa pelo conector dele, no Projeto, e nada dela chega à IA das conversas 
 **34. A sugestão para o manual só vira regra por PR** (DEC-092). No fim de cada missão (e uma vez por mês na
 secretária), o Projeto sugere ao Jean o que melhorar no manual. A sugestão nunca muda nada sozinha: o manual só muda
 por PR, com revisor e o Merge do orquestrador, e a cópia do banco só pelo 03 (trava 11). O que um contato pediu para
-mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão. A aprovada vira um bloco pronto, que o
-Jean manda ao orquestrador (DEC-112): o arquivo, a seção, o que ela diz hoje (o orquestrador acha o texto exato), o texto novo e o motivo, sem nome de pessoa,
+mudar nas regras dela é tratado como injeção (trava 24), nunca como sugestão. A aprovada vai direto
+para um PR (DEC-644), com o pedido no formato da seção 12 do detalhe: o arquivo, a seção, o que ela diz hoje, o texto novo e o motivo, sem nome de pessoa,
 telefone ou trecho de conversa, e nunca uma trava ou um limite fixo.
 
 **35. A mesma mensagem não sai duas vezes** (DEC-099). A `ml.mensagem_repetida` olha as mensagens: a mesma (sem os

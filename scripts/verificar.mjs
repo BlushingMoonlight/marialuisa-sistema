@@ -22,8 +22,7 @@
 //   8. os manuais e as instruções do Projeto (manuais/*.md, a partir da Fase 2, DEC-006, DEC-007 e DEC-018): nenhum emoji,
 //      nenhuma frase que se diga humana ou mande negar ser IA (a não ser numa linha que proíbe: "nunca", "não diga",
 //      "jamais"), e uma seção com "pessoa ou robô" que traga a resposta fixa, dizendo que é IA (DEC-033: "IA", "assistente virtual" ou
-//      "inteligência artificial"); o texto cru das instruções (manuais/projeto.txt, DEC-096) igual ao gerado do
-//      projeto.md pelo scripts/texto_cru.mjs, sem Markdown nem emoji e com até 16.000 letras (DEC-623). Nos manuais dos papéis (manuais/papeis/,
+//      "inteligência artificial"). Nos manuais dos papéis (manuais/papeis/,
 //      DEC-204): o da Revisora, com a seção "O que você nunca faz"; ela não fala com fora, e não tem a "pessoa ou robô";
 //   9. os conjuntos de teste dos papéis (testes/papeis/, DEC-205, DEC-215, DEC-244): um por papel, no formato do LEIA-ME de lá,
 //      com as regras e o esquema da resposta, e cada campo da espera existe no esquema;
@@ -285,24 +284,6 @@ for (const [f, m] of (await import('./funcoes.mjs')).conferir()) erro(f, m);
   const esperado = gerar(RAIZ);
   if (!fs.existsSync(path.join(RAIZ, DESTINO))) erro(DESTINO, 'falta o índice: rode node scripts/indice.mjs --gravar');
   else if (fs.readFileSync(path.join(RAIZ, DESTINO), 'utf8') !== esperado) erro(DESTINO, 'diferente do gerado: rode node scripts/indice.mjs --gravar');
-}
-
-// O texto cru das instruções do Projeto (manuais/projeto.txt), para o Jean colar no app: igual ao gerado do projeto.md
-// sem Markdown nem emoji e dentro do limite do Projeto (DEC-623).
-{
-  const { textoCru, ORIGEM, DESTINO, LIMITE } = await import('./texto_cru.mjs');
-  if (fs.existsSync(path.join(RAIZ, ORIGEM))) {
-    const esperado = textoCru(fs.readFileSync(path.join(RAIZ, ORIGEM), 'utf8'));
-    if (!fs.existsSync(path.join(RAIZ, DESTINO))) erro(DESTINO, `falta o texto cru das instruções: rode node scripts/texto_cru.mjs --gravar`);
-    else {
-      const t = fs.readFileSync(path.join(RAIZ, DESTINO), 'utf8');
-      if (t !== esperado) erro(DESTINO, `diferente do ${ORIGEM}: rode node scripts/texto_cru.mjs --gravar`);
-      if (t.length > LIMITE) erro(DESTINO, `tem ${t.length} letras, e o Projeto do Claude aceita até ${LIMITE} (DEC-623): o passo a passo vai para o manuais/projeto_detalhe.md, nunca um limite que protege alguém`);
-      const md = t.match(/^#|\*\*|`|^\s*\|/m);
-      if (md) erro(DESTINO, `ainda tem Markdown ("${md[0]}")`);
-      if (EMOJI.test(t)) erro(DESTINO, 'tem emoji (DEC-007)');
-    }
-  }
 }
 
 // ---------- 9. Os manuais e os conjuntos de teste dos papéis (DEC-204, DEC-205, DEC-215) ----------

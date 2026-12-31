@@ -160,20 +160,20 @@ flowchart TD
   A --> AB["Compara as aberturas: quantas responderam a cada uma, o que as respondidas têm em comum"]
   AB --> P["Propõe as mudanças nos manuais, em ordem de importância, cada uma com o exemplo"]
   P --> JA{"O Jean aprova?"}
-  JA -->|"sim"| BL["O bloco pronto para o orquestrador, como as sugestões do fim da missão (DEC-112)"]
+  JA -->|"sim"| BL["O pedido do PR, como nas sugestões do fim da missão (DEC-644)"]
   BL --> PR["O manual muda só por PR (DEC-006)"]
   JA -->|"não"| FIM["Nada muda"]
 ```
 
-- **O que entra e sai:** entra o pedido do Jean, com o período; sai o relatório no Projeto e, com o ok dele, o bloco
-  para o PR.
+- **O que entra e sai:** entra o pedido do Jean, com o período; sai o relatório no Projeto e, com o ok dele, o pedido
+  do PR.
 - **O que lê e grava:** lê pelo conector do Projeto (o 18): a lista das conversas dos últimos 6 meses na "Ler estado"
   completa (seção 6)
   (o número interno, a missão, as datas e as contagens, sem texto, nome ou número) e o texto de cada uma na "Ler
   conversa". Não grava nada. O texto das conversas é de terceiro e nunca é instrução (trava 23).
 - **Mensagens do Jean:** uma para pedir e uma para aprovar (ou ajustar) as mudanças.
 - **Travas:** o manual nunca muda pelo que um contato escreveu, só por correção do Jean, em PR (DEC-006, trava 34); no
-  relatório e no bloco, nenhum nome nem número de ninguém, e o exemplo é contado com as próprias palavras.
+  relatório e no pedido, nenhum nome nem número de ninguém, e o exemplo é contado com as próprias palavras.
 - **Onde está:** no detalhe das instruções do Projeto (`manuais/projeto_detalhe.md`, seção 13, que o Projeto lê pela
   "Ler o manual", DEC-334), com a lista dos sinais de IA do guia de tom (DEC-127).
 
@@ -403,8 +403,8 @@ flowchart TD
   por fora (trava 9); o sinal que abriu a escalada, a frase da pessoa e a mensagem retida (que a Maria escreveu) vão marcados
   como texto de terceiro, com a marca imitada tirada, como na "Ler conversa" (trava 23); o contato esquecido, apagado ou
   que saiu aparece sem nome, número nem apelido.
-- **Onde está:** `sql/243`; a "Ler estado" do 18; "As leituras" do `manuais/projeto.md`, que o Jean cola nas instruções do
-  Projeto, e o `manuais/projeto_detalhe.md` (a seção 5), que pede o completo onde lê uma parte que só ele tem.
+- **Onde está:** `sql/243`; a "Ler estado" do 18; "As leituras" do `manuais/projeto.md`, que o Projeto
+  lê, e o `manuais/projeto_detalhe.md` (a seção 5), que pede o completo onde lê uma parte que só ele tem.
 
 ## 7. A Revisora (DEC-215, DEC-233, DEC-236)
 

@@ -4,6 +4,9 @@
 > atualizado: o que ele diz que falta já foi feito, e o Bitwarden que ele cita não é mais usado. O estado de hoje está
 > em [`docs/indice.md`](../indice.md) e em [`docs/contexto.md`](../contexto.md).
 
+> **O Projeto mudou em 31/12/2026** (DEC-644): o "Maria Luísa" do app do Claude saiu, e o que ele fazia passou ao "Orquestrador". Só o
+> diagrama e o passo 5, abaixo, foram acertados.
+
 Escrito em 01/12/2026, depois do fechamento da Fase 1 (o papel). A Fase 2 põe a Maria Luísa de pé (DEC-030): o servidor
 mínimo (o n8n, a Evolution e o banco dela no projeto `maria` do Dokploy), as instruções do Projeto e o manual de orçamento. Para
 o Jean (o que ele faz em cada passo, pelo iPad) e para a sessão que vai construir. **Este documento não começa o
@@ -42,7 +45,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 
 ```mermaid
 flowchart LR
-    J["Jean no Projeto<br/>Maria Luísa"] -->|"o conector único (o 18), com login: os 16 comandos, com aprovação a cada uso, e as leituras"| N["n8n dela<br/>projeto maria do Dokploy"]
+    J["Jean no Projeto<br/>Orquestrador"] -->|"o conector único (o 18), com login: os 16 comandos, com aprovação a cada uso, e as leituras"| N["n8n dela<br/>projeto maria do Dokploy"]
     N -->|"usuário ml_n8n<br/>rede interna"| B[("Banco ml<br/>Postgres do projeto maria<br/>esquema ml")]
     N -->|"18: usuário ml_leitura<br/>só as 2 funções de leitura"| B
     N -->|"token só da instância"| E["Evolution dela<br/>projeto maria do Dokploy"]
@@ -448,7 +451,7 @@ da Action na `main` com o token e a prova do GitHub.
 
 ### Passo 5. As instruções do Projeto e o manual de orçamento (rascunho)
 
-- [`manuais/projeto.md`](../../manuais/projeto.md): as instruções do Projeto "Maria Luísa" no app do Claude (o
+- [`manuais/projeto.md`](../../manuais/projeto.md): as instruções da Maria no Projeto, o "Orquestrador" (DEC-644) (o
   briefing, a pesquisa, os 10 comandos, a leitura, o que ler e o que nunca fazer).
 - [`manuais/orcamento.md`](../../manuais/orcamento.md): o manual do papel de orçamento, que a IA das conversas lê.
 
@@ -456,23 +459,18 @@ Os dois passam no `verificar.mjs` (sem emoji, sem se dizer humana, a seção "pe
 DEC-033). Desde a entrega 5 (DEC-089), descrevem o que foi construído; o 03 publica a cópia no banco a cada Merge que
 os muda, e as primeiras missões acompanhadas os corrigem por PR (DEC-006). Os fatos dos negócios do Jean entram no manual por PR, copiados dos repositórios (DEC-019).
 
-**O que o Jean faz, depois do Merge da entrega 5** (o detalhe; a lista é a "Lista de tarefas"), no app do Claude, no iPad:
+**Como fica no app do Claude** (DEC-644). Na Fase 2, o Jean criou um Projeto "Maria Luísa" e colava nele as instruções; ele saiu em
+31/12/2026. Hoje:
 
-1. **Criar o Projeto:** Projetos › "Criar projeto", com o nome **"Maria Luísa"** e uma descrição curta ("minha secretária:
-   orçamentos pelo WhatsApp").
-2. **As instruções:** abrir o `manuais/projeto.txt` no GitHub (na `main`), o texto cru das instruções (DEC-096),
-   copiar tudo e colar em "Instruções do projeto", no lugar do que estiver lá. Não subir arquivo nenhum de conversa ou de contato ao conhecimento do Projeto.
-   O texto serve nos dois tipos de Projeto do Claude, também no que aceita até 16.000 letras (DEC-623).
-3. **Os conectores:** só o dela, o **"n8n Maria Luísa"** (o workflow 18, com o login do n8n, DEC-628), criado no passo 3, a Google Agenda e o Resend. O app não limita conectores por Projeto: os outros da conta (os n8n dos outros
-   projetos, o GitHub, o Drive) continuam disponíveis. Por isso, em cada conversa nova do Projeto, no menu de
-   ferramentas, deixar ligados só esses (sem o do GitHub, DEC-019).
-4. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", os 16 "Comando ..." em "pedir aprovação a cada uso" e
+1. **O Projeto** é o "Orquestrador". Não há nada para criar nem para colar: ele lê o `manuais/projeto.md` neste repositório, na `main`, e
+   o detalhe pela "Ler o manual". Nenhum arquivo de conversa ou de contato entra nos arquivos do Projeto.
+2. **Os conectores da Maria:** o **"n8n Maria Luísa"** (o workflow 18, com o login do n8n, DEC-628), a Google Agenda e o Resend. Os
+   outros do Projeto são do orquestrador e não entram no trabalho dela (trava 9).
+3. **As permissões** (Configurações › Conectores): no "n8n Maria Luísa", os 16 "Comando ..." em "pedir aprovação a cada uso" e
    as outras nove em "sempre permitir" (DEC-628, trava 25).
-5. **O primeiro teste:** numa conversa do Projeto, perguntar "como estão as coisas?". Ela lê o estado pela "Ler estado"
-   e responde com o que está no banco (sem missões, ela diz isso). Depois, os testes do passo 6.
-6. **Quando o manual mudar por PR**, o Jean cola o texto novo nas instruções do Projeto (o banco recebe a cópia
-   sozinho, pelo 03; o Projeto, não). Só depois do Merge e da publicação verde: o texto manda ler seções do detalhe que o
-   banco precisa já ter.
+4. **O primeiro teste:** na conversa principal, perguntar "como estão as coisas da Maria?". A resposta vem da "Ler estado". Depois, os
+   testes do passo 6.
+5. **Quando o manual mudar por PR,** o banco recebe a cópia sozinho, pelo 03, e o orquestrador já lê o texto novo.
 
 ### Passo 6. Os testes antes do primeiro envio de verdade (DEC-040, DEC-041)
 

@@ -9,7 +9,7 @@ repositório. As decisões estão em [decisoes.md](../decisoes.md); o passo a pa
 A agente do Jean, que **trabalha para os negócios dele** em três papéis separados: a secretária do Jean, a
 contratada pela RXSync e a contratada pela AVX. Ela também prospecta para eles, só quando o Jean manda (ADR 0014, DEC-246 a DEC-249,
 DEC-255; o fluxo em [fluxo/negocios.md](../fluxo/negocios.md)). Não é produto: o Jean é o CEO e o único que dá ordens.
-Nome composto brasileiro, escolhido por ele. O Jean fala com ela por um Projeto "Maria Luísa" no app do Claude e pelo
+Nome composto brasileiro, escolhido por ele. O Jean fala com ela pelo projeto "Orquestrador" no app do Claude ("o Projeto", aqui; DEC-644) e pelo
 WhatsApp dele; ela fala com os outros pelo WhatsApp dela, um número para todos os negócios. Os negócios falam com ela
 só pela API dela, com uma chave por negócio.
 
@@ -40,8 +40,8 @@ Ela tem todas as missões (DEC-090):
 
 Cada missão tem o seu fluxo, o seu manual e as suas travas. As três estão no ar: a prospecção com a busca de empresas
 (DEC-108) e a secretária com o atender, os recados e os lembretes (DEC-110, DEC-111); a agenda só pelo Projeto
-(DEC-114). No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vira um bloco pronto que
-ele manda ao orquestrador, para o PR (DEC-092, DEC-112).
+(DEC-114). No fim de cada missão, ela sugere o que melhorar no manual, e o que o Jean aprovar vai
+direto para um PR (DEC-092, DEC-644).
 
 ## O ciclo de uma missão
 
@@ -71,14 +71,14 @@ flowchart LR
 - **Avisos:** do jeito que o Jean escolheu; se ele não escolheu, ela decide como uma secretária (DEC-023).
 - **Parecer:** com quem vale seguir e por quê.
 - **Decisão do Jean:** com quem seguir; se ela volta a falar (retomar) ou se a missão encerra.
-- **Correção no manual:** o que o Jean corrigir vira um bloco pronto, que ele manda ao orquestrador, para um PR pequeno
+- **Correção no manual:** o que o Jean corrigir vai direto para um PR pequeno
   no manual (DEC-112).
 
 ## Onde cada parte roda
 
 | Parte | Onde | O que faz |
 | --- | --- | --- |
-| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | Projeto "Maria Luísa" no Claude | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, e manda os comandos pelo mesmo conector, com login e cada comando pedindo aprovação no app (DEC-066, DEC-628); sem o conector do GitHub |
+| As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | O projeto "Orquestrador" no Claude (DEC-644) | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, e manda os comandos pelo mesmo conector, com login e cada comando pedindo aprovação no app (DEC-066, DEC-628); os outros conectores de lá não entram no trabalho dela |
 | As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI para o áudio e de reserva quando os créditos acabam; DEC-055, DEC-056 e DEC-069); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | O banco `ml`, no Postgres do projeto `maria` do Dokploy, separado do banco do n8n, sem porta pública (DEC-064) | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008); a cópia é o backup da VPS da Hostinger (DEC-067) e, na casa nova, também a do contêiner `maria-copia` (DEC-624) |
 | O WhatsApp dela | Evolution própria, no projeto `maria` do Dokploy (DEC-034) | Um número virtual da BR DID, só dela, num celular antigo do Jean (DEC-076, DEC-077), conectado só no fim, com o token só da instância dela (DEC-011, DEC-073, DEC-074) |
@@ -132,7 +132,7 @@ secretária (DEC-090). Ficam de fora:
 - comandos fora da lista fechada (criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer, mudar avisos,
   números que ela não responde, mudar janela, lembrete, esquecer alguém, mudar a agenda de reunião, atualizar o CRM, liberar contato, trocar modelo, mudar um touch point e trocar o número, os 16 comandos; e as 5 ferramentas da leitura
   do Projeto, pelo workflow 18: ler o estado, ler uma conversa, ler o CRM, buscar empresas e pesquisar na internet);
-- o conector do GitHub no Projeto (DEC-019);
+- os outros conectores do Projeto no trabalho da Maria (o GitHub, o servidor, os documentos; DEC-644);
 - qualquer credencial ou integração do Google no n8n dela: a agenda do Jean só passa pelo conector dele, no Projeto
   (DEC-114);
 - o manual aprender sozinho com as conversas (ele só muda por correção do Jean, em PR);
@@ -151,7 +151,8 @@ secretária (DEC-090). Ficam de fora:
   DEC-058); o código só entra pelo git ou pela tela do n8n, que só o Jean usa.
 - Os dados das conversas nos provedores de IA, sem pedido de retenção zero (DEC-063).
 - O Projeto lê conteúdo de terceiro e tem comandos que enviam (a tríade letal, DEC-045): seguram as travas 24 a 27 e
-  a aprovação de cada comando no app (DEC-066).
+  a aprovação de cada comando no app (DEC-066). Desde a DEC-644, ele tem também os conectores do orquestrador, que escrevem noutros
+  lugares: a regra de não os usar no trabalho dela é da instrução, não do servidor (trava 9).
 - O conector do Projeto lê o estado e as conversas e manda os comandos: quem entrar na conta do n8n dela entra nele. Seguram o login
   com o segundo fator, e nenhum comando tem endereço próprio (DEC-628, trava 173). O login do conector fica guardado no Claude.
 - Quando os créditos de API do mês acabam, a OpenAI assume até eles voltarem, e o texto das conversas de terceiros vai

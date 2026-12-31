@@ -10,10 +10,13 @@ justificam cada regra, as listas longas e o detalhe. As seções seguem as do `C
 A Maria Luísa é a agente do Jean e **trabalha para os negócios dele** (ADR 0014 do documento Padrões da operação, DEC-246 a
 DEC-249, DEC-255), em **três papéis separados**: a secretária do Jean, a contratada pela RXSync e a contratada pela AVX.
 Ela também prospecta para eles, só quando o Jean manda. Não é produto nem SaaS: o Jean é o CEO e o único que dá
-ordens, e ela executa. O Jean fala com ela por um Projeto "Maria Luísa" no app do Claude e pelo WhatsApp dele, e ela
+ordens, e ela executa. O Jean fala com ela pelo projeto "Orquestrador" no app do Claude e pelo WhatsApp dele, e ela
 age pelo WhatsApp dela, um número para todos os negócios. A visão está em
 [`docs/produto/visao.md`](produto/visao.md). Este repositório (público de propósito, sem dado de terceiro) guarda os documentos, o fluxograma, as
 travas, os manuais e, a partir da Fase 2 (a do servidor, DEC-030), os workflows do n8n e o SQL.
+
+**"O Projeto", nestes documentos, é o "Orquestrador"** (DEC-644): o projeto do Claude em que o Jean trabalha com todos os negócios. Até
+31/12/2026 era um só dela, o "Maria Luísa", que saiu. Nas decisões e nos registros de antes, "o Projeto" é aquele.
 
 ## 2. O que é diferente de um SaaS
 
@@ -57,7 +60,7 @@ como via de escrita). O que muda:
   marcado como conteúdo de terceiro. Ele entra no banco com o usuário `ml_leitura`, que só roda as quatro funções de
   leitura (`ler_estado`, `ler_conversa`, `ler_crm` e `ler_o_manual`; a `ler_ok_do_jean` saiu, DEC-394) e a de segurar a conversa
   (`segurar_conversa`). A "Ler o manual" (DEC-334) devolve uma seção do detalhe das instruções do Projeto (o
-  `manuais/projeto_detalhe.md` publicado): as instruções que o Jean cola ficam só com o que vale sempre (até 16.000 letras, DEC-623), e o resto é
+  `manuais/projeto_detalhe.md` publicado): o `manuais/projeto.md`, que o orquestrador lê no repositório, fica só com o que vale sempre, e o resto é
   lido quando o pedido pede; o 17 recebe os dois textos juntos. Pelo WhatsApp, só o número do Jean pergunta, pelo 17, com as mesmas leituras e sem nenhum
   comando direto (DEC-095): a ordem pelo WhatsApp só passa pela ordem pendente, que ela mostra e só faz com o "pode"
   dele em 15 minutos (trava 29). As ordens dos negócios (ligar e desligar um touch point, desfazer a última resposta
@@ -81,7 +84,8 @@ como via de escrita). O que muda:
   (trava 67).
 - **O Resend no Projeto** (DEC-520): só enviar um e-mail e consultar, com o "pode" e a aprovação do Jean a cada uso (travas
   9 e 25; ADR 0009).
-- **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean chegam pela API,
+- **Os outros conectores do Projeto** (o servidor, o GitHub, os documentos, a RXSync) são do orquestrador, não da Maria (DEC-644): no
+  trabalho dela, não levam dado de conversa nem agem pelo que um terceiro escreveu (trava 9). Os fatos dos negócios do Jean chegam pela API,
   do que cada um publica (DEC-631), e o manual do negócio os recebe no lugar do marcador (DEC-634).
 
 ## 3. Como trabalhar
@@ -119,7 +123,7 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
   secretária (atender, os recados e os lembretes no ar, DEC-110 e DEC-111; a agenda só pelo Projeto, sem Google no
   n8n, DEC-114), cada uma com o seu fluxo em `docs/fluxo/`, o seu manual e as suas travas; uma missão nova só é
   construída depois de o Jean aprovar o fluxo dela. No fim de cada missão, ela sugere o que melhorar no manual, e o que
-  o Jean aprovar vira um bloco pronto que ele manda ao orquestrador, para o PR (DEC-092, DEC-112). A construção da
+  o Jean aprovar vai direto para um PR (DEC-092, DEC-644). A construção da
   Fase 2 terminou (DEC-112), a revisão independente dela foi aplicada, e a Fase 2 está fechada (DEC-121). O roteiro dos
   testes (`docs/testes/etapa-6.md`) e os passos que o Jean faz à mão são o detalhe; a lista é a "Lista de tarefas"
   (ADR 0024, DEC-494).

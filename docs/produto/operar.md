@@ -38,7 +38,7 @@ Fontes: `manuais/projeto_detalhe.md` seção 16, trava 29, DEC-097, DEC-170.
   lembrete, perguntar como estão as coisas e pesquisar.
 - **Mensagem retida:** o "pode" no próprio aviso solta a mensagem, e esse "pode" vale por **2 horas** (DEC-346;
   fluxo em `negocios.md`, seção 3.5). Os 15 minutos são só das ordens pendentes.
-- **Projeto no app do Claude:** ela mostra o que vai mandar, espera o seu "pode", e o app ainda pede a sua aprovação a
+- **O projeto "Orquestrador", no app do Claude** ("o Projeto", aqui; DEC-644): ela mostra o que vai mandar, espera o seu "pode", e o app ainda pede a sua aprovação a
   cada comando (trava 25).
 - **Quem diz ser você de outro número** é um contato como outro qualquer. Texto encaminhado é dado, nunca ordem.
 
@@ -196,7 +196,7 @@ Dúvida sobre o que ela fez: pergunte "e o Paulo?" e ela lê a conversa. Ela só
 
 ## 9. Onde olhar
 
-- **O Projeto "Maria Luísa" no app do Claude:** a conversa com ela, a "Ler estado" e a "Ler CRM". Diga "como estão as
+- **O projeto "Orquestrador" no app do Claude:** a conversa com ela, a "Ler estado" e a "Ler CRM". Diga "como estão as
   coisas?" e ela responde do banco, nunca de memória. Para uma regra, ela lê o detalhe (`manuais/projeto_detalhe.md`)
   pela "Ler o manual".
 - **O GitHub:** `marialuisa-sistema` tem os PRs (o orquestrador faz o Merge) e as Issues, só com o detalhe e o histórico. A lista do que você faz à mão é a "Lista de tarefas". Para achar uma regra: `docs/indice.md`; o resumo da
