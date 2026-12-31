@@ -23,9 +23,9 @@ caso('na prospecção, a IA preenche a ficha de passagem; fora dela, não', () =
   assert.ok(!JSON.parse(pedido('orcamento').esquema).required.includes('ficha_dor'));
 });
 caso('a ordem dos planos vem do banco e vai no contexto da IA (DEC-132)', () => {
-  const r = rodar(no(w21, 'Montar o pedido').parameters.jsCode, nome => ({ 'Ler o contexto': mk({ c: { papel: 'prospeccao', briefing: {}, contato: { tipo: 'empresa' }, conversa: [], manual: 'm', contato_id: 2, ordem_planos: 'do maior para o menor (o Gestão Inteligente primeiro)' } }),
+  const r = rodar(no(w21, 'Montar o pedido').parameters.jsCode, nome => ({ 'Ler o contexto': mk({ c: { papel: 'prospeccao', briefing: {}, contato: { tipo: 'empresa' }, conversa: [], manual: 'm', contato_id: 2, ordem_planos: 'do mais caro para o mais barato' } }),
     'Receber o pedido': mk({ modo: 'responder', mensagem_id: '1' }) })[nome], mk({}))[0].json;
-  assert.match(r.contexto, /A ordem dos planos para este contato \(DEC-132\): do maior para o menor/);
+  assert.match(r.contexto, /A ordem dos planos para este contato \(DEC-132\): do mais caro para o mais barato\./);
 });
 caso('o 21 grava a ficha e avisa o Jean pelo 30', () => {
   const g = no(w21, 'Gravar a resposta').parameters;

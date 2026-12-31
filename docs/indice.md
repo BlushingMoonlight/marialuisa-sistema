@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (553)
+## Decisões (554)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-633 | O link do teste, o link de cobrança e o e-mail da casa saem do que cada marca publicou | sql/374; sql/375; trava 85, 113, 160, 165 |
 | DEC-631 | O fato de cada negócio chega à Maria só pela API: o motor | sql/370; trava 42, 80, 152 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
@@ -78,7 +79,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-558 | No WhatsApp, o pedido de não usar ou apagar os dados vai ao Jean como LGPD, em qualquer conversa (mudou em parte: DEC-600) | sql/305; trava 59, 69, 147; workflow 20, 30 |
 | DEC-557 | A pergunta de mais de 24 horas vai ao Jean, num aviso só por retomada, e não à IA (mudou em parte: DEC-606) | sql/304; trava 104, 159; workflow 30 |
 | DEC-556 | A Action que não se conecta ao n8n passa a outra máquina, e a falha só de conexão não chama o Jean à toa | sql/303; trava 26, 167; workflow 30, 34 |
-| DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só (mudou em parte: DEC-610) | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
+| DEC-555 | O pós-venda da RXSync está construído e desligado: a cobrança uma vez, no dia útil depois do e-mail, e a retenção numa pergunta só (mudou em parte: DEC-610, DEC-633) | sql/302; sql/256; trava 84, 85; workflow 21, 30 |
 | DEC-554 | No chat do site da AVX, o pedido de não usar ou apagar os dados segura a conversa e avisa o Jean (mudou em parte: DEC-600) | sql/301; trava 59, 147; workflow 30, 98 |
 | DEC-553 | A versão aprovada dos testes de legítimo interesse da AVX fica gravada na lista dos nichos, com a data (mudou em parte: DEC-617) | sql/300 |
 | DEC-551 | A resposta que o Jean liberou e a pergunta de quem esperava não se perdem na conversa segurada nem na missão pausada (mudou em parte: DEC-557) | sql/298; trava 104, 159; workflow 21 |
@@ -103,7 +104,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-531 | Os textos que o Jean aprovou para os leads quentes da RXSync saem sem a IA, e quem configura no teste é a clínica (mudou em parte: DEC-539, DEC-540, DEC-579) | sql/280; trava 163; workflow 93, 97 |
 | DEC-530 | Antes de toda retomada, retorno e check-in da RXSync, ela confere a situação da clínica agora (mudou em parte: DEC-578, DEC-603) | sql/279; trava 162; workflow 21, 97 |
 | DEC-529 | O e-mail que chega nas caixas da AVX vira aviso ao Jean (mudou em parte: DEC-615) | sql/278; trava 161; workflow 33 |
-| DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta | sql/277; trava 97 |
+| DEC-528 | A nota do chat diz que foi a pessoa que escreveu, e o "pode dizer" não afirma mais que o Google Agenda conecta (mudou em parte: DEC-633) | sql/277; trava 97 |
 | DEC-527 | O que ela promete a uma pessoa vira pendência, e o pedido por e-mail vai ao Jean com o endereço e o texto pronto (mudou em parte: DEC-618) | sql/276; trava 160; workflow 61, 30 |
 | DEC-526 | A pergunta que o Jean já respondeu e a que só tem resposta automática não esperam mais por ele | sql/275; trava 159; workflow 17, 73 |
 | DEC-525 | A falha depois do envio nunca manda de novo, e o aviso da falha diz só o que ela deixou para trás (mudou em parte: DEC-540, DEC-542) | sql/274; trava 158; workflow 22, 25, 30 |
@@ -441,7 +442,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |
 | DEC-133 | A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean (mudou em parte: DEC-265) | — |
-| DEC-132 | A ordem dos planos da RXSync é uma variável testada | — |
+| DEC-132 | A ordem dos planos da RXSync é uma variável testada (mudou em parte: DEC-633) | — |
 | DEC-131 | A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync (mudou em parte: DEC-270, DEC-319) | trava 42 |
 | DEC-130 | Como ela apresenta o Jean, e o que ela nunca diz (mudou em parte: DEC-157, DEC-319) | — |
 | DEC-129 | O modelo fixo de pesquisa por nicho | — |

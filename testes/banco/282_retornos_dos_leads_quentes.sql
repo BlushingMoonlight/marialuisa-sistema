@@ -312,6 +312,17 @@ BEGIN
   END LOOP;
   PERFORM pg_temp.passa(k, '9 days');
   ASSERT pg_temp.minuto(k) = '' AND pg_temp.fim(k) = 'fim prazo', 'o prazo não acabou com ela: ' || pg_temp.fim(k);
+
+  -- A RXSync trocou o link do teste (DEC-633): o novo abre a vez, o de antes ainda abre, e o parecido, não.
+  UPDATE ml.conhecimento SET atual = false WHERE marca = 'rxsync' AND atual;
+  INSERT INTO ml.conhecimento (marca, commit_git, arquivo, precos, respostas, textos, fatos) SELECT marca, 'abc6330', arquivo, precos, respostas, textos, fatos || '{"link_teste": "https://novo.exemplo.com.br/comecar"}'
+    FROM ml.conhecimento WHERE marca = 'rxsync' ORDER BY id DESC LIMIT 1;
+  FOR x, v, i IN SELECT * FROM (VALUES ('t1', 'https://novo.exemplo.com.br/comecar', 1), ('t2', 'https://rxsync.com.br/contratar.html', 1), ('t3', 'https://novo.exemplo.com.br/comecar-depois', 0)) z LOOP
+    k := pg_temp.pessoa(x, 'Pessoa Inventada', false);
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, enviada_em, criada_em) SELECT id, numero_hmac, 'saida', 'É por aqui: ' || v, 'enviada', now(), now() FROM ml.contatos WHERE id = k;
+    PERFORM ml.textos_fixos_a_enfileirar();
+    ASSERT pg_temp.aberta(k) = CASE i WHEN 1 THEN 'link_1_dia' ELSE '' END, 'a vez com o link ' || v || ': ' || pg_temp.aberta(k);
+  END LOOP;
 END
 $t$;
 ROLLBACK;
