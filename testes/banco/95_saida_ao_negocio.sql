@@ -2,7 +2,7 @@
 -- touch point não liga antes de construído. Ligado: o "pare" e o "esquecer" do Jean avisam só a marca de origem com o
 -- código do negócio, uma vez; o contato sem código (a prospecção) não gera nada; o "pessoa.esquecer" do próprio
 -- negócio não volta e tira da fila o que ainda ia para ele; o "pare" fica mesmo com a fila quebrada; o envelope leva
--- só o contrato; o reenvio dobra a espera; 2xx entrega, 400/401/403/409 é erro, o resto reenvia até 7 dias, e a
+-- só o contrato; o reenvio dobra a espera; a resposta decide pela regra do sql/362 (DEC-629; o teste dela é o 362), e a
 -- desistência é contada para o 94 avisar; a limpeza é por marca; o código e o HMAC saem quando termina, e o id sai em
 -- 30 dias. Dados inventados.
 BEGIN;
@@ -69,8 +69,8 @@ BEGIN
 
   -- 4. A espera: a mesma rodada não pega de novo; sem resposta, reenvia com o mesmo evento_id depois da espera dobrada.
   ASSERT ml.saidas_a_enviar('rxsync', 20)->'avisos' = '[]'::jsonb, 'pegou de novo antes da espera';
-  ASSERT ml.saida_resultado(s, 0) = 'reenvia', 'sem rede não reenviou';
-  ASSERT ml.saida_resultado(s, 429) = 'reenvia' AND ml.saida_resultado(s, 503) = 'reenvia' AND ml.saida_resultado(s, 404) = 'reenvia', 'o 429, o 503 ou o 404';
+  ASSERT ml.saida_resultado(s, 0, NULL) = 'reenvia', 'sem rede não reenviou';
+  ASSERT ml.saida_resultado(s, 429, '{"erro": "limite"}') = 'reenvia' AND ml.saida_resultado(s, 503, '{"erro": "desligado"}') = 'reenvia' AND ml.saida_resultado(s, 404, NULL) = 'reenvia', 'o 429, o 503 ou o 404';
   ASSERT (SELECT proxima_em BETWEEN now() + interval '50 seconds' AND now() + interval '70 seconds' FROM ml.saidas_negocio WHERE id = s), 'a primeira espera não é 1 minuto';
   UPDATE ml.saidas_negocio SET proxima_em = now() - interval '1 second' WHERE id = s;
   r := ml.saidas_a_enviar('rxsync', 20)->'avisos';
@@ -81,16 +81,16 @@ BEGIN
   PERFORM ml.saidas_a_enviar('rxsync', 20);
   ASSERT (SELECT proxima_em <= now() + interval '24 hours' FROM ml.saidas_negocio WHERE id = s), 'a espera passou de 24 horas';
 
-  -- 5. 2xx entrega: o código e o HMAC saem; o mesmo resultado de novo não muda nada.
-  ASSERT ml.saida_resultado(s, 202) = 'entregue', 'o 202 não entregou';
+  -- 5. 2xx com o recebido entrega: o código e o HMAC saem; o mesmo resultado de novo não muda nada.
+  ASSERT ml.saida_resultado(s, 202, '{"recebido": true}') = 'entregue', 'o 202 não entregou';
   ASSERT (SELECT estado = 'entregue' AND ref_externa IS NULL AND telefone_hmac IS NULL AND terminada_em IS NOT NULL AND ultimo_codigo = 202
           FROM ml.saidas_negocio WHERE id = s), 'a entregue guardou o código ou o HMAC';
-  ASSERT ml.saida_resultado(s, 500) = 'nada', 'a entregue voltou a reenviar';
+  ASSERT ml.saida_resultado(s, 500, NULL) = 'nada', 'a entregue voltou a reenviar';
 
-  -- 6. 400, 401, 403 e 409 são erro definitivo.
+  -- 6. O erro do contrato é definitivo.
   r := ml.saidas_a_enviar('avx', 20)->'avisos';
   ASSERT jsonb_array_length(r) = 1 AND r->0->'corpo'->>'ref_externa' = 'avx-952', 'a leitura da AVX: ' || r::text;
-  ASSERT ml.saida_resultado((r->0->>'id')::bigint, 401) = 'erro', 'o 401 não é erro definitivo';
+  ASSERT ml.saida_resultado((r->0->>'id')::bigint, 400, '{"erro": "campo"}') = 'erro', 'o 400 do contrato não é erro definitivo';
   ASSERT (SELECT ref_externa IS NULL AND telefone_hmac IS NULL FROM ml.saidas_negocio WHERE id = (r->0->>'id')::bigint), 'o erro guardou o código';
 
   -- 7. O "esquecer" do Jean avisa a marca de origem; o recusado (o final que não bate) não avisa.
@@ -131,7 +131,7 @@ BEGIN
   -- 9. Com a saída desligada, a pendente espera; 7 dias sem entregar, desiste e perde o código; 30 dias depois, sai.
   UPDATE ml.touch_points SET ligado = false WHERE nome = 'rxsync.saida';
   ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 0}'::jsonb, 'desligada, mandou a pendente';
-  UPDATE ml.saidas_negocio SET ocorrido_em = now() - interval '8 days' WHERE ref_externa = 'CLI-953';
+  UPDATE ml.saidas_negocio SET entrou_em = now() - interval '8 days' WHERE ref_externa = 'CLI-953';
   -- A desistência é só da marca, e a leitura conta quantas desistiu, para o 94 avisar pelo 01.
   ASSERT ml.saidas_a_enviar('avx', 20)->>'desistiu' = '0', 'a AVX desistiu da pendente da RXSync';
   ASSERT ml.saidas_a_enviar('rxsync', 20) = '{"avisos": [], "desistiu": 1}'::jsonb, 'a desistência de 7 dias não foi contada';

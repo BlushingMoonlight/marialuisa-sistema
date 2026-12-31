@@ -1,6 +1,6 @@
 // O workflow 94 ("API - Avisar a saída"), gerado da lista scripts/saida_destinos.json (DEC-279, trava 93). Ele leva o
 // pessoa.saiu da fila do banco (ml.saidas_a_enviar) ao webhook de cada negócio e grava o código HTTP de volta
-// (ml.saida_resultado). Um ramo por negócio, com o endereço fixo (o host precisa estar em scripts/hosts_permitidos.json,
+// e o que o contrato usa do corpo (ml.saida_resultado, DEC-629). Um ramo por negócio, com o endereço fixo (o host precisa estar em scripts/hosts_permitidos.json,
 // trava 26) e a chave da Maria para aquele negócio numa credencial "Header Auth" (cabeçalho x-ml-chave, pelo nome e pelo
 // id de scripts/credenciais.json, DEC-079). Com a lista vazia (como entrou), o 94 não existe.
 // Para ligar um negócio, num PR: o host em hosts_permitidos.json, a credencial em credenciais.json (com o host em "hosts", DEC-438), a linha em
@@ -68,8 +68,8 @@ export function montar(destinos) {
       '',
       '- a fila é do banco: a `ml.saidas_a_enviar` devolve o envelope pronto (só o código do negócio e o HMAC) e já marca a próxima tentativa;',
       '- a chave da Maria para o negócio vai no cabeçalho `x-ml-chave`, pela credencial;',
-      '- a `ml.saida_resultado` decide pelo código: 2xx entregue; 400, 401, 403 e 409 erro; o resto reenvia, com espera dobrada, até 7 dias;',
-      '- o erro e a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) param este workflow com erro, sem dado da pessoa, e o 01 avisa.',
+      '- a `ml.saida_resultado` decide pela resposta (DEC-629): 2xx com `recebido: true` entregue; 400, 403, 404, 409, 410 e 422 com o `erro` do contrato, erro; todo o resto, 401 inclusive, reenvia, com espera dobrada, até 7 dias;',
+      '- o erro, a desistência (a de 7 dias, que a `ml.saidas_a_enviar` conta, e a da `ml.saida_resultado`) e o reenvio que pede atenção (401 e 403 na primeira vez, o resto na 5ª) param este workflow com erro, sem dado da pessoa, e o 01 avisa; a rodada que ainda espera não conta como sucesso.',
       '',
       'Gerado por `node scripts/saida_negocio.mjs --gravar` de `scripts/saida_destinos.json`: não edite à mão.',
     ].join('\n') },
@@ -111,20 +111,22 @@ export function montar(destinos) {
     }, {
       id: idDe(gravar), name: gravar, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1500, y], executeOnce: true,
       parameters: { operation: 'executeQuery',
-        query: '-- O código HTTP de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-279).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer) AS estado FROM jsonb_array_elements(NULLIF($1::text, \'\')::jsonb) x;',
-        options: { queryReplacement: `={{ [ JSON.stringify($('${separar}').all().map((l, n) => ({ id: l.json.id, codigo: Number(($input.all()[n] || { json: {} }).json.statusCode) || 0 }))) ] }}` } },
+        query: '-- O código HTTP e o que o contrato usa do corpo de cada envio, na mesma ordem da leitura (0: sem resposta); o banco decide (DEC-629).\nSELECT ml.saida_resultado((x->>\'id\')::bigint, (x->>\'codigo\')::integer, x->\'corpo\') AS estado FROM jsonb_array_elements(NULLIF($1::text, \'\')::jsonb) x;',
+        options: { queryReplacement: `={{ [ JSON.stringify($('${separar}').all().map((l, n) => { const r = ($input.all()[n] || { json: {} }).json; const b = r.body && typeof r.body === 'object' ? r.body : {}; return { id: l.json.id, codigo: Number(r.statusCode) || 0, corpo: { recebido: b.recebido === true, erro: typeof b.erro === 'string' ? b.erro.slice(0, 60) : null } }; })) ] }}` } },
       credentials: { postgres: { id: 'WBPjA2uUcyoa1Lpm', name: 'Banco da Maria Luísa' } },
     }, {
       id: idDe(conferir), name: conferir, type: 'n8n-nodes-base.code', typeVersion: 2, position: [1720, y],
-      // Sem erro, segue com um item vazio até o sinal (DEC-405).
-      alwaysOutputData: true,
       parameters: { jsCode: [
-        `// O erro definitivo e a desistência param com erro, e o 01 avisa (DEC-279): sem o código nem o HMAC da pessoa.`,
-        `const ruins = $input.all().map(i => i.json.estado).filter(e => e === 'erro' || e === 'desistiu');`,
+        `// O erro definitivo, a desistência e o reenvio que pede atenção param com erro, e o 01 avisa (DEC-279, DEC-629): sem o código nem o`,
+        `// HMAC da pessoa. A rodada que ainda espera uma resposta termina aqui, sem contar como sucesso.`,
+        `const estados = $input.all().map(i => i.json.estado);`,
+        `const ruins = estados.filter(e => e === 'erro' || e === 'desistiu');`,
         `const antes = Number(($('${separar}').first() || { json: {} }).json.desistiu) || 0;`,
         `for (let k = 0; k < antes; k++) ruins.push('desistiu');`,
         `if (ruins.length) throw new Error('A saída para a ${r} não entregou ' + ruins.length + ' aviso(s) (' + [...new Set(ruins)].join(' e ') + '): confira o endereço e a chave (DEC-279).');`,
-        `return [];`,
+        `const espera = estados.filter(e => e === 'avisa').length;`,
+        `if (espera) throw new Error('A saída para a ${r} ainda não entrou: ' + espera + ' aviso(s) na fila, que tentam sozinhos por até 7 dias; confira o endereço e a chave (DEC-629).');`,
+        `return estados.includes('reenvia') ? [] : [{ json: {} }];`,
       ].join('\n') },
     });
     conexoes['A cada minuto'].main[0].push({ node: ler, type: 'main', index: 0 });

@@ -29,7 +29,7 @@
             "chave_eventos": []
           }
         ],
-        "description": "Até 60 eventos por minuto por marca e 16 KB por evento. O repetido (o mesmo evento_id) não faz nada de novo. O negócio trata 2xx como entregue; 400, 401, 403, 409 e 422 como erro definitivo; 429, 5xx e falta de rede como reenvio, com espera dobrada por até 7 dias. Com a função desligada nela, o evento é recebido e não age, nem depois de ligar.",
+        "description": "Até 60 eventos por minuto por marca e 16 KB por evento. O repetido (o mesmo evento_id) não faz nada de novo. Entregue é o 2xx com recebido = true. Definitivo é o 400, 403, 404, 409, 410 ou 422 com o erro do contrato no corpo. Todo o resto (sem resposta, 401, 408, 429, 5xx ou sem o corpo do contrato) o negócio manda de novo, com o mesmo evento_id e espera dobrada, por até 7 dias; repetir também um definitivo é seguro, e a RXSync repete o 403 e o 422 (DEC-629). Com a função desligada nela, o evento é recebido e não age, nem depois de ligar.",
         "x-feito-em": {
           "arquivo": "n8n/90 - API - Receber eventos.json"
         },
