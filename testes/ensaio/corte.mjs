@@ -59,6 +59,24 @@ export function montar(tipo, antes, { conversa = [{ de: 'contato', texto: 'oi' }
   const nos = { 'Ler o contexto': mk({ c, conhecimento: con, oferta_direta: t.fria === true }), 'Receber o pedido': mk({ modo: 'nova', mensagem_id: '5' }), 'Ler a orientação do Jean': mk({ s: {} }) };
   return new Function('$', '$input', antes ? JS21_ANTES : JS21)(n => nos[n] || nada, mk({}))[0].json;
 }
+// O juiz da Revisora (DEC-635): o pedido que o 24 monta, com o conhecimento e o manual da marca inteiros, e o limite da ml.limite_do_juiz.
+const JS24 = no('24 - Conversas - Revisar a resposta', 'Montar o pedido do juiz');
+const SQL_DO_LIMITE = fs.readdirSync(path.join(RAIZ, 'sql')).filter(f => /^\d{3}_.*\.sql$/.test(f)).sort().map(f => fs.readFileSync(path.join(RAIZ, 'sql', f), 'utf8')).filter(t => t.includes('FUNCTION ml.limite_do_juiz(')).pop();
+export const LIMITE_DO_JUIZ = Object.fromEntries(['conhecimento', 'manual'].map(k => [k, Number(SQL_DO_LIMITE.match(new RegExp(`WHEN '${k}' THEN (\\d+)`))[1])]));
+export function montarJuiz(marca, { conhecimento = '', contexto = {}, resposta = 'Oi', conversa = [] } = {}) {
+  const permitido = { objetivo: 'Atender quem escreveu', pode_dizer: [], conhecimento, manual: manual('negocio_' + marca), fatos: ['site', 'quem_e', 'o_que_e', 'preco', 'teste'].map(k => PUBLICADO[marca]?.[k]).filter(Boolean).map(comPrecos), origem: '', ...contexto };
+  const revisora = fs.readFileSync(path.join(RAIZ, 'manuais', 'papeis', 'revisora.md'), 'utf8');
+  return new Function('$', '$input', JS24)(() => ({ first: () => ({ json: { resposta, conversa: JSON.stringify(conversa), contato_id: '7' } }) }), { first: () => ({ json: { j: {}, manual: revisora, permitido } }) })[0].json;
+}
+// Falha se o juiz não for ler a marca inteira. Devolve o tamanho de cada texto.
+export function conferirJuiz(marca, conhecimento) {
+  const m = manual('negocio_' + marca), p = montarJuiz(marca, { conhecimento });
+  for (const [k, t] of [['conhecimento', conhecimento], ['manual', m]]) {
+    if (t.length > LIMITE_DO_JUIZ[k]) throw new Error(`${marca}: o ${k} tem ${t.length} letras e passa do limite do juiz, ${LIMITE_DO_JUIZ[k]} (DEC-635)`);
+    if (!p.conhecimento.includes(t.trim())) throw new Error(`${marca}: o ${k} não chega inteiro ao juiz (DEC-635)`);
+  }
+  return { conhecimento: conhecimento.length, manual: m.length, pedido: p.regras.length + p.manual.length + p.conhecimento.length + p.contexto.length + p.pedido.length };
+}
 export const tamanho = p => p.regras.length + p.manual.length + p.conhecimento.length + p.esquema.length;
 
 // Os casos, um por regra em que o texto mudou de lugar: a conversa, o que a resposta tem de ter (deve) e não pode ter (nao).
@@ -106,10 +124,10 @@ async function principal() {
   const vezes = Math.max(1, Math.min(10, Number(arg('vezes', 5)))), teto = Number(arg('teto', 5)), saida = arg('saida', '');
   const lerCon = (marca, v) => { if (!process.env[v]) return undefined; const t = fs.readFileSync(process.env[v], 'utf8'); usarPublicado(marca, t); return publicado(t); };
   const conhecimento = { rxsync: lerCon('rxsync', 'CONHECIMENTO_RXSYNC'), avx: lerCon('avx', 'CONHECIMENTO_AVX') };
-  // O juiz lê até 12000 letras do manual do negócio (a ml.permitido_para_o_juiz); o da AVX passa disso, com os fatos no começo (DEC-634).
-  const doJuiz = manual('negocio_rxsync').length; if (doJuiz > 12000) throw new Error(`o manual da RXSync, com os fatos, tem ${doJuiz} letras, e o juiz lê 12000`);
   const linhas = ['## O tamanho do texto fixo', '', '| Conversa | Antes | Agora | Corte |', '| --- | --- | --- | --- |'];
   for (const t of Object.keys(TIPOS)) { const a = tamanho(montar(t, true, { conhecimento })), d = tamanho(montar(t, false, { conhecimento })); linhas.push(`| ${t} | ${a} | ${d} | ${Math.round((1 - d / a) * 100)}% |`); }
+  linhas.push('', '## O que o juiz lê (DEC-635)', '', '| Marca | Conhecimento | Manual | O pedido inteiro |', '| --- | --- | --- | --- |');
+  for (const marca of ['rxsync', 'avx']) if (conhecimento[marca]) { const t = conferirJuiz(marca, conhecimento[marca]); linhas.push(`| ${marca} | ${t.conhecimento} de ${LIMITE_DO_JUIZ.conhecimento} | ${t.manual} de ${LIMITE_DO_JUIZ.manual} | ${t.pedido} |`); }
   const chave = process.env.ANTHROPIC_API_KEY;
   if (!chave) linhas.push('', 'Sem a ANTHROPIC_API_KEY: nenhuma chamada ao modelo.');
   else {

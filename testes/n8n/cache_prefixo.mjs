@@ -97,4 +97,22 @@ caso('o 24: AS REGRAS do juiz antes do ponto; o combinado de cada contato depois
   assert.match(a.manual, /\n\nAS REGRAS:\n- uma_pergunta/); assert.equal(a.contexto, '');
   assert.match(b.contexto, /^Dito por ordem do Jean a este contato[^\n]*\n- O Jean disse que dá para testar 7 dias\.$/);
 });
+caso('o 24: o conhecimento e o manual da marca vão inteiros ao juiz, no cache, iguais de um contato para outro, e a reserva recebe o mesmo (DEC-635)', () => {
+  const j = { regras: [{ regra: 'nao_inventa', tipo: 'dura', texto: 'Não inventa.' }], esquema: { type: 'object' } };
+  const grande = 'Uma resposta inventada. '.repeat(5000) + 'FIM', manual = 'Uma regra inventada. '.repeat(1900) + 'FIM-M', fato = 'f'.repeat(1000);
+  const juiz = (contato, objetivo, origem, conhecimento = grande) => rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'Oi ' + contato, contato_id: contato, conversa: '[]' }) },
+    { j, manual: 'manual da revisora', combinados: [{ texto: 'Combinado ' + contato }], permitido: { objetivo, pode_dizer: [], conhecimento, manual, fatos: [fato], origem } });
+  const m = { modelo: 'claude-h', empresa: 'anthropic', esforco: 'low', reserva: 'gpt-x' };
+  const a = juiz('3', 'Objetivo de um', 'Do site.'), b = juiz('4', 'Objetivo de outro', 'Do Google.'), pa = montar06(a, m), pb = montar06(b, m);
+  for (const t of [grande, manual, fato]) assert.ok(a.conhecimento.includes(t), 'chegou cortado');
+  assert.equal(prefixo(pa.claude), prefixo(pb.claude)); assert.notEqual(a.contexto, b.contexto);
+  assert.deepEqual(pa.claude.system.map(x => [x.text, !!x.cache_control]), [[a.regras, false], [a.manual, true], [a.conhecimento, true], [a.contexto, false]]);
+  for (const x of ['Objetivo de um', 'Do site.', 'Combinado 3', 'Oi 3']) assert.ok(!a.conhecimento.includes(x), 'dado do contato no cache: ' + x);
+  assert.equal(pa.openai.messages[0].content, [a.regras, a.manual, a.conhecimento, a.contexto].join('\n\n'));
+  // O nó que chama o 06 passa o campo, e sem nada da marca o bloco não vai.
+  const w = no(w24, 'Perguntar ao juiz (06)').parameters.workflowInputs;
+  assert.equal(w.value.conhecimento, '={{ $json.conhecimento }}'); assert.ok(w.schema.some(x => x.id === 'conhecimento'));
+  const v = rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'Oi', conversa: '[]' }) }, { j, manual: 'm', permitido: null });
+  assert.equal(v.conhecimento, ''); assert.equal(montar06(v, m).claude.system.length, 2);
+});
 console.log(`\n${n} casos certos.`);

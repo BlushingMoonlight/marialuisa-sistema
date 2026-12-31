@@ -4,7 +4,7 @@
 // node testes/n8n/texto_fixo.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { TIPOS, CASOS, montar, manual, tamanho, publicado, usarPublicado, cumpre } from '../ensaio/corte.mjs';
+import { TIPOS, CASOS, montar, manual, tamanho, publicado, usarPublicado, cumpre, montarJuiz, conferirJuiz, LIMITE_DO_JUIZ } from '../ensaio/corte.mjs';
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const junto = p => p.regras + '\n' + p.manual + '\n' + p.conhecimento;
@@ -54,11 +54,13 @@ caso('o fato que a RXSync publica vai uma vez só: pelo conhecimento ou, sem ele
     for (const re of [/Já vem no meu sistema/, /Nunca fale de bloqueio, Meta, banimento ou risco do número/, /quantos meses pelo preço de\s+quantos/, /Não prometa integração além da que o fato da agenda diz/, /A agenda inventada, no painel/, /oferta inventada/, /A conexão inventada/, /só\s+oferece os horários livres/, /não responde ao\s+número que recebe os avisos/]) assert.match(p.manual, re, t);
   }
 });
-const cru = nome => fs.readFileSync('manuais/' + nome + '.md', 'utf8');
-// A ml.permitido_para_o_juiz corta em 12000 letras, depois de trocar os marcadores. Aqui os fatos são inventados e curtos: conta-se o lugar dos de verdade
-// (2.550 letras em 31/12/2026). Com o arquivo publicado, o corte.mjs mede o tamanho exato e falha se passar.
-caso('o juiz lê o manual da RXSync inteiro, com o lugar dos fatos publicados (DEC-634)', () => { const l = cru('negocio_rxsync').replace(/\{\{[^{}]*\}\}/g, '').length; assert.ok(l + 2650 <= 12000, l + ' letras sem os fatos'); });
-caso('o juiz lê os fatos da AVX antes do corte de 12000 letras (DEC-634)', () => { for (const f of ['instalacao', 'garantia', 'sem_internet', 'interruptor', 'valorizacao', 'certificacoes', 'onde_atende']) assert.ok(cru('negocio_avx').slice(0, 11000).includes(`{{fato:${f}}}`), f); });
+caso('o juiz lê o manual e o conhecimento de cada marca inteiros (DEC-635)', () => {
+  for (const marca of ['rxsync', 'avx']) {
+    const m = manual('negocio_' + marca), c = '# C\n' + 'Uma resposta inventada. '.repeat(1875) + 'FIM', p = montarJuiz(marca, { conhecimento: c });
+    assert.ok(p.conhecimento.includes(m.trim()) && p.conhecimento.includes(c), marca); assert.ok(m.length <= LIMITE_DO_JUIZ.manual, marca);
+    assert.doesNotThrow(() => conferirJuiz(marca, c)); assert.throws(() => conferirJuiz(marca, 'x'.repeat(LIMITE_DO_JUIZ.conhecimento + 1)), /passa do limite do juiz/);
+  }
+});
 caso('os manuais do negócio recebem o fato publicado, e a troca do fato muda o que ela lê (DEC-634)', () => {
   for (const t of ['rxsync_site', 'rxsync_site_sem_conhecimento', 'avx_site', 'avx_fria', 'secretaria_indicado']) assert.doesNotMatch(junto(montar(t, false, { conhecimento })), /\{\{|sem esta informação agora/, t);
   const avx = montar('avx_fria', false, { conhecimento }).manual;

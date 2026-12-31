@@ -428,6 +428,9 @@ flowchart TD
   da fila, a mesma parte dura do código (DEC-233).
 - O juiz não sabe se a mensagem é uma reescrita; se ele já foi sorteado, a reescrita volta a ele. Se o juiz falhar,
   vale o código. No opt-out, nada sai e ninguém reescreve.
+- **O que o juiz lê:** a conversa recente, a mensagem, o que o Jean combinou com o contato, o briefing, a origem do contato e, da marca, os fatos, o
+  conhecimento publicado e o manual, os dois inteiros (DEC-635). Se um deles passar do limite de segurança (120.000 e 40.000 letras), o corte abre uma linha no
+  registro técnico.
 - Cada veredito entra no diário (a operação "revisar"), sem o texto.
 - Toda falha de verdade vira um caso novo no conjunto de testes, por PR.
 
