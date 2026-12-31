@@ -36,7 +36,7 @@ como via de escrita). O que muda:
   repositórios dos negócios; lá fica só o arquivo padrão `maria/conhecimento.md` (o modelo é o
   modelo de conhecimento da Maria, no documento Padrões da operação). A API fica na faixa 90 a 99 do n8n e **não é MCP**.
 - **Avisos:** a partir do PR 5 do plano, o que é de negócio vai ao WhatsApp do Jean, com a frase da pessoa e o que
-  decidir (trava 76), e o que é técnico vai ao registro técnico, uma Issue com a etiqueta "registro técnico" (trava
+  decidir (trava 76), e o que é técnico vai ao registro técnico, no banco dela e na "Ler estado" (trava
   83); o alarme do sistema vai por um canal só: o WhatsApp, quando alguém pode ter ficado para trás ou a IA parou, e o e-mail de
   emergência, só com o número, o n8n ou o banco dela fora, ou a cópia do banco atrasada (DEC-626).
 - **Não há tela própria.** A "interface" é a conversa no Projeto e as mensagens no WhatsApp; o fluxograma conta as

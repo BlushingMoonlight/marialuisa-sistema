@@ -43,7 +43,7 @@ cada lado, sem o texto, e o apelido:
 | base legal | o legítimo interesse (art. 7º, IX) |
 | mensagens | quantas e quando, de cada lado, sem o texto |
 | opt-out | se pediu para sair e quando |
-| cópias de segurança | o banco inteiro, no servidor dela: a própria por 8 dias (na casa nova, DEC-624) e a da VPS por até 20; o que foi apagado sai de todas em até 28 dias, e quem saiu ou foi esquecido não volta com a cópia própria (DEC-625) |
+| cópias de segurança | o banco inteiro, no servidor dela: a própria por 8 dias (DEC-624) e a da VPS por até 20; o que foi apagado sai de todas em até 28 dias, e quem saiu ou foi esquecido não volta com a cópia própria (DEC-625) |
 
 Quando a pessoa pede para sair ou o Jean manda esquecer (DEC-142), o registro fica só com o que prova que o pedido foi
 atendido, e a ligação com o apelido do diário é apagada na hora.

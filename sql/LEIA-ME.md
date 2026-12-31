@@ -1,6 +1,6 @@
 # SQL
 
-O banco da Maria Luísa: o banco `ml` no Postgres do projeto `ml` do Dokploy, com o esquema `ml` e o `ml_n8n` como dono
+O banco da Maria Luísa: o banco `ml` no Postgres do projeto `maria` do Dokploy, com o esquema `ml` e o `ml_n8n` como dono
 (DEC-064). Para quem muda o banco e para o revisor. Arquivos numerados `NNN_assunto.sql`.
 
 - Sempre o próximo número livre. **Um arquivo aplicado nunca é editado:** para corrigir, crie outro.

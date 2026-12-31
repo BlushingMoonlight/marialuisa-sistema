@@ -344,11 +344,9 @@ flowchart TD
   F -- falhou --> E
 ```
 
-**O registro técnico** é uma Issue por problema no `marialuisa-sistema`, com a etiqueta "registro técnico", aberta
-pelo n8n dela com um token que só cria e comenta Issue (trava 86). O mesmo problema que se repete vira comentário na
-mesma Issue. Até a última fase, quem lê é o orquestrador, na rodada dele, com o Merge de sempre; na fase 6, a rodada
-diária do Claude Code (seção 3.13) passa a ler e corrigir por PR. A Issue não leva dado de terceiro, só o
-workflow, o nó, o tipo e a hora (como o aviso de falha de hoje, DEC-039).
+**O registro técnico** fica no banco dela (`ml.registro_tecnico`), uma linha por problema aberto, e o mesmo problema que se
+repete soma na mesma linha. Quem lê é o orquestrador, pela "Ler estado". Não leva dado de terceiro, só o workflow, o
+nó, o tipo e a contagem (trava 86, como o aviso de falha, DEC-039).
 
 **O número dela fora do ar** chega na hora pelo **e-mail de emergência** (DEC-046), porque sem o número o WhatsApp
 dela não manda nada; quando ele volta, outro e-mail diz quando caiu (DEC-626). Enquanto está fora, um lembrete
@@ -358,8 +356,7 @@ por dia, por e-mail (DEC-606, seção 3.37).
 falha (a nova, a que continua e a que voltou), a IA na reserva e a volta dela, o erro do Claude, a agenda sem ler, o
 vigia dos comandos e o áudio sem o arquivo; o mesmo problema aberto (o workflow e o tipo de falha; na que pode ter deixado alguém para trás, também o nó, DEC-540) soma numa linha, e a
 volta resolve (o que não tem volta, em 7 dias sem repetir). O alarme em que alguém pode ter ficado para trás sai também pelo WhatsApp; o resto
-fica só aqui (DEC-626). Até o token da Issue (trava 86), o orquestrador lê o registro pela
-"Ler estado".
+fica só aqui (DEC-626).
 
 ```mermaid
 flowchart TD
@@ -458,7 +455,6 @@ flowchart TD
 | O que ela fez com cada lead, de volta à Central da RXSync (seção 3.21) | concluído (DEC-396, `sql/180`, o 96) | `rxsync.lead` |
 | O CRM dos leads na Central da RXSync ([`crm.md`](crm.md), seção 12) | concluído (DEC-580, DEC-581, `sql/324`, `sql/325`, o 63 e o 64) | `rxsync.crm` e `rxsync.crm_procurados` |
 | O painel da TV | saiu (DEC-613) | nenhum |
-| As melhorias que ela pede | saíram (DEC-615) | nenhum |
 
 ## 3. Os fluxos
 
@@ -1142,12 +1138,6 @@ diferentes e nunca no mesmo dia. Marcada, o Jean recebe no WhatsApp a reunião e
 
 O painel da TV saiu (DEC-613). Os números da empresa e dos negócios chegam ao WhatsApp do Jean quando ele pergunta ("como tá o painel?"):
 [`painel-whatsapp.md`](painel-whatsapp.md) (DEC-495, DEC-499). Nunca o texto de uma conversa, nome ou número (trava 70).
-
-### 3.13 As melhorias que ela pedia (saiu)
-
-Ela não abre mais Issue: o 85, o `geral.melhorias` e as funções do pedido saíram em 28/12/2026 (DEC-615), porque o que falta mora numa
-lista só, o documento "Lista de tarefas" do Jean. O problema técnico continua no registro técnico, na "Ler estado" e nos alarmes (seção 1.4).
-Nada entra sozinho no código (trava 88), e a régua segue em todo PR. O histórico da rodada diária está nas DEC-291, 294, 299, 382 e 394.
 
 ### 3.14 O programa de indicação do RXSync (DEC-249)
 

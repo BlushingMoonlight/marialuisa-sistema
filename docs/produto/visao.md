@@ -108,7 +108,7 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 | A busca de empresas e a pesquisa na internet | A busca pedida pelo WhatsApp do Jean fica 7 dias em `ml.buscas`, para o "pega as N primeiras" (DEC-109); pelo Projeto, não é guardada (DEC-108); a pesquisa não é guardada (DEC-126) | A SerpAPI, que busca no Google Maps e no Google, com o termo e o lugar que o Jean pediu |
 | A consulta se um número tem WhatsApp | Só na busca pedida pelo WhatsApp do Jean, junto dela, por 7 dias (DEC-109) | A Evolution dela, só a consulta, na busca de empresas (o 07, DEC-108) |
 | A agenda do Jean | Não fica no n8n dela (DEC-114) | O Google Agenda, só pelo conector do Jean no Projeto |
-| A cópia de tudo | O backup da VPS na Hostinger, por até 20 dias (DEC-067); na casa nova, também o volume `maria-copias`, no servidor dela, por 8 dias (o banco dela e o do n8n; [`copia-do-banco.md`](../copia-do-banco.md), DEC-624) | Nenhum |
+| A cópia de tudo | O backup da VPS na Hostinger, por até 20 dias (DEC-067); e o volume `maria-copias`, no servidor dela, por 8 dias (o banco dela e o do n8n; [`copia-do-banco.md`](../copia-do-banco.md), DEC-624) | Nenhum |
 
 ## O que funciona em cada fase
 

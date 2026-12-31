@@ -8,7 +8,7 @@ Onde vive cada trava:
 
 - **Projeto:** as instruções e os conectores do Projeto "Maria Luísa" no Claude;
 - **n8n:** os workflows dela (o código, que vem do git);
-- **banco:** o banco `ml` dela, no Postgres do projeto `ml` do Dokploy (restrições, funções e permissões; DEC-064);
+- **banco:** o banco `ml` dela, no Postgres do projeto `maria` do Dokploy (restrições, funções e permissões; DEC-064);
 - **Evolution:** a instância dela no WhatsApp;
 - **Git:** este repositório e o `scripts/verificar.mjs`, que roda em todo PR.
 
@@ -227,8 +227,8 @@ assume um, o que só retém a resposta (DEC-118). Prazo e faixa de preço, ela p
 conversa como uma pessoa que entra em contato por conta própria. A lista `pode_dizer` da missão começa vazia e só
 recebe o que o Jean mandar (no briefing ou num recado). Os dados do Jean (o nome, o WhatsApp e o e-mail dos avisos)
 ficam só nas credenciais do n8n, e a conferência de saída retém a mensagem que trouxer o WhatsApp ou o e-mail dele fora
-da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX e o RXSync, DEC-119; o Toada saiu com o encerramento,
-DEC-403), retida fora do `em_nome_de` e da `pode_dizer`.
+da `pode_dizer`; o nome dele fica na lista fechada de nomes (o Jean, a AVX e o RXSync, DEC-119, DEC-403),
+retida fora do `em_nome_de` e da `pode_dizer`.
 
 - **"É pra quem?"** As palavras fixas pegam "é pra quem?", "de que empresa?" e "qual o CNPJ?" antes da IA. A resposta
   usa só o `em_nome_de` da missão, gravado no banco ao fechar o briefing com o Jean: um valor da lista fechada do
@@ -356,7 +356,7 @@ houver, só lê e mostra o resumo no app: os comandos continuam pedindo a
 aprovação, e sem o Jean para aprovar nenhum roda (DEC-628).
 
 **17. Só o token da instância dela** (DEC-011, DEC-034). A credencial do n8n dela é o token da instância; a chave geral
-da Evolution dela (própria, no projeto `ml`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
+da Evolution dela (própria, no projeto `maria`) fica só no Dokploy e não existe nesse n8n; a credencial se chama
 "Evolution (instância maria-luisa)". O `conferir_n8n.mjs` reprova chamada às rotas que pedem a chave geral. Desde a
 DEC-261, só o 25 fala com a Evolution, e só ele tem o nome da instância; desde a DEC-307, a instância é uma só, sem
 reserva (trava 78).
