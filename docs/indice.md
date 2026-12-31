@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (552)
+## Decisões (553)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-630 | A porta do conhecimento aceita a prova do GitHub, e nenhuma marca precisa mais guardar chave | sql/364; trava 71, 174; workflow 91 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
 | DEC-626 | O Jean recebe o mínimo de avisos: um canal só, e só quando alguém fica parado sem ele | sql/361; trava 63, 76, 83, 91, 142, 155, 167; workflow 01, 30, 34, 93, 95 |
@@ -562,7 +563,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-002 | Autonomia: ela conversa sozinha e entrega um parecer (mudou em parte: DEC-131, DEC-319) | — |
 | DEC-001 | As missões, com o orçamento primeiro (mudou em parte: DEC-090) | — |
 
-## Travas (164)
+## Travas (165)
 
 | # | Regra (o começo) | Onde vive |
 | --- | --- | --- |
@@ -720,6 +721,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
 | 172 | A agenda de papel em foto: enquanto a clínica espera, a foto, o PDF, o documento e o vídeo dela entram só como recebidos, sem a imagem e sem a legenda na IA (…) | n8n, banco |
 | 173 | O conector do Projeto é um só e só atende com o login do n8n; nenhum comando tem endereço próprio, e só o 18 e o 17 os chamam: sem o login, a resposta é 401 e (…) | n8n, Git |
+| 174 | A prova do GitHub só publica o conhecimento da marca dona do repositório: o token assinado pelo GitHub, feito para `maria-conhecimento` e no prazo, da `main` (…) | n8n, banco |
 | 147 | A conversa do site guardada com o contato nunca vira conversa do WhatsApp nem sai da marca AVX: o vínculo com o contato só pelo motor, a partir do evento (…) | banco, n8n |
 | 163 | O texto aprovado pelo Jean sai igual, ou não sai: com o `rxsync.textos_fixos` ligado, o mini teste, o cadastro parado, a conta sem o WhatsApp e o fim do teste (…) | banco |
 | 164 | O teste de abertura só vai a quem acabou de conectar, e nunca ao número da assistente: 15 minutos depois do go-live, uma vez por clínica em 30 dias, com as (…) | banco e n8n |

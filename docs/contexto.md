@@ -31,7 +31,8 @@ como via de escrita). O que muda:
   [`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md) (seção 10). Cada parte entra **desligada** e
   só liga pelo touch point dela (trava 87).
 - **Os negócios falam com ela só pela API dela** (ADR 0014, a única ligação entre projetos que o ADR 0011 aceita): de
-  servidor para servidor, com uma chave por negócio, e a marca vem da chave (trava 71). O código dela nunca vai para os
+  servidor para servidor, com uma chave por negócio, e a marca vem da chave (trava 71); no conhecimento,
+  também com a prova do GitHub (DEC-630, trava 174). O código dela nunca vai para os
   repositórios dos negócios; lá fica só o arquivo padrão `maria/conhecimento.md` (o modelo é o
   modelo de conhecimento da Maria, no documento Padrões da operação). A API fica na faixa 90 a 99 do n8n e **não é MCP**.
 - **Avisos:** a partir do PR 5 do plano, o que é de negócio vai ao WhatsApp do Jean, com a frase da pessoa e o que

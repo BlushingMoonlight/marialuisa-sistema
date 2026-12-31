@@ -32,7 +32,8 @@ caso('as portas: endereço fixo, POST, resposta pelo nó, fora do MCP e sem guar
 caso('a regra fica no banco: cada porta chama só a sua função', () => {
   const consultas = w => w.nodes.filter(x => x.type === 'n8n-nodes-base.postgres' && x.name !== 'Anotar que rodou bem').map(x => x.parameters.query);
   assert.deepEqual(consultas(w90), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_receber_evento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
-  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;']);
+  assert.deepEqual(consultas(w91), ['SELECT ml.api_publicar_conhecimento_github(NULLIF($1::text, \'\')::jsonb, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;',
+    'SELECT ml.api_publicar_conhecimento($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer) AS r;']);
   assert.deepEqual(consultas(w92), ["SELECT ml.normalizar_numero(NULLIF($1::text, '')) AS numero;", 'SELECT ml.api_consultar($1, NULLIF($2::text, \'\')::jsonb, NULLIF($3::text, \'\')::integer, $4) AS r;']);
   assert.deepEqual(consultas(w93).map(q => q.split('\n').pop()), ['SELECT t.r, ml.mesma_pessoa_do_site() AS mp, ml.textos_fixos_a_enfileirar() AS textos FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;', 'SELECT ml.leads_para_avisar() AS l;',
     'SELECT ml.leads_avisados(NULLIF($1::text, \'\')::jsonb) AS avisados;', 'SELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);',
@@ -46,7 +47,8 @@ caso('a regra fica no banco: cada porta chama só a sua função', () => {
   // (DEC-284), a resposta de um contato (DEC-353) e o lembrete da escalada esperando (DEC-426); nada de fora.
   assert.deepEqual(w93.nodes.filter(x => x.name !== 'Anotar que rodou bem').map(x => x.type).sort(), ['n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.code', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.executeWorkflow', 'n8n-nodes-base.if', 'n8n-nodes-base.if', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.postgres', 'n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.splitInBatches', 'n8n-nodes-base.stickyNote']);
   assert.deepEqual(w93.nodes.filter(x => /executeWorkflow/.test(x.type)).map(x => x.parameters.workflowId.value), ['nome:30 - Avisos - Avisar o Jean', 'nome:30 - Avisos - Avisar o Jean', 'nome:21 - Conversas - Responder', 'nome:30 - Avisos - Avisar o Jean', 'nome:30 - Avisos - Avisar o Jean']);
-  for (const w of [w90, w91, w92]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
+  // O 91 só busca as chaves públicas do GitHub (DEC-630; o testes/n8n/prova_do_github.mjs).
+  for (const w of [w90, w92]) assert.ok(!w.nodes.some(x => /httpRequest|executeWorkflow|evolution/i.test(x.type)), w.name + ' não chama nada de fora');
   assert.ok(!w93.nodes.some(x => /httpRequest|evolution/i.test(x.type)), w93.name + ' não chama nada de fora');
 });
 
