@@ -80,8 +80,8 @@ como via de escrita). O que muda:
   (trava 67).
 - **O Resend no Projeto** (DEC-520): só enviar um e-mail e consultar, com o "pode" e a aprovação do Jean a cada uso (travas
   9 e 25; ADR 0009).
-- **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean entram no manual por PR,
-  copiados dos repositórios.
+- **Sem o conector do GitHub no Projeto dela** (DEC-019): os fatos dos negócios do Jean chegam pela API,
+  do que cada um publica (DEC-631), e o manual do negócio os recebe no lugar do marcador (DEC-634).
 
 ## 3. Como trabalhar
 
@@ -167,8 +167,8 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
   `manuais/projeto_detalhe.md`, DEC-334), um manual por papel e, na prospecção,
   o de vendas e um por negócio (`manuais/vendas.md`, `manuais/negocio_avx.md`, `manuais/negocio_rxsync.md`, DEC-128),
   em Markdown. **O git é a fonte**; o banco tem só a cópia publicada no Merge. O `verificar.mjs` confere os dois (sem
-  emoji, sem negar ser IA). Os fatos dos negócios do Jean entram aqui, copiados dos repositórios no PR do manual
-  (DEC-019). O manual da Revisora fica em `manuais/papeis/` (publicado como
+  emoji, sem negar ser IA). No manual do negócio fica só o jeito de conversar: os fatos dele são os que ele
+  publica, trocados na leitura no lugar do marcador (DEC-631, DEC-634). O manual da Revisora fica em `manuais/papeis/` (publicado como
   `papel_revisora`), e os conjuntos de testes dela e da Maria em `testes/papeis/` (DEC-231). O que está travado é a lista do
   `scripts/travados.json`: o PR que muda um deles diz "travado" no título (trava 67).
 - `n8n/` e `sql/` (Fase 2): os mesmos padrões dos outros repositórios (workflow `NN - Área - Nome`, o arquivo com o

@@ -16,8 +16,15 @@ const JS21 = no('21 - Conversas - Responder', 'Montar o pedido'), JS06 = no('06 
 const troca = (s, re, por) => { if (!re.test(s)) throw new Error('o 21 mudou: ' + re); return s.replace(re, por); };
 const JS21_ANTES = troca(troca(troca(JS21, /const enxugar = texto => \{[\s\S]*?\n\};/, "const enxugar = texto => String(texto || '').replace(/ ?<!-- so: [a-z]+ -->\\n?|\\n?<!-- \\/so -->/g, '');"),
   /const semControle = .*/, "const semControle = texto => String(texto || '');"), /const temVendas = .*/, 'const temVendas = false;');
-// Os fatos e as aberturas publicados (DEC-631), os mesmos dos testes do banco.
+// Os fatos e as aberturas publicados (DEC-631): os inventados dos testes do banco ou, com o arquivo do negócio à mão, os de verdade (usarPublicado, DEC-634).
 const PUBLICADO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'testes', 'banco', 'fatos_publicados.json'), 'utf8'));
+export function usarPublicado(marca, arquivo) {
+  const secao = nome => (arquivo.split('\n## ' + nome + '\n')[1] || '').split('\n## ')[0];
+  const fatos = Object.fromEntries([...secao('Os fatos').matchAll(/^- ([a-z_]+): (.+)$/gm)].map(m => [m[1], m[2].trim()]));
+  if (!Object.keys(fatos).length) throw new Error('o arquivo publicado da ' + marca + ' não tem "Os fatos"');
+  PUBLICADO[marca] = fatos;
+  PUBLICADO[marca + '_textos'] = secao('Os modelos de mensagem').split(/\n(?=### )/).map(b => ({ momento: (b.match(/^- momentos: ([a-z0-9_]+)/m) || [])[1], texto: (b.match(/^- texto: (.+)$/m) || [])[1] })).filter(x => x.momento && x.texto);
+}
 // O marcador {{preco:...}} vira o preço publicado, como a ml.ler_manual (o manual) e a RXSync (o conhecimento) fazem (DEC-573): a tabela inventada do ensaio.
 export const PRECOS = { 'essencial.mensal': 'R$ 299', 'essencial.parcelado': 'R$ 269,10', 'essencial.avista': 'R$ 2.990', 'gestao.mensal': 'R$ 599', 'gestao.parcelado': 'R$ 539,10', 'gestao.avista': 'R$ 5.990', implantacao: 'R$ 999' };
 const comPrecos = t => t.replace(/\{\{preco:([a-z.]+)\}\}/g, (m, k) => PRECOS[k] || m);
@@ -97,8 +104,10 @@ export async function perguntar(p, m, chave) {
 async function principal() {
   const arg = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=').slice(1).join('=') || d;
   const vezes = Math.max(1, Math.min(10, Number(arg('vezes', 5)))), teto = Number(arg('teto', 5)), saida = arg('saida', '');
-  const lerCon = v => (process.env[v] ? publicado(fs.readFileSync(process.env[v], 'utf8')) : undefined);
-  const conhecimento = { rxsync: lerCon('CONHECIMENTO_RXSYNC'), avx: lerCon('CONHECIMENTO_AVX') };
+  const lerCon = (marca, v) => { if (!process.env[v]) return undefined; const t = fs.readFileSync(process.env[v], 'utf8'); usarPublicado(marca, t); return publicado(t); };
+  const conhecimento = { rxsync: lerCon('rxsync', 'CONHECIMENTO_RXSYNC'), avx: lerCon('avx', 'CONHECIMENTO_AVX') };
+  // O juiz lê até 12000 letras do manual do negócio (a ml.permitido_para_o_juiz); o da AVX passa disso, com os fatos no começo (DEC-634).
+  const doJuiz = manual('negocio_rxsync').length; if (doJuiz > 12000) throw new Error(`o manual da RXSync, com os fatos, tem ${doJuiz} letras, e o juiz lê 12000`);
   const linhas = ['## O tamanho do texto fixo', '', '| Conversa | Antes | Agora | Corte |', '| --- | --- | --- | --- |'];
   for (const t of Object.keys(TIPOS)) { const a = tamanho(montar(t, true, { conhecimento })), d = tamanho(montar(t, false, { conhecimento })); linhas.push(`| ${t} | ${a} | ${d} | ${Math.round((1 - d / a) * 100)}% |`); }
   const chave = process.env.ANTHROPIC_API_KEY;

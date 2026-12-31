@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { perguntar, publicado, manual, no, PRECOS } from './corte.mjs';
+import { perguntar, publicado, usarPublicado, manual, no, PRECOS } from './corte.mjs';
 import { CASOS, QUANDO, nosDoRetorno, lerNo, relogio, defeitos } from './retornos_casos.mjs';
 
 const no21 = nome => no('21 - Conversas - Responder', nome);
@@ -28,8 +28,10 @@ export function acabado(texto, nos) {
 
 async function principal() {
   const arg = (n, d) => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=').slice(1).join('=') || d;
-  const vezes = Math.max(1, Math.min(10, Number(arg('vezes', 3)))), teto = Number(arg('teto', 5)), saida = arg('saida', ''), chave = process.env.ANTHROPIC_API_KEY;
-  const conhecimento = process.env.CONHECIMENTO_RXSYNC ? publicado(fs.readFileSync(process.env.CONHECIMENTO_RXSYNC, 'utf8')) : '', banco = doGit(conhecimento), precos = Object.values(PRECOS);
+  const vezes = Math.max(1, Math.min(10, Number(arg('vezes', 3)))), teto = Number(arg('teto', 5)), saida = arg('saida', ''), chave = process.env.ANTHROPIC_API_KEY,
+    arquivo = process.env.CONHECIMENTO_RXSYNC ? fs.readFileSync(process.env.CONHECIMENTO_RXSYNC, 'utf8') : '';
+  if (arquivo) usarPublicado('rxsync', arquivo);   // os fatos do manual, como ela os recebe (DEC-634)
+  const conhecimento = publicado(arquivo), banco = doGit(conhecimento), precos = Object.values(PRECOS);
   const linhas = ['## O 2º e o 3º retorno (DEC-603)', ''];
   if (!chave) {
     for (const k of CASOS) for (const n of [2, 3]) linhas.push(`- ${k.id}, ${n}º: o pedido tem ${JSON.stringify(pedidoDoRetorno(k, n, 'Um 2º retorno inventado', banco).p).length} letras`);

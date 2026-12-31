@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (553)
+## Decisões (554)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-634 | O manual da RXSync e o da AVX ficam só com o jeito de conversar, e o fato vem do que cada uma publica | — |
 | DEC-631 | O fato de cada negócio chega à Maria só pela API: o motor | sql/370; trava 42, 80, 152 |
 | DEC-628 | Um conector só no Claude, com login: as leituras e os comandos no workflow 18 | trava 173; workflow 10, 16, 18, 19, 26, 50, 54, 55, 60, 70, 71, 72 |
 | DEC-627 | O n8n e a Evolution dela atendem nos endereços novos, e nada dos antigos fica | workflow 25 |
@@ -42,7 +43,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso (mudou em parte: DEC-602) | sql/337; trava 171 |
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
-| DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega (mudou em parte: DEC-611) | — |
+| DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega (mudou em parte: DEC-611, DEC-634) | — |
 | DEC-590 | Quem pede para ser chamado em 24, 25 e 31/12 ou 1º/01 ouve o dia certo, e os dois ensaios voltam a passar inteiros | sql/335; trava 80, 154; workflow 21 |
 | DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
@@ -325,7 +326,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-268 | Os totais do painel de TV, do lado da Maria (mudou em parte: DEC-281, DEC-613) | sql/083 |
 | DEC-267 | A ficha da AVX vira concierge e reunião; o pedido de orçamento fica pronto (mudou em parte: DEC-598, DEC-615) | sql/082 |
 | DEC-266 | As clínicas clientes do RXSync, do lado da Maria (mudou em parte: DEC-545, DEC-555) | sql/081; workflow 61 |
-| DEC-265 | Onde a AVX atende: o que o site diz | — |
+| DEC-265 | Onde a AVX atende: o que o site diz (mudou em parte: DEC-634) | — |
 | DEC-263 | A janela padrão de trabalho: de segunda a sexta, das 8h às 19h, e no sábado, das 8h às 12h | sql/080; workflow 17, 19, 74 |
 | DEC-262 | Os resumos do dia e da semana e o tom novo (o passo 8 do plano) (mudou em parte: DEC-522, DEC-601, DEC-616) | sql/079; workflow 17, 21, 24, 30, 31 |
 | DEC-261 | A troca do número pelo comando 82, com a reserva a construir (o passo 7 do plano) (mudou em parte: DEC-300, DEC-307) | sql/078; trava 12, 17, 78; workflow 04, 07, 17, 20, 22, 25, 30, 82 |
@@ -340,7 +341,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
-| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595) | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595, DEC-634) | — |
 | DEC-244 | Como a troca de modelo entrou (mudou em parte: DEC-617) | sql/073; trava 63; trava 62; trava 23 |
 | DEC-241 | Como a Supervisora e as escaladas entraram (mudou em parte: DEC-487, DEC-617) | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
@@ -440,7 +441,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-136 | A regra dos testes de abertura | — |
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |
-| DEC-133 | A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean (mudou em parte: DEC-265) | — |
+| DEC-133 | A AVX: arquitetos e decoradores, sempre até uma reunião com o Jean (mudou em parte: DEC-265, DEC-634) | — |
 | DEC-132 | A ordem dos planos da RXSync é uma variável testada | — |
 | DEC-131 | A RXSync: o link oficial e os preços públicos, e a reunião com o Jean; ajusta a DEC-002 só para a RXSync (mudou em parte: DEC-270, DEC-319) | trava 42 |
 | DEC-130 | Como ela apresenta o Jean, e o que ela nunca diz (mudou em parte: DEC-157, DEC-319) | — |
@@ -545,7 +546,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-023 | Avisos: sem padrão fixo; ela decide como uma secretária (mudou em parte: DEC-088) | — |
 | DEC-021 | A IA das conversas 24 h: Claude Sonnet 5.5 pela API (mudou em parte: DEC-051, DEC-055) | — |
 | DEC-020 | Sem limite fixo de envio nem aquecimento (mudou em parte: DEC-091) | — |
-| DEC-019 | O que ela pode prometer, e de onde vêm os fatos | — |
+| DEC-019 | O que ela pode prometer, e de onde vêm os fatos (mudou em parte: DEC-634) | — |
 | DEC-018 | O que ela diz do Jean: nada por padrão | — |
 | DEC-017 | A personalidade | — |
 | DEC-016 | O repositório adota o `saas-standards` e confere links e Markdown (mudou em parte: DEC-064, DEC-614) | — |
