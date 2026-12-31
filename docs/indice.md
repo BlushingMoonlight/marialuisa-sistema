@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (565)
+## Decisões (566)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-643 | Os workflows valem no n8n 2 e no n8n 3: nó de duas saídas não usa o "Always Output Data" | — |
 | DEC-642 | A conduta na conversa da RXSync mora no manual, e a fronteira confere o nome de cada campo | — |
 | DEC-641 | Quem é o Mordomo vem do que a AVX publica | sql/388; trava 137 |
 | DEC-640 | A fronteira entre a Maria, a RXSync e a AVX fica fechada, com a prova de quem envia | sql/386; sql/387; trava 42, 171 |

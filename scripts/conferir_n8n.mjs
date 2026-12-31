@@ -13,7 +13,7 @@
 //   perigo e de quem cita o quê (regras_n8n.mjs: nada "Available in MCP", o 18 só com o login, os comandos só pelo 18 e pelo 17, a leitura só no 18, as variáveis,
 //   os endereços, a chave geral da Evolution, a lista dos que ela não responde só no 16, os manuais só no 03); e todo
 //   workflow chamado por outro com "active": true (DEC-113); e o "Anotar que rodou bem" em todo workflow, menos nas
-//   exceções da SEM_SINAL (DEC-405, trava 125).
+//   exceções da SEM_SINAL (DEC-405, trava 125); e nenhum "Always Output Data" em nó de mais de uma saída (DEC-643).
 //   sql/: o nome NNN_assunto.sql, sem número repetido nem pulado; o cabeçalho (o que é, quem usa, pode rodar de novo);
 //   os dois SET LOCAL do começo; nenhum BEGIN/COMMIT; nenhum $1, $2... (o arquivo roda pelo EXECUTE da ml.aplicar_sql).
 import fs from 'node:fs'; import path from 'node:path';
@@ -154,6 +154,9 @@ for (const f of fs.existsSync(PASTA) ? fs.readdirSync(PASTA).filter(x => x.endsW
   }
   if (CHAMADOS.has(w.name) && w.active !== true) erro(f, 'é chamado por outro workflow e fica sempre ligado: o arquivo precisa de "active": true, como o 07 (DEC-113). Se veio desligado da cópia diária, veja por que ele foi desligado (o vigia?), corrija, volte o arquivo para true e republique');
   for (const n of w.nodes || []) {
+    // O "Always Output Data" num nó de mais de uma saída (If, Switch, saída de erro) faz o n8n 2 correr também o caminho vazio; o n8n 3, só o certo (DEC-643).
+    if (n.alwaysOutputData && (n.onError === 'continueErrorOutput' || ((w.connections || {})[n.name]?.main || []).length > 1 || /\.(if|switch)$/.test(String(n.type))))
+      erro(f, `o nó "${n.name}" tem mais de uma saída e o "Always Output Data" ligado: o n8n 2 corre os dois caminhos, e o n8n 3, só o certo (DEC-643); desligue`);
     for (const [tipo, c] of Object.entries(n.credentials || {})) {
       if (!c || !c.name) { erro(f, `o nó "${n.name}" usa uma credencial ${tipo} sem nome`); continue; }
       // Pelo nome e pelo id da lista: só o nome deixa o n8n ligar o nó a outra credencial do mesmo tipo (DEC-079).

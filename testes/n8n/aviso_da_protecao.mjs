@@ -42,6 +42,8 @@ const percorrer = deuCerto => {
 };
 caso('o 32: marca como avisado só depois de o 30 voltar bem, com o lote da rodada', () => {
   assert.equal(no(w32, 'Avisar o Jean (30)').onError, 'continueErrorOutput');
+  // Com o "Always Output Data", o n8n 2 corre também a saída vazia: o 30 que falhava era marcado como avisado (DEC-643).
+  assert.ok(!no(w32, 'Avisar o Jean (30)').alwaysOutputData);
   assert.deepEqual(percorrer(true), ['Marcar como avisado', 'Anotar que rodou bem']);
   const m = no(w32, 'Marcar como avisado');
   assert.match(m.parameters.query, /SELECT ml\.protecoes_avisadas\(\$1\)/);
