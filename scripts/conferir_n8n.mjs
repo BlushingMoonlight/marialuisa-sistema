@@ -208,8 +208,8 @@ const sqls = fs.existsSync('sql') ? fs.readdirSync('sql').filter(x => x.endsWith
 const sqlReservados = new Set([137, 138, 139, 142, 143, 144, 148, 149, 153, 154, 157, 158, 159, 167, 168, 169, 173, 174, 228, 229, 238, 239, 242, 246, 249, 260,
   // 22/12/2026: o sql/299 é da DEC-552, reservada.
   299,
-  // 31/12/2026: o sql/362 ao 369 e o 371 são de outros PRs, reservados.
-  362, 363, 364, 365, 366, 367, 368, 369, 371]);
+  // 31/12/2026: o sql/365 ao 369 e o 371 são de outros PRs, reservados.
+  365, 366, 367, 368, 369, 371]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

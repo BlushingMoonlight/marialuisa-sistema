@@ -162,5 +162,6 @@ Ficam em `testes/n8n/` e rodam todos na Action "Conferir n8n e SQL". No computad
 | `trocar_modelo.mjs` | A troca de modelo (72, 73, 06 e 30) |
 | `valor_vazio.mjs` | O valor vazio nas consultas, com o NULLIF antes do tipo (DEC-498) |
 | `vendas.mjs` | A ficha de passagem da venda e o aviso com o checklist (DEC-128, DEC-137) |
+| `prova_do_github.mjs` | A prova do GitHub no 91 (DEC-630, trava 174), com um par de chaves de teste: as duas marcas passam; a assinatura, o emissor, o destino, o prazo e o formato errados não; o token não sai do cabeçalho; e o vigia |
 | `um_conector.mjs` | O conector único (DEC-628, trava 173): o 18 só com o login; os 16 comandos cada um com a sua ferramenta e só a origem fixa e o pedido; nenhum comando com porta própria; o resultado e a recusa voltam ao Projeto |
 | `versoes_das_funcoes.mjs` | A conferência das versões das funções (DEC-585) |

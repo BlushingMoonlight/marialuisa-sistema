@@ -57,20 +57,25 @@ caso('separar: um item por evento; a desistência sem evento para com erro', () 
   assert.throws(() => rodar(s, mk([{ s: { avisos: [], desistiu: 2 } }])), /desistiu de 2 evento\(s\) depois de 7 dias/);
 });
 
-caso('gravar: o código de cada envio, na ordem; sem resposta vira 0', () => {
+caso('gravar: o código de cada envio e só o recebido e o erro do corpo, na ordem; sem resposta vira 0', () => {
   const g = no('Gravar o resultado');
   assert.equal(g.executeOnce, true);
   assert.match(g.parameters.query, /ml\.lead_resultado/);
-  const lidos = mk([{ id: '7' }, { id: '8' }, { id: '9' }]);
-  const respostas = mk([{ statusCode: 202 }, { error: { message: 'sem rede' } }, { statusCode: 404 }]);
+  const lidos = mk([{ id: '7' }, { id: '8' }, { id: '9' }, { id: '10' }]);
+  const respostas = mk([{ statusCode: 202, body: { recebido: true, outro: 'x' } }, { error: { message: 'sem rede' } }, { statusCode: 404, body: { erro: 'lead_desconhecido' } }, { statusCode: 502, body: '<html>' }]);
   const [p] = exp(g.parameters.options.queryReplacement, respostas, nome => { assert.equal(nome, 'Separar os leads'); return lidos; });
-  assert.deepEqual(JSON.parse(p), [{ id: '7', codigo: 202 }, { id: '8', codigo: 0 }, { id: '9', codigo: 404 }]);
+  assert.deepEqual(JSON.parse(p), [{ id: '7', codigo: 202, corpo: { recebido: true, erro: null } }, { id: '8', codigo: 0, corpo: { recebido: false, erro: null } },
+    { id: '9', codigo: 404, corpo: { recebido: false, erro: 'lead_desconhecido' } }, { id: '10', codigo: 502, corpo: { recebido: false, erro: null } }]);
 });
 
 caso('conferir: o erro e a desistência param com erro, sem o código do lead', () => {
   const c = no('Conferir o resultado');
   const sem = () => ({ first: () => ({ json: { desistiu: 0 } }) });
+  assert.deepEqual(rodar(c, mk([{ estado: 'entregue' }]), sem), [{ json: {} }]);
+  // A rodada que ainda espera não chega ao sinal de sucesso: senão, 3 falhas caladas fechariam a falha aberta (DEC-629).
   assert.deepEqual(rodar(c, mk([{ estado: 'entregue' }, { estado: 'reenvia' }]), sem), []);
+  assert.ok(!c.alwaysOutputData);
+  assert.throws(() => rodar(c, mk([{ estado: 'reenvia' }, { estado: 'avisa' }]), sem), e => /ainda não entrou: 1 evento\(s\) na fila/.test(e.message));
   assert.throws(() => rodar(c, mk([{ estado: 'erro' }, { estado: 'desistiu' }]), sem),
     e => /não entregou 2 evento\(s\) \(erro e desistiu\)/.test(e.message) && !/CHAT-|CLI-/.test(e.message));
 });

@@ -9,7 +9,7 @@
   "tags": [
     {
       "name": "negocios",
-      "description": "De servidor para servidor, com chave. A marca vem da chave, nunca do corpo (trava 71)."
+      "description": "De servidor para servidor, com chave; o conhecimento, também com a prova do GitHub. A marca vem da chave ou da prova, nunca do corpo (travas 71 e 174)."
     },
     {
       "name": "site-da-avx",
@@ -29,7 +29,7 @@
             "chave_eventos": []
           }
         ],
-        "description": "Até 60 eventos por minuto por marca e 16 KB por evento. O repetido (o mesmo evento_id) não faz nada de novo. O negócio trata 2xx como entregue; 400, 401, 403, 409 e 422 como erro definitivo; 429, 5xx e falta de rede como reenvio, com espera dobrada por até 7 dias. Com a função desligada nela, o evento é recebido e não age, nem depois de ligar.",
+        "description": "Até 60 eventos por minuto por marca e 16 KB por evento. O repetido (o mesmo evento_id) não faz nada de novo. Entregue é o 2xx com recebido = true. Definitivo é o 400, 403, 404, 409, 410 ou 422 com o erro do contrato no corpo. Todo o resto (sem resposta, 401, 408, 429, 5xx ou sem o corpo do contrato) o negócio manda de novo, com o mesmo evento_id e espera dobrada, por até 7 dias; repetir também um definitivo é seguro, e a RXSync repete o 403 e o 422 (DEC-629). Com a função desligada nela, o evento é recebido e não age, nem depois de ligar.",
         "x-feito-em": {
           "arquivo": "n8n/90 - API - Receber eventos.json"
         },
@@ -199,7 +199,10 @@
             "chave_conhecimento": []
           }
         ],
-        "description": "Troca a versão da marca de uma vez e guarda as 5 últimas. Até 512 KB. Fora da seção \"O que ela nunca diz\", o arquivo não traz valor em reais nem desconto: preço só pelo marcador {{preco:...}}, que precisa existir em precos.",
+        "x-aceita-tambem": [
+          "prova_do_github"
+        ],
+        "description": "Troca a versão da marca de uma vez e guarda as 5 últimas. Até 512 KB. Fora da seção \"O que ela nunca diz\", o arquivo não traz valor em reais nem desconto: preço só pelo marcador {{preco:...}}, que precisa existir em precos. Entra com a prova do GitHub ou, enquanto ela valer, com a chave; com as duas, vale a chave. O 5xx e a falta de rede podem ser repetidos, com uma prova nova.",
         "x-feito-em": {
           "arquivo": "n8n/91 - API - Receber conhecimento.json"
         },
@@ -256,7 +259,17 @@
             }
           },
           "401": {
-            "description": "Chave errada, vencida ou sem este uso",
+            "description": "Chave errada, vencida ou sem este uso (erro chave); ou a prova do GitHub que não confere (erro prova; o motivo: formato, assinatura, emissor, destino ou vencida)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A prova confere, mas não é de quem pode (erro prova; o motivo: repositorio, ramo, workflow, evento ou desligada)",
             "content": {
               "application/json": {
                 "schema": {
@@ -442,6 +455,12 @@
         "in": "header",
         "name": "x-ml-chave",
         "description": "A chave só do conhecimento, nos segredos do GitHub do negócio."
+      },
+      "prova_do_github": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "O token OIDC que o GitHub assina para a Action da marca, pedido com a audiência \"maria-conhecimento\" (DEC-630). Vale só do .github/workflows/maria.yml na main do repositório da marca, nos eventos push, schedule e workflow_dispatch. Nenhum segredo fica guardado."
       }
     },
     "parameters": {
@@ -781,7 +800,7 @@
         "properties": {
           "erro": {
             "type": "string",
-            "description": "chave, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos"
+            "description": "chave, prova, campo, tipo_nao_permitido, evento_id_repetido, limite, arquivo, textos ou fatos"
           },
           "campo": {
             "type": "string",
@@ -789,7 +808,7 @@
           },
           "motivo": {
             "type": "string",
-            "description": "No erro arquivo, textos ou fatos"
+            "description": "No erro arquivo, textos, fatos ou prova"
           },
           "marcador": {
             "type": "string",
