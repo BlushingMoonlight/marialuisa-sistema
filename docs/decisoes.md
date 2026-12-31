@@ -41,7 +41,7 @@ resposta do CRM) e a DEC-632 (a garantia).
 - **O problema:** quem pedia para sair com o registro no CRM da RXSync ainda sem resposta esperava o código. Quando ele chegava, o `pessoa.saiu` ia com a hora
   da resposta, que podia ser dias depois do pedido.
 - **O que muda:** a `ml.crm_resultado` grava o `ocorrido_em` com a hora do pedido, o "pare" ou o "esquecer". A espera não muda essa hora.
-- **O prazo:** os 7 dias de tentativa do `pessoa.saiu` (DEC-629) contam do pedido, também com a espera pelo código.
+- **O prazo:** os 7 dias de tentativa do `pessoa.saiu` (DEC-629) contam da entrada na fila (a coluna nova `na_fila_em`), para a espera pelo código não os gastar.
 - **Nada é mandado a contato nem ligado** por esta mudança.
 
 ## DEC-637 — Sai o que a API tinha e ninguém usava
@@ -154,13 +154,14 @@ e as duas ISO escritos na conferência), a DEC-503 (o texto aprovado da indicaç
 - **A conferência de venda** compara os dias do teste com o fato `teste`, e as ISO, com o fato `certificacoes`, os da marca da conversa. Lê "N dias grátis",
   "gratuitos", "de graça", "de teste" e "pra testar", "teste (grátis) de N dias", "o teste é de N dias" e "testar por N dias". Se a RXSync mudar o teste para 14
   dias, 14 passa e 7 fica retido, sem PR aqui.
-- **O que o Jean deu a este contato vale do jeito que ele escreveu:** "liberamos um teste de 30 dias", "o teste foi de 7 pra 15 dias", "pode testar por 30 dias".
-  Só o número dele, e não o da frase que nega ("não dá pra liberar 30 dias") nem o de implantação, prazo ou pagamento. A abertura do roteiro com os dias
-  antigos não autoriza mais, como já era com o preço (DEC-573).
+- **O que o Jean deu a este contato vale do jeito que ele escreveu:** "liberamos um teste de 30 dias", "estendemos o teste de 7 pra 15 dias", "seu teste agora é de
+  15 dias". Cada trecho entre vírgulas se olha sozinho: "te dei 15 dias de teste, não precisa de cartão" vale. A frase que pergunta, promete ver, depende de algo
+  ("se fechar o anual"), conta um pedido ou o caso de outra clínica, ou recusa não dá nada, e o trecho sobre implantação, prazo ou pagamento também não. Na dúvida, a
+  mensagem fica retida. A abertura do roteiro com os dias antigos não autoriza mais, como já era com o preço (DEC-573).
 - **Sem o fato,** nenhum número escrito nessas formas passa, e a mensagem segue o caminho da retida; "o teste é grátis" passa, e a conversa não para. O número
   por extenso ("quatorze dias") e a frase que não fala do teste não são lidos por esta conferência. O "faltam 3 dias de teste" (até 9) passa.
 - **A negação verdadeira passa** ("não temos teste de 30 dias", "não temos ISO 9001 nem ISO 27001", "a ISO 27001 a gente não tem"). Na dúvida ("não temos? temos
-  sim", "não é verdade que não temos"), vale como se afirmasse, e o número solto depois da negação também é conferido.
+  sim", "não é verdade que não temos", "não oferecemos 14 dias grátis sempre"), vale como se afirmasse, e o número solto depois da negação também é conferido.
 - **As certificações são da AVX:** numa conversa da RXSync, que não publica nenhuma, afirmar uma ISO fica retido; dizer que não tem passa.
 - **A pergunta "são N dias grátis?"** é reconhecida com qualquer número, e quem responde é o fato.
 - **Saiu** do manual das clínicas a seção para quem mantém o arquivo oficial: a regra da cobrança está na trava 85.

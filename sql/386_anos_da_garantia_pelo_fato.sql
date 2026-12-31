@@ -75,7 +75,7 @@ BEGIN
   IF NOT 'desconto' = ANY (v_m) THEN
     v_cond := ml.condicao_do_jean(p_contato);
     IF EXISTS (SELECT 1 FROM unnest(ml.dias_do_teste_no_texto(p_texto)) d
-               WHERE NOT d = ANY (v_dias) AND NOT d = ANY (ml.dias_do_teste_autorizados(v_cond)) AND NOT ml.condicao_autorizada(d || ' dias gratis', v_cond)) THEN
+               WHERE NOT d = ANY (v_dias) AND NOT d = ANY (ml.dias_do_teste_autorizados(v_cond))) THEN
       v_m := v_m || 'desconto'::text;
     END IF;
   END IF;

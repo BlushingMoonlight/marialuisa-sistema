@@ -26,7 +26,7 @@ BEGIN
     IF p.estado = 'a_sair' THEN
       IF v_lead IS NOT NULL THEN
         -- A hora é a do pedido da pessoa, e não a da resposta da RXSync, que pode vir dias depois (DEC-638).
-        INSERT INTO ml.saidas_negocio (marca, motivo, ref_externa, telefone_hmac, ocorrido_em) VALUES ('rxsync', p.motivo_saida, v_lead, p.numero_hmac, p.mudou_em) ON CONFLICT (marca, ref_externa, motivo) DO NOTHING;
+        INSERT INTO ml.saidas_negocio (marca, motivo, ref_externa, telefone_hmac, ocorrido_em, na_fila_em) VALUES ('rxsync', p.motivo_saida, v_lead, p.numero_hmac, p.mudou_em, now()) ON CONFLICT (marca, ref_externa, motivo) DO NOTHING;
       END IF;
       DELETE FROM ml.crm_pessoas WHERE id = p.id;
       RETURN 'saiu';
