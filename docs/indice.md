@@ -5,10 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (556)
+## Decisões (559)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-637 | Sai o que a API tinha e ninguém usava | sql/382; sql/383; trava 71, 95, 108, 116, 135, 154, 174; workflow 91, 92, 93, 99 |
+| DEC-635 | O juiz da Revisora lê o conhecimento e o manual da marca inteiros | sql/378; trava 64, 152; workflow 24 |
+| DEC-634 | O manual da RXSync e o da AVX ficam só com o jeito de conversar, e o fato vem do que cada uma publica | — |
+| DEC-633 | O link do teste, o link de cobrança e o e-mail da casa saem do que cada marca publicou | sql/374; sql/375; trava 85, 113, 160, 165 |
 | DEC-632 | Os dias do teste, o nome do plano e as certificações vêm do que a marca publicou | sql/372; sql/373; trava 42; workflow 21 |
 | DEC-631 | O fato de cada negócio chega à Maria só pela API: o motor | sql/370; trava 42, 80, 152 |
 | DEC-630 | A porta do conhecimento aceita a prova do GitHub, e nenhuma marca precisa mais guardar chave | sql/364; trava 71, 174; workflow 91 |
