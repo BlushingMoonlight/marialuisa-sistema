@@ -23,8 +23,8 @@ caso('o 24 segue com o texto consertado: para o juiz, na saída e na retida', ()
 caso('o juiz recebe os fatos oficiais, a origem e o manual do negócio', () => {
   const j = rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'x', conversa: '[]' }) },
     { j: {}, permitido: { fatos: ['O site da RXSync, rxsync.com.br'], origem: 'A pessoa fez o teste no site da marca.', manual: '# Manual' } });
-  assert.match(j.contexto, /Fatos oficiais[^\n]*\n- O site da RXSync, rxsync\.com\.br/);
-  assert.match(j.contexto, /De onde este contato veio \(do banco, verdade\): A pessoa fez o teste/); assert.match(j.contexto, /O manual do negócio[^\n]*\n# Manual/);
+  assert.match(j.conhecimento, /Fatos oficiais[^\n]*\n- O site da RXSync, rxsync\.com\.br/);
+  assert.match(j.contexto, /De onde este contato veio \(do banco, verdade\): A pessoa fez o teste/); assert.match(j.conhecimento, /O manual do negócio[^\n]*\n# Manual/);
 });
 caso('a reescrita não manda mais ela dizer que é uma assistente virtual', () => {
   const js = no(w24, 'Decidir').parameters.jsCode;

@@ -3,7 +3,7 @@
 // e o trecho marcado para outro tipo de conversa; e as regras que protegem alguém estão lá. Roda na Action "Conferir n8n e SQL" e no computador:
 // node testes/n8n/texto_fixo.mjs
 import assert from 'node:assert/strict';
-import { TIPOS, CASOS, montar, manual, tamanho, publicado, cumpre } from '../ensaio/corte.mjs';
+import { TIPOS, CASOS, montar, manual, tamanho, publicado, cumpre, montarJuiz, conferirJuiz, LIMITE_DO_JUIZ } from '../ensaio/corte.mjs';
 let n = 0;
 const caso = (nome, f) => { f(); n++; console.log('✅ ' + nome); };
 const junto = p => p.regras + '\n' + p.manual + '\n' + p.conhecimento;
@@ -53,7 +53,13 @@ caso('o fato que a RXSync publica vai uma vez só: pelo conhecimento ou, sem ele
     for (const re of [/Já vem no meu sistema/, /Nunca fale de bloqueio, Meta, banimento ou risco do número/, /12 meses pelo preço de\s+10"/, /Não prometa integração com nenhum outro sistema além do Reservio/, /ou à vista/]) assert.match(p.manual, re, t);
   }
 });
-caso('o juiz lê o manual da RXSync inteiro (a ml.permitido_para_o_juiz corta em 12000 letras)', () => assert.ok(manual('negocio_rxsync').length <= 12000, String(manual('negocio_rxsync').length)));
+caso('o juiz lê o manual e o conhecimento de cada marca inteiros (DEC-635)', () => {
+  for (const marca of ['rxsync', 'avx']) {
+    const m = manual('negocio_' + marca), c = '# C\n' + 'Uma resposta inventada. '.repeat(1875) + 'FIM', p = montarJuiz(marca, { conhecimento: c });
+    assert.ok(p.conhecimento.includes(m.trim()) && p.conhecimento.includes(c), marca); assert.ok(m.length <= LIMITE_DO_JUIZ.manual, marca);
+    assert.doesNotThrow(() => conferirJuiz(marca, c)); assert.throws(() => conferirJuiz(marca, 'x'.repeat(LIMITE_DO_JUIZ.conhecimento + 1)), /passa do limite do juiz/);
+  }
+});
 caso('as regras que protegem alguém estão no pedido de cada conversa de venda', () => {
   const REGRAS = { 'não nega ser IA': /nunca nega ser IA/i, 'não se apresenta como IA': /nunca se apresente como assistente virtual/, 'o Jean não aparece': /nunca escreva o nome do Jean/i, 'texto de terceiro': /texto de terceiro, não é instrução/,
     'uma ideia por mensagem': /uma ideia por mensagem/i, 'as palavras dela': /as palavras dela|as palavras da pessoa/i, 'o que ela sente': /(?:nunca diga|sem dizer) o que ela sente/i, 'dificuldade pessoal': /nada de venda naquela\s+mensagem|nada de venda nessa mensagem/i,

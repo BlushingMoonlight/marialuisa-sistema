@@ -85,7 +85,8 @@ caso('o 24: o juiz e a reescrita leem o combinado pelo Jean como dito por ordem 
   const perm = rodar(no(w24, 'Montar o pedido do juiz').parameters.jsCode, nome => ({ 'Receber a resposta': mk({ resposta: 'x', conversa: '[]' }) })[nome],
     mk({ j: { regras: [] }, combinados: [], permitido: { objetivo: 'Responder direto', pode_dizer: ['O teste são 7 dias grátis'], conhecimento: 'Essencial R$ 299\npor mês' } }))[0].json;
   assert.match(perm.regras, /"Permitido nesta conversa".*não é promessa nem negociação/);
-  assert.match(perm.contexto, /^Permitido nesta conversa \(o briefing da missão e o conhecimento oficial da marca\):\n- Responder direto\n- O teste são 7 dias grátis\nEssencial R\$ 299\npor mês$/);
+  assert.match(perm.contexto, /^Permitido nesta conversa \(o briefing da missão\):\n- Responder direto\n- O teste são 7 dias grátis$/);
+  assert.match(perm.conhecimento, /^Permitido nesta conversa \(o conhecimento oficial da marca\):\nEssencial R\$ 299\npor mês$/);
   const re = rodar(no(w24, 'Montar a reescrita').parameters.jsCode, nome => ({
     'Receber a resposta': mk({ resposta: 'x', pedido_maria: JSON.stringify({ pedido: 'p', contexto: 'c' }) }), 'Decidir': mk({ motivos: ['m'] }) })[nome], mk({}))[0].json;
   assert.match(re.pedido, /a reescrita nunca desdiz, retira, corrige nem contradiz isso \(DEC-321\)/);
