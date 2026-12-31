@@ -1,8 +1,7 @@
 # A cópia do banco e a volta
 
 Uma cópia do banco `ml` e do banco do n8n **a cada 2 dias**, feita pelo contêiner `maria-copia`, ao lado do Postgres (DEC-624 e DEC-625). Para o
-orquestrador, que liga e volta. **O contêiner liga na mudança para o projeto `maria` do Dokploy**, junto do Compose novo; até lá, vale só o
-backup da VPS da Hostinger (DEC-067), e nada avisa.
+orquestrador, que liga e volta. **O contêiner roda no projeto `maria` do Dokploy**, e o backup da VPS da Hostinger (DEC-067) continua.
 
 O código é o [`instalacao/copia.sh`](../instalacao/copia.sh), o `sql/359` e o `sql/360`. Os testes: `testes/banco/359` e
 `testes/n8n/copia_do_banco.mjs`, na CI, e, com o Docker de verdade, `bash testes/copia/docker.sh`, à mão, quando o `copia.sh`, o trecho ou a

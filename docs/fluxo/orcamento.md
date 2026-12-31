@@ -482,7 +482,7 @@ Os passos no n8n (o que lê → o que grava):
 
 A correção do manual passa pelo Git: um PR em `manuais/`, e a cópia em `manuais` no banco é atualizada no Merge.
 
-As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do banco `ml`, no Postgres do projeto `ml` do Dokploy,
+As tabelas, em rascunho (nascem na Fase 2, no esquema `ml` do banco `ml`, no Postgres do projeto `maria` do Dokploy,
 DEC-036 e DEC-064; o rascunho do SQL e os workflows de cada passo estão em
 [fase2/plano.md](../fase2/plano.md)):
 

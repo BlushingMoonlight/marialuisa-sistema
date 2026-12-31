@@ -39,7 +39,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const p = problemas(lido);
   if (p.length) {
     for (const x of p) console.log(`::error title=O n8n não está no ar::${x}`);
-    console.log('Sem o n8n, nada sai nem é respondido. Confira o projeto ml no Dokploy (o n8n e o Postgres dele).');
+    console.log('Sem o n8n, nada sai nem é respondido. Confira o projeto maria no Dokploy (o n8n e o Postgres dele).');
     process.exit(1);
   }
   console.log('O n8n está no ar, e o 20, o 21 e o 22 estão ligados.');

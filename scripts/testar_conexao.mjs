@@ -63,7 +63,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const onde = { nada: 'o nome do servidor não resolveu, ou a porta não abriu', nome: 'o nome resolveu, e a porta não abriu', porta: 'a porta abriu, e a conexão segura não' }[r.etapa];
   const texto = `Esta máquina do GitHub não se conecta ao n8n em ${TENTATIVAS} tentativas (${onde}). IP da máquina: ${await ipDaMaquina()}.`;
   if (/_4$/.test(process.env.GITHUB_JOB || '')) {
-    console.log(`::error title=Sem conexão com o n8n::${texto} As 4 máquinas falharam, e nada foi feito. Se o n8n abre no navegador, o bloqueio é na rede entre o GitHub e a VPS; se não abre, confira o projeto ml no Dokploy.`);
+    console.log(`::error title=Sem conexão com o n8n::${texto} As 4 máquinas falharam, e nada foi feito. Se o n8n abre no navegador, o bloqueio é na rede entre o GitHub e a VPS; se não abre, confira o projeto maria no Dokploy.`);
     process.exit(1);
   }
   console.log(`::notice title=Sem conexão com o n8n::${texto} Nada foi feito aqui; outra máquina tenta.`);

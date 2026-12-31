@@ -357,7 +357,7 @@ respondia precisava de um PR.
 O que é do Jean, uma vez, antes de ligar o `geral.consulta_livre` (o detalhe; a lista é a "Lista de tarefas"). Nenhuma
 senha passa pelo chat nem pelo repositório.
 
-1. **Criar o usuário**, no terminal do Postgres do projeto `ml` (como o `ml_leitura`):
+1. **Criar o usuário**, no terminal do Postgres do projeto `maria` (como o `ml_leitura`):
 
    ```sql
    CREATE ROLE ml_consulta LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 1;
