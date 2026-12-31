@@ -89,7 +89,7 @@ AS $fn$
   c AS (
     SELECT f.f, c FROM f, LATERAL regexp_split_to_table(f.f, '[,:]+(?: |$)| mas | e (?=(?:o|a) (?:pagamento|mensalidade|fatura|boleto|cobranca)\M)') c
     WHERE f.f !~ ('\?|\m(vou|vamos|vai|vao|posso|podemos|deixa eu|preciso|precisamos|tento|tentando) (ver|verificar|pedir|tentar|perguntar|conferir|consultar|pensar)\M|\m(ver|vejo|vemos) se\M|\m(talvez|quem sabe|sera que|infelizmente|impossivel|negad[oa]|recusad[oa])\M'
-            '|\m(caso|quando|assim que|so se) |\mquem (fech|contrat|assin|indic|pag)|\m(seria|seriam|poderia|poderiam)\M|\mja (teve|tiveram|usou|usaram)\M|\mse (voce|voces|vc|vcs|a clinica|a equipe|o jean|fechar|fecharem|contratar|contratarem|assinar|assinarem|pagar|pagarem|for|der|conseguir|aprovar|aprovarem|indicar)\M|(^|, ?| e )se (?!quiser|precisar|puder|preferir|achar)'
+            '|\m(caso|quando|assim que|so se) (?!quiser|precisar|puder|preferir)|\mquem (fech|contrat|assin|indic|pag)|\m(seria|seriam|poderia|poderiam)\M|\mja (teve|tiveram|usou|usaram)\M|\mse (voce|voces|vc|vcs|a clinica|a equipe|o jean|fechar|fecharem|contratar|contratarem|assinar|assinarem|pagar|pagarem|for|der|conseguir|aprovar|aprovarem|indicar)\M|(^|, ?| e )se (?!quiser|precisar|puder|preferir|achar)'
             '|\m(pediu|pediram|pede|pedido|queria|queriam|gostaria|gostariam|outra|outras|outro|outros|concorrentes?|antes|antigamente)\M|\m(voce|voces|vc|vcs) (quer|querem)\M|^ *(quer|querem)\M')
       AND f.f !~ '(^|, ?)nao *(,|$)|\mnao (da|dou|damos|consigo|conseguimos|posso|podemos|rola|tem como|vai dar|liberei|liberamos|libero|temos|tenho|fazemos|autorizei|aprovei|aprovamos)( mais| isso| agora| hoje)*( (pra |para )?(liberar|dar|fazer|estender|oferecer))? *(,|$)')
   SELECT ARRAY(
