@@ -1,7 +1,7 @@
 -- Teste: o lead.atualizado de volta à RXSync (sql/180, DEC-396, trava 113). Dados inventados. Desligado, nada entra na
 -- fila. Ligado: só o lead do site da RXSync com o código gera evento (o cliente e a prospecção não); cada estado uma vez
 -- (conversa_abriu, pediu_link pelo link oficial, respondeu, virou_teste pelo ficha.concluida, sem_interesse); o
--- envelope é exatamente o do contrato, sem texto; o reenvio só em 429, 503 e sem resposta; 404 e 409 são erro; o código
+-- envelope é exatamente o do contrato, sem texto; a resposta decide pela regra do sql/362 (DEC-629); o código
 -- do lead sai quando termina; o esquecido sai da fila; a fila quebrada não quebra a mensagem.
 BEGIN;
 DO $t$
@@ -71,16 +71,18 @@ BEGIN
   -- Na espera, não volta na mesma vez.
   ASSERT jsonb_array_length(ml.leads_a_enviar('rxsync', 20)->'avisos') = 0, 'voltou antes da espera';
 
-  -- 6. As respostas pelo contrato: 202 e 200 entregam; 429, 503 e sem resposta reenviam; 404 e 409 são erro.
-  s := (r->0->>'id')::bigint; ASSERT ml.lead_resultado(s, 202) = 'entregue', '202';
+  -- 6. As respostas pelo contrato (DEC-629): 202 e 200 com o recebido entregam; 404 e 409 com o erro são definitivos; o resto reenvia.
+  s := (r->0->>'id')::bigint; ASSERT ml.lead_resultado(s, 202, '{"recebido": true}') = 'entregue', '202';
   ASSERT (SELECT ref_externa IS NULL AND terminada_em IS NOT NULL FROM ml.leads_negocio WHERE id = s), 'o código ficou depois de entregar';
-  s := (r->1->>'id')::bigint; ASSERT ml.lead_resultado(s, 200) = 'entregue', '200 repetido';
-  s := (r->2->>'id')::bigint; ASSERT ml.lead_resultado(s, 429) = 'reenvia', '429';
-  ASSERT ml.lead_resultado(s, 503) = 'reenvia', '503'; ASSERT ml.lead_resultado(s, 0) = 'reenvia', 'sem resposta';
-  ASSERT ml.lead_resultado(s, 404) = 'erro', '404';
-  s := (r->3->>'id')::bigint; ASSERT ml.lead_resultado(s, 409) = 'erro', '409';
-  s := (r->4->>'id')::bigint; ASSERT ml.lead_resultado(s, 500) = 'erro', 'o 500 não está no contrato para repetir';
-  ASSERT ml.lead_resultado(s, 202) = 'nada', 'mudou depois de terminar';
+  s := (r->1->>'id')::bigint; ASSERT ml.lead_resultado(s, 200, '{"recebido": true, "duplicado": true}') = 'entregue', '200 repetido';
+  s := (r->2->>'id')::bigint; ASSERT ml.lead_resultado(s, 429, '{"erro": "limite"}') = 'reenvia', '429';
+  ASSERT ml.lead_resultado(s, 503, '{"erro": "desligado"}') = 'reenvia', '503'; ASSERT ml.lead_resultado(s, 0, NULL) = 'reenvia', 'sem resposta';
+  ASSERT ml.lead_resultado(s, 404, '{"erro": "lead_desconhecido"}') = 'erro', '404';
+  s := (r->3->>'id')::bigint; ASSERT ml.lead_resultado(s, 409, '{"erro": "evento_id_repetido"}') = 'erro', '409';
+  s := (r->4->>'id')::bigint; ASSERT ml.lead_resultado(s, 500, NULL) = 'reenvia', 'o 500 perdeu o estado';
+  ASSERT (SELECT ref_externa = 'CHAT-180' FROM ml.leads_negocio WHERE id = s), 'o 500 tirou o código';
+  ASSERT ml.lead_resultado(s, 202, '{"recebido": true}') = 'entregue', 'o 202 depois do 500';
+  ASSERT ml.lead_resultado(s, 202, '{"recebido": true}') = 'nada', 'mudou depois de terminar';
   -- O mesmo estado não volta depois de terminar.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k1, h1, 'entrada', 'oi de novo', 'recebida');
   ASSERT (SELECT count(*) FROM ml.leads_negocio WHERE estado_lead = 'respondeu') = 1, 'respondeu de novo';
