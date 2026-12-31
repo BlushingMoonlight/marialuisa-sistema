@@ -19,7 +19,7 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.,!?]*\?|\mne ?\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|temos sim|tem sim|sim temos|sim tem|e claro)\M';
+  SELECT COALESCE(p_simples, '') ~ '\mnao\M[^.,!?]*\?|\mne ?\?|\m(verdade|mentira|engano|quem disse|quem falou|a toa|por acaso|sim temos|sim tem|e claro|ja (?:saiu|temos|tem|conseguimos|liberamos)|agora (?:temos|tem)|nos (?:temos|somos)|a gente tem)\M|[a-z] sim\M';
 $fn$;
 COMMENT ON FUNCTION ml.negacao_duvidosa(text) IS 'O "não" que pode afirmar ("não temos a ISO 27001? temos sim", "não é verdade que não temos"): na dúvida, a conferência lê o texto como se afirmasse (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.negacao_duvidosa(text) FROM PUBLIC;
@@ -32,19 +32,20 @@ AS $fn$
   -- "não temos teste de 30 dias" e "faltam 2 dias de teste" não dão nada. A pergunta, a ironia e o "não é verdade que" não contam como negação,
   -- e depois de uma negação vale também o número solto ("não temos teste de 30 dias, temos de 60").
   WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
-  b AS (SELECT t, regexp_replace(t, '\m(?:faltam?|restam?|ainda tem) (?:so |apenas )?[1-9] dias (?:de|do|no) teste\M', ' ', 'g') AS f FROM a),
-  c AS (SELECT f, CASE WHEN ml.negacao_duvidosa(t) THEN f ELSE regexp_replace(f,
-      '\mnao (?:temos|tem|existe|ha|oferecemos|fazemos|damos|liberamos|e|eh|(?:da|consigo|conseguimos) (?:(?:pra|para) )?(?:fazer|liberar|dar|oferecer)) (?:um |o |esse |este )?(?:(?:periodo de )?teste (?:gratis |gratuito )?(?:de|por) [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste))\M(?! (?:so|apenas|somente)\M)'
-      '|\mteste (?:gratis |gratuito )?de [0-9]+ dias (?:a gente |a empresa )?(?:ainda )?nao (?:temos|tem|existe)(?= ?(?:[.,;!?]|$))', ' ', 'g') END AS n FROM b)
+  b AS (SELECT t, regexp_replace(t, '\m(?:faltam?|restam?|ainda tem|ja (?:usou|usaram|usamos|passaram|foram)) (?:so |apenas )?[1-9] dias (?:gratis|(?:de|do|no) teste)\M', ' ', 'g') AS f FROM a),
+  c AS (SELECT f, ml.negacao_duvidosa(t) AS duvida, regexp_replace(f,
+      '\mnao (?:temos|tem|existe|ha|oferecemos|fazemos|damos|liberamos|e|eh|(?:da|consigo|conseguimos) (?:(?:pra|para) )?(?:fazer|liberar|dar|oferecer)) (?:um |o |esse |este )?(?:(?:periodo de )?teste (?:gratis |gratuito )?(?:de|por) [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste))\M(?: (?:ainda|hoje|por enquanto|no momento))?(?= ?(?:[.,;!?]|$)| (?:e|mas)\M)'
+      '|\m(?:teste (?:gratis |gratuito )?de [0-9]+ dias|[0-9]+ dias (?:gratis|gratuitos|de graca|de teste)) (?:a gente |a empresa )?(?:ainda )?nao (?:temos|tem|existe)(?= ?(?:[.,;!?]|$))', ' ', 'g') AS s FROM b),
+  d AS (SELECT CASE WHEN duvida THEN f ELSE s END AS n, s <> f AS nega FROM c)
   SELECT ARRAY(
     SELECT DISTINCT x FROM (
-      SELECT COALESCE(m[1], m[2], m[3], m[4]) AS x FROM c, LATERAL regexp_matches(c.n,
+      SELECT COALESCE(m[1], m[2], m[3], m[4]) AS x FROM d, LATERAL regexp_matches(d.n,
         '\m([0-9]+) dias (?:gratis|gratuitos?|de graca|de teste|(?:pra|para) (?:voce |voces |vc |vcs )?testar(?:em)?)\M'
         '|\mteste (?:gratis |gratuito )?(?:(?:e|eh|dura|tem|sao) )?(?:(?:de|por) )?([0-9]+) dias\M'
         '|\mtestar (?:gratis |de graca )?(?:por )?([0-9]+) dias\M'
-        '|\mtest(?:e|ar)\M[^.!?;]*\m(?:foi|vai|passou|aumentou|aumentamos|mudou|ficou|subiu|estendi|estendemos|estendido|prorroguei|prorrogamos) (?:[a-z]+ ){0,3}?(?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M', 'g') m
+        '|\mtest(?:e|ar)\M[^.!?;]*\m(?:foi|vai|passou|aumentou|aumentamos|mudou|ficou|subiu|estendi|estendemos|estendido|prorroguei|prorrogamos) (?:[a-z]+ ){0,3}?(?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M(?! uteis)', 'g') m
       UNION ALL
-      SELECT m[1] FROM c, LATERAL regexp_matches(c.n, '\m(?:temos|tem|sao|e|eh|de) (?:so |apenas )?([0-9]{1,3})(?: dias\M| ?[.,;!?]| ?$)', 'g') m WHERE c.n <> c.f) y);
+      SELECT m[1] FROM d, LATERAL regexp_matches(d.n, '\m(?:temos|tem|sao|e|eh|de|dura|oferecemos|fazemos|damos|liberamos) (?:so |apenas )?([0-9]{1,3})(?: dias\M| ?[.,;!?]| ?$)', 'g') m WHERE d.nega) y);
 $fn$;
 COMMENT ON FUNCTION ml.dias_do_teste_no_texto(text) IS 'Os dias que o texto dá de graça: "14 dias grátis", "14 dias de teste", "teste gratuito de 14 dias", "o teste é de 14 dias", "testar por 14 dias" (DEC-632, trava 42). O número por extenso não é lido.';
 REVOKE ALL ON FUNCTION ml.dias_do_teste_no_texto(text) FROM PUBLIC;
@@ -59,8 +60,8 @@ AS $fn$
   WITH a AS (SELECT regexp_replace(ml.simplificar(COALESCE(p_texto, '')), '[^a-z0-9.,;!?]+', ' ', 'g') AS t),
   b AS (SELECT t, CASE WHEN ml.negacao_duvidosa(t) THEN t ELSE regexp_replace(regexp_replace(t,
       '\mnao (?:temos|tem|possuimos|possui|(?:somos|e|eh|estamos|esta) certificad[oa]s?) (?:(?:a|na|pela) )?(?:certificacao (?:na |da )?)?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2}\M)?'
-      '(?: ?,? (?:e nem|nem|ou) (?:(?:a|na|pela) )?(?:iso ?)?(?:iec )?[0-9]{4,5}(?: 20[0-9]{2}\M)?)*\M(?! (?:so|apenas|somente)\M)'
-      '|\mnao (?:temos|tem|possuimos|possui) (?:as )?certificacoes iso ?[0-9]+ (?:e|nem|ou) (?:a )?(?:iso ?)?[0-9]{4,5}\M(?! (?:so|apenas|somente)\M)', ' ', 'g'),
+      '(?: ?,? (?:e nem|nem|ou) (?:(?:a|na|pela) )?(?:iso ?)?(?:iec )?[0-9]{4,5}(?: 20[0-9]{2}\M)?)*\M(?: (?:ainda|hoje|por enquanto|no momento))?(?= ?(?:[.,;!?]|$)| (?:e|mas)\M)'
+      '|\mnao (?:temos|tem|possuimos|possui) (?:as )?certificacoes iso ?[0-9]+ (?:e|nem|ou) (?:a )?(?:iso ?)?[0-9]{4,5}\M(?: (?:ainda|hoje|por enquanto|no momento))?(?= ?(?:[.,;!?]|$)| (?:e|mas)\M)', ' ', 'g'),
       '(^ ?|[.,;!?] ?|\m(?:e|mas|sobre) )(?:a )?iso ?(?:iec )?[0-9]+(?: 20[0-9]{2})?(?: (?:a gente|a empresa|a equipe|nos|ela))?(?: ainda)? nao (?:temos|tem|possuimos|possui)(?: ainda| hoje| no momento)?(?= ?(?:[.,;!?]|$))', '\1 ', 'g')
       END AS n FROM a)
   SELECT ARRAY(
@@ -69,7 +70,7 @@ AS $fn$
            LATERAL regexp_matches(s.t[1], '([0-9]+)', 'g') q
       UNION ALL
       -- Depois da negação, o número solto: "não temos a ISO 14001, temos a 45001".
-      SELECT m[1] FROM b, LATERAL regexp_matches(b.n, '\m(?:temos|tem|possuimos|possui|mas|sim|so|e) (?:(?:so|sim) )?(?:a |na )?([0-9]{4,5})\M', 'g') m WHERE b.n <> b.t) y);
+      SELECT COALESCE(m[1], m[2]) FROM b, LATERAL regexp_matches(b.n, '\m(?:temos|tem|possuimos|possui|mas|sim|so|e) (?:(?:so|sim) )?(?:(?:a|na) ([0-9]{4,5})\M|([0-9]{4,5})(?= ?(?:[.,;!?]|$)))', 'g') m WHERE b.n <> b.t) y);
 $fn$;
 COMMENT ON FUNCTION ml.isos_no_texto(text) IS 'Os números das ISO que o texto afirma (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.isos_no_texto(text) FROM PUBLIC;
@@ -79,16 +80,27 @@ RETURNS text[]
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- Frase por frase, sem a que nega ("não dá pra liberar 30 dias"), como a ml.condicao_autorizada. O "foi pra 15 dias" vale quando começa a frase
-  -- e o recado, na mesma linha, fala do teste; o que fala de implantação, prazo ou pagamento, não.
+  -- A frase inteira cai se pergunta, promete ver, depende de algo, conta o pedido ou o caso de outro, ou recusa. O resto se olha por trecho, entre
+  -- vírgulas: o trecho dá os dias se fala do teste (ou se dá, numa frase que fala do teste) e não nega nem trata de outro assunto.
+  WITH f AS (
+    SELECT l, f FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '\n') l,
+      LATERAL regexp_split_to_table(regexp_replace(regexp_replace(regexp_replace(l, ',? (?:ta|ok|viu|certo|combinado|beleza|blz) ?\?', '.', 'g'), '\?', ' ?.', 'g'), '\mde [0-9]+ (?:dias )?(?=(?:pra|para) [0-9]+ dias\M)', '', 'g'), '[.;!]+(?: |$)') f
+    WHERE l ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa))\M'),
+  c AS (
+    SELECT f.f, c FROM f, LATERAL regexp_split_to_table(f.f, '[,:]+(?: |$)| mas | e (?=(?:o|a) (?:pagamento|mensalidade|fatura|boleto|cobranca)\M)') c
+    WHERE f.f !~ ('\?|\m(vou|vamos|vai|vao|posso|podemos|deixa eu|preciso|precisamos|tento|tentando) (ver|verificar|pedir|tentar|perguntar|conferir|consultar|pensar)\M|\m(ver|vejo|vemos) se\M|\m(talvez|quem sabe|sera que|infelizmente|impossivel|negad[oa]|recusad[oa])\M'
+            '|\m(caso|quando|assim que|so se) |\mquem (fech|contrat|assin|indic|pag)|\m(seria|seriam|poderia|poderiam)\M|\mja (teve|tiveram|usou|usaram)\M|\mse (voce|voces|vc|vcs|a clinica|a equipe|o jean|fechar|fecharem|contratar|contratarem|assinar|assinarem|pagar|pagarem|for|der|conseguir|aprovar|aprovarem|indicar)\M|(^|, ?| e )se (?!quiser|precisar|puder|preferir|achar)'
+            '|\m(pediu|pediram|pede|pedido|queria|queriam|gostaria|gostariam|outra|outras|outro|outros|concorrentes?|antes|antigamente)\M|\m(voce|voces|vc|vcs) (quer|querem)\M|^ *(quer|querem)\M')
+      AND f.f !~ '(^|, ?)nao *(,|$)|\mnao (da|dou|damos|consigo|conseguimos|posso|podemos|rola|tem como|vai dar|liberei|liberamos|libero|temos|tenho|fazemos|autorizei|aprovei|aprovamos)( mais| isso| agora| hoje)*( (pra |para )?(liberar|dar|fazer|estender|oferecer))? *(,|$)')
   SELECT ARRAY(
-    SELECT DISTINCT d FROM regexp_split_to_table(ml.simplificar(COALESCE(p_condicao, '')), '\n') l,
-      LATERAL regexp_split_to_table(l, '[.;!?]( |$)') f,
-      LATERAL (SELECT unnest(ml.dias_do_teste_no_texto(f)) AS d
-               UNION ALL SELECT (regexp_match(f, '^ *(?:(?:e|agora|ja|entao|ele|isso|consegui|pronto)[ ,]+)*(?:foi|passou|aumentou|mudou|ficou|subiu) (?:de [0-9]+ (?:dias )?)?(?:pra|para) ([0-9]+) dias\M'))[1]
-                 WHERE l ~ '\mtest(e|ar)\M') x
-    WHERE d IS NOT NULL AND f !~ '\m(nao|nunca|nem|jamais|sem (?:o |um )?teste|impossivel)\M'
-      AND f !~ '\m(setup|implantac|adesao|instalac|prazo|entrega|boleto|pagamento|fatura)');
+    SELECT DISTINCT COALESCE(m[1], m[2])
+    FROM c, LATERAL regexp_matches(c.c, '(?<!\m(?:em|ha|faz|daqui|dentro de|depois de|apos|dos|nos|cada|a cada) )\m([0-9]{1,3}) dias\M(?! (?:uteis|depois|antes|atras|de (?:aviso|antecedencia|garantia|atraso)|(?:pra|para) (?:pagar|cancelar|desistir|responder|decidir)))|\magora sao ([0-9]{1,3}) *$', 'g') m
+    WHERE (c.c ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa)|agora sao)\M'
+           OR c.c ~ '^ *(?:(?:e|agora|ja|entao|ele|isso|consegui|pronto) +)*(?:foi|passou|aumentou|mudou|ficou|subiu|estendi|estendemos) (?:pra|para|por|em) (?:mais )?[0-9]+ dias\M'
+           OR (c.f ~ '\m(test(e|es|ar|arem|ando)|gratis|gratuitos?|de graca|sem (pagar|custo|cobrar|taxa))\M' AND c.c ~ '\m(dou|dei|demos|damos|libero|liberei|liberamos|liberou|consegui|conseguimos|aprovei|aprovamos) (?:pra (?:voce|voces) )?(?:mais |uns |os )?[0-9]+ dias\M'))
+      AND c.c !~ '\m(nao|nunca|nem|jamais|sem (?:o |um )?teste|era|eram|tinha|tinham)\M'
+      AND c.c !~ '\m(setup|implantac|adesao|instalac|prazo|entrega|boleto|(?<!sem )pag(?:a|ar|am|amento|amentos)\M|fatura|respond|treinamento|contrato|mudanca|cancel|desist|garantia|fidelidade|mensalidade)'
+  );
 $fn$;
 COMMENT ON FUNCTION ml.dias_do_teste_autorizados(text) IS 'Os dias de teste que o Jean deu num recado a este contato, do jeito que ele escreveu: "liberamos um teste de 30 dias", "o teste foi de 7 pra 15 dias" (DEC-632, trava 42).';
 REVOKE ALL ON FUNCTION ml.dias_do_teste_autorizados(text) FROM PUBLIC;
@@ -167,7 +179,7 @@ BEGIN
   IF NOT 'desconto' = ANY (v_m) THEN
     v_cond := ml.condicao_do_jean(p_contato);
     IF EXISTS (SELECT 1 FROM unnest(ml.dias_do_teste_no_texto(p_texto)) d
-               WHERE NOT d = ANY (v_dias) AND NOT d = ANY (ml.dias_do_teste_autorizados(v_cond)) AND NOT ml.condicao_autorizada(d || ' dias gratis', v_cond)) THEN
+               WHERE NOT d = ANY (v_dias) AND NOT d = ANY (ml.dias_do_teste_autorizados(v_cond))) THEN
       v_m := v_m || 'desconto'::text;
     END IF;
   END IF;
