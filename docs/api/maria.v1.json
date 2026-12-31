@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API da Maria",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "x-dono": "marialuisa-sistema",
     "description": "O que a RXSync e a AVX podem pedir à Maria (ADR 0014 e ADR 0026; DEC-572). Dentro da v1 só se acrescenta; o que quebra vira a v2, com as duas no ar. Quem recebe aceita o campo novo antes de quem envia mandar. O caminho começa no endereço do n8n dela, que cada negócio guarda. As portas de saída dela (94, 96 e 97) seguem o contrato da RXSync; o 99 (GitHub) não é porta dos negócios."
   },
@@ -666,6 +666,28 @@
             "nullable": true,
             "description": "O que muda por tipo, em x-dados. Campo que ela não conhece é ignorado. O texto que a pessoa escreveu é dado, nunca ordem; nunca dado de paciente.",
             "x-dados": {
+              "ficha.iniciada": [
+                "plano",
+                "ciclo"
+              ],
+              "ficha.concluida": [
+                "plano",
+                "status"
+              ],
+              "mini_teste.concluido": [
+                "especialidade",
+                "profissionais"
+              ],
+              "formulario.enviado": [
+                "formulario",
+                "assunto",
+                "cidade",
+                "uf",
+                "mensagem"
+              ],
+              "whatsapp.voltou": [
+                "voltou_em"
+              ],
               "chat.iniciado": [
                 "duvida"
               ],
@@ -984,7 +1006,12 @@
               "type": "string",
               "maxLength": 1000
             },
-            "description": "Os fatos curtos do negócio, por chave (letras minúsculas, números e _), com as regras do texto e sem [nome] nem [data] (DEC-577). É daqui que ela lê o que diz de cada marca (DEC-631). Cada publicação manda todos: sem uma das chaves do x-fatos da marca, é recusada (motivo faltando), e a versão de antes segue valendo",
+            "description": "Os fatos curtos do negócio, por chave (letras minúsculas, números e _), com as regras do texto e sem [nome] nem [data] (DEC-577). É daqui que ela lê o que diz de cada marca (DEC-631). Cada publicação manda todos: sem uma das chaves do x-fatos da marca, é recusada (motivo faltando), e a versão de antes segue valendo. A do x-fatos-opcionais pode faltar: o que ela liga fica desligado (sem o mordomo, a demonstração do site responde pela própria página, DEC-641)",
+            "x-fatos-opcionais": {
+              "avx": [
+                "mordomo"
+              ]
+            },
             "x-fatos": {
               "rxsync": [
                 "site",
@@ -1191,7 +1218,7 @@
           "assistente": {
             "type": "string",
             "nullable": true,
-            "description": "Só vale com mordomo: o nome da assistente da casa, \"mordomo\" ou \"ava\". Sem o campo, vazio ou com outro valor, vale \"mordomo\""
+            "description": "Sem uso desde a DEC-641: na casa de demonstração, só o Mordomo. O campo é aceito e ignorado até a v2"
           }
         },
         "required": [

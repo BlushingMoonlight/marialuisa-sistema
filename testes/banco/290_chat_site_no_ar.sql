@@ -27,7 +27,11 @@ BEGIN
   -- O mordomo só com o dele, e nunca mais de 10 ações por pedido.
   ASSERT NOT ml.chat_site_ligado('mordomo'), 'o mordomo ligou junto';
   ASSERT (ml.mudar_touch_point('{"acao": "ligar", "nome": "avx.mordomo_demo"}'::jsonb)->>'ok')::boolean, 'o ligar do mordomo foi recusado';
-  ASSERT ml.chat_site_ligado('mordomo'), 'o mordomo não liga';
+  -- Só com o texto dele publicado pela AVX (sql/388, DEC-641): sem ele, o site responde pela própria página, e a Maria segue no ar.
+  ASSERT NOT ml.chat_site_ligado('mordomo') AND ml.chat_site_ligado('maria') AND ml.chat_site_ia('mordomo')->>'mordomo' IS NULL, 'o mordomo ligou sem o texto da AVX';
+  UPDATE ml.conhecimento SET fatos = '{"mordomo": "Você é o Mordomo, da casa inventada."}' WHERE marca = 'avx' AND atual;
+  ASSERT ml.chat_site_ligado('mordomo') AND ml.chat_site_ia('mordomo')->>'mordomo' = 'Você é o Mordomo, da casa inventada.', 'o mordomo não liga';
+  ASSERT ml.chat_site_ia('maria')->>'mordomo' IS NULL, 'o texto do mordomo foi à Maria';
   r := ml.chat_site_conferir_acoes((SELECT jsonb_agg(jsonb_build_object('tipo', 'luz', 'comodo', 'sala', 'valor', g)) FROM generate_series(1, 14) g), ARRAY['sala'], ARRAY[]::text[]);
   ASSERT jsonb_array_length(r->'acoes') = 10, 'o banco deixou passar mais de 10 ações: ' || r::text;
 

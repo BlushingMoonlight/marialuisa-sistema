@@ -9,7 +9,7 @@ const email = 'pessoa.inventada@exemplo.com.br', MARCA = '[contato recebido]';
 
 const montar = codigo(ler('98 - API - Chat do site da AVX'), 'Montar o pedido');
 const regras = (modo, contato, resultado = 'ok') => {
-  const nos = { 'Registrar a mensagem': { r: { conversa: 'c1', mensagem: '2', texto: 'oi ' + MARCA, contato }, ia: { conhecimento: 'c', manual: 'm' }, ctx: null },
+  const nos = { 'Registrar a mensagem': { r: { conversa: 'c1', mensagem: '2', texto: 'oi ' + MARCA, contato }, ia: { conhecimento: 'c', manual: 'm', mordomo: 'Quem ele é.' }, ctx: null },
     'Conferir o pedido': { modo }, 'Gravar o contato': { k: { resultado } } };
   const r = new Function('$', '$input', montar)(x => ({ isExecuted: true, first: () => ({ json: nos[x] }) }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto: 'oi ' + MARCA }], parar: null } }) })[0].json;
   assert.ok(!JSON.stringify(r).includes('@'), 'o e-mail foi à IA'); return r.regras;
