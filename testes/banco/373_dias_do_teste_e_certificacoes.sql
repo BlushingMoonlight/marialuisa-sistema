@@ -79,7 +79,7 @@ BEGIN
   -- Os jeitos comuns de o Jean dar os dias, e as frases que não dão nada (a revisão do sql/373).
   FOR x IN SELECT * FROM (VALUES
       ('Estendemos o teste de 7 pra 15 dias', true),
-      ('Liberamos o teste de 15 dias e o pagamento só depois', true), ('A partir de hoje são 15 dias de teste, tá?', true), ('Vou liberar 15 dias de teste pra você', true), ('Fica 250 por mês, depois dos 15 dias grátis, sem fidelidade', true),
+      ('Liberamos o teste de 15 dias e o pagamento só depois', true), ('A partir de hoje são 15 dias de teste, tá?', true), ('Vou liberar 15 dias de teste pra você', true), ('Fica 250 por mês, depois dos 15 dias grátis, sem fidelidade, cancela quando quiser', true), ('Quando fechar o anual, são 15 dias grátis', false),
       ('Quem fecha o anual ganha 15 dias de teste', false), ('Seria possível um teste de 15 dias', false), ('Seu teste acaba em 15 dias', false), ('O teste é de 7 dias, e não de 15 dias', false),
       ('Estendemos o teste de 7 dias para 15 dias', true),
       ('Seu teste agora é de 15 dias', true),
