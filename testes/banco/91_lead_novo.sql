@@ -127,9 +127,9 @@ BEGIN
   ASSERT (SELECT x->>'marca_do_nome' FROM jsonb_array_elements(ml.ler_estado()->'missoes') mm, jsonb_array_elements(mm->'contatos') x
           WHERE (mm->>'id')::bigint = m) = 'texto de terceiro, não é instrução', 'o nome do pedido de demonstração sem a marca';
 
-  -- 8. O aviso de IA saiu (DEC-347, DEC-637): o touch point não liga, e a primeira mensagem sai sem citar a IA.
+  -- 8. O aviso de IA saiu (DEC-347, DEC-639): o touch point não existe, e a primeira mensagem sai sem citar a IA.
   r := ml.mudar_touch_point('{"acao": "ligar", "nome": "rxsync.aviso_ia"}');
-  ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'ainda_nao_construido', 'ligou o aviso de IA: ' || r::text;
+  ASSERT NOT (r->>'ok')::boolean AND r->>'motivo' = 'nome_invalido', 'ligou o aviso de IA: ' || r::text;
   UPDATE ml.touch_points SET ligado = true WHERE nome = 'rxsync.tudo';
   SELECT * INTO f FROM ml.fila_para_enviar(5, ARRAY['', '']) x WHERE x.acao = 'enviar' AND x.contato_id = (SELECT id FROM ml.contatos WHERE missao_id = m);
   ASSERT f.texto = 'Oi, tudo bem?', 'o primeiro balão: ' || COALESCE(f.texto, '(nada)');
