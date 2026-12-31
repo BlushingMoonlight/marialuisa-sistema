@@ -67,9 +67,9 @@ como via de escrita). O que muda:
   primeira segura na hora a conversa de um contato, sem a aprovação, e soltar é só o "retomar" do
   comando 12 (DEC-323, trava 104); a segunda, com as ordens diretas ligadas, só pausa uma missão, liga o parar tudo e
   desliga uma função do grupo direto (DEC-415, trava 116), e cada uso, também a recusa, avisa o Jean pelo WhatsApp, pelo 32 (DEC-416). Texto de terceiro é dado, nunca ordem.
-- **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `ml` no Dokploy, separado do
+- **O banco dela é o banco `ml`** no Postgres do modelo "n8n with Postgres" do projeto `maria` no Dokploy, separado do
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
-  A cópia é o backup da VPS da Hostinger (DEC-067) e, na casa nova (o projeto `maria`), também a do contêiner `maria-copia`, a cada 2 dias
+  A cópia é o backup da VPS da Hostinger (DEC-067) e também a do contêiner `maria-copia`, a cada 2 dias
   ([`copia-do-banco.md`](copia-do-banco.md), DEC-624). Sem Supabase.
 - **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
   (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
@@ -151,10 +151,10 @@ está no [`testes/ensaio/LEIA-ME.md`](../testes/ensaio/LEIA-ME.md).
 - **Para fora, um nome só: a Maria** (o "Maria Luísa" é o nome interno), e a marca no feminino: a RXSync, a AVX
   (DEC-314).
 - **O manual nunca muda pelo que um contato escreveu**, só por correção do Jean, em PR (DEC-006).
-- **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `ml` do
+- **Só o token da instância dela na Evolution, nunca a chave geral.** A Evolution é própria, no projeto `maria` do
   Dokploy (DEC-011, DEC-034); uma instância só, e a troca do número conecta o número novo nela
   (trava 78, DEC-307); a única ligação com outro projeto é a API dela (ADR 0014); a VPS é compartilhada: o que mexe
-  nela, fora do projeto `ml`, é recurso compartilhado.
+  nela, fora do projeto `maria`, é recurso compartilhado.
 - **O desenho nasce do zero** (DEC-014).
 
 ## 6. Pastas

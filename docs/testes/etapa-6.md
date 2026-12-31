@@ -660,7 +660,7 @@ e o 2 esperam por ele.
 
 ### 48. A agenda nas reuniões (DEC-197)
 
-- **Antes:** o endereço secreto da sua agenda colado na variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy (o passo a
+- **Antes:** o endereço secreto da sua agenda colado na variável `ML_AGENDA_ICAL` do projeto `maria` no Dokploy (o passo a
   passo em `docs/fluxo/mecanismos.md`, seção 1), o n8n reiniciado, e uma prospecção de teste com o terceiro número.
   Na sua agenda, um compromisso de teste numa terça daqui a uns dias, das 14h às 16h, e outro marcado como
   "disponível" na mesma terça, às 10h.

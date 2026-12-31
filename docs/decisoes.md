@@ -7,6 +7,9 @@
 > Desde 29/12/2026, o site da AVX sai do repositório `avxautomacao-website`. Nos registros antigos, `avxautomacao` é o
 > repositório anterior dele, que saiu, e os `avxautomacao#N` não abrem mais; as decisões da AVX continuam com o mesmo número no
 > `DECISOES.md` do novo. No banco (`sql/256`) e no workflow 99, `avxautomacao` é só o rótulo da marca, não um endereço.
+>
+> Desde 30/12/2026, este repositório é novo, com o histórico recomeçado, e o anterior saiu. Nos registros antigos, o `#N`
+> sem o nome de outro repositório (até o `#461`) e os commits citados (como o `c5c1901`) são de lá e não abrem mais.
 
 Toda decisão do projeto Maria Luísa, da mais nova para a mais antiga. Para quem trabalha neste repositório: o próximo
 número entra **no topo**; decisão que muda outra marca a antiga como "substituída por DEC-NNN"; PRs e Issues citam o

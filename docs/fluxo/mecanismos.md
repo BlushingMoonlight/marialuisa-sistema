@@ -140,7 +140,7 @@ do iPad, na versão para computador do Google Agenda, porque o app não mostra e
    menu da página, à esquerda do endereço.
 2. Vá em "Configurações", no alto, depois em "Configurações das minhas agendas", à esquerda, e escolha a sua agenda.
 3. Em "Integrar agenda", ache "Endereço secreto no formato iCal", mostre e copie.
-4. Cole o endereço só na variável `ML_AGENDA_ICAL` do projeto `ml` no Dokploy, pelo passo a passo do orquestrador;
+4. Cole o endereço só na variável `ML_AGENDA_ICAL` do projeto `maria` no Dokploy, pelo passo a passo do orquestrador;
    nunca numa conversa, num PR ou numa mensagem para alguém. Quem tem o endereço vê os seus compromissos. O endereço
    cobre só aquela agenda: compromissos em outras agendas suas não entram.
 5. Se um dia o endereço vazar, volte ao mesmo lugar e use "Redefinir": o antigo para de funcionar, e você cola o novo.
