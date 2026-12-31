@@ -99,7 +99,6 @@
       "name": "Avisar o Jean (30)",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
-      "alwaysOutputData": true,
       "position": [
         720,
         -20
