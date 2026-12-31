@@ -66,7 +66,7 @@ quiser (DEC-252, que vale também na prospecção).
 
 | O quê | Como |
 | --- | --- |
-| O caminho | entender o consultório → o link de contratar → os 7 dias grátis; a reunião só se a pessoa quiser |
+| O caminho | entender o consultório → o link de contratar → o teste grátis; a reunião só se a pessoa quiser |
 | O que perguntar | no máximo 2: se atende sozinho ou com equipe; que agenda usa hoje |
 | O tom | WhatsApp, o da decisão 13 do plano (DEC-246) |
 | Quando levar à reunião | quando a pessoa pedir, ou travar duas vezes no mesmo ponto (a dúvida que não se resolve por mensagem) |
@@ -1230,7 +1230,7 @@ A decisão do Jean:
 | Passo | Onde | O que acontece |
 | --- | --- | --- |
 | O link | Central e painel da clínica | cada clínica tem um código de indicação, num link de cadastro com o código |
-| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045: o mês grátis 7 dias depois do pagamento confirmado da primeira mensalidade da indicada, e o link em Conta › Indicar uma clínica; o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503) |
+| O lembrete | a Maria, no check-in do 30º dia | o único papel dela nas indicações (DEC-397): com a resposta boa e o `rxsync.indicacao` ligado, lembra do programa, sem texto fixo: ela escreve do jeito dela a cada vez, a partir dos fatos do conhecimento da RXSync (a R-045, que traz as condições, o caminho do link e o texto de referência aprovado pelo Jean em 21/12/2026; DEC-503, DEC-632) |
 | O cadastro | o 20 | o indicado chega pelo link; o cadastro guarda quem indicou (coluna nova) e marca os 15% |
 | A primeira cobrança do indicado | o 30 e o 24 | a primeira mensalidade do indicado sai com 15% a menos |
 | O pagamento confirmado | o 30 | só depois do pagamento confirmado do indicado e passados os 7 dias para desistir com devolução (a oferta oficial, `manuais/negocio_rxsync.md`) é lançado 1 mês grátis na próxima cobrança de quem indicou; acumula |

@@ -522,7 +522,7 @@ de cima.
 
 ```mermaid
 flowchart TD
-  A["Abertura aprovada, num balão só: o que é, 7 dias grátis, Quer testar?<br/>metade A, metade B (com o preço)"] --> R{"A pessoa respondeu o quê?"}
+  A["Abertura aprovada, num balão só: o que é, o teste grátis, Quer testar?<br/>metade A, metade B (com o preço)"] --> R{"A pessoa respondeu o quê?"}
   R -- "parar, ou número errado" --> S[bloqueio e confirmação, como sempre]
   R -- "não tenho interesse" --> N["agradece e para, sem pergunta"]
   R -- "resposta automática ou robô" --> B["não explica o produto; espera a pessoa"]

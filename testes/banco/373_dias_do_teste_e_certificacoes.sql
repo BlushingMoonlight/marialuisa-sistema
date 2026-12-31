@@ -1,0 +1,70 @@
+-- Teste do sql/372 e do sql/373 (DEC-632; trava 42): os dias do teste grátis e as certificações que passam são os que a marca publicou. Mudou o fato,
+-- muda o que passa; sem o fato, nenhum número passa, e a conversa segue sem ele. Dados inventados.
+BEGIN;
+DO $t$
+DECLARE rx bigint; av bigint; k bigint; v text; x record; v_teste CONSTANT text := 'São 14 dias grátis, sem cartão, contados de quando a assistente entra no ar';
+  h CONSTANT text := encode(sha256('t373'::bytea), 'hex'); msg bigint; l bigint; ro bigint;
+BEGIN
+  -- 1. Os leitores.
+  FOR x IN SELECT * FROM (VALUES ('São 14 dias grátis', '{14}'), ('o teste grátis de 7 dias, sem cartão', '{7}'), ('Teste de 30 dias.', '{30}'), ('3 dias de graça', '{3}'),
+      ('O teste é grátis', '{}'), ('Respondo em 2 dias. Grátis é o teste', '{}'), ('7 dias para desistir', '{}'), ('faltam 2 dias do teste', '{}'), (NULL, '{}')) t(texto, dias) LOOP
+    ASSERT ml.dias_do_teste_no_texto(x.texto) = x.dias::text[], COALESCE(x.texto, 'nulo') || ': ' || ml.dias_do_teste_no_texto(x.texto)::text;
+  END LOOP;
+  FOR x IN SELECT * FROM (VALUES ('Temos a ISO 9001 e a ISO 27001', '{27001,9001}'), ('ISO 9001, 14001 e 27001.', '{14001,27001,9001}'), ('ISO/IEC 27001', '{27001}'), ('ISO 9001:2015', '{9001}'),
+      ('não temos a ISO 14001', '{}'), ('Não temos a ISO 9001, temos a ISO 14001', '{14001}'), ('o isolamento 9001', '{}'), (NULL, '{}')) t(texto, iso) LOOP
+    ASSERT ml.isos_no_texto(x.texto) @> x.iso::text[] AND ml.isos_no_texto(x.texto) <@ x.iso::text[], COALESCE(x.texto, 'nulo') || ': ' || ml.isos_no_texto(x.texto)::text;
+  END LOOP;
+
+  INSERT INTO ml.missoes (papel, negocio, marca, estado, objetivo, publico, em_nome_de, aprovar_antes) VALUES ('prospeccao', 'rxsync', 'rxsync', 'em_andamento', 'teste 373', 'teste', 'a RXSync', true) RETURNING id INTO rx;
+  INSERT INTO ml.missoes (papel, negocio, marca, estado, objetivo, publico, em_nome_de, aprovar_antes) VALUES ('prospeccao', 'avx', 'avx', 'em_andamento', 'teste 373', 'teste', 'a AVX', true) RETURNING id INTO av;
+  INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado, marca, papel_negocio)
+  VALUES (rx, 'empresa', 'Clínica Inventada 373', '5511934563' || '731', h, 'site', 'teste', 'teste', 'respondeu', 'rxsync', 4) RETURNING id INTO k;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'são 14 dias grátis mesmo?', 'recebida') RETURNING id INTO msg;
+
+  -- 2. O fato de hoje: 7 passa, 14 fica.
+  ASSERT ml.conferir_venda('São 7 dias grátis, sem cartão', rx, k) = '{}' AND ml.conferir_venda('São 14 dias grátis', rx, k) = '{desconto}' AND ml.conferir_venda('O teste grátis de 14 dias', rx, k) = '{desconto}', 'com o teste em 7 dias';
+  ASSERT ml.pergunta_simples('são 14 dias grátis mesmo?') = 'teste' AND ml.pergunta_simples('São 7 dias grátis?') = 'teste' AND ml.pergunta_simples('são dias grátis?') IS NULL, 'a pergunta simples';
+  ASSERT ml.resposta_pronta(k, msg) LIKE 'São 7 dias grátis%', 'quem responde é o fato: ' || COALESCE(ml.resposta_pronta(k, msg), 'nada');
+
+  -- 3. A marca muda o teste para 14 dias: 14 passa, e 7 fica.
+  UPDATE ml.conhecimento SET fatos = fatos || jsonb_build_object('teste', v_teste) WHERE marca = 'rxsync' AND atual;
+  FOREACH v IN ARRAY ARRAY['São 14 dias grátis, sem cartão. Quer testar?', 'O teste grátis de 14 dias, sem cartão', 'O teste é grátis. Quer testar?', 'Você tem 7 dias para desistir'] LOOP
+    ASSERT ml.conferir_venda(v, rx, k) = '{}' AND ml.conferir_venda(v, rx, NULL) = '{}', 'barrou o publicado: ' || v || ' ' || ml.conferir_venda(v, rx, k)::text;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['São 7 dias grátis, sem cartão', 'O teste grátis de 7 dias', 'São 14 dias grátis, ou 7 dias grátis', '30 dias grátis', '140 dias grátis', '4 dias grátis'] LOOP
+    ASSERT ml.conferir_venda(v, rx, k) = '{desconto}', 'o que não é do fato passou: ' || v;
+  END LOOP;
+  -- A abertura do roteiro com os dias antigos não autoriza os 7; a que diz os 14 segue valendo.
+  INSERT INTO ml.roteiros (negocio, nicho, versao, abertura_a, abertura_b, objecoes, quando_chamar, pesquisa, motivo)
+  VALUES ('rxsync', 'nicho 373', 1, 'Oi, são 7 dias grátis. Quer testar?', 'Oi, são 14 dias grátis. Quer testar?', 'nada', 'sempre', 't', 't') RETURNING id INTO ro;
+  UPDATE ml.missoes SET roteiro_id = ro WHERE id = rx;
+  ASSERT ml.conferir_venda('São 7 dias grátis', rx, k) = '{desconto}' AND ml.condicao_do_jean(k) = 'Oi, são 14 dias grátis. Quer testar?', 'a abertura velha autorizou: ' || ml.condicao_do_jean(k);
+  ASSERT ml.resposta_pronta(k, msg) = v_teste, 'a resposta pronta com 14 dias: ' || COALESCE(ml.resposta_pronta(k, msg), 'nada');
+
+  -- 4. Sem o fato: nenhum número passa, o "teste grátis" passa, e a pergunta segue o caminho da retida.
+  UPDATE ml.conhecimento SET fatos = fatos - 'teste' WHERE marca = 'rxsync' AND atual;
+  ASSERT ml.conferir_venda('São 7 dias grátis', rx, k) = '{desconto}' AND ml.conferir_venda('São 14 dias grátis', rx, k) = '{desconto}' AND ml.conferir_venda('O teste é grátis, sem cartão', rx, k) = '{}', 'sem o fato do teste';
+  ASSERT ml.resposta_pronta(k, msg) IS NULL, 'sem o fato, saiu resposta pronta';
+  -- O que o Jean autorizou nesta conversa continua valendo.
+  INSERT INTO ml.lotes (missao_id, tipo, liberado, decidido_em) VALUES (rx, 'recado', true, now()) RETURNING id INTO l;
+  INSERT INTO ml.mensagens (contato_id, numero_hmac, lote_id, direcao, texto, tipo, estado, enviada_em) VALUES (k, h, l, 'saida', 'A equipe libera 30 dias de teste grátis', 'texto', 'enviada', now());
+  ASSERT ml.conferir_venda('São 30 dias grátis', rx, k) = '{}' AND ml.conferir_venda('O teste grátis de 30 dias', rx, k) = '{}' AND ml.conferir_venda('São 60 dias grátis', rx, k) = '{desconto}', 'a condição do Jean';
+
+  -- 5. As certificações: as da AVX só na AVX, e só as publicadas.
+  FOREACH v IN ARRAY ARRAY['Temos a ISO 9001 e a ISO 27001', 'Certificação ISO 9001.', 'Não temos a ISO 14001'] LOOP
+    ASSERT ml.conferir_venda(v, av, NULL) = '{}', 'barrou a certificação publicada: ' || v;
+  END LOOP;
+  FOREACH v IN ARRAY ARRAY['Temos a ISO 14001.', 'ISO 9001 e 14001', 'ISO/IEC 20000'] LOOP
+    ASSERT ml.conferir_venda(v, av, NULL) = '{claim_proibido}', 'passou a que não é dela: ' || v;
+  END LOOP;
+  ASSERT ml.conferir_venda('A RXSync tem a ISO 27001', rx, k) = '{claim_proibido}' AND ml.conferir_venda('São 7 dias grátis', av, NULL) = '{desconto}', 'o fato de uma marca valeu na outra';
+  UPDATE ml.conhecimento SET fatos = fatos || '{"certificacoes": "ISO 9001 e ISO 14001"}' WHERE marca = 'avx' AND atual;
+  ASSERT ml.conferir_venda('Temos a ISO 14001', av, NULL) = '{}' AND ml.conferir_venda('Temos a ISO 27001', av, NULL) = '{claim_proibido}', 'a certificação que mudou';
+  UPDATE ml.conhecimento SET fatos = fatos - 'certificacoes' WHERE marca = 'avx' AND atual;
+  ASSERT ml.conferir_venda('Temos a ISO 9001', av, NULL) = '{claim_proibido}' AND ml.conferir_venda('Sobre as certificações, a equipe te conta', av, NULL) = '{}', 'sem o fato das certificações';
+
+  -- 6. A regra do juiz, sem o número.
+  ASSERT (SELECT texto ~ 'o preço público, o teste grátis, de onde veio o número' AND texto !~ '[0-9]+ dias' FROM ml.revisora_regras WHERE regra = 'nao_inventa'), 'a regra nao_inventa';
+END
+$t$;
+ROLLBACK;

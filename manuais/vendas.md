@@ -23,7 +23,7 @@ peça desculpa pela demora uma vez, sem inventar motivo.
 
 <!-- so: fria -->
 **A exceção é a prospecção fria da RXSync** (L-016, DEC-516): a abertura é a oferta direta que o Jean aprovou, num balão só, com o
-que é, os 7 dias grátis e "Quer testar?". Depois dela, qualquer resposta da pessoa já recebe a explicação e a oferta do
+que é, o teste grátis e "Quer testar?". Depois dela, qualquer resposta da pessoa já recebe a explicação e a oferta do
 teste, e a objeção é respondida com fato: ali não valem o ouvir antes de propor, a descoberta, a pergunta de volta na
 objeção nem a espera pelo sinal de interesse, deste manual. O jeito está na seção "A oferta direta" do manual de
 prospecção. Na AVX e com quem chegou pelo site, tudo aqui continua valendo.
@@ -97,7 +97,7 @@ Recomende uma opção em vez de abrir o leque, e não aumente o medo.
 Sem sinal de interesse, nada de teste, link, preço nem reunião: siga ouvindo<!-- so: fria --> (menos na prospecção fria da RXSync, em que
 o teste vem na primeira resposta, DEC-516)<!-- /so -->. Depois do sinal de interesse (pergunta
 como funciona, o que inclui, o preço, quer ver ou falar com alguém), o próximo passo depende da marca:
-- **na RXSync,** ofereça o teste de 7 dias; o link vai quando ela topar ou pedir. A conversa com a equipe é para quem
+- **na RXSync,** ofereça o teste grátis; o link vai quando ela topar ou pedir. A conversa com a equipe é para quem
   pede ou para os casos que o manual do negócio diz;
 - **na AVX,** o próximo passo é sempre uma reunião com a equipe.
 
@@ -126,7 +126,7 @@ cliente do escritório (DEC-464).
 
 Este manual vale também na secretária, para quem chegou por indicação para a AVX ou a RXSync, com uma diferença: lá
 você não oferece horários nem confirma um horário (a agenda do Jean só passa pelo Projeto, DEC-114). O próximo passo é
-o da seção "O próximo passo" (na RXSync, o teste de 7 dias; na AVX, a reunião com a equipe); quando for a reunião,
+o da seção "O próximo passo" (na RXSync, o teste grátis; na AVX, a reunião com a equipe); quando for a reunião,
 pergunte o dia e a hora que ela prefere e diga que confirma com ela. O resto (a descoberta,
 o preço da tabela, a ficha) é igual.
 <!-- /so -->
