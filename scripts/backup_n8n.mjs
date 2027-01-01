@@ -1,4 +1,4 @@
-// Copia todos os workflows do n8n para a pasta n8n/ (um arquivo por workflow). Action "Cópia diária do n8n" (DEC-059).
+// Copia todos os workflows do n8n para a pasta n8n/ (um arquivo por workflow). Action "Cópia diária do n8n" (DEC-059, DEC-656).
 // O caminho de cada Webhook e do MCP Server Trigger vira o marcador antes de gravar: ele nunca vai para o git (DEC-071).
 // Assim, o que for mudado direto na tela do n8n também fica guardado (e aparece no diff do commit [backup]).
 // Uso: node scripts/backup_n8n.mjs (com N8N_URL e N8N_API_KEY)
@@ -10,7 +10,7 @@ const PASTA = path.resolve('n8n');
 fs.mkdirSync(PASTA, { recursive: true });
 const lista = await listarWorkflows();
 // Lista vazia não é "o n8n não tem workflows": é a API respondendo outra coisa (chave de outro usuário, endereço
-// errado). Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e gravaria isso na main.
+// errado). Sem esta parada, a cópia apagaria todos os arquivos da pasta n8n/ e guardaria isso.
 if (!lista.length) { console.log('::error title=Cópia::O n8n devolveu a lista de workflows vazia. A cópia parou sem apagar nada: confira os segredos N8N_URL e N8N_API_KEY.'); process.exit(1); }
 const usados = new Map();
 for (const w of lista) {

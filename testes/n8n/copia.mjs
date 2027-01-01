@@ -90,7 +90,7 @@ await caso('a cópia adiada sai vermelha enquanto a última rodada que não foi 
 await caso('a cópia tem fila própria e a ordem certa: esperar, atualizar a main, copiar, conferir de novo, gravar (DEC-536)', () => {
   const y = fs.readFileSync('.github/workflows/backup.yml', 'utf8'), grupo = a => /^  group: (.*)$/m.exec(fs.readFileSync(`.github/workflows/${a}.yml`, 'utf8'))[1];
   assert.notEqual(grupo('backup'), grupo('publicar'));
-  const ordem = ['node scripts/conferir_publicacao.mjs ||', 'inicio=$(date', 'git reset -q --hard origin/main', 'node scripts/backup_n8n.mjs', 'conferir_publicacao.mjs --entrou "$inicio"', 'git push -q origin HEAD:main', 'copiou=sim'].map(x => y.indexOf(x));
+  const ordem = ['node scripts/conferir_publicacao.mjs ||', 'inicio=$(date', 'git reset -q --hard origin/main', 'node scripts/backup_n8n.mjs', 'conferir_publicacao.mjs --entrou "$inicio"', 'guardar_copia.mjs guardar', 'copiou=sim'].map(x => y.indexOf(x));
   assert.ok(ordem.every((x, i) => x > 0 && (!i || x > ordem[i - 1])), ordem.join());
   assert.match(y, new RegExp('- name: ' + PASSO_DE_COPIAR + "\\n\\s+if: steps\\.copia\\.outputs\\.copiou == 'sim'"));
   assert.doesNotMatch(y, /--force|push -f/);

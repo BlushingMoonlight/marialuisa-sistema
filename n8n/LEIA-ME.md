@@ -76,12 +76,13 @@ do n8n para o Jean guardar (e, se for o 18, troca o endereço do conector "n8n M
   arquiva o workflow que saiu nem troca o caminho de um gatilho, e avisa.
 - **Entre um Merge e o seguinte, espere a publicação ficar verde** (DEC-144): nos PRs encadeados, o próximo Merge só
   depois de a Action do anterior terminar, senão as duas publicam ao mesmo tempo. O vigia só desliga pelo git depois da
-  última publicação verde, e a cópia diária só grava na `main`.
+  última publicação verde, e a cópia diária nunca grava na `main`.
 - **Renomear um nó** muda as referências `$('Nome')` e as ligações no mesmo PR; renomear um gatilho Webhook ou trocar
   o caminho dele só sai com o "Publicar TODOS" (o "Run workflow" normal não troca o caminho, e avisa).
-- **Copiar:** a Action "Cópia diária do n8n" grava os workflows aqui, num commit `[backup]` do robô `ml-backup` na
-  `main`, e roda o `conferir_n8n.mjs`: se ele reprovar, grava mesmo assim e fica vermelha. Antes de editar um workflow,
-  peça uma cópia nova criando ou mudando `.github/backup-agora` (a exceção do "nunca na `main`", DEC-059).
+- **Copiar:** a Action "Cópia diária do n8n" grava os workflows aqui, num commit `[backup]` do robô `ml-backup` no
+  ramo `copia-n8n`, e roda o `conferir_n8n.mjs`: se ele reprovar, grava mesmo assim e fica vermelha. Antes de editar um workflow,
+  peça uma cópia nova mudando `.github/backup-agora`, por PR, e compare o arquivo com o do ramo: o que foi mudado na tela
+  só entra na `main` por PR (DEC-656).
 - **Vigiar:** a Action "Vigiar o n8n", de hora em hora (DEC-275), desliga o workflow vivo que cair numa regra de perigo e fica
   vermelha quando o n8n difere do git (DEC-054, trava 26).
 - **A Evolution** é chamada pelo domínio automático do Dokploy, com HTTPS (DEC-080), só nas rotas da instância e com o
