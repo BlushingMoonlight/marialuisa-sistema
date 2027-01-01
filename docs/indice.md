@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (571)
+## Decisões (572)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-651 | A AVX não tem certificação nenhuma, nem ISO | — |
 | DEC-650 | A foto e o áudio da conversa com mensagens temporárias chegam com o arquivo | — |
 | DEC-649 | Só vale como do Jean a mensagem que o WhatsApp entregou direto | trava 29 |
 | DEC-648 | O pedido de saída com "msg" vale na hora, e o "me tira da dúvida" não bloqueia ninguém | sql/390; trava 1, 3 |

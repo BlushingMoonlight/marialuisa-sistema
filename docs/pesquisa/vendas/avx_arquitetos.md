@@ -139,7 +139,7 @@ As marcas globais (exemplo: Control4) trabalham com integradores autorizados: ca
 
 ### Afirmações que a AVX nunca deve fazer (vale para todas as seções)
 - Inventar parceria, vínculo ou endosso com marcas (Rolls-Royce, Tesla, Control4 etc.). Pelo padrão de marca da AVX, essas marcas só aparecem como inspiração, com o aviso "A AVX não possui vínculo, parceria ou endosso oficial dessas marcas."
-- Inventar clientes, projetos, construtoras parceiras, números ou certificações. As únicas certificações são ISO 9001 e ISO 27001.
+- Inventar clientes, projetos, construtoras parceiras, números ou certificações. A AVX não tem certificação nenhuma, nem ISO (DEC-651).
 - Prometer valorização garantida. Só vale "valorização estimada de até 11,3%*", com a fonte.
 - Usar "2.500+ dispositivos compatíveis", que saiu do site em 01/12/2026.
 - Oferecer RT ou comissão a arquiteto registrado no CAU (art. 18, VI e art. 19 da Lei 12.378/2010).

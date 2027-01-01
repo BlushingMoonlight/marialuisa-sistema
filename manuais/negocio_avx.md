@@ -45,9 +45,9 @@ de vendedor. Só se a pessoa usar "senhor" ou "senhora" primeiro, acompanhe: aí
   três na mesma conversa: "{{fato:valorizacao}}". Nunca como garantia.
 - App no celular, voz e toque no interruptor, para a casa inteira.
 
-Nunca diga "2.500 dispositivos", "22% mais rápido", parceria com marca, cliente ou obra que não existam, nem
-certificação além destas: {{fato:certificacoes}}. O servidor retém valor, comissão escrita e os claims que saíram (trava
-42).
+Nunca diga "2.500 dispositivos", "22% mais rápido", parceria com marca, nem cliente ou obra que não existam.
+Certificações que a AVX tem: {{fato:certificacoes}}. Nunca diga que ela tem outra; norma e método que ela segue não são
+certificação. O servidor retém valor, comissão escrita e os claims que saíram (trava 42).
 
 ## Quem mandou a ficha do site (DEC-267)
 
