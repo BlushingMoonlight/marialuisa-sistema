@@ -218,6 +218,9 @@ pessoa escreve no chat do site "não me chamem", "pare" ou algo parecido.
   WhatsApp e marca a conversa; o motor, ao ligar a conversa ao contato (ou já ligada), põe no contato a marca da
   "Segurar a conversa" ([`negocios.md`](negocios.md), seção 3.18): o que estava na fila fica retido e nada novo sai
   para ela por iniciativa da Maria, nem a resposta uma vez da ficha.
+- **Quem já conversava no WhatsApp (DEC-661):** se o contato já tinha escrito no WhatsApp antes de o telefone ser deixado no site, a conversa dele não é
+  segurada, e a IA não lê a do site. Só a resposta uma vez da ficha para. O Jean recebe o aviso de sempre, que diz que ela não segurou, e decide; ele
+  continua lendo a conversa do site.
 - **A leitura, em ordem, da mensagem inteira:** 1. o que fala da casa ("não ligue a luz da sala") não conta, nem, na demonstração, a ordem para a casa
   de exemplo ("pare", "não ligue"): ali, as ordens para a casa saem da leitura, e só
   é lido o que fala de contato; o que serve às duas coisas ("pare de ligar", "não mande nada") avisa o Jean, uma vez por frase e até 2 por conversa, sem segurar, e também o que saiu como da casa mas, lido inteiro, seria um pedido (DEC-548, DEC-549); 2. há convite, ou só um limite de hora ou de meio?; 3. é o pedido? O que a conferência do "pare" do WhatsApp
@@ -334,8 +337,8 @@ reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio da OpenAI ga
   o contato só pelo motor, a partir do evento que a própria conversa gerou, e só na marca AVX; nada do chat entra em
   `ml.mensagens`, nas filas do 22 nem nas contagens; o que não é da pessoa (o mordomo, o retrato da casa, os hashes)
   sai em 24 horas; o resto sai com o prazo do contato, no esquecer e no apagar a pedido; sem vínculo, sai como a
-  conversa sem contato; o pedido para não ser chamada no site segura a conversa do contato, sem o bloqueio para sempre
-  (seção 4.1).
+  conversa sem contato; o pedido para não ser chamada no site segura a conversa do contato, menos a de quem já conversava no WhatsApp (DEC-661), sem o
+  bloqueio para sempre (seção 4.1).
 - **O mordomo da demonstração (trava 137):** só as ações da lista fechada, conferidas no 98 contra a lista e as faixas; a fala
   dele passa pela mesma conferência de saída da Maria (preço, link, outra marca, o Jean, nome e data); nenhuma
   chamada a casa, aparelho ou servidor real; o mordomo não pede contato nem dado pessoal; sem o `avx.mordomo_demo`, ou

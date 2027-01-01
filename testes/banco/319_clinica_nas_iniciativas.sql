@@ -55,12 +55,14 @@ BEGIN
   UPDATE ml.touch_points SET construido = true, ligado = true WHERE marca = 'rxsync';
   PERFORM ml.missao_permanente('rxsync'); UPDATE ml.missoes SET janela = todo WHERE id = ml.missao_permanente('rxsync');
   -- 1. Cada ligação, com o número parado criado antes ou depois do outro, e cada iniciativa.
-  FOREACH lig IN ARRAY ARRAY['nenhuma', 'codigo', 'email', 'jean', 'busca', 'dois_codigos'] LOOP
+  FOREACH lig IN ARRAY ARRAY['nenhuma', 'codigo', 'email', 'email_novo', 'jean', 'busca', 'dois_codigos'] LOOP
     FOR ordem IN 1..2 LOOP
       n := n + 1;
-      IF ordem = 1 THEN a := pg_temp.contato('parada' || n, CASE lig WHEN 'codigo' THEN 'CLI-FEITA-' || n WHEN 'dois_codigos' THEN 'CLI-PARADA-' || n ELSE 'teste-ensaio-' || n END, CASE WHEN lig IN ('email', 'dois_codigos') THEN 'dona' || n END); END IF;
-      b := pg_temp.contato('feita' || n, 'CLI-FEITA-' || n, CASE WHEN lig IN ('email', 'dois_codigos') THEN 'dona' || n END);
-      IF ordem = 2 THEN a := pg_temp.contato('parada' || n, CASE lig WHEN 'codigo' THEN 'CLI-FEITA-' || n WHEN 'dois_codigos' THEN 'CLI-PARADA-' || n ELSE 'teste-ensaio-' || n END, CASE WHEN lig IN ('email', 'dois_codigos') THEN 'dona' || n END); END IF;
+      IF ordem = 1 THEN a := pg_temp.contato('parada' || n, CASE lig WHEN 'codigo' THEN 'CLI-FEITA-' || n WHEN 'dois_codigos' THEN 'CLI-PARADA-' || n ELSE 'teste-ensaio-' || n END, CASE WHEN lig IN ('email', 'email_novo', 'dois_codigos') THEN 'dona' || n END); END IF;
+      b := pg_temp.contato('feita' || n, 'CLI-FEITA-' || n, CASE WHEN lig IN ('email', 'email_novo', 'dois_codigos') THEN 'dona' || n END);
+      IF ordem = 2 THEN a := pg_temp.contato('parada' || n, CASE lig WHEN 'codigo' THEN 'CLI-FEITA-' || n WHEN 'dois_codigos' THEN 'CLI-PARADA-' || n ELSE 'teste-ensaio-' || n END, CASE WHEN lig IN ('email', 'email_novo', 'dois_codigos') THEN 'dona' || n END); END IF;
+      -- O e-mail que já valia antes da DEC-661 dá certeza; o novo, só dúvida.
+      IF lig = 'email' THEN UPDATE ml.contatos SET email_certo = true WHERE id IN (a, b); END IF;
       INSERT INTO ml.origens_do_contato (contato_id, marca, evento, consentimento, base_legal, em) VALUES (b, 'rxsync', 'ficha.concluida', false, 'ensaio', now() - interval '2 hours');
       IF lig IN ('jean', 'busca') THEN
         -- A busca juntou as duas; com a palavra do Jean, vira certeza.
@@ -79,9 +81,9 @@ BEGIN
       END IF;
       FOREACH caso IN ARRAY ARRAY['ficha.iniciada', 'ficha.iniciada 2', 'onboarding.parado', 'mini_teste.concluido 2', 'formulario.enviado 2', 'retorno', 'lembrete'] LOOP
         v := pg_temp.tentar(a, caso);
-        esperado := CASE WHEN lig = 'nenhuma' THEN 'ok' WHEN lig IN ('busca', 'dois_codigos') THEN 'duvida' ELSE 'nao sai' END;
+        esperado := CASE WHEN lig = 'nenhuma' THEN 'ok' WHEN lig IN ('busca', 'dois_codigos', 'email_novo') THEN 'duvida' ELSE 'nao sai' END;
         -- Com o código próprio "Aguardando dados", a 2ª vez do mini teste e a do formulário também ficam na dúvida. O mesmo e-mail nem abre o cadastro parado.
-        ASSERT CASE esperado WHEN 'nao sai' THEN v IN ('nem abre', 'parou', 'desmente', 'texto') ELSE v = esperado OR (lig = 'dois_codigos' AND caso LIKE 'ficha.iniciada%' AND v = 'nem abre') END, format('%s, ordem %s, %s: %s, esperado %s', lig, ordem, caso, v, esperado);
+        ASSERT CASE esperado WHEN 'nao sai' THEN v IN ('nem abre', 'parou', 'desmente', 'texto') ELSE v = esperado OR (lig IN ('dois_codigos', 'email_novo') AND caso LIKE 'ficha.iniciada%' AND v = 'nem abre') END, format('%s, ordem %s, %s: %s, esperado %s', lig, ordem, caso, v, esperado);
       END LOOP;
       -- No outro sentido: o que se diz à clínica adiantada é verdade dela, e sai.
       FOREACH caso IN ARRAY ARRAY['cliente.golive', 'whatsapp.caiu', 'cobranca.atrasada', 'teste.acabando'] LOOP
@@ -102,6 +104,7 @@ BEGIN
 
   -- 3. O evento novo num número envelhece a resposta guardada do outro.
   a := pg_temp.contato('evA', NULL, 'evento'); b := pg_temp.contato('evB', 'CLI-FEITA-E', 'evento');
+  UPDATE ml.contatos SET email_certo = true WHERE id IN (a, b);
   PERFORM ml.pedir_situacao(a); PERFORM pg_temp.responder();
   ASSERT (SELECT situacao = 'no_ar' FROM ml.situacoes_rxsync WHERE contato_id = a) AND ml.situacao_pronta(a), 'a situação não veio pela clínica';
   UPDATE ml.situacoes_rxsync SET consultada_em = now() - interval '10 minutes' WHERE contato_id = a;

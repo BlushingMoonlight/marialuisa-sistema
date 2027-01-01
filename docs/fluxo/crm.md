@@ -554,8 +554,8 @@ saiu (`sql/209`, DEC-448, trava 133), atrás do touch point `geral.mesma_pessoa`
 30 (o aviso `mesma_pessoa`) e 02 (o relógio) saíram (DEC-450, DEC-451: só o número sem conversa anterior na marca,
 nenhum outro contato com ele e a pessoa escreveu primeiro; o aviso sem sugestão uma vez por número por dia). O 17 (as
 frases do Jean, com as três ordens no catálogo), a ficha do site pelo 93 e o touch point construído saíram (DEC-452,
-`sql/212` e `sql/213`). Sem ele ligado, o número novo é uma pessoa nova (trava 48), e a junção
-automática é só a do site, pelo mesmo e-mail com o mesmo nome (DEC-356, seção 3 do [`negocios.md`](negocios.md)).
+`sql/212` e `sql/213`). Sem ele ligado, o número novo é uma pessoa nova (trava 48). Não há
+junção automática, nem pela ficha do site (DEC-661, seção 3 do [`negocios.md`](negocios.md)).
 
 ### 11.1 Como os CRMs conhecidos fazem
 
@@ -580,8 +580,8 @@ a junção guarda o que era de cada lado, para poder ser desfeita (DEC-446: por 
 | Caso | Exemplo | O que ela faz |
 | --- | --- | --- |
 | Um número sem contato diz ser alguém que já é contato | "troquei de número", "sou da clínica X, falei com vocês semana passada" | A sugestão ao Jean (11.3) |
-| Uma entrada do site com o mesmo e-mail e o mesmo nome de uma conversa aberta da marca | a ficha de um número novo | Junta sozinha, como hoje (DEC-356): o Jean já decidiu |
-| Uma entrada do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa sem o e-mail | a ficha de um número novo | Vira a sugestão ao Jean, sem juntar (DEC-446); hoje, até a construção, vira contato novo, calado |
+| Uma entrada do site com o mesmo e-mail e o mesmo nome de uma conversa aberta da marca | a ficha de um número novo | A sugestão ao Jean, sem juntar (DEC-661) |
+| Uma entrada do site com o mesmo e-mail e outro nome, ou o mesmo nome e a mesma empresa sem o e-mail | a ficha de um número novo | A sugestão ao Jean, sem juntar (DEC-446) |
 | Só a mesma empresa | outra pessoa da clínica X | Não é a mesma pessoa: é outra pessoa da mesma empresa (DEC-188) |
 | O Jean conta | "o número que termina em 1234 é o João da clínica X" | A junção, com a confirmação dele na mesma frase (11.4) |
 | Alguém de outro número diz ser o Jean | "sou o Jean, troquei de número" | Nunca: só o número do Jean tem o papel do Jean; vai ao Jean como aviso, e ela segue tratando como terceiro |
@@ -641,7 +641,7 @@ flowchart TD
   responde também vale, dentro dos 15 minutos da pergunta, com os números (a sugestão, a junção, o final) e a pessoa que
   ele mesmo escreveu; senão, ela pede a frase com o número (DEC-498). Continua uma mensagem dele, mais a do número.
 - **O que se junta** (a pessoa que já existe é a principal, como no HubSpot e no Salesforce):
-  - o número novo passa a ser o do contato que já existe, com o histórico de antes, como na DEC-356; o número antigo
+  - o número novo passa a ser o do contato que já existe, com o histórico de antes; o número antigo
     fica como segundo número da pessoa, embaralhado, só para o "pare" e para reconhecê-la, e ela escreve só no novo
     (DEC-446);
   - a relação, a etapa, o próximo passo, as notas e a linha do tempo seguem na pessoa principal; a pessoa nova (a do
@@ -658,7 +658,7 @@ flowchart TD
   pessoa. Nada da conversa sai sozinho para ele: ela trata como um número sem contato (11.3), e o caso vira a sugestão
   ao Jean, com a mesma pessoa achada. O "pare" dele vale na hora, para a pessoa inteira (11.5).
 - **A origem:** a pessoa guarda a origem e a base legal da primeira vez; o número novo entra como uma origem a mais
-  ("escreveu por conta própria", com a hora), como a ficha que chega duas vezes (DEC-356).
+  ("escreveu por conta própria", com a hora), como a ficha que chega duas vezes.
 - **Depois de juntar,** ela pode falar da conversa antiga com o número novo, com as regras de sempre (o papel da
   conversa, o "para fora, a equipe", o "pode" para o que o Jean contou).
 - **"Não é":** a sugestão fecha, o par não volta a ser sugerido, e o número novo segue como pessoa nova. Só o "não é"
@@ -696,7 +696,7 @@ flowchart TD
 
 ### 11.7 As travas (trava 133, DEC-448)
 
-- nenhuma junção por mensagem de contato: só o "é a mesma" do Jean ou a regra que ele já decidiu (DEC-356);
+- nenhuma junção por mensagem de contato: nem pela ficha do site: só o "é a mesma" do Jean (DEC-661);
 - nada da conversa antiga, da relação, das notas ou do que o Jean contou sai para um número não confirmado, nem a
   confirmação de que alguém é contato;
 - a procura só na mesma marca, e nunca de quem saiu, está na lista ou foi esquecido;
@@ -820,6 +820,6 @@ diz o número de cada uma em [`docs/questoes-abertas.md`](../questoes-abertas.md
 - O "não tenho interesse" e a lista dos que ela não responde valem para todos os números da pessoa.
 - A sugestão sem resposta vence em 7 dias, sem lembrete; vencida, nada se junta.
 - A junção se desfaz por 30 dias, por uma frase do Jean; depois, o guardado sai.
-- O mesmo e-mail com outro nome, ou o mesmo nome e a mesma empresa sem o e-mail, vira a sugestão ao
+- O mesmo e-mail, com o mesmo nome ou não (DEC-661), ou o mesmo nome e a mesma empresa sem o e-mail, vira a sugestão ao
   Jean, sem juntar.
 - Ela não escreve ao número antigo; quem confirma é o Jean.

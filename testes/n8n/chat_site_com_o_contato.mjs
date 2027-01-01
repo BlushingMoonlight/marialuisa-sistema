@@ -61,6 +61,13 @@ const dad = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados', frase: 'não usem meu 
 assert.ok(/dados pessoais \(LGPD\)/.test(dad) && /15 dias/.test(dad) && /Segurei a conversa/.test(dad) && /esquecer esse contato/.test(dad) && dad.includes('"não usem meu número"'), dad);
 const talvez = aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados_talvez', marca: 'RXSync', frase: 'não passem meu telefone' });
 assert.ok(/^Na RXSync, c-1a2b3c4d escreveu no WhatsApp/.test(talvez) && /pode ser um pedido sobre os dados pessoais/.test(talvez) && /Não segurei a conversa/.test(talvez), talvez);
+// Quem já conversava no WhatsApp não é segurado pelo que se escreveu no site, e o aviso diz isso (DEC-661).
+for (const tipo of ['parar', 'duvida', 'dados']) {
+  const ja = aviso({ apelido: 'c-1a2b3c4d', tipo, frase: 'não me chamem', nao_segurei: true });
+  assert.ok(/Não segurei a conversa/.test(ja) && !/Segurei a conversa/.test(ja) && ja.includes('"não me chamem"'), ja);
+}
+const t21 = JSON.stringify(ler('21 - Conversas - Responder.json'));
+assert.ok(t21.includes('ml.chat_site_para_a_ia(') && !t21.includes('ml.chat_site_da_conversa('), 'o 21 lê a conversa do site de quem já conversava');
 // O que ela só citou (DEC-600): não diz que segurou, e diz se já estava segurada.
 const cit = d => aviso({ apelido: 'c-1a2b3c4d', tipo: 'dados_citou', frase: 'vocês apagam meus dados depois?', ...d });
 assert.ok(/Não segurei a conversa/.test(cit({})) && /15 dias/.test(cit({})) && cit({}).includes('"vocês apagam meus dados depois?"'), cit({}));

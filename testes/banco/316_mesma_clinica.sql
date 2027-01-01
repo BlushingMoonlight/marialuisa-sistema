@@ -27,7 +27,7 @@ BEGIN
     'pessoa_id', (SELECT pessoa_id FROM ml.contatos WHERE id = (ids->>'jean1')::bigint), 'outra_id', (SELECT pessoa_id FROM ml.contatos WHERE id = (ids->>'jean2')::bigint)))->>'ok')::boolean, 'o Jean não juntou as empresas';
 
   FOR x IN SELECT * FROM (VALUES
-      ('cod1', 'cod1b', 'sim'), ('cod1', 'cod1', 'sim'), ('mail1', 'mail2', 'sim'), ('jean1', 'jean2', 'sim'),
+      ('cod1', 'cod1b', 'sim'), ('cod1', 'cod1', 'sim'), ('mail1', 'mail2', 'duvida'), ('jean1', 'jean2', 'sim'),
       -- Quem tem dois códigos: os dois, e o contato sem código, em dúvida.
       ('dois1', 'dois2', 'duvida'), ('dois1', 'dois3', 'duvida'), ('dois2', 'dois3', 'duvida'),
       -- A rede: cada unidade com o seu código é outra clínica; a sem código, só com a empresa em comum, dúvida.
@@ -41,6 +41,11 @@ BEGIN
     ASSERT ml.mesma_clinica(b, a) = v, format('%s e %s: os dois sentidos diferem', x.a, x.b);
     ASSERT COALESCE((SELECT c.certeza FROM ml.contatos_da_clinica(a) c WHERE c.contato_id = b), 'nao') = x.certo, format('a lista de %s sobre %s: %s', x.a, x.b, (SELECT jsonb_agg(to_jsonb(c)) FROM ml.contatos_da_clinica(a) c));
   END LOOP;
+  -- O e-mail igual que já valia antes da DEC-661 continua valendo; com um dos dois digitado depois no site, é dúvida.
+  UPDATE ml.contatos SET email_certo = true WHERE id = (ids->>'mail1')::bigint;
+  ASSERT ml.mesma_clinica((ids->>'mail1')::bigint, (ids->>'mail2')::bigint) = 'duvida', 'o e-mail novo ganhou a certeza pelo e-mail';
+  UPDATE ml.contatos SET email_certo = true WHERE id = (ids->>'mail2')::bigint;
+  ASSERT ml.mesma_clinica((ids->>'mail1')::bigint, (ids->>'mail2')::bigint) = 'sim', 'a certeza de antes se perdeu';
   -- Duas palavras do Jean, em horas diferentes, cada uma sobre outra pessoa: as duas que ele não disse juntas seguem na dúvida.
   INSERT INTO ml.empresas (nome) VALUES ('Inventada das duas palavras') RETURNING id INTO e2;
   UPDATE ml.pessoas SET empresa_id = e2, empresa_negocio = 'rxsync' WHERE id IN (SELECT pessoa_id FROM ml.contatos WHERE id IN ((ids->>'solta1')::bigint, (ids->>'solta2')::bigint, (ids->>'jean2')::bigint));
