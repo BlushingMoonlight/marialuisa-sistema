@@ -333,6 +333,8 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `401_o_site_nao_diz_quem_e.sql` | No chat do site da AVX, quem já conversava no WhatsApp não é segurado nem lido pela IA, e o aviso ao Jean diz isso; quem chegou agora segue como antes (DEC-661, trava 147) |
 | `402_limite_do_audio.sql` | O áudio longo, o 11º da hora e o da verba cortada não vão à transcrição; um contato não gasta o limite do outro (DEC-663, trava 62) |
 | `403_preco_por_extenso.sql` | O valor por extenso, em outro alfabeto e noutra moeda, e o meio preço ficam retidos; o que não é preço passa; o que fala de preço vai sempre ao juiz (DEC-664; travas 42, 64 e 80) |
+| `404_pode_do_ultimo_aviso.sql` | O "pode" logo depois do aviso vale; depois de outro aviso ou de outra resposta dela, ela pergunta de novo; a ordem do Jean continua igual (DEC-665; trava 29) |
+| `405_data_nao_e_preco.sql` | A data não fica retida como preço, e o preço com barra continua (DEC-665; trava 42) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |

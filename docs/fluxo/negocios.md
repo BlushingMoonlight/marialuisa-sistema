@@ -1578,7 +1578,7 @@ flowchart TD
 | Abrir e avisar | a entrada do site | a vez, na hora, e um aviso ao Jean | a DEC-350 e a DEC-433 (`sql/140` e `sql/201`), sem mudança aqui | o CRM e a vez |
 | Primeira | a vez (o 93) | o texto do 21 no modo "retomada", sem a apresentação fixa | o que a pessoa fez, o conhecimento | a mensagem na fila (`ml.gravar_retomada`) |
 | Balões | a entrada no meio dos balões | o resto descartado (`respondeu_a_primeira`) | a hora em que o balão anterior saiu | o estado da parte (`ml.parte_pode_sair`, `ml.tirar_respostas_na_fila`) |
-| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
+| Retida | a conferência da fila (o 22) | o aviso com o motivo e o "pode" | o motivo e o texto | a ordem `soltar_mensagem` do último aviso, por 2 horas; se veio outra mensagem dela depois, ela pergunta de novo (DEC-665) (`ml.aviso_da_retida`, `ml.esperar_o_pode`) |
 | Soltar | o "pode" (o 17) ou o 12 | a mensagem de volta à fila | a mensagem retida | `liberada_pelo_jean`; sai sem a conferência de venda (`ml.soltar_mensagem`) |
 
 - **O que não se solta pelo "pode":** a mensagem em que ela diria ser uma pessoa, o emoji, a apresentação em dobro,

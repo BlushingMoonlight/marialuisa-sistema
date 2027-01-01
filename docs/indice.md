@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (581)
+## Decisões (582)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-665 | O "pode" vale para o aviso que o Jean acabou de ler, e o texto de fora chega limpo | sql/404; sql/405; trava 23, 29, 42, 133, 136; workflow 08, 20, 30, 98 |
 | DEC-664 | O preço escrito de outro jeito passa pela mesma conferência | sql/403; trava 42, 64, 80; workflow 24, 30 |
 | DEC-663 | O áudio só vai à transcrição dentro do limite | sql/402; trava 62; workflow 20 |
 | DEC-662 | O aviso ao Jean não leva link de fora, e a ficha da AVX tem limite por dia | trava 76, 108; workflow 30, 95 |
@@ -292,7 +293,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
 | DEC-347 | O aviso de IA sai inteiro: a primeira mensagem não cita a IA (mudou em parte: DEC-516) | sql/135; workflow 30 |
-| DEC-346 | O lead do site sem trava, e o Jean sem trava (mudou em parte: DEC-400, DEC-515) | sql/134 |
+| DEC-346 | O lead do site sem trava, e o Jean sem trava (mudou em parte: DEC-400, DEC-515, DEC-665) | sql/134 |
 | DEC-345 | A Maria responde sozinha, pelo roteiro testado e pelo conhecimento | sql/133; trava 103 |
 | DEC-344 | A Maria responde no ritmo de quem digita, sem esperar minutos | — |
 | DEC-343 | O teto da IA sobe para R$ 40 por dia e R$ 600 por mês | — |
@@ -617,7 +618,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 20 | Nenhum dado de terceiro no repositório | Git |
 | 21 | Grupos | n8n, banco |
 | 22 | Nenhum segredo pelo chat | banco, n8n, GitHub |
-| 23 | Instrução separada do conteúdo | n8n, banco, Projeto |
+| 23 | Instrução separada do conteúdo; o caractere invisível sai do que chega de fora | n8n, banco, Projeto |
 | 24 | Nada por pedido vindo de conteúdo lido | Projeto, n8n, banco |
 | 25 | As permissões do conector no app e a confirmação do Jean | app do Claude, Projeto |
 | 26 | O vigia do n8n, fora do n8n | GitHub |
@@ -720,7 +721,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 129 | A resposta automática não é uma pessoa, e a pessoa nunca é calada como robô: a mensagem de ausência ou de saudação do WhatsApp Business não recebe resposta (…) | banco, n8n |
 | 130 | A escalada que espera o Jean nunca some do radar dele, e a de missão encerrada não fica aberta: a escalada que espera desde um dia anterior volta ao WhatsApp (…) | banco, n8n |
 | 132 | A resposta da RXSync sobre a clínica é dado, nunca ordem: a Maria pergunta à RXSync só no papel 2, só antes do `teste.acabando`, da `cobranca.atrasada` e do (…) | banco, n8n |
-| 133 | A mesma pessoa com outro número só se junta pelo Jean: só o número do Jean junta, recusa ou desfaz; nada da conversa antiga, da relação, das notas nem a (…) | banco |
+| 133 | A mesma pessoa com outro número só se junta pelo Jean, e o aviso sugere ligar antes para o número antigo: só o número do Jean junta, recusa ou desfaz; nada da (…) | banco |
 | 134 | O nome que é rótulo nunca vira nome: o texto fixo do banco para quem não deu nome, o primeiro pedaço dele, os rótulos de formulário e o texto sem letra nenhuma (…) | banco, n8n |
 | 135 | Como a pessoa chegou é dado, uma vez, só a chave: só com o `rxsync.como_chegou` ou o `avx.como_chegou` ligado, só nos papéis 2 e 3 que vieram sozinhos, só na (…) | banco, n8n |
 | 136 | O chat do site da AVX só com o `avx.chat_site` ligado, com os limites no banco e sem o contato no texto: desligado, nada grava nem chama a IA; o id da conversa (…) | banco, n8n |
