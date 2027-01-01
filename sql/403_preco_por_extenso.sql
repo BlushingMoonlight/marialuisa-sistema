@@ -67,7 +67,12 @@ RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  SELECT ml.simplificar(ml.texto_para_conferir(p_texto)) ~ '\$|\m(reais|real|dolar(es)?|euros?|descontos?|abatimento|gratis|gratuit[oa]s?|de graca|isent[oa]|promocao|metade|meio preco|por cento|off|cortesia|mensalidade|por mes|ao mes)\M|[0-9] ?%|\m(fica|sai|custa|faco|faz|fecho|deixo)( [a-z]+){0,2} [0-9]{2,}';
+  -- No texto como foi escrito e no lido em algarismos. O número depois de "fica", "o valor é" e parecidos conta, também por extenso e sem "reais", fora a
+  -- hora, a data e a duração.
+  SELECT ml.simplificar(COALESCE(p_texto, '')) || ' | ' || ml.simplificar(ml.texto_para_conferir(p_texto)) ~ ('\$|\m(reais|real|dolar(es)?|euros?|descontos?|abatimento|gratis|gratuit[oa]s?|de graca|isent[oa]|promocao|metade|meio preco|por cento|off|cortesia|mensalidade|por mes|ao mes)\M|[0-9] ?%'
+    || '|[0-9] ?(k|mil)\M|\m([0-9]+|' || n.p || ') (contos?|pilas?)\M'
+    || '|\m(valor(es)?|precos?|ficam?|sai|saem|custam?|faco|faz|fazemos|fecho|deixo|consigo|cobro)([^a-z0-9|]+[a-z]+){0,3}[^a-z0-9|]+([0-9]{2,}|[0-9]+[.,][0-9]+|' || n.p || ')(?![0-9])(?! ?(h|horas?|min|minutos?|dias?|semanas?|meses|anos?)\M|[:/][0-9])')
+  FROM (SELECT '(?:dez|onze|doze|treze|[cq]u?atorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|[a-z]+(?:centos|centas|zentos|zentas|nhentos|nhentas))\M' AS p) n;
 $fn$;
 COMMENT ON FUNCTION ml.fala_de_preco(text) IS 'A mensagem fala de preço, desconto ou condição: o juiz da Revisora a lê sempre, e sem o veredito dele ela não sai (DEC-664, trava 64).';
 REVOKE ALL ON FUNCTION ml.fala_de_preco(text) FROM PUBLIC;
@@ -122,7 +127,7 @@ BEGIN
     v_m := v_m || 'desconto'::text;
   -- O grátis e o "off" fora do teste oficial: "primeiro mês grátis", "3 meses de graça", "50% off", "metade do preço"
   -- (DEC-146). Os dias do teste são os do fato da marca (DEC-632), e os "12 meses pelo preço de 10" são da tabela e passam.
-  ELSIF v_s ~ ' (primeiro|1o|1) mes( [a-z]+)? (gratis|de graca)| ([0-9]+|dois|tres|quatro|seis) meses (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | (metade|50 ?%|50 por cento) (do|da|no) (preco|valor|mensalidade|plano)| meio preco | pela metade | [0-9]+ por cento( [a-z]+){0,2} (off|desconto|abatimento) ' THEN
+  ELSIF v_s ~ ' (primeiro|1o|1) mes( [a-z]+)? (gratis|de graca)| ([0-9]+|dois|tres|quatro|seis) meses (gratis|de graca)| (sai|fica|e|eh) de graca| isent[oa] | [0-9]+ ?% off | (metade|50 ?%|50 por cento) (do|da|no) (preco|valor|mensalidade|plano(?! de ))| meio preco | (faco|faz|fazemos|fica|ficam|sai|saem|deixo|fecho|consigo|cobro)( [a-z]+){0,3} pela metade | [0-9]+ por cento( [a-z]+){0,2} (off|desconto|abatimento) ' THEN
     v_m := v_m || 'desconto'::text;
   END IF;
   -- Cada número de dias do teste, sempre, também na mensagem que repete outra condição do Jean: só o do fato ou o que ele deu a este contato.

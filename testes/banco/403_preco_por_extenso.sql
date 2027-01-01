@@ -24,6 +24,17 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['Consigo meio preço pra vocês', 'Faço pela metade', 'Com cinquenta por cento de desconto', 'Metade da mensalidade no começo'] LOOP
     ASSERT 'desconto' = ANY (ml.conferir_venda(t, mi, k)), 'o desconto passou: ' || t;
   END LOOP;
+  -- "pela metade" só é desconto com o verbo de preço, e o "plano de" é outro plano.
+  FOREACH t IN ARRAY ARRAY['Isso corta pela metade o tempo da recepção', 'Metade do plano de tratamento fica registrado'] LOOP
+    ASSERT cardinality(ml.conferir_venda(t, mi, k)) = 0, 'reteve o que não é desconto: ' || t;
+  END LOOP;
+  -- O preço sem "reais" vai ao juiz; a hora, a data e a duração, não.
+  FOREACH t IN ARRAY ARRAY['Fica noventa e nove', 'Faço noventa e nove pra você', 'O valor é noventa e nove', 'duzentos contos', 'Fica 2,5k', 'Fica em torno de 250', 'Sai 90 pilas', 'Fica 4 mil'] LOOP
+    ASSERT ml.fala_de_preco(t), 'não foi ao juiz: ' || t;
+  END LOOP;
+  FOREACH t IN ARRAY ARRAY['A reunião fica às 14h', 'Fica para 12/01 então', 'Fica às 10:30', 'Faz vinte minutos que te escrevi', 'Depois te conto como ficou', 'Atende de 10 a 20 pessoas'] LOOP
+    ASSERT NOT ml.fala_de_preco(t), 'foi ao juiz sem falar de preço: ' || t;
+  END LOOP;
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('Uma casa assim sai cinquenta e cinco mil reais', ml.missao_permanente('avx'), ka)), 'o valor da AVX passou';
   ASSERT cardinality(ml.conferir_venda('Mil desculpas pela demora. Posso te mostrar em dois minutos?', mi, k)) = 0, 'reteve o que não é preço';
   -- O juiz: sempre no que fala de preço, e a marca de que é obrigatório; no resto, o sorteio de antes.
