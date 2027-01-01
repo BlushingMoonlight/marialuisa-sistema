@@ -85,6 +85,8 @@ caso('o 30: começa por quem é a pessoa achada, só os finais, o que bate e o q
   assert.match(r.texto, /Escreveu "Oi, troquei de número, sou a Paula"\./);
   assert.match(r.texto, /Não juntei nada, e a conversa com o número terminado em 0001 segue como pessoa nova, sem nada da antiga\./);
   assert.match(r.texto, /me diga é a mesma, a sugestão 12\. Se não for, me diga não é, a sugestão 12\. Sem resposta em 7 dias, a sugestão vence e nada se junta\.$/);
+  assert.match(r.texto, /Na dúvida, ligue antes para o número antigo, o que termina em 0002\./);
+  assert.doesNotMatch(aviso({ ...SUG, origem: 'numero_antigo' }).texto, /ligue antes/);
   assert.doesNotMatch(r.texto, new RegExp(NUM + '|:|—'));
 });
 

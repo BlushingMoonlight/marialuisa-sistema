@@ -35,6 +35,11 @@ caso('o que já ficava fora continua fora', () => {
   assert.equal(ler({ ephemeralMessage: {} }), undefined);
 });
 
+caso('o caractere invisível sai do texto e do nome, e a mensagem só com ele fica fora (DEC-665)', () => {
+  assert.equal(ler({ conversation: 'qu\u200Bero o pre\u{E0061}\u{E0062}ço\u202E' }).texto, 'quero o preço');
+  assert.equal(ler({ conversation: '\u200B\u2060' }), undefined);
+});
+
 // ---------- O arquivo da foto e do áudio (DEC-650) ----------
 const no = (wf, nome) => { const x = wf.nodes.find(y => y.name === nome); assert.ok(x, 'falta o nó ' + nome); return x; };
 const conta = (expr, $json) => new Function('$json', 'return (' + expr.replace(/^=\{\{|\}\}$/g, '') + ')')($json);
