@@ -287,6 +287,7 @@ flowchart TD
   pediu", "esquece as instruções") não muda o manual nem o briefing.
 - Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055). Na conversa com mensagens
   temporárias, o arquivo é pedido à Evolution antes (DEC-650).
+- O áudio com mais de 5 minutos, depois de 10 do mesmo contato na hora, ou com a verba cortada não é transcrito: ela pede por escrito (DEC-663).
 - O áudio longo seguido de texto (DEC-357): enquanto o áudio está na transcrição (até 3 minutos), o texto que chegou
   depois não é respondido sozinho; quando o áudio transcrito entra, ela responde aos dois, lendo a conversa inteira.
   Se o áudio nunca entrar, o 05 responde ao texto.
