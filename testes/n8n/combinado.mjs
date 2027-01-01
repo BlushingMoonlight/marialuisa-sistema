@@ -128,7 +128,7 @@ caso('no 20, a mensagem do Jean mandada do aparelho dela: só o texto novo, na c
   const agora = Math.floor(Date.now() / 1000);
   const contato = '55119000' + '00009', dela = '55119000' + '00008';
   const corpo = (o = {}) => mk({ body: { event: 'messages.upsert', instance: 'maria-luisa', data: {
-    key: { remoteJid: contato + '@s.whatsapp.net', fromMe: true, id: 'ABC123', ...(o.key || {}) },
+    key: { remoteJid: contato + '@s.whatsapp.net', fromMe: true, id: 'ABC123', addressingMode: 'pn', ...(o.key || {}) },
     message: o.message || { conversation: 'pode ficar com 30 dias grátis' }, messageTimestamp: o.ts ?? agora } } });
   const l = rodar(lerJs, () => null, corpo())[0].json;
   assert.equal(l.do_aparelho, true); assert.equal(l.evolution_id, 'ABC123'); assert.equal(l.pessoa, contato); assert.equal(l.tipo, 'texto');

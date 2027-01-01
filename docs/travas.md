@@ -49,7 +49,7 @@ O número que falta na lista não volta a ser usado.
 | 26 | O vigia do n8n, fora do n8n | GitHub | 2 |
 | 27 | Limites e alertas (o teto de verba e a IA trocável vêm nas travas 62 e 63) | Claude Console, OpenAI, n8n, GitHub | 2 |
 | 28 | Os números que ela não responde | n8n, banco | 2 |
-| 29 | O número do Jean (as ordens dos negócios pelo WhatsApp só pela ordem pendente com o "pode", nos PRs 5 e 20 do plano dos negócios, DEC-255; o touch point, pelo Projeto, no 70, DEC-256, e pelo WhatsApp, com o "pode", DEC-259; o ok de PR saiu com a rodada diária, DEC-382, as funções e a ordem `ok_do_jean` dele saíram na DEC-394, e o valor na lista dos comandos, na DEC-398; ligado o `geral.ordens_diretas`, o catálogo decide o que sai direto e o que espera o "pode", trava 116); a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha (DEC-346); o e-mail de um contato que o Jean informa ("o e-mail da escalada N é ...") é gravado direto, sem o "pode", porque não manda nada a ninguém, só no contato que não foi esquecido, apagado nem pediu para sair, com a origem "informado pelo Jean" (`ml.email_do_contato_pelo_jean`, `sql/232`, DEC-474); encerrar várias com um "pode" só vale para a missão aberta e comum que ela perguntou se encerra nas últimas 48 horas, conferida pelo banco antes do "pode" e na hora, nunca pela IA (`ml.por_que_nao_encerra` e `ml.conferir_encerrar`, `sql/352`, DEC-616; teste `352_avisos_sem_o_resumo`) | n8n, banco, Dokploy | 2 |
+| 29 | O número do Jean, só na mensagem que o WhatsApp entregou direto ao aparelho dela (DEC-649; teste `mensagem_do_jean.mjs`) (as ordens dos negócios pelo WhatsApp só pela ordem pendente com o "pode", nos PRs 5 e 20 do plano dos negócios, DEC-255; o touch point, pelo Projeto, no 70, DEC-256, e pelo WhatsApp, com o "pode", DEC-259; o ok de PR saiu com a rodada diária, DEC-382, as funções e a ordem `ok_do_jean` dele saíram na DEC-394, e o valor na lista dos comandos, na DEC-398; ligado o `geral.ordens_diretas`, o catálogo decide o que sai direto e o que espera o "pode", trava 116); a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha (DEC-346); o e-mail de um contato que o Jean informa ("o e-mail da escalada N é ...") é gravado direto, sem o "pode", porque não manda nada a ninguém, só no contato que não foi esquecido, apagado nem pediu para sair, com a origem "informado pelo Jean" (`ml.email_do_contato_pelo_jean`, `sql/232`, DEC-474); encerrar várias com um "pode" só vale para a missão aberta e comum que ela perguntou se encerra nas últimas 48 horas, conferida pelo banco antes do "pode" e na hora, nunca pela IA (`ml.por_que_nao_encerra` e `ml.conferir_encerrar`, `sql/352`, DEC-616; teste `352_avisos_sem_o_resumo`) | n8n, banco, Dokploy | 2 |
 | 30 | O ritmo da prospecção, o do Jean; na volta de uma pausa, o texto de mais de 24 horas espera o "pode" do Jean, sai com a data de hoje, um a cada 10 minutos e até 15 por dia, somando as missões, e o que tem uma data que não dá para acertar não sai (DEC-560: `sql/307`, `testes/banco/307`); sem pausa, o texto que passou a noite na fila também sai com a data do dia ou fica retido (DEC-563: `sql/310`, `testes/banco/310`) | n8n, banco | 3 |
 | 31 | Quem fala na mensagem a frio | Projeto, Git | 3 |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git | 3 |
@@ -506,12 +506,13 @@ O "parar tudo" segura os envios na hora (trava 13).
   ou `ml.mudar_nao_responder`; o 20 não lê a tabela, só chama a `ml.registrar_ignorado`, que responde se o número está
   na lista e soma a contagem.
 
-**29. O número do Jean** (DEC-061, DEC-097).
+**29. O número do Jean** (DEC-061, DEC-097, DEC-649).
 
 - **Quem é o Jean:** só a comparação exata do número normalizado com a variável `ML_JEAN_WHATSAPP` do Dokploy, e só em
   conversa individual (num grupo, ele é um membro comum). Mensagem só com o LID, sem o telefone, não ganha o papel, e o
   Jean recebe o aviso "Uma mensagem sem o número", uma vez por dia (DEC-120). Nenhuma mensagem, comando ou pedido muda esse número: só o Jean, no
-  Dokploy. Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
+  Dokploy. Além do número, a mensagem precisa da marca da entrega direta do WhatsApp (o `addressingMode`): sem ela, o 20 para, nada roda e a
+  falha vai ao aviso técnico (DEC-649). Se o celular dele for perdido, ele usa o "parar tudo" pelo Projeto e troca a variável.
 - **O que a ordem pode virar:** a IA do 17 só traduz a ordem num dos comandos 10 a 16, 19, 50, 54 e 60, num formato fixo, com os campos
   conferidos pelas funções do banco; nada fora disso. **O que espera o "pode" e o que roda na hora é decidido pelo código do 17, não pela
   IA**, e o pedido do "pode" descreve o que vai rodar a partir dos campos, escrito pelo código, como uma pessoa, com a

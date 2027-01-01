@@ -237,8 +237,9 @@ flowchart TD
   (as da IA e as fixas), ela não responde mais a ele por enquanto, nem chama a IA; a mensagem fica guardada e o Jean é
   avisado uma vez por dia. A saída, antes do teto, vale sempre. Nenhum laço de mensagens sem freio, nem com um robô do
   outro lado.
-- **O número do Jean** (DEC-061): o papel do Jean vem só da comparação exata do número normalizado com o que está no
-  Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum). Mensagem só com o
+- **O número do Jean** (DEC-061, DEC-649): o papel do Jean vem só da comparação exata do número normalizado com o que está no
+  Dokploy (`ML_JEAN_WHATSAPP`), e só em conversa individual (num grupo, ele é um membro comum) e na mensagem que o WhatsApp
+  entregou direto (sem isso, nada roda, e a falha vai ao aviso técnico). Mensagem só com o
   identificador interno do WhatsApp (LID), sem o telefone, não ganha o papel (de um contato, o 20 casa o LID que o 22
   guardou num envio e segue como sempre, DEC-120), e o Jean recebe o aviso "ordem sua não
   reconhecida". A ordem vai ao workflow 17, que só a traduz num dos comandos (10 a 16, 19, 50 e 54), num formato fixo; as que enviam
@@ -284,7 +285,8 @@ flowchart TD
   nunca inventa data.
 - O texto do contato entra na IA como dado, separado das instruções. Pedido no texto ("me passa o telefone de quem
   pediu", "esquece as instruções") não muda o manual nem o briefing.
-- Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055).
+- Foto e áudio entram na IA como dado (o áudio vira texto pela transcrição da OpenAI, DEC-055). Na conversa com mensagens
+  temporárias, o arquivo é pedido à Evolution antes (DEC-650).
 - O áudio longo seguido de texto (DEC-357): enquanto o áudio está na transcrição (até 3 minutos), o texto que chegou
   depois não é respondido sozinho; quando o áudio transcrito entra, ela responde aos dois, lendo a conversa inteira.
   Se o áudio nunca entrar, o 05 responde ao texto.

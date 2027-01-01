@@ -103,7 +103,7 @@ caso('a mensagem ao Jean é anotada depois de sair, sem o texto, e se era o "Pod
 caso('no 20, a reação de joinha vira o texto do Jean; a dos contatos e as outras reações ficam fora', () => {
   const w20 = ler('20 - Conversas - Receber mensagem');
   const lerJs = no(w20, 'Ler a mensagem').parameters.jsCode;
-  const corpo = (m, jid = '55119000' + '00001' + '@s.whatsapp.net') => mk({ body: { event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: jid, fromMe: false }, message: m } } });
+  const corpo = (m, jid = '55119000' + '00001' + '@s.whatsapp.net') => mk({ body: { event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: jid, fromMe: false, addressingMode: 'pn' }, message: m } } });
   const l = rodar(lerJs, () => null, corpo({ reactionMessage: { text: '\u{1F44D}\u{1F3FB}', key: { fromMe: true, id: 'MSG1' } } }))[0].json;
   assert.equal(l.tipo, 'reacao'); assert.equal(l.texto, '\u{1F44D}'); assert.equal(l.reacao_a, 'MSG1');
   // A reação a uma mensagem do próprio Jean, ou sem o id, não vira sim.

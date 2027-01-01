@@ -58,7 +58,8 @@ Ficam em `testes/n8n/` e rodam todos na Action "Conferir n8n e SQL". No computad
 | `atualizar_crm.mjs` | O atualizar o CRM (DEC-185) |
 | `automatica_sem_ia.mjs` | A resposta automática passa pela IA, sem corte antes do 21 (DEC-500, trava 129) |
 | `aviso_da_protecao.mjs` | O aviso da Proteger ao Jean (DEC-416, trava 116) |
-| `mensagem_temporaria.mjs` | A conversa com as mensagens temporárias ligadas chega igual à comum (DEC-647, trava 1) |
+| `mensagem_temporaria.mjs` | A conversa com as mensagens temporárias ligadas chega igual à comum (DEC-647, trava 1), também a foto e o áudio (DEC-650) |
+| `mensagem_do_jean.mjs` | Só vale como do Jean a mensagem que o WhatsApp entregou direto (DEC-649, trava 29) |
 | `avisos_com_quem_e.mjs` | Os avisos que contam quem é (DEC-435, trava 111) |
 | `avisos_de_negocio.mjs` | Os avisos de negócio e o touch point pelo WhatsApp (DEC-259) |
 | `avisos_na_hora.mjs` | Na hora ou não sai (DEC-522, DEC-616, trava 155) |
