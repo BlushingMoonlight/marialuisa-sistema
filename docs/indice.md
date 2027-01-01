@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (579)
+## Decisões (580)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-663 | O áudio só vai à transcrição dentro do limite | sql/402; trava 62; workflow 20 |
 | DEC-662 | O aviso ao Jean não leva link de fora, e a ficha da AVX tem limite por dia | trava 76, 108; workflow 30, 95 |
 | DEC-661 | O que se digita no site não muda o contato de outra pessoa: quem junta é o Jean | sql/401; trava 133, 147, 162; workflow 21, 30 |
 | DEC-656 | A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` | — |
