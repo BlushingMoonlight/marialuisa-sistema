@@ -127,6 +127,10 @@ caso('o 24 com o juiz: a regra que não veio true falha; sem resposta do juiz, v
   const falhou = ler2({ ok: false, motivo: 'teto_de_verba' });
   d = decidir(v, falhou);
   assert.equal(d.acao, 'passou'); assert.equal(d.resultado, 'juiz_falhou');
+  // A que fala de preço não sai sem o veredito (DEC-664); com ele, segue como as outras.
+  d = decidir({ ...v, juiz_obrigatorio: true }, falhou);
+  assert.deepEqual([d.acao, d.resultado, d.falhas, d.avisar], ['reter', 'reteve', ['juiz_nao_respondeu'], true]);
+  assert.equal(decidir({ ...v, juiz_obrigatorio: true }, vd).acao, 'reescrever');
 });
 caso('o pedido do juiz: a conversa e a mensagem como texto de terceiro, sem dizer se é reescrita', () => {
   const r = rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'Oi, tudo bem?', contato_id: '3', tentativa: '1',

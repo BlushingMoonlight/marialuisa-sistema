@@ -332,6 +332,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `393_vez_que_a_ia_nao_escreveu.sql` | A vez da ficha do site volta quando a IA falha, com a espera crescente, e não escreve duas vezes; a que a IA preferiu não escrever conta; a conversa segurada espera; no fim do prazo, o aviso do lead que venceu; a pessoa que escreveu para tudo (DEC-654, trava 75) |
 | `401_o_site_nao_diz_quem_e.sql` | No chat do site da AVX, quem já conversava no WhatsApp não é segurado nem lido pela IA, e o aviso ao Jean diz isso; quem chegou agora segue como antes (DEC-661, trava 147) |
 | `402_limite_do_audio.sql` | O áudio longo, o 11º da hora e o da verba cortada não vão à transcrição; um contato não gasta o limite do outro (DEC-663, trava 62) |
+| `403_preco_por_extenso.sql` | O valor por extenso, em outro alfabeto e noutra moeda, e o meio preço ficam retidos; o que não é preço passa; o que fala de preço vai sempre ao juiz (DEC-664; travas 42, 64 e 80) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |
