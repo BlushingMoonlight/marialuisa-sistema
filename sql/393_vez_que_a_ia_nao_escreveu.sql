@@ -5,6 +5,7 @@
 -- vez só, quem pediu o contato não recebia nada, e o aviso de "o lead venceu" também não saía. Agora a vez fica "escrevendo" até a ml.gravar_retomada; a que
 -- passar de 1 hora assim volta: na hora na 1ª, e depois com 1, 2, 3 horas e assim por diante, até 6, sempre dentro do prazo do caso. No fim do prazo, vale o
 -- caminho que já existia (o aviso do lead que venceu).
+-- A pessoa nunca recebe duas por causa disso: a vez não volta se a pessoa já tem outra mais nova ou se uma mensagem já saiu depois, e cada escolha grava uma vez só.
 -- Funções recriadas a partir da última versão: retomadas_a_fazer (354), gravar_retomada (354). Nova: devolver_vezes_sem_texto.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -17,22 +18,34 @@ AS $fn$
 DECLARE v record; n integer := 0;
 BEGIN
   FOR v IN
-    SELECT r.id, COALESCE((r.detalhe->>'voltas')::integer, 0) AS voltas FROM ml.retomadas r
+    SELECT r.id, r.marca, k.id AS contato, k.numero_hmac, COALESCE((r.detalhe->>'voltas')::integer, 0) AS voltas
+    FROM ml.retomadas r JOIN ml.contatos k ON k.id = r.contato_id
     WHERE r.detalhe ? 'escrevendo' AND r.passo > 0 AND (r.estado = 'ativa' OR (r.estado = 'fim' AND r.motivo = 'tres_contatos'))
       -- 1 hora: o 61 escreve até 5 seguidas, e a última da rodada espera as outras.
       AND r.ultima_vez_em < now() - interval '1 hour'
-    ORDER BY r.id FOR UPDATE SKIP LOCKED
+    ORDER BY r.id
   LOOP
+    -- A mesma trava da ml.abrir_retomada; ocupada, fica para a próxima rodada.
+    CONTINUE WHEN NOT pg_try_advisory_xact_lock(hashtext('retomada:' || v.marca || ':' || COALESCE(v.numero_hmac, v.contato::text)));
     BEGIN
       UPDATE ml.retomadas r SET passo = r.passo - 1, estado = 'ativa', motivo = NULL, acabou_em = NULL,
         proximo_em = now() + make_interval(hours => LEAST(v.voltas, 6)),
         detalhe = (r.detalhe - 'escrevendo') || jsonb_build_object('voltas', v.voltas + 1)
-      WHERE r.id = v.id;
-      n := n + 1;
+      WHERE r.id = v.id AND r.detalhe ? 'escrevendo'
+        -- A pessoa não recebe duas: a vez não volta com outra mais nova do mesmo número na marca (a ficha mandada de novo) nem, na do site, com uma
+        -- mensagem que já saiu (ou vai sair) depois dela. Nos casos de cliente, só a outra do mesmo caso.
+        AND NOT EXISTS (SELECT 1 FROM ml.retomadas o JOIN ml.contatos ko ON ko.id = o.contato_id
+                        WHERE o.id > r.id AND o.marca = v.marca AND (ko.id = v.contato OR ko.numero_hmac = v.numero_hmac)
+                          AND (o.gatilho = r.gatilho OR NOT ml.caso_de_cliente(o.gatilho) AND NOT ml.caso_de_cliente(r.gatilho)))
+        AND (ml.caso_de_cliente(r.gatilho)
+             OR NOT EXISTS (SELECT 1 FROM ml.mensagens m JOIN ml.contatos km ON km.id = m.contato_id
+                            WHERE km.marca = v.marca AND (km.id = v.contato OR km.numero_hmac = v.numero_hmac)
+                              AND m.direcao = 'saida' AND m.estado IN ('na_fila', 'enviada', 'retida') AND m.criada_em > r.ultima_vez_em));
+      IF FOUND THEN n := n + 1; CONTINUE; END IF;
     -- Outra vez do contato já abriu: fica com ela.
-    EXCEPTION WHEN unique_violation THEN
-      UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE id = v.id;
+    EXCEPTION WHEN unique_violation THEN NULL;
     END;
+    UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE id = v.id AND detalhe ? 'escrevendo';
   END LOOP;
   RETURN n;
 END
@@ -280,6 +293,8 @@ BEGIN
   IF FOUND THEN PERFORM pg_advisory_xact_lock(hashtextextended('chat_site_ficha:' || v_contato, 0)); END IF;
   SELECT * INTO r FROM ml.retomadas WHERE id = p_retomada FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'motivo', 'nao_vale'); END IF;
+  -- A vez que já voltou alguma vez grava uma só por escolha: sem a marca, o outro 21 (o atrasado ou o novo) já gravou, ou a vez espera a próxima (DEC-654).
+  IF r.detalhe ? 'voltas' AND NOT r.detalhe ? 'escrevendo' THEN RETURN jsonb_build_object('ok', false, 'motivo', 'ja_saiu'); END IF;
   -- O 21 chegou ao fim: a vez não volta (DEC-654). Vale também quando a IA achou melhor não escrever. A longa demais, abaixo, continua devendo.
   IF r.detalhe ? 'escrevendo' AND length(COALESCE(v_texto, '')) <= 1500 THEN
     UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE id = r.id RETURNING * INTO r;

@@ -1,5 +1,5 @@
 -- Teste do sql/393 (DEC-654; travas 75, 104 e 108): a vez de quem pediu o contato pelo site não se perde quando a IA falha nem com a conversa segurada; a que foi
--- escrita, ou que a IA preferiu não escrever, não volta; e no fim do prazo o Jean sabe do lead que venceu. Dados inventados.
+-- escrita, ou que a IA preferiu não escrever, não volta; no fim do prazo o Jean sabe do lead que venceu; e a pessoa nunca recebe duas por causa da volta. Dados inventados.
 BEGIN;
 CREATE FUNCTION pg_temp.novo(p text) RETURNS bigint LANGUAGE plpgsql AS $f$
 DECLARE k bigint; v bigint; mp bigint := ml.missao_permanente('avx');
@@ -16,7 +16,7 @@ CREATE FUNCTION pg_temp.escolhe(v bigint) RETURNS boolean LANGUAGE sql AS $f$ SE
 CREATE FUNCTION pg_temp.anda(v bigint, p interval) RETURNS void LANGUAGE sql AS $f$
   UPDATE ml.retomadas SET ultima_vez_em = ultima_vez_em - p, proximo_em = proximo_em - p, acabou_em = acabou_em - p WHERE id = v $f$;
 DO $t$
-DECLARE v bigint; k bigint; r jsonb; n integer := 0;
+DECLARE v bigint; b bigint; k bigint; r jsonb; e text;
 BEGIN
   UPDATE ml.touch_points SET ligado = true WHERE nome IN ('avx.tudo', 'avx.ficha');
   UPDATE ml.estado_geral SET numero_no_ar = true, parado = false WHERE id;
@@ -61,6 +61,33 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) SELECT k, c.numero_hmac, 'entrada', 'Oi', 'texto', 'recebida' FROM ml.contatos c WHERE c.id = k;
   PERFORM pg_temp.anda(v, '2 hours'); ASSERT NOT pg_temp.escolhe(v), '5: escreveu por cima da pessoa';
   ASSERT (SELECT motivo = 'respondeu' FROM ml.retomadas WHERE id = v), '5: o motivo';
+
+  -- 6. A ficha mandada de novo depois da falha: a vez nova escreve, e a antiga não volta (a pessoa receberia duas mensagens).
+  v := pg_temp.novo('0006'); SELECT contato_id INTO k FROM ml.retomadas WHERE id = v; ASSERT pg_temp.escolhe(v), '6: não escolheu';
+  PERFORM pg_temp.anda(v, '20 minutes');
+  b := ml.abrir_retomada(k, 'formulario.enviado', now()); ASSERT b IS NOT NULL AND b <> v, '6: a 2ª ficha não abriu a vez dela';
+  UPDATE ml.retomadas SET estado = 'ativa', detalhe = COALESCE(detalhe, '{}') || '{"pedido": true}' WHERE id = b; ASSERT pg_temp.escolhe(b), '6: a nova não saiu';
+  r := ml.gravar_retomada(b, 'Oi, aqui é a Maria, da AVX. Recebi o seu pedido.', 'respondeu'); ASSERT (r->>'ok')::boolean, '6: a nova não gravou: ' || r::text;
+  UPDATE ml.mensagens SET estado = 'enviada' WHERE contato_id = k AND direcao = 'saida';
+  PERFORM pg_temp.anda(v, '50 minutes'); ASSERT NOT pg_temp.escolhe(v), '6: a antiga voltou, e a pessoa receberia duas';
+  ASSERT (SELECT estado = 'fim' AND NOT detalhe ? 'escrevendo' FROM ml.retomadas WHERE id = v), '6: a antiga ficou devendo';
+  -- A mensagem que já saiu de outro jeito depois da vez também segura a volta; a descartada, não.
+  FOREACH e IN ARRAY ARRAY['enviada', 'descartada'] LOOP
+    v := pg_temp.novo(CASE e WHEN 'enviada' THEN '0061' ELSE '0062' END); SELECT contato_id INTO k FROM ml.retomadas WHERE id = v; ASSERT pg_temp.escolhe(v), '6: não escolheu a ' || e;
+    PERFORM pg_temp.anda(v, '70 minutes');
+    INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado) SELECT k, c.numero_hmac, 'saida', 'Oi', 'texto', e FROM ml.contatos c WHERE c.id = k;
+    ASSERT pg_temp.escolhe(v) = (e = 'descartada'), '6: a volta com a mensagem ' || e;
+  END LOOP;
+
+  -- 7. O 21 atrasado, na vez que não é pedido: uma mensagem por escolha.
+  v := pg_temp.novo('0007'); SELECT contato_id INTO k FROM ml.retomadas WHERE id = v; UPDATE ml.retomadas SET detalhe = '{}' WHERE id = v;
+  ASSERT pg_temp.escolhe(v), '7: não escolheu'; PERFORM pg_temp.anda(v, '70 minutes'); ASSERT pg_temp.escolhe(v), '7: não voltou';
+  r := ml.gravar_retomada(v, 'O texto do 21 antigo.', 'respondeu'); ASSERT (r->>'ok')::boolean, '7: o antigo não gravou: ' || r::text;
+  UPDATE ml.mensagens SET estado = 'enviada' WHERE contato_id = k AND direcao = 'saida';
+  r := ml.gravar_retomada(v, 'O texto do 21 novo.', 'respondeu'); ASSERT r->>'motivo' = 'ja_saiu', '7: gravou duas vezes: ' || r::text;
+  -- A vez que voltou e ainda espera: o 21 antigo não grava, e quem escreve é a próxima escolha.
+  v := pg_temp.novo('0071'); UPDATE ml.retomadas SET detalhe = '{"voltas": 1}', passo = 1, ultima_vez_em = now() - interval '24 hours' WHERE id = v;
+  r := ml.gravar_retomada(v, 'O texto do 21 antigo.', 'respondeu'); ASSERT r->>'motivo' = 'ja_saiu', '7: o antigo gravou antes da nova escolha: ' || r::text;
 END
 $t$;
 ROLLBACK;

@@ -36,6 +36,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   só, quem pediu o contato não recebia nada, e o aviso do lead que venceu também não saía. Com a conversa segurada, o mesmo.
 - **O conserto:** a vez fica marcada até o 21 gravar o resultado. Sem ele em 1 hora, ela volta: na hora na 1ª, e depois com 1, 2 e até 6 horas de espera, sempre na
   janela e no prazo do caso. A conversa segurada não é escolhida, e a vez espera. No fim do prazo, o Jean recebe o aviso do lead que venceu, que já existia.
+- **Nunca duas mensagens:** a vez não volta se a pessoa mandou a ficha de novo ou se uma mensagem já saiu depois dela; e, se o 21 atrasado e o novo chegarem juntos ao
+  fim, só um grava.
 - **Não muda:** a vez que a IA preferiu não escrever conta e não volta (DEC-260); a pessoa que escreveu no meio para tudo; o número de mensagens é o mesmo.
 
 ## DEC-653 — A mensagem que espera a IA não gasta as tentativas com a conversa parada
