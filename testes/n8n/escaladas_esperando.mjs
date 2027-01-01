@@ -64,8 +64,8 @@ caso('o 30: o lembrete não aceita o que não veio do banco no formato certo, e 
 caso('o 30 e o 17: o "›" dos caminhos fica no que vai ao Jean; as aspas angulares em par viram aspas (DEC-428)', () => {
   for (const [w, nome] of [[w30, 'Montar o aviso']]) {
     const js = no(w, nome).parameters.jsCode;
-    const ini = js.indexOf('const limpar = ');
-    const lim = new Function(js.slice(ini, js.indexOf('\n//', ini)) + '\nreturn limpar;')();
+    const ini = js.indexOf('const FICA = ');
+    const lim = new Function(js.slice(ini, js.indexOf('\n//', js.indexOf('const limpar = '))) + '\nreturn limpar;')();
     assert.equal(lim('Abra Agenda › Nova consulta'), 'Abra Agenda › Nova consulta');
     assert.equal(lim('o ‹modelo› e o «outro»'), 'o "modelo" e o "outro"');
     assert.equal(lim('»olá« e o » sozinho'), '"olá" e o " sozinho');

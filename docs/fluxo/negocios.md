@@ -1029,8 +1029,8 @@ flowchart TD
   E -- não --> W[400, nada grava]
   E -- sim --> D{3 na hora do mesmo e-mail, telefone ou endereço?}
   D -- sim --> Z[429, nada grava]
-  D -- não --> D2{mais de 30 gravadas na hora?}
-  D2 -- sim --> S[só o e-mail ao Jean, sem gravar, até 100 na hora; depois, 429]
+  D -- não --> D2{mais de 20 gravadas em 24 horas?}
+  D2 -- sim --> S[só o e-mail ao Jean, sem gravar nem mensagem dela, até 60 em 24 horas; depois, 429]
   D2 -- não --> F{o avx.site está ligado?}
   F -- não --> V[o e-mail ao Jean e o ok ao site; nada entra no banco]
   F -- sim --> G[(o evento formulario.enviado da marca avx, com o formulário, origem site da AVX, base legal do pedido do titular)]

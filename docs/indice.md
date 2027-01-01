@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (578)
+## Decisões (579)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-662 | O aviso ao Jean não leva link de fora, e a ficha da AVX tem limite por dia | trava 76, 108; workflow 30, 95 |
 | DEC-661 | O que se digita no site não muda o contato de outra pessoa: quem junta é o Jean | sql/401; trava 133, 147, 162; workflow 21, 30 |
 | DEC-656 | A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` | — |
 | DEC-655 | As repetições da agenda que outros programas escrevem ocupam o dia certo | trava 56 |
@@ -302,7 +303,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-334 | As instruções do Projeto enxutas: o que vale sempre no projeto.md, o resto pela "Ler o manual" (mudou em parte: DEC-623) | sql/127; workflow 18; workflow 17 |
 | DEC-333 | O nome do Jean depende da missão: no pessoal, pode; com os clientes e leads das empresas, a equipe | — |
 | DEC-332 | A medida do cache sai do diário, depois do Merge, e os totais somam a escrita no cache (Q-144) | sql/125 |
-| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340, DEC-461, DEC-464, DEC-617) | sql/124; trava 108; workflow 95 |
+| DEC-331 | A AVX fica só com o site: toda entrada do site chega direto à Maria, que responde uma vez e não prospecta mais (mudou em parte: DEC-336, DEC-337, DEC-338, DEC-340, DEC-461, DEC-464, DEC-617, DEC-662) | sql/124; trava 108; workflow 95 |
 | DEC-330 | Cache de prompt de verdade: o fixo antes do ponto e a escrita cobrada certo | sql/123; trava 62; workflow 06, 21, 24, 71, 76, 80 |
 | DEC-329 | O CLAUDE.md enxuto, o revisor pelo risco e o ensaio só dos casos afetados | — |
 | DEC-328 | O índice das decisões e das travas: as sessões leem o índice e buscam o trecho | — |

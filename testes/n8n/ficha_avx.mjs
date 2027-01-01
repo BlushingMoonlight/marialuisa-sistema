@@ -63,22 +63,27 @@ caso('a ficha certa vira o formulario.enviado da AVX, com o pedido do titular e 
   assert.ok(r.email && /site da AVX/.test(r.email.subject), 'o e-mail ao Jean continua');
 });
 
-caso('o limite: 3 por hora do mesmo endereço e 30 por hora no total', () => {
+caso('o limite: 3 por hora do mesmo endereço e 20 por dia no total (DEC-662)', () => {
   memoria.global = {};
   for (let i = 0; i < 3; i++) assert.equal(conferir(ficha()).caminho, 'avisar');
   assert.equal(conferir(ficha()).caminho, 'limite');
   memoria.global = {};
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 20; i++) {
     const r = conferir(ficha({ email: `p${i}@exemplo.com` }), { 'x-avx-origem': 'avx-site-2026', 'x-forwarded-for': `198.51.100.${i}` });
     assert.equal(r.caminho, 'avisar');
   }
-  // Passou das 30 gravadas: só o e-mail ao Jean, sem gravar, até 100 por hora; depois, o aviso de tentar de novo.
-  for (let i = 0; i < 100; i++) {
+  // Passou das 20 gravadas: só o e-mail ao Jean, sem gravar, até 60 por dia; depois, o aviso de tentar de novo.
+  for (let i = 0; i < 60; i++) {
     const r = conferir(ficha({ email: `q${i}@exemplo.com` }), { 'x-avx-origem': 'avx-site-2026', 'x-forwarded-for': `192.0.2.${i}` });
     assert.equal(r.caminho, 'so_email');
-    assert.ok(/não entrou no banco/.test(r.email.text));
+    assert.ok(/não entrou no banco/.test(r.email.text) && /a Maria não vai escrever/.test(r.email.text) && !/A Maria responde/.test(r.email.text));
   }
   assert.equal(conferir(ficha({ email: 'outra@exemplo.com' }), { 'x-avx-origem': 'avx-site-2026', 'x-forwarded-for': '192.0.2.250' }).caminho, 'limite');
+  // Uma hora depois, o dia continua valendo; passadas as 24 horas, volta.
+  const sozinha = (i, ip) => conferir(ficha({ email: `z${i}@exemplo.com` }), { 'x-avx-origem': 'avx-site-2026', 'x-forwarded-for': ip }).caminho;
+  const voltar = ms => { for (const l of Object.values(memoria.global)) for (const e of l) e.h -= ms; };
+  voltar(2 * 3600000); assert.equal(sozinha(1, '192.0.2.251'), 'limite');
+  voltar(23 * 3600000); assert.equal(sozinha(2, '192.0.2.252'), 'avisar');
   // A conta guarda só a hora e o resumo (hash), nunca o endereço.
   assert.ok(!JSON.stringify(memoria.global).includes('@'));
   assert.ok(!JSON.stringify(memoria.global).includes('198.51.100'));
