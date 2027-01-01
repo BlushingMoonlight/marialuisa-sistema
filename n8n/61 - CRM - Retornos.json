@@ -1,0 +1,797 @@
+{
+  "id": "6KB02FUeGAzQQFMI",
+  "name": "61 - CRM - Retornos",
+  "active": true,
+  "nodes": [
+    {
+      "id": "02f239ed-5c18-423c-a44d-0b671abcf431",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -300
+      ],
+      "parameters": {
+        "content": "## Retornos (61)\n\nDe meia em meia hora (DEC-182 a DEC-184, DEC-192, trava 52).\n\n1. **O fim dos retornos:** ml.retornos_a_fazer(0) traz as oportunidades em que os retornos acabaram sem resposta, e ml.fim_dos_retornos fecha cada uma: antes do lead, perdida, sem resposta; do lead em diante, na venda da RXSync ela também fecha, sem aviso (DEC-602); nas outras, o acompanhamento fecha, a etapa fica, e o 30 avisa o Jean (\"fim_dos_retornos\"). Na prospecção encerrada, a missão só responde: nenhum retorno, a relação fecha depois da janela de silêncio, sem esperar a data de um retorno que não vem mais, e o aviso diz que a missão acabou (DEC-434, DEC-437).\n2. **Os retornos:** ml.retornos_a_fazer(10) traz os que podem sair agora: o acompanhamento aberto, o retorno vencido (2 dias úteis depois da última mensagem, 3 depois da proposta, o segundo 7 dias depois, ou a data do \"agora não\"), dentro da janela da missão de origem e do horário da empresa, até 10 por dia, os mais quentes primeiro. Nada sai com o \"parar tudo\", o \"pausa os retornos\", a missão pausada, o retorno parado pelo Jean, o bloqueio, a lista do não responder, o número numa outra missão aberta ou algo dela ainda na fila.\n3. Para cada um, o 21 no modo \"retorno\" escreve com a IA e grava na fila (ml.gravar_retorno), marcado como retorno: sai pelas travas de sempre, na janela, sem o ritmo da prospecção. A contagem anda quando ele sai; o que fica mais de 20 horas na fila só sai dela, e o 61 escreve outro.\n\nO retorno vencido que não pode sair (a conversa segurada ou pausada, quem só pediu a resposta, a missão pausada, o número noutra conversa) avisa o Jean uma vez, com o motivo (ml.retornos_presos_a_avisar, DEC-512, trava 148).\n\nO tipo fornecedor não tem retorno. A execução não guarda o conteúdo.\n\n4. **A retomada** (DEC-260, seção 7.6, trava 75): ml.retomadas_a_fazer(5) primeiro para a retomada que deve parar (a resposta, a ficha concluída, a reunião, o \"pare\", o prazo de 5 dias, o touch point desligado); com o <marca>.retomada ligado, traz o aviso do começo, que o 30 manda ao Jean na hora (\"retomada\", com o primeiro nome e o final do número), e os contatos que podem sair agora (até 3 em 5 dias, na janela da missão e do contato, sem nada dele na fila), que o 21 escreve no modo \"retomada\". Nada com o \"parar tudo\" ou o número fora.\n\n**As promessas (DEC-527, trava 160):** o \"Quais promessas\", o último caminho, para uma falha dele não parar os retornos, traz a ml.promessas_a_avisar: o que ela prometeu a uma pessoa e passou de 1 dia útil, e o pedido por e-mail com o endereço, uma vez cada um, na hora comercial. Vai ao Jean pelo 30.",
+        "height": 420,
+        "width": 560
+      }
+    },
+    {
+      "id": "32555810-168c-402a-bf97-f149af44b671",
+      "name": "De meia em meia hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "783e997f-b87f-4c46-be5c-17d249543b54",
+      "name": "Fechar os que acabaram",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O fim dos retornos (DEC-182): só os que acabaram; nenhum retorno novo aqui.\nSELECT f.f->>'aviso' AS aviso, f.f->>'missao_id' AS missao_id,\n  -- O número do contato, para o aviso dizer quem é (DEC-435); nunca o texto da conversa. E se a missão de prospecção\n  -- acabou (DEC-437), para o aviso dizer que ela só responde.\n  NULLIF(COALESCE((SELECT jsonb_build_object('contato', rl.contato_id) FROM ml.relacoes rl WHERE rl.id = r.relacao_id AND rl.contato_id IS NOT NULL), '{}'::jsonb)\n    || CASE WHEN (f.f->>'missao_encerrada')::boolean IS TRUE THEN jsonb_build_object('missao_encerrada', true) ELSE '{}'::jsonb END, '{}'::jsonb)::text AS detalhe\nFROM ml.retornos_a_fazer(0) r, LATERAL (SELECT ml.fim_dos_retornos(r.relacao_id) AS f) f\nWHERE r.acao = 'fim'\nUNION ALL\n-- O retorno vencido que não pode sair (DEC-512, trava 148): o Jean ouve uma vez, com o motivo (só a chave da lista fixa).\nSELECT 'fim_dos_retornos', p.missao_id::text, jsonb_build_object('contato', p.contato_id, 'preso', p.motivo)::text\nFROM ml.retornos_presos_a_avisar() p;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "5be0b809-fccc-4b02-a6dd-a5f848aab0d2",
+      "name": "Avisar o Jean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc7d1dc3-3d2d-4251-82bf-302e8a39d5a7",
+              "leftValue": "={{ !!$json.aviso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a69ccfd3-32c6-4ac0-b6fe-20d171d22802",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        660,
+        160
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.aviso }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "7239a00b-62e3-4251-a15f-456934555fb1",
+      "name": "Quais retornos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        440
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os retornos que podem sair agora (trava 52), até 10 por dia.\nSELECT relacao_id FROM ml.retornos_a_fazer(10) WHERE acao = 'retorno';",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7d3ef477-9edf-45da-8f8c-de3715a801aa",
+      "name": "Tem retorno?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2178efaf-b9fc-4cd2-803c-fad0dc6564ef",
+              "leftValue": "={{ !!$json.relacao_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1bd587fe-0b33-4d17-a23c-e2d45d501be4",
+      "name": "Escrever o retorno (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        660,
+        440
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retorno' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.relacao_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "bc677150-b323-4bf6-b1ad-9b9d4bd9e677",
+      "name": "Quais retomadas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        720
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A retomada (DEC-260, seção 7.6, trava 75): primeiro para a que deve parar; com o <marca>.retomada ligado, o aviso\n-- do começo ao Jean e até 5 contatos por rodada, na janela. A vez conta aqui.\nSELECT retomada_id, acao, missao_id, detalhe FROM ml.retomadas_a_fazer(5);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "140ca133-29d0-4390-b41f-e18f80491fff",
+      "name": "É o aviso?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        720
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9cd53fc5-d784-48b9-abdc-2ff4e28ba606",
+              "leftValue": "={{ $json.acao === 'aviso' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6780df39-6d42-41b7-b2b9-1a6617cd40c4",
+      "name": "Avisar o começo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        660,
+        640
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'retomada' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "427ba154-fa25-4cdd-b99a-17ecccf075bc",
+      "name": "Tem contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        820
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9f2cbfe8-33b2-48ea-8626-e21df48a3b79",
+              "leftValue": "={{ $json.acao === 'contato' && !!$json.retomada_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "990c004c-093b-4d5c-984f-4b102e139651",
+      "name": "Escrever a retomada (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        880,
+        820
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retomada' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.retomada_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5d0c2a76-6f0b-4c1e-9d27-276527160276",
+      "name": "Quais promessas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O que ela prometeu a uma pessoa (DEC-527, trava 160): o pedido por e-mail, com o endereço, e o prazo que passou, uma vez\n-- cada. Num caminho só dela, o último: se falhar, os retornos e as retomadas já rodaram, e o 01 avisa a falha.\nSELECT a.aviso, a.missao_id::text AS missao_id, a.detalhe FROM ml.promessas_a_avisar() a;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "66c5bcfe-ecbf-5686-aab3-5f3b9a07bae0",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        497
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(61::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De meia em meia hora\",\"Fechar os que acabaram\",\"Avisar o Jean?\",\"Avisar o Jean\",\"Quais retornos\",\"Tem retorno?\",\"Escrever o retorno (21)\",\"Quais retomadas\",\"É o aviso?\",\"Avisar o começo\",\"Tem contato?\",\"Escrever a retomada (21)\",\"Quais promessas\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "De meia em meia hora": {
+      "main": [
+        [
+          {
+            "node": "Fechar os que acabaram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais retornos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais retomadas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais promessas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechar os que acabaram": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quais retornos": {
+      "main": [
+        [
+          {
+            "node": "Tem retorno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem retorno?": {
+      "main": [
+        [
+          {
+            "node": "Escrever o retorno (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quais retomadas": {
+      "main": [
+        [
+          {
+            "node": "É o aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É o aviso?": {
+      "main": [
+        [
+          {
+            "node": "Avisar o começo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem contato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem contato?": {
+      "main": [
+        [
+          {
+            "node": "Escrever a retomada (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o começo": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever a retomada (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever o retorno (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quais promessas": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": false
+  }
+}

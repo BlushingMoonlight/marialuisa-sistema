@@ -1,0 +1,229 @@
+{
+  "id": "VI8nKbpzchcBwTfM",
+  "name": "91 - API - Receber conhecimento",
+  "active": true,
+  "nodes": [
+    {
+      "id": "aa714bf4-2345-55ce-b4dc-79ec5b82c590",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -500
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 440,
+        "content": "## Receber conhecimento (API dos negócios)\n\n`POST /webhook/api/v1/conhecimento` (ADR 0014; seções 8 e 9 do plano dos negócios; DEC-256), só com a prova do GitHub: `Authorization: Bearer <token OIDC>`, feita para `maria-conhecimento` (DEC-630, trava 174). A assinatura, o emissor, o destino e o prazo são conferidos aqui; a marca, o ramo, a Action e o evento, no banco. A chave (`x-ml-chave`) não vale mais nesta porta (DEC-637).\n\n- Quem chama: a Action \"Publicar na Maria\" do repositório de cada negócio, a cada Merge do `maria/conhecimento.md`. **Nunca MCP.**\n- O banco confere de novo (`ml.api_publicar_conhecimento`): os marcadores de preço que existem, nenhum R$ nem desconto, um assunto por resposta; troca a versão da marca inteira e guarda a de antes.\n- Publicar não é usar: a Maria só usa o arquivo nas conversas com o touch point `<marca>.conhecimento` ligado."
+      }
+    },
+    {
+      "id": "508314f6-0e01-562f-beb6-265c4af15955",
+      "name": "Receber o conhecimento",
+      "webhookId": "f335de03-1666-5eaa-9952-91075b37455b",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/v1/conhecimento",
+        "options": {},
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "cba59004-759e-5a53-8031-29210892e4ea",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do negócio (ADR 0014, seção 8 do plano, DEC-256): aqui, só o corpo e o tamanho dele. Quem é, a prova do GitHub\n// diz (os dois nós seguintes; DEC-630, DEC-637); os campos e o resto, o banco. O token não sai do cabeçalho.\nconst j0 = $input.first().json || {};\nconst corpo = j0.body === undefined ? null : j0.body;\n// O caractere nulo não entra no banco (o jsonb recusa): sai antes, em vez de virar uma falha.\nconst texto = JSON.stringify(corpo).replace(/\\\\u0000/g, '');\nreturn [{ json: { corpo: texto, tamanho: new TextEncoder().encode(texto).length } }];\n"
+      }
+    },
+    {
+      "id": "cf53788a-190c-5a64-9dca-5c6ef5bf3d57",
+      "name": "Buscar chaves do GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "parameters": {
+        "url": "https://token.actions.githubusercontent.com/.well-known/jwks",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "737b9fe7-af61-58df-b7c3-8a04b118b938",
+      "name": "Conferir a prova",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A prova do GitHub (DEC-630, trava 174): o token OIDC que o GitHub assina para a Action da marca. Aqui, só o que precisa\n// do servidor: a assinatura RS256 com as chaves públicas do nó anterior, o emissor, o destino e o prazo (a mesma conta do\n// \"Conferir origem\" do 00). De quem é e o que pode, o banco decide (ml.marca_da_prova), só com os campos abaixo: o token\n// não sai deste nó.\nconst crypto = require('crypto');\nconst DESTINO = 'maria-conhecimento', EMISSOR = 'https://token.actions.githubusercontent.com';\nconst CAMPOS = ['repository', 'repository_owner_id', 'ref', 'ref_type', 'job_workflow_ref', 'workflow_ref', 'event_name'];\nconst jwt = String(($('Receber o conhecimento').first().json.headers || {}).authorization || '').replace(/^Bearer\\s+/i, '').trim();\nconst recusar = motivo => [{ json: { prova: { conferida: false, motivo } } }];\nconst jwks = $input.first().json || {};\nconst chaves = Array.isArray(jwks.keys) ? jwks.keys : [];\n// Sem as chaves do GitHub não há o que dizer da prova: é erro (o 500, que a Action repete), nunca um \"sim\".\nif (!chaves.length) throw new Error('sem_chaves_do_github');\nconst partes = jwt.split('.');\nif (jwt.length > 8192 || partes.length !== 3 || partes.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return recusar('formato');\nlet cab, cl;\ntry { [cab, cl] = partes.slice(0, 2).map(p => JSON.parse(Buffer.from(p, 'base64url').toString('utf8'))); } catch (e) { return recusar('formato'); }\nif (!cab || typeof cab !== 'object' || !cl || typeof cl !== 'object') return recusar('formato');\nconst k = cab.alg === 'RS256' && chaves.find(x => x && x.kty === 'RSA' && x.kid && x.kid === cab.kid && x.n && x.e);\nif (!k) return recusar('assinatura');\nlet confere = false;\ntry {\n  confere = crypto.verify('RSA-SHA256', Buffer.from(partes[0] + '.' + partes[1]),\n    crypto.createPublicKey({ key: { kty: 'RSA', n: k.n, e: k.e }, format: 'jwk' }), Buffer.from(partes[2], 'base64url'));\n} catch (e) { confere = false; }\nif (confere !== true) return recusar('assinatura');\nif (cl.iss !== EMISSOR) return recusar('emissor');\nif (cl.aud !== DESTINO) return recusar('destino');\nconst agora = Math.floor(Date.now() / 1000);\nif (!(Number(cl.exp) > agora - 60) || !(Number(cl.nbf) <= agora + 60)) return recusar('vencida');\nconst prova = { conferida: true };\nfor (const c of CAMPOS) prova[c] = String(cl[c] === undefined || cl[c] === null ? '' : cl[c]).slice(0, 300);\nreturn [{ json: { prova } }];\n"
+      }
+    },
+    {
+      "id": "84d8c1f3-d383-57b3-82a0-04750a4d92a6",
+      "name": "Publicar pela prova do GitHub",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.api_publicar_conhecimento_github(NULLIF($1::text, '')::jsonb, NULLIF($2::text, '')::jsonb, NULLIF($3::text, '')::integer) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.prova), $('Conferir o pedido').first().json.corpo, $('Conferir o pedido').first().json.tamanho ] }}"
+        }
+      }
+    },
+    {
+      "id": "27497375-c2f9-5ac6-8e28-0315b43e6507",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.r.corpo) }}",
+        "options": {
+          "responseCode": "={{ $json.r.codigo }}"
+        }
+      }
+    },
+    {
+      "id": "3bb1964b-55a7-5aef-9d59-2a84cb194f63",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(91::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o conhecimento\",\"Conferir o pedido\",\"Buscar chaves do GitHub\",\"Conferir a prova\",\"Publicar pela prova do GitHub\",\"Responder\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber o conhecimento": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Buscar chaves do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar chaves do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Conferir a prova",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a prova": {
+      "main": [
+        [
+          {
+            "node": "Publicar pela prova do GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar pela prova do GitHub": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

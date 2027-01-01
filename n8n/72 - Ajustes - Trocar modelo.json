@@ -1,0 +1,181 @@
+{
+  "id": "PIX3a8k6U4oqsuvJ",
+  "name": "72 - Ajustes - Trocar modelo",
+  "active": true,
+  "nodes": [
+    {
+      "id": "e43dedc7-ad60-571b-a2d6-0c156b671514",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -260
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 360,
+        "content": "## Trocar modelo (comando 72)\n\nChamado pelo Projeto, com a aprovação do Jean a cada uso (o comando \"trocar modelo\" da lista fechada do ADR 0009; DEC-205, DEC-244):\n\n- recebe o papel, a empresa (anthropic ou openai), o modelo e, se quiser, a reserva e o esforço;\n- a ml.trocar_modelo confere no banco (o papel, o modelo com preço, o conjunto de testes publicado, uma troca por vez) e só **anota o pedido**; recusa com um motivo fixo;\n- com a acao \"so_testar\" (DEC-303), só o papel conta: o 73 roda o conjunto de testes no modelo que o papel já usa, e a tabela de modelos nunca muda; o aviso é o mesmo, com \"teste\";\n- **a tabela de modelos não muda aqui**: o 73 roda o conjunto de testes do papel com o modelo novo, e só com todos os casos certos a troca vale (trava 63). O Jean é avisado do resultado pelo 30.\n\nNunca manda mensagem."
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "de",
+              "type": "string"
+            },
+            {
+              "name": "pedido",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "79e6fca0-2f23-5c8f-b40c-a0efd32805a6",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "name": "Receber o comando",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "05949edf-2359-551d-8c65-8725eccfd8cc",
+      "name": "Preparar o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// O pedido do Projeto: só o papel, a empresa, o modelo, a reserva, o esforço e a acao (\"so_testar\" roda o conjunto de\n// testes no modelo de hoje, sem trocar, DEC-303); o resto sai. A regra fica no banco\n// (DEC-205, DEC-244).\nconst texto = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst e0 = $input.first().json || {};\nconst lerPedido = t => { try { const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };\n// Quem chamou (DEC-628): o 18, o conector do Projeto, marca de = \"projeto\"; o 17 não marca, e é a ordem do Jean pelo WhatsApp.\nconst j0 = e0.de === 'projeto' ? { body: lerPedido(e0.pedido) } : { pedido: e0.pedido };\nconst b = (j0.body && typeof j0.body === 'object' && !Array.isArray(j0.body)) ? j0.body : {};\nconst p = { papel: texto(b.papel, 20), empresa: texto(b.empresa, 10), modelo: texto(b.modelo, 60) };\nif (texto(b.acao, 12)) p.acao = texto(b.acao, 12);\nif (texto(b.reserva, 60)) p.reserva = texto(b.reserva, 60);\nif (texto(b.esforco, 10)) p.esforco = texto(b.esforco, 10);\nreturn [{ json: { pedido: JSON.stringify(p) } }];\n"
+      }
+    },
+    {
+      "id": "1f8799a7-282b-52ed-93dc-6d71233ea69e",
+      "name": "Rodar o comando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.trocar_modelo(NULLIF($1::text, '')::jsonb) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.pedido ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "7e5349d2-5899-55e4-8596-82e99dcb4c64",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(72::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o comando\",\"Preparar o pedido\",\"Rodar o comando\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "50a1df11-64ee-5eb1-8004-c33987b026bb",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Rodar o comando\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\nreturn feitos.length ? $(feitos[feitos.length - 1]).all() : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Receber o comando": {
+      "main": [
+        [
+          {
+            "node": "Preparar o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar o pedido": {
+      "main": [
+        [
+          {
+            "node": "Rodar o comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rodar o comando": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

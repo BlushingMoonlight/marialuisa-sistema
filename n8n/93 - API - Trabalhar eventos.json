@@ -1,0 +1,940 @@
+{
+  "id": "LSDV6IXzbXKNBl2P",
+  "name": "93 - API - Trabalhar eventos",
+  "active": true,
+  "nodes": [
+    {
+      "id": "ce13563c-a5bd-5086-990e-016cb86e1a5c",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -280
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 940,
+        "content": "## Trabalhar eventos (API dos negócios)\n\nDe minuto em minuto, trabalha os eventos que o 90 guardou inteiros (com o touch point ligado), pela `ml.api_trabalhar_eventos` (DEC-256):\n\n- `pessoa.esquecer` (sempre ligado): esquece a pessoa naquela marca, como o 54; se o número também conversa em outra marca, apaga só o desta;\n- a marca de teste: só registra;\n- os outros tipos ganham o trabalho no PR de cada um (o touch point deles não liga antes).\n\nO corpo sai quando o trabalho termina, e o evento inteiro sai em 30 dias. Nenhuma mensagem a contato sai dos eventos em si; só o aviso ao Jean pelo 30.\n\nO chat do site do RXSync (`chat.iniciado`, DEC-284), com o `rxsync.chat` ligado: o evento abre a vez do chat (a dúvida fica só nela) e, no último ramo, que roda depois dos eventos e do lead novo (um erro nele não derruba o aviso do lead), \"Quais chats\" (`ml.chats_a_fazer`) traz a vez que sai agora, a qualquer hora, porque foi a pessoa que chamou; \"Responder o chat (21)\" escreve no modo \"retomada\", e a resposta vai à fila sem a marca de iniciativa. Sem aviso ao Jean aqui: o lead novo já avisa, com a dúvida. Se o 21 falhar, a falha do 93 vai ao 01, com o nó, e avisa o Jean, que tem a dúvida pelo aviso do lead novo; a vez volta 10 minutos depois, até 2 vezes, no mesmo 1 dia, e a resposta entra uma vez só (DEC-287).\n\nO lead novo (DEC-272, trava 91), sempre ligado: no ramo de baixo, que roda depois dos eventos (um erro nele não segura o `pessoa.esquecer`), a `ml.leads_para_avisar` devolve os leads de qualquer entrada (o cadastro, o pedido de demonstração, o chat, o formulário da AVX, o WhatsApp e a indicação), menos o mini teste, que só fica anotado (DEC-626), reservados por 10 minutos, e cada um vai ao Jean pelo 30 na hora (\"Separar os leads\" e \"Avisar o Jean do lead\"). Um por vez (\"Um lead por vez\"): logo depois de o 30 avisar aquele, \"Confirmar os leads avisados\" tira os dados dele da fila (`ml.leads_avisados`); o que o 30 não conseguiu avisar volta sozinho, sem repetir os que já chegaram: em 10 minutos, até 5 vezes, e a ficha da AVX em 10, 30, 60 e depois de 3 em 3 horas, por cerca de 33 horas (`ml.espera_do_lead`, DEC-626). A falha do 30 já avisa pelo 01. Acima de 10 fichas da AVX na hora, as seguintes vão juntas, uma mensagem por hora, com os dados de cada uma. Se o ramo de cima falhar, os leads esperam o minuto seguinte, sem perder nada.\n\nO lembrete das escaladas que esperam o Jean (DEC-426, trava 130), sempre ligado: no ramo antes do chat, a `ml.escaladas_para_lembrar` devolve, uma vez por dia, na primeira checagem entre 9h e 18h de Brasília, as escaladas que esperam desde um dia anterior, num aviso só (\"Separar os lembretes\" e \"Avisar o Jean do lembrete\"), pelo WhatsApp do Jean; a marca do dia fica no banco antes de ir ao 30. É o único lembrete das que esperam (DEC-626).\n\nO `aviso.negocio` (DEC-626) não passa por aqui: o banco o põe na fila do aviso já na chegada, no 90."
+      }
+    },
+    {
+      "id": "c9688cf3-9930-5f59-a0fe-b22e1d98bce1",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aa00f169-e655-5b6d-aa52-e53fa019a28a",
+      "name": "Trabalhar os eventos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os eventos guardados, e depois a ficha do site que virou contato novo com o mesmo e-mail (ou o mesmo nome com a mesma\n-- empresa) de uma pessoa da marca, que vira só a sugestão ao Jean, sem juntar sozinha (DEC-446, DEC-452, trava 133;\n-- desligado o geral.mesma_pessoa, a lista vem vazia). O OFFSET 0 faz os eventos rodarem antes.\n-- Os textos aprovados pelo Jean que podem sair agora (DEC-531, trava 163); com o rxsync.textos_fixos desligado, nada.\nSELECT t.r, ml.mesma_pessoa_do_site() AS mp, ml.textos_fixos_a_enfileirar() AS textos FROM (SELECT ml.api_trabalhar_eventos() AS r OFFSET 0) t;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "f4fa0d7c-6963-4487-8562-2a6488dea156",
+      "name": "Separar os avisos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Os avisos que a ml.api_trabalhar_eventos devolveu, e os da ficha do site que\n// é a mesma pessoa com outro número (a ml.mesma_pessoa_do_site, DEC-452): o detalhe é o JSON do aviso, só com os finais\n// dos números, que o 30 lê. Um item por aviso, com o evento de uma lista fixa; nada, se não houver.\nconst j = $input.first().json || {};\nconst r = j.r || {};\nconst lista = Array.isArray(r.avisos) ? r.avisos : [];\nconst mp = Array.isArray((j.mp || {}).avisos) ? j.mp.avisos : [];\nreturn [\n  // Quem apagou a conta no teste da RXSync (DEC-610): quem é, de onde veio, quanto tempo ficou e até onde chegou; o 30 lê.\n  ...lista.filter(a => a && a.evento === 'conta_apagada')\n    .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 1000) } })),\n  // O que a pessoa disse no chat do site da AVX sobre ser chamada (DEC-506, trava 147): o apelido, o tipo e a frase.\n  ...lista.filter(a => a && a.evento === 'chat_site_pedido')\n    .map(a => ({ json: { evento: a.evento, detalhe: String(a.detalhe || '').slice(0, 1000) } })),\n  ...mp.filter(a => a && a.evento === 'mesma_pessoa' && a.detalhe && typeof a.detalhe === 'object')\n    .map(a => ({ json: { evento: 'mesma_pessoa', detalhe: JSON.stringify(a.detalhe).slice(0, 3000) } })),\n];\n"
+      }
+    },
+    {
+      "id": "57ceb5e6-9ea4-448d-918a-283bd7c5a96c",
+      "name": "Avisar o Jean",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "550b23a7-8b0c-42fc-bb10-69a289e876f2",
+      "name": "Ler os leads novos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.leads_para_avisar() AS l;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "b23b16d5-1cf8-46fd-8247-c2d82c0b43fe",
+      "name": "Separar os leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// Os leads novos que a ml.leads_para_avisar devolveu (DEC-272): um item por lead, com o evento fixo, o número do lead\n// (para a confirmação) e o detalhe em JSON que veio do banco, inteiro (os campos já vêm limitados de lá; cortar o texto\n// quebraria o JSON); nada, se não houver.\nconst l = $input.first().json.l;\nconst lista = Array.isArray(l) ? l : [];\nreturn lista.filter(a => a && a.evento === 'lead_novo' && /^[0-9]{1,18}$/.test(String(a.lead_id)))\n  .map(a => ({ json: { evento: 'lead_novo', lead_id: String(a.lead_id), detalhe: String(a.detalhe || '').slice(0, 60000) } }));\n"
+      }
+    },
+    {
+      "id": "9790a0f4-02c9-49e7-871e-e345be93d63e",
+      "name": "Avisar o Jean do lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        900,
+        240
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3181a363-550c-498c-aabb-71b666a2a85d",
+      "name": "Confirmar os leads avisados",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "alwaysOutputData": true,
+      "position": [
+        1340,
+        240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Logo depois de o 30 avisar este lead (DEC-272, DEC-626, trava 91): ele, ou o grupo dele, sai da fila com os dados da pessoa. O que\n-- falhou não passa por aqui e volta sozinho, sem levar de novo os que já chegaram.\nSELECT ml.leads_avisados(NULLIF($1::text, '')::jsonb) AS avisados;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify([ String($('Um lead por vez').first(1).json.lead_id) ]) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "id": "4e40e459-240f-4a5a-8da5-7028bb7362f2",
+      "name": "Quais chats",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        480
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O chat do site do RXSync (DEC-284): a vez que sai agora, a qualquer hora (a pessoa chamou), com o rxsync.chat ligado.\n-- Roda depois dos eventos, para o chat que acabou de chegar sair neste minuto. A vez conta aqui: uma por chat.\nSELECT retomada_id, missao_id FROM ml.chats_a_fazer(5);",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "af616223-eac9-49ac-8c58-762ac0ebdeeb",
+      "name": "Tem chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        480
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6ade4d0d-834f-4813-9be1-a2b9c5d3e1fb",
+              "leftValue": "={{ /^[0-9]{1,18}$/.test(String($json.retomada_id || '')) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "535758e1-fb2e-4055-beb5-d7a44581b45b",
+      "name": "Responder o chat (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        480
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'retomada' }}",
+            "mensagem_id": "={{ '' }}",
+            "contato_id": "={{ '' }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}",
+            "relacao_id": "={{ String($json.retomada_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "relacao_id",
+              "displayName": "relacao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "29ba50c6-1919-478d-a85a-574f2f278454",
+      "name": "Ler as respostas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O aviso de que o contato respondeu (DEC-353, trava 110): quem respondeu à Maria depois de pelo menos 1 hora sem\n-- escrever, uma vez por resposta, marcado no banco antes de ir ao 30; nunca o texto.\nSELECT ml.respostas_para_avisar() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "2b5cf9b7-f970-4d02-9990-40b8fcea6f6c",
+      "name": "Separar as respostas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        360
+      ],
+      "parameters": {
+        "jsCode": "// As respostas que a ml.respostas_para_avisar devolveu (DEC-353): um item por contato, com o evento fixo, a missão e o\n// detalhe em JSON que veio do banco (a marca, o primeiro nome, o final e o contato); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\nreturn lista.filter(a => a && a.evento === 'contato_respondeu' && /^[0-9]{1,18}$/.test(String(a.contato_id)))\n  .map(a => ({ json: { evento: 'contato_respondeu', missao_id: /^[0-9]{1,18}$/.test(String(a.missao_id)) ? String(a.missao_id) : '',\n    detalhe: String(a.detalhe || '').slice(0, 1000) } }));\n"
+      }
+    },
+    {
+      "id": "d9a4ddcf-52a3-4022-83a5-5a216dfa8c9d",
+      "name": "Avisar o Jean da resposta",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        360
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "f2fbb5b6-0b49-4979-995a-63d2a5dcc208",
+      "name": "Ler as escaladas esperando",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        560
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O lembrete das escaladas que esperam o Jean (DEC-426, trava 130): uma vez por dia, na primeira checagem entre 9h e\n-- 18h de Brasília, num aviso só, e só se alguma ainda espera; marcado no banco antes de ir ao 30; nunca o texto.\n-- É o único lembrete: o da retida, 2 horas depois, saiu (DEC-626).\nSELECT ml.escaladas_para_lembrar() AS r;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "32a7614f-f5af-4107-baf6-320a8a60394e",
+      "name": "Separar os lembretes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// O lembrete que a ml.escaladas_para_lembrar devolveu (DEC-426): no máximo um item, com o evento fixo e o detalhe em\n// JSON que veio do banco (o total e, de cada escalada, o número, o negócio, desde quando e como destravar); nada, se não houver.\nconst r = $input.first().json.r;\nconst lista = Array.isArray(r) ? r : [];\nreturn lista.filter(a => a && a.evento === 'escaladas_esperando').slice(0, 1)\n  .map(a => ({ json: { evento: 'escaladas_esperando', missao_id: '', detalhe: String(a.detalhe || '').slice(0, 2000) } }));\n"
+      }
+    },
+    {
+      "id": "cd3b7caf-22d1-45be-9c8b-f99645a01065",
+      "name": "Avisar o Jean do lembrete",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "position": [
+        680,
+        560
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5fa74226-95c6-50ab-a174-7c99fc60d79d",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1140,
+        312
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(93::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Trabalhar os eventos\",\"Separar os avisos\",\"Avisar o Jean\",\"Ler os leads novos\",\"Separar os leads\",\"Avisar o Jean do lead\",\"Confirmar os leads avisados\",\"Quais chats\",\"Tem chat?\",\"Responder o chat (21)\",\"Ler as respostas\",\"Separar as respostas\",\"Avisar o Jean da resposta\",\"Ler as escaladas esperando\",\"Separar os lembretes\",\"Avisar o Jean do lembrete\",\"Um lead por vez\",\"O aviso do lead saiu?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "6b0d3f0e-5a5e-4c1b-9d26-626000000001",
+      "name": "Um lead por vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        680,
+        240
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "6b0d3f0e-5a5e-4c1b-9d26-626000000002",
+      "name": "O aviso do lead saiu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b0d3f0e-5a5e-4c1b-9d26-626000000003",
+              "leftValue": "={{ !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Trabalhar os eventos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler os leads novos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler as respostas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler as escaladas esperando",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Quais chats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trabalhar os eventos": {
+      "main": [
+        [
+          {
+            "node": "Separar os avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os avisos": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler os leads novos": {
+      "main": [
+        [
+          {
+            "node": "Separar os leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os leads": {
+      "main": [
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean do lead": {
+      "main": [
+        [
+          {
+            "node": "O aviso do lead saiu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quais chats": {
+      "main": [
+        [
+          {
+            "node": "Tem chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem chat?": {
+      "main": [
+        [
+          {
+            "node": "Responder o chat (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as respostas": {
+      "main": [
+        [
+          {
+            "node": "Separar as respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar as respostas": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean da resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean da resposta": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar os leads avisados": {
+      "main": [
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder o chat (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as escaladas esperando": {
+      "main": [
+        [
+          {
+            "node": "Separar os lembretes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os lembretes": {
+      "main": [
+        [
+          {
+            "node": "Avisar o Jean do lembrete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o Jean do lembrete": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Um lead por vez": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar o Jean do lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O aviso do lead saiu?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar os leads avisados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

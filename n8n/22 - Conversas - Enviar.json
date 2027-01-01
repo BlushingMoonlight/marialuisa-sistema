@@ -1,0 +1,1610 @@
+{
+  "id": "sNQh7QdtKT0QJ34Y",
+  "name": "22 - Conversas - Enviar",
+  "active": true,
+  "nodes": [
+    {
+      "id": "702fd43d-9879-49cc-a001-fbce3f727261",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -260
+      ],
+      "parameters": {
+        "content": "## Enviar (22)\n\nDe 20 em 20 segundos (DEC-344; o nó ainda se chama \"A cada minuto\") e na hora em que o 10, o 12 ou o 19 chamam (\"Enviar agora\", a ordem do Jean, DEC-097), até 5 mensagens da fila, da mais velha para a mais nova. ml.fila_para_enviar já passa cada uma pela ml.liberar_envio (parar tudo, número no ar, bloqueio, lista, missão, lote; a janela e o horário só para a iniciativa dela, nunca para a resposta a quem escreveu nem para a ordem do Jean, DEC-093 e DEC-097), tira os sinais que ela não usa (ml.limpar_sinais, DEC-098) e confere pela ml.conferir_saida (emoji, se dizer humana, fechar ou pagar, CNPJ e CPF, nome e dado do Jean), com os dados do Jean das variáveis:\n- **enviar**: \"Uma de cada vez\" manda pela instância ativa, pelo 25 (DEC-261), com o \"digitando...\" pelo tempo da ml.tempo_digitando (de 4 a 20 segundos), e só depois passa à seguinte, para a ordem não trocar (\"Conferir antes de mandar\": a que vem depois de uma do mesmo contato que falhou nesta rodada espera, ml.antes_de_mandar); a Evolution recusou, tenta em 5 minutos, e na terceira falha retém e avisa; o tempo acabou ou o 25 parou no meio, envio incerto, sem mandar de novo; depois do aceite, nenhuma falha manda de novo (DEC-525);\n- **retida**: não sai, e o Jean é avisado com o motivo (trava 6, DEC-023);\n- **sem_receber**: a missão acabou (encerrada, ou parada pelo ritmo) com alguém sem a primeira mensagem; o Jean é avisado uma vez por missão, com quantos (DEC-195). **abertura_adiada**: a janela de hoje acabou com aberturas da prospecção na fila, antes do limite do dia; o Jean é avisado uma vez por dia, com quantas (DEC-229), pelo mesmo caminho. O intervalo do ritmo é conferido a cada rodada, sem os 5 minutos de espera do horário (DEC-229). A parte 2 ou 3 de uma mensagem sai só depois da anterior e de um intervalo de pessoa, e a primeira mensagem, o recado e a rodada nova saem um balão por linha, sem descartar balão porque a pessoa respondeu no meio; depois do último, se ela escreveu no meio, a fila chama o 21 uma vez (ml.separar_abertura, ml.parte_pode_sair, DEC-195; DEC-271);\n- **reescrever**: os balões de um envio acabaram de sair e a pessoa escreveu no meio (DEC-271); ou a resposta da IA ficou mais de 24 horas na fila (a missão pausou, o número caiu), ou foi escrita antes da volta de uma pausa ou de uma rodada nova (DEC-176); o 21 escreve de novo, com a conversa atual.\n\nSem duplicata (DEC-120): a mensagem fica reservada antes de ir à Evolution (ml.reservar_envio); aceita, fica enviada com o id da Evolution e o LID do contato, embaralhado; recusada com resposta, volta à fila (retida na terceira); sem resposta (o tempo acabou) ou reservada há mais de 5 minutos, fica retida como envio incerto, e o Jean confere, em vez de sair de novo.\n\nFora do ar (DEC-172): a cada rodada, antes de tudo (o primeiro ramo, para um erro nos outros não parecer queda), \"Ver se fiquei fora\" anota a rodada (ml.ver_se_fiquei_fora); se a anterior foi há 15 minutos ou mais, o n8n ou o banco esteve fora, e o Jean recebe o aviso fora_do_ar com o começo e o fim. O que estava na fila sai na volta, uma de cada vez, como sempre.\n- **Os totais do diário de bordo** (DEC-217): a cada rodada, a ml.refazer_totais refaz os de ontem e de hoje (ou desde o último dia guardado, se o 22 ficou parado) e os dos meses desses dias; se falhar, o envio segue, e a rodada seguinte refaz.",
+        "height": 440,
+        "width": 520
+      }
+    },
+    {
+      "id": "3b008a99-708c-41f4-a165-a9c99078f0d2",
+      "name": "A cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ba4987e7-d6eb-4bce-9808-836e032e2883",
+      "name": "Pegar a fila",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Antes de tudo, o recado com hora marcada que chegou na hora entra na fila, ou acaba com o aviso (DEC-568, trava 170).\n-- Primeiro, a resposta ao lead quente é relida (DEC-324, trava 105): se a conversa andou, sai da fila e volta ao 21\n-- (reescrever). Depois, a conferência do que não sai sozinho (DEC-322, DEC-345, trava 103), para toda origem (o retorno,\n-- a retomada, o lembrete): só a resposta que desdiz vai ao lote que espera, e o 30 avisa; a primeira depois de um\n-- recado do Jean sai sozinha. Só depois, a fila.\nSELECT f.*, ml.tempo_digitando(f.texto) AS espera_ms\nFROM (SELECT * FROM ml.soltar_agendados() UNION ALL SELECT * FROM ml.reler_quentes() UNION ALL SELECT * FROM ml.desmentidos_na_fila() UNION ALL SELECT * FROM ml.fila_para_enviar(5, ARRAY[$1, $2])) f;",
+        "options": {
+          "queryReplacement": "={{ [ $env.ML_JEAN_WHATSAPP || '', $env.ML_JEAN_EMAIL || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "d08a6d6a-0778-4af0-a99c-05bd7bfe1c16",
+      "name": "Enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b695bd0f-e584-4f84-8360-1ad6a277803d",
+              "leftValue": "={{ $json.acao === 'enviar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ebae8383-6fe3-52dd-b9e1-58911f7cef63",
+      "name": "Mandar pelo WhatsApp (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        200
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'enviar_texto' }}",
+            "lado": "={{ 'ativa' }}",
+            "corpo": "={{ JSON.stringify({ number: $('Uma de cada vez').item.json.destino, text: $('Uma de cada vez').item.json.texto, delay: Math.min(20000, Math.max(4000, Number($('Uma de cada vez').item.json.espera_ms) || 4000)) }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "922fdb90-d0c4-4c4f-992f-8dd4a6eeae02",
+      "name": "Marcar enviada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.marcar_enviada(NULLIF($1::text, '')::bigint, NULLIF($2::text, ''), NULLIF($3::text, ''));",
+        "options": {
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, $json.evolution_id || '', $json.lid_hmac || '' ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "28a801ea-8965-4b16-b6f8-624db2b0781e",
+      "name": "Anotar a falha",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Só a recusa que a Evolution devolveu (evolucao_falhou) volta à fila. O 25 que parou no meio não diz se ela aceitou: vai o\n-- \"envio_sem_resposta\", e a mensagem fica como envio incerto, sem sair de novo (DEC-525, trava 158).\nSELECT ml.falha_no_envio(NULLIF($1::text, '')::bigint, $3) AS f, $2 AS missao_id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id, String($('Uma de cada vez').item.json.missao_id || ''), [ $json.evolucao_falhou === true ? undefined : 'envio_sem_resposta', ($json.error || {}).code, String(($json.error || {}).message || '').split(' - ')[0].replace(/[0-9]{8,}/g, ''), ($json.error || {}).status, ($json.error || {}).httpCode ].filter(v => v !== undefined && v !== null).map(String).join(' ').slice(0, 300) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "b2c5a6f9-1f7d-4195-9598-f7a01f9024d5",
+      "name": "Retida na terceira?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c8b68aab-03a9-4df5-b358-0e0d2c664da0",
+              "leftValue": "={{ !!($json.f && $json.f.retida === true) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "333b210e-2396-4618-99ae-85bd351886d4",
+      "name": "Avisar: falha no envio",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        180
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.f.motivo === 'envio_incerto' ? 'envio_incerto' : 'falha_no_envio' }}",
+            "missao_id": "={{ $json.missao_id }}",
+            "detalhe": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "63b3fda1-be60-49b1-b3f6-7b326f486ca2",
+      "name": "Retida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6be3fd79-ed23-40a6-9b96-c14dbffd2b14",
+              "leftValue": "={{ $json.acao === 'retida' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4d1e44cb-85d4-492d-add5-ae61afcf0a35",
+      "name": "Avisar: mensagem retida",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        340
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'mensagem_retida' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ $json.motivo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "275d7496-db9b-4fa0-a04f-7b6bf160d701",
+      "name": "Escrever de novo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        540
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b96da66-03bb-4459-9ff0-7ec86f4d8705",
+              "leftValue": "={{ $json.acao === 'reescrever' && !!$json.entrada_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "463b31df-3e95-4cce-a366-c7e84efedc35",
+      "name": "Responder de novo (21)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        540
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:21 - Conversas - Responder",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "modo": "={{ 'responder' }}",
+            "mensagem_id": "={{ String($json.entrada_id) }}",
+            "contato_id": "={{ String($json.contato_id) }}",
+            "imagem": "={{ '' }}",
+            "imagem_tipo": "={{ '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensagem_id",
+              "displayName": "mensagem_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contato_id",
+              "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem",
+              "displayName": "imagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "imagem_tipo",
+              "displayName": "imagem_tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "b5b6cb46-437a-4682-afe9-fc99e667dfa5",
+      "name": "Enviar agora",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        520
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "motivo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a751e99c-8b7d-454a-8e51-18ba308f5921",
+      "name": "Uma de cada vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "60f364e0-16d2-4082-a7bb-e5d04d618ff6",
+      "name": "Conferir antes de mandar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.reservar_envio(NULLIF($1::text, '')::bigint) AS pode;",
+        "options": {
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c50418ee-457f-4023-af99-959e3442ece8",
+      "name": "Pode mandar agora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c7459f2-47f8-405e-9259-99894ecc825b",
+              "leftValue": "={{ $json.pode === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "40f30016-b2a2-4af3-9bde-90a44f80608e",
+      "name": "Ler a resposta do envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// A mensagem já saiu: uma falha aqui nunca para o caminho (DEC-525, trava 158). Tenta 3 vezes e, se não der, segue sem o id\n// e sem o LID, e o \"Marcar enviada\" anota o envio do mesmo jeito.\n// O que a Evolution devolveu ao aceitar a mensagem: o id dela e, se o WhatsApp usar o LID com este contato, o LID\n// (o identificador interno), que fica guardado embaralhado com a chave do servidor, como o número (trava 1, DEC-120).\n// Assim, a mensagem que chegar depois só com o LID casa com o contato.\nconst crypto = require('crypto');\nconst r = $input.first().json || {};\nconst key = r.key || {};\nconst id = /^[A-Za-z0-9_-]{1,100}$/.test(String(key.id || '')) ? String(key.id) : '';\n// O LID pode vir no remoteJid ou nos campos alternativos, conforme a versão da Evolution e do WhatsApp; sem nenhum,\n// nada é guardado (o casamento pelo LID só funciona quando a Evolution o devolve).\nconst jid = [key.remoteJid, key.remoteJidAlt, key.senderLid, r.remoteJidAlt].map(v => String(v || '')).find(v => v.endsWith('@lid')) || '';\nconst lid = jid ? jid.split('@')[0].split(':')[0] : '';\nconst chave = $env.ML_HMAC_CHAVE;\nconst lid_hmac = lid && chave ? crypto.createHmac('sha256', chave).update('lid:' + lid).digest('hex') : '';\nreturn [{ json: { evolution_id: id, lid_hmac } }];\n"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "317925f3-9e30-4aef-bdbc-5571ea598146",
+      "name": "Ver os envios presos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Os envios presos entram na conta, e os que já não têm outro em sequência saem num aviso só, com a quantidade (DEC-536), já na fila\n-- do aviso, que só conta como dado com o envio confirmado (DEC-559).\nSELECT evento, missao_id, detalhe FROM ml.envios_na_fila();",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "bca05174-7ea5-489d-8458-a07130549acb",
+      "name": "Avisar: envio incerto",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        440,
+        520
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.evento === 'falha_no_envio' ? 'falha_no_envio' : 'envio_incerto' }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ String($json.detalhe || '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "3c108be2-43ca-4b91-971b-d9d474d8c5fc",
+      "name": "Ver se fiquei fora",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        -300
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Ficou 15 minutos ou mais sem rodar? Então ela esteve fora do ar, e o Jean é avisado (DEC-172).\nSELECT ml.ver_se_fiquei_fora() AS f;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "745ead11-1443-4122-b91d-469f8430d8dd",
+      "name": "Fiquei fora?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        -300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d561a15a-239c-4de9-9274-97501b0b14b6",
+              "leftValue": "={{ !!($json.f && $json.f.avisar === true) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2da84144-9c6f-464b-9642-1b3c98d42705",
+      "name": "Avisar: fiquei fora",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        660,
+        -300
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ 'fora_do_ar' }}",
+            "missao_id": "={{ '' }}",
+            "detalhe": "={{ ($json.f.dias >= 1 ? 'desde o dia ' + $json.f.desde + ' às ' + $json.f.de + ' até hoje às ' : 'das ' + $json.f.de + ' às ') + $json.f.ate + ($json.f.na_fila > 0 ? ' (' + $json.f.na_fila + (Number($json.f.na_fila) === 1 ? ' mensagem esperava' : ' mensagens esperavam') + ' na fila)' : '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "1308bee6-4176-4108-a67c-82a9e145b0c9",
+      "name": "Ficou sem receber?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        760
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "917458d8-858f-4139-bcfd-87e25ad2c73e",
+              "leftValue": "={{ ['sem_receber', 'abertura_adiada', 'correcao', 'conferir_resposta'].includes($json.acao) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "03083c96-660a-4915-9192-19318f61f03f",
+      "name": "Avisar: sem receber",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        760
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:30 - Avisos - Avisar o Jean",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evento": "={{ $json.acao }}",
+            "missao_id": "={{ String($json.missao_id || '') }}",
+            "detalhe": "={{ $json.motivo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "evento",
+              "displayName": "evento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "missao_id",
+              "displayName": "missao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "detalhe",
+              "displayName": "detalhe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "b39bac1e-0a12-4c1a-a3e5-bcf4fb7d0094",
+      "name": "Ler o material",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        80
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A mensagem é um material da biblioteca (DEC-199)? O arquivo sai do banco só aqui, na hora de mandar.\nSELECT ml.material_da_mensagem(NULLIF($1::text, '')::bigint) AS mat;",
+        "options": {
+          "queryReplacement": "={{ [ $('Uma de cada vez').item.json.mensagem_id ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "ef1e96d0-7d1d-4601-9e5f-dd1ea24264dd",
+      "name": "É material?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d7624d7-dd35-49c2-b6e0-a2a609f7286b",
+              "leftValue": "={{ !!($json.mat && $json.mat.base64) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1ddc499f-256a-51f4-82ca-cb4166ad4403",
+      "name": "Mandar o material (25)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "nome:25 - Conversas - Falar com a Evolution",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acao": "={{ 'enviar_midia' }}",
+            "lado": "={{ 'ativa' }}",
+            "corpo": "={{ JSON.stringify({ number: $('Uma de cada vez').item.json.destino, mediatype: ({ pdf: 'document', imagem: 'image', video: 'video' })[$json.mat.tipo], mimetype: $json.mat.mime, media: $json.mat.base64, caption: '', ...($json.mat.arquivo ? { fileName: $json.mat.arquivo } : {}), delay: 4000 }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "acao",
+              "displayName": "acao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lado",
+              "displayName": "lado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "635b976e-c280-4c9c-acdc-c3e63d074930",
+      "name": "Material tirado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "524cdb77-423a-4623-b111-418cf6b216ff",
+              "leftValue": "={{ !!($json.mat && $json.mat.descartada) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d0d5ee67-d66b-43ae-ba9d-94eaebe32f0c",
+      "name": "Refazer os totais",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "onError": "continueRegularOutput",
+      "position": [
+        220,
+        520
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ml.refazer_totais() AS linhas;",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "275f5767-99b4-5478-90e6-2045d0ba826a",
+      "name": "Saiu pelo WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1740,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "df7ae4b4-cf14-59ba-b5a3-67264ad528d7",
+              "leftValue": "={{ $json.evolucao_falhou !== true && !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "61ced584-e70e-57f3-bfba-8bc55e4aa9f6",
+      "name": "Anotar que rodou bem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        1980,
+        365
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(22::smallint, $1, $2);",
+        "options": {
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"A cada minuto\",\"Pegar a fila\",\"Enviar?\",\"Mandar pelo WhatsApp (25)\",\"Marcar enviada\",\"Anotar a falha\",\"Retida na terceira?\",\"Avisar: falha no envio\",\"Retida?\",\"Avisar: mensagem retida\",\"Escrever de novo?\",\"Responder de novo (21)\",\"Enviar agora\",\"Uma de cada vez\",\"Conferir antes de mandar\",\"Pode mandar agora?\",\"Ler a resposta do envio\",\"Ver os envios presos\",\"Avisar: envio incerto\",\"Ver se fiquei fora\",\"Fiquei fora?\",\"Avisar: fiquei fora\",\"Ficou sem receber?\",\"Avisar: sem receber\",\"Ler o material\",\"É material?\",\"Mandar o material (25)\",\"Material tirado?\",\"Refazer os totais\",\"Saiu pelo WhatsApp?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "WBPjA2uUcyoa1Lpm",
+          "name": "Banco da Maria Luísa"
+        }
+      }
+    },
+    {
+      "id": "c7b1b9f5-1cb0-5892-83b5-b665576b7c57",
+      "name": "Devolver o resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        365
+      ],
+      "parameters": {
+        "jsCode": "// Devolve a quem chamou o que o fim do caminho devolvia antes do sinal (DEC-405): o \"Anotar que rodou bem\" não muda\n// a resposta deste workflow.\nconst fins = [\"Avisar: envio incerto\", \"Avisar: falha no envio\", \"Avisar: fiquei fora\", \"Avisar: mensagem retida\", \"Avisar: sem receber\", \"Refazer os totais\", \"Responder de novo (21)\"];\nconst feitos = fins.filter(f => $(f).isExecuted);\n// Só o dado do item: o nó que chama outro workflow deixa nele o \"metadata\", que o nó de código recusa devolver (DEC-542).\nconst limpo = i => Object.fromEntries(['json', 'binary', 'pairedItem'].filter(c => i[c] !== undefined).map(c => [c, i[c]]));\nreturn feitos.length ? $(feitos[feitos.length - 1]).all().map(limpo) : [];"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Pegar a fila": {
+      "main": [
+        [
+          {
+            "node": "Enviar?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retida?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Escrever de novo?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ficou sem receber?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Ver se fiquei fora",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pegar a fila",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ver os envios presos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Refazer os totais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar?": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Anotar a falha": {
+      "main": [
+        [
+          {
+            "node": "Retida na terceira?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retida na terceira?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: falha no envio",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retida?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: mensagem retida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Escrever de novo?": {
+      "main": [
+        [
+          {
+            "node": "Responder de novo (21)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Enviar agora": {
+      "main": [
+        [
+          {
+            "node": "Pegar a fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uma de cada vez": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Conferir antes de mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar enviada": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir antes de mandar": {
+      "main": [
+        [
+          {
+            "node": "Pode mandar agora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode mandar agora?": {
+      "main": [
+        [
+          {
+            "node": "Ler o material",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a resposta do envio": {
+      "main": [
+        [
+          {
+            "node": "Marcar enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver os envios presos": {
+      "main": [
+        [
+          {
+            "node": "Avisar: envio incerto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver se fiquei fora": {
+      "main": [
+        [
+          {
+            "node": "Fiquei fora?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiquei fora?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: fiquei fora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ficou sem receber?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: sem receber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o material": {
+      "main": [
+        [
+          {
+            "node": "Material tirado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É material?": {
+      "main": [
+        [
+          {
+            "node": "Mandar o material (25)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar pelo WhatsApp (25)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Material tirado?": {
+      "main": [
+        [
+          {
+            "node": "Uma de cada vez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É material?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saiu pelo WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Ler a resposta do envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Anotar a falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar pelo WhatsApp (25)": {
+      "main": [
+        [
+          {
+            "node": "Saiu pelo WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mandar o material (25)": {
+      "main": [
+        [
+          {
+            "node": "Saiu pelo WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: envio incerto": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: falha no envio": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: fiquei fora": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: mensagem retida": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: sem receber": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refazer os totais": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder de novo (21)": {
+      "main": [
+        [
+          {
+            "node": "Anotar que rodou bem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar que rodou bem": {
+      "main": [
+        [
+          {
+            "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "nome:01 - Sistema - Falhas",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

@@ -1,0 +1,2 @@
+# Os workflows que ganham um caminho novo no próximo Merge (DEC-071): um nome por linha, igual ao do arquivo, sem o
+# .json. O "Publicar" só lê este arquivo quando ele muda no push. Linhas com # não contam. Veja n8n/LEIA-ME.md.
