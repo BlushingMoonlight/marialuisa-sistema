@@ -23,6 +23,7 @@ BEGIN
   WHILE v < p_ate LOOP
     PERFORM pg_temp.em(v);
     IF EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(20) f WHERE f.retomada_id = p_vez AND f.acao = 'contato') THEN s := s || to_char(v AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI'); END IF;
+    UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE detalhe ? 'escrevendo'; -- A IA escreveu: a marca sai, como na ml.gravar_retomada (sql/393).
     v := v + interval '30 minutes';
   END LOOP;
   RETURN array_to_string(s, ', ');

@@ -165,6 +165,7 @@ BEGIN
   PERFORM pg_temp.em('2027-03-10 10:01-03');
   FOR i IN 21..26 LOOP PERFORM pg_temp.situacao(i, CASE i WHEN 25 THEN 'no_ar' ELSE 'cancelou' END, true); END LOOP;
   DROP TABLE saida; CREATE TEMP TABLE saida ON COMMIT DROP AS SELECT f.contato_id, f.acao, f.detalhe::jsonb->>'porque' AS porque FROM ml.retomadas_a_fazer(20) f;
+  UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE detalhe ? 'escrevendo'; -- A IA escreveu: a marca sai, como na ml.gravar_retomada (sql/393).
   ASSERT (SELECT array_agg(acao ORDER BY acao) = '{aviso,contato}' AND bool_and(porque IS NULL) FROM saida WHERE contato_id = pg_temp.k(21)), 'a pergunta com o aviso';
   ASSERT (SELECT array_agg(acao || ':' || porque) = '{aviso:com_o_jean}' FROM saida WHERE contato_id = pg_temp.k(22)), 'o recado das últimas 24 horas: só o aviso';
   ASSERT (SELECT array_agg(acao || ':' || porque) = '{aviso:com_o_jean}' FROM saida WHERE contato_id = pg_temp.k(23)), 'o "precisa do Jean": só o aviso';

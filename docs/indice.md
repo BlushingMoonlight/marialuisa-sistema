@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (573)
+## Decisões (576)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-655 | As repetições da agenda que outros programas escrevem ocupam o dia certo | trava 56 |
+| DEC-654 | A vez de quem chegou pelo site não se perde com a IA fora do ar | sql/393; trava 75, 104 |
+| DEC-653 | A mensagem que espera a IA não gasta as tentativas com a conversa parada | sql/392; trava 69, 104, 159 |
 | DEC-652 | "Somos certificados" fica retido quando a marca não publicou certificado | sql/391; trava 42 |
 | DEC-651 | A AVX não tem certificação nenhuma, nem ISO | — |
 | DEC-650 | A foto e o áudio da conversa com mensagens temporárias chegam com o arquivo | — |
