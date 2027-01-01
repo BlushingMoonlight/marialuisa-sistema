@@ -63,7 +63,8 @@ O texto completo: [`docs/contexto.md`](docs/contexto.md), seção 3.
   `testes/ensaio/maria.mjs`); o completo uma vez, no fim, no topo da pilha.
 - **Leia o [`docs/indice.md`](docs/indice.md)** e busque só o trecho; nunca o `docs/decisoes.md` nem o
   `docs/travas.md` inteiros. Mudou uma DEC ou uma trava: `node scripts/indice.mjs --gravar`.
-- **A única escrita direta na `main`:** os commits `[backup]` da cópia do n8n e o toque em `.github/backup-agora`.
+- **Nada vai direto à `main`:** a cópia do n8n (`[backup]`) fica no ramo `copia-n8n`, e o pedido de cópia nova
+  (`.github/backup-agora`) vai por PR (DEC-656).
 - Diagramas em Mermaid, nada de imagem que o iPad não abra. Datas no horário de Brasília.
 - O que você não souber vai para "Questões abertas para o Jean", no fim do documento e em
   [`docs/questoes-abertas.md`](docs/questoes-abertas.md), com uma sugestão; nunca como decidido.

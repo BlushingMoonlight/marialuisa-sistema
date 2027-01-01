@@ -1,7 +1,7 @@
 name: Cópia diária do n8n
 
 # Todo dia, e quando o Claude pede uma cópia nova (mudando .github/backup-agora), lê todos os workflows pela API do n8n
-# e grava um arquivo por workflow em n8n/, num commit [backup] na main (DEC-059), com o caminho de cada gatilho trocado
+# e grava um arquivo por workflow em n8n/, num commit [backup] no ramo copia-n8n, nunca na main (DEC-656, scripts/guardar_copia.mjs), com o caminho de cada gatilho trocado
 # pelo marcador (DEC-071). Antes, confere as publicações desde a última cópia, para não gravar uma versão velha por cima
 # de um PR; a cancelada ou falha que uma verde cobriu não para a cópia (DEC-250). Espera as publicações
 # na fila ou rodando e não grava se outra entrar no meio (DEC-536). Depois de copiar, roda o conferir_n8n.mjs: se ele reprovar, grava mesmo assim (o git reflete o que está no
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   copiar:
-    # Só na main: a cópia grava na main.
+    # Só na main: a cópia parte dela.
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     # Quase tudo é espera: até 12 minutos por vez, 3 vezes.
@@ -55,8 +55,8 @@ jobs:
       - name: Testar a conexão com o n8n
         id: conexao
         run: node scripts/testar_conexao.mjs
-      # Até 3 vezes: espera as publicações, atualiza a main, copia e só grava se nenhuma publicação entrou nem a main andou
-      # nesse meio tempo. O código 75 é "ainda há publicação": fica adiada, sem gravar.
+      # Até 3 vezes: espera as publicações, atualiza a main, copia e só grava se nenhuma publicação entrou nesse
+      # meio tempo. O código 75 é "ainda há publicação": fica adiada, sem gravar.
       - name: Esperar as publicações, copiar e guardar
         if: ${{ steps.conexao.outputs.conectou == 'sim' }}
         id: copia
@@ -77,12 +77,7 @@ jobs:
             node scripts/backup_n8n.mjs
             reprovou=nao; node scripts/conferir_n8n.mjs || reprovou=sim
             if ! node scripts/conferir_publicacao.mjs --entrou "$inicio"; then echo "Uma publicação entrou durante a cópia; descarto e começo de novo."; continue; fi
-            git add -A n8n
-            if git diff --cached --quiet; then echo "Nada mudou no n8n."
-            else
-              git commit -q -m "[backup] cópia do n8n $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
-              if ! git push -q origin HEAD:main; then echo "A main andou durante a cópia; descarto e começo de novo."; continue; fi
-            fi
+            node scripts/guardar_copia.mjs guardar
             echo "copiou=sim" >> "$GITHUB_OUTPUT"; echo "reprovou=$reprovou" >> "$GITHUB_OUTPUT"
             exit 0
           done

@@ -35,6 +35,9 @@ jobs:
           # O título vai por variável, nunca dentro do comando (o título é texto de quem abriu o PR).
           PR_TITULO: ${{ github.event.pull_request.title }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # O PR não passa por cima do que foi mudado na tela do n8n (o ramo copia-n8n, DEC-656).
+      - if: ${{ github.event_name == 'pull_request' }}
+        run: node scripts/guardar_copia.mjs conferir
       # O contrato da API dela e a fronteira com os negócios (ADR 0026, DEC-572).
       - run: node scripts/fronteira_teste.mjs
       - run: node scripts/fronteira.mjs

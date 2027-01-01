@@ -6,7 +6,7 @@
 // publicação faz só pelo diff do próprio push: o arquivamento do workflow cujo arquivo saiu de n8n/ (ou foi renomeado),
 // as linhas novas do n8n/trocar-caminho.txt e o parâmetro ou a configuração TIRADOS de um workflow (a comparação da verde é
 // "o arquivo cabe no n8n", então ela não vê o que saiu; só o --alterados do push publica isso). A cancelada ou falha cujo push mexeu nisso
-// continua parando a cópia, mesmo com uma verde depois. Só a execução que publicou (success) cobre; a pulada não. Se parar, a cópia NÃO roda: ela gravaria na main as versões antigas do n8n por cima do PR que não chegou lá.
+// continua parando a cópia, mesmo com uma verde depois. Só a execução que publicou (success) cobre; a pulada não. Se parar, a cópia NÃO roda: ela guardaria as versões antigas do n8n como se fossem mudança da tela.
 // Desde a DEC-278, a publicação conta o que mudou desde a última verde por push (scripts/antes_da_publicacao.mjs):
 // a primeira verde por push depois da ruim refaz também o diff do push dela, e cobre tudo. A conferência pelo diff
 // fica para a verde que ainda não tinha essa regra (o publicar.yml do commit dela não chama o script).
@@ -200,7 +200,7 @@ async function principal() {
     let motivo;
     try { motivo = await insistir(async () => adiadaVermelha(await gh('backup.yml/runs?branch=main&status=completed&per_page=50'), passosDe)); }
     catch (e) { motivo = `não consegui ver as cópias anteriores (${e.message})`; }
-    const texto = 'Havia publicação na fila ou rodando, ou a main andou. Não gravei nada; a próxima cópia leva tudo. Se precisar já, peça outra quando terminarem.';
+    const texto = 'Havia publicação na fila ou rodando. Não gravei nada; a próxima cópia leva tudo. Se precisar já, peça outra quando terminarem.';
     console.log(motivo ? `::error title=Cópia adiada::${texto} Fica vermelha porque ${motivo}.` : `::warning title=Cópia adiada::${texto}`);
     process.exit(motivo ? 1 : 0);
   }
@@ -253,7 +253,7 @@ async function principal() {
   if (soFaltaTerminar(ruins)) process.exit(75);
   const conferidas = new Set(aConferir(execucoes, desde).map(c => c.id));
   for (const r of ruins) console.log(`::error title=Cópia parada::"${String(r.display_title || '').slice(0, 90)}" ${r.status !== 'completed' ? 'ainda não terminou' : r.conclusion === 'cancelled' ? 'foi cancelada' : 'falhou'}${r.status === 'completed' && conferidas.has(r.id) ? ' e o push dela arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow (ou não deu para conferir), o que a verde de depois não refaz' : ''}: ${r.html_url}`);
-  console.log('A cópia não gravou nada na main, para não desfazer o que não chegou ao n8n. Se a publicação mais nova ficar verde (Re-run jobs), a próxima cópia volta a funcionar, menos quando a parada arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow. Numa publicação antiga, NÃO use Re-run: peça ao Claude para conferir e depois rode a cópia com "Copiar mesmo assim".');
+  console.log('A cópia não gravou nada, para não guardar uma versão que ainda não chegou ao n8n. Se a publicação mais nova ficar verde (Re-run jobs), a próxima cópia volta a funcionar, menos quando a parada arquivou ou renomeou um workflow, trocou um caminho ou tirou um parâmetro ou uma configuração de um workflow. Numa publicação antiga, NÃO use Re-run: peça ao Claude para conferir e depois rode a cópia com "Copiar mesmo assim".');
   process.exit(1);
 }
 
