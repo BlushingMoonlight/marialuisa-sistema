@@ -33,6 +33,17 @@ caso('o 30: o aviso técnico vai ao registro, e o banco diz se o alarme sai, e p
   assert.equal(vai({ agora: false, tecnico: false, canal: 'whatsapp' }), false);
   assert.deepEqual(liga(w30, 'Vai agora?', 1), []);
 });
+caso('o 30: o que veio de fora não vira link nem letra formatada, e o que é nosso fica inteiro (DEC-662)', () => {
+  const js = no(w30, 'Montar o aviso').parameters.jsCode, ini = js.indexOf('const FICA = ');
+  const lim = new Function(js.slice(ini, js.indexOf('\n//', js.indexOf('const limpar = '))) + '\nreturn limpar;')();
+  for (const ruim of ['https://golpe.exemplo.com/x', 'www.golpe.com', 'golpe.com/pague', 'GOLPE.APP', 'golpe。com', 'gol\u200Bpe.\u200Bcom', 'rxsync.com.br.golpe.com',
+    'https://rxsync.com.br' + '@golpe.com/x', 'x' + '@golpe.com/pague', 'xrxsync.com.br', 'avxautomacao.com.br-golpe.com', 'pix://golpe.com', 'geral.golpe', 'rxsync.ficha.com',
+    'golpe .com', 'golpe…com', 'golpe.\u{1F600}com', 'https:\u{1F600}//golpe'])
+    assert.ok(!/:\/\/|www\.|[\p{L}\p{N}]\.\p{L}{2}/u.test(lim('Veja ' + ruim + ' agora')), ruim + ' -> ' + lim('Veja ' + ruim + ' agora'));
+  assert.equal(lim('o *Banco* ~velho~ `x` _pede_ agora'), 'o Banco velho x pede agora');
+  for (const bom of ['R$ 1.500 às 10h30', 'pessoa.inventada@exemplo.com.br', 'https://rxsync.com.br/precos/', 'avxautomacao.com.br', 'geral.mesma_pessoa', 'rxsync.ficha', 'Certo. Até logo'])
+    assert.equal(lim('Veja ' + bom + '. Fim'), 'Veja ' + bom + '. Fim');
+});
 caso('o 30: o caminho inteiro da falha que pode perder um lead, com o registro técnico ligado (DEC-514, trava 83)', () => {
   // Anda pelas ligações do 30, do canal ao fim, com o que o banco responde (conferido no teste de banco 263).
   const andar = (canal, { whatsappFalha = false, bancoFora = false } = {}) => {
