@@ -327,6 +327,7 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `386_garantia_e_resposta_do_crm.sql` | O `sql/386` e o `sql/387` (DEC-640; travas 42 e 171): a garantia da AVX só com os anos do fato publicado; o CRM só termina com o `recebido: true` ou o `erro` do contrato, e o resto espera |
 | `389_missao_que_so_responde.sql` | Na missão que só responde, nenhum retorno a quem responde depois, a quem volta nem depois do robô; a do Jean não muda, e ele solta (DEC-646, trava 52) |
 | `390_palavras_de_saida.sql` | O "msg" vale como "mensagem" no pedido de saída, e o "me tira da dúvida" não bloqueia (DEC-648, travas 1 e 3) |
+| `391_certificacao_sem_numero.sql` | "Somos certificados", sem número, fica retido na AVX e na RXSync sem certificado publicado; dizer que não tem, perguntar e o certificado de um produto passam; com um certificado publicado, passa só na marca dela (DEC-652, trava 42) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |
