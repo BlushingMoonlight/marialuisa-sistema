@@ -92,6 +92,8 @@ jobs:
         run: node testes/n8n/credenciais.mjs
       - name: Testar a cópia e as publicações que não ficaram verdes (DEC-250)
         run: node testes/n8n/copia.mjs
+      - name: A cópia do n8n no ramo dela, nunca na main (DEC-656)
+        run: node testes/n8n/guardar_copia.mjs
       - name: Testar a cópia do banco, o trecho do Compose e o aviso (DEC-624, DEC-625)
         run: node testes/n8n/copia_do_banco.mjs
       - name: Testar a comparação com o n8n

@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (576)
+## Decisões (577)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-656 | A cópia do n8n vai para o ramo `copia-n8n`, e nada mais entra direto na `main` | — |
 | DEC-655 | As repetições da agenda que outros programas escrevem ocupam o dia certo | trava 56 |
 | DEC-654 | A vez de quem chegou pelo site não se perde com a IA fora do ar | sql/393; trava 75, 104 |
 | DEC-653 | A mensagem que espera a IA não gasta as tentativas com a conversa parada | sql/392; trava 69, 104, 159 |
@@ -536,7 +537,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-062 | A chave do Resend passa pelo chat uma vez | — |
 | DEC-061 | O número do Jean (mudou em parte: DEC-097) | — |
 | DEC-060 | "Números que ela não responde" (mudou em parte: DEC-066) | — |
-| DEC-059 | A cópia diária volta ao padrão do Toada | — |
+| DEC-059 | A cópia diária volta ao padrão do Toada (mudou em parte: DEC-656) | — |
 | DEC-058 | Os segredos seguem nas variáveis do Dokploy, com o risco de antes | — |
 | DEC-057 | As ferramentas de escrita do conector do n8n desligadas (mudou em parte: DEC-628) | — |
 | DEC-056 | Os modelos: o Claude nas conversas e a OpenAI no áudio (mudou em parte: DEC-069) | — |

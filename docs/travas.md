@@ -465,7 +465,8 @@ lê **todos** os workflows vivos e roda neles as regras de perigo do `conferir_n
   fora de `scripts/hosts_permitidos.json` (o `calendar.google.com` só no 09) ou está exposto fora da lista: a Action o desliga na hora, mesmo que já tenha entrado no git pela cópia; se for um workflow
   do pipeline, avisa o Jean, e ele volta com a republicação do git.
 
-A cópia diária grava num commit `[backup]` na `main` (DEC-059), e roda o `conferir_n8n.mjs` antes
+A cópia diária grava num commit `[backup]` no ramo `copia-n8n`, nunca na `main` (DEC-656; o PR que passaria por cima do que
+foi mudado na tela é recusado), e roda o `conferir_n8n.mjs` antes
 de gravar: se ele reprovar, a cópia grava mesmo assim (o git reflete o que está no ar) e fica vermelha, e o vigia
 desliga o workflow perigoso.
 
