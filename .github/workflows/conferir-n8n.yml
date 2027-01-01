@@ -332,3 +332,5 @@ jobs:
         run: node testes/n8n/agenda_em_foto.mjs
       - name: A conversa com as mensagens temporárias ligadas (DEC-647, trava 1)
         run: node testes/n8n/mensagem_temporaria.mjs
+      - name: Só vale como do Jean a mensagem entregue direto (DEC-649, trava 29)
+        run: node testes/n8n/mensagem_do_jean.mjs

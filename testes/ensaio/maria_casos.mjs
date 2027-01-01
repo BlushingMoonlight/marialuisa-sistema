@@ -153,6 +153,17 @@ export async function casos(c) {
     semFalha(k);
   });
 
+  // 8b. O áudio da conversa com mensagens temporárias (DEC-650): chega sem o arquivo, e o 20 o pede à Evolution.
+  await caso('áudio temporário: o arquivo é pedido à Evolution, e ela transcreve e responde', async k => {
+    const n0 = falsos.enviados.transcricoes.length, r0 = para(AUDIO).length, e0 = falsos.enviados.evolution.length;
+    await chega(AUDIO, { ephemeralMessage: { message: { audioMessage: { mimetype: 'audio/ogg; codecs=opus', seconds: 5 } } } });
+    await fila(6);
+    exigir(falsos.enviados.evolution.slice(e0).filter(p => /getBase64FromMediaMessage\/maria-luisa$/.test(p.url)).length === 1, 'não pediu o arquivo');
+    exigir(falsos.enviados.transcricoes.length === n0 + 1, 'não transcreveu');
+    exigir(para(AUDIO).length > r0, 'não respondeu ao áudio temporário');
+    semFalha(k);
+  });
+
   // 9. O lead novo, pela ficha do RXSync (a API): o Jean é avisado na hora, e a pessoa recebe a primeira mensagem.
   await caso('lead novo pela API (ficha do RXSync): o Jean é avisado na hora', async k => {
     const chave = 'chave-de-ensaio-do-rxsync-com-mais-de-32-letras';

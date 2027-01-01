@@ -122,6 +122,7 @@ export function servicosFalsos(opcoes = {}) {
       }
       if (/connectionState/.test(url.pathname)) return { status: 200, body: { instance: { instanceName: 'maria-luisa', state: 'open' } } };
       if (/whatsappNumbers/.test(url.pathname)) return { status: 200, body: ((p.corpo || {}).numbers || []).map(n => ({ exists: true, jid: n + '@s.whatsapp.net', number: n })) };
+      if (/getBase64FromMediaMessage/.test(url.pathname)) return { status: 201, body: { mediaType: 'audioMessage', mimetype: 'audio/ogg', base64: Buffer.from('arquivo inventado').toString('base64'), buffer: null } };
       if (/fetchInstances/.test(url.pathname)) return { status: 200, body: [{ name: 'maria-luisa', connectionStatus: 'open', ownerJid: (o.dono || '0000') + '@s.whatsapp.net' }] };
       return { status: 200, body: {} };
     }

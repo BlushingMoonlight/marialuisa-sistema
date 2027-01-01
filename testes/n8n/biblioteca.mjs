@@ -15,7 +15,7 @@ const w21 = ler('21 - Conversas - Responder'), w22 = ler('22 - Conversas - Envia
 
 const JEAN = '5547' + '99876' + '0962', OUTRO = '5547' + '98765' + '0961';
 const lerMsg = (message, de = JEAN) => new Function('$input', no(w20, 'Ler a mensagem').parameters.jsCode)(mk({ body: { event: 'messages.upsert', instance: 'maria-luisa',
-  data: { key: { remoteJid: de + '@s.whatsapp.net', fromMe: false, id: 'X' }, message } } }));
+  data: { key: { remoteJid: de + '@s.whatsapp.net', fromMe: false, id: 'X', addressingMode: 'pn' }, message } } }));
 const hmac = (l, pessoa) => new Function('$', '$input', '$env', 'require', no(w20, 'Calcular o HMAC').parameters.jsCode)(
   x => ({ 'Ler a mensagem': mk(l) })[x], mk({ pessoa, jean: JEAN, citados: [] }), { ML_HMAC_CHAVE: 'k' }, () => crypto);
 

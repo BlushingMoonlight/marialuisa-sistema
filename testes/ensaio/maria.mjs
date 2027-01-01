@@ -78,7 +78,7 @@ function require_(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { re
 let idMsg = 0;
 function corpoEvolution(numero, conteudo) {
   const message = typeof conteudo === 'string' ? { conversation: conteudo } : conteudo;
-  return { event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: numero + '@s.whatsapp.net', fromMe: false, id: 'ENSAIOIN' + (++idMsg) },
+  return { event: 'messages.upsert', instance: 'maria-luisa', data: { key: { remoteJid: numero + '@s.whatsapp.net', fromMe: false, addressingMode: 'pn', id: 'ENSAIOIN' + (++idMsg) },
     pushName: 'Pessoa Inventada', message, messageTimestamp: Math.floor(relogio.ms / 1000) } };
 }
 // Uma mensagem chega pela Evolution (o 20). Devolve o resultado do 20.

@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (569)
+## Decisões (571)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-650 | A foto e o áudio da conversa com mensagens temporárias chegam com o arquivo | — |
+| DEC-649 | Só vale como do Jean a mensagem que o WhatsApp entregou direto | trava 29 |
 | DEC-648 | O pedido de saída com "msg" vale na hora, e o "me tira da dúvida" não bloqueia ninguém | sql/390; trava 1, 3 |
 | DEC-647 | A conversa com as mensagens temporárias ligadas chega a ela | trava 1 |
 | DEC-646 | Na missão que só responde, quem responde depois também não recebe retorno | sql/389; trava 52 |
@@ -611,7 +613,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 26 | O vigia do n8n, fora do n8n | GitHub |
 | 27 | Limites e alertas | Claude Console, OpenAI, n8n, GitHub |
 | 28 | Os números que ela não responde | n8n, banco |
-| 29 | O número do Jean; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem`, uma ordem por vez, e a que perdeu o sentido sai sozinha; o e-mail (…) | n8n, banco, Dokploy |
+| 29 | O número do Jean, só na mensagem que o WhatsApp entregou direto ao aparelho dela; a mensagem retida que o Jean solta com o "pode" da ordem `soltar_mensagem` (…) | n8n, banco, Dokploy |
 | 30 | O ritmo da prospecção, o do Jean; na volta de uma pausa, o texto de mais de 24 horas espera o "pode" do Jean, sai com a data de hoje, um a cada 10 minutos e (…) | n8n, banco |
 | 31 | Quem fala na mensagem a frio | Projeto, Git |
 | 32 | Ninguém promete nem marca pelo Jean | n8n, banco, Git |
