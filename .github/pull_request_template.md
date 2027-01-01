@@ -7,6 +7,10 @@
 <!-- O que o revisor e o orquestrador conferem antes do Merge (CI verde), e o que o Jean faz no iPad depois dele. -->
 1.
 
+## O que o Jean faz à mão
+
+<!-- Só o obrigatório, passo a passo, ou "Nada". -->
+
 ## Fluxo e travas
 
 <!-- Quando o PR muda uma missão, uma mensagem dela, um aviso ou um comando (ou o desenho deles nos documentos).
@@ -22,6 +26,10 @@
 ## Fontes
 
 <!-- Links consultados, com a data. Separe o que é fato do que é opinião. Se não houver, escreva "Sem fontes externas". -->
+
+## Pendências
+
+<!-- Só defeito de verdade, cliente, dinheiro, segurança, dado de terceiro, lei ou decisão do Jean. Sem nada, "Nenhuma". -->
 
 ## Questões abertas
 
