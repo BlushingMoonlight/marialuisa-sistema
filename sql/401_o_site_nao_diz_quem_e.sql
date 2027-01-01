@@ -6,8 +6,8 @@
 --      Sai a ml.mesma_pessoa_outro_numero, que juntava sozinha (substitui a DEC-356).
 --   2. ml.contatos_da_clinica: só o e-mail igual é dúvida. O e-mail que já estava no contato, ou que o Jean informou, continua valendo.
 --   3. O chat do site da AVX: quem já conversava no WhatsApp não é segurado, e a IA não lê o que se escreveu no site; o Jean é avisado e decide.
--- Funções recriadas a partir da última versão: api_evento_da_pessoa (308), contatos_da_clinica (316), chat_site_aplicar_pedido (255), chat_site_avisos (340) e
--- chat_site_ligar (340). Novas: chat_site_ja_conversava e chat_site_para_a_ia.
+-- Funções recriadas a partir da última versão: api_evento_da_pessoa (308), contatos_da_clinica (316), chat_site_aplicar_pedido (255), chat_site_avisos (340),
+-- chat_site_ligar (340) e avx_juntar_so_email (308). Novas: chat_site_ja_conversava e chat_site_para_a_ia.
 -- Sai de propósito: api_evento_da_pessoa — a junção automática da DEC-356 acabou.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -256,7 +256,9 @@ LANGUAGE sql STABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT EXISTS (SELECT 1 FROM ml.chat_site_conversas c JOIN ml.contatos k ON k.id = c.contato_id JOIN ml.mensagens m ON m.numero_hmac = k.numero_hmac
-                 WHERE c.id = p_conversa AND m.direcao = 'entrada' AND m.contato_id IS NOT NULL AND m.criada_em < COALESCE(c.contato_em, c.ligada_em));
+                 WHERE c.id = p_conversa AND m.direcao = 'entrada' AND m.contato_id IS NOT NULL 
+                   -- A hora do último contato deixado: o telefone pode chegar bem depois do e-mail, e aí vale a dele.
+                   AND m.criada_em < GREATEST(c.contato_em, (SELECT max(e.recebido_em) FROM ml.api_eventos e WHERE e.evento_id = c.evento_id)));
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_ja_conversava(uuid) IS 'O contato desta conversa do site já tinha escrito no WhatsApp antes de o telefone ser digitado nela (DEC-661, trava 147): o que foi dito no site não segura a conversa dele nem vai à IA; o Jean é avisado e decide.';
 REVOKE ALL ON FUNCTION ml.chat_site_ja_conversava(uuid) FROM PUBLIC;
@@ -302,6 +304,39 @@ END
 $fn$;
 COMMENT ON FUNCTION ml.chat_site_aplicar_pedido(uuid) IS 'O chat do site da AVX (DEC-506, trava 147): no contato ligado, o pedido e a dúvida seguram a conversa, menos a de quem já conversava no WhatsApp (DEC-661); a preferência de hora ou de outro meio para só a resposta automática da ficha.';
 REVOKE ALL ON FUNCTION ml.chat_site_aplicar_pedido(uuid) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION ml.avx_juntar_so_email(p_email bigint, p_telefone bigint, p_criou boolean)
+RETURNS boolean
+LANGUAGE plpgsql
+SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+DECLARE a ml.contatos; v_pessoa bigint;
+BEGIN
+  SELECT * INTO a FROM ml.contatos WHERE id = p_email AND marca = 'avx' AND numero IS NULL AND numero_hmac = ml.marca_do_email(email) FOR UPDATE;
+  -- Só o contato que nasceu nesta conversa e nunca teve outra entrada. Quem já era contato pela ficha, pela importação ou por outra
+  -- conversa fica como está, e também o que tem mensagem ou uma ficha do CRM mais antiga que ele: quem digitou o e-mail pode ser outra pessoa.
+  IF NOT FOUND OR NOT COALESCE(p_criou, false) OR (SELECT count(*) FROM ml.origens_do_contato o WHERE o.contato_id = a.id) <> 1
+     OR EXISTS (SELECT 1 FROM ml.pessoas p WHERE p.id = a.pessoa_id AND p.criada_em < (SELECT min(o.em) FROM ml.origens_do_contato o WHERE o.contato_id = a.id))
+     OR a.esquecido_em IS NOT NULL OR a.apagado_em IS NOT NULL
+     OR EXISTS (SELECT 1 FROM ml.chat_site_conversas c WHERE c.contato_id = a.id)
+     OR EXISTS (SELECT 1 FROM ml.mensagens m WHERE m.contato_id = a.id) OR EXISTS (SELECT 1 FROM ml.recados r WHERE r.contato_id = a.id)
+     OR EXISTS (SELECT 1 FROM ml.campos_extraidos x WHERE x.contato_id = a.id) THEN RETURN false; END IF;
+  SELECT pessoa_id INTO v_pessoa FROM ml.contatos WHERE id = p_telefone;
+  -- A conversa segurada não passa aqui: quem decide, com o contato do telefone, é a ml.chat_site_aplicar_pedido, logo depois (DEC-661).
+  UPDATE ml.contatos SET email = COALESCE(email, a.email) WHERE id = p_telefone;
+  UPDATE ml.origens_do_contato SET contato_id = p_telefone WHERE contato_id = a.id;
+  UPDATE ml.relacoes SET contato_id = p_telefone WHERE contato_id = a.id;
+  -- A ficha do CRM do e-mail junta na do telefone (o gatilho ml.crm_juntar_fichas).
+  IF a.pessoa_id IS NOT NULL AND v_pessoa IS NOT NULL AND a.pessoa_id <> v_pessoa THEN
+    UPDATE ml.contatos SET pessoa_id = v_pessoa WHERE id = a.id;
+    DELETE FROM ml.pessoas p WHERE p.id = a.pessoa_id AND p.numero_hmac = a.numero_hmac AND NOT EXISTS (SELECT 1 FROM ml.contatos x WHERE x.pessoa_id = p.id);
+  END IF;
+  DELETE FROM ml.contatos WHERE id = a.id;
+  RETURN true;
+END
+$fn$;
+COMMENT ON FUNCTION ml.avx_juntar_so_email(bigint, bigint, boolean) IS 'O motor (DEC-561, trava 147): na mesma conversa do site, o contato que só tinha o e-mail passa ao do telefone (a origem e a ficha do CRM; se segura, quem decide é a ml.chat_site_aplicar_pedido, DEC-661) e sai, só se nasceu nela e não teve outra entrada; senão, fica como está.';
+REVOKE ALL ON FUNCTION ml.avx_juntar_so_email(bigint, bigint, boolean) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION ml.chat_site_avisos()
  RETURNS jsonb

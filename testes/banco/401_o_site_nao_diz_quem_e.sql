@@ -47,6 +47,30 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- O telefone que chega depois do e-mail, na mesma conversa, e o pedido entre os dois: igual (a ml.avx_juntar_so_email não leva a marca da segurada).
+  FOR i IN 1..2 LOOP
+    IF i = 2 THEN DELETE FROM ml.mensagens WHERE contato_id = k2; UPDATE ml.contatos SET segurada_em = NULL WHERE id = k2; END IF;
+    r := ml.chat_site_mensagem(NULL, 'maria', 'oi', NULL, h[6 + i]);
+    cv := (r->>'conversa')::uuid;
+    PERFORM ml.chat_site_resposta(cv, (r->>'mensagem')::bigint, 'maria', 'Oi.', NULL, NULL, NULL, 0);
+    PERFORM ml.chat_site_contato(cv, NULL, 'pessoa401.' || i || '@exemplo.com', NULL, h[6 + i], '2026-12-v13');
+    PERFORM ml.api_trabalhar_eventos();
+    r := ml.chat_site_mensagem(cv, 'maria', 'não me chamem', NULL, h[6 + i]);
+    PERFORM ml.chat_site_pedido_de_parar(cv, (r->>'mensagem')::bigint);
+    PERFORM ml.chat_site_aplicar_pedido(cv);
+    ASSERT (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE email = 'pessoa401.' || i || '@exemplo.com'), 'o contato do e-mail não ficou segurado';
+    -- O 1º só escreveu no WhatsApp entre o e-mail e o telefone: também já conversava.
+    IF i = 1 THEN
+      UPDATE ml.chat_site_conversas SET contato_em = now() - interval '2 hours' WHERE id = cv;
+      UPDATE ml.mensagens SET criada_em = now() - interval '1 hour' WHERE contato_id = k AND direcao = 'entrada';
+    END IF;
+    PERFORM ml.chat_site_contato(cv, tel[i], NULL, h[i], encode(sha256(convert_to('tel401-' || i, 'UTF8')), 'hex'), '2026-12-v13');
+    PERFORM ml.api_trabalhar_eventos();
+    ASSERT (SELECT contato_id FROM ml.chat_site_conversas WHERE id = cv) = CASE i WHEN 1 THEN k ELSE k2 END, 'a conversa não passou ao contato do telefone';
+    ASSERT (SELECT segurada_em IS NULL FROM ml.contatos WHERE id = k) AND (SELECT estado = 'na_fila' FROM ml.mensagens WHERE id = fila), 'em duas etapas, segurou quem já conversava';
+    ASSERT i = 1 OR (SELECT segurada_em IS NOT NULL FROM ml.contatos WHERE id = k2), 'em duas etapas, quem nunca escreveu não foi segurado';
+  END LOOP;
+
   -- Os e-mails: o contato novo nasce sem a certeza, e as funções novas não são de todos.
   ASSERT NOT (SELECT email_certo FROM ml.contatos WHERE id = k2), 'o contato novo nasceu com o e-mail certo';
   ASSERT NOT EXISTS (SELECT 1 FROM pg_proc p, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
