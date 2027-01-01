@@ -68,10 +68,8 @@ BEGIN
   -- 5. O e-mail que o Jean grava num contato da RXSync não junta a pessoa na AVX (DEC-331, trava 82).
   r := ml.email_do_contato_pelo_jean('contato', kr::text, 'pessoa248@exemplo.com.br');
   ASSERT (r->>'ok')::boolean AND (SELECT email FROM ml.contatos WHERE id = kr) = 'pessoa248@exemplo.com.br', 'gravar o e-mail: ' || r::text;
-  ASSERT ml.mesma_pessoa_outro_numero('avx', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Juncao Inventada',
-           'email', 'pessoa248@exemplo.com.br')), encode(sha256('outro248'::bytea), 'hex')) IS NULL, 'a mesma pessoa da AVX juntou com a RXSync';
-  ASSERT ml.mesma_pessoa_outro_numero('rxsync', jsonb_build_object('pessoa', jsonb_build_object('nome', 'Pessoa Juncao Inventada',
-           'email', 'pessoa248@exemplo.com.br')), encode(sha256('outro248'::bytea), 'hex')) = kr, 'na própria marca, junta';
+  ASSERT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('rxsync', encode(sha256('outro248'::bytea), 'hex'),
+           jsonb_build_object('nome', 'Pessoa Juncao Inventada', 'email', 'pessoa248@exemplo.com.br'))), 'na própria marca, a procura não achou';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.mesma_pessoa_procurar('avx', encode(sha256('outro248'::bytea), 'hex'),
            jsonb_build_object('nome', 'Pessoa Juncao Inventada', 'email', 'pessoa248@exemplo.com.br'))), 'a procura da AVX achou a RXSync';
 END

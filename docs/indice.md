@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (576)
+## Decisões (577)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-661 | O que se digita no site não muda o contato de outra pessoa: quem junta é o Jean | sql/401; trava 133, 147, 162; workflow 21, 30 |
 | DEC-655 | As repetições da agenda que outros programas escrevem ocupam o dia certo | trava 56 |
 | DEC-654 | A vez de quem chegou pelo site não se perde com a IA fora do ar | sql/393; trava 75, 104 |
 | DEC-653 | A mensagem que espera a IA não gasta as tentativas com a conversa parada | sql/392; trava 69, 104, 159 |
@@ -88,7 +89,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-573 | O preço de tabela é só o que a RXSync publicou pela API | sql/318; trava 42 |
 | DEC-572 | A API dela tem um contrato, e a CI barra o que é dos negócios escrito aqui | — |
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso (mudou em parte: DEC-615) | sql/317; trava 86, 125; workflow 85 |
-| DEC-570 | Uma função só diz se dois contatos são da mesma clínica | sql/316; trava 162 |
+| DEC-570 | Uma função só diz se dois contatos são da mesma clínica (mudou em parte: DEC-661) | sql/316; trava 162 |
 | DEC-569 | O Jean escolhe a data do próximo retorno | sql/315; trava 52, 53; workflow 60, 17 |
 | DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário | sql/314; trava 170; workflow 10, 17, 22, 30 |
 | DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
@@ -149,7 +150,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-509 | Os modelos da OpenAI já são os atuais: o idioma do áudio em `languages` e o preço do cache certo | sql/258; trava 62; workflow 06, 20 |
 | DEC-508 | A geração 5.6 da Anthropic: o Sonnet 5.6 e o Opus 5.6 no lugar da 5.5; a Haiku 5.5 fica | sql/257; trava 63 |
 | DEC-507 | O PR automático das respostas "pra todos", com o "pode" do Jean ao texto exato, e o "tira a resposta oficial N", construídos e desligados (mudou em parte: DEC-510) | sql/256; trava 74, 79, 87; workflow 99, 17, 73 |
-| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp (mudou em parte: DEC-548, DEC-600) | sql/255; sql/269; trava 147; workflow 98, 21 |
+| DEC-506 | Construída: a conversa do site ligada ao contato na marca AVX, fora das mensagens do WhatsApp (mudou em parte: DEC-548, DEC-600, DEC-661) | sql/255; sql/269; trava 147; workflow 98, 21 |
 | DEC-505 | Carnaval e Corpus Christi contam como feriado na empresa de agentes (mudou em parte: DEC-617) | sql/254; trava 126 |
 | DEC-504 | Fluxo aprovado: a conversa do site com o contato fica ligada à pessoa na marca AVX, fora das mensagens do WhatsApp | trava 147 |
 | DEC-503 | O lembrete de indicação usa os fatos do conhecimento da RXSync, em palavras dela; o `pediu_link` é o link oficial mandado | — |
@@ -203,7 +204,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-450 | A mesma pessoa com outro número: a sugestão pelo 21, o aviso pelo 30 e o relógio pelo 02 | trava 133; trava 87 |
 | DEC-449 | O nome que é rótulo nunca vira nome, e a marca sai uma vez no aviso | sql/210; trava 134; workflow 30 |
 | DEC-448 | A mesma pessoa com outro número: a base no banco, desligada | sql/209; trava 133 |
-| DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 | — |
+| DEC-446 | O fluxo da mesma pessoa com outro número aprovado, com as respostas à Q-164 a Q-169 (mudou em parte: DEC-661) | — |
 | DEC-445 | As pendências de 16/12/2026: o nicho recusado pelo nome, o comando da retomada só quando existe e cada credencial da RXSync no caminho dela (mudou em parte: DEC-617) | sql/207; trava 132; workflow 30 |
 | DEC-444 | A publicação resistente: 30 s de conexão e novas tentativas por até 8 minutos, relendo antes de repetir (mudou em parte: DEC-556) | — |
 | DEC-443 | O aviso do lead em palavras: o artigo da empresa, a origem, a escolha que não é "Escreveu" e o comando de parar | workflow 30 |
@@ -280,7 +281,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-363 | As duas fichas do CRM da mesma pessoa se juntam | — |
 | DEC-358 | A conversa da Maria fica só no Opus, sem comparar com o Sonnet | — |
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
-| DEC-356 | A mesma pessoa com outro número junta no contato que já existe | — |
+| DEC-356 | A mesma pessoa com outro número junta no contato que já existe (mudou em parte: DEC-661) | — |
 | DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
 | DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
 | DEC-353 | O aviso de que o contato respondeu sai pelo servidor (mudou em parte: DEC-522) | sql/141; trava 110; workflow 93, 30 |

@@ -498,23 +498,22 @@ atendimento da AVX"), como a secretária (missão 3) é a do Jean. Todo contato 
 e a base legal. Se a pessoa já estiver ativa noutra missão da mesma marca (uma prospecção), o evento entra na
 conversa que já existe e passa ao papel 2 ou 3, sem vez nova: a conversa da missão do Jean continua (DEC-315). A regra `contatos_um_ativo` continua.
 
-**A mesma pessoa com outro número** (DEC-356): sem o contato pelo número (e sem conversa dos últimos 7 dias), o 93
-procura numa conversa aberta da marca o mesmo e-mail com o mesmo nome (sem diferença de maiúscula, acento e
-pontuação); achou uma pessoa só, o número novo passa a ser o do contato que
-já existe (o LID antigo sai, e a pessoa do CRM segue o número novo), sem contato novo, e a conversa segue com o
-histórico de antes. O e-mail sozinho, o nome de uma palavra só, o nome com a empresa sem o
-e-mail (decisão do Jean: o nome e a empresa podem ser públicos), quem saiu, quem está nos "Números que ela não responde" e quem foi esquecido nunca juntam.
-O e-mail e o nome da empresa ficam no contato nas duas marcas, e saem no esquecer e no apagar.
+**A mesma pessoa com outro número** (DEC-661): outro número é outro contato, também com o mesmo e-mail e o mesmo nome. Com o
+`geral.mesma_pessoa` ligado, o Jean recebe a sugestão, com o final dos números, e só o "é a mesma" dele junta (seção 11 do [`crm.md`](crm.md)).
+Até lá, o número, o histórico e a conversa de cada contato ficam como estão. O e-mail e o nome da empresa ficam no contato nas duas marcas, e saem
+no esquecer e no apagar.
 
 ```mermaid
 flowchart TD
   A[o evento do site com um número novo] --> B{o contato pelo número, ou conversa nos últimos 7 dias?}
   B -- sim --> C[como antes]
-  B -- não --> D{"o mesmo e-mail e o mesmo nome (duas palavras ou mais), numa conversa aberta da marca, uma pessoa só?"}
-  D -- sim --> E[(o número novo entra no contato que existe: mesmo histórico)]
-  D -- não --> F[(contato novo, como antes)]
-  E --> G[segue: a origem, a vez, a resposta com a conversa inteira]
-  F --> G
+  B -- não --> D[(contato novo, sem o histórico de ninguém)]
+  D --> E{"parece alguém que já é contato (o e-mail, ou o nome com a empresa)?"}
+  E -- não --> G[segue: a origem, a vez, a resposta]
+  E -- sim --> F[a sugestão ao Jean; o contato novo segue como pessoa nova]
+  F --> H{"o Jean: é a mesma?"}
+  H -- sim --> I[(junta, e pode desfazer por 30 dias)]
+  H -- não, ou 7 dias --> G
 ```
 
 **Uma ficha por pessoa.** A pessoa é a mesma quando o telefone é o mesmo dentro da marca (o HMAC do número, como o CRM
@@ -2230,7 +2229,8 @@ Antes de toda retomada, caso de clínica, check-in, retorno, lembrete e rodada c
 clínica está **agora**, e a mensagem não diz o que a situação desmente. Usa a porta da seção 3.22. Trava 162.
 
 **A mesma clínica em dois números (DEC-570):** quem diz se dois contatos são da mesma clínica é uma função só, a `ml.mesma_clinica` (sim, dúvida ou
-não), pelo código da clínica, pela pessoa, pelo e-mail e pela empresa. As unidades de uma rede, com um código cada, não são a mesma.
+não), pelo código da clínica, pela pessoa, pelo e-mail e pela empresa. Só o e-mail igual é dúvida, menos nos contatos que já tinham e-mail antes da
+DEC-661 e no que o Jean informou. As unidades de uma rede, com um código cada, não são a mesma.
 
 **A situação vale para a clínica inteira (DEC-574):** com o sim, o código, o cadastro concluído e o evento mais novo de um número valem para os
 outros. Na dúvida, ela pergunta também pelo outro número, e a mensagem que supõe que falta algo não sai se ele já está mais adiante, ou se a
