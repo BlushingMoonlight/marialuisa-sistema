@@ -41,6 +41,7 @@ BEGIN
   FOR x IN SELECT * FROM ml.retomadas_a_fazer(5) LOOP
     IF x.acao = 'contato' AND x.contato_id = k THEN n := n + 1; END IF;
   END LOOP;
+  UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE detalhe ? 'escrevendo'; -- A IA escreveu: a marca sai, como na ml.gravar_retomada (sql/393).
   ASSERT n = 1, 'a 1ª do cadastro parado não saiu na meia hora';
   ASSERT (SELECT passo = 1 AND estado = 'ativa' AND proximo_em BETWEEN now() + interval '1439 minutes' AND now() + interval '1441 minutes'
           FROM ml.retomadas WHERE id = v), 'a 2ª não ficou para 24 horas: ' || (SELECT row_to_json(rt)::text FROM ml.retomadas rt WHERE id = v);
@@ -52,6 +53,7 @@ BEGIN
   FOR x IN SELECT * FROM ml.retomadas_a_fazer(5) LOOP
     IF x.acao = 'contato' AND x.contato_id = k THEN n := n + 1; END IF;
   END LOOP;
+  UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE detalhe ? 'escrevendo'; -- A IA escreveu: a marca sai, como na ml.gravar_retomada (sql/393).
   ASSERT n = 1, 'a 2ª do cadastro parado não saiu em 24 horas';
   ASSERT (SELECT estado = 'fim' AND passo = 2 FROM ml.retomadas WHERE id = v), 'o cadastro parado vai escrever uma 3ª vez';
   ASSERT NOT EXISTS (SELECT 1 FROM ml.retomadas_a_fazer(5) f WHERE f.contato_id = k AND f.acao = 'contato'), 'saiu uma 3ª vez';

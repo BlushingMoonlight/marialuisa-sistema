@@ -328,6 +328,8 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `389_missao_que_so_responde.sql` | Na missão que só responde, nenhum retorno a quem responde depois, a quem volta nem depois do robô; a do Jean não muda, e ele solta (DEC-646, trava 52) |
 | `390_palavras_de_saida.sql` | O "msg" vale como "mensagem" no pedido de saída, e o "me tira da dúvida" não bloqueia (DEC-648, travas 1 e 3) |
 | `391_certificacao_sem_numero.sql` | "Somos certificados", sem número, fica retido na AVX e na RXSync sem certificado publicado; dizer que não tem, perguntar e o certificado de um produto passam; com um certificado publicado, passa só na marca dela (DEC-652, trava 42) |
+| `392_tentativa_da_conversa_parada.sql` | Com a conversa pausada ou segurada, a mensagem que espera a IA não gasta tentativa; solta, tem as 3 (DEC-653) |
+| `393_vez_que_a_ia_nao_escreveu.sql` | A vez da ficha do site volta quando a IA falha, com a espera crescente, e não escreve duas vezes; a que a IA preferiu não escrever conta; a conversa segurada espera; no fim do prazo, o aviso do lead que venceu; a pessoa que escreveu para tudo (DEC-654, trava 75) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |

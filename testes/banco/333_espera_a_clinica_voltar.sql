@@ -29,6 +29,7 @@ BEGIN
       IF b THEN UPDATE ml.relacoes SET retorno_em = NULL WHERE id = p_rel; END IF;
     END IF;
     IF b THEN s := s || to_char(v AT TIME ZONE 'America/Sao_Paulo', 'DD/MM HH24:MI'); END IF;
+    UPDATE ml.retomadas SET detalhe = detalhe - 'escrevendo' WHERE detalhe ? 'escrevendo'; -- A IA escreveu: a marca sai, como na ml.gravar_retomada (sql/393).
     v := v + interval '30 minutes';
   END LOOP;
   RETURN array_to_string(s, ', ');

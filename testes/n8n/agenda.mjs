@@ -52,6 +52,22 @@ caso('o fuso de outro lugar vira UTC, e a linha dobrada volta a ser uma', () => 
   assert.ok(h === 13 || h === 14, 'Nova York: ' + o[0].inicio);
   assert.equal(new Date(o[0].fim) - new Date(o[0].inicio), 3600e3);
 });
+// As repetições que outros programas de agenda escrevem (DEC-655), com datas fixas, e o relógio parado em 01/01/2027.
+const emJaneiro = (inicio, regra, extra = []) => {
+  const T = Date.parse('2027-01-01T12:00:00Z'), D = Date;
+  globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } };
+  try { return ocupados(cal(['UID:j1', 'DTSTART;TZID=America/Sao_Paulo:' + inicio + 'T100000', 'DURATION:PT1H', 'RRULE:' + regra, ...extra])).map(x => x.inicio.slice(0, 10)); } finally { globalThis.Date = D; }
+};
+caso('de 2 em 2 semanas, com o domingo: a semana começa no WKST, e na segunda sem ele', () => {
+  assert.deepEqual(emJaneiro('20261221', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SU'), ['2027-01-04', '2027-01-10', '2027-01-18', '2027-01-24']);
+  assert.deepEqual(emJaneiro('20261221', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SU;WKST=SU'), ['2027-01-03', '2027-01-04', '2027-01-17', '2027-01-18', '2027-01-31']);
+});
+caso('a 2ª segunda, o último dia útil e a sexta-feira 13 ocupam só o dia certo, e a data a mais ocupa', () => {
+  assert.deepEqual(emJaneiro('20260914', 'FREQ=MONTHLY;BYDAY=MO;BYSETPOS=2'), ['2027-01-11']);
+  assert.deepEqual(emJaneiro('20260831', 'FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;COUNT=12'), ['2026-12-31', '2027-01-29']);
+  assert.deepEqual(emJaneiro('20261113', 'FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13'), []);
+  assert.deepEqual(emJaneiro('20260914', 'FREQ=MONTHLY;BYDAY=MO;BYSETPOS=2', ['RDATE;TZID=America/Sao_Paulo:20270120T100000']), ['2027-01-11', '2027-01-20']);
+});
 caso('a repetição semanal de anos atrás, com a exceção e a mudança de uma vez só', () => {
   // Toda semana, no mesmo dia da semana de daqui a 7 dias, às 8h, desde 2 anos atrás.
   const inicio = diaSP(7 - 728);

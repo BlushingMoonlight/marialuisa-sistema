@@ -878,7 +878,8 @@ do começo só sai quando o do lead não a levou (o lead que desistiu, o resumo 
 **Como ficou no passo 6 (DEC-260):** o 61 confere de meia em meia hora; o aviso ao Jean sai no começo (30 minutos
 depois da ficha iniciada; na hora, no formulário e no mini teste, porque a primeira mensagem da ficha ainda não
 existe); o 1º contato sai 1 hora depois, o 2º no dia útil seguinte e o 3º no 4º dia, na janela, escritos pelo 21 no
-modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever.
+modo "retomada"; a vez conta mesmo quando a IA acha melhor não escrever. Desde a DEC-654, a vez que a IA não chegou a escrever, porque
+estava fora do ar ou a execução caiu, volta depois de 1 hora, dentro do mesmo prazo, e a da conversa segurada espera.
 
 **Um aviso por pessoa (DEC-285):** quando o lead novo da mesma pessoa e marca já levou a vez (o 93 abre a vez antes de
 ler os leads, no mesmo minuto), o aviso do começo não sai; quando e quantas vezes ela escreve foram no aviso do lead. A
