@@ -156,18 +156,23 @@ BEGIN
   END LOOP;
   ASSERT ml.conferir_venda('Não temos teste de 60 dias', rx, k) = '{}' AND ml.conferir_venda('Não temos ISO 9001 nem ISO 27001', rx, k) = '{}', 'a negação verdadeira ficou retida';
 
-  -- 5. As certificações: as da AVX só na AVX, e só as publicadas.
-  FOREACH v IN ARRAY ARRAY['Temos a ISO 9001 e a ISO 27001', 'Certificação ISO 9001.', 'Não temos a ISO 14001'] LOOP
+  -- 5. As certificações: só as publicadas. A AVX publica "nenhuma" (DEC-651), e afirmar uma ISO fica retido. Os números são inventados.
+  ASSERT ml.fato_publicado('avx', 'certificacoes') = 'nenhuma', 'o fato da AVX nos dados de teste';
+  FOREACH v IN ARRAY ARRAY['Temos a ISO 99901', 'Certificação ISO 99901.', 'Temos ISO 99901 e 99902'] LOOP
+    ASSERT ml.conferir_venda(v, av, NULL) = '{claim_proibido}', 'passou uma certificação que a AVX não tem: ' || v;
+  END LOOP;
+  ASSERT ml.conferir_venda('Não temos a ISO 99901', av, NULL) = '{}' AND ml.conferir_venda('A AVX não tem certificação nenhuma', av, NULL) = '{}', 'barrou dizer que não tem';
+  -- O motor com uma certificação publicada: só ela passa, e só na marca dela.
+  UPDATE ml.conhecimento SET fatos = fatos || '{"certificacoes": "ISO 99901 e ISO 99902"}' WHERE marca = 'avx' AND atual;
+  FOREACH v IN ARRAY ARRAY['Temos a ISO 99901 e a ISO 99902', 'Certificação ISO 99901.', 'Não temos a ISO 99903'] LOOP
     ASSERT ml.conferir_venda(v, av, NULL) = '{}', 'barrou a certificação publicada: ' || v;
   END LOOP;
-  FOREACH v IN ARRAY ARRAY['Temos a ISO 14001.', 'ISO 9001 e 14001', 'ISO/IEC 20000'] LOOP
+  FOREACH v IN ARRAY ARRAY['Temos a ISO 99903.', 'ISO 99901 e 99903', 'ISO/IEC 99904'] LOOP
     ASSERT ml.conferir_venda(v, av, NULL) = '{claim_proibido}', 'passou a que não é dela: ' || v;
   END LOOP;
-  ASSERT ml.conferir_venda('A RXSync tem a ISO 27001', rx, k) = '{claim_proibido}' AND ml.conferir_venda('São 7 dias grátis', av, NULL) = '{desconto}', 'o fato de uma marca valeu na outra';
-  UPDATE ml.conhecimento SET fatos = fatos || '{"certificacoes": "ISO 9001 e ISO 14001"}' WHERE marca = 'avx' AND atual;
-  ASSERT ml.conferir_venda('Temos a ISO 14001', av, NULL) = '{}' AND ml.conferir_venda('Temos a ISO 27001', av, NULL) = '{claim_proibido}', 'a certificação que mudou';
+  ASSERT ml.conferir_venda('A RXSync tem a ISO 99901', rx, k) = '{claim_proibido}' AND ml.conferir_venda('São 7 dias grátis', av, NULL) = '{desconto}', 'o fato de uma marca valeu na outra';
   UPDATE ml.conhecimento SET fatos = fatos - 'certificacoes' WHERE marca = 'avx' AND atual;
-  ASSERT ml.conferir_venda('Temos a ISO 9001', av, NULL) = '{claim_proibido}' AND ml.conferir_venda('Sobre as certificações, a equipe te conta', av, NULL) = '{}', 'sem o fato das certificações';
+  ASSERT ml.conferir_venda('Temos a ISO 99901', av, NULL) = '{claim_proibido}' AND ml.conferir_venda('Sobre as certificações, a equipe te conta', av, NULL) = '{}', 'sem o fato das certificações';
 
   -- 6. A regra do juiz, sem o número.
   ASSERT (SELECT texto ~ 'o preço público, o teste grátis, de onde veio o número' AND texto !~ '[0-9]+ dias' FROM ml.revisora_regras WHERE regra = 'nao_inventa'), 'a regra nao_inventa';

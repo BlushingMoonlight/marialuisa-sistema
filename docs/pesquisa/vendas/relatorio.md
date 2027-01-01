@@ -216,7 +216,7 @@ Os claims da AVX respondem às objeções que têm fonte. Quando a internet cai,
 
 Ela não pode dizer que o interruptor físico continua funcionando até o Jean confirmar isso no produto.
 
-Há um conflito concreto para resolver. O claim fechado "processamento 100% local — a casa funciona com ou sem internet" contém um travessão, e as mensagens dela proíbem "—". Ela não pode citar a frase literal nem mudar a redação por conta própria. A "valorização estimada de até 11,3%*" tem um problema parecido: exige o asterisco e a fonte na mesma página, e no WhatsApp o asterisco liga o negrito. A recomendação é que ela não use nenhum dos dois até o Jean aprovar uma forma de WhatsApp. Também ficam fora: "2.500+ dispositivos", "~22% mais rápido", qualquer parceria com marca, qualquer cliente ou obra inventados e qualquer certificação além da ISO 9001 e da ISO 27001.
+Há um conflito concreto para resolver. O claim fechado "processamento 100% local — a casa funciona com ou sem internet" contém um travessão, e as mensagens dela proíbem "—". Ela não pode citar a frase literal nem mudar a redação por conta própria. A "valorização estimada de até 11,3%*" tem um problema parecido: exige o asterisco e a fonte na mesma página, e no WhatsApp o asterisco liga o negrito. A recomendação é que ela não use nenhum dos dois até o Jean aprovar uma forma de WhatsApp. Também ficam fora: "2.500+ dispositivos", "~22% mais rápido", qualquer parceria com marca, qualquer cliente ou obra inventados e qualquer certificação, porque a AVX não tem nenhuma (DEC-651).
 
 ### A conversa termina sempre numa reunião com o Jean
 

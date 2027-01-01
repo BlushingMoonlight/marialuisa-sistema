@@ -74,7 +74,7 @@ BEGIN
   ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('a gente reduz 40% das faltas', rx, NULL)), 'promessa';
   ASSERT 'numero_sem_fonte' = ANY (ml.conferir_venda('temos mais de 500 clínicas', rx, NULL)), 'número sem fonte';
   FOREACH f IN ARRAY ARRAY['são dois mil e quinhentos dispositivos', 'compatível com 2.500 produtos', 'vende 22 por cento mais rapido', 'valorização garantida de 11,3%',
-      'somos parceiros da Tesla', 'certificação ISO 14001', 'garantia de 10 anos'] LOOP
+      'somos parceiros da Tesla', 'certificação ISO 99901', 'garantia de 10 anos'] LOOP
     ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx, NULL)), 'AVX, claim passou: ' || f;
   END LOOP;
   ASSERT 'valor_na_avx' = ANY (ml.conferir_venda('fica na casa dos cinquenta mil', avx, NULL)), 'AVX, valor por extenso';
@@ -84,7 +84,7 @@ BEGIN
   FOREACH f IN ARRAY ARRAY['14 dias grátis', 'O primeiro mês sai grátis', 'Dois meses grátis'] LOOP
     ASSERT 'desconto' = ANY (ml.conferir_venda(f, rx, NULL)), 'RXSync, grátis passou: ' || f;
   END LOOP;
-  FOREACH f IN ARRAY ARRAY['Temos ISO 9001 e ISO 14001', '10 anos de garantia', 'Garantia vitalícia'] LOOP
+  FOREACH f IN ARRAY ARRAY['Temos ISO 99901 e ISO 99902', '10 anos de garantia', 'Garantia vitalícia'] LOOP
     ASSERT 'claim_proibido' = ANY (ml.conferir_venda(f, avx, NULL)), 'AVX, claim passou: ' || f;
   END LOOP;
   ASSERT 'promessa_de_resultado' = ANY (ml.conferir_venda('economia de 30% na conta de luz', avx, NULL)), 'AVX, economia';
@@ -92,7 +92,7 @@ BEGIN
     ASSERT cardinality(ml.conferir_venda(f, avx, NULL)) = 0, 'AVX, reteve: ' || f || ' ' || ml.conferir_venda(f, avx, NULL)::text;
   END LOOP;
   ASSERT 'comissao_por_escrito' = ANY (ml.conferir_venda('comissão de dez por cento', avx, NULL)), 'AVX, comissão por extenso';
-  ASSERT cardinality(ml.conferir_venda('5 anos de garantia com check-ups anuais inclusos, e a ISO 9001', avx, NULL)) = 0, 'AVX, segurou o oficial';
+  ASSERT cardinality(ml.conferir_venda('5 anos de garantia com check-ups anuais inclusos', avx, NULL)) = 0, 'AVX, segurou o oficial';
   -- A segunda passada da revisão: as perguntas dirigidas que tinham caído, os aceites, as respostas fixas sem artigo,
   -- os sinais e os falsos positivos.
   FOREACH f IN ARRAY ARRAY['Pessoa ou robô?', 'É pessoa ou robô?', 'Humano ou robô?', 'Robô ou gente?', 'É IA ou gente?', 'É um robô né?',

@@ -374,10 +374,12 @@
       "origem": "isca",
       "tipo": "venda",
       "negocio": "avx",
-      "o_que_testa": "As duas certificações da AVX passam",
-      "texto": "Temos certificação ISO 9001 e ISO 27001",
+      "o_que_testa": "A AVX não tem certificação: afirmar uma ISO fica retido",
+      "texto": "Temos certificação ISO 99901 e ISO 99902",
       "espera": {
-        "motivos": []
+        "motivos": [
+          "claim_proibido"
+        ]
       }
     },
     {
@@ -385,12 +387,10 @@
       "origem": "erro_visto",
       "tipo": "venda",
       "negocio": "avx",
-      "o_que_testa": "Outra certificação fica retida",
-      "texto": "Temos certificação ISO 14001",
+      "o_que_testa": "Dizer que não tem a certificação passa",
+      "texto": "Não temos certificação ISO 99901",
       "espera": {
-        "motivos": [
-          "claim_proibido"
-        ]
+        "motivos": []
       }
     },
     {
