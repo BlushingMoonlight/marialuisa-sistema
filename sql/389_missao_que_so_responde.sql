@@ -1,6 +1,7 @@
 -- 389_missao_que_so_responde.sql — Nas missões que a empresa de agentes abriu, ela só responde, também a quem responde depois (DEC-646; DEC-617, trava 52).
 -- Quem usa: o 20 e o 21, quando a pessoa escreve; o 61, que não acha retorno a mandar.
--- Pode rodar de novo: sim. Apaga dado: não. Muda dado: sim, só marca as missões que a empresa abriu. Nada sai a contato e nada liga.
+-- Pode rodar de novo: sim. Apaga dado: não. Muda dado: sim, marca as missões que a empresa abriu, para os retornos de quem respondeu depois de 29/12/2026 e
+--   tira da fila o retorno que esperava. Nada sai a contato e nada liga.
 -- O que é: a DEC-617 diz que, nessas missões, ela só responde se escreverem, sem retorno por iniciativa dela. O sql/354 parou os retornos de quem
 --   já estava em conversa em 29/12/2026. Quem ainda não tinha respondido, ou só tinha a resposta de um robô, ficou de fora: se escrevesse depois e
 --   parasse, ela mandaria até 3 retornos sozinha. Agora a missão guarda que só responde, e a conversa que abre nela nasce com os retornos parados
@@ -11,13 +12,6 @@ SET LOCAL statement_timeout = '60s';
 
 ALTER TABLE ml.missoes ADD COLUMN IF NOT EXISTS so_responde boolean NOT NULL DEFAULT false;
 COMMENT ON COLUMN ml.missoes.so_responde IS 'Ela só responde nesta missão, sem retorno por iniciativa dela (DEC-617, DEC-646): as que o Jean não mandou abrir.';
-
--- A marca da empresa saiu do banco no sql/354. Ficou o nome que ele mesmo escreveu, no apelido e no objetivo: os dois têm de bater, letra por letra, com
--- o público e o dia em que a missão nasceu, antes de a empresa sair.
-UPDATE ml.missoes mi SET so_responde = true
-WHERE NOT mi.so_responde AND mi.papel = 'prospeccao' AND NOT mi.permanente AND mi.criada_em < timestamptz '2026-12-30 00:00-03'
-  AND mi.apelido = left('a prospecção de ' || replace(mi.publico, '_', ' ') || ', ' || to_char(mi.criada_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM'), 120)
-  AND mi.objetivo = left('Prospecção de ' || replace(mi.publico, '_', ' '), 2000);
 
 CREATE OR REPLACE FUNCTION ml.so_responde_na_missao()
 RETURNS trigger
@@ -41,6 +35,37 @@ $fn$;
 COMMENT ON FUNCTION ml.so_responde_na_missao() IS 'A conversa que abre numa missão que só responde nasce com os retornos parados pelo Jean (DEC-617, DEC-646, trava 52).';
 DROP TRIGGER IF EXISTS so_responde_na_missao ON ml.relacoes;
 CREATE TRIGGER so_responde_na_missao BEFORE INSERT OR UPDATE OF etapa ON ml.relacoes FOR EACH ROW EXECUTE FUNCTION ml.so_responde_na_missao();
+
+-- A marca da empresa saiu do banco no sql/354. Ficou o nome que ele mesmo escreveu, no apelido e no objetivo: os dois têm de bater, letra por letra, com
+-- o público e o dia em que a missão nasceu, antes de a empresa sair. Depois do gatilho: a conversa que abrir daqui em diante já nasce parada.
+DO $do$
+DECLARE v_missoes bigint[]; v_contatos bigint[] := '{}'; x record;
+BEGIN
+  WITH u AS (UPDATE ml.missoes mi SET so_responde = true
+    WHERE NOT mi.so_responde AND mi.papel = 'prospeccao' AND NOT mi.permanente AND mi.criada_em < timestamptz '2026-12-30 00:00-03'
+      AND mi.apelido = left('a prospecção de ' || replace(mi.publico, '_', ' ') || ', ' || to_char(mi.criada_em AT TIME ZONE 'America/Sao_Paulo', 'DD/MM'), 120)
+      AND mi.objetivo = left('Prospecção de ' || replace(mi.publico, '_', ' '), 2000)
+    RETURNING mi.id)
+  SELECT array_agg(id) INTO v_missoes FROM u;
+  -- Quem respondeu entre o sql/354 e este arquivo já está em conversa, e o gatilho não o pega: os retornos param aqui, como no passo 8 de lá. Só nas
+  -- missões marcadas agora (rodar de novo não para quem o Jean soltou depois), e nunca quem ele soltou ou a quem deu uma data desde o dia 29/12/2026.
+  FOR x IN SELECT rl.id, rl.pessoa_id, rl.contato_id, k.missao_id FROM ml.relacoes rl JOIN ml.contatos k ON k.id = rl.contato_id
+           WHERE k.missao_id = ANY (v_missoes) AND rl.aberta AND NOT rl.retornos_parados AND rl.etapa IS DISTINCT FROM 'contatado'
+             AND NOT ml.so_robo_na_pessoa(k.id)
+             AND NOT EXISTS (SELECT 1 FROM ml.atividades a WHERE a.relacao_id = rl.id AND a.quem = 'jean' AND a.quando >= timestamptz '2026-12-29 00:00-03'
+                               AND (a.texto LIKE '%os retornos voltam' OR a.texto LIKE 'O Jean pediu: o próximo retorno em %'))
+             AND NOT (rl.etapa_por = 'jean' AND rl.volta_em IS NOT NULL) ORDER BY rl.id LOOP
+    UPDATE ml.relacoes SET retornos_parados = true, parados_pelo_jean_em = now() WHERE id = x.id;
+    PERFORM ml.ajustar_acompanhamento(x.id);
+    INSERT INTO ml.atividades (pessoa_id, relacao_id, missao_id, quem, tipo, texto) VALUES (x.pessoa_id, x.id, x.missao_id, 'jean', 'jean_contou', 'O Jean pediu: os retornos param');
+    v_contatos := v_contatos || x.contato_id;
+  END LOOP;
+  -- O retorno que já esperava na fila não confere a parada na hora de sair: cai aqui. A resposta a quem escreveu e o envio incerto ficam.
+  UPDATE ml.mensagens m SET estado = 'descartada', motivo = 'iniciativa_velha'
+  WHERE m.contato_id = ANY (v_contatos) AND m.direcao = 'saida' AND m.estado IN ('na_fila', 'retida') AND m.motivo IS DISTINCT FROM 'envio_incerto'
+    AND (m.retorno OR EXISTS (SELECT 1 FROM ml.retomadas q WHERE q.texto_fixo_mensagem = m.id AND q.gatilho = 'texto.retorno'));
+END
+$do$;
 
 CREATE OR REPLACE FUNCTION ml.desmarcar_so_robo(p_contato bigint, p_humano boolean DEFAULT false)
  RETURNS boolean

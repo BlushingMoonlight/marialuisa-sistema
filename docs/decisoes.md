@@ -45,6 +45,8 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
   parasse, ela mandaria retorno sozinha (até 3 na RXSync, 1 na AVX).
 - **O conserto:** a missão guarda que só responde (`missoes.so_responde`), e a conversa que abre nela nasce com os retornos parados pelo Jean. As missões são
   achadas pelo nome e pelo objetivo que o `sql/354` escreveu, os dois iguais letra por letra, e só as criadas antes de 30/12/2026.
+- **Quem respondeu entre 29/12/2026 e a publicação** já estava em conversa: o `sql/389` para os retornos dele uma vez, e o retorno que esperava na fila cai. Não
+  para quem o Jean soltou ou a quem deu uma data nesse meio-tempo.
 - **O Jean solta:** o "voltar os retornos" de uma pessoa continua valendo, e ela não para de novo sozinha.
 - **O que muda no CRM:** essas conversas ficam abertas, como as que a DEC-617 parou, e quem as fecha é o Jean.
 

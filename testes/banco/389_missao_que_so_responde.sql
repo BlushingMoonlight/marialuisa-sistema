@@ -31,11 +31,27 @@ CREATE TEMP TABLE g AS SELECT x.marca, pg_temp.missao('a prospecção de publico
 FROM (VALUES ('rxsync'), ('avx')) x(marca);
 CREATE TEMP TABLE robo AS SELECT g.marca, pg_temp.pessoa(g.empresa, 'robo ' || g.marca) AS k FROM g;
 SELECT pg_temp.fala(k, 'entrada', 'Obrigado pelo contato! Responderemos em breve.'), ml.marcar_so_robo(k, false) FROM robo;
+-- Quem respondeu entre o sql/354 e o sql/389: um com um retorno já na fila, um que o Jean soltou, um a quem ele deu uma data, e um na missão do Jean.
+CREATE TEMP TABLE antes AS SELECT g.marca, c.caso, pg_temp.pessoa(CASE c.caso WHEN 'do_jean' THEN g.jean ELSE g.empresa END, 'antes ' || c.caso || g.marca) AS k
+  FROM g, (VALUES ('parar'), ('solto'), ('data'), ('do_jean')) c(caso);
+SELECT pg_temp.fala(k, 'entrada', 'Oi, me conta mais') FROM antes;
+INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, retorno)
+  SELECT c.id, c.numero_hmac, 'saida', x.texto, 'na_fila', x.retorno FROM antes a JOIN ml.contatos c ON c.id = a.k, (VALUES ('Conseguiu ver? (inventado)', true), ('Custa tanto (inventado)', false)) x(texto, retorno);
+INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto)
+  SELECT r.pessoa_id, r.id, 'jean', 'jean_contou', CASE a.caso WHEN 'solto' THEN 'O Jean pediu: os retornos voltam' ELSE 'O Jean pediu: o próximo retorno em 10/01/2027 10:00' END
+  FROM antes a JOIN ml.relacoes r ON r.contato_id = a.k WHERE a.caso IN ('solto', 'data');
 -- O sql/389 de novo, agora com as missões no banco, como na publicação.
 \i sql/389_missao_que_so_responde.sql
 DO $t$
 DECLARE x record; k bigint; kr bigint;
 BEGIN
+  -- 0. Quem já estava em conversa na publicação: para, e o retorno da fila cai (a resposta fica). Quem o Jean soltou, e a missão dele, não mudam.
+  FOR x IN SELECT a.*, r.retornos_parados AND r.parados_pelo_jean_em IS NOT NULL AS parou,
+             (SELECT m.estado FROM ml.mensagens m WHERE m.contato_id = a.k AND m.retorno) AS na_fila,
+             (SELECT m.estado FROM ml.mensagens m WHERE m.contato_id = a.k AND m.texto LIKE 'Custa%') AS resposta FROM antes a JOIN ml.relacoes r ON r.contato_id = a.k LOOP
+    ASSERT x.parou = (x.caso = 'parar') AND x.na_fila = CASE x.caso WHEN 'parar' THEN 'descartada' ELSE 'na_fila' END AND x.resposta = 'na_fila', 'quem já conversava: ' || x::text;
+    ASSERT x.caso <> 'parar' OR NOT pg_temp.manda(x.k), 'retorno a quem respondeu antes da publicação: ' || x.marca;
+  END LOOP;
   FOR x IN SELECT * FROM g LOOP
     ASSERT (SELECT so_responde FROM ml.missoes WHERE id = x.empresa) AND NOT EXISTS (SELECT 1 FROM ml.missoes WHERE id IN (x.jean, x.nova) AND so_responde), 'marcou a missão errada';
     -- 1. O controle: na missão do Jean, quem responde e para recebe o retorno, como sempre.
@@ -60,6 +76,13 @@ BEGIN
     PERFORM pg_temp.fala(kr, 'entrada', 'Oi, aqui é a dona da empresa, pode falar'); PERFORM ml.desmarcar_so_robo(kr, true);
     ASSERT NOT ml.so_robo_na_pessoa(kr) AND NOT pg_temp.manda(kr), 'retorno depois do robô: ' || x.marca;
   END LOOP;
+  -- 5. O Jean solta quem parou, e rodar de novo não para.
+  UPDATE ml.relacoes SET retornos_parados = false, parados_pelo_jean_em = NULL WHERE contato_id IN (SELECT a.k FROM antes a WHERE a.caso = 'parar');
+  PERFORM ml.ajustar_acompanhamento(r.id) FROM ml.relacoes r JOIN antes a ON a.k = r.contato_id WHERE a.caso = 'parar';
 END
 $t$;
+\i sql/389_missao_que_so_responde.sql
+DO $t$ BEGIN
+  ASSERT NOT EXISTS (SELECT 1 FROM ml.relacoes r JOIN antes a ON a.k = r.contato_id WHERE a.caso = 'parar' AND r.retornos_parados), 'rodar de novo parou quem o Jean soltou';
+END $t$;
 ROLLBACK;

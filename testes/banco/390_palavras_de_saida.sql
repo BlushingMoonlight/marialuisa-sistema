@@ -3,7 +3,8 @@ DO $t$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['não mande mais msg', 'Não quero mais msgs', 'nao me mande msg', 'não quero receber msg', 'para de me mandar msgs', 'Pode parar', 'pode parar, por favor',
-    'podem parar', 'Pare com isso!', 'Pare, por gentileza', 'pare', 'não mande mais mensagens', 'me tira da lista', 'me tira dessa lista', 'me tira da dúvida e me tira da lista'] LOOP
+    'podem parar', 'Pare com isso!', 'Pare, por gentileza', 'pare', 'não mande mais mensagens', 'me tira da lista', 'me tira dessa lista', 'me tira da dúvida e me tira da lista',
+    'me tira da dúvida, pare', 'Pare. Me tira dessa dúvida', 'me tira dessa dúvida e dessa lista', 'me tira da dúvida, não mande mais msg'] LOOP
     ASSERT (ml.conferir_entrada(t)->>'sair')::boolean, 'não saiu: ' || t;
   END LOOP;
   FOREACH t IN ARRAY ARRAY['me tira da dúvida: quanto custa?', 'Me tira dessa dúvida, por favor', 'me tire desta dúvida', 'recebi sua msg', 'me manda uma msg amanhã', 'não mande mais que 3 msgs por dia',
