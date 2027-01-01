@@ -330,3 +330,5 @@ jobs:
         run: node testes/n8n/promessas.mjs
       - name: A agenda de papel em foto (DEC-596, trava 172)
         run: node testes/n8n/agenda_em_foto.mjs
+      - name: A conversa com as mensagens temporárias ligadas (DEC-647, trava 1)
+        run: node testes/n8n/mensagem_temporaria.mjs

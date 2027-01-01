@@ -325,6 +325,8 @@ flowchart TD
   Nesses dias, o aviso a ele de que o WhatsApp de uma clínica não voltou, ou de que a mensalidade está em aberto, sai no
   próprio dia, uma vez por caso; só a mensagem à clínica espera. Quem pede para ser chamado num desses dias ouve na
   hora o dia certo, o próximo dia útil na mesma hora, e nunca a promessa do dia em que ela não chama (DEC-590).
+- **Na missão que só responde** (`missoes.so_responde`, as que a empresa de agentes abriu; DEC-617, DEC-646), a conversa que abre com a
+  resposta da pessoa já nasce com os retornos parados pelo Jean: ela responde, e não escreve por iniciativa. O "voltar os retornos" solta.
 - **Com a clínica da RXSync em recesso** (DEC-589), o retorno espera o dia em que ela volta a atender, às 10h, sem gastar a vez; a data que a
   pessoa deu ou que o Jean marcou vale mais ([`negocios.md`](negocios.md), seção 3.31).
 - **O que o retorno diz:** a IA escreve com a conversa inteira, no tom do guia (DEC-127), sem repetir uma mensagem
