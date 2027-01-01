@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (580)
+## Decisões (581)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-664 | O preço escrito de outro jeito passa pela mesma conferência | sql/403; trava 42, 64, 80; workflow 24, 30 |
 | DEC-663 | O áudio só vai à transcrição dentro do limite | sql/402; trava 62; workflow 20 |
 | DEC-662 | O aviso ao Jean não leva link de fora, e a ficha da AVX tem limite por dia | trava 76, 108; workflow 30, 95 |
 | DEC-661 | O que se digita no site não muda o contato de outra pessoa: quem junta é o Jean | sql/401; trava 133, 147, 162; workflow 21, 30 |
@@ -377,7 +378,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-236 | A Revisora volta | sql/067; sql/066; sql/064; trava 58, 64, 67; workflow 24 |
 | DEC-235 | A Revisora saiu, e o 21 responde de novo (mudou em parte: DEC-236) | sql/066; sql/064; trava 3, 6; trava 65; workflow 24 |
 | DEC-234 | A abertura sai inteira, e a falha diz o nó (mudou em parte: DEC-271, DEC-575) | sql/065 |
-| DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236) | sql/064; trava 45; workflow 24 |
+| DEC-233 | Como a Revisora entrou (mudou em parte: DEC-235, DEC-236, DEC-664) | sql/064; trava 45; workflow 24 |
 | DEC-232 | Como o diário de bordo e o teto de verba entraram (mudou em parte: DEC-617) | sql/063; workflow 02; workflow 22; workflow 20 |
 | DEC-231 | Como a tabela de modelos, os manuais dos papéis, os conjuntos de teste e o travado entraram (mudou em parte: DEC-617) | sql/062; trava 62; trava 67; trava 63 |
 | DEC-230 | Na prospecção: o cumprimento, o "não é comigo" e a concorrente (mudou em parte: DEC-516) | — |
@@ -655,7 +656,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 59 | O pedido claro da pessoa sobre os dados dela vai sempre ao Jean, já na chegada, em qualquer conversa individual, sem a IA; na dúvida, não pausa, e o Jean é (…) | n8n, banco |
 | 62 | O teto de verba: o n8n soma o custo de cada chamada no diário e corta ao chegar no teto do dia ou do mês; a escrita no cache de prompt entra à parte, a 1,25x a (…) | banco, n8n |
 | 63 | A troca de modelo só vale depois de o papel passar no seu conjunto de testes; se falhar, fica o anterior, e o resultado se lê no Projeto. O modelo de cada (…) | n8n, banco |
-| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio; regra dura falha na dúvida; no máximo 2 reescritas, depois nada sai e o Jean é (…) | n8n, banco, Git |
+| 64 | A Revisora antes de toda mensagem: o código sempre e o juiz por sorteio, menos no que fala de preço ou de desconto, que vai sempre a ele e não sai sem o (…) | n8n, banco, Git |
 | 65 | O diário de bordo: só acréscimo, sem texto de mensagem, 6 meses; se a gravação falhar, o passo para; no "esquece" e no opt-out, a ligação do apelido é apagada (…) | banco, n8n |
 | 67 | O que está travado só muda por PR, e o PR diz isso no título; o `verificar.mjs` confere, pela lista do `scripts/travados.json` | Git |
 | 68 | Nunca telefone pessoal de sócio, rede social, vida pessoal, dado de paciente nem pergunta sobre a casa de um cliente do arquiteto | n8n, manuais |

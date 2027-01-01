@@ -414,7 +414,9 @@ Confere toda resposta que a Maria escreve, antes de sair. Só diz sim ou não, c
 flowchart TD
   A["Rascunho da Maria"] --> B["Código: emoji, mais de uma pergunta, tamanho,<br/>frase proibida, opt-out, horário, pergunta repetida,<br/>empresa ou CNPJ fora do briefing,<br/>preço ou fechamento fora da DEC-213, negar ser IA"]
   B -->|reprova| X["Reescrever ou reter"]
-  B -->|passa| C{"Sorteio: cerca de 40%"}
+  B -->|passa| P{"Fala de preço ou de desconto?"}
+  P -->|sim| D
+  P -->|não| C{"Sorteio: cerca de 40%"}
   C -->|não sorteado| OK["Passou"]
   C -->|sorteado| D["Juiz (IA): sim ou não por regra, em JSON"]
   D -->|regra dura na dúvida| X
@@ -427,7 +429,7 @@ flowchart TD
   fila. O que a IA não escreve (a abertura aprovada pelo Jean no lote, o recado que ele ditou) passa pela conferência
   da fila, a mesma parte dura do código (DEC-233).
 - O juiz não sabe se a mensagem é uma reescrita; se ele já foi sorteado, a reescrita volta a ele. Se o juiz falhar,
-  vale o código. No opt-out, nada sai e ninguém reescreve.
+  vale o código, menos no que fala de preço ou de desconto, que não sai e vai ao Jean (DEC-664). No opt-out, nada sai e ninguém reescreve.
 - **O que o juiz lê:** a conversa recente, a mensagem, o que o Jean combinou com o contato, o briefing, a origem do contato e, da marca, os fatos, o
   conhecimento publicado e o manual, os dois inteiros (DEC-635). Se um deles passar do limite de segurança (120.000 e 40.000 letras), o corte abre uma linha no
   registro técnico.
