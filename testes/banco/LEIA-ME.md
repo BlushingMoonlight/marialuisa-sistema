@@ -325,6 +325,8 @@ aqui, ou no computador com `PGHOST=... PGPORT=... PGUSER=postgres bash scripts/t
 | `384_a_hora_do_pedido_de_saida.sql` | A hora da saída que esperou o código da RXSync é a do pedido (DEC-638; travas 93 e 171), no "pare" e no "esquecer", também com a RXSync fora do ar no meio |
 | `385_saem_as_linhas_sem_uso.sql` | As linhas sem uso saem, e só elas (DEC-639; travas 71, 87 e 174): os seis touch points com o registro e as chaves velhas; com um ligado ou sem a prova do GitHub de uma marca, para inteiro |
 | `386_garantia_e_resposta_do_crm.sql` | O `sql/386` e o `sql/387` (DEC-640; travas 42 e 171): a garantia da AVX só com os anos do fato publicado; o CRM só termina com o `recebido: true` ou o `erro` do contrato, e o resto espera |
+| `389_missao_que_so_responde.sql` | Na missão que só responde, nenhum retorno a quem responde depois, a quem volta nem depois do robô; a do Jean não muda, e ele solta (DEC-646, trava 52) |
+| `390_palavras_de_saida.sql` | O "msg" vale como "mensagem" no pedido de saída, e o "me tira da dúvida" não bloqueia (DEC-648, travas 1 e 3) |
 | `leitura_01.sql` | O `ml_leitura` só roda as duas leituras: nenhuma tabela, nenhuma outra função; a "Ler estado" sem texto, bloqueio, telefone inteiro nem código nenhum; cada mensagem marcada (DEC-066, travas 9 e 23) |
 | `leitura_02_crm.sql` | O `ml_leitura` lê o CRM pela `ler_crm` e não roda o comando 60 nem as funções de dentro (DEC-185, trava 54) |
 | `leitura_04_segurar.sql` | O `ml_leitura` roda a `segurar_conversa` e continua sem gravar em tabela e sem rodar outro comando (DEC-323, trava 104) |

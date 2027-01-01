@@ -5,10 +5,13 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (566)
+## Decisões (569)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-648 | O pedido de saída com "msg" vale na hora, e o "me tira da dúvida" não bloqueia ninguém | sql/390; trava 1, 3 |
+| DEC-647 | A conversa com as mensagens temporárias ligadas chega a ela | trava 1 |
+| DEC-646 | Na missão que só responde, quem responde depois também não recebe retorno | sql/389; trava 52 |
 | DEC-644 | O Projeto da Maria no app do Claude passa a ser o "Orquestrador" | trava 9, 25, 34 |
 | DEC-643 | Os workflows valem no n8n 2 e no n8n 3: nó de duas saídas não usa o "Always Output Data" | — |
 | DEC-642 | A conduta na conversa da RXSync mora no manual, e a fronteira confere o nome de cada campo | — |
