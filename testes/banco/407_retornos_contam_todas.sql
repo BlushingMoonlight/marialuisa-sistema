@@ -47,6 +47,15 @@ BEGIN
   ASSERT v <= ml.dia_de_retorno(base + interval '1 day 2 minutes') AND v >= ml.dia_de_retorno(base + interval '1 day'), 'o 1º dia: ' || v;
   r := pg_temp.rel('link velho', 20); PERFORM pg_temp.sai(r, 20, 'resposta', (SELECT 'O link: ' || (fatos->>'link_teste') FROM ml.conhecimento WHERE marca = 'rxsync')); UPDATE ml.relacoes SET retornos_feitos = 0 WHERE id = r;
   ASSERT ml.retornos_maximos(r) = 0, 'depois do 7º dia ainda sairia';
+  -- O dia combinado com a clínica sobrevive ao 7º dia: o que a pessoa deu, o que a Maria disse, a volta do recesso e a data do Jean. Passados 7 dias dele, acabou.
+  UPDATE ml.relacoes SET volta_em = current_date WHERE id = r; ASSERT ml.retornos_maximos(r) = 3, 'o dia que a pessoa deu se perdeu'; UPDATE ml.relacoes SET volta_em = NULL WHERE id = r;
+  UPDATE ml.relacoes SET retorno_marcado_em = now(), retorno_marcado_no = now() WHERE id = r; ASSERT ml.retornos_maximos(r) = 3, 'a data do Jean se perdeu'; UPDATE ml.relacoes SET retorno_marcado_em = NULL WHERE id = r;
+  PERFORM pg_temp.sai(r, 20, 'resposta', 'Combinado, volto a falar com vocês no dia ' || to_char(now() - interval '1 day', 'DD/MM')); UPDATE ml.relacoes SET retornos_feitos = 0 WHERE id = r; ASSERT ml.retornos_maximos(r) = 3, 'o dia que a Maria disse se perdeu';
+  DELETE FROM ml.mensagens WHERE texto LIKE 'Combinado, volto%'; ASSERT ml.retornos_maximos(r) = 0, 'o controle';
+  INSERT INTO ml.atividades (pessoa_id, relacao_id, quem, tipo, texto, quando) SELECT pessoa_id, id, 'ela', 'retorno', 'A clínica está fechada: o retorno espera até ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM'), now() - interval '17 days' FROM ml.relacoes WHERE id = r;
+  ASSERT ml.retornos_maximos(r) = 3 AND (ml.dia_combinado(r) AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date, 'a volta do recesso se perdeu: ' || ml.dia_combinado(r);
+  UPDATE ml.atividades SET quando = now() - interval '18 days', texto = 'A clínica está fechada: o retorno espera até ' || to_char(now() - interval '12 days', 'DD/MM') WHERE relacao_id = r AND texto LIKE 'A clínica está fechada%';
+  ASSERT ml.retornos_maximos(r) = 0, 'sairia 12 dias depois da volta';
   -- O texto do link também para no 3º contato.
   r := pg_temp.rel('texto do link', 9); PERFORM pg_temp.sai(r, 8, 'recado'); PERFORM pg_temp.sai(r, 6, 'recado'); ASSERT ml.para_o_retorno_fixo((SELECT contato_id FROM ml.relacoes WHERE id = r), 'link_7_dia') IS NULL, 'parou antes do 3º';
   PERFORM pg_temp.sai(r, 4, 'recado'); ASSERT ml.para_o_retorno_fixo((SELECT contato_id FROM ml.relacoes WHERE id = r), 'link_7_dia') = 'prazo', 'o texto aprovado seria o 4º';

@@ -3,7 +3,7 @@
 -- Pode rodar de novo: sim. Apaga dado: não. Muda dado: a data do próximo retorno das vendas abertas da RXSync. Nada sai a contato e nada liga.
 -- O que é: a conta era só dos retornos dela. O recado que o Jean mandou e o texto aprovado não entravam, e a pessoa podia receber a 4ª mensagem sem ter respondido.
 --   A Política da RXSync (v48) promete até 3 vezes, no 1º, 3º e 7º dia, a quem recebeu o link do teste ou criou a conta e não conectou.
--- O que fica: a data que a pessoa pediu ou que o Jean marcou, e a ordem dele de voltar os retornos, que recomeça a conta.
+-- O que fica: a data que a pessoa pediu ou que o Jean marcou, o dia combinado com a clínica (também a volta do recesso, DEC-589), e a ordem dele de voltar os retornos, que recomeça a conta.
 -- Funções recriadas a partir da última versão: retornos_maximos (343), agendar_retorno (357), para_o_retorno_fixo (315).
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
@@ -38,11 +38,26 @@ $fn$;
 COMMENT ON FUNCTION ml.tem_dia_prometido(bigint) IS 'A pessoa recebeu o link do teste ou criou a conta: a Política da RXSync promete até 3 vezes, no 1º, 3º e 7º dia (DEC-668).';
 REVOKE ALL ON FUNCTION ml.tem_dia_prometido(bigint) FROM PUBLIC;
 
+CREATE OR REPLACE FUNCTION ml.dia_combinado(p_relacao bigint)
+RETURNS timestamptz LANGUAGE sql STABLE SET search_path = ml, pg_catalog, pg_temp
+AS $fn$
+  -- O dia combinado com a clínica depois da última resposta, também o que ainda não chegou: o que a pessoa deu, o que a Maria disse a ela e a volta do recesso.
+  SELECT GREATEST((r.volta_em + time '10:00') AT TIME ZONE 'America/Sao_Paulo',
+    (SELECT max((ml.dia_da_volta_prometida(m.texto, (m.enviada_em AT TIME ZONE 'America/Sao_Paulo')::date) + time '10:00') AT TIME ZONE 'America/Sao_Paulo') FROM ml.mensagens m
+      WHERE m.contato_id = r.contato_id AND m.direcao = 'saida' AND m.estado = 'enviada' AND m.enviada_em > r.ultima_resposta_em),
+    (SELECT max((d.dia + CASE WHEN d.dia < d.quando THEN interval '1 year' ELSE interval '0' END + time '10:00') AT TIME ZONE 'America/Sao_Paulo')
+      FROM (SELECT (a.quando AT TIME ZONE 'America/Sao_Paulo')::date AS quando, to_date(right(a.texto, 5) || '/' || to_char(a.quando AT TIME ZONE 'America/Sao_Paulo', 'YYYY'), 'DD/MM/YYYY') AS dia
+            FROM ml.atividades a WHERE a.relacao_id = r.id AND a.quando > r.ultima_resposta_em AND a.texto ~ '^A clínica está fechada: o retorno espera até (0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])$' AND right(a.texto, 5) <> '29/02') d))
+  FROM ml.relacoes r WHERE r.id = p_relacao;
+$fn$;
+COMMENT ON FUNCTION ml.dia_combinado(bigint) IS 'O dia combinado com a clínica (o que ela deu, o que a Maria disse, a volta do recesso): o prazo do 7º dia conta a partir dele (DEC-668).';
+REVOKE ALL ON FUNCTION ml.dia_combinado(bigint) FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION ml.conta_os_dias_de(p_relacao bigint)
 RETURNS timestamptz LANGUAGE sql STABLE SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- A última resposta; depois dela, o dia que a pessoa deu para voltar e a ordem do Jean de voltar os retornos.
-  SELECT GREATEST(r.ultima_resposta_em, CASE WHEN r.volta_em <= (now() AT TIME ZONE 'America/Sao_Paulo')::date THEN (r.volta_em + time '10:00') AT TIME ZONE 'America/Sao_Paulo' END,
+  -- A última resposta; depois dela, o dia combinado que já chegou e a ordem do Jean de voltar os retornos.
+  SELECT GREATEST(r.ultima_resposta_em, CASE WHEN ml.dia_combinado(r.id) <= now() THEN ml.dia_combinado(r.id) END,
     (SELECT max(a.quando) FROM ml.atividades a WHERE a.relacao_id = r.id AND a.texto ILIKE '%os retornos volta%'))
   FROM ml.relacoes r WHERE r.id = p_relacao;
 $fn$;
@@ -54,8 +69,8 @@ RETURNS integer LANGUAGE sql STABLE SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
   SELECT CASE
     WHEN p_maximo <= 0 OR r.tipo <> 'venda_rxsync' OR r.retornos_parados OR r.ultima_resposta_em IS NULL OR ml.data_do_retorno_escolhida(r.id) THEN p_maximo
-    -- Passou o 7º dia (ou o dia útil seguinte): nenhum outro.
-    WHEN ml.tem_dia_prometido(r.id) AND (now() AT TIME ZONE 'America/Sao_Paulo')::date > (ml.dia_de_retorno(ml.conta_os_dias_de(r.id) + interval '7 days') AT TIME ZONE 'America/Sao_Paulo')::date
+    -- Passou o 7º dia (ou o dia útil seguinte), contado da última resposta ou do dia combinado, o que for depois: nenhum outro.
+    WHEN ml.tem_dia_prometido(r.id) AND (now() AT TIME ZONE 'America/Sao_Paulo')::date > (ml.dia_de_retorno(GREATEST(ml.conta_os_dias_de(r.id), ml.dia_combinado(r.id)) + interval '7 days') AT TIME ZONE 'America/Sao_Paulo')::date
       THEN LEAST(p_maximo, r.retornos_feitos)
     ELSE LEAST(p_maximo, r.retornos_feitos + GREATEST(0, 3 - ml.iniciativas_sem_resposta(r.id))) END
   FROM ml.relacoes r WHERE r.id = p_relacao;

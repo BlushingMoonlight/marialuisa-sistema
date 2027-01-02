@@ -78,7 +78,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega (mudou em parte: DEC-611, DEC-634) | — |
 | DEC-590 | Quem pede para ser chamado em 24, 25 e 31/12 ou 1º/01 ouve o dia certo, e os dois ensaios voltam a passar inteiros | sql/335; trava 80, 154; workflow 21 |
-| DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso (mudou em parte: DEC-668) | sql/333; trava 52, 162, 169 |
+| DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
 | DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
 | DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |

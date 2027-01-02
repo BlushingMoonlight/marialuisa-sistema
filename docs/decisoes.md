@@ -30,14 +30,14 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-668 — Os retornos da RXSync contam tudo o que já saiu sem resposta, e seguem os dias da Política
 
-01/01/2027. Aprovada pelo Jean. `sql/407`; travas 52 e 165; testes `testes/banco/407` e `333`. **Muda em parte a DEC-603 e a DEC-589.**
+01/01/2027. Aprovada pelo Jean. `sql/407`; travas 52 e 165; teste `testes/banco/407`. **Muda em parte a DEC-603.**
 
 - **O defeito:** só o retorno escrito por ela entrava na conta. O recado do Jean e o texto aprovado ficavam de fora, e duas pessoas receberiam a 4ª mensagem sem ter
   respondido. Os retornos delas foram parados antes de sair.
 - **A conta:** os dias em que ela escreveu por iniciativa, dela ou do Jean, desde a última resposta da pessoa. Dois balões no mesmo dia são um contato. Com 3, nada mais
   sai sozinho, nem o texto aprovado do link e da conta. O recado que o Jean manda continua saindo.
-- **Os dias:** quem recebeu o link do teste ou criou a conta tem a promessa da Política da RXSync: 1º, 3º e 7º dia da última resposta, e nada depois. A clínica que só
-  volta do recesso depois do 7º dia não recebe retorno. Para os outros, continuam 2, 6 e 14 dias.
+- **Os dias:** quem recebeu o link do teste ou criou a conta tem a promessa da Política da RXSync: 1º, 3º e 7º dia da última resposta, e nada depois. Se há um
+  dia combinado com a clínica (o que ela deu, o que a Maria disse ou a volta do recesso, DEC-589), os 7 dias contam dele. Para os outros, continuam 2, 6 e 14 dias.
 - **O que vale mais:** a data que a pessoa pediu e a que o Jean marcou. A ordem dele de voltar os retornos recomeça a conta.
 
 ## DEC-667 — A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar"

@@ -192,7 +192,7 @@ flowchart TD
   se ele cai antes do retorno de sempre, vale o de sempre. Vale mais que o recesso da clínica (DEC-589).
 - **O dia que a Maria disse é só um piso:** adia o retorno que já viria. Não cria retorno, não vira a volta combinada.
 - **A contagem é a de sempre:** até 3 na venda da RXSync, e o fim (DEC-603), mesmo que cada retorno diga um dia novo. Contam também o recado do Jean e o texto aprovado que
-  saíram sem resposta (DEC-668). Quem recebeu o link do teste ou criou a conta recebe no 1º, 3º e 7º dia da última resposta, e nada depois.
+  saíram sem resposta (DEC-668). Quem recebeu o link do teste ou criou a conta recebe no 1º, 3º e 7º dia da última resposta, ou do dia combinado com a clínica, e nada depois.
 - **Quem já está em teste ou é cliente** não recebe retorno de venda, mesmo com a volta marcada.
 - **Sábado, domingo e feriado** (nacional e a Sexta-feira Santa): vale o dia útil seguinte, como na data do Jean.
 - **O que ainda muda a data:** a pessoa dar outro dia, ou o Jean marcar um (DEC-569). Com a data do Jean marcada, nenhum dos dois dias a troca.
