@@ -1,6 +1,6 @@
 // Teste: a promessa vira pendência (DEC-527, trava 160). O 61 traz os avisos do banco; o 30 diz quem é, o que ela
 // prometeu e desde quando; o pedido por e-mail leva o endereço e o texto pronto, sem mandar nada. E os manuais dizem que
-// quem manda o e-mail é a equipe. Dados inventados. Roda na Action "Conferir n8n e SQL": node testes/n8n/promessas.mjs
+// ninguém manda e-mail a cliente nem a lead. Dados inventados. Roda na Action "Conferir n8n e SQL": node testes/n8n/promessas.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 const ler = nome => JSON.parse(fs.readFileSync(`n8n/${nome}.json`, 'utf8'));
 const no = (w, nome) => w.nodes.find(x => x.name === nome);
@@ -41,12 +41,11 @@ caso('o 61 traz as promessas do banco pelo caminho do aviso, sem guardar execuç
   assert.deepEqual(w.connections['Quais promessas'].main[0].map(x => x.node), ['Avisar o Jean?']);
   for (const x of [w, ler('30 - Avisos - Avisar o Jean')]) assert.equal(x.settings.saveDataSuccessExecution + x.settings.saveDataErrorExecution, 'nonenone', 'o endereço ficaria na execução');
 });
-caso('os manuais: no WhatsApp ela não manda e-mail, a equipe manda', () => {
+caso('os manuais: ninguém manda e-mail, e ela não promete um (DEC-673)', () => {
   for (const f of ['negocio_rxsync', 'negocio_avx', 'vendas']) {
     const t = fs.readFileSync(`manuais/${f}.md`, 'utf8').replace(/\s+/g, ' ');
-    assert.match(t, /quem manda o e-mail é a equipe/i, f);
-    assert.ok(!/Você não manda e-mail/.test(t), f + ' ainda diz só que ela não manda');
+    assert.match(t, /Ninguém manda e-mail/, f);
+    assert.ok(!/quem manda o e-mail é a equipe|equipe te mandar|me passa o seu e-mail/i.test(t), f + ' ainda promete e-mail');
   }
-  assert.match(fs.readFileSync('manuais/negocio_rxsync.md', 'utf8').replace(/\s+/g, ' '), /"passo pra equipe te mandar"/);
 });
 console.log(`As promessas: ${n} casos certos.`);

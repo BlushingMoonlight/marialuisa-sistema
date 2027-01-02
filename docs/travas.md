@@ -566,7 +566,7 @@ presença nem retorno que não esteja no manual, e não marca nada: pelo WhatsAp
 quem marca é o Jean, no Projeto (DEC-114). Na prospecção, ela não oferece horários: só depois de um sinal de interesse
 e nunca a quem só pediu o link (DEC-157), pergunta quando a pessoa pode; o servidor confere na agenda do Jean e
 reserva o livre, e a confirmação à pessoa só sai com o ok dele ao lote (trava 56, DEC-197); o lead vai ao Jean com a
-ficha de passagem (DEC-128, DEC-137). A reserva nunca vira compromisso na agenda: quem marca é o Jean. O lead e o recado vão ao Jean, que segue. Ela não manda e-mail, quem manda é a equipe, e isso vira pendência (trava 160): na AVX, o e-mail que a pessoa pede vai ao Jean na ficha (o contato vira lead, com o e-mail no próximo passo) ou no recado, e ela diz "passo pra equipe te mandar", sem prazo (DEC-158). A conferência de saída continua retendo fechar e pagar (trava 3).
+ficha de passagem (DEC-128, DEC-137). A reserva nunca vira compromisso na agenda: quem marca é o Jean. O lead e o recado vão ao Jean, que segue. Ninguém manda e-mail a cliente nem a lead, e ela não promete um nem pede o endereço (DEC-673): manda por aqui o que couber. Na AVX, quem pede para receber por e-mail vira lead, com o pedido no próximo passo da ficha ou no recado (DEC-158). Se uma promessa de e-mail escapar, vira pendência (trava 160). A conferência de saída continua retendo fechar e pagar (trava 3).
 
 **33. A secretária não abre a vida do Jean** (DEC-091, DEC-102, DEC-114). O n8n dela não tem Google: a agenda do Jean
 só passa pelo conector dele, no Projeto, e nada dela chega à IA das conversas nem ao contato. A exceção é a da trava 56
