@@ -112,10 +112,12 @@ caso('a segunda tentativa do próprio Claude: o pedido, o desligado e o custo pe
   const nao = volta([it('message', 'claude-sonnet-5-5', 535, 0), it('fallback_message', 'claude-sonnet-5', 412, 0)]); nao.body.stop_reason = 'refusal';
   assert.throws(() => ver(nao, 0), /claude_recusou/);
 });
-caso('o cache de 1 hora: desligado, o pedido é o de sempre; ligado, os dois pontos levam 1 hora, e a escrita é contada à parte (DEC-621)', () => {
-  const montar = linha => new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(
-    () => mk({ regras: 'r', manual: 'm', conhecimento: 'c', contexto: 'x', pedido: 'p', esquema: '{}' }), mk({ m: { empresa: 'anthropic', modelo: 'claude-sonnet-5-6', reserva: 'gpt-6.2-sol' }, ...linha }))[0].json;
+caso('o cache de 1 hora: desligado, o pedido é o de sempre; ligado e pedido por quem chama, os dois pontos levam 1 hora, e a escrita é contada à parte (DEC-621, DEC-677)', () => {
+  const montar = (linha, cache_longo = 'sim') => new Function('$', '$input', no(w06, 'Montar os pedidos').parameters.jsCode)(
+    () => mk({ cache_longo, regras: 'r', manual: 'm', conhecimento: 'c', contexto: 'x', pedido: 'p', esquema: '{}' }), mk({ m: { empresa: 'anthropic', modelo: 'claude-sonnet-5-6', reserva: 'gpt-6.2-sol' }, ...linha }))[0].json;
   const pontos = r => r.claude.system.map(b => b.cache_control);
+  // Quem não pede (as ordens do Jean, a iniciativa dela, o juiz, o parecer) fica nos 5 minutos, mesmo com o ajuste ligado.
+  for (const quem of ['', undefined, 'nao']) { const x = montar({ cache_1h: true }, quem ?? ''); assert.equal(x.cache_1h, false); assert.deepEqual(pontos(x)[1], { type: 'ephemeral' }); }
   for (const linha of [{}, { cache_1h: false }]) assert.deepEqual(pontos(montar(linha)), [undefined, { type: 'ephemeral' }, { type: 'ephemeral' }, undefined]);
   assert.deepEqual(pontos(montar({ cache_1h: true })), [undefined, { type: 'ephemeral', ttl: '1h' }, { type: 'ephemeral', ttl: '1h' }, undefined]);
   assert.equal(montar({ cache_1h: true }).cache_1h, true); assert.equal(montar({}).cache_1h, false);
