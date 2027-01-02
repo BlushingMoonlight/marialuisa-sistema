@@ -58,18 +58,15 @@ flowchart TD
   O -->|"sim"| OP["A conversa continua no contato da missão, com o manual dela: conduz como na missão (na prospecção, desde o primeiro contato, DEC-228)"]
   O -->|"não"| D{"Conversou com ela numa missão nos últimos 6 meses?"}
   D -->|"sim"| DEP["Depois da missão (DEC-178): uma resposta curta; o novo vai ao Jean"]
-  D -->|"não"| SEC["A secretária: o contato dela é ligado à MESMA pessoa"]
+  D -->|"não"| SEC["A secretária, se estiver ligada: o contato dela é ligado à MESMA pessoa; desligada, ela não responde, e o Jean sabe uma vez por dia"]
 ```
 
 - **O caso que já aconteceu.** Uma madeireira da missão da madeira (a missão 4) voltou a escrever depois do fim e virou
   um contato novo da secretária, com o mesmo número. Nos 6 meses depois da missão, a DEC-178 já a manda para a resposta
   curta. Depois deles, a secretária atende, mas o contato dela é ligado à mesma pessoa, nunca a uma pessoa nova. A
   leitura do CRM mostra as duas conversas juntas, na pessoa.
-- **A prospecção nova** (a busca e a criação da missão) deixa de fora, além do que já deixava (DEC-181, DEC-188):
-  - quem conversou com ela numa prospecção do mesmo negócio, ou chegou por indicação a esse negócio, nos últimos 6
-    meses (mesmo quem só recebeu a abertura e nunca respondeu);
-  - quem é da mesma empresa de alguém nessa situação;
-  - a segunda pessoa da mesma empresa na mesma prospecção.
+- **A prospecção nova** (a busca e a criação da missão) deixa de fora, além do que já deixava, a segunda pessoa da mesma empresa na
+  mesma prospecção (DEC-188). Quem já conversou com ela no mesmo negócio nos últimos 6 meses pode entrar de novo (DEC-342).
   O Projeto diz ao Jean quantos ficaram de fora e por quê, como hoje.
 - **O orçamento não deixa ninguém de fora pelo CRM:** pedir preço de novo a um fornecedor é o uso normal (DEC-191).
 
@@ -114,6 +111,7 @@ flowchart LR
   PR --> AN
   AN --> I
   X --> L
+  X -->|"pediu para ser chamado num dia"| AN
 ```
 
 | Etapa | Entra quando | Quem move |
@@ -209,11 +207,12 @@ flowchart TD
   D -->|"não"| E["A IA escreve o retorno, curto, no assunto; sai pela fila, na janela da missão de origem e no horário da empresa"]
   E --> R{"A pessoa respondeu?"}
   R -->|"sim"| C["Os retornos zeram; a conversa segue"]
-  R -->|"não, depois do primeiro"| V
-  R -->|"não, depois do segundo"| F{"3 dias úteis depois: antes do lead?"}
+  R -->|"não"| U{"Ainda cabe outro? Um só; na venda da RXSync, até 3, contando tudo o que ela escreveu sem resposta, até o 7º dia quando há um dia combinado (DEC-364, DEC-603, DEC-668)"}
+  U -->|"sim"| V
+  U -->|"não"| F{"3 dias úteis depois: antes do lead?"}
   F -->|"sim"| P["Perdido, sem resposta"]
   F -->|"não, na venda da RXSync"| P
-  F -->|"não, nas outras"| J["Aviso ao Jean: o fim dos retornos de um lead; o acompanhamento fecha"]
+  F -->|"não, nas outras"| J["O acompanhamento fecha e a etapa fica, sem aviso ao Jean (DEC-626)"]
 ```
 
 - **A cadência** (DEC-182), a quem respondeu e sumiu:

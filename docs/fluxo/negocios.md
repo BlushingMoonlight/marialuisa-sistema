@@ -598,14 +598,16 @@ flowchart TD
   B --> C[(grava em mini_teste, com a origem e o consentimento)]
   C --> D[(fila de saída: mini_teste.concluido)]
   D --> E[Maria recebe]
-  E --> F[aviso ao Jean: quem testou, a especialidade, a origem]
-  F --> H[Maria chama em 1 a 4 horas, dentro do horário: como foi o teste]
-  H --> J[retomada com limite, seção 3.6]
+  E --> F[o aviso do lead novo ao Jean: quem testou, a especialidade, a origem]
+  E --> H[na hora, em dia útil das 8h às 18h: o texto aprovado, uma vez, seção 3.30]
+  H --> R{respondeu?}
+  R -- sim --> J[a IA segue a conversa]
+  R -- não --> K[nada mais sai]
 ```
 
-**Como ficou (DEC-276):** o mini teste liga pelo `rxsync.mini_teste`. O aviso ao Jean sai na hora; o contato, cerca de 1
-hora depois, dentro da janela, pergunta como foi o teste. A 2ª e a 3ª vez são a retomada, só com o `rxsync.retomada`
-ligado.
+**Como ficou (DEC-276):** o mini teste liga pelo `rxsync.mini_teste`. O aviso ao Jean sai na hora, e o contato também, com o
+texto aprovado (DEC-531, seção 3.30), que sai uma vez só. Com o `rxsync.textos_fixos` desligado, quem escreve é a IA, na janela, e a 2ª e a
+3ª vez são a retomada, só com o `rxsync.retomada` ligado.
 
 ### 3.3 O chat do site do RXSync
 
@@ -680,20 +682,18 @@ flowchart TD
   B -- sim --> C[responde com o texto oficial e o preço da tabela]
   B -- não --> D[responde à pessoa com uma espera curta, da lista fixa]
   D --> E[aviso ao Jean: a empresa, quem, a frase da pessoa, o que decidir e como responder]
-  E --> F[o Jean responde citando o aviso]
-  F --> G{a resposta cita um aviso?}
-  G -- não, e há mais de uma pergunta esperando --> H[Maria pergunta qual]
-  G -- sim --> I[Maria mostra o texto que vai sair e o alcance: só para esta pessoa]
+  E --> F["o Jean: libera a escalada N, e a resposta"]
+  F --> I["Maria diz o alcance: só esta pessoa, ou pra todos"]
   I --> J{o Jean diz pode?}
-  J -- não ou 15 minutos --> K[nada sai; a pessoa recebe nova espera só uma vez no dia]
+  J -- não ou 15 minutos --> K[nada sai; a pergunta entra no lembrete do dia]
   J -- pode --> L[a resposta sai para a pessoa]
-  L --> M{o Jean escreveu "pra todos"?}
+  L --> M{"o Jean escreveu 'pra todos'?"}
   M -- não --> N[(fica só na memória desta conversa)]
   M -- sim --> O{tem preço, desconto ou exceção?}
   O -- sim --> P[recusa a parte oficial e avisa o Jean; a resposta à pessoa já saiu]
-  O -- não --> Q[PR automático no arquivo padrão do negócio]
+  O -- não --> Q["fica guardada; com o geral.respostas_oficiais ligado (hoje, desligado), o PR automático no arquivo do negócio, abaixo"]
   Q --> R[CI do negócio: preço, CFM, travas, perguntas reais, iscas]
-  R --> S[Merge pelo orquestrador; depois da fase 6, sozinho, como baixo risco]
+  R --> S[Merge pelo orquestrador]
   S --> T[publicar no Merge: a Maria passa a saber, para todos]
 ```
 
@@ -797,14 +797,18 @@ depois do Merge (trava 74).
 
 ```mermaid
 flowchart TD
-  A[a resposta não passa na revisora, nem depois de 2 reescritas] --> B[sai à pessoa uma espera curta da lista fixa]
-  A --> C[aviso ao Jean na hora: a frase da pessoa, a frase retida, a regra que falhou e o texto sugerido]
+  A[a resposta fere uma regra dura, mesmo depois de 2 reescritas] --> T{há um texto pronto do manual para a pergunta?}
+  T -- sim --> TP[sai o texto pronto; nada espera o Jean]
+  T -- não --> Q{é prospecção?}
+  Q -- não --> B[sai à pessoa uma espera curta da lista fixa, uma vez por dia]
+  Q -- sim --> FR["sai a frase do roteiro, quando há uma que cabe; senão, nada (prospeccao.md, seção 6.2)"]
+  B --> C[aviso ao Jean na hora: a frase da pessoa, a frase retida e a regra que falhou]
+  FR -- nada saiu --> C
   C --> D{o Jean responde}
-  D -- "manda" --> E[sai o texto sugerido, depois do pode]
-  D -- escreve outro texto --> F[sai o texto dele, depois do pode e da conferência de código]
-  D -- "deixa" --> G[nada sai; a conversa fica com o Jean]
-  E --> H[(registra a correção: uma por assunto por conversa)]
-  F --> H
+  D -- "solta a retida da escalada N" --> E[sai o texto que ela tinha escrito, depois do pode]
+  D -- "responde a retida da escalada N, e a informação" --> M[ela escreve de novo com o que ele disse, depois do pode]
+  D -- "fora da prospecção: libera a escalada N, e o que dizer" --> F[sai o texto dele, depois do pode e da conferência de código]
+  D -- não responde --> G[nada sai; entra no lembrete do dia]
 ```
 
 A espera curta é texto fixo e passa na revisora de código como qualquer mensagem.
@@ -864,6 +868,9 @@ flowchart TD
   J -- sim --> G
   M[ficha concluída no meio do caminho] --> N[a retomada para na hora]
 ```
+
+**Com o texto aprovado da RXSync** (o `rxsync.textos_fixos`, ligado; seção 3.30), o mini teste e o cadastro parado têm um contato só: sem resposta,
+nada mais sai, e quem responde e depois some segue os retornos do CRM ([`crm.md`](crm.md), seção 4). O 2º e o 3º contato do desenho são do que a IA escreve, como no pedido de demonstração.
 
 Os horários caem na janela do contato (trava 2), e os três contatos ficam dentro de 5 dias da ficha. A vez só abre
 para o evento de até 72 horas e para quem ainda não conversa com ela na marca (DEC-315, trava 97, seção 3.1). O "pare" vale para
@@ -1094,7 +1101,7 @@ n8n da AVX, que não existe mais. O nome do tipo fica no contrato, sem uso, e a 
 ```mermaid
 flowchart TD
   A[o vigia do número, workflow 04: fora do ar] --> B[e-mail ao Jean: o número dela está fora]
-  B --> C[o Jean manda "trocar o número" pelo Projeto, um comando da lista fechada]
+  B --> C["o Jean manda 'trocar o número' pelo Projeto, um comando da lista fechada"]
   C --> D[o n8n abre a troca, por 30 minutos, e devolve o passo a passo ao Projeto]
   D --> E[o Jean emite o número novo na BR DID, em um clique]
   E --> F[o Jean desconecta o número antigo, se ainda estiver conectado, e escaneia o QR do novo na instância de sempre]
@@ -1526,8 +1533,7 @@ As mensagens do Jean: nenhuma.
 flowchart TD
   A["04, a cada 5 minutos: o número está no ar?"] -- caiu --> B[(a queda, com a hora)]
   B --> C[e-mail ao Jean, na hora]
-  B --> D["cada dia seguinte, às 7h: um lembrete por e-mail"]
-  B --> E[o lembrete, uma vez por dia, por e-mail]
+  B --> D["cada dia seguinte, a partir das 7h: um lembrete por e-mail"]
   B --> F[o prazo da abertura dos leads do site para de contar]
   A -- voltou --> G[aviso da volta por e-mail, se a queda foi avisada, e o lembrete para]
   G --> H[ela escreve aos leads que esperavam]
@@ -1886,9 +1892,9 @@ flowchart TD
   C -- sim --> D["marca a entrada (automatica), marca o robô (DEC-424),<br/>o 'respondeu' só dela volta a 'contatado'"]
   D --> E[fim: nenhuma resposta, Revisora, retida, escalada, espera ou aviso]
   C -- não --> F[o caminho de sempre: horário, tom, Revisora, conferência de saída, gravar]
-  G[o 93, de minuto em minuto: a espera das retidas] --> H{"a mensagem da escalada é automática<br/>ou o contato está marcado como robô?"}
-  H -- sim --> I[a escalada fica decidida, sem espera]
-  H -- não --> J[a espera curta de sempre, depois de 2 horas]
+  G[a resposta seria retida ou viraria pergunta ao Jean] --> H{"só resposta automática na conversa?"}
+  H -- sim --> I[nem escalada, nem espera, nem aviso, DEC-526]
+  H -- não --> J[a escalada, com o aviso na hora, seções 3.4 e 3.5]
 ```
 
 - **Onde:** um passo novo do 21, "É resposta automática?", logo depois da IA e antes de tudo (a
@@ -1940,9 +1946,6 @@ flowchart TD
   A[mensagem do contato] --> B[o 21: o silêncio, a supervisão, as fotos]
   B --> F[o pedido à IA, como antes: toda mensagem]
   F --> G{"É resposta automática? (3.24)<br/>com o sinal de pessoa da IA"}
-  H[o 93: a espera das retidas] --> I{"a mensagem é automática?<br/>marcada, ou o texto pronto inteiro, sem sobra,<br/>com a hora e sem sinal de pessoa"}
-  I -- sim --> I1[sem a espera]
-  I -- "não ou na dúvida" --> I2[a espera sai]
   J[o 93: o aviso 'respondeu'] --> K{"a entrada é automática?"}
   K -- "marcada" --> L[nunca avisa]
   K -- "texto pronto ainda sem a conferência" --> M[espera 3 minutos]
@@ -1959,9 +1962,7 @@ flowchart TD
   pessoa.
 - **O nome do lugar para na primeira pontuação:** no boas-vindas e no "obrigado por entrar em contato com", o nome vai
   até a primeira pontuação; o que a pessoa escreve depois sobra, e o texto não é pronto.
-- **A espera das retidas** decide pela marca do 21 ou pela `ml.mensagem_automatica` (o texto pronto inteiro, sem
-  sobra, a hora e nenhum sinal de pessoa no texto), e não mais só pelo texto: o texto pronto de uma pessoa, fora da
-  hora, ganha a espera; o emoji e o dia depois do "fora do horário" sobram.
+- **A espera das retidas, horas depois, saiu** (DEC-517, DEC-626): fica só a espera curta na hora, e o que espera o Jean entra no lembrete do dia.
 - **O aviso "respondeu" do 93** (`ml.respostas_para_avisar`): a entrada marcada como automática nunca conta; a de texto
   pronto ainda sem a marca espera 3 minutos (o tempo de o 21 conferir); e a automática não esconde a pessoa que escreve
   logo depois dela.

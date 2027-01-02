@@ -59,12 +59,12 @@ flowchart TD
   C -- não --> D[desligado: nada grava, nada chama a IA]
   C -- sim --> E{mensagem até 500 letras e contexto só com os campos conhecidos?}
   E -- não --> W[400]
-  E -- sim --> E2[o 98 acha o telefone e o e-mail por regra fixa e troca por "[contato recebido]" no texto]
+  E -- sim --> E2["o 98 acha o telefone e o e-mail por regra fixa e troca por '[contato recebido]' no texto"]
   E2 --> F{conversa nova?}
-  F -- sim --> G{(os limites da pessoa e do dia, com trava no banco)}
+  F -- sim --> G{"os limites da pessoa e do dia, com trava no banco"}
   G -- passou --> H[(abre a conversa: id sorteado pelo banco)]
   G -- não passou --> L[o código do limite, sem texto da IA]
-  F -- não --> I{(a conversa existe, está viva e tem mensagem e chamada sobrando? reserva uma)}
+  F -- não --> I{"a conversa existe, está viva e tem mensagem e chamada sobrando? reserva uma"}
   H --> I
   I -- não --> L
   I -- sim --> T{o teto de verba e a parte do chat no dia deixam?}
