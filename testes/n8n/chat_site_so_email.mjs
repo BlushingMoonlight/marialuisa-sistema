@@ -24,7 +24,9 @@ caso('a Maria: só com o e-mail, não promete resposta por ele nem WhatsApp, e o
   assert.doesNotMatch(regras('maria', { email }, 'erro'), /é só o e-mail/, 'confirmou o que não gravou');
 });
 caso('o mordomo: agradece e não pede contato', () => {
-  const r = regras('mordomo', { email }); assert.match(r, /só por mensagem no celular e que o caminho é o formulário/); assert.match(r, /Nunca peça contato/); assert.doesNotMatch(r, /Peça, só desta vez/);
+  const r = regras('mordomo', { email }); assert.match(r, /só por mensagem no celular e que o caminho é o formulário/); assert.match(r, /Nunca peça contato/);
+  const ja = regras('mordomo', { email }, 'ja_recebido'); assert.match(ja, /já tem o contato .* responde só por mensagem no celular/); assert.doesNotMatch(ja, /fala com ela por ele/);
+  assert.doesNotMatch(r, /Peça, só desta vez/);
 });
 const avisar = codigo(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso');
 const aviso = (evento, d) => new Function('$', '$input', avisar)(() => ({ first: () => ({ json: { evento, missao_id: '', detalhe: JSON.stringify(d) } }) }), { first: () => ({ json: {} }) })[0].json.texto;
