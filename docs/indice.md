@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (584)
+## Decisões (585)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
 | DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
 | DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
 | DEC-665 | O "pode" vale para o aviso que o Jean acabou de ler, e o texto de fora chega limpo | sql/404; sql/405; trava 23, 29, 42, 133, 136; workflow 08, 20, 30, 98 |
@@ -98,7 +99,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-571 | O 85 não cria de novo a Issue que já existe, e o dia sem nada a mandar conta como sucesso (mudou em parte: DEC-615) | sql/317; trava 86, 125; workflow 85 |
 | DEC-570 | Uma função só diz se dois contatos são da mesma clínica (mudou em parte: DEC-661) | sql/316; trava 162 |
 | DEC-569 | O Jean escolhe a data do próximo retorno | sql/315; trava 52, 53; workflow 60, 17 |
-| DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário | sql/314; trava 170; workflow 10, 17, 22, 30 |
+| DEC-568 | O recado do Jean pode ter dia e hora marcados, com um "pode" só ao texto e ao horário (mudou em parte: DEC-685) | sql/314; trava 170; workflow 10, 17, 22, 30 |
 | DEC-567 | O preço que o Jean combinou fora do WhatsApp fica gravado sem mandar mensagem | sql/313; trava 42, 53; workflow 60, 21 |
 | DEC-566 | Todo "libera" do Jean que só teve uma automática da empresa depois vira aviso, e o convite que a pessoa pediu não muda de data | sql/312; trava 30, 159 |
 | DEC-565 | O 01 é publicado depois do SQL dele, e a falha do próprio 01 fecha como as outras | trava 125 |
@@ -290,7 +291,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-357 | O áudio longo seguido de texto: a resposta espera o áudio transcrito | — |
 | DEC-356 | A mesma pessoa com outro número junta no contato que já existe (mudou em parte: DEC-661) | — |
 | DEC-355 | A prospecção sai no máximo uma a frio por minuto | trava 30 |
-| DEC-354 | O recado a um contato do banco, sem o Jean digitar o número | sql/141; trava 110 |
+| DEC-354 | O recado a um contato do banco, sem o Jean digitar o número (mudou em parte: DEC-685) | sql/141; trava 110 |
 | DEC-353 | O aviso de que o contato respondeu sai pelo servidor (mudou em parte: DEC-522) | sql/141; trava 110; workflow 93, 30 |
 | DEC-352 | O lead sem reunião marcada não vira pergunta ao Jean | sql/140; trava 54 |
 | DEC-350 | Todo lead dos sites entra no CRM, quente, e a conversa abre na hora, com um aviso só ao Jean | sql/140; trava 109 |
