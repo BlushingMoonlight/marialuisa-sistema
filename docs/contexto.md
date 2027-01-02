@@ -75,9 +75,9 @@ como via de escrita). O que muda:
   banco do n8n, com o `ml_n8n` como dono e o esquema `ml` dentro; sem porta pública e sem Adminer (ADR 0012, DEC-064).
   A cópia é o backup da VPS da Hostinger (DEC-067) e também a do contêiner `maria-copia`, a cada 2 dias
   ([`copia-do-banco.md`](copia-do-banco.md), DEC-624). Sem Supabase.
-- **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
-  (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
-  eles voltarem (DEC-055, DEC-056, DEC-069). A Maria e a Revisora têm
+- **A IA do n8n dela é a API do Claude** para tudo o que for possível, com o saldo que o Jean compra no Console do Claude
+  (até 04/01/2027, os créditos do plano dele); a **OpenAI transcreve o áudio e é a reserva** quando o saldo acaba, até
+  ele voltar (DEC-055, DEC-056, DEC-069). A Maria e a Revisora têm
   cada uma o seu modelo na tabela de modelos (DEC-205), a troca só vale depois de o papel passar no próprio conjunto de
   testes (o 72 e o 73, DEC-244), e o teto é de R$ 600 por mês (R$ 40 por dia, DEC-343).
 - **O travado** (a régua, as travas, a Revisora e os conjuntos de teste) só muda por PR, que diz isso no título
