@@ -273,6 +273,9 @@ flowchart TD
 - As quatro primeiras conferências (sair, pessoa ou robô, para quem é, fechar) são **palavras fixas, que decidem
   sozinhas a favor da segurança**: achou, vai pelo caminho seguro. Um classificador pode acrescentar casos que as
   palavras não pegaram, mas nunca libera o que elas pegaram. O que elas decidem não depende do texto que a IA gerar.
+- **A frase da casa não é ordem** (DEC-667): antes da conferência, sai da leitura o trecho que fala claramente da casa, da obra ou do sistema
+  antigo ("quero sair de casa e apagar tudo", "parar de mandar notificação do alarme", "vamos fechar o gesso"). O resto da mensagem continua
+  valendo, e na dúvida é saída. Na AVX, "isso é automático?" e "é um sistema?" vão à IA, e não à frase fixa de que ela é uma IA.
 - A resposta fixa do "pessoa ou robô" vai também para quem perguntou de brincadeira: na dúvida, ela não nega. Fora
   disso, ela conversa como uma pessoa que pede um orçamento por conta própria e não diz para quem é até alguém
   perguntar; aí responde com o `em_nome_de` (DEC-018, DEC-032).

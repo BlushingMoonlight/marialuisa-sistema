@@ -5,10 +5,11 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (582)
+## Decisões (583)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
 | DEC-665 | O "pode" vale para o aviso que o Jean acabou de ler, e o texto de fora chega limpo | sql/404; sql/405; trava 23, 29, 42, 133, 136; workflow 08, 20, 30, 98 |
 | DEC-664 | O preço escrito de outro jeito passa pela mesma conferência | sql/403; trava 42, 64, 80; workflow 24, 30 |
 | DEC-663 | O áudio só vai à transcrição dentro do limite | sql/402; trava 62; workflow 20 |
@@ -598,9 +599,9 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | --- | --- | --- |
 | 1 | Opt-out na hora e para sempre; vale com qualquer idade da mensagem, também a que chega dias depois, na volta do número; só a negação clara não conta, e na (…) | n8n, banco |
 | 2 | O horário do Jean e o do contato | n8n, banco |
-| 3 | Nunca fechar, aceitar valor nem pagar | n8n |
+| 3 | Nunca fechar, aceitar valor nem pagar; "vamos fechar o gesso" não é fechar o negócio | n8n |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git |
-| 5 | Não negar ser IA a quem pergunta | n8n, Git |
+| 5 | Não negar ser IA a quem pergunta; na AVX, "isso é automático?" vai à IA, que lê se fala da casa ou dela | n8n, Git |
 | 6 | Sem emojis | n8n, Git |
 | 7 | Nada sai antes do briefing fechado | n8n, banco |
 | 8 | Manipulação por texto de terceiros, nas conversas | n8n |
