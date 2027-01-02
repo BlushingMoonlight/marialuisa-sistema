@@ -6,13 +6,17 @@ DECLARE t text; r jsonb; m bigint; h text; i int := 0;
 BEGIN
   -- A casa, a obra e o sistema antigo.
   FOREACH t IN ARRAY ARRAY['Quero sair de casa e apagar tudo num toque', 'quero sair pro trabalho... quero sair para trabalhar e a casa se fecha', 'quando eu quero sair as luzes ficam acesas',
-      'quero sair e apagar as luzes', 'quero sair do aluguel esse ano', 'quero sair do sistema atual, é caro', 'quero sair do Agendex e testar o de vocês', 'quero sair do Agendex pra usar outro', 'Dá pra parar de mandar notificação do alarme à noite?',
+      'quero sair e apagar as luzes', 'quero sair e fechar tudo num toque', 'quero sair da agenda de papel', 'quero sair da minha planilha', 'quero sair do aluguel esse ano', 'quero sair do sistema atual, é caro', 'quero sair do Agendex e testar o de vocês', 'quero sair do Agendex pra usar outro', 'Dá pra parar de mandar notificação do alarme à noite?',
       'não quero mais mensagem no painel, quero tecla', 'não quero receber aviso da câmera toda hora', 'não quero mais receber notificação do alarme', 'dá pra parar de mandar a luz acender de madrugada?',
       'a câmera para de mandar imagem quando cai a internet?', 'o ar para de ligar sozinho?', 'pode tirar da lista a cortina do quarto', 'não mande mais aviso da campainha no painel, prefiro luz'] LOOP
     ASSERT NOT (ml.conferir_entrada(t)->>'sair')::boolean, 'saiu sem pedir: ' || t;
   END LOOP;
   -- O pedido de verdade, também junto de palavra da casa.
-  FOREACH t IN ARRAY ARRAY['quero sair', 'Quero sair da lista', 'quero sair dessa lista', 'quero sair daqui', 'quero sair do grupo', 'quero sair do sistema de vocês', 'quero sair do cadastro', 'quero sair da campanha e mudar meu contato', 'quero sair do Agendex',
+  FOREACH t IN ARRAY ARRAY['quero sair', 'Quero sair da lista', 'quero sair dessa lista', 'quero sair daqui', 'quero sair do grupo', 'quero sair do sistema de vocês', 'quero sair do cadastro', 'quero sair e apagar meus dados', 'quero sair e apagar o cadastro', 'quero sair e apagar tudo', 'quero sair e deixar de receber mensagens',
+      'quero sair e desligar essas mensagens', 'quero sair sem ter que explicar', 'quero sair cedo dessa lista', 'quero sair de casa em paz e não receber mensagem', 'quero sair da agenda de vocês', 'quero sair da agenda',
+      'quero sair da planilha de vocês', 'quero sair do escritório de vocês', 'quero sair da newsletter e mudar meu contato', 'quero sair do projeto e usar outra empresa', 'quando eu quero sair vocês não deixam',
+      'toda vez que eu quero sair vocês mandam mensagem de novo', 'sempre que quero sair aparece outra mensagem', 'não quero receber mensagem das câmeras de vocês', 'não quero receber mensagem das câmeras que vocês vendem',
+      'para de mandar mensagem da persiana', 'não quero mais mensagem na tela', 'não quero a câmera para de ligar de madrugada', 'quero sair da campanha e mudar meu contato', 'quero sair do Agendex',
       'quando eu quero sair da lista vocês não deixam', 'quero sair e não receber mais nada', 'quero sair, não gostei da automação', 'quero sair de casa em paz, para de me mandar mensagem',
       'para de me mandar mensagem', 'parem de mandar mensagem de automação', 'não quero mais mensagem', 'não quero mais mensagem de vocês', 'não quero receber mensagem sobre câmera',
       'não quero câmera, para de me ligar', 'não quero a câmera para de me ligar', 'não quero cortina. Parem de ligar', 'não quero automação, não me mande mais mensagem', 'me tira da lista',

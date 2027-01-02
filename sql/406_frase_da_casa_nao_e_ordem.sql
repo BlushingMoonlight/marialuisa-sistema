@@ -12,27 +12,39 @@ SET LOCAL statement_timeout = '60s';
 CREATE OR REPLACE FUNCTION ml.sem_a_casa(p_texto text)
 RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-DECLARE s text;
+DECLARE s text; v_veto boolean := false;
   -- Os aparelhos e os ambientes; nunca "telefone", "celular", "sistema" nem "lista", que também são dela.
   c_casa CONSTANT text := '(luz|luzes|lampadas?|iluminacao|ar|ar condicionado|tv|tvs|televisao|som|musica|cortinas?|persianas?|cameras?|alarmes?|aquecedor|ventilador|bomba|piscina|motor|portao|portas?|janelas?|sensor|sensores|interfone|campainha|alexa|fechaduras?|interruptor(es)?|tomadas?|quarto|sala|cozinha|varanda|garagem|painel|tela)';
-  c_aviso CONSTANT text := '(avisos?|alertas?|notificacao|notificacoes|sinal|mensagem|mensagens|msgs?|imagem|imagens)';
+  c_aviso CONSTANT text := '(avisos?|alertas?|notificacao|notificacoes|sinal|imagem|imagens)';
   c_det CONSTANT text := '((mais|tanto|tanta|tantos|tantas|o|a|os|as|um|uma|esse|essa|esses|essas|todo|toda) ){0,3}';
 BEGIN
   -- A pontuação vira uma barra: nenhum trecho da casa atravessa a frase ("não quero câmera. Para de me ligar").
   s := regexp_replace(ml.simplificar(p_texto), '[^a-z0-9 ]+', ' | ', 'g');
   s := ' ' || btrim(regexp_replace(s, ' +', ' ', 'g')) || ' ';
-  -- Sair de casa, para o trabalho, do sistema de outra empresa.
-  s := regexp_replace(s, ' quero sair(?= (de (casa|viagem|ferias|carro|manha)|cedo|(pra|para|pro) (o |a |um |uma )?(trabalh[a-z]*|viajar|viagem|rua|passear|jantar|almocar|praia|escola|academia)|sem (me preocupar|precisar|ter|apagar|desligar|fechar|chave)|com (a casa|tudo|o carro)|e (apagar|desligar|fechar|trancar|deixar|acender|a casa|tudo|as luzes|a luz)) )', ' coisa', 'g');
-  s := regexp_replace(s, ' quero sair(?= d[aeo] (aluguel|apartamento|ape|casa|predio|quarto|escritorio|garagem|sala|cama|banho|papel|planilha|caderno|agenda|excel|alexa|sistema (atual|antigo|que (eu |a gente )?(uso|usamos|usa|tenho|temos))) )', ' coisa', 'g');
-  -- O nome do sistema de outra empresa: só com o sinal de troca na mesma frase, e nunca com a palavra que pode ser dela.
-  s := regexp_replace(s, ' quero sair(?= d[ao] (?!(lista|listas|chat|cadastro|conversa|grupo|base|sistema|contato|contatos|mailing|programa|whats|whatsapp|zap|mensagem|mensagens|seu|sua|maria|avx|rxsync|radar|banco|nada|campanha|divulgacao|propaganda)\M)[a-z]+ ((e|mas|pra|para) )?(quero |queria )?(testar|usar|mudar|migrar|trocar|conhecer|ir (pra|para)|porque e caro|pq e caro|e caro) )', ' coisa', 'g');
-  s := regexp_replace(s, ' (quando|sempre que|toda vez que|cada vez que|na hora que) (eu |a gente )?quero sair(?! (d(a|e|o|essa|esta|aqui|ai|isso)|lista|\|)\M)(?= [a-z])', ' coisa', 'g');
+  -- O veto: a mensagem que cita a equipe, os dados, a lista ou o contato, ou que junta "quero sair" com receber ou mensagem, fica inteira.
+  -- "Testar o de vocês" é interesse, e não veta.
+  IF regexp_replace(s, ' (testar|usar|conhecer|ir (pra|para)|migrar (pra|para)|mudar (pra|para)) (o |a )?(sistema )?(de |d)?(voces|vcs)(?= )', ' ', 'g') ~ ' (voces|vcs|ces|dados|cadastros?|listas?|contatos?|numero|newsletter|mailing|explicar|explicacao|spam|lgpd|procon) ' OR (s ~ ' quero sair ' AND s ~ ' (receb[a-z]*|mensage(m|ns)|msgs?) ') THEN
+    v_veto := true;
+  END IF;
+  IF NOT v_veto THEN
+    -- Sair de casa ou para algum lugar; depois do "e", só com um objeto da casa ("apagar tudo" sozinho é pedido de saída).
+    s := regexp_replace(s, ' quero sair(?= (de (casa|viagem|ferias|carro)|(pra|para|pro) (o |a |um |uma )?(trabalh[a-z]*|viajar|viagem|rua|passear|jantar|almocar|praia|escola|academia)|com (a casa|o carro)|(e|sem) (ter que |precisar )?(apagar|desligar|fechar|trancar|acender|deixar)( (tudo|todas|todos|a|o|as|os))* (' || c_casa || '|casa|num toque|com um toque|pelo celular|pelo app)) )', ' coisa', 'g');
+    s := regexp_replace(s, ' quero sair(?= (d[ao] (aluguel|apartamento|ape|casa|predio|quarto|garagem|cama|banho|alexa|excel|sistema (atual|antigo|que (eu |a gente )?(uso|usamos|usa|tenho|temos)))|d[ao] (minha |nossa )?(agenda|planilha|caderno) (de papel|do excel)|d[ao] papel|da (minha|nossa) (agenda|planilha)) )', ' coisa', 'g');
+    -- O nome do sistema de outra empresa: só com o sinal de troca logo depois, e nunca com a palavra que pode ser dela.
+    s := regexp_replace(s, ' quero sair(?= d[ao] (?!(chat|conversa|grupo|base|sistema|programa|whats|whatsapp|zap|seu|sua|maria|avx|rxsync|radar|banco|nada|campanha|divulgacao|propaganda|projeto|negocio|agenda|planilha|escritorio|empresa|atendimento|servico|prospeccao|promocao)\M)[a-z]+ ((e|mas|pra|para) )?(quero |queria )?(testar|usar|migrar|trocar|conhecer|ir (pra|para)|mudar (de|pra|para)|porque e caro|pq e caro|e caro) )', ' coisa', 'g');
+    s := regexp_replace(s, ' (quando|sempre que|toda vez que|cada vez que|na hora que) (eu |a gente )?quero sair(?= (de casa )?[a-z ]*' || c_casa || ' )', ' coisa', 'g');
+  END IF;
   -- O aviso que o aparelho manda: "parar de mandar notificação do alarme", "não quero mais mensagem no painel".
-  s := regexp_replace(s, ' (par(a|e|ar|em) de (mandar|enviar|receber)|nao quero (mais )?(receber )?|nao mande mais|nao envie mais)' || ' ?' || c_det || c_aviso || ' (d[ao]s?|n[ao]s?) ' || c_casa || '(?= )(?! d[oe] (meu )?(celular|telefone|whatsapp|zap) )', ' coisa', 'g');
+  -- "Mensagem" só conta com o painel: a mensagem da câmera pode ser a propaganda dela.
+  IF NOT v_veto THEN
+    s := regexp_replace(s, ' (par(a|e|ar|em) de (mandar|enviar|receber)|nao quero (mais )?(receber )?|nao mande mais|nao envie mais) ?' || c_det || '(' || c_aviso || ' (d[ao]s?|n[ao]s?) ' || c_casa || '|(mensagem|mensagens|msgs?) no painel)(?= )(?! d[oe] (meu )?(celular|telefone|whatsapp|zap) )', ' coisa', 'g');
+  END IF;
   -- A ordem ao aparelho: "parar de mandar a luz acender", "para de ligar a tv".
   s := regexp_replace(s, ' par(a|e|ar|em) de (mandar|ligar) ((a|o|as|os) )' || c_casa || '(?= )', ' coisa', 'g');
   -- O aparelho é quem faz ("a câmera para de mandar imagem"), sem "me" e sem um "não quero" na mesma frase.
-  s := regexp_replace(s, '( (a|o|as|os|minha|meu|essa|esse) ' || c_casa || ') (que )?par(a|e|ar|em|am) de (mandar|enviar|ligar|chamar)(?= (sozinh[oa]s?|sem querer|quando|de madrugada|a noite|do nada|imagem|imagens|aviso|avisos|alerta|alertas|notificacao|notificacoes) )', '\1 coisa', 'g');
+  IF NOT v_veto AND s !~ ' (nao (quero|queria|tenho interesse|preciso|gostei)|sem interesse|chega) ' THEN
+    s := regexp_replace(s, '( (a|o|as|os|minha|meu|essa|esse) ' || c_casa || ') (que )?par(a|e|ar|em|am) de (mandar|enviar|ligar|chamar)(?= (sozinh[oa]s?|sem querer|quando|de madrugada|a noite|do nada|imagem|imagens|aviso|avisos|alerta|alertas|notificacao|notificacoes) )', '\1 coisa', 'g');
+  END IF;
   -- O item que sai da lista do projeto.
   s := regexp_replace(s, '(?<! me) tirar da lista(?= (a|o|as|os|essa|esse) ' || c_casa || ' )', ' coisa', 'g');
   -- O fechar da obra, da porta e da agenda, e o contrato com outra pessoa.
