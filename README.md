@@ -25,7 +25,7 @@ falam com ela só pela API dela. Público de propósito, sem dado de terceiro.
 ## Stack
 
 O projeto "Orquestrador" do Claude (a conversa com o Jean e a pesquisa), n8n próprio no Dokploy (as conversas 24 h), a API do Claude no n8n
-(as conversas, pelos créditos do plano Max do Jean) e a OpenAI para o áudio e de reserva quando os créditos acabam (DEC-055, DEC-069), o banco `ml` no Postgres do projeto `maria` do Dokploy (o estado, DEC-064), Evolution própria, no projeto `maria` (o WhatsApp dela, DEC-034) e
+(as conversas, com o saldo da conta do Claude do Jean) e a OpenAI para o áudio e de reserva quando o saldo acaba (DEC-055, DEC-069), o banco `ml` no Postgres do projeto `maria` do Dokploy (o estado, DEC-064), Evolution própria, no projeto `maria` (o WhatsApp dela, DEC-034) e
 Resend (o aviso de reserva) e a SerpAPI (a busca de empresas e a pesquisa na internet, DEC-108, DEC-126). O servidor é a
 Fase 2, construída e fechada em 02/12/2026 (DEC-112, DEC-121).
 
