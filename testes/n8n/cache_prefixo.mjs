@@ -74,6 +74,14 @@ caso('o 06: o prefixo é igual entre as conversas e o variável vem depois do po
   assert.deepEqual(v.claude.system.map(x => x.text), ['R', 'M']);
   assert.equal(v.openai.messages[0].content, 'R\n\nM');
 });
+caso('o cache de 1 hora: só o 21 que responde a uma pessoa pede; a iniciativa e os outros workflows, não (DEC-677)', () => {
+  const expr = no(w21, 'Perguntar à IA (06)').parameters.workflowInputs.value.cache_longo;
+  const pede = modo => new Function('$', 'return ' + expr.replace(/^=\{\{|\}\}$/g, ''))(() => mk({ modo }));
+  for (const m of ['nova', '', undefined]) assert.equal(pede(m), 'sim');
+  for (const m of ['lembrar', 'retorno', 'retomada']) assert.equal(pede(m), '');
+  assert.ok(no(w06, 'Receber o pedido').parameters.workflowInputs.values.some(v => v.name === 'cache_longo'));
+  for (const f of fs.readdirSync('n8n').filter(x => x.endsWith('.json') && !/^(06|21) /.test(x))) assert.ok(!fs.readFileSync('n8n/' + f, 'utf8').includes('cache_longo'), f);
+});
 caso('o 24: a reescrita usa o mesmo pedido e o mesmo esquema do 21 (e lê o mesmo cache)', () => {
   const pm = { regras: B.regras, manual: B.manual, conhecimento: B.conhecimento, regras_da_conversa: B.regras_da_conversa,
     contexto: B.contexto, pedido: B.pedido, esquema: B.esquema };

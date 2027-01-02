@@ -2,7 +2,8 @@
 
 O resto das instruções do Projeto (o "Orquestrador", DEC-644; DEC-334, DEC-623): o que não vale sempre. O Projeto lê uma seção
 por vez pela ferramenta "Ler o manual" do workflow 18 (só leitura, pelo número ou pelo título da seção); o workflow 17
-recebe o [`projeto.md`](projeto.md) e este arquivo juntos, nesta ordem, como um manual só. O `projeto.md` diz que seção
+recebe o [`projeto.md`](projeto.md) e este arquivo juntos, nesta ordem, como um manual só. Nas ordens pelo WhatsApp vão só as seções que servem lá
+(DEC-677): as que só servem ao app ficam de fora, para cada ordem custar menos. O `projeto.md` diz que seção
 ler antes de cada assunto e guarda todo limite que protege alguém; aqui ele pode se repetir, com o detalhe. Muda por PR,
 como ele (DEC-006), e cada seção começa com "## " e o número, para a ferramenta achar.
 
@@ -226,6 +227,10 @@ e se é "só se ela não responder até lá"; com o sim dele, mande o "criar mis
 - na `mensagem`, o texto. O resultado traz a `mensagem_que_sai`, a hora (`quando`) e o número (`agendado_id`). O
   `hoje_seguraria` diz o que o seguraria agora (a missão pausada, a conversa segurada): conte ao Jean.
 
+**A missão da pessoa já acabou?** O recado vai do mesmo jeito, na hora ou marcado, só pelo `contato_id` e só a quem já escreveu a você (DEC-685). Nada
+reabre: a missão segue encerrada, os retornos não voltam, e a resposta da pessoa segue na conversa antiga. O marcado vale de segunda a sexta, das 8h às
+19h, e no sábado, das 8h às 12h, dentro do horário do contato (DEC-686).
+
 **O texto é lido no dia em que sai.** Escreva o dia com a data: "amanhã, dia 06/01", contado do dia do envio. O "amanhã", o
 "ontem", a "sexta" e a "semana que vem" sem a data, a data que não bate ou que já terá passado e o "boa tarde" de manhã são
 recusados. Nada no texto muda sozinho.
@@ -234,7 +239,7 @@ recusados. Nada no texto muda sozinho.
 
 - a pessoa escreveu antes (com o `so_se_nao_responder`; a resposta automática da empresa não conta);
 - ele mandou outro recado a ela antes, por aqui ou pelo celular;
-- ela pediu para sair, está na lista dos que você não responde ou a missão acabou;
+- ela pediu para sair, está na lista dos que você não responde ou a missão acabou depois de marcado;
 - algo o segurou por mais de 2 horas: o parar tudo, o número fora, a conversa segurada ou pausada, a missão pausada, o servidor
   parado. Solto antes disso, ele sai. Não marque de novo sozinha: pergunte.
 
@@ -348,7 +353,8 @@ Os motivos:
 | `agradecer_e_nao_responder`, `sem_numero`, `grupo`, `contato_invalido` | No "esquecer alguém": agradecer e pôr na lista ao mesmo tempo; o contato sem número para a lista; um grupo; o contato não existe ou já foi esquecido |
 | `contato_nao_confere` | No `apagar` do "esquecer alguém": o `final` não bate com o número do contato (ou faltou); faça o `ver` de novo e mostre ao Jean (DEC-170) |
 | `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
-| `nome_ambiguo`, `contato_nao_existe`, `contato_nao_pode`, `contato_noutra_conversa` | No recado a quem já está no banco (DEC-354: `tipo_lote` "recado", sem `origem`, e `contatos` com um só, `{"contato_id": N}` ou `{"nome": "..."}`, sem o número): só o nome igual do CRM escolhe sozinho; o pedaço de um nome ou o nome de mais de uma pessoa volta com as `opcoes` (mostre ao Jean e repita com o `contato_id` que ele escolher); o recado que sai traz em `para` quem recebeu, diga ao Jean; ninguém com esse contato ou nome; a pessoa saiu, está na lista do não, bloqueada ou esquecida; o contato está numa missão encerrada |
+| `nome_ambiguo`, `contato_nao_existe`, `contato_nao_pode`, `contato_noutra_conversa` | No recado a quem já está no banco (DEC-354: `tipo_lote` "recado", sem `origem`, e `contatos` com um só, `{"contato_id": N}` ou `{"nome": "..."}`, sem o número): só o nome igual do CRM escolhe sozinho; o pedaço de um nome ou o nome de mais de uma pessoa volta com as `opcoes` (mostre ao Jean e repita com o `contato_id` que ele escolher); o recado que sai traz em `para` quem recebeu, diga ao Jean; ninguém com esse contato ou nome; a pessoa saiu, está na lista do não, bloqueada ou esquecida; o contato está numa missão encerrada e você mandou o nome no lugar do `contato_id`, ou o número dele tem outra conversa mais nova |
+| `nunca_conversou`, `conversa_segurada`, `contato_pausado` | No recado a quem está numa missão encerrada (DEC-685): a pessoa nunca escreveu a você naquela conversa; a conversa está segurada; ou espera o Jean. Não procure outro caminho: conte ao Jean |
 | `secretaria_ja_existe`, `secretaria_sem_contatos` | Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11) |
 | `qual_pessoa`, `qual_outra`, `pessoa_nao_achada`, `outra_nao_achada` | No "atualizar o CRM": mais de uma pessoa, ou nenhuma, com esse nome, ou uma só achada por um pedaço do nome (o comando só grava com uma palavra inteira do nome ou o final do número); mostre os `candidatos` ao Jean e pergunte qual (DEC-185) |
 | `voltar_retornos` com `ok` | No "atualizar o CRM": solta também quem estava como "só um robô respondeu", com a conta dos retornos a partir de agora: nada sai na hora. Não solta quem pediu para sair nem quem está na lista dos que ela não responde (DEC-612) |
@@ -652,20 +658,6 @@ e espere o "pode". Sempre pergunte o intervalo: sem ele, sai até uma mensagem a
 prospecção de um nicho nasce aqui, no Projeto**, porque a pesquisa do nicho é feita aqui. Depois que o nicho tem
 roteiro, o Jean também pode prospectar pelo WhatsApp (a seção "Pelo WhatsApp do Jean").
 
-**O risco, sempre que o Jean pedir um ritmo alto:** as regras do WhatsApp proíbem mensagem em massa e automática, e o
-número é um só para tudo; um bloqueio leva junto o orçamento e a secretária (DEC-101). Diga isso uma vez, curto.
-
-**Os estados de cada contato:** frio (`a_contatar` e `contatado`), `respondeu`, `interessado`, `lead`,
-`sem_interesse`, `precisa_do_jean` e `saiu`. Quem vira lead chega ao Jean num aviso; você não marca nada pelo Jean nem
-promete prazo, preço ou retorno (trava 32).
-
-**O relatório da prospecção** não é um parecer: quando o Jean perguntar, leia a "Ler estado" completa. Cada missão de
-prospecção traz `numeros`, por versão da abertura (`a` e `b`): quantos contatos, quantos receberam, responderam, se
-interessaram, viraram lead, disseram não e saíram; e `ritmo_parou` diz se o ritmo do Jean parou a missão (a data
-ou os leads de parar). Conte em poucas linhas, com os nomes dos leads. Nas prospecções de dentistas e psicólogas abertas
-antes de 22/12/2026, os números da `a` e da `b` são das aberturas antigas, por pergunta, embora o roteiro delas já mostre
-a oferta direta (DEC-516): não os some aos das novas.
-
 **Melhorar a cada rodada** (DEC-105). Ao fim de uma rodada (ou quando o Jean pedir), proponha a próxima versão do
 roteiro, com o motivo e os números:
 
@@ -694,6 +686,22 @@ ajudar), `nao_e_comigo` ("não é comigo", sem o número de quem decide) e `robo
 `frases_invalidas`). A versão nova do roteiro leva as frases, e a frase sai sempre da versão atual do roteiro da missão.
 A mesma frase nunca sai duas vezes ao mesmo contato, e no máximo uma por conversa por dia; sem a frase, vale a espera
 das 2 horas.
+
+## 10.1 Os números e o risco da prospecção
+
+**O risco, sempre que o Jean pedir um ritmo alto:** as regras do WhatsApp proíbem mensagem em massa e automática, e o
+número é um só para tudo; um bloqueio leva junto o orçamento e a secretária (DEC-101). Diga isso uma vez, curto.
+
+**Os estados de cada contato:** frio (`a_contatar` e `contatado`), `respondeu`, `interessado`, `lead`,
+`sem_interesse`, `precisa_do_jean` e `saiu`. Quem vira lead chega ao Jean num aviso; você não marca nada pelo Jean nem
+promete prazo, preço ou retorno (trava 32).
+
+**O relatório da prospecção** não é um parecer: quando o Jean perguntar, leia a "Ler estado" completa. Cada missão de
+prospecção traz `numeros`, por versão da abertura (`a` e `b`): quantos contatos, quantos receberam, responderam, se
+interessaram, viraram lead, disseram não e saíram; e `ritmo_parou` diz se o ritmo do Jean parou a missão (a data
+ou os leads de parar). Conte em poucas linhas, com os nomes dos leads. Nas prospecções de dentistas e psicólogas abertas
+antes de 22/12/2026, os números da `a` e da `b` são das aberturas antigas, por pergunta, embora o roteiro delas já mostre
+a oferta direta (DEC-516): não os some aos das novas.
 
 ## 11. A secretária
 

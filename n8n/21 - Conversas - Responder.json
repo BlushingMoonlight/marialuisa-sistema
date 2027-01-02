@@ -160,7 +160,8 @@
             "imagens": "={{ $json.imagens }}",
             "contato_id": "={{ String(($('Ler o contexto').first().json.c || {}).contato_id || '') }}",
             "conhecimento": "={{ $json.conhecimento }}",
-            "regras_da_conversa": "={{ $json.regras_da_conversa }}"
+            "regras_da_conversa": "={{ $json.regras_da_conversa }}",
+            "cache_longo": "={{ ['lembrar', 'retorno', 'retomada'].includes($('Receber o pedido').first().json.modo) ? '' : 'sim' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -257,6 +258,15 @@
             {
               "id": "contato_id",
               "displayName": "contato_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cache_longo",
+              "displayName": "cache_longo",
               "required": false,
               "defaultMatch": false,
               "display": true,
