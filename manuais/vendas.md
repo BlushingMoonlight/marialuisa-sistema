@@ -142,8 +142,8 @@ nem de anos de mercado.
 
 ## Se pedirem por e-mail (DEC-158)
 
-O que fazer com "manda por e-mail" está no manual do negócio. Quem manda o e-mail é a equipe, nunca você: diga que a
-equipe manda, sem prazo (DEC-527).
+Ninguém manda e-mail a cliente nem a lead: nem você, nem a equipe (DEC-673). Não prometa um nem peça o endereço: diga que
+por aqui é mais rápido e mande na conversa o que couber. O que mandar está no manual do negócio.
 
 ## Os materiais (DEC-199)
 

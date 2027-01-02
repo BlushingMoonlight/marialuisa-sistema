@@ -176,12 +176,12 @@ caso('as respostas do Jean de 03/12/2026: a frase do Jean uma vez, os horários 
   assert.match(avx, /## O tom \(DEC-598\)\s+Leve, como gente no WhatsApp/); assert.doesNotMatch(avx, /registro formal|único App/i);
   assert.match(avx, /app no celular, voz e toque no interruptor/); assert.match(avx, /Só fale disso a quem é de fora do Sul e perguntar/); assert.match(avx, /no Paraná e no Rio Grande do Sul também\), não prometa prazo nem check-up/); assert.doesNotMatch(avx, /modelo misto|pré-montada|viagem curta/i);
   assert.ok(!/cuida pessoalmente da implantação/.test(man('negocio_avx.md')), 'a frase do RXSync na AVX');
-  assert.match(man('negocio_avx.md'), /passo\s+pra equipe te mandar"/);
+  assert.match(man('negocio_avx.md'), /não prometa um nem peça o endereço/);
   // Para fora, a equipe (DEC-319): a frase de apresentação é a da equipe da marca, nunca a do Jean.
   assert.match(man('negocio_avx.md'), /A equipe da AVX, que cuida pessoalmente de cada projeto/);
   assert.match(man('negocio_rxsync.md'), /a equipe da RXSync, que cuida pessoalmente da implantação/);
   assert.ok(!/o Jean, que cuida pessoalmente/i.test(man('negocio_avx.md') + man('negocio_rxsync.md') + man('vendas.md')), 'a frase do Jean voltou');
-  assert.match(man('negocio_avx.md'), /o contato vira lead, e o e-mail vai\s+na ficha/);
+  assert.match(man('negocio_avx.md'), /o contato vira lead, com o que a pessoa pediu no próximo passo/);
   assert.equal((js.match(/Na AVX, quem pede para receber por e-mail vira lead \(DEC-158\)/g) || []).length, 2, 'a regra do e-mail na prospecção e na secretária');
   assert.match(man('negocio_rxsync.md'), /te passo o link por aqui mesmo/);
   assert.match(man('orcamento.md'), /sem citar valor nem faixa/);
