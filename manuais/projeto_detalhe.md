@@ -226,6 +226,9 @@ e se é "só se ela não responder até lá"; com o sim dele, mande o "criar mis
 - na `mensagem`, o texto. O resultado traz a `mensagem_que_sai`, a hora (`quando`) e o número (`agendado_id`). O
   `hoje_seguraria` diz o que o seguraria agora (a missão pausada, a conversa segurada): conte ao Jean.
 
+**A missão da pessoa já acabou?** O recado vai do mesmo jeito, na hora ou marcado, só pelo `contato_id` e só a quem já escreveu a você (DEC-685). Nada
+reabre: a missão segue encerrada, os retornos não voltam, e a resposta da pessoa segue na conversa antiga.
+
 **O texto é lido no dia em que sai.** Escreva o dia com a data: "amanhã, dia 06/01", contado do dia do envio. O "amanhã", o
 "ontem", a "sexta" e a "semana que vem" sem a data, a data que não bate ou que já terá passado e o "boa tarde" de manhã são
 recusados. Nada no texto muda sozinho.
@@ -234,7 +237,7 @@ recusados. Nada no texto muda sozinho.
 
 - a pessoa escreveu antes (com o `so_se_nao_responder`; a resposta automática da empresa não conta);
 - ele mandou outro recado a ela antes, por aqui ou pelo celular;
-- ela pediu para sair, está na lista dos que você não responde ou a missão acabou;
+- ela pediu para sair, está na lista dos que você não responde ou a missão acabou depois de marcado;
 - algo o segurou por mais de 2 horas: o parar tudo, o número fora, a conversa segurada ou pausada, a missão pausada, o servidor
   parado. Solto antes disso, ele sai. Não marque de novo sozinha: pergunte.
 
@@ -348,7 +351,8 @@ Os motivos:
 | `agradecer_e_nao_responder`, `sem_numero`, `grupo`, `contato_invalido` | No "esquecer alguém": agradecer e pôr na lista ao mesmo tempo; o contato sem número para a lista; um grupo; o contato não existe ou já foi esquecido |
 | `contato_nao_confere` | No `apagar` do "esquecer alguém": o `final` não bate com o número do contato (ou faltou); faça o `ver` de novo e mostre ao Jean (DEC-170) |
 | `secretaria_desligada`, `um_numero_por_recado` | No recado a um número novo: a secretária está desligada (ligue antes), ou veio mais de um número (um de cada vez) |
-| `nome_ambiguo`, `contato_nao_existe`, `contato_nao_pode`, `contato_noutra_conversa` | No recado a quem já está no banco (DEC-354: `tipo_lote` "recado", sem `origem`, e `contatos` com um só, `{"contato_id": N}` ou `{"nome": "..."}`, sem o número): só o nome igual do CRM escolhe sozinho; o pedaço de um nome ou o nome de mais de uma pessoa volta com as `opcoes` (mostre ao Jean e repita com o `contato_id` que ele escolher); o recado que sai traz em `para` quem recebeu, diga ao Jean; ninguém com esse contato ou nome; a pessoa saiu, está na lista do não, bloqueada ou esquecida; o contato está numa missão encerrada |
+| `nome_ambiguo`, `contato_nao_existe`, `contato_nao_pode`, `contato_noutra_conversa` | No recado a quem já está no banco (DEC-354: `tipo_lote` "recado", sem `origem`, e `contatos` com um só, `{"contato_id": N}` ou `{"nome": "..."}`, sem o número): só o nome igual do CRM escolhe sozinho; o pedaço de um nome ou o nome de mais de uma pessoa volta com as `opcoes` (mostre ao Jean e repita com o `contato_id` que ele escolher); o recado que sai traz em `para` quem recebeu, diga ao Jean; ninguém com esse contato ou nome; a pessoa saiu, está na lista do não, bloqueada ou esquecida; o contato está numa missão encerrada e você mandou o nome no lugar do `contato_id`, ou o número dele tem outra conversa mais nova |
+| `nunca_conversou`, `conversa_segurada`, `contato_pausado` | No recado a quem está numa missão encerrada (DEC-685): a pessoa nunca escreveu a você naquela conversa; a conversa está segurada; ou espera o Jean. Não procure outro caminho: conte ao Jean |
 | `secretaria_ja_existe`, `secretaria_sem_contatos` | Na secretária: já há uma secretária ligada ou pausada (retome a que existe), ou o pedido veio com contatos ou mensagem, que ela não usa (seção 11) |
 | `qual_pessoa`, `qual_outra`, `pessoa_nao_achada`, `outra_nao_achada` | No "atualizar o CRM": mais de uma pessoa, ou nenhuma, com esse nome, ou uma só achada por um pedaço do nome (o comando só grava com uma palavra inteira do nome ou o final do número); mostre os `candidatos` ao Jean e pergunte qual (DEC-185) |
 | `voltar_retornos` com `ok` | No "atualizar o CRM": solta também quem estava como "só um robô respondeu", com a conta dos retornos a partir de agora: nada sai na hora. Não solta quem pediu para sair nem quem está na lista dos que ela não responde (DEC-612) |

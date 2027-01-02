@@ -167,7 +167,7 @@ flowchart TD
   P["O Jean aprova o texto, a pessoa, o dia e a hora"] --> C{"Serve? a hora, o horário do contato,<br/>o texto lido naquele dia, um por pessoa"}
   C -->|não| R["Recusado, com a explicação; nada sai"]
   C -->|sim| E["Espera na lista"]
-  E --> D{"Antes da hora: a pessoa escreveu (com a opção),<br/>o Jean mandou outro recado, o opt-out, a missão acabou?"}
+  E --> D{"Antes da hora: a pessoa escreveu (com a opção),<br/>o Jean mandou outro recado, o opt-out,<br/>a missão acabou depois de marcar?"}
   D -->|sim| N["Não sai; um aviso ao Jean"]
   D -->|não| H{"Na hora: algo segura?"}
   H -->|não| S["Vira um recado comum e sai"]
@@ -184,6 +184,24 @@ flowchart TD
   tudo, o número fora, a conversa segurada ou pausada, a missão pausada. Assim nada marcado antes atropela uma pausa.
 - **O texto nunca muda.** O que ficaria errado no dia do envio é recusado ao marcar.
 - **Pelo WhatsApp do Jean** não se marca: ela diz que é pelo Projeto, e nunca manda na hora o que ele pediu para depois.
+
+### 3.2 O recado a quem já conversou, com a missão encerrada (DEC-685, trava 110)
+
+O Jean quer falar de novo com uma pessoa só, sem abrir missão. Vale na hora ou marcado, pelo `contato_id`.
+
+```mermaid
+flowchart TD
+  P["O Jean aprova o texto e a pessoa"] --> A{"Ela já escreveu a ela nesta conversa?"}
+  A -->|não| R["Recusado, com o motivo; nada sai"]
+  A -->|sim| B{"Saiu, está na lista, foi esquecida,<br/>a conversa está segurada ou espera o Jean?"}
+  B -->|sim| R
+  B -->|não| S["O recado sai; a missão continua encerrada<br/>e os retornos, parados"]
+  S --> V["A resposta segue na conversa antiga,<br/>como a de quem volta depois da missão"]
+```
+
+| Entra | Lê | Grava | Sai | Mensagens do Jean |
+| --- | --- | --- | --- | --- |
+| o `contato_id`, o texto e, se marcado, o dia e a hora | o contato, a missão encerrada, a conversa, o bloqueio e a lista | o lote e a mensagem com a marca `depois_da_missao` | o recado | 2: o pedido e o "pode" |
 
 ## 4. Quando chega uma mensagem (no n8n)
 
