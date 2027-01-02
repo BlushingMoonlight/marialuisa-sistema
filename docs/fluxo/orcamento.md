@@ -187,7 +187,8 @@ flowchart TD
 
 ### 3.2 O recado a quem já conversou, com a missão encerrada (DEC-685, trava 110)
 
-O Jean quer falar de novo com uma pessoa só, sem abrir missão. Vale na hora ou marcado, pelo `contato_id`.
+O Jean quer falar de novo com uma pessoa só, sem abrir missão. Vale na hora ou marcado, pelo `contato_id`. O marcado cabe na janela padrão e no horário
+do contato; a janela da missão acabou com ela (DEC-686).
 
 ```mermaid
 flowchart TD
