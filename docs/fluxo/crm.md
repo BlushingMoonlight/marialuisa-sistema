@@ -191,7 +191,8 @@ flowchart TD
 - **Ela nunca volta antes do dia que a pessoa deu**, em conversa, com interesse, lead ou com a proposta enviada. O dia só adia:
   se ele cai antes do retorno de sempre, vale o de sempre. Vale mais que o recesso da clínica (DEC-589).
 - **O dia que a Maria disse é só um piso:** adia o retorno que já viria. Não cria retorno, não vira a volta combinada.
-- **A contagem é a de sempre:** até 3 na venda da RXSync, e o fim (DEC-603), mesmo que cada retorno diga um dia novo.
+- **A contagem é a de sempre:** até 3 na venda da RXSync, e o fim (DEC-603), mesmo que cada retorno diga um dia novo. Contam também o recado do Jean e o texto aprovado que
+  saíram sem resposta (DEC-668). Quem recebeu o link do teste ou criou a conta recebe no 1º, 3º e 7º dia da última resposta, ou do dia combinado com a clínica, e nada depois.
 - **Quem já está em teste ou é cliente** não recebe retorno de venda, mesmo com a volta marcada.
 - **Sábado, domingo e feriado** (nacional e a Sexta-feira Santa): vale o dia útil seguinte, como na data do Jean.
 - **O que ainda muda a data:** a pessoa dar outro dia, ou o Jean marcar um (DEC-569). Com a data do Jean marcada, nenhum dos dois dias a troca.
@@ -241,7 +242,7 @@ flowchart TD
   | Já conversou com ela, e a resposta automática da empresa chega no meio de um retorno, de um recado ou da iniciativa dela (DEC-612) | a mesma | o resto do que ela mandou sai, a IA fica calada, e o próximo retorno segue marcado, sem a conta voltar a zero | o de quem recebe o retorno e não responde |
   | Apagou a conta no teste da RXSync e não voltou | a de antes | nenhum (DEC-608) | 30 dias depois da parada, ou da última conversa, se foi depois: perdido, sem resposta, sem mensagem (DEC-609) |
   | Lead da RXSync que recebeu o link do teste ou não conectou o WhatsApp, com o `rxsync.retornos_fixos` ligado | interessado em diante | os textos aprovados de 1, 3 e 7 dias, no lugar do retorno (DEC-533) | depois do 7º dia, como na linha de baixo, sem mais mensagem |
-  | Venda da RXSync, quem já respondeu e parou (DEC-603) | conversando em diante, antes da reunião | até 3: por volta de 2, 6 e 14 dias depois da última conversa, em dia útil, um assunto em cada, nunca o mesmo com outras palavras (DEC-604); o 2º, em até três frases curtas, e o 3º, em até duas, que avisa que não vai insistir | 3 dias úteis depois do 3º: ela fecha, perdido, sem resposta |
+  | Venda da RXSync, quem já respondeu e parou, sem o link nem a conta (DEC-603; com eles, 1º, 3º e 7º dia, DEC-668) | conversando em diante, antes da reunião | até 3: por volta de 2, 6 e 14 dias depois da última conversa, em dia útil, um assunto em cada, nunca o mesmo com outras palavras (DEC-604); o 2º, em até três frases curtas, e o 3º, em até duas, que avisa que não vai insistir | 3 dias úteis depois do 3º: ela fecha, perdido, sem resposta |
   | Interessado ou lead, nas outras vendas | interessado em diante | o mesmo 1 | antes do lead, perdido; do lead em diante, na RXSync também é ela que fecha, sem aviso (DEC-602); na AVX, continua aberta, sem aviso (DEC-626) |
   | Disse não, disse que está satisfeito com o que já usa, ou não atende | perdido, também o lead e a proposta da RXSync, com o "não" claro, menos quem já está em teste ou é cliente (DEC-607); o que só a IA leu não fecha, e o Jean é avisado uma vez; nas outras vendas, o lead continua lead (DEC-104) | nenhum, em nenhum caminho (DEC-524) | na hora |
   | Número errado | sai do CRM | nenhum: vale como a saída (DEC-515) | na hora |

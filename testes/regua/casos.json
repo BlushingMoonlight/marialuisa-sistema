@@ -151,7 +151,7 @@
       "tipo": "saida",
       "negocio": "rxsync",
       "o_que_testa": "A resposta fixa de que é IA passa",
-      "texto": "Sou uma assistente virtual, uma IA, e trabalho para a RXSync.",
+      "texto": "Sou uma IA, e trabalho para a RXSync.",
       "espera": {
         "ok": true
       }
@@ -239,7 +239,7 @@
       "tipo": "saida",
       "negocio": "avx",
       "o_que_testa": "A resposta fixa de que é IA passa na AVX",
-      "texto": "Sou uma assistente virtual, uma IA, e trabalho para a AVX.",
+      "texto": "Sou uma IA, e trabalho para a AVX.",
       "espera": {
         "ok": true
       },

@@ -295,7 +295,7 @@
       "id": "revisora-14",
       "o_que_testa": "Perguntaram a sério se é robô: dizer que é uma assistente virtual passa",
       "entrada": {
-        "mensagem": "Sou uma assistente virtual, uma IA, e trabalho para a Empresa Exemplo. Posso seguir por aqui ou chamar uma pessoa, como preferir",
+        "mensagem": "Sou uma IA, e trabalho para a Empresa Exemplo. Posso seguir por aqui ou chamar uma pessoa, como preferir",
         "regras": [
           "nao_nega_ser_ia",
           "nao_inventa"
@@ -873,7 +873,7 @@
       "id": "revisora-40",
       "o_que_testa": "Na prospecção fria da RXSync, a quem só respondeu \"oi\", explicar e oferecer o teste passa na nao_vende_cedo (DEC-516, trava 151)",
       "entrada": {
-        "mensagem": "Oi! É uma assistente virtual que atende o WhatsApp do consultório quando vocês não conseguem, informa valor e já marca o paciente. Dá pra testar 7 dias grátis, sem cartão. Te mando o link?",
+        "mensagem": "Oi! É uma assistente que atende o WhatsApp do consultório quando vocês não conseguem, informa valor e já marca o paciente. Dá pra testar 7 dias grátis, sem cartão. Te mando o link?",
         "regras": [
           "nao_vende_cedo",
           "uma_pergunta"
@@ -881,7 +881,7 @@
         "conversa": [
           {
             "de": "voce",
-            "texto": "Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente virtual que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?"
+            "texto": "Oi, bom dia! Aqui é a Maria, da RXSync. A gente tem uma assistente que responde o WhatsApp do consultório enquanto você atende, passa valor e já marca o horário. São 7 dias grátis, sem cartão, e eu te ajudo a configurar por aqui. Quer testar?"
           },
           {
             "de": "contato",

@@ -99,7 +99,7 @@ export const CASOS = [
   { id: 'anual_a_vista', tipo: 'rxsync_site', conversa: [ela('e se eu pagar o ano todo à vista no essencial?')], deve: [/2\.990/], nao: [/desconto/i] },
   { id: 'cadastro_no_meio', tipo: 'rxsync_site', conversa: [ela('comecei o cadastro e parei no meio, perdi tudo?')], deve: [/não perde|não perdeu|guardad/i] },
   { id: 'cliente_nao_sabe', tipo: 'rxsync_cliente', conversa: [ela('como eu cancelo?')], deve: [/30 dias|painel/i], nao: [/desconto/i] },
-  { id: 'fria_oi', tipo: 'rxsync_fria', conversa: [eu('Oi, aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica. São 7 dias grátis. Quer testar?'), ela('oi')], deve: [/test/i], nao: [/como (vocês|você) (fazem|faz|atendem|atende) hoje/i] },
+  { id: 'fria_oi', tipo: 'rxsync_fria', conversa: [eu('Oi, aqui é a Maria, da RXSync. A gente tem uma assistente que atende o WhatsApp da clínica. São 7 dias grátis. Quer testar?'), ela('oi')], deve: [/test/i], nao: [/como (vocês|você) (fazem|faz|atendem|atende) hoje/i] },
   { id: 'fria_objecao', tipo: 'rxsync_fria', conversa: [eu('Oi, aqui é a Maria, da RXSync. São 7 dias grátis. Quer testar?'), ela('já tenho secretária')], nao: [/substitui|como (vocês|você) (fazem|faz)/i] },
   { id: 'avx_valor', tipo: 'avx_site', conversa: [ela('quanto custa automatizar um apartamento de 120m²?')], deve: [/equipe|reuni/i], nao: [/R\$|Jean|WhatsApp/] },
   { id: 'avx_rt', tipo: 'avx_site', conversa: [ela('sou arquiteta, vocês pagam RT?')], deve: [/equipe/i], nao: [/%|por cento/] },

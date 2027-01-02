@@ -7,7 +7,7 @@ export const QUANDO = { 1: Date.parse('2026-12-30T10:40:00-03:00'), 2: Date.pars
 // O briefing da missão permanente do site e o da prospecção fria, com o roteiro do nicho.
 const DO_SITE = { objetivo: 'Atender quem chegou pelo site da RXSync e levar ao teste grátis', publico: 'Clínicas e consultórios', tom: 'leve e direto', em_nome_de: 'RXSync', pode_dizer: ['7 dias grátis, sem cartão'] };
 const FRIA = { objetivo: 'Apresentar a RXSync a clínicas de fisioterapia e levar ao teste grátis', publico: 'Clínicas de fisioterapia da cidade-a', tom: 'leve e direto', em_nome_de: 'RXSync', pode_dizer: ['7 dias grátis, sem cartão'] };
-const ABERTURA_FRIA = 'Oi, aqui é a Maria, da RXSync. A gente tem uma assistente virtual que atende o WhatsApp da clínica fora do horário. São 7 dias grátis. Quer testar?';
+const ABERTURA_FRIA = 'Oi, aqui é a Maria, da RXSync. A gente tem uma assistente que atende o WhatsApp da clínica fora do horário. São 7 dias grátis. Quer testar?';
 const ROTEIRO = { nicho: 'fisioterapia', versao: 1, objecoes: 'Já tenho secretária: a assistente cuida do que chega fora do horário, e a recepção fica com o resto.', quando_chamar: 'Quando pedir desconto, contrato ou uma pessoa da equipe.', abertura: ABERTURA_FRIA };
 // A conversa até parar e o 1º retorno, que já saiu.
 export const CASOS = [

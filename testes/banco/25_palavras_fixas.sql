@@ -44,7 +44,7 @@ BEGIN
     'Pode fazer um orçamento para 50 unidades?', 'Pode fazer com acabamento fosco?', 'Pode começar a me passar os valores?',
     'Pode seguir com o orçamento então', 'É aprovado pelo Inmetro?', 'Ainda não está aprovado', 'Aceitamos sugestões',
     'Quer falar com uma pessoa de verdade? Eu passo para o responsável.', 'Vou chamar uma pessoa real', 'Não é uma máquina nova',
-    'Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer deixar um recado?'] LOOP
+    'Sou uma IA e atendo pelo Jean. Quer deixar um recado?'] LOOP
     ASSERT NOT ((ml.conferir_saida(f, NULL, '{}')->'motivos') ?| ARRAY['fechar_ou_pagar', 'se_diz_humana']), 'uma resposta comum ficou retida: ' || f;
   END LOOP;
 
@@ -62,7 +62,7 @@ BEGIN
   e := (ml.receber_mensagem(h, h, false, 'tô falando com quem, afinal?', 'texto', '{}')->>'mensagem_id')::bigint;
   g := ml.gravar_resposta(e, k, 'Sou a Maria, da AVX.', NULL, NULL, NULL, 'respondeu');
   PERFORM ml.sinais_da_resposta(g, k, 'false', 'true');
-  ASSERT (SELECT texto LIKE 'Sou uma assistente virtual, uma IA%' AND tipo = 'fixa' FROM ml.mensagens WHERE id = (g->>'na_fila')::bigint), 'não forçou a resposta fixa';
+  ASSERT (SELECT texto LIKE 'Sou uma IA e %' AND tipo = 'fixa' FROM ml.mensagens WHERE id = (g->>'na_fila')::bigint), 'não forçou a resposta fixa';
   -- O "quer fechar" com compromisso: a resposta fica retida, e o aviso que vale é o "quer fechar" (como o 21 junta os dois).
   e := (ml.receber_mensagem(h, h, false, 'Então tá, 300 está bom para mim', 'texto', '{}')->>'mensagem_id')::bigint;
   g := ml.gravar_resposta(e, k, 'Pode ser, combinado.', NULL, NULL, NULL, 'quer_fechar');

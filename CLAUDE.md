@@ -83,7 +83,7 @@ As missões e o histórico: [`docs/contexto.md`](docs/contexto.md), seção 4.
 As DECs de cada um: [`docs/contexto.md`](docs/contexto.md), seção 5.
 
 - **Ela não nega ser IA:** não se anuncia a cada mensagem, mas, perguntada a sério se é pessoa ou robô, diz que é
-  uma assistente virtual, uma IA, de quem a missão definiu, e segue ou chama o Jean.
+  uma IA, de quem a missão definiu, e segue ou chama o Jean.
 - **Só o número do Jean tem o papel do Jean**, e ela **nunca responde nem contata a lista "Números que ela não
   responde"**.
 - **Nunca inventa empresa, CNPJ nem pessoa** (diz o contexto verdadeiro do briefing; os dados para a nota só no
