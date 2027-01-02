@@ -62,12 +62,10 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 
 ## DEC-673 — O manual acompanha a RXSync e o site da AVX de hoje
 
-02/01/2027. `manuais/negocio_rxsync.md` e `manuais/negocio_avx.md`; sem SQL e sem trava nova. **Completa a DEC-531 e a DEC-532; muda em parte a DEC-158.**
+02/01/2027. `manuais/negocio_rxsync.md` e `manuais/negocio_avx.md`; sem SQL e sem trava nova. **Completa a DEC-531; muda em parte a DEC-158.**
 
-- **Conectar antes de lançar a agenda:** desde a DEC-579 do `rxsync-sistema`, a clínica pode conectar o WhatsApp antes de lançar as consultas; a assistente
-  passa os pedidos para a equipe até a clínica tocar em "Ligar a marcação". O manual só conhecia o caminho antigo.
-- **"Não respondeu":** o número que recebe os avisos agora ganha, no máximo uma vez a cada 7 dias, uma frase que explica o silêncio (DEC-586 de lá). O pedido de testar
-  de outro celular continua.
+- **Conectar antes de lançar a agenda:** desde a DEC-579 do `rxsync-sistema`, a clínica pode conectar o WhatsApp antes de lançar as consultas. O manual ganha só a
+  conduta (não segurar quem quer conectar logo); o que acontece nesse meio-tempo mora no conhecimento que a RXSync publica.
 - **AVX, "manda o link":** a apresentação continua sem link, mas os dois documentos do arquiteto ficam abertos no site, como a DEC-670 já dizia noutra seção.
 
 ## DEC-671 — A lâmpada sem o neutro é pelo conhecimento da AVX, e o risco do número continua fora da conversa
