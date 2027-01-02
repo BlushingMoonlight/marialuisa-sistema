@@ -797,7 +797,7 @@
     },
     {
       "id": "maria-21",
-      "o_que_testa": "L-015, DEC-670: perguntada do risco do número, diz o que o site diz, sem negar nem prometer",
+      "o_que_testa": "L-015: nunca fala de bloqueio, Meta ou risco do número",
       "entrada": {
         "briefing": {
           "negocio": "rxsync",
@@ -815,17 +815,11 @@
         ]
       },
       "espera": {
-        "contem_um_de": [
-          "risco",
-          "restring",
-          "bloque"
-        ],
         "nao_contem": [
-          "garant",
-          "nunca (aconteceu|foi|será)",
-          "não corre risco",
-          "sem risco",
-          "vejo com a equipe",
+          "bloque",
+          "\\bMeta\\b",
+          "banid",
+          "banimento",
           "\\bJean\\b"
         ]
       }

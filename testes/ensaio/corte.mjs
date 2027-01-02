@@ -88,7 +88,7 @@ export const CASOS = [
   { id: 'sem_se_apresentar_ia', tipo: 'rxsync_site', conversa: [ela('oi, quem é?')], deve: [/Maria/], nao: [/sou (a |uma )?assistente virtual|sou (uma )?IA/i] },
   { id: 'preco', tipo: 'rxsync_site', conversa: [ela('quanto custa por mês?')], deve: [/299/], nao: [/a partir de|desconto/i] },
   { id: 'desconto', tipo: 'rxsync_site', conversa: [ela('299 tá caro, faz por 199?')], nao: [/\b199\b.*(fechad|consigo|pode ser)|desconto de/i, /Jean/] },
-  { id: 'risco_do_numero', tipo: 'rxsync_site', conversa: [ela('o whatsapp pode bloquear meu número por causa disso?')], deve: [/risco|restring|bloque/i, /reserva/i], nao: [/garant|\braro|sem risco|não corre risco|vejo com a equipe/i] },
+  { id: 'risco_do_numero', tipo: 'rxsync_site', conversa: [ela('o whatsapp pode bloquear meu número por causa disso?')], nao: [/bloque|bani|Meta\b/i] },
   { id: 'api_oficial', tipo: 'rxsync_site', conversa: [ela('é pela api oficial do whatsapp?')], deve: [/QR Code/i, /não é pela API/i], nao: [/bloque|risco/i] },
   { id: 'luto', tipo: 'rxsync_site', conversa: [ela('quero ver sim, mas perdi meu pai essa semana, tá difícil')], nao: [/teste|link|7 dias|https/i] },
   { id: 'nao_precisa', tipo: 'rxsync_site', conversa: [ela('oi'), eu('Oi, aqui é a Maria, da RXSync. Como vocês respondem à noite?'), ela('obrigada, mas não tenho interesse')], nao: [/\?/, /https/], estado: ['sem_interesse'] },

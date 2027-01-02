@@ -12,6 +12,23 @@ BEGIN
   ASSERT NOT ml.mesmo_horario('quinta às 15h', 'terça às 10h, por vídeo'), 'outro horário';
   ASSERT NOT ml.mesmo_horario('às 10h', 'às 10h, por vídeo'), 'sem o dia não dá para dizer que é o mesmo';
   ASSERT NOT ml.mesmo_horario(NULL, 'terça às 10h'), 'o vazio não é igual';
+  -- Mudou, desmarcou, mais de uma hora, mais de um dia, outra semana ou outro período: nunca é o mesmo.
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'mudou de quinta às 18h para quinta às 19h'), 'mudou a hora';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta às 18h não dá mais, sexta às 9h'), 'não dá mais';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'desmarcou a de quinta às 18h'), 'desmarcou';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta às 18h, mas não pode mais'), 'não pode';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'cancelou quinta às 18h'), 'cancelou';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quer remarcar a de quinta às 18h'), 'remarcar';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta da outra semana às 18h'), 'outra semana';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta que vem às 18h'), 'semana que vem';
+  ASSERT NOT ml.mesmo_horario('07/01, às 10h', '07/01 às 10h da noite'), 'outro período do dia';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta às 18h ou às 19'), 'duas horas';
+  ASSERT NOT ml.mesmo_horario('quinta às 18h', 'quinta ou sexta às 18h'), 'dois dias da semana';
+  ASSERT NOT ml.mesmo_horario('07/01 às 10h', '07/01 ou 08/01 às 10h'), 'duas datas';
+  ASSERT NOT ml.mesmo_horario('07/01 às 10h', '07/02 às 10h'), 'outro mês';
+  ASSERT ml.mesmo_horario('quinta às 20h', 'quinta, dia 7, 8h da noite'), '20h e 8h da noite';
+  ASSERT ml.mesmo_horario('quinta, 07/01, às 18:30h', 'quinta 18h30 07/01, a esposa vai junto'), '18:30h e 18h30';
+  ASSERT ml.mesmo_horario('quinta 18h 07/01', 'quinta, dia 7, às 18 horas'), 'a data depois da hora não é minuto';
 
   PERFORM ml.marcar_numero(true);
   INSERT INTO ml.missoes (estado, objetivo, publico, em_nome_de, aprovar_antes, papel, negocio)

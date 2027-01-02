@@ -377,7 +377,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
-| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595, DEC-634, DEC-670) | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595, DEC-634) | — |
 | DEC-244 | Como a troca de modelo entrou (mudou em parte: DEC-617) | sql/073; trava 63; trava 62; trava 23 |
 | DEC-241 | Como a Supervisora e as escaladas entraram (mudou em parte: DEC-487, DEC-617) | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
@@ -411,7 +411,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-202 | A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto | trava 56; workflow 55 |
 | DEC-201 | Os sistemas de agenda citados no manual do RXSync são os do site (mudou em parte: DEC-595, DEC-611) | — |
 | DEC-200 | Quem decide, pela Receita, sai | trava 26 |
-| DEC-199 | A biblioteca de material (mudou em parte: DEC-670) | — |
+| DEC-199 | A biblioteca de material | — |
 | DEC-198 | A revisão das conversas pelo Projeto | trava 34 |
 | DEC-197 | A agenda real do Jean nas reuniões da prospecção (mudou em parte: DEC-319) | trava 26, 32, 33, 40 |
 | DEC-196 | Quem decide, indicado pela empresa na prospecção | sql/056; trava 51; trava 9, 21, 24 |
@@ -473,7 +473,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-140 | Quem volta depois de muito tempo (mudou em parte: DEC-178, DEC-260) | — |
 | DEC-139 | A noção de tempo | — |
 | DEC-138 | A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow" | — |
-| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575, DEC-670) | — |
+| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575) | — |
 | DEC-136 | A regra dos testes de abertura | — |
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |

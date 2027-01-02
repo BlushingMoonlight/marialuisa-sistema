@@ -10,22 +10,35 @@ SET LOCAL statement_timeout = '60s';
 ALTER TABLE ml.fichas_passagem ADD COLUMN IF NOT EXISTS acrescimos integer NOT NULL DEFAULT 0;
 COMMENT ON COLUMN ml.fichas_passagem.acrescimos IS 'Quantas vezes o Jean foi avisado de algo que a pessoa disse depois do horário; até 2 (DEC-670).';
 
--- O mesmo horário, com outras palavras? A hora, o dia da semana e a data têm de bater; o que só um dos dois diz não conta, menos a hora.
+-- O mesmo horário, com outras palavras? Na dúvida, não: cada texto tem de trazer uma hora só e um dia só, e a hora, o dia da semana, a data, o mês
+-- e a semana ("hoje", "que vem", "outra semana") têm de bater. Palavra de mudança (mudou, não dá, desmarcou) nunca é o mesmo horário.
 CREATE OR REPLACE FUNCTION ml.mesmo_horario(p_a text, p_b text)
 RETURNS boolean
 LANGUAGE sql IMMUTABLE
 SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  WITH x AS (
-    SELECT (regexp_match(s, '(\d{1,2})\s*(?:h|:|horas)'))[1]::int AS hora,
-           COALESCE((regexp_match(s, '\d{1,2}\s*(?:h|:)\s*([0-5]\d)'))[1]::int, CASE WHEN s ~ '\d\s*(h|horas)?\s*e meia' THEN 30 ELSE 0 END) AS minuto,
-           (regexp_match(s, '(domingo|segunda|ter[cç]a|quarta|quinta|sexta|s[aá]bado)'))[1] AS semana,
-           COALESCE((regexp_match(s, '(\d{1,2})/\d{1,2}'))[1], (regexp_match(s, 'dia (\d{1,2})'))[1])::int AS dia, s, o
-    FROM unnest(ARRAY[lower(COALESCE(p_a, '')), lower(COALESCE(p_b, ''))]) WITH ORDINALITY u(s, o))
-  SELECT a.s = b.s OR (a.hora IS NOT NULL AND a.hora = b.hora AND a.minuto = b.minuto
-         AND (a.semana IS NULL OR b.semana IS NULL OR translate(a.semana, 'çá', 'ca') = translate(b.semana, 'çá', 'ca'))
-         AND (a.dia IS NULL OR b.dia IS NULL OR a.dia = b.dia)
-         AND (a.semana IS NOT NULL AND b.semana IS NOT NULL OR a.dia IS NOT NULL AND b.dia IS NOT NULL))
+  WITH t AS (
+    SELECT o, translate(lower(COALESCE(x, '')), 'áàâãéêíóôõúç', 'aaaaeeiooouc') AS s FROM unnest(ARRAY[p_a, p_b]) WITH ORDINALITY u(x, o)),
+  x AS (
+    SELECT t.o, t.s,
+      -- A hora em minutos, com "da tarde" e "da noite" somando 12; "às 19", sem o h, também é hora.
+      ARRAY(SELECT DISTINCT (CASE WHEN m[1]::int BETWEEN 1 AND 11 AND t.s ~ '\m(tarde|noite)\M' THEN m[1]::int + 12 ELSE m[1]::int END) * 60
+                   + CASE WHEN m[2] IS NOT NULL THEN m[2]::int WHEN t.s ~ '\d\s*(h|hs|horas)?\s*e meia' THEN 30 ELSE 0 END
+            FROM regexp_matches(t.s, '(\d{1,2})\s*(?:horas?|hs?|:)(?:\s*([0-5]\d)(?![\d/])\s*h?)?', 'g') m
+            UNION SELECT m[1]::int * 60 FROM regexp_matches(t.s, '\m(?:as|a partir das|pras|ate)\s+(\d{1,2})(?!\s*[\dh:/])', 'g') m) AS horas,
+      ARRAY(SELECT DISTINCT m[1] FROM regexp_matches(t.s, '\m(domingo|segunda|terca|quarta|quinta|sexta|sabado)', 'g') m) AS semana,
+      ARRAY(SELECT DISTINCT m[1]::int FROM regexp_matches(t.s, '(?:\mdia\s+|\m(?=\d{1,2}/\d))(\d{1,2})', 'g') m) AS dia,
+      ARRAY(SELECT DISTINCT m[1]::int FROM regexp_matches(t.s, '\d{1,2}/(\d{1,2})', 'g') m) AS mes,
+      ARRAY(SELECT DISTINCT m[1] FROM regexp_matches(t.s,
+        '\m(hoje|amanha|que vem|proxim[ao]|seguinte|outr[ao]s? (?:semana|dia|data|hora|horario|segunda|terca|quarta|quinta|sexta|sabado|domingo))', 'g') m ORDER BY 1) AS quando,
+      t.s ~ '\m(mud|desmarc|cancel|remarc|reagend|adi[ao]|antecip|transfer|troc|desist|em vez|ao inves|melhor (as|na|no|em)|nao (da|pode|posso|vai|vou|consegue|consigo|quer|serve|rola)\M|meio.?dia|as (uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze)\M)' AS mudou
+    FROM t)
+  SELECT a.s = b.s OR (NOT a.mudou AND NOT b.mudou AND cardinality(a.horas) = 1 AND a.horas = b.horas
+         AND cardinality(a.semana) <= 1 AND cardinality(b.semana) <= 1 AND (a.semana = b.semana OR a.semana = '{}' OR b.semana = '{}')
+         AND cardinality(a.dia) <= 1 AND cardinality(b.dia) <= 1 AND (a.dia = b.dia OR a.dia = '{}' OR b.dia = '{}')
+         AND cardinality(a.mes) <= 1 AND cardinality(b.mes) <= 1 AND (a.mes = b.mes OR a.mes = '{}' OR b.mes = '{}')
+         AND a.quando = b.quando
+         AND (a.semana <> '{}' AND b.semana <> '{}' OR a.dia <> '{}' AND b.dia <> '{}'))
   FROM x a, x b WHERE a.o = 1 AND b.o = 2
 $fn$;
 COMMENT ON FUNCTION ml.mesmo_horario(text, text) IS 'O próximo passo de duas fichas fala do mesmo dia e da mesma hora, mesmo com outras palavras? (DEC-670). Na dúvida, não.';

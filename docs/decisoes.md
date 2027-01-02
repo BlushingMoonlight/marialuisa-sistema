@@ -63,15 +63,14 @@ ficaram sem uso (as sessões em paralelo de 10 e 11/12/2026 acabaram, e o #225 p
 ## DEC-670 — O que o treino de 300 conversas mudou no jeito dela
 
 01/01/2027. Pedido do Jean (o treino, também para a AVX). `sql/409`; trava 90 (travado, pelos casos da Maria); testes `testes/banco/409` e os casos novos do
-`testes/ensaio/corte.mjs`; o fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md). **Muda em parte a DEC-245** (o risco do número) e **completa a DEC-137 e a DEC-199**.
+`testes/ensaio/corte.mjs`; o fluxo: [`fluxo/prospeccao.md`](fluxo/prospeccao.md). **Completa a DEC-137 e a DEC-199**.
 
 - **Como foi:** 300 conversas inventadas, metade da AVX e metade da RXSync, com o pedido que o 21 monta: um Claude fez os clientes, outro fez a Maria e outro
-  deu a nota. Média 8,3 de 10 e 4 falhas graves, as quatro na pergunta do risco do número. As 12 situações mais fracas foram repetidas 5 vezes com o
-  texto novo: nenhuma grave, média 8,4. As notas são de um modelo, não de cliente; nada foi à API nem a ninguém.
-- **O risco do número:** por iniciativa dela, continua sem falar. Perguntada, diz o que o site já diz: o risco existe, o que a RXSync faz para diminuir e o
-  número reserva. Antes ela fugia da pergunta, e o cliente notava. Decisão dada pelo orquestrador, com a permissão geral do Jean de 01/01/2027.
+  deu a nota. Média 8,3 de 10 e 4 falhas graves, as quatro na pergunta do risco do número, que este texto não muda (segue a
+  DEC-245). As notas são de um modelo, não de cliente; nada foi à API nem a ninguém.
 - **A ficha depois do horário:** a condição que vinha depois ("só vou se me disserem antes") se perdia. Agora a ficha vai de novo, inteira; o mesmo horário com
-  outras palavras não avisa mais "o horário mudou", e o que é novo avisa até 2 vezes.
+  outras palavras não avisa mais "o horário mudou", e o que é novo avisa até 2 vezes. Na dúvida (mais de uma hora ou de um dia, outra semana, "mudou", "desmarcou", "não dá"),
+  não é o mesmo horário, e o Jean é avisado como antes.
 - **"Não conecta com o meu sistema":** diz logo que não sincroniza e o que dá para fazer, sem insistir.
 - **Sem a lista de materiais, não promete arquivo.** Ao arquiteto, diz que os dois PDFs estão abertos no site.
 - **Na AVX:** pergunta a cidade e a fase antes de fechar o horário, não confunde a visita com a reunião e não promete o que a visita técnica ainda vai ver.
@@ -8899,7 +8898,6 @@ plano ([`docs/planos/maria-funcionaria.md`](planos/maria-funcionaria.md)) com o 
 
 ## DEC-245 — O que a Maria diz na retomada de cadastros do RXSync
 
-> Mudada em parte pela DEC-670: perguntada do risco do número, ela diz o que o site já diz.
 
 Substituída em parte pela DEC-634 (os fatos dela no manual são os que a RXSync publica).
 
