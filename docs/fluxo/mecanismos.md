@@ -547,7 +547,7 @@ apagada na hora. Uma tabela de totais, refeita a cada minuto, serve o teto da IA
 **Travado, só por PR com "travado" no título** (trava 67): a régua, as travas, as regras e o juiz da Revisora e os
 conjuntos de teste. A lista inteira é o `scripts/travados.json`.
 
-## 11. Quando a resposta da IA não serve (DEC-160, DEC-620)
+## 11. Quando a resposta da IA não serve (DEC-160, DEC-620, DEC-687)
 
 ```mermaid
 flowchart TD
@@ -559,7 +559,10 @@ flowchart TD
   O -->|"recusou também"| F["A falha abre no 01, e a pessoa espera"]
   S -->|"não"| F
   Q -->|"cortada, fora do formato ou fora do ar"| D["De novo em 30 segundos, uma vez"]
-  D -->|"de novo não serviu"| A["A OpenAI responde só esta mensagem"]
+  D -->|"de novo não serviu"| A["Outro modelo do Claude responde só esta mensagem, e o Jean sabe uma vez por dia"]
+  Q -->|"sem crédito, ou a chave não vale"| X["A IA para, o Jean é avisado uma vez, e a mensagem espera"]
+  A -->|"fora do ar também"| X
+  X --> V["De 10 em 10 minutos, o 05 tenta o Claude: quando ele volta, a mensagem é respondida"]
   OK --> G["O gasto: uma linha do diário por tentativa, pelo preço do modelo que rodou"]
   A --> G
 ```

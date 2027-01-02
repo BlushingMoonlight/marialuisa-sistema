@@ -9,6 +9,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-687 | Só o Claude escreve: a reserva da IA é outro modelo dele, e a OpenAI fica só com o áudio | sql/425; trava 27, 63; workflow 05, 06, 30 |
 | DEC-686 | O recado marcado a quem está numa missão encerrada segue a janela padrão | sql/424; trava 170 |
 | DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
 | DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
@@ -72,7 +73,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas | sql/343; trava 52; workflow 21 |
 | DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
 | DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou (mudou em parte: DEC-615) | sql/341; trava 86 |
-| DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
+| DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga (mudou em parte: DEC-687) | sql/340; trava 59, 147; workflow 05, 06, 30 |
 | DEC-599 | Saem do banco as colunas `reler` e `reler_desde` das mensagens | sql/339 |
 | DEC-598 | Na AVX ela fala leve, e quem diz o tom é só o manual; sai o "único App AVX" | sql/338; trava 64, 76 |
 | DEC-597 | Ligar o CRM da RXSync já leva quem existia: a carga começa sozinha e termina com um aviso (mudou em parte: DEC-602) | sql/337; trava 171 |
@@ -391,7 +392,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-228 | O CRM desde o primeiro contato da prospecção, e quando sai cada retorno | sql/061 |
 | DEC-227 | A resposta do Jean a uma escalada tira o contato da pausa | — |
 | DEC-226 | A transparência da prospecção nas Políticas da AVX e do RXSync | — |
-| DEC-225 | O teto de R$ 150 soma a Anthropic e a OpenAI | trava 62 |
+| DEC-225 | O teto de R$ 150 soma a Anthropic e a OpenAI (mudou em parte: DEC-687) | trava 62 |
 | DEC-224 | Sem a conferência do CNPJ: o lead vem só do Google Maps | trava 68 |
 | DEC-221 | O endereço da agenda na variável do servidor | trava 56 |
 | DEC-218 | O teste de legítimo interesse por nicho e o registro de cada contato (mudou em parte: DEC-418, DEC-617) | — |
@@ -402,7 +403,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-213 | O fechamento na empresa de agentes (mudou em parte: DEC-319, DEC-617) | — |
 | DEC-212 | As escaladas vão ao WhatsApp do Jean na hora (mudou em parte: DEC-617) | — |
 | DEC-206 | A verba: teto de R$ 150 por mês (mudou em parte: DEC-343) | trava 62; trava 27 |
-| DEC-205 | A IA por API, trocável entre a Anthropic e a OpenAI, papel por papel (mudou em parte: DEC-617) | trava 27 |
+| DEC-205 | A IA por API, trocável entre a Anthropic e a OpenAI, papel por papel (mudou em parte: DEC-617, DEC-687) | trava 27 |
 | DEC-204 | A Maria Luísa vira uma empresa de agentes (mudou em parte: DEC-617) | — |
 | DEC-203 | O material também vai a quem volta depois do fim da missão | sql/059; trava 57 |
 | DEC-202 | A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto | trava 56; workflow 55 |
@@ -447,7 +448,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-163 | O aviso dos comandos demais numa hora | sql/038; trava 27 |
 | DEC-162 | A falha que continua avisa a cada 6 horas, e a que parou avisa que voltou (mudou em parte: DEC-405) | sql/038 |
 | DEC-161 | Sai o aviso dos 80% dos créditos do Claude | — |
-| DEC-160 | A OpenAI responde a mensagem que o Claude não conseguiu | sql/037 |
+| DEC-160 | A OpenAI responde a mensagem que o Claude não conseguiu (mudou em parte: DEC-687) | sql/037 |
 | DEC-159 | O desconto só por ordem do briefing, sem valor nem faixa (mudou em parte: DEC-174) | trava 3 |
 | DEC-158 | "Manda por e-mail" (mudou em parte: DEC-527) | trava 32 |
 | DEC-157 | A frase sobre o Jean uma vez, e os dois horários depois do interesse (os horários, ajustados pela DEC-197) (mudou em parte: DEC-319) | — |
@@ -536,7 +537,6 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-073 | Construir tudo já, com o número conectado só no fim | — |
 | DEC-072 | Abrir o projeto: como sugerido, depois da primeira missão testada (mudou em parte: DEC-116) | — |
 | DEC-070 | Abrir o projeto: primeiro o plano, nada público por enquanto (mudou em parte: DEC-072, DEC-116) | — |
-| DEC-069 | Os créditos do Claude acabaram: a OpenAI de reserva até o mês virar (mudou em parte: DEC-160, DEC-161, DEC-205, DEC-300) | — |
 | DEC-068 | As 6 escolhas do #9 aprovadas pelo Jean (mudou em parte: DEC-097, DEC-120) | — |
 | DEC-067 | A cópia: o backup da VPS da Hostinger (mudou em parte: DEC-624, DEC-625) | — |
 | DEC-066 | O Projeto lê por um workflow de leitura do n8n dela, num conector só de leitura (mudou em parte: DEC-094, DEC-108, DEC-111, DEC-126, DEC-142, DEC-150, DEC-170, DEC-628) | — |

@@ -163,7 +163,7 @@ trocado; o n8n ou o banco fora; a cópia do banco atrasada. A tabela inteira:
 
 Fonte: DEC-343, trava 62, DEC-225, DEC-239.
 
-- **R$ 600 por mês e R$ 40 por dia**, somando a Anthropic e a OpenAI, com a transcrição do áudio.
+- **R$ 600 por mês e R$ 40 por dia**, somando o Claude e a transcrição do áudio (a OpenAI).
 - O n8n corta sozinho ao chegar no teto. A conta da OpenAI tem o limite dela como segunda trava.
 - O teto só muda por PR: peça ao orquestrador.
 - O resumo pelo WhatsApp ("painel") mostra o gasto de hoje e o do mês contra o teto da IA. A "Ler estado" também traz só o gasto de hoje e o do mês. O aviso de que bateu o teto vai por e-mail.

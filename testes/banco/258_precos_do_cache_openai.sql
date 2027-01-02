@@ -16,9 +16,6 @@ BEGIN
   PERFORM ml.registrar_transcricao(60, NULL, 'ok');
   SELECT * INTO d FROM ml.diario WHERE operacao = 'transcrever' ORDER BY id DESC LIMIT 1;
   ASSERT d.custo_usd = 0.0045 AND d.modelo = 'gpt-transcribe', 'o minuto do áudio: ' || row_to_json(d)::text;
-  -- As reservas: o Sol nos papéis do Sonnet e do Opus, o Luna nos do Haiku.
-  ASSERT NOT EXISTS (SELECT 1 FROM ml.modelos WHERE empresa = 'anthropic'
-    AND reserva IS DISTINCT FROM CASE WHEN modelo LIKE 'claude-haiku-%' THEN 'gpt-6-luna' ELSE 'gpt-6.2-sol' END), 'uma reserva mudou';
 END
 $t$;
 ROLLBACK;

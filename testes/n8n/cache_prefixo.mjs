@@ -1,7 +1,7 @@
 // Teste: o cache de prompt de verdade (DEC-330, ADR 0017). Monta o pedido do 21 e o do 06 em situações inventadas e
 // prova que o que vem antes do ponto de cache (o modelo, as regras fixas, o manual, o conhecimento e o esquema) é o
 // mesmo de uma conversa para outra; que as linhas que mudam (as regras_da_conversa e o contexto) vêm depois do ponto,
-// sem nenhuma linha perdida nem repetida; e que a OpenAI recebe o mesmo texto, na mesma ordem. Confere também a
+// sem nenhuma linha perdida nem repetida; e que o outro modelo recebe o mesmo texto, na mesma ordem (DEC-687). Confere também a
 // reescrita e o juiz do 24. Sem banco. Roda na Action "Conferir n8n e SQL" e no computador:
 // node testes/n8n/cache_prefixo.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ const montar21 = (modo, extra, ctx) => rodar(w21, 'Montar o pedido', {
     conversa: [{ de: 'contato', tipo: 'texto', em: '2026-12-07T13:00:00Z', texto: 'oi' }], manual: 'Manual inventado.', contato_id: 3, ...extra },
   materiais: mats, horarios: hs, conhecimento: kn, ...ctx }),
   'Receber o pedido': mk({ modo, mensagem_id: '5' }), 'Ler a orientação do Jean': mk({ s: {} }) });
-const montar06 = (p, m = { modelo: 'claude-x', empresa: 'anthropic', esforco: 'low', reserva: 'gpt-x' }) =>
+const montar06 = (p, m = { modelo: 'claude-x', empresa: 'anthropic', esforco: 'low', reserva: 'claude-y' }) =>
   rodar(w06, 'Montar os pedidos', { 'Receber o pedido': mk({ papel: 'maria', ...p }) }, { m, ia_reserva: false });
 // O prefixo que o cache lê: o modelo, o esquema e os blocos até o último ponto de cache, inclusive.
 const prefixo = c => {
@@ -67,12 +67,12 @@ caso('o 06: o prefixo é igual entre as conversas e o variável vem depois do po
   assert.deepEqual(s.map(x => !!x.cache_control), [false, true, true, false, false]);
   // Nada de uma conversa antes do ponto: o contato, o retorno e a abertura que ficou só depois.
   assert.doesNotMatch(prefixo(b.claude), /UM RETORNO|Vocês trabalham com o quê hoje/);
-  // A OpenAI recebe o mesmo texto, na mesma ordem, num bloco só.
-  assert.equal(b.openai.messages[0].content, s.map(x => x.text).join('\n\n'));
+  // O outro modelo recebe o mesmo texto, na mesma ordem.
+  assert.deepEqual(b.outro.system.map(x => x.text), s.map(x => x.text));
   // Sem regras_da_conversa nem contexto, os blocos vazios não vão.
   const v = montar06({ regras: 'R', manual: 'M', pedido: 'P', esquema: '{}' });
   assert.deepEqual(v.claude.system.map(x => x.text), ['R', 'M']);
-  assert.equal(v.openai.messages[0].content, 'R\n\nM');
+  assert.deepEqual(v.outro.system.map(x => x.text), ['R', 'M']);
 });
 caso('o cache de 1 hora: só o 21 que responde a uma pessoa pede; a iniciativa e os outros workflows, não (DEC-677)', () => {
   const expr = no(w21, 'Perguntar à IA (06)').parameters.workflowInputs.value.cache_longo;
@@ -100,7 +100,7 @@ caso('o 24: AS REGRAS do juiz antes do ponto; o combinado de cada contato depois
   const juiz = comb => rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'Oi', contato_id: '3', conversa: '[]' }) },
     { j, manual: 'manual da revisora', combinados: comb });
   const a = juiz([]), b = juiz([{ texto: 'O Jean disse que dá para testar 7 dias.' }]);
-  const m = { modelo: 'claude-h', empresa: 'anthropic', esforco: 'low' };
+  const m = { modelo: 'claude-h', empresa: 'anthropic', esforco: 'low', reserva: 'claude-y' };
   assert.equal(prefixo(montar06(a, m).claude), prefixo(montar06(b, m).claude));
   assert.match(a.manual, /\n\nAS REGRAS:\n- uma_pergunta/); assert.equal(a.contexto, '');
   assert.match(b.contexto, /^Dito por ordem do Jean a este contato[^\n]*\n- O Jean disse que dá para testar 7 dias\.$/);
@@ -110,13 +110,13 @@ caso('o 24: o conhecimento e o manual da marca vão inteiros ao juiz, no cache, 
   const grande = 'Uma resposta inventada. '.repeat(5000) + 'FIM', manual = 'Uma regra inventada. '.repeat(1900) + 'FIM-M', fato = 'f'.repeat(1000);
   const juiz = (contato, objetivo, origem, conhecimento = grande) => rodar(w24, 'Montar o pedido do juiz', { 'Receber a resposta': mk({ resposta: 'Oi ' + contato, contato_id: contato, conversa: '[]' }) },
     { j, manual: 'manual da revisora', combinados: [{ texto: 'Combinado ' + contato }], permitido: { objetivo, pode_dizer: [], conhecimento, manual, fatos: [fato], origem } });
-  const m = { modelo: 'claude-h', empresa: 'anthropic', esforco: 'low', reserva: 'gpt-x' };
+  const m = { modelo: 'claude-h', empresa: 'anthropic', esforco: 'low', reserva: 'claude-y' };
   const a = juiz('3', 'Objetivo de um', 'Do site.'), b = juiz('4', 'Objetivo de outro', 'Do Google.'), pa = montar06(a, m), pb = montar06(b, m);
   for (const t of [grande, manual, fato]) assert.ok(a.conhecimento.includes(t), 'chegou cortado');
   assert.equal(prefixo(pa.claude), prefixo(pb.claude)); assert.notEqual(a.contexto, b.contexto);
   assert.deepEqual(pa.claude.system.map(x => [x.text, !!x.cache_control]), [[a.regras, false], [a.manual, true], [a.conhecimento, true], [a.contexto, false]]);
   for (const x of ['Objetivo de um', 'Do site.', 'Combinado 3', 'Oi 3']) assert.ok(!a.conhecimento.includes(x), 'dado do contato no cache: ' + x);
-  assert.equal(pa.openai.messages[0].content, [a.regras, a.manual, a.conhecimento, a.contexto].join('\n\n'));
+  assert.deepEqual(pa.outro.system.map(x => x.text), [a.regras, a.manual, a.conhecimento, a.contexto]);
   // O nó que chama o 06 passa o campo, e sem nada da marca o bloco não vai.
   const w = no(w24, 'Perguntar ao juiz (06)').parameters.workflowInputs;
   assert.equal(w.value.conhecimento, '={{ $json.conhecimento }}'); assert.ok(w.schema.some(x => x.id === 'conhecimento'));

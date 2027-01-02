@@ -100,9 +100,9 @@ Ficam em `testes/n8n/` e rodam todos na Action "Conferir n8n e SQL". No computad
 | `falhas.mjs` | O 01 de hora em hora: a falha que continua (a cada 6 horas), a que voltou a funcionar e os comandos demais numa hora, e os textos do 30 (DEC-162, DEC-163); a falha do próprio 30 direto por e-mail (DEC-402) |
 | `email_chave.mjs` | Todo envio pelo Resend com a `Idempotency-Key`: a mesma no mesmo aviso, outra no novo, sem dado da pessoa; acusa o nó que não a tiver (DEC-622) |
 | `ficha_avx.mjs` | A ficha do site da AVX direto à Maria (DEC-331) |
-| `fotos.mjs` | O 21 guarda a foto e manda até 3 ao 06, com a regra de responder como quem olhou; o 06 põe até 3 imagens no pedido ao Claude e à OpenAI; o 01 apaga a que sobrou (DEC-168) |
+| `fotos.mjs` | O 21 guarda a foto e manda até 3 ao 06, com a regra de responder como quem olhou; o 06 põe até 3 imagens nos dois pedidos ao Claude; o 01 apaga a que sobrou (DEC-168) |
 | `gravar_resposta.mjs` | O "Gravar a resposta" e a saída da Revisora (DEC-235) |
-| `ia_reserva.mjs` | A OpenAI no lugar do Claude depois de 2 erros que não são de crédito, com o aviso uma vez por dia, e o fim do aviso dos 80% no 06 e no 30 (DEC-160, DEC-161); a resposta fora do formato, a segunda tentativa do próprio Claude e o cache de 1 hora (DEC-620, DEC-621) |
+| `ia_reserva.mjs` | Outro modelo do Claude depois de 2 erros que não são de crédito, com o aviso uma vez por dia, e a IA que para sem crédito (DEC-687), e o fim do aviso dos 80% no 06 e no 30 (DEC-160, DEC-161); a resposta fora do formato, a segunda tentativa do próprio Claude e o cache de 1 hora (DEC-620, DEC-621) |
 | `indicacao.mjs` | Quem chega por indicação na secretária (DEC-141) |
 | `injecao.mjs` | Os textos de terceiro: as marcas, as linhas forjadas, a busca e a pesquisa (DEC-148) |
 | `janela_padrao.mjs` | A janela padrão (DEC-263) |

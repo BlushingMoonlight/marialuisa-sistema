@@ -79,7 +79,7 @@ flowchart LR
 | Parte | Onde | O que faz |
 | --- | --- | --- |
 | As instruções, o briefing, a pesquisa funda, o parecer lido pelo Jean | O projeto "Orquestrador" no Claude (DEC-644) | Conversa com o Jean; lê o estado e, quando precisa, as conversas pelo workflow de leitura do n8n dela, e manda os comandos pelo mesmo conector, com login e cada comando pedindo aprovação no app (DEC-066, DEC-628); os outros conectores de lá não entram no trabalho dela |
-| As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI para o áudio e de reserva quando os créditos acabam; DEC-055, DEC-056 e DEC-069); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
+| As conversas 24 h e os avisos na hora | n8n dela, no Dokploy | Manda e recebe as mensagens, aplica as travas e chama a IA das conversas (a API do Claude, pelos créditos do plano Max do Jean, sem ferramentas; a OpenAI só para o áudio; DEC-055, DEC-056 e DEC-687); reconhece o número do Jean e recebe as ordens dele (DEC-061) |
 | O estado (missões, contatos, conversas, pareceres, a cópia dos manuais, os avisos) | O banco `ml`, no Postgres do projeto `maria` do Dokploy, separado do banco do n8n, sem porta pública (DEC-064) | Faz qualquer conversa nova no Projeto saber onde as coisas pararam (DEC-008); a cópia é o backup da VPS da Hostinger (DEC-067) e, na casa nova, também a do contêiner `maria-copia` (DEC-624) |
 | O WhatsApp dela | Evolution própria, no projeto `maria` do Dokploy (DEC-034) | Um número virtual da BR DID, só dela, num celular antigo do Jean (DEC-076, DEC-077), conectado só no fim, com o token só da instância dela (DEC-011, DEC-073, DEC-074) |
 | O resumo, quando houver | Relógio do n8n (o workflow 31), pelo WhatsApp ou pelo e-mail; uma tarefa agendada do Claude, só com as leituras, mostraria no app (DEC-066, DEC-628) | Manda o resumo na hora escolhida |
@@ -93,17 +93,17 @@ não muda com esta lista: ela não fala de provedor e, a quem perguntar a sério
 
 | Dado | Onde fica | Para onde vai, além dali |
 | --- | --- | --- |
-| O texto das conversas, os campos extraídos e o número dos contatos | O banco `ml`, na VPS da Hostinger, por 6 meses (DEC-025, DEC-064) | A API do Claude, a cada resposta; a OpenAI, nos dias de reserva (DEC-069) e até a chave do Claude entrar (DEC-084); o Projeto do Jean, quando ele precisa, pela "Ler conversa" (DEC-066) |
-| A foto que o contato manda | O banco `ml`, só até a resposta (até 3 por contato; a que sobrar sai em até uma hora e pouco), numa tabela fora do WAL (uma cópia da VPS feita nesse intervalo pode levar o arquivo, mas a foto não volta numa restauração); não vai à "Ler conversa" nem a aviso (DEC-168, trava 44) | A API do Claude (ou a OpenAI, na reserva), junto com a conversa |
+| O texto das conversas, os campos extraídos e o número dos contatos | O banco `ml`, na VPS da Hostinger, por 6 meses (DEC-025, DEC-064) | A API do Claude, a cada resposta; o Projeto do Jean, quando ele precisa, pela "Ler conversa" (DEC-066) |
+| A foto que o contato manda | O banco `ml`, só até a resposta (até 3 por contato; a que sobrar sai em até uma hora e pouco), numa tabela fora do WAL (uma cópia da VPS feita nesse intervalo pode levar o arquivo, mas a foto não volta numa restauração); não vai à "Ler conversa" nem a aviso (DEC-168, trava 44) | A API do Claude, junto com a conversa |
 | O áudio que o contato manda | Não é guardado; fica só o texto | A OpenAI, sempre, para virar texto (DEC-055) |
 | As mensagens no WhatsApp | A Evolution dela não guarda (trava 19) | O WhatsApp (o caminho da própria mensagem) |
 | O bloqueio de quem pediu para sair | O banco `ml`, para sempre, só o número embaralhado (DEC-025) | Nenhum |
-| O parecer, com as citações de até 200 letras | O banco `ml` | A API do Claude (ou a OpenAI, na reserva), que escreve o texto a partir dos campos; o Projeto do Jean |
-| O manual, o briefing, o "pode dizer" e o "em nome de quem" da missão | O banco `ml` (o manual é a cópia do git) | A API do Claude (ou a OpenAI, na reserva), como instrução, a cada resposta |
-| As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude (ou a OpenAI, na reserva), com as instruções do `projeto.md` e o detalhe (`projeto_detalhe.md`, DEC-334) |
+| O parecer, com as citações de até 200 letras | O banco `ml` | A API do Claude, que escreve o texto a partir dos campos; o Projeto do Jean |
+| O manual, o briefing, o "pode dizer" e o "em nome de quem" da missão | O banco `ml` (o manual é a cópia do git) | A API do Claude, como instrução, a cada resposta |
+| As ordens do Jean pelo WhatsApp | O banco `ml` (só as pendentes, por um dia, DEC-061) | A API do Claude, com as instruções do `projeto.md` e o detalhe (`projeto_detalhe.md`, DEC-334) |
 | Os avisos ao Jean | O banco `ml` (só o evento, sem a conversa) | O WhatsApp do Jean ou, com o número dela fora do ar, o e-mail pelo Resend |
 | O gasto da IA | O banco `ml` (só números, `ml.uso_ia`) | Nenhum |
-| Os recados e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-137) | A API do Claude (ou a OpenAI, na reserva), quando ela responde; o WhatsApp do Jean, no aviso |
+| Os recados e as fichas de quem procura o Jean | O banco `ml`, com a conversa (6 meses, DEC-025; DEC-110, DEC-137) | A API do Claude, quando ela responde; o WhatsApp do Jean, no aviso |
 | Os lembretes do Jean | O banco `ml`, até 30 dias depois de dados (DEC-111) | O WhatsApp do Jean, no aviso |
 | A busca de empresas e a pesquisa na internet | A busca pedida pelo WhatsApp do Jean fica 7 dias em `ml.buscas`, para o "pega as N primeiras" (DEC-109); pelo Projeto, não é guardada (DEC-108); a pesquisa não é guardada (DEC-126) | A SerpAPI, que busca no Google Maps e no Google, com o termo e o lugar que o Jean pediu |
 | A consulta se um número tem WhatsApp | Só na busca pedida pelo WhatsApp do Jean, junto dela, por 7 dias (DEC-109) | A Evolution dela, só a consulta, na busca de empresas (o 07, DEC-108) |
@@ -155,5 +155,5 @@ secretária (DEC-090). Ficam de fora:
   lugares: a regra de não os usar no trabalho dela é da instrução, não do servidor (trava 9).
 - O conector do Projeto lê o estado e as conversas e manda os comandos: quem entrar na conta do n8n dela entra nele. Seguram o login
   com o segundo fator, e nenhum comando tem endereço próprio (DEC-628, trava 173). O login do conector fica guardado no Claude.
-- Quando os créditos de API do mês acabam, a OpenAI assume até eles voltarem, e o texto das conversas de terceiros vai
-  também a ela nesses dias (DEC-069).
+- Quando o crédito do Claude acaba, ela para de escrever até ele voltar: a mensagem espera, e o Jean é avisado (DEC-687). A OpenAI recebe só
+  o áudio.

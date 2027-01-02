@@ -1,5 +1,5 @@
 // Teste: até 3 fotos da mesma sequência vão juntas à IA (DEC-168). O 21 guarda cada foto até a resposta, a execução que
-// responde tira as do contato e as manda ao 06, que põe até 3 imagens no pedido ao Claude e à OpenAI; a regra diz para
+// responde tira as do contato e as manda ao 06, que põe até 3 imagens nos dois pedidos ao Claude; a regra diz para
 // responder como quem olhou, sem dizer quantas viu. O 01 apaga a que sobrar.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/fotos.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
@@ -57,15 +57,15 @@ caso('o 21 manda ao 06 até 3 fotos, e a regra diz para responder como quem olho
   assert.equal(ia.value.imagens, '={{ $json.imagens }}');
   assert.ok(ia.schema.some(s => s.id === 'imagens'));
 });
-caso('o 06 põe até 3 imagens no pedido ao Claude e à OpenAI', () => {
+caso('o 06 põe até 3 imagens nos dois pedidos ao Claude', () => {
   assert.ok(no(w06, 'Receber o pedido').parameters.workflowInputs.values.some(v => v.name === 'imagens'));
   const js = no(w06, 'Montar os pedidos').parameters.jsCode;
-  const montar = p => rodar(js, () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', ...p }), mk({ ia_reserva: false, m: { empresa: 'anthropic', modelo: 'claude-sonnet-5-5', reserva: 'gpt-6.2-sol', esforco: 'low' } }))[0].json;
+  const montar = p => rodar(js, () => mk({ regras: 'r', manual: 'm', contexto: 'c', pedido: 'p', esquema: '{}', ...p }), mk({ ia_reserva: false, m: { empresa: 'anthropic', modelo: 'claude-sonnet-5-5', reserva: 'claude-sonnet-5-6', esforco: 'low' } }))[0].json;
   const r = montar({ imagens: JSON.stringify([F(1), F(2), F(3), F(4), { imagem: 'X', tipo: 'application/pdf' }]) });
-  const cl = r.claude.messages[0].content, oa = r.openai.messages[1].content;
+  const cl = r.claude.messages[0].content, ou = r.outro.messages[0].content;
   assert.deepEqual(cl.filter(c => c.type === 'image').map(c => c.source.data), ['FOTO1', 'FOTO2', 'FOTO3']);
   assert.equal(cl[cl.length - 1].type, 'text');
-  assert.equal(oa.filter(c => c.type === 'image_url').length, 3);
+  assert.deepEqual(ou, cl);
   // Como antes: a imagem sozinha; e nada, sem imagem.
   assert.equal(montar({ imagem: 'SO', imagem_tipo: 'image/png' }).claude.messages[0].content.filter(c => c.type === 'image').length, 1);
   assert.equal(montar({ imagens: 'quebrado' }).claude.messages[0].content.length, 1);

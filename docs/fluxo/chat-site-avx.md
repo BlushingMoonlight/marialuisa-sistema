@@ -71,7 +71,7 @@ flowchart TD
   T -- não --> L
   T -- sim --> M{o modo}
   M -- maria --> N[06: Sonnet, com o manual da AVX, o conhecimento da AVX e o histórico lido do banco]
-  M -- mordomo --> O[06 com o papel mordomo: Haiku, como o Mordomo, nunca a Maria, teto de saída de 600 tokens no Claude e de 8.000 na reserva da OpenAI, com o retrato da casa de demonstração e a lista fechada das ações]
+  M -- mordomo --> O[06 com o papel mordomo: Haiku, como o Mordomo, nunca a Maria, teto de saída de 600 tokens, e de 8.000 no modelo de reserva, com o retrato da casa de demonstração e a lista fechada das ações]
   N --> P[a conferência de saída de sempre: preço, link, outra marca, o Jean, nome e data]
   O --> Q[o 98 tira toda ação fora da lista fechada]
   Q --> P
@@ -309,9 +309,9 @@ está no `sql/121`) e o desenho no `docs/mapa/site.md`, seção "40: mini teste 
 Ao bater qualquer limite, o 98 devolve só o código (`conversa`, `pessoa`, `dia` ou `verba`), sem chamar a IA; a frase
 que a pessoa lê e o caminho para o formulário são do site, no PR de lá. A mensagem tem até 500 letras; a fala da Maria
 segue o teto de saída de sempre; ao Claude vão só os últimos 10 turnos. O mordomo chama o 06 com o papel `mordomo` (a linha dele na
-tabela de modelos: o Haiku e a reserva `gpt-6-luna`) e o teto de saída de 600 tokens no Claude, que cabe a fala de uma ou duas
+tabela de modelos: o Haiku, com o Sonnet 5.6 de reserva) e o teto de saída de 600 tokens, que cabe a fala de uma ou duas
 frases e até 10 ações (as regras pedem e o 98 corta por código, sem limite no esquema); a Maria, com o papel `maria` e o teto de sempre (DEC-468). Na
-reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio da OpenAI gasta o mesmo limite (DEC-600).
+reserva, o limite é de 8.000 tokens nos dois, porque o raciocínio do Sonnet gasta o mesmo limite (DEC-687).
 
 ## 6. Os avisos ao Jean
 

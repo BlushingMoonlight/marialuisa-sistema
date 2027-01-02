@@ -76,8 +76,8 @@ como via de escrita). O que muda:
   A cópia é o backup da VPS da Hostinger (DEC-067) e também a do contêiner `maria-copia`, a cada 2 dias
   ([`copia-do-banco.md`](copia-do-banco.md), DEC-624). Sem Supabase.
 - **A IA do n8n dela é a API do Claude** para tudo o que for possível, pelos créditos mensais do plano Max do Jean
-  (quando acabam, nada é cobrado); a **OpenAI transcreve o áudio e é a reserva** quando os créditos do mês acabam, até
-  eles voltarem (DEC-055, DEC-056, DEC-069). A Maria e a Revisora têm
+  (quando acabam, nada é cobrado); a **OpenAI só transcreve o áudio**, e a reserva é outro modelo do Claude
+  (DEC-055, DEC-056, DEC-687). A Maria e a Revisora têm
   cada uma o seu modelo na tabela de modelos (DEC-205), a troca só vale depois de o papel passar no próprio conjunto de
   testes (o 72 e o 73, DEC-244), e o teto é de R$ 600 por mês (R$ 40 por dia, DEC-343).
 - **O travado** (a régua, as travas, a Revisora e os conjuntos de teste) só muda por PR, que diz isso no título

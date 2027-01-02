@@ -1,12 +1,10 @@
--- Teste: a reserva ligada até a chave do Claude, as mensagens sem resposta de volta à IA e as ordens do Jean (DEC-084,
+-- Teste: as mensagens sem resposta de volta à IA e as ordens do Jean (DEC-084,
 -- DEC-085; trava 29). Dados inventados.
 BEGIN;
 CREATE TEMP TABLE h AS SELECT n, encode(sha256(convert_to('ord' || n, 'UTF8')), 'hex') AS x FROM generate_series(1, 5) n;
 DO $t$
 DECLARE r jsonb; k1 bigint; e1 bigint; e2 bigint; c text;
 BEGIN
-  -- O 006 deixa a reserva ligada; o 05 a desliga quando o Claude responder.
-  ASSERT (SELECT ia_reserva FROM ml.estado_geral WHERE id), 'a reserva não ficou ligada';
   -- As sem resposta: só a mais nova de cada contato volta; a mais velha sai da espera.
   PERFORM ml.publicar_manual('orcamento', 'Manual de teste.', repeat('a', 40));
   r := ml.comando_criar_missao('{"objetivo":"x","publico":"y","em_nome_de":"o Jean","aprovar_antes":false,"janela":{"dias":[1,2,3,4,5,6,7]}}',

@@ -38,7 +38,7 @@ async function principal() {
     linhas.push('', 'Sem a ANTHROPIC_API_KEY: nenhuma chamada ao modelo.');
   } else {
     if (!conhecimento) throw new Error('falta o CONHECIMENTO_RXSYNC');
-    const m = { modelo: process.env.MODELO || 'claude-opus-5-6', empresa: 'anthropic', esforco: process.env.ESFORCO || 'medium' };
+    const m = { modelo: process.env.MODELO || 'claude-opus-5-6', empresa: 'anthropic', reserva: 'claude-sonnet-5-5', esforco: process.env.ESFORCO || 'medium' };
     let gasto = 0, com = 0, erros = 0, total = 0, parou = false;
     volta: for (const k of CASOS) {
       linhas.push(`### ${k.id}`, '', '> 1º (já saiu): ' + k.primeiro, '');

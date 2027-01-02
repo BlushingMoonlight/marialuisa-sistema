@@ -248,8 +248,7 @@ não foi dita: aí o aviso da volta é o primeiro, e diz quem pode ter ficado (D
 | O número trocado, ou a troca que não aconteceu | `numero_trocado`, `troca_falhou` | 04 | e-mail, uma vez só |
 | O n8n fora do ar | `fora_do_ar` | 22, quando volta | e-mail, ele mesmo; enquanto está fora, o e-mail de emergência da rotina `no-ar`, um por queda (sem o segredo `RESEND_API_KEY`, só o do GitHub) |
 | O banco fora do ar | `falha`, com "o banco não respondeu" | 01, e o 30 sem o banco | e-mail; `banco_voltou`, do 01, de hora em hora |
-| A IA parada | `ia_parada` | 06 | WhatsApp; `ia_destravou`, do 05 |
-| Os créditos do Claude que acabaram | `ia_reserva` | 06 | WhatsApp; `ia_voltou`, do 05 |
+| A IA parada (o crédito do Claude acabou, ou ele está fora) | `ia_parada` | 06 | WhatsApp; `ia_destravou`, do 05 |
 | O teto de verba da IA | `teto_do_dia`, `teto_do_mes` | 06 ou 01 | WhatsApp; `teto_voltou`, do 01, das 7h às 21h |
 | O teto do chat do site da AVX | `chat_site_teto` | 98 | WhatsApp, uma vez por dia; o aviso já diz que volta amanhã |
 | Uma mensagem que não saiu, ou pode não ter saído | `falha_no_envio`, `envio_incerto` | 22 | WhatsApp, uma vez; as que param em sequência (2 minutos sem outra, no máximo 10) vão num aviso só, com a quantidade |
