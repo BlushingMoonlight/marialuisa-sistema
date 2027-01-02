@@ -569,7 +569,19 @@ flowchart TD
 | o pedido (o 21, o 17, o 24, o 40, o 73 e o 98) | a resposta, ou o motivo de não ter | `ml.modelos`, a verba, `ml.ia_config` (os preços, a `segunda_tentativa` e o `cache_1h`) | `ml.diario`, `ml.uso_ia` |
 
 - **Mensagens do Jean:** nenhuma.
-- **Os dois ajustes** só mudam no banco: a `segunda_tentativa`, ligada, e o `cache_1h`, desligado até a medida da DEC-621.
+- **Os dois ajustes** só mudam no banco: a `segunda_tentativa`, ligada, e o `cache_1h`, ligado desde a DEC-677.
+- **O texto fixo** (as regras, o manual e o conhecimento) fica guardado na Anthropic entre uma chamada e outra, e ler o guardado custa 5% do preço:
+
+```mermaid
+flowchart TD
+  C["Alguém chama o 06"] --> Q{"É o 21 respondendo a uma pessoa, com o cache_1h ligado?"}
+  Q -->|"sim"| H["O texto fixo fica guardado 1 hora"]
+  Q -->|"não: retorno, retomada, lembrete, ordem do Jean, juiz, parecer, chat do site"| M["O texto fixo fica guardado 5 minutos"]
+  H --> L["A próxima chamada igual lê o guardado e renova o prazo"]
+  M --> L
+```
+
+- **A ordem do Jean pelo WhatsApp** (o 17) leva as instruções do Projeto sem as seções que só servem ao app (`ml.manual_do_whatsapp`, DEC-677).
 
 ## 12. O conector único do Projeto (DEC-628)
 
