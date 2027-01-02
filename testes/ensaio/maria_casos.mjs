@@ -1348,7 +1348,7 @@ export async function casos(c) {
       await chega(LEAD, 'Referente ao que seria isso aí?');
       await fila(10);
       const outra = para(LEAD).slice(ja).map(x => x.texto).join(' / ');
-      exigir(/Maria, da RXSync\. A RXSync é a assistente virtual que atende/.test(outra), 'a apresentação não foi consertada: ' + outra);
+      exigir(/Maria, da RXSync\. A RXSync é a assistente que atende/.test(outra), 'a apresentação não foi consertada: ' + outra);
       // O que não é pergunta simples continua retido, com o Jean avisado na hora com a frase da pessoa.
       ja = para(LEAD).length; const avisosAntes = para(JEAN).length;
       responder({ resposta: 'Temos sim, em 3 dias tá tudo integrado', estado: 'respondeu' });

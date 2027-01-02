@@ -108,7 +108,7 @@ ação fala com casa, aparelho ou servidor de verdade: a casa da demonstração 
 
 **Quem fala com quem:** o modo vem do lugar onde a pessoa está (na demonstração do app, o Mordomo; no resto, a Maria).
 **A Maria não existe na casa de demonstração** (decisão do Jean de 24/12/2026, DEC-605): ali quem fala é o **Mordomo**, o único assistente
-desde 28/12/2026, quando a Ava saiu do site. Ele fala só daquela casa, diz que é um assistente virtual, uma IA, se
+desde 28/12/2026, quando a Ava saiu do site. Ele fala só daquela casa, diz que é uma IA, se
 perguntarem, e nunca se diz Maria (nem Luísa, nem Malu); a fala que fizer isso não sai (o código `segurou`). Cada uma só lê o que foi dito a ela: o
 id da conversa e os limites (as 20 mensagens, o contato, o pedido para não ser chamada) continuam um só, e o histórico, não; do contato deixado na casa, a Maria sabe só que a equipe já o tem, para não pedir de novo. Pergunta de
 produto e pedido de proposta, preço, projeto, visita ou reunião feito à casa recebe uma fala curta que indica o "Marcar a reunião" do site. O mordomo não pede contato; se a pessoa escrever um ali, ele

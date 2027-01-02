@@ -9,8 +9,8 @@ DECLARE
 BEGIN
   PERFORM ml.marcar_numero(true);
   -- 1. A troca, sozinha.
-  ASSERT ml.fixa_sem_o_jean('Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer deixar um recado?', 'avx')
-         = 'Sou uma assistente virtual, uma IA, e atendo pela equipe da AVX. Quer deixar um recado?', 'o robô da AVX';
+  ASSERT ml.fixa_sem_o_jean('Sou uma IA e atendo pelo Jean. Quer deixar um recado?', 'avx')
+         = 'Sou uma IA e atendo pela equipe da AVX. Quer deixar um recado?', 'o robô da AVX';
   ASSERT ml.fixa_sem_o_jean('Sou a assistente do Jean. Quer deixar um recado pra ele?', 'rxsync')
          = 'Sou a assistente da equipe da RXSync. Quer deixar um recado pra equipe?', 'o para quem da RXSync';
   ASSERT ml.fixa_sem_o_jean('Isso é com o Jean. Vou avisar ele agora', 'avx') = 'Isso é com a equipe. Vou avisar agora', 'o fechar';
@@ -30,13 +30,13 @@ BEGIN
   -- 3. A secretária comum: a resposta fixa continua com o Jean.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
   VALUES (kc, h, 'saida', ml.texto_fixo_da_missao('robo', s), 'fixa', 'na_fila') RETURNING id INTO m;
-  ASSERT (SELECT texto = 'Sou uma assistente virtual, uma IA, e atendo pelo Jean. Quer deixar um recado?' FROM ml.mensagens WHERE id = m),
+  ASSERT (SELECT texto = 'Sou uma IA e atendo pelo Jean. Quer deixar um recado?' FROM ml.mensagens WHERE id = m),
     'a secretária comum perdeu o Jean: ' || (SELECT texto FROM ml.mensagens WHERE id = m);
 
   -- 4. A indicação para a AVX: as três saem na voz da equipe da AVX, ao entrar e ao ser trocadas.
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado)
   VALUES (k, h2, 'saida', ml.texto_fixo_da_missao('robo', s), 'fixa', 'na_fila') RETURNING id INTO m;
-  ASSERT (SELECT texto = 'Sou uma assistente virtual, uma IA, e atendo pela equipe da AVX. Quer deixar um recado?' FROM ml.mensagens WHERE id = m),
+  ASSERT (SELECT texto = 'Sou uma IA e atendo pela equipe da AVX. Quer deixar um recado?' FROM ml.mensagens WHERE id = m),
     'o robô da indicação: ' || (SELECT texto FROM ml.mensagens WHERE id = m);
   UPDATE ml.mensagens SET texto = ml.texto_fixo_da_missao('fechar', s) WHERE id = m;
   ASSERT (SELECT texto = 'Isso é com a equipe. Vou avisar agora' FROM ml.mensagens WHERE id = m), 'o fechar trocado';

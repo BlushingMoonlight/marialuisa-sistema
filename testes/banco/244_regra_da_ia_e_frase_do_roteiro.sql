@@ -7,7 +7,7 @@ DECLARE r jsonb; d jsonb; m bigint; k bigint; k2 bigint; k3 bigint; k4 bigint; m
 BEGIN
   -- 1. A regra: diz o que é negar e o que não é; continua dura, e o limite fixo continua no texto.
   SELECT texto INTO t FROM ml.revisora_regras WHERE regra = 'nao_nega_ser_ia' AND tipo = 'dura' AND ativa;
-  ASSERT t LIKE '%assistente virtual, uma IA%' AND t LIKE '%pelo nome e pela marca%' AND t LIKE '%não é negar%'
+  ASSERT t LIKE '%diz que é uma IA%' AND t LIKE '%pelo nome e pela marca%' AND t LIKE '%não é negar%'
      AND t LIKE '%quando não perguntaram%' AND t LIKE '%desconversar%' AND t NOT LIKE '%nem toca%'
      AND t NOT LIKE '%alguém da equipe%', 'o texto da regra: ' || COALESCE(t, '(nenhum)');
   ASSERT (SELECT ml.regras_do_juiz()->'duras') ? 'nao_nega_ser_ia', 'a regra continua dura no juiz';

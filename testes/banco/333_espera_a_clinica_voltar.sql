@@ -60,8 +60,9 @@ BEGIN
     ASSERT (SELECT CASE x.p WHEN 'C' THEN motivo = 'prazo' WHEN 'E' THEN passo = 1 AND estado = 'ativa' WHEN 'D' THEN passo = 1 ELSE motivo = 'tres_contatos' END FROM ml.retomadas WHERE id = v), 'o fim do caso: ' || x.qual;
   END LOOP;
 
+  -- Quem criou a conta tem o prazo da Política (DEC-668): a volta depois do 7º dia não gera retorno.
   -- 2. O retorno do CRM: espera; a data que a pessoa deu vale mais; o fim dos retornos não espera.
-  FOR x IN SELECT * FROM (VALUES ('G', 'recesso', '05/01 10:00'), ('H', 'aberta', '28/12 10:00'), ('I', 'a pessoa deu o dia', '28/12 10:00'), ('K', 'o Jean marcou o dia', '28/12 10:00')) q(p, qual, espera) LOOP
+  FOR x IN SELECT * FROM (VALUES ('G', 'recesso dentro dos 7 dias', '29/12 10:00'), ('M', 'recesso além do 7º dia', ''), ('H', 'aberta', '28/12 10:00'), ('I', 'a pessoa deu o dia', '28/12 10:00'), ('K', 'o Jean marcou o dia', '28/12 10:00')) q(p, qual, espera) LOOP
     PERFORM pg_temp.em('2026-12-23 09:00-03'); k := pg_temp.clinica(x.p);
     INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, tipo, estado, criada_em) SELECT k, numero_hmac, 'entrada', 'oi', 'texto', 'recebida', ml.now() FROM ml.contatos WHERE id = k;
     UPDATE ml.contatos SET estado = 'interessado' WHERE id = k;
@@ -69,10 +70,10 @@ BEGIN
     ASSERT rel IS NOT NULL, 'sem a relação do CRM';
     UPDATE ml.relacoes SET etapa = 'interessado', retorno_em = '2026-12-28 10:00-03', retornos_feitos = 0, retornos_parados = false, aberta = true, volta_em = CASE x.p WHEN 'I' THEN date '2026-12-28' END WHERE id = rel;
     IF x.p = 'K' THEN UPDATE ml.relacoes SET retorno_marcado_em = '2026-12-28 10:00-03' WHERE id = rel; END IF;
-    s := pg_temp.saidas(NULL, rel, '2026-12-28 09:30-03', '2027-01-07 00:00-03', CASE WHEN x.p <> 'H' THEN date '2027-01-05' END);
+    s := pg_temp.saidas(NULL, rel, '2026-12-28 09:30-03', '2027-01-07 00:00-03', CASE WHEN x.p = 'G' THEN date '2026-12-29' WHEN x.p <> 'H' THEN date '2027-01-05' END);
     ASSERT s = x.espera, x.qual || ': o retorno saiu em "' || s || '", e não em ' || x.espera;
     ASSERT (SELECT retornos_feitos = 0 AND retorno_quedas = 0 FROM ml.relacoes WHERE id = rel), 'gastou a vez: ' || x.qual;
-    ASSERT (x.p = 'G') = EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto = 'A clínica está fechada: o retorno espera até 05/01'), 'a linha do tempo: ' || x.qual;
+    ASSERT (x.p IN ('G', 'M')) = EXISTS (SELECT 1 FROM ml.atividades WHERE relacao_id = rel AND texto = 'A clínica está fechada: o retorno espera até ' || CASE x.p WHEN 'G' THEN '29/12' ELSE '05/01' END), 'a linha do tempo: ' || x.qual;
   END LOOP;
 
   -- 3. O que já estava na fila também espera, sem gastar a vez; a resposta a quem escreveu, não.

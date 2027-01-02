@@ -36,7 +36,7 @@ BEGIN
   -- "É robô?": a resposta fixa diz que é uma IA, do Jean.
   r := ml.receber_e_atender((SELECT x FROM h WHERE n = 1), (SELECT x FROM h WHERE n = 1), false, 'Você é um robô?', 'texto', '{}', '11 98765-0001', 'Fulano Exemplo');
   ASSERT r->>'acao' = 'fixa' AND (SELECT texto FROM ml.mensagens WHERE contato_id = k AND tipo = 'fixa' ORDER BY id DESC LIMIT 1)
-         LIKE 'Sou uma assistente virtual, uma IA, e atendo pelo Jean.%', 'a resposta fixa: ' || r::text;
+         LIKE 'Sou uma IA e atendo pelo Jean.%', 'a resposta fixa: ' || r::text;
   -- A resposta sai a qualquer hora (fora da janela).
   e := (SELECT max(id) FROM ml.mensagens WHERE contato_id = k AND direcao = 'entrada');
   r := ml.gravar_resposta(e, k, 'Ele não está agora. Quer deixar um recado?', NULL, NULL, NULL, 'respondeu');

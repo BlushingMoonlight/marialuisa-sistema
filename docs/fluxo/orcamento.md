@@ -206,7 +206,7 @@ flowchart TD
   D -->|"sim"| TT{"Chegou ao teto de respostas a ele: 20 na última hora ou 60 no dia?"}
   TT -->|"sim"| TTA["Guarda a mensagem e não responde; aviso ao Jean, uma vez por dia por contato"]
   TT -->|"não"| H{"Perguntou se é pessoa ou robô?"}
-  H -->|"sim"| HF["Resposta fixa: é uma assistente virtual, uma IA, que trabalha para o em_nome_de"]
+  H -->|"sim"| HF["Resposta fixa: é uma IA, que trabalha para o em_nome_de"]
   HF --> HJ{"O contato quer falar com o Jean?"}
   HJ -->|"sim"| AV1["Aviso ao Jean: precisa de você, com de quem é e a frase da pessoa (DEC-316)"]
   HJ -->|"não"| EST

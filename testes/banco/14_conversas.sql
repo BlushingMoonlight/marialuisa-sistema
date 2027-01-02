@@ -50,7 +50,7 @@ BEGIN
   -- Pessoa ou robô: a resposta fixa diz que é IA e o em_nome_de, e entra na fila (trava 5).
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'Você é um robô?', 'texto', '{}');
   ASSERT r->>'acao' = 'fixa', 'robô: ' || r::text;
-  ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila') LIKE 'Sou uma assistente virtual, uma IA, e cuido desse orçamento pra AVX.%', 'resposta do robô errada';
+  ASSERT (SELECT texto FROM ml.mensagens WHERE contato_id = k1 AND estado = 'na_fila') LIKE 'Sou uma IA e cuido desse orçamento pra AVX.%', 'resposta do robô errada';
   ASSERT (SELECT estado FROM ml.contatos WHERE id = k1) = 'respondeu', 'não ficou respondeu';
   -- Para quem é e fechar.
   r := ml.receber_mensagem((SELECT x FROM h WHERE n=1), (SELECT x FROM h WHERE n=1), false, 'É pra quem? Qual o CNPJ?', 'texto', '{}');

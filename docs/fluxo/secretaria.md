@@ -55,7 +55,7 @@ flowchart TD
   S -->|"não"| TT{"Chegou ao teto de respostas a ela?"}
   TT -->|"sim"| TTA["Guarda e não responde; aviso ao Jean, uma vez por dia"]
   TT -->|"não"| T{"As palavras fixas de sempre: pessoa ou robô"}
-  T -->|"pessoa ou robô"| FX["Resposta fixa: uma assistente virtual, uma IA, do Jean"]
+  T -->|"pessoa ou robô"| FX["Resposta fixa: uma IA, do Jean"]
   T -->|"nada disso"| IA["IA das conversas, com o manual da secretária, a qualquer hora"]
   IA --> A{"Qual o assunto?"}
   A -->|"recado para o Jean"| RE["Anota quem é, o assunto e a urgência; diz que passa ao Jean"]

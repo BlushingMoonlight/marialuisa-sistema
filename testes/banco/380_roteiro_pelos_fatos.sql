@@ -92,7 +92,7 @@ BEGIN
       ASSERT r IS NULL AND NOT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida')
          AND NOT EXISTS (SELECT 1 FROM ml.frases_do_roteiro_saidas WHERE contato_id = k), casos[i] || ', e a frase saiu: ' || r::text;
     ELSE
-      ASSERT (SELECT texto = r->>'frase' AND texto LIKE CASE casos[i] WHEN 'com' THEN '%testar 7 dias grátis, sem cartão, e eu%' ELSE '%testar 14 dias grátis, sem cartão, e eu%' END
+      ASSERT (SELECT texto = ml.sem_assistente_virtual(r->>'frase') AND texto LIKE CASE casos[i] WHEN 'com' THEN '%testar 7 dias grátis, sem cartão, e eu%' ELSE '%testar 14 dias grátis, sem cartão, e eu%' END
               FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida'), casos[i] || ', a frase: ' || COALESCE(r::text, 'nenhuma');
     END IF;
   END LOOP;

@@ -5,10 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (583)
+## Decisões (585)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
+| DEC-669 | A Maria não escreve "assistente virtual" em mensagem nenhuma | sql/408; trava 5, 146, 152; workflow 17, 21, 24, 30, 98 |
+| DEC-668 | Os retornos da RXSync contam tudo o que já saiu sem resposta, e seguem os dias da Política | sql/407; trava 52, 165 |
 | DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
 | DEC-665 | O "pode" vale para o aviso que o Jean acabou de ler, e o texto de fora chega limpo | sql/404; sql/405; trava 23, 29, 42, 133, 136; workflow 08, 20, 30, 98 |
 | DEC-664 | O preço escrito de outro jeito passa pela mesma conferência | sql/403; trava 42, 64, 80; workflow 24, 30 |
@@ -66,7 +68,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-606 | O número fora do ar é lembrado todo dia, o lead não vence calado, e a mensagem atrasada entra com a hora verdadeira | sql/345; trava 1, 12, 52, 91, 104, 150, 167; workflow 20, 30 |
 | DEC-605 | Na demonstração do aplicativo da AVX, a assistente da casa é o Mordomo ou a Ava, nunca a Maria | sql/344; trava 136, 137; workflow 98 |
 | DEC-604 | O 2º e o 3º retorno foram ensaiados com a IA de verdade e trazem mesmo outro assunto | trava 52 |
-| DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas | sql/343; trava 52; workflow 21 |
+| DEC-603 | Na venda da RXSync, quem já conversou e parou recebe até 3 retornos, em cerca de duas semanas (mudou em parte: DEC-668) | sql/343; trava 52; workflow 21 |
 | DEC-602 | A Maria usa de verdade o CRM da RXSync: o que ela faz aparece lá em menos de 1 minuto, e o que o Jean muda vale antes de ela agir | sql/342; trava 171; workflow 63 |
 | DEC-601 | O que o Jean ou uma proteção segurou de propósito não conta como resposta que a conferência reprovou (mudou em parte: DEC-615) | sql/341; trava 86 |
 | DEC-600 | No chat da AVX, negar ou perguntar sobre apagar os dados não segura a conversa, mas avisa o Jean; e a reserva da OpenAI ganha folga | sql/340; trava 59, 147; workflow 05, 06, 30 |
@@ -76,7 +78,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-596 | A agenda de papel em foto: o Jean é avisado, a imagem não vai à IA, e ela só diz que lançou depois dele | sql/336; trava 172 |
 | DEC-595 | O fato que a RXSync publica vai à IA uma vez só: do conhecimento, e do manual só quando ele não chega (mudou em parte: DEC-611, DEC-634) | — |
 | DEC-590 | Quem pede para ser chamado em 24, 25 e 31/12 ou 1º/01 ouve o dia certo, e os dois ensaios voltam a passar inteiros | sql/335; trava 80, 154; workflow 21 |
-| DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso | sql/333; trava 52, 162, 169 |
+| DEC-589 | O retorno e o check-in esperam a clínica voltar do recesso (mudou em parte: DEC-668) | sql/333; trava 52, 162, 169 |
 | DEC-588 | Os documentos de fluxo dizem o que está construído, as Issues 308 e 309 fecham, e "pediu silêncio?" vira uma pergunta só | sql/331; trava 1, 28 |
 | DEC-587 | Saem os restos da espera do lead quente, que acabou na DEC-346 | sql/330; trava 105; workflow 21 |
 | DEC-586 | Saem 12 funções que só os testes chamavam e 9 versões antigas de funções, e os touch points que saíram somem da lista | sql/329; trava 87 |
@@ -737,7 +739,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 149 | O aviso de recesso com a data da volta é "agora não" até a data, e nunca uma escalada: só o aviso pronto, com recesso, férias ou fechados e a data, de amanhã (…) | banco |
 | 150 | O número errado e o "não" encerram: "número errado" ou "é engano" de quem ela procurou vale como o opt-out; só quando a frase inteira diz isso; na dúvida, a IA (…) | banco, n8n |
 | 151 | A oferta direta só na prospecção fria da RXSync, e só com o texto que o Jean aprovou: a A e a B são os textos aprovados, com a saudação da hora; a regra de (…) | banco e n8n |
-| 152 | A Maria não se apresenta como assistente virtual, IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica sem resposta: com a RXSync e a AVX, o termo (…) | banco e n8n |
+| 152 | A expressão "assistente virtual" não sai em mensagem nenhuma. A Maria não se apresenta como IA ou robô sem ninguém perguntar, e a pergunta simples nunca fica (…) | banco e n8n |
 | 154 | Em 24, 25 e 31/12 e 1º/01, nada sai por iniciativa dela, em todos os anos e marcas: a abertura, o retorno, o lembrete, a retomada, a cobrança e o check-in (…) | banco e n8n |
 | 155 | Ao WhatsApp do Jean, só o mínimo: o que pede uma decisão dele, avisa de perigo ou deixa alguém parado sem ele: a regra fica num lugar só, no banco; o que ela (…) | banco e n8n |
 | 157 | Quem disse não, disse que está satisfeito com o que já usa ou que é número errado não tem retorno marcado, em nenhum caminho: o "sem interesse", o "não atende" (…) | banco, n8n |

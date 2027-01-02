@@ -123,10 +123,10 @@ BEGIN
   INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado, criada_em) VALUES (k, h, 'entrada', 'falo com humano?', 'recebida', now() - interval '3 days') RETURNING id INTO msg;
   FOR i IN 1..4 LOOP INSERT INTO ml.mensagens (contato_id, numero_hmac, direcao, texto, estado) VALUES (k, h, 'entrada', 'oi ' || i, 'recebida'); END LOOP;
   ASSERT ml.perguntou_se_e_ia(k), 'todos os balões sem resposta';
-  -- O comando 10 também consulta: sai como veio, sem ajuste nem recusa, pelo contato_id e pelo nome.
+  -- O comando 10 também consulta: sai sem ajuste nem recusa, só com "uma IA" no lugar de "assistente virtual" (DEC-669), pelo contato_id e pelo nome.
   FOREACH t IN ARRAY ARRAY['Aqui é a Maria, assistente virtual da RXSync', 'Não é uma pessoa, não. Sou uma assistente virtual, uma IA'] LOOP
     r := ml.criar_missao_pelo_comando(jsonb_build_object('origem', m::text, 'tipo_lote', 'recado'), jsonb_build_array(jsonb_build_object('contato_id', k)), t);
-    ASSERT (r->>'ok')::boolean AND NOT r ? 'ajustes' AND EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND texto = t), 'o comando a quem perguntou: ' || r::text;
+    ASSERT (r->>'ok')::boolean AND NOT r ? 'ajustes' AND EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND direcao = 'saida' AND texto = ml.sem_assistente_virtual(t) AND texto ~ '\mIA\M'), 'o comando a quem perguntou: ' || r::text;
   END LOOP;
   -- E o texto pronto não esconde a verdade de quem perguntou.
   EXECUTE entra INTO msg USING k, h, 'quem é você?';

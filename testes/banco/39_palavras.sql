@@ -122,7 +122,7 @@ BEGIN
   INSERT INTO ml.contatos (missao_id, tipo, nome, numero, numero_hmac, origem, origem_detalhe, base_legal, estado)
   VALUES (avx, 'pessoa', 'Pessoa', '5511987650' || '901', h, 'pesquisa', 'teste', 'teste', 'respondeu') RETURNING id INTO k;
   PERFORM ml.sinais_da_resposta('{}'::jsonb, k, 'false', 'true');
-  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND tipo = 'fixa' AND texto LIKE 'Sou uma assistente virtual, uma IA%'), 'a fixa não saiu com a resposta vazia';
+  ASSERT EXISTS (SELECT 1 FROM ml.mensagens WHERE contato_id = k AND tipo = 'fixa' AND texto LIKE 'Sou uma IA e %'), 'a fixa não saiu com a resposta vazia';
 END
 $t$;
 ROLLBACK;

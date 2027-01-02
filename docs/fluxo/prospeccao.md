@@ -162,8 +162,7 @@ as datas. Disso nasce o **roteiro do nicho**:
 - **quando chamar o Jean**: o que, naquele nicho, conta como lead;
 - **o resumo da pesquisa**, com as fontes, e **o motivo** da versão.
 
-Ela não se anuncia como IA na abertura, e nunca nega ser IA: a quem perguntar, a resposta fixa diz que é uma
-assistente virtual, uma IA, que fala em nome do negócio (DEC-033, DEC-104).
+Ela não se anuncia como IA na abertura, e nunca nega ser IA: a quem perguntar, a resposta fixa diz que é uma IA, que fala em nome do negócio (DEC-033, DEC-104).
 
 ## 5. O ritmo (trava 30, DEC-101)
 
@@ -222,7 +221,7 @@ flowchart TD
   separa. Quem ficou com a abertura cortada antes da DEC-234 recebe a pergunta na primeira resposta dela, uma vez.
 - **A primeira mensagem não cita a IA** (DEC-347, que tirou o aviso de IA da DEC-273, DEC-306 e DEC-314): ela sai como
   a abertura aprovada, com um nome só, a Maria, e a marca no feminino (a RXSync, a AVX). A quem perguntar a sério,
-  ela diz que é uma assistente virtual, uma IA (DEC-033). O "Maria Luísa" é o nome interno e nunca sai numa abertura
+  ela diz que é uma IA (DEC-033). O "Maria Luísa" é o nome interno e nunca sai numa abertura
   (DEC-484, trava 144): o roteiro que entra com ele já é guardado só com "Maria", sem mudar o resto do texto.
 - **O que não sai na janela** fica na fila e sai no começo da próxima janela. Se a missão acaba com alguém sem a
   primeira mensagem (o Jean encerrou, ou o ritmo parou pela data ou pelos leads), o Jean fica sabendo: no encerrar, na
@@ -511,7 +510,7 @@ flowchart TD
 - **As perguntas simples** (palavras fixas, a mensagem inteira; na dúvida, nada): qual site, quem é, de onde veio o número, o que
   é, quanto custa e se o teste é grátis. As respostas são os fatos que a marca publicou (`ml.fatos_da_marca`, DEC-631); de onde veio o
   número, pela origem que o banco tem. Sem o fato publicado, a resposta pronta não sai, e a pergunta vai ao Jean (a seção 6.1).
-- **A verdade nunca é trocada** (DEC-033): "sou uma assistente virtual, uma IA" o servidor não reescreve; sem a pergunta, pede outra
+- **A verdade nunca é trocada** (DEC-033): "sou uma IA" o servidor não reescreve; sem a pergunta, pede outra
   versão e, se ela insistir, sai.
 - **O comando 10** passa pela mesma conferência: a apresentação simples sai consertada, e o resultado diz.
 - **Mensagens do Jean:** nenhuma.
