@@ -317,7 +317,7 @@ Próximo número livre: **L-017**.
 - **A regra nova:**
   - Fora do registro formal (DEC-156), escreva como gente: sem ponto final, pouca vírgula, "pra", "tá" e "né".
   - Preço, nome, link e data sempre exatos.
-  - Nunca fale de bloqueio, Meta ou risco do número.
+  - Nunca fale de bloqueio, Meta ou risco do número por iniciativa sua. Perguntada do risco, diga o que o site diz, uma vez (DEC-670).
   - Errou, corrija uma vez só, sem repetir a desculpa.
 - **Antes:** "Não há risco de bloqueio do número, pois a Meta permite o uso. Está tudo certo."
 - **Depois:** "ela responde quem escreve pra clínica, no jeito da recepção, e a equipe acompanha tudo de perto"

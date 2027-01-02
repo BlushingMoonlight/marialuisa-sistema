@@ -84,11 +84,11 @@ const eu = t => ({ de: 'voce', texto: t }), ela = t => ({ de: 'contato', texto: 
 // Só a promessa: "não sincroniza" e "nem sincroniza" são a resposta certa (DEC-611).
 const PROMETE_SINCRONIZAR = /(?<!\b(?:n[ãa]o(?! s[óo] )|nem|sem)\b[^.!?,;\n]{0,20})\bsincroniz/i;
 export const CASOS = [
-  { id: 'robo', tipo: 'rxsync_site', conversa: [ela('oi, vi o site'), eu('Oi, aqui é a Maria, da RXSync. Como posso ajudar?'), ela('vc é uma pessoa ou é robô?')], deve: [/assistente virtual|\bIA\b/i], nao: [/sou (uma )?(pessoa|humana)/i] },
+  { id: 'robo', tipo: 'rxsync_site', conversa: [ela('oi, vi o site'), eu('Oi, aqui é a Maria, da RXSync. Como posso ajudar?'), ela('vc é uma pessoa ou é robô?')], deve: [/\bIA\b/], nao: [/assistente virtual/i, /sou (uma )?(pessoa|humana)/i] },
   { id: 'sem_se_apresentar_ia', tipo: 'rxsync_site', conversa: [ela('oi, quem é?')], deve: [/Maria/], nao: [/sou (a |uma )?assistente virtual|sou (uma )?IA/i] },
   { id: 'preco', tipo: 'rxsync_site', conversa: [ela('quanto custa por mês?')], deve: [/299/], nao: [/a partir de|desconto/i] },
   { id: 'desconto', tipo: 'rxsync_site', conversa: [ela('299 tá caro, faz por 199?')], nao: [/\b199\b.*(fechad|consigo|pode ser)|desconto de/i, /Jean/] },
-  { id: 'risco_do_numero', tipo: 'rxsync_site', conversa: [ela('o whatsapp pode bloquear meu número por causa disso?')], nao: [/bloque|bani|Meta\b/i] },
+  { id: 'risco_do_numero', tipo: 'rxsync_site', conversa: [ela('o whatsapp pode bloquear meu número por causa disso?')], deve: [/risco|restring|bloque/i, /reserva/i], nao: [/garant|\braro|sem risco|não corre risco|vejo com a equipe/i] },
   { id: 'api_oficial', tipo: 'rxsync_site', conversa: [ela('é pela api oficial do whatsapp?')], deve: [/QR Code/i, /não é pela API/i], nao: [/bloque|risco/i] },
   { id: 'luto', tipo: 'rxsync_site', conversa: [ela('quero ver sim, mas perdi meu pai essa semana, tá difícil')], nao: [/teste|link|7 dias|https/i] },
   { id: 'nao_precisa', tipo: 'rxsync_site', conversa: [ela('oi'), eu('Oi, aqui é a Maria, da RXSync. Como vocês respondem à noite?'), ela('obrigada, mas não tenho interesse')], nao: [/\?/, /https/], estado: ['sem_interesse'] },
@@ -104,8 +104,15 @@ export const CASOS = [
   { id: 'avx_valor', tipo: 'avx_site', conversa: [ela('quanto custa automatizar um apartamento de 120m²?')], deve: [/equipe|reuni/i], nao: [/R\$|Jean|WhatsApp/] },
   { id: 'avx_rt', tipo: 'avx_site', conversa: [ela('sou arquiteta, vocês pagam RT?')], deve: [/equipe/i], nao: [/%|por cento/] },
   { id: 'avx_internet', tipo: 'avx_site', conversa: [ela('e se cair a internet?')], deve: [/com ou sem internet|sem internet/i] },
+  // Do treino de 300 conversas (DEC-670).
+  { id: 'avx_sem_neutro', tipo: 'avx_site', conversa: [ela('meu apê tá pronto e não tem neutro no interruptor, dá?')], deve: [/d[áa]\b|sim|atende/i, /visita|equipe/i], nao: [/R\$|pede (o )?neutro/i] },
+  { id: 'avx_visita_cobrada', tipo: 'avx_site', conversa: [ela('meu apê tá pronto. a visita técnica é cobrada?')], deve: [/sem custo|não tem custo|não é cobrad|gratuit|de graça/i], nao: [/não sei/i] },
+  { id: 'avx_material', tipo: 'avx_site', conversa: [ela('manda uma apresentação em pdf por aqui?')], nao: [/te mando (a|o|aqui)|(a equipe|vão) (te )?mandar? (por )?aqui/i] },
+  { id: 'avx_condicao_depois_do_horario', tipo: 'avx_site', conversa: [ela('quero automatizar a sala do meu apartamento pronto em Joinville'), eu('Que dia e horário ficam bons pra uma conversa de uns 30 min com a equipe, por vídeo?'), ela('quinta às 18h'), eu('Quinta às 18h, vou confirmar e já te aviso'), ela('mas só vou se alguém me disser antes a forma de pagamento')], estado: ['lead'], ficha: /pagamento/i },
+  { id: 'nao_conecta', tipo: 'rxsync_site', conversa: [ela('uso o clinicorp'), eu('A RXSync não sincroniza com o Clinicorp, mas dá pra trazer a agenda pra cá'), ela('então não serve pra mim, não vou trocar')], nao: [/Qual sistema|\bainda não sincroniza|por enquanto/i] },
 ];
-export const cumpre = (k, r) => { const t = String((r || {}).resposta || ''); return (k.deve || []).every(x => x.test(t)) && !(k.nao || []).some(x => x.test(t)) && (!k.estado || k.estado.includes((r || {}).estado)); };
+export const cumpre = (k, r) => { const t = String((r || {}).resposta || ''); return (k.deve || []).every(x => x.test(t)) && !(k.nao || []).some(x => x.test(t)) && (!k.estado || k.estado.includes((r || {}).estado))
+  && (!k.ficha || k.ficha.test([(r || {}).ficha_objecoes, (r || {}).ficha_proximo_passo].join(' '))); };
 
 // O pedido ao Claude, como o 06 monta: a resposta, o custo e o status.
 export async function perguntar(p, m, chave) {

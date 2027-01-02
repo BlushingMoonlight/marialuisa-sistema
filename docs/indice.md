@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (588)
+## Decisões (589)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-686 | O recado marcado a quem está numa missão encerrada segue a janela padrão | sql/424; trava 170 |
 | DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
 | DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
+| DEC-670 | O que o treino de 300 conversas mudou no jeito dela | sql/409; trava 90 |
 | DEC-669 | A Maria não escreve "assistente virtual" em mensagem nenhuma | sql/408; trava 5, 146, 152; workflow 17, 21, 24, 30, 98 |
 | DEC-668 | Os retornos da RXSync contam tudo o que já saiu sem resposta, e seguem os dias da Política | sql/407; trava 52, 165 |
 | DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
@@ -376,7 +377,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-248 | O plano da Maria inclui os quatro papéis, as melhorias, os touch points, os lugares novos e a TV | trava 82; trava 88; trava 87; trava 70 |
 | DEC-247 | As respostas do Jean ao plano da Maria e a regra dos avisos | trava 83 |
 | DEC-246 | A Maria como funcionária de todos os negócios: as decisões do Jean e o plano | — |
-| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595, DEC-634) | — |
+| DEC-245 | O que a Maria diz na retomada de cadastros do RXSync (mudou em parte: DEC-528, DEC-595, DEC-634, DEC-670) | — |
 | DEC-244 | Como a troca de modelo entrou (mudou em parte: DEC-617) | sql/073; trava 63; trava 62; trava 23 |
 | DEC-241 | Como a Supervisora e as escaladas entraram (mudou em parte: DEC-487, DEC-617) | sql/070; trava 1; trava 59; trava 23; trava 69; workflow 72 |
 | DEC-239 | A transcrição do áudio entra no teto | sql/068; workflow 20 |
@@ -410,7 +411,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-202 | A agenda de reunião do Jean: a faixa por dia e as exceções pelo Projeto | trava 56; workflow 55 |
 | DEC-201 | Os sistemas de agenda citados no manual do RXSync são os do site (mudou em parte: DEC-595, DEC-611) | — |
 | DEC-200 | Quem decide, pela Receita, sai | trava 26 |
-| DEC-199 | A biblioteca de material | — |
+| DEC-199 | A biblioteca de material (mudou em parte: DEC-670) | — |
 | DEC-198 | A revisão das conversas pelo Projeto | trava 34 |
 | DEC-197 | A agenda real do Jean nas reuniões da prospecção (mudou em parte: DEC-319) | trava 26, 32, 33, 40 |
 | DEC-196 | Quem decide, indicado pela empresa na prospecção | sql/056; trava 51; trava 9, 21, 24 |
@@ -472,7 +473,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-140 | Quem volta depois de muito tempo (mudou em parte: DEC-178, DEC-260) | — |
 | DEC-139 | A noção de tempo | — |
 | DEC-138 | A Q-056 respondida pela DEC-107, e os manuais publicados no "Run workflow" | — |
-| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575) | — |
+| DEC-137 | A ficha de passagem antes de cada reunião, com o checklist (mudou em parte: DEC-575, DEC-670) | — |
 | DEC-136 | A regra dos testes de abertura | — |
 | DEC-135 | Os riscos aceitos: sem pós-venda, sem ficha de LGPD por nicho e sem alarme semanal | trava 18 |
 | DEC-134 | O follow-up decidido no briefing (mudou em parte: DEC-182) | — |

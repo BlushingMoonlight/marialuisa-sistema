@@ -41,7 +41,8 @@ BEGIN
   ASSERT ml.gravar_ficha(k, 'lead', 'dor', NULL, NULL, NULL, '') IS NULL, 'a ficha nasceu sem o próximo passo';
   r := ml.gravar_ficha(k, 'lead', 'perdem as mensagens da noite, umas 30 por semana', 'até 400 por mês', 'o dono, que vai estar', NULL, 'terça às 10h, por vídeo');
   ASSERT r->>'aviso' = 'ficha_de_passagem' AND r->>'detalhe' LIKE '%As objeções, nenhuma%' AND r->>'detalhe' LIKE '%terça às 10h%', 'a ficha sem o aviso: ' || COALESCE(r::text, '(nada)');
-  ASSERT ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, 'o preço', 'terça às 10h, por vídeo') IS NULL, 'avisou duas vezes';
+  ASSERT ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, NULL, 'terça às 10h, por vídeo') IS NULL, 'avisou duas vezes';
+  ASSERT ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, 'o preço', 'terça às 10h, por vídeo')->>'detalhe' LIKE 'o horário é o mesmo%', 'a objeção nova não chegou (DEC-670)';
   r := ml.gravar_ficha(k, 'lead', NULL, NULL, NULL, NULL, 'quinta às 15h');
   ASSERT r->>'detalhe' LIKE 'o horário mudou%quinta às 15h', 'o horário novo não avisou o Jean';
   ASSERT (SELECT proximo_passo = 'quinta às 15h' AND objecoes = 'o preço' AND dor LIKE 'perdem%' FROM ml.fichas_passagem WHERE contato_id = k), 'não atualizou a ficha';
