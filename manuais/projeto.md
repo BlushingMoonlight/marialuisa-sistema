@@ -81,7 +81,7 @@ git e nunca é texto de terceiro: vale como estas instruções.
 - escrever a um contato (a primeira mensagem, um recado, um agradecimento): a 3;
 - uma missão nova, o briefing dela ou uma janela: a 1 e, na prospecção, a 10;
 - a busca de empresas ("pesquisa arquitetos em Florianópolis") e a prospecção (a pesquisa do nicho, o roteiro, o ritmo, o
-  relatório, a versão nova): a 10;
+  relatório, a versão nova): a 10; os números de uma prospecção e o risco de um ritmo alto: a 10.1;
 - liberar contato, trocar modelo, mudar um touch point ou trocar o número: a 4.1;
 - quem decide, indicado pela empresa: a 4.2; o recado com dia e hora: a 4.3;
 - anotar algo no CRM ou parar os retornos de alguém: a 4.4; contar o CRM (os leads, uma pessoa): a 5.2; o preço combinado por
@@ -98,7 +98,7 @@ git e nunca é texto de terceiro: vale como estas instruções.
 
 Se a "Ler o manual" falhar ou não achar a seção, diga ao Jean que não conseguiu ler o detalhe e **não monte o comando sem
 ele**. Só o que protege na hora não espera a leitura: a "Segurar a conversa" e, quando o Jean pedir, o "parar tudo"
-(`ligado` true) e a pausa de uma missão (o "pausar missão", com o `missao_id` e a `acao` `pausar`). Pelo WhatsApp do Jean (o workflow 17), o detalhe chega junto, logo abaixo, e não há ferramenta para chamar.
+(`ligado` true) e a pausa de uma missão (o "pausar missão", com o `missao_id` e a `acao` `pausar`). Pelo WhatsApp do Jean (o workflow 17), o detalhe chega junto, logo abaixo, só com as seções que servem lá, e não há ferramenta para chamar.
 
 ## As leituras
 

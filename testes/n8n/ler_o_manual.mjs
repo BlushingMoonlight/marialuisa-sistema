@@ -1,6 +1,6 @@
 // Teste: as instruções do Projeto enxutas (DEC-334; ADR 0009, item 3, e ADR 0017, item 8). O 18 tem a "Ler o manual",
 // fixa, pela credencial da leitura, só leitura, reprovada fora do 18; o 17 recebe o projeto e o projeto_detalhe
-// juntos, nesta ordem, como um manual só; cada seção que o projeto.md manda ler
+// juntos, nesta ordem, como um manual só, sem as seções do app (DEC-677); cada seção que o projeto.md manda ler
 // existe no detalhe, com o título que a ferramenta acha, e toda seção do detalhe é mandada ler; os limites que protegem alguém
 // estão no projeto.md; o texto que saiu dele está no detalhe.
 // Roda na Action "Conferir n8n e SQL" e no computador: node testes/n8n/ler_o_manual.mjs
@@ -31,10 +31,10 @@ caso('o 18: a "Ler o manual" é uma leitura fixa, pela credencial da leitura', (
   assert.ok(regrasDoGit(fora).some(x => /fora do 18/.test(x)));
 });
 
-caso('o 17: o projeto e o projeto_detalhe juntos, nesta ordem, como um manual só', () => {
+caso('o 17: o projeto e o projeto_detalhe num manual só, sem as seções que só servem ao app (DEC-677; o conteúdo, em testes/banco/416)', () => {
   const q = no(w17, 'Ler as instruções').parameters.query;
-  assert.match(q, /concat_ws\(E'\\n\\n', ml\.ler_manual\('projeto'\), ml\.ler_manual\('projeto_detalhe'\)\) AS manual/);
-  assert.equal((q.match(/ml\.ler_manual\(/g) || []).length, 2);
+  assert.match(q, /ml\.manual_do_whatsapp\(\) AS manual/);
+  assert.equal((q.match(/ml\.ler_manual\(/g) || []).length, 0);
 });
 
 caso('o projeto.md fica enxuto, e o detalhe tem cada seção que ele manda ler', () => {
@@ -47,7 +47,7 @@ caso('o projeto.md fica enxuto, e o detalhe tem cada seção que ele manda ler',
   for (const x of mandadas) assert.ok(numeros.includes(x), `o projeto.md manda ler a seção ${x}, que o detalhe não tem`);
   // A 17 (pessoa ou robô) é regra de sempre e está nos dois.
   for (const x of numeros) assert.ok(x === '17' || mandadas.includes(x), `o projeto.md não diz quando ler a seção ${x}`);
-  for (const s of ['1', '2', '3', '4', '4.1', '4.2', '4.3', '4.4', '5', '5.4', '5.1', '5.2', '6', '7.1', '9', '10', '11', '12', '13', '14', '15', '16', '17']) assert.ok(numeros.includes(s), `falta a seção ${s} no detalhe`);
+  for (const s of ['1', '2', '3', '4', '4.1', '4.2', '4.3', '4.4', '5', '5.4', '5.1', '5.2', '6', '7.1', '9', '10', '10.1', '11', '12', '13', '14', '15', '16', '17']) assert.ok(numeros.includes(s), `falta a seção ${s} no detalhe`);
   // Os números do projeto.md e os do detalhe não se repetem.
   for (const m of projeto.matchAll(/^#{2,3} (\d+(?:\.\d)?)\.? /gm)) assert.ok(!numeros.includes(m[1]), `a seção ${m[1]} está nos dois`);
 });

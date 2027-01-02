@@ -5,8 +5,8 @@ DECLARE
   r jsonb; ok boolean; v_ult bigint; v_cambio numeric := (SELECT cambio FROM ml.verba WHERE id); v_dia numeric;
   p jsonb := (SELECT precos FROM ml.ia_config WHERE id);
 BEGIN
-  -- Os ajustes: a segunda tentativa nasce ligada, e o cache de 1 hora, desligado.
-  ASSERT (SELECT segunda_tentativa AND NOT cache_1h FROM ml.ia_config WHERE id), 'como os dois ajustes nascem';
+  -- Os ajustes: a segunda tentativa nasce ligada, e o cache de 1 hora, desligado até o sql/416, que o liga (DEC-677).
+  ASSERT (SELECT segunda_tentativa AND cache_1h FROM ml.ia_config WHERE id), 'como os dois ajustes estão';
   -- Todo modelo que pode responder no lugar do Sonnet 5.6 e do Opus 5.6 tem preço.
   ASSERT p ?& ARRAY['claude-sonnet-5-5', 'claude-sonnet-5', 'claude-opus-5-5', 'claude-opus-5', 'claude-opus-4-8'], 'falta preço de um modelo da segunda tentativa';
 

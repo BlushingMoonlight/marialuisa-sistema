@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (584)
+## Decisões (585)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
+| DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
 | DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
 | DEC-665 | O "pode" vale para o aviso que o Jean acabou de ler, e o texto de fora chega limpo | sql/404; sql/405; trava 23, 29, 42, 133, 136; workflow 08, 20, 30, 98 |
 | DEC-664 | O preço escrito de outro jeito passa pela mesma conferência | sql/403; trava 42, 64, 80; workflow 24, 30 |
@@ -50,7 +51,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | DEC-624 | O banco ganha uma cópia própria a cada 2 dias, provada, e o Jean é avisado se ela atrasar | sql/359; trava 83, 167; workflow 30 |
 | DEC-623 | As instruções do Projeto cabem em 16.000 letras, e os limites que protegem alguém ficam todos nelas (mudou em parte: DEC-644) | — |
 | DEC-622 | Todo e-mail que sai daqui leva a chave que impede o repetido | trava 167 |
-| DEC-621 | O cache de 1 hora do texto fixo fica pronto e desligado, até medir se compensa | sql/358; trava 62, 65; workflow 06 |
+| DEC-621 | O cache de 1 hora do texto fixo fica pronto e desligado, até medir se compensa (mudou em parte: DEC-677) | sql/358; trava 62, 65; workflow 06 |
 | DEC-620 | A resposta fora do formato não segue adiante, e na recusa o próprio Claude tenta com outro modelo dele | sql/358; trava 62, 65; workflow 05, 06 |
 | DEC-618 | A promessa com dia vence nele, e o retorno nunca sai antes do dia que a pessoa deu | sql/357; trava 52, 107, 160 |
 | DEC-617 | A empresa de agentes sai, e fica a prospecção que o Jean manda | — |
