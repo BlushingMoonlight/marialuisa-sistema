@@ -317,19 +317,19 @@ ela pode ter deixado para trás.
 | O 30 falhou antes de mandar, ou o WhatsApp recusou e o e-mail falhou | Pelos mesmos canais |
 | O WhatsApp pode ter saído (o tempo acabou) e o e-mail falhou | Só por e-mail, com a chave que não deixa repetir |
 | A execução caiu no meio (10 minutos sem resposta) | Só por e-mail, com a mesma chave |
-| O número dela está fora do ar | Por e-mail, e o WhatsApp junto do "o número voltou" |
+| O número dela está fora do ar | Por e-mail, uma vez (DEC-626) |
 
 ```mermaid
 flowchart TD
   F["Uma falha: o workflow, o nó e o tipo"] --> E{"O que ela pode ter deixado para trás?"}
   E -->|"lead, mensagem, resposta, envio ou aviso"| J["Junta as da sequência: 2 minutos sem outra, 10 no máximo"]
-  J --> W["Um aviso só, no WhatsApp do Jean e no e-mail, com essa frase"]
+  J --> W["Um aviso só, no WhatsApp do Jean, com essa frase; com o número fora, o e-mail de emergência (DEC-626)"]
   W --> C{"Um canal aceitou?"}
   C -->|"sim"| M1["As falhas contam como avisadas"]
   C -->|"não, ou sem resposta"| J2["Espera e tenta de novo, até 48 vezes"]
   J2 --> W
-  F -->|"o banco fora"| W
-  E -->|"nada"| T["Só o e-mail e o registro técnico"]
+  F -->|"o banco fora"| EB["O e-mail de emergência"]
+  E -->|"nada"| T["Só o registro técnico"]
   M["O 22 mandou uma mensagem"] --> R{"O que voltou?"}
   R -->|"a Evolution aceitou"| A["Enviada, também sem o id, se a leitura dele falhar"]
   R -->|"a Evolution recusou"| Q["Volta à fila; na terceira, retida"]
@@ -413,18 +413,24 @@ Confere toda resposta que a Maria escreve, antes de sair. Só diz sim ou não, c
 ```mermaid
 flowchart TD
   A["Rascunho da Maria"] --> B["Código: emoji, mais de uma pergunta, tamanho,<br/>frase proibida, opt-out, horário, pergunta repetida,<br/>empresa ou CNPJ fora do briefing,<br/>preço ou fechamento fora da DEC-213, negar ser IA"]
-  B -->|reprova| X["Reescrever ou reter"]
+  B -->|reprova| X{"Já foram 2 reescritas?"}
   B -->|passa| P{"Fala de preço ou de desconto?"}
   P -->|sim| D
   P -->|não| C{"Sorteio: cerca de 40%"}
   C -->|não sorteado| OK["Passou"]
   C -->|sorteado| D["Juiz (IA): sim ou não por regra, em JSON"]
-  D -->|regra dura na dúvida| X
-  D -->|regra de estilo| X2["Pede reescrita"]
+  D -->|"não, ou regra dura na dúvida"| X
   D -->|tudo sim| OK
+  D -->|"o juiz não respondeu"| PJ{"Fala de preço ou de desconto?"}
+  PJ -->|não| OK
+  PJ -->|sim| RT
+  X -->|não| RE["A Maria reescreve"] --> B
+  X -->|"sim, e a falha é só de estilo"| OK2["A última versão sai (DEC-345)"]
+  X -->|"sim, e é regra dura"| RT["Nada sai, e o Jean é avisado"]
 ```
 
-- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, nada sai e o Jean é avisado.
+- Regra dura falha na dúvida; regra de estilo pede reescrita. No máximo 2 reescritas; depois, a falha só de estilo deixa a última
+  versão sair (DEC-345), e a de regra dura segura: nada sai e o Jean é avisado.
 - Vale para toda resposta que a IA escreve a um contato (a conversa, o retorno, o lembrete), no workflow 24, antes da
   fila. O que a IA não escreve (a abertura aprovada pelo Jean no lote, o recado que ele ditou) passa pela conferência
   da fila, a mesma parte dura do código (DEC-233).
@@ -527,7 +533,7 @@ tabela e a última troca na "Ler estado". A troca presa por 2 horas falha.
 
 **O "só testar" (DEC-303):** pelo mesmo comando, com a ação `so_testar` e só o papel, o 73 roda o conjunto no modelo
 que o papel já usa, e a tabela nunca muda, passe ou falhe. Mensagens do Jean: 1 para pedir, 1 para confirmar. O aviso é
-o da troca, com "teste": o que passou vai ao WhatsApp dele (DEC-301), o que falhou, por e-mail (DEC-300).
+o da troca, com "teste": fica no registro técnico, e ele lê o resultado no Projeto (DEC-626).
 
 | Entra | Sai | Lê | Grava |
 | --- | --- | --- | --- |
