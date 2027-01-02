@@ -228,7 +228,8 @@ e se é "só se ela não responder até lá"; com o sim dele, mande o "criar mis
   `hoje_seguraria` diz o que o seguraria agora (a missão pausada, a conversa segurada): conte ao Jean.
 
 **A missão da pessoa já acabou?** O recado vai do mesmo jeito, na hora ou marcado, só pelo `contato_id` e só a quem já escreveu a você (DEC-685). Nada
-reabre: a missão segue encerrada, os retornos não voltam, e a resposta da pessoa segue na conversa antiga.
+reabre: a missão segue encerrada, os retornos não voltam, e a resposta da pessoa segue na conversa antiga. O marcado vale de segunda a sexta, das 8h às
+19h, e no sábado, das 8h às 12h, dentro do horário do contato (DEC-686).
 
 **O texto é lido no dia em que sai.** Escreva o dia com a data: "amanhã, dia 06/01", contado do dia do envio. O "amanhã", o
 "ontem", a "sexta" e a "semana que vem" sem a data, a data que não bate ou que já terá passado e o "boa tarde" de manhã são
