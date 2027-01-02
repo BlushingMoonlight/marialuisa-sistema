@@ -92,6 +92,8 @@ As DECs de cada um: [`docs/contexto.md`](docs/contexto.md), seção 5.
   valor final, o desconto e a exceção continuam do Jean; na AVX, sempre uma reunião com o Jean.
 - **Para fora, a equipe** (trava 101): com os clientes e os leads da RXSync e da AVX, nunca o nome do Jean, só "a
   equipe"; no que é pessoal dele (o orçamento, os recados e a secretária comum), ela pode falar dele (DEC-333).
+- **"Assistente virtual" nunca se escreve** (trava 152, DEC-669), e **nada de e-mail a cliente ou lead**, só mensagem. O
+  Google Agenda serve só a ela, para consultar e marcar reuniões, e nada mais o promete (Padrões 2.1, 01/01/2027).
 - **Opt-out na hora e para sempre**; origem de cada contato registrada; o que é por iniciativa dela sai na hora que o
   Jean mandar ou na janela padrão, com o horário do contato; a resposta, o recado e o que o Jean manda, na hora.
 - **Nenhuma mensagem antes do briefing fechado** e do "pode" do Jean; se ele pedir, o lote ainda espera a aprovação dele.
