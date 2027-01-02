@@ -14,9 +14,9 @@ const regras = (modo, contato, resultado = 'ok') => {
   const r = new Function('$', '$input', montar)(x => ({ isExecuted: true, first: () => ({ json: nos[x] }) }), { first: () => ({ json: { h: [{ quem: 'pessoa', texto: 'oi ' + MARCA }], parar: null } }) })[0].json;
   assert.ok(!JSON.stringify(r).includes('@'), 'o e-mail foi à IA'); return r.regras;
 };
-caso('a Maria: só com o e-mail, nada de telefone nem WhatsApp, e o telefone pedido uma vez', () => {
+caso('a Maria: só com o e-mail, não promete resposta por ele nem WhatsApp, e o celular pedido uma vez', () => {
   const so = regras('maria', { email });
-  assert.match(so, /é só o e-mail, então nunca diga que a equipe vai ligar, chamar ou mandar mensagem no telefone\. Peça, só desta vez, o telefone com o DDD/);
+  assert.match(so, /é só o e-mail, então nunca diga que a equipe vai escrever por ele, ligar ou chamar\. Peça, só desta vez, o celular com o DDD/);
   assert.match(so, /Nunca ofereça WhatsApp/);
   for (const c of [{ telefone: '5548934' + '308' + '001' }, { telefone: '5548934' + '308' + '001', email }]) {
     const r = regras('maria', c); assert.match(r, /agradeça uma vez e não peça de novo\./); assert.doesNotMatch(r, /é só o e-mail/);
@@ -24,7 +24,9 @@ caso('a Maria: só com o e-mail, nada de telefone nem WhatsApp, e o telefone ped
   assert.doesNotMatch(regras('maria', { email }, 'erro'), /é só o e-mail/, 'confirmou o que não gravou');
 });
 caso('o mordomo: agradece e não pede contato', () => {
-  const r = regras('mordomo', { email }); assert.match(r, /vai falar com ela por ele/); assert.match(r, /Nunca peça contato/); assert.doesNotMatch(r, /Peça, só desta vez/);
+  const r = regras('mordomo', { email }); assert.match(r, /só por mensagem no celular e que o caminho é o formulário/); assert.match(r, /Nunca peça contato/);
+  const ja = regras('mordomo', { email }, 'ja_recebido'); assert.match(ja, /já tem o contato .* responde só por mensagem no celular/); assert.doesNotMatch(ja, /fala com ela por ele/);
+  assert.doesNotMatch(r, /Peça, só desta vez/);
 });
 const avisar = codigo(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso');
 const aviso = (evento, d) => new Function('$', '$input', avisar)(() => ({ first: () => ({ json: { evento, missao_id: '', detalhe: JSON.stringify(d) } }) }), { first: () => ({ json: {} }) })[0].json.texto;

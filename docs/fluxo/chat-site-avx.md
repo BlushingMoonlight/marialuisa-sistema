@@ -131,8 +131,8 @@ não sai, e o site recebe só o código. No site, a fala entra só como texto.
 | Passo | O que acontece |
 | --- | --- |
 | A pessoa deixa só o e-mail | vira contato da AVX sem número, parado e só para responder, com a conversa ligada; fica 6 meses depois do último envio, o prazo de quem deixa telefone (a Política do site passa a dizer isso na v14) |
-| O Jean | recebe o lead novo com o endereço; quem responde é ele ou a equipe. Nada sai por WhatsApp |
-| A fala da Maria | agradece, diz que a equipe fala por ele, não promete ligação nem WhatsApp e pede o telefone, uma vez. O mordomo não pede |
+| O Jean | recebe o lead novo com o endereço. Ninguém escreve ao lead por e-mail (DEC-673 e DEC-688): sem o celular, não há resposta. Nada sai por WhatsApp |
+| A fala da Maria | agradece, diz que a equipe responde só por mensagem no celular e pede o celular com DDD, uma vez (DEC-688). O mordomo não pede: indica o formulário |
 | O telefone vem depois, na mesma conversa | entra, com a conversa, e a resposta de sempre sai. O contato do e-mail passa ao do telefone só se nasceu nessa conversa; quem já era contato fica como está |
 | O mesmo e-mail em outra conversa | o mesmo contato, e um aviso só em 24 horas |
 | O pedido para não ser chamada ou sobre os dados | segura e avisa, com o endereço, como com o telefone (seção 4.1) |
