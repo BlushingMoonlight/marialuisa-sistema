@@ -125,7 +125,9 @@ if (fs.existsSync(path.join(RAIZ, DEC))) {
     // O treino da Maria (668 a 676), de 01/01/2027.
     668, 669, 670, 671, 672, 673, 674, 675, 676,
     // A redução do gasto (678 a 684), de 01/01/2027.
-    678, 679, 680, 681, 682, 683, 684]);
+    678, 679, 680, 681, 682, 683, 684,
+    // A reserva da IA no Claude, num PR aberto em 02/01/2027.
+    687]);
   const pulaReservadas = (de, ate) => { for (let k = ate + 1; k < de; k++) if (!reservadas.has(k)) return false; return true; };
   nums.forEach((n, i) => {
     if (i > 0 && n !== nums[i - 1] - 1 && !(n < nums[i - 1] && pulaReservadas(nums[i - 1], n))) erro(DEC, `fora de ordem ou pulando número perto da DEC-${String(n).padStart(3, '0')}`);
