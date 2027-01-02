@@ -237,7 +237,7 @@ flowchart TD
   FJ --> AV2["Aviso ao Jean: quer fechar, com de quem é e a frase da pessoa (DEC-316)"]
   FE -->|"não"| EST{"Missão em andamento?"}
   EST -->|"não"| FORA
-  EST -->|"sim"| SIL{"Chegou outro pedaço do contato no silêncio de 40 a 63 segundos?"}
+  EST -->|"sim"| SIL{"Chegou outro pedaço do contato no silêncio de 8 a 12 segundos (15 a 20 com áudio, 40 depois de uma foto)?"}
   SIL -->|"sim"| SILN["Esta para; a do pedaço mais novo responde, lendo todos (ou a da foto que veio logo antes, com a imagem)"]
   SIL -->|"não"| TIR["A resposta dela que ainda não saiu sai da fila"]
   TIR --> IA["IA das conversas, sem ferramentas: lê o manual, o briefing e só esta conversa"]
@@ -337,7 +337,7 @@ O que a construção decidiu nesta seção (DEC-083):
   (ela não escreve a quem não está numa missão).
 - O opt-out num grupo não é confirmado no grupo: o bloqueio vale e ela para de escrever no grupo.
 - Duas mensagens seguidas do contato: ela espera a pessoa terminar, de 8 a 12 segundos sem mensagem nova (de 15 a
-  20 se veio áudio no último minuto, DEC-344), e a IA responde só à mais nova, lendo todas (DEC-122, DEC-173). A resposta dela
+  20 se veio áudio no último minuto, DEC-344; 40 depois de uma foto, para a pergunta sobre ela chegar a tempo, DEC-672), e a IA responde só à mais nova, lendo todas (DEC-122, DEC-173). A resposta dela
   que ainda não saiu dá lugar à nova, escrita com a conversa inteira; a pergunta parecida com uma que ela fez nos
   últimos 15 minutos sai da resposta; e a resposta espera um tempo de pessoa, variado (quase sempre logo, às vezes 1
   ou 2 minutos, às vezes alguns), com as partes uma depois da outra, nunca no mesmo segundo. A foto que veio até 6 segundos antes de um texto responde pelos dois, com a imagem (DEC-122). Várias fotos
