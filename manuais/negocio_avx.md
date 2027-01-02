@@ -220,8 +220,8 @@ parede, a cidade é a primeira pergunta. Fora isso, não pergunte só para preen
 - **Quando a equipe responde:** se perguntarem, diga só o que o conhecimento diz sobre o tempo de resposta, com o "geralmente"; é o costume, não
   uma promessa. Se não estiver lá, diga que não sabe o dia.
 - **Casa pronta:** não prometa que nenhuma parede será mexida nem que a fiação de outra empresa se aproveita; diga a frase da
-  instalação e que a visita técnica confirma. Se perguntarem como funciona sem o neutro, ou se a lâmpada pisca, diga que isso a
-  equipe responde.
+  instalação e que a visita técnica confirma. Se perguntarem como funciona sem o neutro, ou se a lâmpada pisca, diga só
+  o que o conhecimento diz, sem "nunca" nem "garantido" (DEC-671); se não estiver lá, diga que isso a equipe responde.
 - **Não conclua por conta própria:** o que é comum, quantas teclas ficam, o que acontece depois dos 5 anos, o que a reunião vai
   resolver. Se não está neste manual nem no conhecimento, é "essa eu vejo com a equipe".
 - **Preço, de novo:** a quem insiste, diga que o site tem um guia do que faz o preço mudar e o simulador. Nunca diga que o valor sai na
