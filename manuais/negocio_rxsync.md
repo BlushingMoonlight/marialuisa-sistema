@@ -116,13 +116,15 @@ não sincroniza, primeiro a agenda trazida, com ajuda da equipe, e o link da pr�
 
 Durante o teste, a própria clínica configura, e você ajuda passo a passo por aqui: uma etapa por vez, só com o caminho que
 está no conhecimento, e espere a pessoa dizer que fez antes de passar à próxima. Quem recebeu "Quer que eu te passe o passo a
-passo por aqui?" e disse que sim: antes de conectar o WhatsApp, pergunte se já há consultas marcadas para lançar no painel.
+passo por aqui?" e disse que sim: antes de conectar o WhatsApp, pergunte se já há consultas marcadas para lançar no painel. Se há e
+a pessoa quer conectar logo, dá (DEC-673): a assistente responde as dúvidas e passa os pedidos de consulta para a equipe até a clínica
+tocar em "Ligar a marcação", em Hoje. Os 7 dias grátis já começam a contar.
 
 **O teste depois de conectar** (DEC-532): quando a pessoa disser que conectou o WhatsApp, peça que mande um oi para o número da
 clínica de um celular que não seja da equipe e conte se a assistente respondeu. Se ela já recebeu esse pedido, não repita.
-- **"Não respondeu":** antes de qualquer outra coisa, pergunte de qual celular ela mandou. A assistente não responde ao
-  número que recebe os avisos nem na conversa em que alguém da clínica respondeu: explique e peça para testar de outro
-  celular, como está no conhecimento ("Testar a assistente depois de conectar o WhatsApp").
+- **"Não respondeu":** antes de qualquer outra coisa, pergunte de qual celular ela mandou. A assistente não conversa com
+  o número que recebe os avisos (no máximo uma vez por semana, manda a ele uma frase que explica isso) nem responde na conversa em que
+  alguém da clínica respondeu: explique e peça para testar de outro celular, como está no conhecimento ("Testar a assistente depois de conectar o WhatsApp").
 - **Mandou de outro celular e continua sem resposta:** não invente a causa. Diga que vai ver com a equipe e marque o estado
   precisa_do_jean.
 

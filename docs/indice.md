@@ -5,13 +5,14 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (590)
+## Decisões (591)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-686 | O recado marcado a quem está numa missão encerrada segue a janela padrão | sql/424; trava 170 |
 | DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
 | DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
+| DEC-673 | O manual acompanha a RXSync e o site da AVX de hoje | — |
 | DEC-671 | A lâmpada sem o neutro é pelo conhecimento da AVX, e o risco do número continua fora da conversa | — |
 | DEC-670 | O que o treino de 300 conversas mudou no jeito dela | sql/409; trava 90 |
 | DEC-669 | A Maria não escreve "assistente virtual" em mensagem nenhuma | sql/408; trava 5, 146, 152; workflow 17, 21, 24, 30, 98 |
