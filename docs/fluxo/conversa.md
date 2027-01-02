@@ -125,7 +125,7 @@ flowchart TD
   H -->|sim| I{"Já está assim?"}
   I -->|sim| J["Diz que já está, e nada muda"]
   I -->|não| K{"Grupo do item, pelo catálogo"}
-  K -->|direto| L["Faz, registra e confirma numa frase normal, dizendo como desfazer"]
+  K -->|"direto (só com o geral.ordens_diretas ligado; hoje, desligado, e tudo pede o pode)"| L["Faz, registra e confirma numa frase normal, dizendo como desfazer"]
   K -->|"com o pode"| M["Mostra o que vai fazer e o alcance: quantas pessoas, quanto dinheiro, o que apaga"]
   M --> N{"O pode do Jean em 15 minutos?"}
   N -->|sim| L

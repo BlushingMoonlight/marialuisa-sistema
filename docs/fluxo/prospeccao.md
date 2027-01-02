@@ -129,7 +129,7 @@ flowchart TD
     P --> V{"A primeira mensagem (a A e a B) cita o Jean ou o Google?"}
     V -->|sim| R["Recusa: abertura_cita_o_jean ou abertura_cita_google; o Projeto reescreve"]
     V -->|não| S["O servidor grava a origem 'o Jean passou' (a data e o detalhe dele) e a base legal da indicação do Jean"]
-    S --> T["As travas de sempre: o bloqueado, a lista do 'não responde', a missão aberta, o 'sem interesse' de 6 meses, o CRM de 6 meses, a mesma empresa"]
+    S --> T["As travas de sempre: o bloqueado, a lista do 'não responde', a missão aberta, o 'sem interesse' de 6 meses, a mesma empresa"]
     T --> F["A primeira mensagem sai na janela e no ritmo, como na prospecção"]
     F --> C{"Perguntaram de onde veio o número?"}
     C -->|sim| I["'Chegou por indicação', sem dizer de quem; nunca 'do Google'"]
