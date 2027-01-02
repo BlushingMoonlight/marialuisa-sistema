@@ -23,7 +23,9 @@ BEGIN
   s := ' ' || btrim(regexp_replace(s, ' +', ' ', 'g')) || ' ';
   -- Sair de casa, para o trabalho, do sistema de outra empresa.
   s := regexp_replace(s, ' quero sair(?= (de (casa|viagem|ferias|carro|manha)|cedo|(pra|para|pro) (o |a |um |uma )?(trabalh[a-z]*|viajar|viagem|rua|passear|jantar|almocar|praia|escola|academia)|sem (me preocupar|precisar|ter|apagar|desligar|fechar|chave)|com (a casa|tudo|o carro)|e (apagar|desligar|fechar|trancar|deixar|acender|a casa|tudo|as luzes|a luz)) )', ' coisa', 'g');
-  s := regexp_replace(s, ' quero sair(?= d[aeo] (aluguel|apartamento|ape|casa|predio|quarto|escritorio|garagem|sala|cama|banho|papel|planilha|caderno|agenda|excel|alexa|iclinic|feegow|doctoralia|sistema (atual|antigo|que (eu |a gente )?(uso|usamos|usa|tenho|temos))) )', ' coisa', 'g');
+  s := regexp_replace(s, ' quero sair(?= d[aeo] (aluguel|apartamento|ape|casa|predio|quarto|escritorio|garagem|sala|cama|banho|papel|planilha|caderno|agenda|excel|alexa|sistema (atual|antigo|que (eu |a gente )?(uso|usamos|usa|tenho|temos))) )', ' coisa', 'g');
+  -- O nome do sistema de outra empresa: só com o sinal de troca na mesma frase, e nunca com a palavra que pode ser dela.
+  s := regexp_replace(s, ' quero sair(?= d[ao] (?!(lista|listas|chat|cadastro|conversa|grupo|base|sistema|contato|contatos|mailing|programa|whats|whatsapp|zap|mensagem|mensagens|seu|sua|maria|avx|rxsync|radar|banco|nada|campanha|divulgacao|propaganda)\M)[a-z]+ ((e|mas|pra|para) )?(quero |queria )?(testar|usar|mudar|migrar|trocar|conhecer|ir (pra|para)|porque e caro|pq e caro|e caro) )', ' coisa', 'g');
   s := regexp_replace(s, ' (quando|sempre que|toda vez que|cada vez que|na hora que) (eu |a gente )?quero sair(?! (d(a|e|o|essa|esta|aqui|ai|isso)|lista|\|)\M)(?= [a-z])', ' coisa', 'g');
   -- O aviso que o aparelho manda: "parar de mandar notificação do alarme", "não quero mais mensagem no painel".
   s := regexp_replace(s, ' (par(a|e|ar|em) de (mandar|enviar|receber)|nao quero (mais )?(receber )?|nao mande mais|nao envie mais)' || ' ?' || c_det || c_aviso || ' (d[ao]s?|n[ao]s?) ' || c_casa || '(?= )(?! d[oe] (meu )?(celular|telefone|whatsapp|zap) )', ' coisa', 'g');
