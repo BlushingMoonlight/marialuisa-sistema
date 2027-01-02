@@ -7,14 +7,28 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 CREATE OR REPLACE FUNCTION ml.sem_assistente_virtual(p_texto text)
-RETURNS text LANGUAGE sql IMMUTABLE SET search_path = ml, pg_catalog, pg_temp
+RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path = ml, pg_catalog, pg_temp
 AS $fn$
-  -- Primeiro a frase que diz o que ela é, que vira "uma IA"; depois o produto, que vira "assistente".
-  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(p_texto,
-      '\m(uma?|a|o)\s+assistente\s+virtual\s*,\s*(uma\s+)?(IA|intelig[êe]ncia artificial)\M', 'uma IA', 'gi'),
-      '\m(sou|aqui (?:é|eh)|fala com|falando com)(\s+(?:a\s+)?maria\s*,)?\s+(?:uma?\s+|a\s+|o\s+)?assistente\s+virtual(?!\s+maria)\M', '\1\2 uma IA', 'gi'),
-      '\m(maria(?:,? d[ao] (?:rxsync|avx))?)\s*,\s*(?:uma?\s+|a\s+)?assistente\s+virtual\M(?!\s+que)', '\1, uma IA', 'gi'),
-      '\m(assistentes?)\s+virtua(?:l|is)\M', '\1', 'gi');
+DECLARE v text := p_texto; av constant text := '(?:uma?\s+|a\s+|o\s+)?assistente\s+virtual\M';
+BEGIN
+  IF p_texto IS NULL OR p_texto !~* 'assistentes?\s+virtua' THEN RETURN p_texto; END IF;
+  -- 1. O que ela diz de si vira "uma IA": a verdade a quem perguntou nunca se perde (trava 5).
+  v := regexp_replace(v, '\m(?:uma?|a|o)\s+assistente\s+virtual\s*,\s*(?:uma\s+)?(?:IA|intelig[êe]ncia artificial)\M', 'uma IA', 'gi');
+  v := regexp_replace(v, '\m(sou(?:[\s,]+(?:eu|sim|mesmo|apenas|s[óo]|somente|na verdade|de fato|realmente|a maria|maria))*)([\s,]+)' || av, '\1\2uma IA', 'gi');
+  v := regexp_replace(v, '\m((?:aqui|quem (?:te |lhe )?(?:fala|responde|atende|escreve|est[áa] falando)(?: aqui| com voc[êe])?)\s+(?:[ée]|eh)(?:\s+(?:a\s+)?maria\s*,)?)\s+' || av, '\1 uma IA', 'gi');
+  v := regexp_replace(v, '\m((?:fala|falando|conversa|conversando)\s+com)\s+' || av, '\1 uma IA', 'gi');
+  v := regexp_replace(v, '\m(maria(?:,? d[ao] (?:rxsync|avx))?)\s*,\s*' || av || '(?!\s+que)', '\1, uma IA', 'gi');
+  -- A resposta curta, no começo da frase: "Sim, uma assistente virtual", "Isso mesmo, assistente virtual da RXSync". Com o "que atende", diz as duas coisas.
+  v := regexp_replace(v, '(^|[.!?\n]\s*)((?:(?:sim|isso|isso mesmo|exato|exatamente|na verdade|correto|claro|pois [ée]|n[ãa]o)[\s,.!]+)+(?:(?:[ée]|eh|sou)\s+)?)(?:uma?\s+|a\s+|o\s+)?assistente\s+virtual\M(\s+que\M)?', '\1\2uma assistente de IA\3', 'gi');
+  v := regexp_replace(v, '\muma assistente de IA\M(?!\s+que\M)', 'uma IA', 'gi');
+  -- 2. O resto é o produto: "assistente".
+  v := regexp_replace(v, '\m(assistentes?)\s+virtua(?:l|is)\M', '\1', 'gi');
+  -- 3. A rede: se ela se declarava e a troca apagou isso, tudo vira "uma IA".
+  IF ml.declara_ser_ia(p_texto) AND NOT ml.declara_ser_ia(v) THEN
+    v := regexp_replace(p_texto, '\m(?:uma?\s+|a\s+|o\s+)?assistentes?\s+virtua(?:l|is)\M', 'uma IA', 'gi');
+  END IF;
+  RETURN v;
+END
 $fn$;
 COMMENT ON FUNCTION ml.sem_assistente_virtual(text) IS 'O texto sem a expressão "assistente virtual": sobre ela, "uma IA"; sobre o produto, "assistente" (DEC-669).';
 REVOKE ALL ON FUNCTION ml.sem_assistente_virtual(text) FROM PUBLIC;

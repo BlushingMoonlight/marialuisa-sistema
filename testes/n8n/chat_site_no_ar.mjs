@@ -122,7 +122,8 @@ console.log('✅ o mordomo: 14 ações pedidas pela IA viram 10');
 const falaDe = fala => new Function('$', '$input', no('Ver a resposta').jsCode)(() => ({ first: () => ({ json: { conversa: 'c1', mensagem: '2', modo: 'maria', comodos: [], cenas: [] } }) }),
   { first: () => ({ json: { ok: true, r: { fala } } }) })[0].json.fala;
 assert.equal(falaDe('Sou uma assistente virtual, uma IA da AVX. Posso ajudar?'), 'Sou uma IA da AVX. Posso ajudar?');
-assert.equal(falaDe('Sou a assistente virtual da AVX'), 'sou uma IA da AVX');
+assert.equal(falaDe('Sou a assistente virtual da AVX'), 'Sou uma IA da AVX');
 assert.equal(falaDe('A casa tem uma assistente virtual no app'), 'A casa tem uma assistente no app');
 assert.equal(falaDe('Oi, tudo bem?'), 'Oi, tudo bem?');
+for (const [a, d] of [["Sou apenas uma assistente virtual", "Sou apenas uma IA"], ["Sou, na verdade, uma assistente virtual", "Sou, na verdade, uma IA"], ["Sim, uma assistente virtual", "Sim, uma IA"], ["Quem fala é uma assistente virtual da AVX", "Quem fala é uma IA da AVX"], ["Aqui é a assistente virtual", "Aqui é uma IA"], ["Você está falando com uma assistente virtual", "Você está falando com uma IA"], ["Não, é uma assistente virtual", "Não, é uma IA"], ["Oi! Exato, uma assistente virtual. Posso ajudar?", "Oi! Exato, uma IA. Posso ajudar?"]]) assert.equal(falaDe(a), d);
 console.log('✅ sem "assistente virtual" no chat do site');
