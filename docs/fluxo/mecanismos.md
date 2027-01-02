@@ -562,7 +562,7 @@ flowchart TD
   D -->|"de novo não serviu"| A["Outro modelo do Claude responde só esta mensagem, e o Jean sabe uma vez por dia"]
   Q -->|"sem crédito, ou a chave não vale"| X["A IA para, o Jean é avisado uma vez, e a mensagem espera"]
   A -->|"fora do ar também"| X
-  X --> V["De hora em hora, o 05 tenta o Claude: quando ele volta, a mensagem é respondida"]
+  X --> V["De 10 em 10 minutos, o 05 tenta o Claude: quando ele volta, a mensagem é respondida"]
   OK --> G["O gasto: uma linha do diário por tentativa, pelo preço do modelo que rodou"]
   A --> G
 ```

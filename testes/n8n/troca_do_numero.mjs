@@ -103,7 +103,7 @@ caso('o 04: pergunta pelo dono de 5 em 5 minutos, compara só o HMAC e avisa o J
 caso('o 30 tem os dois avisos da troca, sem chip reserva e com os 30 minutos', () => {
   const c = no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode;
   assert.match(c, /numero_trocado: \[/); assert.match(c, /troca_falhou: \[.*30 minutos/);
-  assert.ok(!/chip reserva|10 minutos/.test(c), 'o 30 ainda fala do chip reserva ou dos 10 minutos');
+  assert.ok(!/chip reserva|(numero_trocado|troca_falhou): \[.*\b10 minutos/.test(c), 'o 30 ainda fala do chip reserva ou dos 10 minutos');
 });
 caso('o 71: um comando da lista fechada, que ver e trocar; nenhum número de telefone passa por ele', () => {
   assert.equal(w71.settings.availableInMCP, false);

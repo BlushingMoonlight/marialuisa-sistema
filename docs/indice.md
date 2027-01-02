@@ -5,11 +5,12 @@ que está igual ao gerado. Uma linha por decisão e por trava vigente: leia aqui
 (`grep -n '^## DEC-NNN' docs/decisoes.md` ou `grep -n '^| NNN |' docs/travas.md`), nunca o `decisoes.md` inteiro.
 A decisão substituída por inteiro não entra; a que mudou em parte leva a marca, e a mais nova vence.
 
-## Decisões (585)
+## Decisões (586)
 
 | DEC | Título | Onde se aplica |
 | --- | --- | --- |
 | DEC-687 | Só o Claude escreve: a reserva da IA é outro modelo dele, e a OpenAI fica só com o áudio | sql/425; trava 27, 63; workflow 05, 06, 30 |
+| DEC-686 | O recado marcado a quem está numa missão encerrada segue a janela padrão | sql/424; trava 170 |
 | DEC-685 | O recado do Jean alcança quem já conversou com ela numa missão que acabou | sql/423; trava 110, 170 |
 | DEC-677 | A mesma Maria gastando menos: o texto fixo fica 1 hora na memória, e a ordem do Jean leva só o que ela usa | sql/416; workflow 06, 17, 21 |
 | DEC-667 | A frase sobre a casa não é pedido de saída, "é robô?" nem "quero fechar" | sql/406; trava 1, 3, 5 |
@@ -748,7 +749,7 @@ A decisão substituída por inteiro não entra; a que mudou em parte leva a marc
 | 167 | O alarme chega ao Jean por um canal só, uma vez, e outra quando volta, se a queda começou a ser avisada: o WhatsApp, quando alguém pode ter ficado para trás, a (…) | n8n, banco e Git |
 | 168 | O programa de indicação da RXSync é lembrado uma vez só, e só a quem está bem: na resposta ao check-in do 30º dia que saiu há até 3 dias, à clínica que a (…) | banco e n8n |
 | 169 | O check-in da RXSync não se perde nem sai fora de hora: o do 30º dia que cai no sábado à tarde, no domingo, no feriado nacional ou em 24, 25 e 31/12 e 1º/01 (…) | banco e n8n |
-| 170 | O recado com dia e hora marcados sai com o texto e na hora que o Jean aprovou, ou não sai: o pedido com hora errada, fora do horário do contato, num dia sem (…) | banco e n8n |
+| 170 | O recado com dia e hora marcados sai com o texto e na hora que o Jean aprovou, ou não sai: o pedido com hora errada, fora da janela da missão ou do horário do (…) | banco e n8n |
 | 171 | O CRM dos leads da RXSync: só pela API, só da pessoa da RXSync que já trocou mensagem com ela, e só com a chave do grupo dela ligada, as duas com o (…) | banco e o 63 e o 64 |
 | 172 | A agenda de papel em foto: enquanto a clínica espera, a foto, o PDF, o documento e o vídeo dela entram só como recebidos, sem a imagem e sem a legenda na IA (…) | n8n, banco |
 | 173 | O conector do Projeto é um só e só atende com o login do n8n; nenhum comando tem endereço próprio, e só o 18 e o 17 os chamam: sem o login, a resposta é 401 e (…) | n8n, Git |

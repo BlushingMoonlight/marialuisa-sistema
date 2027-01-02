@@ -216,8 +216,8 @@ const sqlReservados = new Set([137, 138, 139, 142, 143, 144, 148, 149, 153, 154,
   394, 395, 396, 397, 398, 399, 400,
   // O treino da Maria (407 a 415), de 01/01/2027.
   407, 408, 409, 410, 411, 412, 413, 414, 415,
-  // A redução do gasto (417 a 422) e o PR que entra antes da DEC-687 (424), de 01/01/2027.
-  417, 418, 419, 420, 421, 422, 424]);
+  // A redução do gasto (417 a 422), de 01/01/2027.
+  417, 418, 419, 420, 421, 422]);
 let sqlEsperado = 1;
 sqls.forEach((f, i) => {
   if (!/^\d{3}_[a-z0-9_]+\.sql$/.test(f)) { erro(f, 'nome fora do padrão NNN_assunto.sql'); return; }

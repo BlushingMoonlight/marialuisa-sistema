@@ -153,6 +153,13 @@ caso('o 05: só o Claude traz a IA de volta (DEC-687)', () => {
   assert.deepEqual(vai('A IA está parada?', 0), ['Tentar o Claude']);
   assert.deepEqual(vai('Tentar o Claude', 0), ['Desligar a parada']); assert.deepEqual(vai('Tentar o Claude', 1), ['Anotar que rodou bem']);
   assert.deepEqual(vai('A parada mudou?', 0), ['Avisar que a IA voltou']);
+  // Com a IA parada, a tentativa é de 10 em 10 minutos; com ela no ar e nada parado no meio, essa rodada não faz nada.
+  assert.deepEqual(vai('De 10 em 10 minutos', 0), ['Recuperar as que pararam no meio']);
+  assert.deepEqual(vai('Tem o que retomar?', 0), ['Ler o estado da IA']); assert.deepEqual(vai('Tem o que retomar?', 1), ['Anotar que rodou bem']);
+  const cond = new Function('$json', 'return ' + no(w, 'Tem o que retomar?').parameters.conditions.conditions[0].leftValue.replace(/^=\{\{|\}\}$/g, ''));
+  assert.deepEqual([[0, false], [2, false], [0, true]].map(([paradas, ia_parada]) => cond({ paradas, ia_parada })), [false, true, true]);
+  assert.match(no(w, 'Recuperar as que pararam no meio').parameters.query, /ia_parada FROM ml\.estado_geral/);
+  assert.match(no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode, /ia_parada: \['A IA parou', '.*a chave não vale.*em até 10 minutos/);
   assert.ok(!/openai/i.test(JSON.stringify(w)));
 });
 caso('o aviso dos 80% saiu do 06 e do 30', () => {

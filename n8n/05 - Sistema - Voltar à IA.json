@@ -13,7 +13,7 @@
         -160
       ],
       "parameters": {
-        "content": "## Voltar à IA\n\nDe hora em hora (DEC-069, DEC-687). Com a **IA parada** (o crédito acabou, a chave não vale ou o Claude está fora), tenta o Claude com uma chamada mínima ao Haiku 5.5: respondeu, desliga a parada e avisa o Jean (30); não respondeu, tenta na hora seguinte. Só o Claude traz a IA de volta.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta.\n\nCom a IA no ar (sem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).\n- **O teto de verba** (DEC-225): antes de mandar de novo as mensagens que esperam, confere a verba (ml.verba_livre_agora); com o teto do dia ou do mês cortando, elas ficam, sem gastar as tentativas, e voltam na primeira hora em que a verba estiver livre.\n- **A que parou no meio** (DEC-583): de 10 em 10 minutos, a mensagem que o 21 não terminou de tratar em 15 minutos entra no mesmo caminho; a de mais de 24 horas vai ao aviso do Jean, e ela não responde sozinha.",
+        "content": "## Voltar à IA\n\nCom a **IA parada** (o crédito acabou, a chave não vale ou o Claude está fora), de 10 em 10 minutos (DEC-069, DEC-687), tenta o Claude com uma chamada mínima ao Haiku 5.5: respondeu, desliga a parada e avisa o Jean (30); não respondeu, tenta dali a 10 minutos. Só o Claude traz a IA de volta.\n\nAs mensagens que ficaram sem resposta (ml.retomar_sem_resposta_ia, a mais nova de cada contato) vão de novo ao 21 quando a IA volta.\n\nCom a IA no ar (sem parada), de hora em hora ele responde as mensagens que ficaram sem resposta: a da IA que falhou e a da missão que voltou da pausa (DEC-145).\n- **O teto de verba** (DEC-225): antes de mandar de novo as mensagens que esperam, confere a verba (ml.verba_livre_agora); com o teto do dia ou do mês cortando, elas ficam, sem gastar as tentativas, e voltam na primeira hora em que a verba estiver livre.\n- **A que parou no meio** (DEC-583): de 10 em 10 minutos, a mensagem que o 21 não terminou de tratar em 15 minutos entra no mesmo caminho; a de mais de 24 horas vai ao aviso do Jean, e ela não responde sozinha.",
         "height": 340,
         "width": 460
       }
@@ -459,7 +459,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(5::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ler o estado da IA\",\"A IA está parada?\",\"Tentar o Claude\",\"Desligar a parada\",\"A parada mudou?\",\"Avisar que a IA voltou\",\"Ler as que ficaram sem resposta\",\"Tem alguma?\",\"Responder de novo (21)\",\"Ver a verba\",\"A verba está livre?\",\"De 10 em 10 minutos\",\"Recuperar as que pararam no meio\",\"Alguma parou?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"De hora em hora\",\"Ler o estado da IA\",\"A IA está parada?\",\"Tentar o Claude\",\"Desligar a parada\",\"A parada mudou?\",\"Avisar que a IA voltou\",\"Ler as que ficaram sem resposta\",\"Tem alguma?\",\"Responder de novo (21)\",\"Ver a verba\",\"A verba está livre?\",\"De 10 em 10 minutos\",\"Recuperar as que pararam no meio\",\"Tem o que retomar?\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [] }) ] }}"
         }
       },
       "credentials": {
@@ -500,7 +500,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- A mensagem que o 21 deixou no meio (o n8n reiniciou, a gravação falhou) volta à IA pelo caminho das outras; a de mais de 24 horas vai ao aviso do\n-- Jean (DEC-583, trava 159).\nSELECT ml.recuperar_paradas() AS paradas;",
+        "query": "-- A mensagem que o 21 deixou no meio (o n8n reiniciou, a gravação falhou) volta à IA pelo caminho das outras; a de mais de 24 horas vai ao aviso do\n-- Jean (DEC-583, trava 159).\nSELECT ml.recuperar_paradas() AS paradas, (SELECT ia_parada FROM ml.estado_geral WHERE id) AS ia_parada;",
         "options": {}
       },
       "credentials": {
@@ -512,7 +512,7 @@
     },
     {
       "id": "90b6e2a8-583d-4d6c-a7f4-5c1905d20512",
-      "name": "Alguma parou?",
+      "name": "Tem o que retomar?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -530,7 +530,7 @@
           "conditions": [
             {
               "id": "3f5a1d77-583e-4b20-93c6-8e0405e10513",
-              "leftValue": "={{ Number($json.paradas) > 0 }}",
+              "leftValue": "={{ Number($json.paradas) > 0 || $json.ia_parada === true }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -715,14 +715,14 @@
       "main": [
         [
           {
-            "node": "Alguma parou?",
+            "node": "Tem o que retomar?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Alguma parou?": {
+    "Tem o que retomar?": {
       "main": [
         [
           {
