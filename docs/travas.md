@@ -21,11 +21,11 @@ O número que falta na lista não volta a ser usado.
 
 | # | Regra | Onde vive | Fase |
 | --- | --- | --- | --- |
-| 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73); vale com qualquer idade da mensagem, também a que chega dias depois, na volta do número; só a negação clara ("não precisa apagar meu número") não conta, e na dúvida conta (DEC-606, `sql/345`); "msg" vale como "mensagem", e "me tira da dúvida" não é pedido (DEC-648, `sql/390`); também na conversa com as mensagens temporárias ligadas (DEC-647); e a cópia do banco que volta não traz quem saiu depois dela (DEC-625, `sql/360`) | n8n, banco | 2 |
+| 1 | Opt-out na hora e para sempre (com os negócios, para todas as marcas, trava 73); vale com qualquer idade da mensagem, também a que chega dias depois, na volta do número; só a negação clara ("não precisa apagar meu número") não conta, e na dúvida conta (DEC-606, `sql/345`); "msg" vale como "mensagem", e "me tira da dúvida" não é pedido (DEC-648, `sql/390`); a frase clara sobre a casa, a obra ou o sistema antigo ("quero sair de casa e apagar tudo") também não (DEC-667, `sql/406`); também na conversa com as mensagens temporárias ligadas (DEC-647); e a cópia do banco que volta não traz quem saiu depois dela (DEC-625, `sql/360`) | n8n, banco | 2 |
 | 2 | O horário do Jean (ou a janela padrão, DEC-263) e o do contato (o `chat.iniciado` do site do RXSync vale como pedido da pessoa: a resposta leva a hora do pedido, a `chamada_em`, e a `ml.sai_na_hora` a deixa sair fora da janela; 24 horas depois da pergunta, ela só sai da fila, DEC-284) | n8n, banco | 2 |
-| 3 | Nunca fechar, aceitar valor nem pagar | n8n | 2 |
+| 3 | Nunca fechar, aceitar valor nem pagar; "vamos fechar o gesso" não é fechar o negócio (DEC-667, `sql/406`) | n8n | 2 |
 | 4 | Nada do Jean até alguém perguntar; nunca inventar | n8n, banco, Git | 2 |
-| 5 | Não negar ser IA a quem pergunta | n8n, Git | 2 |
+| 5 | Não negar ser IA a quem pergunta; na AVX, "isso é automático?" vai à IA, que lê se fala da casa ou dela (DEC-667, `sql/406`) | n8n, Git | 2 |
 | 6 | Sem emojis | n8n, Git | 2 |
 | 7 | Nada sai antes do briefing fechado | n8n, banco | 2 |
 | 8 | Manipulação por texto de terceiros, nas conversas | n8n | 2 |
