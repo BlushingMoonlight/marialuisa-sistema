@@ -37,14 +37,12 @@ PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD=teste_local node testes/ensaio/maria
 - `ENSAIO_PEDIDOS=<arquivo>` grava cada pedido à IA (as instruções, o esquema, o modelo, quem pediu), uma linha JSON por
   pedido, sem a conversa; o `node scripts/medir_cache.mjs <arquivo>` mede o cache de prompt sobre ele (DEC-330).
 - Com a IA falsa (o padrão), as respostas são fixas por situação: testa o encanamento, não a qualidade das respostas.
-- Com o Claude de verdade: `ENSAIO_IA=anthropic` e a `ANTHROPIC_API_KEY` no ambiente (DEC-576).
+- Com o Claude de verdade: `ENSAIO_IA=anthropic` e a `ANTHROPIC_API_KEY` no ambiente (DEC-576). Os casos que conferem o texto exato da IA falsa podem falhar com os
+  modelos reais: o que vale ali são os canais e as travas.
 - **O corte do texto fixo** (`corte.mjs`, DEC-576): os mesmos casos inventados, com o texto de antes e com o de agora, no modelo da conversa. Pelo
   iPad, é a Action "Ensaio do texto da IA", com o segredo `ENSAIO_ANTHROPIC_API_KEY` deste repositório.
 - **Os retornos** (`retornos.mjs`, com os casos no `retornos_casos.mjs`): a mesma Action e o mesmo segredo, com o ensaio "retornos". Sem o segredo, a
   DEC-604 diz como refazer o ensaio dentro do n8n.
-- Com a OpenAI: `ENSAIO_IA=openai` e a `OPENAI_API_KEY` no ambiente. Só os pedidos de conversa vão à OpenAI
-  de verdade (os modelos de reserva da tabela de modelos); o resto continua falso. Os casos que conferem o texto exato
-  da IA falsa podem falhar com os modelos reais: o que vale ali são os canais e as travas.
 
 O ensaio não roda na Action "Verificar" (gasta minutos e não precisa rodar em todo PR, ADR 0016). Roda à mão, nesta
 máquina de teste, antes de uma primeira vez.
@@ -57,7 +55,7 @@ máquina de teste, antes de uma primeira vez.
 - Os números do Postgres (bigint e numeric) voltam como número no ensaio; no n8n voltam como texto. Um nó que compara
   um id com `===` pode passar aqui e falhar lá.
 - O motor imita o n8n no que os workflows daqui usam: o `require` do nó de código só dá o `crypto`, e o `fetch` só sai
-  da máquina para a OpenAI ou a Anthropic, com o `ENSAIO_IA` de cada uma. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
+  da máquina para a Anthropic, com o `ENSAIO_IA=anthropic`. O "seguir com erro" do pedido HTTP vale para o nó inteiro, não para
   cada item. O Switch (as regras) manda cada item à primeira regra que bate, ou à saída extra.
 - O workflow chamado sem esperar (`waitForSubWorkflow: false`) roda inteiro antes de quem chamou seguir; no n8n, os dois
   correm juntos.

@@ -243,45 +243,44 @@ export async function casos(c) {
     semFalha(k);
   });
 
-  // 13. A reserva: o Claude sem crédito liga a OpenAI, o Jean é avisado; o 05 volta ao Claude quando ele volta.
+  // 13. O Claude sem crédito: a IA para, a mensagem espera e o Jean é avisado; o 05 traz a IA e a resposta de volta (DEC-687).
   // O alarme vai uma vez pelo WhatsApp, sem e-mail, e outra quando volta (DEC-626), pela fila do envio confirmado (o 01, DEC-559).
   const avisosDe = (k, re) => ({ em: desde(k, 'em').filter(e => re.test(JSON.stringify(e))).length, wa: ultimaParaJean(k).filter(t => re.test(t)).length });
-  await caso('reserva da OpenAI: o Claude sem crédito liga a reserva; o 05 volta ao Claude', async k => {
-    // Em produção a reserva está ligada (os créditos do mês acabaram, sql/006). Primeiro, o Claude volta: o 05 desliga.
+  await caso('o Claude sem crédito: a IA para, e a mensagem espera; o 05 volta e responde', async k => {
     const g = m.workflows.get('05 - Sistema - Voltar à IA');
     const gat = g.nodes.find(n => n.type.endsWith('scheduleTrigger'));
-    let r5 = await m.tentar('05 - Sistema - Voltar à IA', { gatilho: gat.name });
-    exigir(r5.ok, 'o 05 falhou: ' + r5.erro);
-    exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === false, 'o 05 não voltou ao Claude com ele no ar');
-    await fila(3);
-    k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     falsos.opcoes.claude = 'sem_credito';
     const RES = num('5548984', '550012');
     await chega(RES, 'Oi, queria um orçamento');
     await fila(6);
-    exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === true, 'a reserva não ligou');
-    exigir(para(RES).length === 1, 'a OpenAI não respondeu no lugar do Claude');
-    exigir(falsos.enviados.ia.slice(k.ia).some(p => p.empresa === 'openai'), 'nenhum pedido à OpenAI');
-    const foi = avisosDe(k, /OpenAI/i);
-    exigir(foi.em === 0 && foi.wa === 1, 'o alarme da reserva não foi uma vez só pelo WhatsApp: ' + JSON.stringify([foi, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    exigir(m.sql('SELECT ia_parada FROM ml.estado_geral')[0].ia_parada === true, 'a IA não parou');
+    exigir(para(RES).length === 0, 'saiu resposta sem crédito');
+    exigir(falsos.enviados.ia.slice(k.ia).filter(p => p.modelo !== 'claude-haiku-5-5').length === 1, 'sem crédito, o outro modelo foi chamado à toa');
+    const foi = avisosDe(k, /O Claude não responde/);
+    exigir(foi.em === 0 && foi.wa === 1, 'o alarme da IA parada não foi uma vez só pelo WhatsApp: ' + JSON.stringify([foi, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    // Ainda sem crédito, o 05 não traz nada de volta.
+    let r5 = await m.tentar('05 - Sistema - Voltar à IA', { gatilho: gat.name });
+    exigir(r5.ok, 'o 05 falhou: ' + r5.erro);
+    exigir(m.sql('SELECT ia_parada FROM ml.estado_geral')[0].ia_parada === true, 'a IA voltou sem crédito');
     k.wa = falsos.enviados.whatsapp.length; k.em = falsos.enviados.emails.length;
     falsos.opcoes.claude = 'ok';
     m.avancar(3600e3);
     r5 = await m.tentar('05 - Sistema - Voltar à IA', { gatilho: gat.name });
     exigir(r5.ok, 'o 05 falhou: ' + r5.erro);
-    exigir(m.sql('SELECT ia_reserva FROM ml.estado_geral')[0].ia_reserva === false, 'o 05 não voltou ao Claude');
-    await fila(3);
-    const volta = avisosDe(k, /Claude/i);
-    exigir(volta.em === 0 && volta.wa === 1, 'a volta ao Claude não foi uma vez só pelo WhatsApp: ' + JSON.stringify([volta, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
+    exigir(m.sql('SELECT ia_parada FROM ml.estado_geral')[0].ia_parada === false, 'o 05 não trouxe a IA de volta');
+    await fila(6);
+    exigir(para(RES).length === 1, 'a mensagem que esperava não foi respondida');
+    const volta = avisosDe(k, /A IA|O Claude voltou/);
+    exigir(volta.em === 0 && volta.wa === 1, 'a volta não foi uma vez só pelo WhatsApp: ' + JSON.stringify([volta, ultimaParaJean(k), desde(k, 'em').map(e => e.subject)]));
     semFalha(k);
   });
 
   // 13b. A recusa e a resposta fora do formato (DEC-620): outro modelo do próprio Claude responde no mesmo pedido, sem falha; com o ajuste
-  // desligado, a falha de antes. Fora do formato duas vezes, a OpenAI responde só esta mensagem, e o gasto das duas entra na conta.
-  await caso('segunda tentativa: na recusa, outro modelo do Claude responde; fora do formato, tenta de novo e a OpenAI responde', async k => {
+  // desligado, a falha de antes. Fora do formato duas vezes, o outro modelo do Claude responde só esta mensagem (DEC-687), e o gasto das duas entra na conta.
+  await caso('segunda tentativa: na recusa, outro modelo do Claude responde; fora do formato, tenta de novo e o outro modelo responde', async k => {
     const linhas = de => m.sql('SELECT modelo, resultado FROM ml.diario WHERE id > $1 AND operacao = \'chat\' AND papel = \'maria\' ORDER BY id', [de]).map(x => x.modelo.replace(/[0-9]*$/, '') + ' ' + x.resultado);
     const ult = () => Number(m.sql('SELECT COALESCE(max(id), 0) AS id FROM ml.diario')[0].id);
-    m.sql('UPDATE ml.estado_geral SET ia_reserva = false WHERE id');   // sozinho, o caso nasce com a reserva ligada
+    falsos.opcoes.outro = m.sql("SELECT reserva FROM ml.modelos WHERE papel = 'maria'")[0].reserva;
     try {
       let de = ult(); falsos.opcoes.claude = 'recusa';
       const REC = num('5548984', '550112');
@@ -292,8 +291,8 @@ export async function casos(c) {
       de = ult(); falsos.opcoes.claude = 'corta';
       const COR = num('5548984', '550113');
       await chega(COR, 'Oi, queria um orçamento'); await fila(6);
-      exigir(para(COR).length === 1, 'a OpenAI não respondeu a que veio fora do formato: ' + para(COR).length);
-      exigir(/^claude-sonnet-5- descartada,claude-sonnet-5- descartada,gpt-.* ok/.test(linhas(de).join()), 'o gasto das descartadas: ' + linhas(de));
+      exigir(para(COR).length === 1, 'o outro modelo não respondeu a que veio fora do formato: ' + para(COR).length);
+      exigir(/^claude-sonnet-5- descartada,claude-sonnet-5- descartada,claude-sonnet-5- ok/.test(linhas(de).join()), 'o gasto das descartadas: ' + linhas(de));
       semFalha(k);
       // O modelo sem a marca de que tem reserva: o pedido vai sem o beta, e a recusa abre a falha, com o ajuste ligado.
       const marca = v => m.sql("UPDATE ml.ia_config SET precos = jsonb_set(precos, '{claude-sonnet-5-6,segunda_tentativa}', $1::jsonb) WHERE id", [v]);

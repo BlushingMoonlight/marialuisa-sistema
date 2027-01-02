@@ -312,8 +312,8 @@ flowchart TD
 - O áudio longo seguido de texto (DEC-357): enquanto o áudio está na transcrição (até 3 minutos), o texto que chegou
   depois não é respondido sozinho; quando o áudio transcrito entra, ela responde aos dois, lendo a conversa inteira.
   Se o áudio nunca entrar, o 05 responde ao texto.
-- Quando os créditos do Claude do mês acabam, a IA das conversas passa a ser a da OpenAI até eles voltarem, com o
-  mesmo manual, a mesma marca do conteúdo de terceiro e as mesmas conferências fixas (DEC-069).
+- Quando o crédito do Claude acaba, a IA para: a mensagem espera, o Jean é avisado, e ela responde quando o Claude voltar. Num
+  erro que não é de crédito, outro modelo do Claude responde, com o mesmo manual e as mesmas conferências fixas (DEC-687).
 - **Lembrete:** um relógio do n8n pergunta à IA, uma vez por dia, se vale lembrar quem não respondeu; a mensagem passa
   pela fila da seção 3. Quando o prazo de decisão vence, quem não respondeu fica `sem_resposta` (DEC-029, DEC-031).
 - **Grupos:** ela só entra num grupo por um convite que veio da pesquisa ou do Jean, nunca do texto de uma conversa; o
@@ -402,9 +402,8 @@ flowchart LR
 - "Número caiu" e "IA mudou" são alarmes do sistema: o primeiro vai por e-mail, e o segundo, pelo WhatsApp, uma vez e na volta (DEC-626).
 - Quem manda todos esses avisos é o 30. Se a falha for do próprio 30, ela não volta a ele: o 01 manda o e-mail direto ao
   Jean, só com o tipo e a etapa da falha (DEC-402).
-- "IA mudou" avisa sempre, uma vez cada (DEC-069): os créditos acabaram e a OpenAI assumiu; os créditos voltaram
-  e o Claude assumiu; a OpenAI também parou. A OpenAI que respondeu no lugar do Claude depois de 2 erros que não são de
-  crédito avisa no máximo uma vez por dia (DEC-160). O aviso dos 80% dos créditos saiu (DEC-161).
+- A IA parada avisa uma vez, e a volta também (DEC-687). O outro modelo do Claude que respondeu no lugar do de sempre, depois de 2 erros que
+  não são de crédito, avisa no máximo uma vez por dia (DEC-160). O aviso dos 80% dos créditos saiu (DEC-161).
 - O aviso diz o que aconteceu e o que o Jean pode fazer no Projeto. Não leva a conversa.
 - O WhatsApp e o e-mail do Jean ficam só nas credenciais do n8n dela, não nas tabelas.
 

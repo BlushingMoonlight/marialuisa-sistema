@@ -13,7 +13,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O papel** (DEC-233): quem chama diz o papel; hoje, a Maria (o padrão), a Revisora (o juiz, pelo 24) ou o mordomo da demonstração do site da AVX (pelo 98, DEC-468: o Haiku da linha dele e o teto de saída de 600 tokens no Claude, para uma fala curta). Outro nome vale como a Maria. A linha do diário e o modelo são os do papel.\n- **O modelo vem da tabela de modelos** (a linha do papel, ml.modelo_do_papel, DEC-205): na da Maria, o Claude Sonnet 5.6 (DEC-508), esforço baixo, a resposta num JSON fixo; com a reserva ligada, direto **a OpenAI**, no modelo de reserva da linha (gpt-6.2-sol; gpt-6-luna nas linhas do Haiku), com o mesmo pedido (DEC-069) e o limite de saída de 8.000 tokens, porque o raciocínio dela gasta o mesmo limite (DEC-600; no gpt-6-luna, com o esforço baixo). Se a linha disser OpenAI, a OpenAI responde sempre. Sem ferramentas (trava 8).\n- **O teste de uma troca** (o 73, DEC-244): com a troca, o modelo em teste vem da ml.modelo_da_troca, só enquanto ela está testando e só naquele papel; a resposta diz o modelo que respondeu.\n- Só o erro de cobrança do Claude liga a reserva e avisa. Outro erro (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido ou a chave recusados, 400, 401, 403, 404 e 413, vão direto); depois, a OpenAI responde só esta mensagem, sem ligar a reserva, e o Jean é avisado no máximo uma vez por dia (DEC-160). Só vale o JSON da parada normal, do último bloco de texto; o limite de saída é de 8.000 tokens. A recusa do Claude abre a falha no 01.\n- **A segunda tentativa** (DEC-620, beta da Anthropic): na recusa, o próprio Claude tenta com outro modelo dele, no mesmo pedido, só nos modelos com reserva na documentação (a marca de cada um, na ml.ia_config; o Haiku não tem). Para desligar: UPDATE ml.ia_config SET segunda_tentativa = false WHERE id.\n- A OpenAI fora depois de uma nova tentativa (ou sem limite de gasto, trava 27): a IA fica parada (aviso uma vez), e quem chamou guarda a mensagem para depois. O pedido que a OpenAI recusa (400, 404, 413, 422), com ou sem a reserva, abre a falha no 01 sem parar a IA.\n- **O teto de verba** (DEC-206, DEC-225, trava 62): antes de chamar, a ml.verba_livre soma o gasto do dia e do mês em reais, das duas empresas, pelo diário de bordo. Se um teto cortou, nada vai à IA: o Jean é avisado uma vez, quem chamou guarda a mensagem, e o 05 a manda de novo quando a verba voltar.\n- **O cache de prompt** (DEC-330): as regras, o manual e o conhecimento (o que é fixo do papel) vêm antes do ponto de cache; as regras desta conversa (regras_da_conversa, opcional) e o contexto, depois, sem cache. O bloco vazio não vai. O texto fixo fica 5 minutos no cache; com o ajuste ml.ia_config.cache_1h, desligado, fica 1 hora (DEC-621).\n- Cada resposta soma o gasto em números e grava a linha do diário de bordo, com o custo em reais (ml.registrar_resposta_ia, DEC-217, uma linha por tentativa paga, DEC-620): a entrada sem cache, a escrita no cache (à parte, a 1,25x da entrada, DEC-330, ou a 2x quando é por 1 hora, DEC-621; na OpenAI também, DEC-509) e a leitura do cache; se a gravação falhar, o passo para. O aviso dos 80% saiu (DEC-161).",
+        "content": "## Perguntar à IA (06)\n\nO único lugar que chama a IA do texto (DEC-085): o 21 (as conversas) e o 17 (as ordens do Jean) mandam as regras, o manual, o contexto, o pedido e o esquema da resposta, e recebem { ok, r } ou { ok: false, motivo }.\n\n- **O papel** (DEC-233): quem chama diz o papel; hoje, a Maria (o padrão), a Revisora (o juiz, pelo 24) ou o mordomo da demonstração do site da AVX (pelo 98, DEC-468: o Haiku da linha dele e o teto de saída de 600 tokens no Claude, para uma fala curta). Outro nome vale como a Maria. A linha do diário e o modelo são os do papel.\n- **O modelo vem da tabela de modelos** (a linha do papel, ml.modelo_do_papel, DEC-205), com o esforço dela e a resposta num JSON fixo. A linha traz também **a reserva, que é outro modelo do Claude** (DEC-687). Só o Claude escreve: a OpenAI ficou só com o áudio, no 20. Sem ferramentas (trava 8).\n- **O teste de uma troca** (o 73, DEC-244): com a troca, o modelo em teste vem da ml.modelo_da_troca, só enquanto ela está testando e só naquele papel; a resposta diz o modelo que respondeu.\n- Um erro do Claude (limite, sobrecarga, fora do ar, erro de rede, resposta cortada ou fora do esquema) tenta de novo em 30 segundos, uma vez (o pedido que o modelo recusa, 400, 403, 404 e 413, vai direto); depois, **o outro modelo** responde só esta mensagem, com o mesmo pedido, e o Jean é avisado no máximo uma vez por dia (DEC-160). Só vale o JSON da parada normal, do último bloco de texto; o limite de saída é de 8.000 tokens. A recusa do Claude abre a falha no 01.\n- **A segunda tentativa** (DEC-620, beta da Anthropic): na recusa, o próprio Claude tenta com outro modelo dele, no mesmo pedido, só nos modelos com reserva na documentação (a marca de cada um, na ml.ia_config; o Haiku não tem). Para desligar: UPDATE ml.ia_config SET segunda_tentativa = false WHERE id.\n- **O crédito acabou, a chave não vale ou os dois modelos estão fora** (trava 27): a IA fica parada (aviso uma vez), quem chamou guarda a mensagem, e o 05 a manda de novo quando o Claude voltar. O pedido que os dois modelos recusam abre a falha no 01 sem parar a IA.\n- **O teto de verba** (DEC-206, DEC-225, trava 62): antes de chamar, a ml.verba_livre soma o gasto do dia e do mês em reais, com a transcrição do áudio, pelo diário de bordo. Se um teto cortou, nada vai à IA: o Jean é avisado uma vez, quem chamou guarda a mensagem, e o 05 a manda de novo quando a verba voltar.\n- **O cache de prompt** (DEC-330): as regras, o manual e o conhecimento (o que é fixo do papel) vêm antes do ponto de cache; as regras desta conversa (regras_da_conversa, opcional) e o contexto, depois, sem cache. O bloco vazio não vai. O texto fixo fica 5 minutos no cache; com o ajuste ml.ia_config.cache_1h, desligado, fica 1 hora (DEC-621).\n- Cada resposta soma o gasto em números e grava a linha do diário de bordo, com o custo em reais (ml.registrar_resposta_ia, DEC-217, uma linha por tentativa paga, DEC-620): a entrada sem cache, a escrita no cache (à parte, a 1,25x da entrada, DEC-330, ou a 2x quando é por 1 hora, DEC-621) e a leitura do cache; se a gravação falhar, o passo para. O aviso dos 80% saiu (DEC-161).",
         "height": 430,
         "width": 520
       }
@@ -123,41 +123,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Os dois pedidos, iguais (DEC-069): as regras, o manual, o conhecimento oficial da marca (DEC-258, só nas conversas\n// com o <marca>.conhecimento ligado), as regras desta conversa e o contexto como instrução, e o pedido (com a conversa\n// marcada como texto de terceiro, trava 23) como mensagem. Sem ferramentas (trava 8). A resposta vem no JSON do esquema.\n// O cache de prompt (DEC-330): o que é fixo do papel (as regras, o manual e o conhecimento) vem antes do ponto de cache;\n// o que muda a cada conversa (as regras_da_conversa, o contexto, o pedido) vem depois. O bloco vazio não vai.\nconst p = $('Receber o pedido').first().json;\nconst esquema = JSON.parse(p.esquema);\n// As imagens: até 3, em imagens (um JSON, DEC-168), ou a imagem sozinha, como antes.\nlet lista = [];\ntry { lista = JSON.parse(p.imagens || '[]'); } catch (e) { lista = []; }\nlet imgs = (Array.isArray(lista) ? lista : [])\n  .filter(f => f && typeof f.imagem === 'string' && f.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(String(f.tipo)))\n  .slice(0, 3).map(f => ({ dados: f.imagem, tipo: f.tipo }));\nif (!imgs.length && p.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(p.imagem_tipo)) imgs = [{ dados: p.imagem, tipo: p.imagem_tipo }];\n// O modelo vem da tabela de modelos (DEC-205, sql/062), nunca do arquivo: a linha do papel (o mordomo tem a dele, DEC-468; outro nome vale como a Maria). Sem a linha, para aqui.\n// O conhecimento oficial da marca (DEC-258): vem depois do manual, também no cache (é o mesmo a cada conversa da marca).\nconst conhecimento = String(p.conhecimento || '');\n// As regras desta conversa (DEC-330): as linhas das regras que mudam de uma conversa para outra (a abertura, o retorno,\n// os horários, a biblioteca), depois do ponto de cache e antes do contexto, com o mesmo texto e na mesma ordem.\nconst daConversa = String(p.regras_da_conversa || '');\nconst contexto = String(p.contexto || '');\nconst linha = $input.first().json;\nconst m = linha.m;\nif (!m || !m.modelo) throw new Error('modelo_sem_linha');\nconst naOpenAI = m.empresa === 'openai';\n// O teto de saída (DEC-468): o mordomo da demonstração do site da AVX (o 98) responde só uma fala curta e as ações da\n// lista fechada. Nos outros papéis, 8.000: no Sonnet 5.6 o raciocínio não desliga e gasta o mesmo limite, e com 4.000 a\n// resposta podia vir cortada (DEC-620). Só se paga o que sair.\nconst saidaMax = p.papel === 'mordomo' ? 600 : 8000;\n// Na OpenAI, o raciocínio gasta o mesmo limite da resposta: com 600, ela podia voltar vazia. São 8.000 tokens: o nó espera 120\n// segundos, e o limite inteiro cabe a partir de 67 tokens por segundo (25.000 pediriam 208, e o tempo esgotado duas vezes\n// para a IA para todos). O esforço baixo só vai ao Luna, onde a documentação o confirma (DEC-600).\nconst saidaMaxOpenAI = 8000;\nconst modeloOpenAI = naOpenAI ? m.modelo : m.reserva;\n// O cache do texto fixo (DEC-621, DEC-677): 1 hora só quando quem chama pede (o cache_longo, do 21 que responde a uma pessoa) e o\n// ajuste ml.ia_config.cache_1h está ligado; no resto, 5 minutos, que lê do mesmo jeito o que o de 1 hora gravou. Os dois pontos levam\n// o mesmo tempo, porque o de 1 hora não pode vir depois de um de 5 minutos.\nconst cacheDeUmaHora = linha.cache_1h === true && p.cache_longo === 'sim';\nconst ponto = { type: 'ephemeral', ...(cacheDeUmaHora ? { ttl: '1h' } : {}) };\n// A segunda tentativa do próprio Claude na recusa (beta da Anthropic, DEC-620), com o ajuste ml.ia_config.segunda_tentativa: com\n// \"default\", ela escolhe o modelo pelo tipo da recusa, no mesmo pedido. Só vai aos modelos que têm\n// reserva na documentação: a marca é do modelo, na ml.ia_config (sql/358), e já vem conferida do \"Ler a reserva\". O campo e o\n// cabeçalho do beta vão sempre juntos: desligado o ajuste, o pedido não leva nada do beta.\nconst segunda = linha.segunda_tentativa === true && !naOpenAI;\nconst cabecalhos = { 'anthropic-version': '2026-10-21', ...(segunda ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) };\n// O esforço da linha vale só para o Claude; a OpenAI não recebe o da linha (DEC-231).\nconst claude = {\n  model: naOpenAI ? null : m.modelo, max_tokens: saidaMax,\n  system: [{ type: 'text', text: p.regras }, { type: 'text', text: p.manual, cache_control: ponto },\n    ...(conhecimento ? [{ type: 'text', text: conhecimento, cache_control: ponto }] : []),\n    ...(daConversa ? [{ type: 'text', text: daConversa }] : []), ...(contexto ? [{ type: 'text', text: contexto }] : [])],\n  messages: [{ role: 'user', content: [ ...imgs.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.tipo, data: img.dados } })), { type: 'text', text: p.pedido } ] }],\n  output_config: { effort: m.esforco || 'low', format: { type: 'json_schema', schema: esquema } },\n  ...(segunda ? { fallbacks: 'default' } : {}),\n};\nconst openai = {\n  model: modeloOpenAI, max_completion_tokens: saidaMaxOpenAI, ...(/-luna$/.test(String(modeloOpenAI)) ? { reasoning_effort: 'low' } : {}),\n  messages: [{ role: 'system', content: p.regras + '\\n\\n' + p.manual + (conhecimento ? '\\n\\n' + conhecimento : '') + (daConversa ? '\\n\\n' + daConversa : '') + (contexto ? '\\n\\n' + contexto : '') },\n    { role: 'user', content: [{ type: 'text', text: p.pedido }, ...imgs.map(img => ({ type: 'image_url', image_url: { url: 'data:' + img.tipo + ';base64,' + img.dados } }))] }],\n  response_format: { type: 'json_schema', json_schema: { name: 'resposta', strict: true, schema: esquema } },\n};\n// A OpenAI responde quando a reserva está ligada (os créditos da Anthropic acabaram, DEC-069) ou quando o papel é dela.\nreturn [{ json: { reserva: naOpenAI || linha.ia_reserva === true, cabecalhos, cache_1h: cacheDeUmaHora, claude, openai } }];\n"
-      }
-    },
-    {
-      "id": "209739d6-24ee-456a-a9d4-88904d6e2525",
-      "name": "Na reserva?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        660,
-        300
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "1cde85ea-a343-41eb-9872-d718b17aded2",
-              "leftValue": "={{ $json.reserva === true }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
+        "jsCode": "// Os dois pedidos ao Claude, iguais, cada um num modelo (DEC-069, DEC-687): as regras, o manual, o conhecimento oficial da marca (DEC-258, só nas conversas\n// com o <marca>.conhecimento ligado), as regras desta conversa e o contexto como instrução, e o pedido (com a conversa\n// marcada como texto de terceiro, trava 23) como mensagem. Sem ferramentas (trava 8). A resposta vem no JSON do esquema.\n// O cache de prompt (DEC-330): o que é fixo do papel (as regras, o manual e o conhecimento) vem antes do ponto de cache;\n// o que muda a cada conversa (as regras_da_conversa, o contexto, o pedido) vem depois. O bloco vazio não vai.\nconst p = $('Receber o pedido').first().json;\nconst esquema = JSON.parse(p.esquema);\n// As imagens: até 3, em imagens (um JSON, DEC-168), ou a imagem sozinha, como antes.\nlet lista = [];\ntry { lista = JSON.parse(p.imagens || '[]'); } catch (e) { lista = []; }\nlet imgs = (Array.isArray(lista) ? lista : [])\n  .filter(f => f && typeof f.imagem === 'string' && f.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(String(f.tipo)))\n  .slice(0, 3).map(f => ({ dados: f.imagem, tipo: f.tipo }));\nif (!imgs.length && p.imagem && /^image\\/(jpeg|png|webp|gif)$/.test(p.imagem_tipo)) imgs = [{ dados: p.imagem, tipo: p.imagem_tipo }];\n// O modelo vem da tabela de modelos (DEC-205, sql/062), nunca do arquivo: a linha do papel (o mordomo tem a dele, DEC-468; outro nome vale como a Maria). Sem a linha, para aqui.\n// O conhecimento oficial da marca (DEC-258): vem depois do manual, também no cache (é o mesmo a cada conversa da marca).\nconst conhecimento = String(p.conhecimento || '');\n// As regras desta conversa (DEC-330): as linhas das regras que mudam de uma conversa para outra (a abertura, o retorno,\n// os horários, a biblioteca), depois do ponto de cache e antes do contexto, com o mesmo texto e na mesma ordem.\nconst daConversa = String(p.regras_da_conversa || '');\nconst contexto = String(p.contexto || '');\nconst linha = $input.first().json;\nconst m = linha.m;\nif (!m || !m.modelo) throw new Error('modelo_sem_linha');\n// Só o Claude escreve (DEC-687): a OpenAI ficou só com o áudio, no 20.\nif (m.empresa !== 'anthropic' || !/^claude-/.test(String(m.reserva || ''))) throw new Error('modelo_fora_do_claude');\n// O teto de saída (DEC-468): o mordomo da demonstração do site da AVX (o 98) responde só uma fala curta e as ações da\n// lista fechada. Nos outros papéis, 8.000: no Sonnet 5.6 o raciocínio não desliga e gasta o mesmo limite, e com 4.000 a\n// resposta podia vir cortada (DEC-620). Só se paga o que sair.\nconst saidaMax = p.papel === 'mordomo' ? 600 : 8000;\n// O cache do texto fixo (DEC-621, DEC-677): 1 hora só quando quem chama pede (o cache_longo, do 21 que responde a uma pessoa) e o\n// ajuste ml.ia_config.cache_1h está ligado; no resto, 5 minutos, que lê do mesmo jeito o que o de 1 hora gravou. Os dois pontos levam\n// o mesmo tempo, porque o de 1 hora não pode vir depois de um de 5 minutos.\nconst cacheDeUmaHora = linha.cache_1h === true && p.cache_longo === 'sim';\nconst ponto = { type: 'ephemeral', ...(cacheDeUmaHora ? { ttl: '1h' } : {}) };\n// A segunda tentativa do próprio Claude na recusa (beta da Anthropic, DEC-620), com o ajuste ml.ia_config.segunda_tentativa: com\n// \"default\", ela escolhe o modelo pelo tipo da recusa, no mesmo pedido. Só vai aos modelos que têm\n// reserva na documentação: a marca é do modelo, na ml.ia_config (sql/358), e já vem conferida do \"Ler a reserva\". O campo e o\n// cabeçalho do beta vão sempre juntos: desligado o ajuste, o pedido não leva nada do beta.\nconst segunda = linha.segunda_tentativa === true;\nconst cabecalhos = { 'anthropic-version': '2026-10-21', ...(segunda ? { 'anthropic-beta': 'server-side-fallback-2026-07-01' } : {}) };\nconst claude = {\n  model: m.modelo, max_tokens: saidaMax,\n  system: [{ type: 'text', text: p.regras }, { type: 'text', text: p.manual, cache_control: ponto },\n    ...(conhecimento ? [{ type: 'text', text: conhecimento, cache_control: ponto }] : []),\n    ...(daConversa ? [{ type: 'text', text: daConversa }] : []), ...(contexto ? [{ type: 'text', text: contexto }] : [])],\n  messages: [{ role: 'user', content: [ ...imgs.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.tipo, data: img.dados } })), { type: 'text', text: p.pedido } ] }],\n  output_config: { effort: m.esforco || 'low', format: { type: 'json_schema', schema: esquema } },\n  ...(segunda ? { fallbacks: 'default' } : {}),\n};\n// O outro modelo (a reserva da linha): o mesmo texto e o mesmo esforço, num pedido simples. Sem o beta da segunda tentativa e com o cache\n// de 5 minutos, porque ele só entra quando o de sempre falhou. São sempre 8.000 tokens de saída: o raciocínio dele gasta o mesmo limite.\nconst outro = {\n  model: m.reserva, max_tokens: 8000,\n  system: claude.system.map(b => (b.cache_control ? { ...b, cache_control: { type: 'ephemeral' } } : b)),\n  messages: claude.messages, output_config: claude.output_config,\n};\nreturn [{ json: { cabecalhos, cache_1h: cacheDeUmaHora, claude, outro } }];\n"
       }
     },
     {
@@ -208,7 +174,7 @@
         460
       ],
       "parameters": {
-        "jsCode": "// A resposta do Claude: ok, créditos acabados (só o erro de cobrança liga a reserva, DEC-069), ou outro erro (limite,\n// sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, a OpenAI responde\n// só esta mensagem, sem ligar a reserva (DEC-160). A recusa do Claude não é erro: abre a falha no 01, e só depois da segunda\n// tentativa do próprio Claude, quando ela está ligada (DEC-620).\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nconst montado = $('Montar os pedidos').first().json;\n// O gasto que não virou resposta (a tentativa recusada, a resposta cortada ou fora do formato) também é cobrado: vai junto\n// até o \"Somar o gasto\", com o do pedido anterior desta mesma mensagem (DEC-620).\nconst antes = $runIndex > 0 && $('Esperar (Claude)').isExecuted ? ($('Esperar (Claude)').first().json.outras || []) : [];\n// A entrada sem cache, a escrita no cache e a leitura do cache, cada uma à parte (DEC-330). Da escrita, a parte de 1 hora custa\n// 2x a entrada, e a de 5 minutos, 1,25x (DEC-621); onde a API não separa, vale o tempo que o pedido levou.\nconst contar = (u, modelo) => {\n  const escrita = u.cache_creation_input_tokens || 0, partes = u.cache_creation;\n  const umaHora = partes && partes.ephemeral_1h_input_tokens != null ? partes.ephemeral_1h_input_tokens : (montado.cache_1h === true ? escrita : 0);\n  return { modelo, entrada: String(u.input_tokens || 0), escrita: String(escrita), escrita_1h: String(Math.min(umaHora, escrita)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) };\n};\nif (st === 200) {\n  // Com a segunda tentativa, o usage de fora é só o do modelo que respondeu; o de cada um fica em usage.iterations. Todas contam:\n  // na dúvida sobre a recusada, a mais, nunca a menos.\n  const u = body.usage || {};\n  const tentativas = Array.isArray(u.iterations) ? u.iterations : [];\n  const trocou = tentativas.some(x => x && x.type === 'fallback_message');\n  const contas = trocou ? tentativas.map(x => contar(x, x.model || body.model)) : [contar(u, montado.claude.model)];\n  const final = contas.pop();\n  const outras = [...antes, ...contas.map(c => ({ ...c, resultado: 'recusada' }))];\n  if (body.stop_reason === 'refusal') throw new Error('claude_recusou');\n  // O JSON só vale quando a parada é a normal (end_turn): o corte (max_tokens), a resposta fora do formato\n  // (schema_enforcement_failed) e qualquer outra parada tentam de novo. O texto é o do último bloco: um bloco anterior pode\n  // trazer um JSON pela metade.\n  let j = null;\n  if (body.stop_reason === 'end_turn') { const b = (body.content || []).filter(x => x && x.type === 'text').pop(); try { j = JSON.parse(b.text); } catch (e) { j = null; } }\n  if (!j || typeof j !== 'object' || Array.isArray(j)) return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia', outras: [...outras, { ...final, resultado: 'descartada' }] } }];\n  return [{ json: { resultado: 'ok', r: j, ...final, outras } }];\n}\nif (st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'cobranca', outras: antes } }];\n// O erro de rede (o tempo acabou, a conexão caiu) chega sem status (o nó segue com o erro, st = 0). O pedido ou a chave\n// recusados (400, 401, 403, 404, 413) não mudam em 30 segundos: vão direto à OpenAI.\nif ([400, 401, 403, 404, 413].includes(st)) return [{ json: { resultado: 'outra_ia', outras: antes } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outra_ia', outras: antes } }];\n"
+        "jsCode": "// A resposta do Claude: ok; a conta parou (o crédito acabou ou a chave não vale: nenhum modelo responde, e a IA para, DEC-687); ou outro\n// erro (limite, sobrecarga, fora do ar, a resposta cortada ou fora do esquema): tenta de novo uma vez e, na segunda, outro modelo do Claude\n// responde só esta mensagem (DEC-160). A recusa do Claude não é erro: abre a falha no 01, e só depois da segunda tentativa do próprio Claude,\n// quando ela está ligada (DEC-620).\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nconst montado = $('Montar os pedidos').first().json;\n// O gasto que não virou resposta (a tentativa recusada, a resposta cortada ou fora do formato) também é cobrado: vai junto\n// até o \"Somar o gasto\", com o do pedido anterior desta mesma mensagem (DEC-620).\nconst antes = $runIndex > 0 && $('Esperar (Claude)').isExecuted ? ($('Esperar (Claude)').first().json.outras || []) : [];\n// A entrada sem cache, a escrita no cache e a leitura do cache, cada uma à parte (DEC-330). Da escrita, a parte de 1 hora custa\n// 2x a entrada, e a de 5 minutos, 1,25x (DEC-621); onde a API não separa, vale o tempo que o pedido levou.\nconst contar = (u, modelo) => {\n  const escrita = u.cache_creation_input_tokens || 0, partes = u.cache_creation;\n  const umaHora = partes && partes.ephemeral_1h_input_tokens != null ? partes.ephemeral_1h_input_tokens : (montado.cache_1h === true ? escrita : 0);\n  return { modelo, entrada: String(u.input_tokens || 0), escrita: String(escrita), escrita_1h: String(Math.min(umaHora, escrita)), saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) };\n};\nif (st === 200) {\n  // Com a segunda tentativa, o usage de fora é só o do modelo que respondeu; o de cada um fica em usage.iterations. Todas contam:\n  // na dúvida sobre a recusada, a mais, nunca a menos.\n  const u = body.usage || {};\n  const tentativas = Array.isArray(u.iterations) ? u.iterations : [];\n  const trocou = tentativas.some(x => x && x.type === 'fallback_message');\n  const contas = trocou ? tentativas.map(x => contar(x, x.model || body.model)) : [contar(u, montado.claude.model)];\n  const final = contas.pop();\n  const outras = [...antes, ...contas.map(c => ({ ...c, resultado: 'recusada' }))];\n  if (body.stop_reason === 'refusal') throw new Error('claude_recusou');\n  // O JSON só vale quando a parada é a normal (end_turn): o corte (max_tokens), a resposta fora do formato\n  // (schema_enforcement_failed) e qualquer outra parada tentam de novo. O texto é o do último bloco: um bloco anterior pode\n  // trazer um JSON pela metade.\n  let j = null;\n  if (body.stop_reason === 'end_turn') { const b = (body.content || []).filter(x => x && x.type === 'text').pop(); try { j = JSON.parse(b.text); } catch (e) { j = null; } }\n  if (!j || typeof j !== 'object' || Array.isArray(j)) return [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outro_modelo', outras: [...outras, { ...final, resultado: 'descartada' }] } }];\n  return [{ json: { resultado: 'ok', r: j, ...final, outras } }];\n}\n// O crédito que acabou e a chave que não vale (401) são da conta inteira: o outro modelo também não responderia.\nif (st === 401 || st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'conta', outras: antes } }];\n// O erro de rede (o tempo acabou, a conexão caiu) chega sem status (o nó segue com o erro, st = 0). O pedido que este modelo\n// recusa (400, 403, 404, 413) não muda em 30 segundos: vai direto ao outro modelo.\nif ([400, 403, 404, 413].includes(st)) return [{ json: { resultado: 'outro_modelo', outras: antes } }];\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'outro_modelo', outras: antes } }];\n"
       }
     },
     {
@@ -247,7 +213,7 @@
     },
     {
       "id": "a0910819-59e1-4260-a579-c502bde91d32",
-      "name": "Os créditos acabaram?",
+      "name": "A conta do Claude parou?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -265,7 +231,7 @@
           "conditions": [
             {
               "id": "8da05dda-2a01-4869-a17f-4072628ee515",
-              "leftValue": "={{ $json.resultado === 'cobranca' }}",
+              "leftValue": "={{ $json.resultado === 'conta' }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -295,127 +261,8 @@
       }
     },
     {
-      "id": "16b0a5a6-ab16-41d3-932c-7317ee4c2d6c",
-      "name": "Ligar a reserva",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        1760,
-        520
-      ],
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT ml.marcar_reserva(true) AS mudou;",
-        "options": {}
-      },
-      "credentials": {
-        "postgres": {
-          "id": "WBPjA2uUcyoa1Lpm",
-          "name": "Banco da Maria Luísa"
-        }
-      }
-    },
-    {
-      "id": "3fdf6e43-c583-4972-943f-055cf63e0a80",
-      "name": "A reserva mudou?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1980,
-        520
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "dc1cfc8d-b403-4649-9301-8ae6125082b6",
-              "leftValue": "={{ $json.mudou === true }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "1924d393-7788-40e3-8b3d-52b1d8311c65",
-      "name": "Avisar: a OpenAI assumiu",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.2,
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "position": [
-        2200,
-        460
-      ],
-      "parameters": {
-        "mode": "once",
-        "source": "database",
-        "workflowId": {
-          "__rl": true,
-          "value": "nome:30 - Avisos - Avisar o Jean",
-          "mode": "id"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "evento": "={{ 'ia_reserva' }}",
-            "missao_id": "={{ '' }}",
-            "detalhe": "={{ '' }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "evento",
-              "displayName": "evento",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "missao_id",
-              "displayName": "missao_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "detalhe",
-              "displayName": "detalhe",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      }
-    },
-    {
       "id": "1b91e52e-327b-4162-8374-c5030a32a769",
-      "name": "Perguntar à OpenAI",
+      "name": "Perguntar ao outro modelo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueRegularOutput",
@@ -425,12 +272,15 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://api.openai.com/v1/chat/completions",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "openAiApi",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.openai) }}",
+        "jsonBody": "={{ JSON.stringify($('Montar os pedidos').first().json.outro) }}",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify({ 'anthropic-version': '2026-10-21' }) }}",
         "options": {
           "timeout": 120000,
           "response": {
@@ -442,15 +292,15 @@
         }
       },
       "credentials": {
-        "openAiApi": {
-          "id": "bYjOseVJUz0QM7em",
-          "name": "OpenAI (áudio e reserva)"
+        "httpHeaderAuth": {
+          "id": "8rUtPxIDA87ow5Vv",
+          "name": "API do Claude (Maria Luísa)"
         }
       }
     },
     {
       "id": "9be526bb-9fe1-4905-a1aa-122e843ae4f3",
-      "name": "Ver a resposta da OpenAI",
+      "name": "Ver a resposta do outro modelo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -458,12 +308,12 @@
         120
       ],
       "parameters": {
-        "jsCode": "// A resposta da OpenAI (a reserva, DEC-069): ok, tentar de novo uma vez, ou parada (o limite de gasto, trava 27, ou fora\n// do ar de novo): quem chamou guarda a mensagem, e o 05 a manda de novo quando uma das IAs voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\nif (st === 200) {\n  const ch = (body.choices || [])[0] || {};\n  if (ch.message && ch.message.refusal) throw new Error('openai_recusou');\n  // Cortada no limite, com ou sem texto: a falha diz o motivo certo (DEC-600), e a mensagem fica para depois.\n  if (ch.finish_reason === 'length') throw new Error('openai_resposta_cortada');\n  let j; try { j = JSON.parse(ch.message.content); } catch (e) { throw new Error('openai_resposta_invalida'); }\n  const u = body.usage || {};\n  const d = u.prompt_tokens_details || {};\n  // A leitura e a escrita no cache fazem parte do prompt_tokens; cada uma tem o seu preço e vai à parte (DEC-509).\n  const cache = d.cached_tokens || 0, escrita = d.cache_write_tokens || 0;\n  // O que o Claude gastou nesta mensagem sem virar resposta entra na mesma conta (DEC-620).\n  const outras = $('Ver a resposta do Claude').isExecuted ? ($('Ver a resposta do Claude').first().json.outras || []) : [];\n  return [{ json: { resultado: 'ok', outras, modelo: $('Montar os pedidos').first().json.openai.model, r: j,\n    entrada: String(Math.max((u.prompt_tokens || 0) - cache - escrita, 0)), escrita: String(escrita), saida: String(u.completion_tokens || 0), cache: String(cache) } }];\n}\nif ($runIndex === 0 && erro.code !== 'insufficient_quota' && (st === 429 || st >= 500 || st === 0)) return [{ json: { resultado: 'de_novo' } }];\n// O pedido recusado (400, 404, 413, 422) é desta mensagem, não da OpenAI: abre a falha no 01 e a mensagem fica para\n// depois, sem parar a IA (uma mensagem ruim não para todas, DEC-160).\nif ([400, 404, 413, 422].includes(st)) throw new Error('openai_pedido_recusado_' + st);\nreturn [{ json: { resultado: 'parou' } }];\n"
+        "jsCode": "// A resposta do outro modelo do Claude (a reserva da linha, DEC-687): ok, tentar de novo uma vez, ou parada (a conta ou a Anthropic fora do\n// ar): quem chamou guarda a mensagem, e o 05 a manda de novo quando o Claude voltar.\nconst r = $input.first().json || {};\nconst st = Number(r.statusCode || 0);\nconst body = r.body || {};\nconst erro = (body && body.error) || {};\n// O que já foi gasto nesta mensagem sem virar resposta entra na mesma conta (DEC-620).\nconst antes = $runIndex > 0 && $('Esperar (outro modelo)').isExecuted ? ($('Esperar (outro modelo)').first().json.outras || []) : ($('Ver a resposta do Claude').first().json.outras || []);\nif (st === 200) {\n  if (body.stop_reason === 'refusal') throw new Error('claude_recusou');\n  const u = body.usage || {};\n  const gasto = { modelo: $('Montar os pedidos').first().json.outro.model, entrada: String(u.input_tokens || 0), escrita: String(u.cache_creation_input_tokens || 0), escrita_1h: '0', saida: String(u.output_tokens || 0), cache: String(u.cache_read_input_tokens || 0) };\n  // Como no modelo de sempre: o JSON só vale na parada normal, no último bloco de texto.\n  let j = null;\n  if (body.stop_reason === 'end_turn') { const b = (body.content || []).filter(x => x && x.type === 'text').pop(); try { j = JSON.parse(b.text); } catch (e) { j = null; } }\n  if (j && typeof j === 'object' && !Array.isArray(j)) return [{ json: { resultado: 'ok', r: j, ...gasto, outras: antes } }];\n  // Cortada ou fora do formato duas vezes é desta mensagem: abre a falha no 01 e ela fica para depois, sem parar a IA.\n  if ($runIndex > 0) throw new Error('claude_resposta_invalida');\n  return [{ json: { resultado: 'de_novo', outras: [...antes, { ...gasto, resultado: 'descartada' }] } }];\n}\nif (st === 401 || st === 402 || erro.type === 'billing_error' || /credit balance/i.test(String(erro.message || ''))) return [{ json: { resultado: 'parou' } }];\n// O pedido que os dois modelos recusam (400, 403, 404, 413, 422) é desta mensagem: não para a IA para todos (DEC-160).\nif ([400, 403, 404, 413, 422].includes(st)) throw new Error('claude_pedido_recusado_' + st);\nreturn [{ json: { resultado: $runIndex === 0 ? 'de_novo' : 'parou', outras: antes } }];\n"
       }
     },
     {
       "id": "68cc6f7a-7853-4dec-8862-7bc5b14f35db",
-      "name": "A OpenAI respondeu?",
+      "name": "O outro modelo respondeu?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -497,7 +347,7 @@
     },
     {
       "id": "0aaddf5f-08b8-4e1a-bf2e-63d2295ee1bb",
-      "name": "Tentar de novo?",
+      "name": "Tentar o outro modelo de novo?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -531,7 +381,7 @@
     },
     {
       "id": "01db4665-af09-4e95-9947-b3bed889937c",
-      "name": "Esperar (OpenAI)",
+      "name": "Esperar (outro modelo)",
       "webhookId": "f7b0d1be-d9a2-4662-93ce-e8743328c042",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -673,7 +523,7 @@
         100
       ],
       "parameters": {
-        "jsCode": "// As duas IAs fora: quem chamou guarda a mensagem para depois (DEC-069).\nreturn [{ json: { ok: false, motivo: 'ia_parada' } }];\n"
+        "jsCode": "// O Claude não responde, em nenhum dos dois modelos: quem chamou guarda a mensagem para depois (DEC-069, DEC-687).\nreturn [{ json: { ok: false, motivo: 'ia_parada' } }];\n"
       }
     },
     {
@@ -823,7 +673,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- O aviso de que a OpenAI respondeu no lugar do Claude, no máximo uma vez por dia (DEC-160).\nSELECT ml.avisar_claude_falhou() AS avisar;",
+        "query": "-- O aviso de que outro modelo do Claude respondeu no lugar do de sempre, no máximo uma vez por dia (DEC-160).\nSELECT ml.avisar_claude_falhou() AS avisar;",
         "options": {}
       },
       "credentials": {
@@ -1028,7 +878,7 @@
         "operation": "executeQuery",
         "query": "-- O sinal de sucesso (DEC-405, DEC-412, trava 125): o caminho chegou ao fim sem erro. Leva o id da execução e os nós\n-- que rodaram nela: só conta para a falha aberta cujo nó rodou agora, uma vez por execução, e 3 seguidos fecham.\nSELECT ml.marcar_sucesso(6::smallint, $1, $2);",
         "options": {
-          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler a reserva\",\"Montar os pedidos\",\"Na reserva?\",\"Perguntar ao Claude\",\"Ver a resposta do Claude\",\"O Claude respondeu?\",\"Os créditos acabaram?\",\"Esperar (Claude)\",\"Ligar a reserva\",\"A reserva mudou?\",\"Avisar: a OpenAI assumiu\",\"Perguntar à OpenAI\",\"Ver a resposta da OpenAI\",\"A OpenAI respondeu?\",\"Tentar de novo?\",\"Esperar (OpenAI)\",\"Parar a IA\",\"A parada mudou?\",\"Avisar: a IA parou\",\"Devolver: a IA parou\",\"Somar o gasto\",\"Avisar: o Claude falhou\",\"Devolver a resposta\",\"Tentar o Claude de novo?\",\"Avisar hoje?\",\"Avisar o Jean hoje?\",\"Dentro da verba?\",\"Avisar o teto?\",\"Avisar: o teto de verba\",\"Devolver: o teto de verba\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
+          "queryReplacement": "={{ [ $execution.id, JSON.stringify({ rodaram: [\"Receber o pedido\",\"Ler a reserva\",\"Montar os pedidos\",\"Perguntar ao Claude\",\"Ver a resposta do Claude\",\"O Claude respondeu?\",\"A conta do Claude parou?\",\"Esperar (Claude)\",\"Perguntar ao outro modelo\",\"Ver a resposta do outro modelo\",\"O outro modelo respondeu?\",\"Tentar o outro modelo de novo?\",\"Esperar (outro modelo)\",\"Parar a IA\",\"A parada mudou?\",\"Avisar: a IA parou\",\"Devolver: a IA parou\",\"Somar o gasto\",\"Avisar: o Claude falhou\",\"Devolver a resposta\",\"Tentar o Claude de novo?\",\"Avisar hoje?\",\"Avisar o Jean hoje?\",\"Dentro da verba?\",\"Avisar o teto?\",\"Avisar: o teto de verba\",\"Devolver: o teto de verba\"].filter(n => $(n).isExecuted).map(n => n.replace(/[^\\p{L}\\p{N} .:()_-]/gu, '').trim().slice(0, 120)), fora: [\"Devolver o resultado\"] }) ] }}"
         }
       },
       "credentials": {
@@ -1082,7 +932,7 @@
       "main": [
         [
           {
-            "node": "Na reserva?",
+            "node": "Perguntar ao Claude",
             "type": "main",
             "index": 0
           }
@@ -1122,61 +972,6 @@
         ]
       ]
     },
-    "Ligar a reserva": {
-      "main": [
-        [
-          {
-            "node": "A reserva mudou?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar: a OpenAI assumiu": {
-      "main": [
-        [
-          {
-            "node": "Perguntar à OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Perguntar à OpenAI": {
-      "main": [
-        [
-          {
-            "node": "Ver a resposta da OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ver a resposta da OpenAI": {
-      "main": [
-        [
-          {
-            "node": "A OpenAI respondeu?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Esperar (OpenAI)": {
-      "main": [
-        [
-          {
-            "node": "Perguntar à OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Parar a IA": {
       "main": [
         [
@@ -1210,24 +1005,6 @@
         ]
       ]
     },
-    "Na reserva?": {
-      "main": [
-        [
-          {
-            "node": "Perguntar à OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Perguntar ao Claude",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "O Claude respondeu?": {
       "main": [
         [
@@ -1239,79 +1016,7 @@
         ],
         [
           {
-            "node": "Os créditos acabaram?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Os créditos acabaram?": {
-      "main": [
-        [
-          {
-            "node": "Ligar a reserva",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Tentar o Claude de novo?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "A reserva mudou?": {
-      "main": [
-        [
-          {
-            "node": "Avisar: a OpenAI assumiu",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Perguntar à OpenAI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "A OpenAI respondeu?": {
-      "main": [
-        [
-          {
-            "node": "Somar o gasto",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Tentar de novo?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tentar de novo?": {
-      "main": [
-        [
-          {
-            "node": "Esperar (OpenAI)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Parar a IA",
+            "node": "A conta do Claude parou?",
             "type": "main",
             "index": 0
           }
@@ -1376,7 +1081,7 @@
         ],
         [
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Perguntar ao outro modelo",
             "type": "main",
             "index": 0
           }
@@ -1387,7 +1092,7 @@
       "main": [
         [
           {
-            "node": "Perguntar à OpenAI",
+            "node": "Perguntar ao outro modelo",
             "type": "main",
             "index": 0
           }
@@ -1479,6 +1184,93 @@
         [
           {
             "node": "Devolver o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao outro modelo": {
+      "main": [
+        [
+          {
+            "node": "Ver a resposta do outro modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver a resposta do outro modelo": {
+      "main": [
+        [
+          {
+            "node": "O outro modelo respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O outro modelo respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Somar o gasto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar o outro modelo de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar (outro modelo)": {
+      "main": [
+        [
+          {
+            "node": "Perguntar ao outro modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A conta do Claude parou?": {
+      "main": [
+        [
+          {
+            "node": "Parar a IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tentar o Claude de novo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tentar o outro modelo de novo?": {
+      "main": [
+        [
+          {
+            "node": "Esperar (outro modelo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parar a IA",
             "type": "main",
             "index": 0
           }

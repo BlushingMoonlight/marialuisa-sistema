@@ -8,7 +8,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM ml.modelos WHERE modelo IN ('claude-sonnet-5-5', 'claude-opus-5-5')), 'ficou papel na 5.5';
   ASSERT (SELECT modelo FROM ml.modelos WHERE papel = 'maria') = 'claude-sonnet-5-6', 'a Maria';
   ASSERT (SELECT count(*) FROM ml.modelos WHERE modelo = 'claude-haiku-5-5' AND papel IN ('revisora', 'mordomo')) = 2, 'a Haiku ficou';
-  ASSERT (SELECT esforco = 'low' AND reserva = 'gpt-6.2-sol' FROM ml.modelos WHERE papel = 'maria'), 'o resto da Maria mudou';
+  ASSERT (SELECT esforco = 'low' AND reserva = 'claude-sonnet-5-5' FROM ml.modelos WHERE papel = 'maria'), 'o resto da Maria mudou';
   ASSERT v_preco -> 'claude-opus-5-6' = v_preco -> 'claude-opus-5-5', 'o preço do Opus 5.6';
   ASSERT v_preco -> 'claude-sonnet-5-6' = v_preco -> 'claude-sonnet-5-5', 'o preço do Sonnet 5.6';
   -- A conta: 1 milhão de escrita no cache do Opus 5.6 custa 5 dólares (1,25x a entrada de 4).

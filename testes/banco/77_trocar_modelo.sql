@@ -13,8 +13,10 @@ BEGIN
   ASSERT ml.trocar_modelo('{"papel": "gerente", "empresa": "anthropic", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'papel_invalido', 'o papel';
   ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "google", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'empresa_invalida', 'a empresa';
   ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "modelo-sem-preco"}')->>'motivo' = 'modelo_sem_preco', 'o preço';
-  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "openai", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'modelo_sem_preco', 'a empresa do modelo';
-  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "claude-opus-5-5"}')->>'motivo' = 'reserva_sem_preco', 'a reserva';
+  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "openai", "modelo": "gpt-6-luna"}')->>'motivo' = 'empresa_invalida', 'a OpenAI não escreve mais (DEC-687)';
+  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "gpt-6-luna"}')->>'motivo' = 'modelo_sem_preco', 'a empresa do modelo';
+  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "gpt-6-luna"}')->>'motivo' = 'reserva_sem_preco', 'a reserva da OpenAI';
+  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "claude-sonnet-5-5"}')->>'motivo' = 'reserva_sem_preco', 'a reserva igual ao modelo';
   ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "esforco": "max"}')->>'motivo' = 'esforco_invalido', 'o esforço';
   ASSERT ml.trocar_modelo(jsonb_build_object('papel', 'revisora', 'empresa', antes.empresa, 'modelo', antes.modelo))->>'motivo' = 'nada_muda', 'nada muda';
   ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'sem_conjunto_de_testes', 'sem o conjunto';
@@ -28,7 +30,7 @@ BEGIN
   t := (r->>'troca')::bigint;
   ASSERT (SELECT reserva = antes.reserva AND estado = 'pedida' FROM ml.trocas_modelo WHERE id = t), 'a reserva de hoje fica';
   ASSERT (SELECT modelo = antes.modelo FROM ml.modelos WHERE papel = 'revisora'), 'o comando mudou a tabela';
-  ASSERT ml.trocar_modelo('{"papel": "maria", "empresa": "openai", "modelo": "gpt-6-luna"}')->>'motivo' = 'troca_em_andamento', 'duas trocas';
+  ASSERT ml.trocar_modelo('{"papel": "maria", "empresa": "anthropic", "modelo": "claude-opus-5-6"}')->>'motivo' = 'troca_em_andamento', 'duas trocas';
   ASSERT EXISTS (SELECT 1 FROM ml.comandos WHERE comando = 'trocar_modelo' AND feito), 'o comando anotado';
 
   -- Fora do teste, o 06 usa a tabela; com a reserva ligada, a troca da Anthropic espera.
@@ -72,28 +74,27 @@ BEGIN
   ASSERT ml.ler_estado()->'ultima_troca'->>'estado' = 'passou'
      AND ml.ler_estado()->'modelos' @> '[{"papel": "revisora", "modelo": "claude-sonnet-5-5"}]', 'a Ler estado sem a troca';
 
-  -- Para a OpenAI: sem reserva.
-  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "openai", "modelo": "gpt-6-luna"}')->>'troca')::bigint;
-  ASSERT (SELECT reserva IS NULL FROM ml.trocas_modelo WHERE id = t), 'a reserva na OpenAI';
+  -- Para o modelo que era a reserva: ela vira outro, e nunca fica igual ao modelo (DEC-687).
+  ASSERT (SELECT reserva = 'claude-sonnet-5-6' FROM ml.modelos WHERE papel = 'revisora'), 'a reserva de antes';
+  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-6"}')->>'troca')::bigint;
+  ASSERT (SELECT reserva = 'claude-sonnet-5-5' FROM ml.trocas_modelo WHERE id = t), 'a reserva não mudou com o modelo';
   PERFORM ml.troca_para_testar();
   PERFORM ml.fechar_troca(t, '[{"id": "revisora-01", "ok": true}, {"id": "revisora-02", "ok": true}]');
-  ASSERT (SELECT empresa = 'openai' AND reserva IS NULL FROM ml.modelos WHERE papel = 'revisora'), 'a troca para a OpenAI';
+  ASSERT (SELECT modelo = 'claude-sonnet-5-6' AND reserva = 'claude-sonnet-5-5' FROM ml.modelos WHERE papel = 'revisora'), 'a troca com a reserva nova';
 
-  -- De volta à Anthropic, só com a reserva dita (a de hoje não existe mais).
-  ASSERT ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'reserva_sem_preco', 'a volta sem reserva';
   -- A troca presa em testando por mais de 2 horas falha; o conjunto que não é JSON também.
-  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "gpt-6-luna"}')->>'troca')::bigint;
+  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-opus-5-5"}')->>'troca')::bigint;
   PERFORM ml.troca_para_testar();
   UPDATE ml.trocas_modelo SET testada_em = now() - interval '3 hours' WHERE id = t;
   ASSERT ml.troca_para_testar() IS NULL, 'testou a troca presa';
   ASSERT (SELECT estado = 'falhou' AND motivo = 'sem_resposta' FROM ml.trocas_modelo WHERE id = t), 'a troca presa';
   PERFORM ml.publicar_manual('testes_revisora', 'não é JSON', repeat('a', 40));
-  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "gpt-6-luna"}')->>'troca')::bigint;
+  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-opus-5-5"}')->>'troca')::bigint;
   ASSERT ml.troca_para_testar() IS NULL, 'testou o conjunto inválido';
   ASSERT (SELECT estado = 'falhou' AND motivo = 'conjunto_invalido' FROM ml.trocas_modelo WHERE id = t), 'o conjunto inválido';
 
   -- A troca que espera a reserva desligar por 3 dias falha e solta a vez.
-  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-sonnet-5-5", "reserva": "gpt-6-luna"}')->>'troca')::bigint;
+  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-opus-5-5"}')->>'troca')::bigint;
   UPDATE ml.trocas_modelo SET pedida_em = now() - interval '4 days' WHERE id = t;
   UPDATE ml.estado_geral SET ia_reserva = true;
   ASSERT ml.troca_para_testar() IS NULL, 'testou com a reserva ligada';
@@ -102,7 +103,7 @@ BEGIN
 
   -- A Revisora leva as regras do juiz.
   PERFORM ml.publicar_manual('testes_revisora', conjunto, repeat('a', 40));
-  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "openai", "modelo": "gpt-6.2-sol"}')->>'troca')::bigint;
+  t := (ml.trocar_modelo('{"papel": "revisora", "empresa": "anthropic", "modelo": "claude-opus-5-5"}')->>'troca')::bigint;
   r := ml.troca_para_testar();
   ASSERT jsonb_typeof(r->'juiz'->'esquema') = 'object' AND jsonb_array_length(r->'juiz'->'regras') > 0, 'o juiz da Revisora';
 END

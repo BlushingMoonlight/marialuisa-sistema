@@ -1,7 +1,7 @@
-// Os serviços de fora, falsos, para o ensaio (testes/ensaio/): a Evolution, a IA (o Claude e a OpenAI), a
-// transcrição, a SerpAPI (o Maps e o Google), o Resend, o GitHub e os negócios (a saída). Cada um grava o que seria
-// enviado em `enviados`, e nada sai da máquina. Com ENSAIO_IA=openai (e a OPENAI_API_KEY), só o pedido de conversa à
-// OpenAI vai à OpenAI de verdade (o ensaio com os modelos reais); o resto continua falso.
+// Os serviços de fora, falsos, para o ensaio (testes/ensaio/): a Evolution, a IA (o Claude), a
+// transcrição (a OpenAI), a SerpAPI (o Maps e o Google), o Resend, o GitHub e os negócios (a saída). Cada um grava o que seria
+// enviado em `enviados`, e nada sai da máquina. Com ENSAIO_IA=anthropic (e a ANTHROPIC_API_KEY), só o
+// pedido de conversa vai ao Claude de verdade; o resto continua falso.
 // Os números, nomes e endereços aqui são inventados.
 import fs from 'node:fs';
 
@@ -28,30 +28,19 @@ function gravarPedido(p, corpo) {
   const arq = process.env.ENSAIO_PEDIDOS;
   if (!arq) return;
   const c = corpo || {};
-  const anthropic = /anthropic\.com/.test(p.url);
-  const linha = anthropic
-    ? { empresa: 'anthropic', modelo: c.model, system: typeof c.system === 'string' ? [{ type: 'text', text: c.system }] : (c.system || []),
-        esquema: ((c.output_config || {}).format || {}).schema || null }
-    : { empresa: 'openai', modelo: c.model, system: [{ type: 'text', text: String(((c.messages || []).find(m => m.role === 'system') || {}).content || '') }],
-        esquema: ((c.response_format || {}).json_schema || {}).schema || null };
+  const linha = { empresa: 'anthropic', modelo: c.model, system: typeof c.system === 'string' ? [{ type: 'text', text: c.system }] : (c.system || []),
+    esquema: ((c.output_config || {}).format || {}).schema || null };
   fs.appendFileSync(arq, JSON.stringify({ ...linha, workflow: p.workflow || '', chamador: p.chamador || '', papel: p.papel || '' }) + '\n');
 }
 
 // O que a IA recebeu, num formato só: o texto das instruções, o pedido e o esquema.
 function pedidoDaIA(p) {
   const c = p.corpo || {};
-  if (/anthropic\.com/.test(p.url)) {
-    const sistema = typeof c.system === 'string' ? c.system : (c.system || []).map(x => x.text).join('\n\n');
-    // O conteúdo pode ser uma lista de partes ou um texto só (o 05 manda 'ok' como texto).
-    const ct = (((c.messages || [])[0] || {}).content) || [];
-    const pedido = typeof ct === 'string' ? ct : ct.filter(x => x.type === 'text').map(x => x.text).join('\n');
-    return { empresa: 'anthropic', modelo: c.model, sistema, pedido, esquema: ((c.output_config || {}).format || {}).schema };
-  }
-  const msgs = c.messages || [];
-  const sistema = String((msgs.find(m => m.role === 'system') || {}).content || '');
-  const u = (msgs.find(m => m.role === 'user') || {}).content;
-  const pedido = Array.isArray(u) ? u.filter(x => x.type === 'text').map(x => x.text).join('\n') : String(u || '');
-  return { empresa: 'openai', modelo: c.model, sistema, pedido, esquema: ((c.response_format || {}).json_schema || {}).schema };
+  const sistema = typeof c.system === 'string' ? c.system : (c.system || []).map(x => x.text).join('\n\n');
+  // O conteúdo pode ser uma lista de partes ou um texto só (o 05 manda 'ok' como texto).
+  const ct = (((c.messages || [])[0] || {}).content) || [];
+  const pedido = typeof ct === 'string' ? ct : ct.filter(x => x.type === 'text').map(x => x.text).join('\n');
+  return { empresa: 'anthropic', modelo: c.model, sistema, pedido, esquema: ((c.output_config || {}).format || {}).schema };
 }
 
 // Cabe no esquema? (as chaves pedidas, nenhuma a mais, o tipo e o enum). Devolve a lista do que não cabe.
@@ -100,15 +89,13 @@ export function conferirEstrito(e, caminho = '') {
 //  maps(termo) e google(termo) devolvem os resultados; transcricao() devolve o texto do áudio;
 //  evolution(pedido) pode devolver { status, body } para mudar a resposta (o número sem WhatsApp, o envio que falha).
 export function servicosFalsos(opcoes = {}) {
-  // Com ENSAIO_IA=anthropic, a conversa vai ao Claude de verdade (DEC-576). Com ENSAIO_IA=openai, o Claude responde "sem crédito" (como amanhã cedo, antes de os créditos caírem): a Maria liga
-  // a reserva e cada papel vai à OpenAI de verdade.
-  const o = { claude: process.env.ENSAIO_IA === 'openai' ? 'sem_credito' : 'ok', ...opcoes };
+  // Com ENSAIO_IA=anthropic, a conversa vai ao Claude de verdade (DEC-576).
+  const o = { claude: 'ok', ...opcoes };
   const enviados = { whatsapp: [], evolution: [], emails: [], negocios: [], github: [], ia: [], buscas: [], transcricoes: [], outros: [] };
   let id = 0;
   const chaves = new Map();
   // Os tokens do uso: uns 3,5 caracteres por token, do pedido (as instruções e o pedido) e da resposta.
   const uso = (ped, texto) => ({ entrada: Math.ceil(((ped.sistema || '').length + (ped.pedido || '').length) / 3.5), saida: Math.ceil(String(texto).length / 3.5) });
-  const real = process.env.ENSAIO_IA === 'openai';
   async function servicos(p) {
     const url = new URL(p.url);
     const h = url.host;
@@ -126,34 +113,27 @@ export function servicosFalsos(opcoes = {}) {
       if (/fetchInstances/.test(url.pathname)) return { status: 200, body: [{ name: 'maria-luisa', connectionStatus: 'open', ownerJid: (o.dono || '0000') + '@s.whatsapp.net' }] };
       return { status: 200, body: {} };
     }
-    if (h === 'api.anthropic.com' || (h === 'api.openai.com' && /chat\/completions/.test(url.pathname))) {
+    if (h === 'api.anthropic.com') {
       const ped = pedidoDaIA(p);
       enviados.ia.push(ped);
       gravarPedido(p, p.corpo);
-      if (ped.empresa === 'anthropic' && o.claude === 'sem_credito') return { status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } };
-      if (ped.empresa === 'anthropic' && o.claude === 'fora') return { status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } };
-      const rf = ((p.corpo || {}).response_format || {}).json_schema || {};
-      if (ped.empresa === 'openai' && rf.strict === true) {
-        ped.esquemaEstrito = conferirEstrito(rf.schema);
-        if (ped.esquemaEstrito.length) return { status: 400, body: { error: { message: "Invalid schema for response_format 'resposta': " + ped.esquemaEstrito.join('; '), type: 'invalid_request_error', code: 'invalid_json_schema' } } };
-      }
-      if (real && ped.empresa === 'openai') return chamarOpenAIDeVerdade(p);
-      if (process.env.ENSAIO_IA === 'anthropic' && ped.empresa === 'anthropic') return chamarClaudeDeVerdade(p);
+      if (o.claude === 'sem_credito') return { status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } };
+      if (o.claude === 'fora') return { status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } };
+      if (process.env.ENSAIO_IA === 'anthropic') return chamarClaudeDeVerdade(p);
       const base = minimoDoEsquema(ped.esquema) || {};
       const resp = { ...base, ...((o.ia && o.ia(ped)) || {}) };
       ped.resposta = resp;
       ped.foraDoEsquema = conferirEsquema(resp, ped.esquema);
       const texto = JSON.stringify(resp);
       const u = uso(ped, texto);
-      if (ped.empresa === 'anthropic' && o.claude === 'corta' && !['revisora', 'mordomo'].includes(p.papel)) return { status: 200, body: { content: [{ type: 'text', text: texto }], stop_reason: 'schema_enforcement_failed', usage: { input_tokens: u.entrada, output_tokens: u.saida } } };
-      if (ped.empresa === 'anthropic' && o.claude === 'recusa' && !['revisora', 'mordomo'].includes(p.papel)) {
+      if (o.claude === 'corta' && ped.modelo !== o.outro && !['revisora', 'mordomo'].includes(p.papel)) return { status: 200, body: { content: [{ type: 'text', text: texto }], stop_reason: 'schema_enforcement_failed', usage: { input_tokens: u.entrada, output_tokens: u.saida } } };
+      if (o.claude === 'recusa' && !['revisora', 'mordomo'].includes(p.papel)) {
         if ((p.corpo || {}).fallbacks !== 'default' || !/server-side-fallback/.test((p.cabecalhos || {})['anthropic-beta'] || '')) return { status: 200, body: { content: [], stop_reason: 'refusal', usage: { input_tokens: u.entrada, output_tokens: 0 } } };
         const usado = { input_tokens: u.entrada, output_tokens: u.saida };
         return { status: 200, body: { model: 'claude-sonnet-5', content: [{ type: 'fallback', from: { model: ped.modelo }, to: { model: 'claude-sonnet-5' }, trigger: { type: 'refusal', category: 'cyber' } }, { type: 'text', text: texto }],
           stop_reason: 'end_turn', usage: { ...usado, iterations: [{ type: 'message', model: ped.modelo, input_tokens: u.entrada, output_tokens: 0 }, { type: 'fallback_message', model: 'claude-sonnet-5', ...usado }] } } };
       }
-      if (ped.empresa === 'anthropic') return { status: 200, body: { content: [{ type: 'text', text: texto }], stop_reason: 'end_turn', usage: { input_tokens: u.entrada, output_tokens: u.saida } } };
-      return { status: 200, body: { choices: [{ message: { content: texto } }], usage: { prompt_tokens: u.entrada, completion_tokens: u.saida } } };
+      return { status: 200, body: { content: [{ type: 'text', text: texto }], stop_reason: 'end_turn', usage: { input_tokens: u.entrada, output_tokens: u.saida } } };
     }
     if (h === 'api.openai.com' && /audio\/transcriptions/.test(url.pathname)) {
       const t = o.transcricao ? o.transcricao(p) : 'Oi, aqui é um áudio de teste.';
@@ -192,9 +172,4 @@ export function servicosFalsos(opcoes = {}) {
 async function chamarClaudeDeVerdade(p) {
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, ...p.cabecalhos }, body: JSON.stringify(p.corpo) });
   return { status: r.status, body: await r.json().catch(() => ({})) };
-}
-async function chamarOpenAIDeVerdade(p) {
-  const r = await fetch(p.url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: JSON.stringify(p.corpo) });
-  const body = await r.json().catch(() => ({}));
-  return { status: r.status, body };
 }

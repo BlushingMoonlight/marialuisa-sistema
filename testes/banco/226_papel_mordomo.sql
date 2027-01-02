@@ -1,5 +1,5 @@
 -- Dados inventados. Teste: o papel mordomo na tabela de modelos (sql/226, DEC-468): a linha do Haiku com a reserva do
--- mesmo porte; o diário aceita o papel e soma o gasto dele; o "trocar modelo" continua recusando o mordomo; um papel
+-- Sonnet (DEC-687); o diário aceita o papel e soma o gasto dele; o "trocar modelo" continua recusando o mordomo; um papel
 -- que não existe continua fora da tabela.
 BEGIN;
 DO $t$
@@ -7,7 +7,7 @@ DECLARE r jsonb; d ml.diario;
 BEGIN
   -- 1. A linha do mordomo.
   r := ml.modelo_do_papel('mordomo');
-  ASSERT r->>'empresa' = 'anthropic' AND r->>'modelo' = 'claude-haiku-5-5' AND r->>'reserva' = 'gpt-6-luna'
+  ASSERT r->>'empresa' = 'anthropic' AND r->>'modelo' = 'claude-haiku-5-5' AND r->>'reserva' = 'claude-sonnet-5-6'
      AND r->>'esforco' = 'low', 'a linha do mordomo: ' || COALESCE(r::text, 'nenhuma');
   -- 2. O diário aceita o papel mordomo, com o custo.
   PERFORM ml.registrar_ia('mordomo', 'chat', 'claude-haiku-5-5', 1000::bigint, 200::bigint, 0::bigint, 0::bigint, 'ok', NULL::bigint, NULL::bigint);
@@ -17,7 +17,7 @@ BEGIN
   ASSERT ml.trocar_modelo('{"papel": "mordomo", "empresa": "anthropic", "modelo": "claude-sonnet-5-5"}')->>'motivo' = 'papel_invalido', 'o trocar modelo aceitou o mordomo';
   -- 4. Papel fora da lista continua recusado.
   BEGIN
-    INSERT INTO ml.modelos (papel, empresa, modelo, reserva) VALUES ('mordomo2', 'anthropic', 'claude-haiku-5-5', 'gpt-6-luna');
+    INSERT INTO ml.modelos (papel, empresa, modelo, reserva) VALUES ('mordomo2', 'anthropic', 'claude-haiku-5-5', 'claude-sonnet-5-6');
     RAISE EXCEPTION 'aceitou um papel fora da lista';
   EXCEPTION WHEN check_violation THEN NULL;
   END;

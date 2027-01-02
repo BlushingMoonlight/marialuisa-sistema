@@ -5,7 +5,7 @@
 // O estado de partida é o de produção em 06/12/2026: os touch points ligados pelo Jean, a secretária e uma prospecção
 // em andamento, o número no ar. Os números, os nomes e os endereços são inventados.
 // Uso: node testes/ensaio/maria.mjs            (com a IA falsa, respostas fixas)
-//      ENSAIO_IA=openai OPENAI_API_KEY=... node testes/ensaio/maria.mjs   (a conversa pela OpenAI de verdade; o resto falso)
+//      ENSAIO_IA=anthropic ANTHROPIC_API_KEY=... node testes/ensaio/maria.mjs   (a conversa pelo Claude de verdade; o resto falso)
 // Precisa de um Postgres de teste (o mesmo do testar_banco.sh: PGHOST, PGUSER, PGPASSWORD do administrador).
 import crypto from 'node:crypto';
 import { criarBanco, apagarBanco, relogioFalso, Motor } from './motor.mjs';

@@ -109,7 +109,7 @@ export const cumpre = (k, r) => { const t = String((r || {}).resposta || ''); re
 
 // O pedido ao Claude, como o 06 monta: a resposta, o custo e o status.
 export async function perguntar(p, m, chave) {
-  const pedido = new Function('$', '$input', JS06)(() => ({ first: () => ({ json: { papel: 'maria', ...p } }) }), { first: () => ({ json: { m, ia_reserva: false } }) })[0].json;
+  const pedido = new Function('$', '$input', JS06)(() => ({ first: () => ({ json: { papel: 'maria', ...p } }) }), { first: () => ({ json: { m } }) })[0].json;
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': chave, ...pedido.cabecalhos }, body: JSON.stringify(pedido.claude) });
   const b = await r.json().catch(() => ({})), u = b.usage || {};
   // O preço do Opus 5.6 por milhão, em dólares (sql/257).
@@ -132,7 +132,7 @@ async function principal() {
   if (!chave) linhas.push('', 'Sem a ANTHROPIC_API_KEY: nenhuma chamada ao modelo.');
   else {
     if (!conhecimento.rxsync || !conhecimento.avx) throw new Error('faltam o CONHECIMENTO_RXSYNC e o CONHECIMENTO_AVX');
-    const m = { modelo: process.env.MODELO || 'claude-opus-5-6', empresa: 'anthropic', esforco: process.env.ESFORCO || 'medium' };
+    const m = { modelo: process.env.MODELO || 'claude-opus-5-6', empresa: 'anthropic', reserva: 'claude-sonnet-5-5', esforco: process.env.ESFORCO || 'medium' };
     let gasto = 0, pior = [], erros = 0;
     linhas.push('', `## As respostas (${m.modelo}, ${vezes} vezes cada)`, '', '| Caso | Conversa | Antes | Agora |', '| --- | --- | --- | --- |');
     const exemplos = [];

@@ -39,7 +39,7 @@ As decisões deste plano são as DEC-035 a DEC-089; as missões novas (a prospec
 - **O Supabase saiu** (ADR 0012, DEC-064): o Toada já roda no banco novo, e o projeto `marialuisa` de lá, vazio, é
   apagado pelo orquestrador. O banco dela nasce no Postgres do projeto `maria` (passo 1.1).
 - **Falta do Jean:** o banco `ml` e os usuários (passo 1.1, o primeiro da construção), o número virtual da BR DID no WhatsApp, conectado só no fim (DEC-073, DEC-074), a organização no Claude Console com os créditos do plano Max e a
-  conta da OpenAI dela para o áudio e a reserva (DEC-055, DEC-069).
+  conta da OpenAI dela, hoje só para o áudio (DEC-055, DEC-687).
 
 ## Como ela fica montada
 
@@ -220,12 +220,12 @@ DEC-077)**
    construção, conferir no Console como os créditos aparecem e se a chamada para mesmo (a página de preços não dizia).
 2. Criar na organização uma chave só para a Maria Luísa e pôr na credencial **"API do Claude (Maria Luísa)"** do n8n,
    no lugar do `trocar-depois`. A chave fica só no n8n e no Bitwarden.
-3. **A OpenAI do áudio e da reserva** (DEC-055, DEC-069): a conta da OpenAI dela (ADR 0011: conta própria), com um
+3. **A OpenAI do áudio** (DEC-055; foi também a reserva até a DEC-687; a credencial guarda o nome antigo): a conta da OpenAI dela (ADR 0011: conta própria), com um
    limite de gasto por mês pensado para cobrir alguns dias de conversa, e uma chave na credencial **"OpenAI (áudio e
    reserva)"** do n8n, no lugar do `trocar-depois`. Com as duas chaves, avisar o orquestrador: o 05 é ligado por PR, mudando `"active": true` no arquivo.
 4. Os modelos (DEC-056, DEC-069): Claude Sonnet 5.5 nas conversas, no parecer e nas ordens do Jean; Claude Haiku 5.5
-   no classificador extra; `gpt-transcribe` no áudio. Na reserva: `gpt-6.2-sol` no lugar do Sonnet e `gpt-6-luna` no
-   lugar do Haiku. O identificador de cada um fica escrito no arquivo do workflow que
+   no classificador extra; `gpt-transcribe` no áudio. A reserva
+   é outro modelo do Claude desde a DEC-687. O identificador de cada um fica escrito no arquivo do workflow que
    o usa (muda por PR).
 5. Sem pedido de retenção zero nem registro jurídico extra, também na API do Claude e na OpenAI (DEC-063, DEC-068).
 6. Na construção, conferir no Console: o erro que a API devolve quando os créditos acabam (o `billing_error`, HTTP
@@ -340,8 +340,8 @@ no banco** (DEC-037), como no Toada.
 | 02 - Sistema - Limpeza | Todo dia às 3h30 | `missoes` | apaga o que passou dos 6 meses (trava 19, DEC-025) |
 | 03 - Sistema - Publicar manuais (GitHub) | Webhook, só a Action (token e OIDC) | nada | `manuais` (trava 11), inclusive o `projeto.md`, que o 17 lê |
 | 04 - Sistema - Vigiar o número | A cada 5 minutos; ligado desde a DEC-080 (o token da instância já está na credencial) | a Evolution, só a rota da instância (`connectionState`) | `estado_geral` (pela `ml.conferir_numero`: sem resposta, só cai na segunda vez seguida); quando muda, chama o 30; fora do ar, nada sai da fila (trava 12) |
-| 05 - Sistema - Voltar à IA | De hora em hora, só com a reserva ligada ou a IA parada (DEC-069); **ligado** desde a DEC-084 (a reserva começa ligada até a chave do Claude) | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5) e, com a IA parada, à OpenAI (`gpt-6-luna`, com o limite de 2.000 tokens e o esforço baixo, DEC-600); se responder com texto, `estado_geral` (pela `ml.marcar_reserva` e `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.retomar_sem_resposta_ia`, a mais nova de cada contato) vão de novo ao 21 (DEC-085) |
-| 06 - Sistema - Perguntar à IA | Chamado pelo 21 e pelo 17 | `estado_geral` (a reserva) | a IA do texto num lugar só (DEC-085): o Claude ou, na reserva, a OpenAI, no modelo da linha do papel na `ml.modelos` (na Maria, o Sonnet 5.6 e o `gpt-6.2-sol`), sem ferramentas, a resposta no JSON do esquema; `estado_geral` (a reserva e a parada), `uso_ia` (pela `ml.somar_uso`); chama o 30 na reserva, na parada e nos 80% |
+| 05 - Sistema - Voltar à IA | De hora em hora, só com a IA parada (DEC-069, DEC-687); **ligado** desde a DEC-084 | `estado_geral` | uma chamada mínima ao Claude (Haiku 5.5); se responder, `estado_geral` (pela `ml.marcar_ia_parada`) e chama o 30; as "sem resposta da IA" (`ml.retomar_sem_resposta_ia`, a mais nova de cada contato) vão de novo ao 21 (DEC-085) |
+| 06 - Sistema - Perguntar à IA | Chamado pelo 21 e pelo 17 | `modelos` (o modelo e a reserva do papel) | a IA do texto num lugar só (DEC-085): o Claude, no modelo da linha do papel, ou outro modelo dele, a reserva da linha (DEC-687), sem ferramentas, a resposta no JSON do esquema; `estado_geral` (a parada), `uso_ia` (pela `ml.somar_uso`); chama o 30 na parada e no erro que o outro modelo cobriu |
 | 08 - Sistema - Pesquisar na internet | Chamado pelo 18 (a "Pesquisar na internet") e pelo 17 (DEC-126) | a SerpAPI (o Google) | nada; não usa o banco (trava 38) |
 | 07 - Sistema - Buscar empresas | Chamado pelo 18 (a "Buscar empresas") e pelo 17 (DEC-108, DEC-109) | a SerpAPI (o Google Maps) e a Evolution (quem tem WhatsApp, só consulta) | nada; não usa o banco (trava 38) |
 | 10 - Comandos - Criar missão | MCP (Webhook, DEC-071) e o 17 (DEC-085) | `bloqueios`, `contatos`, `numeros_citados`, `nao_responder` | `missoes`, `contatos`, `lotes`, `avisos_preferencias`, `mensagens` (a do lote, na fila), `comandos` (com as recusas), pela `ml.comando_criar_missao`; o banco normaliza os números e o HMAC sai no n8n; com "aprovar antes", chama o 30 com o código do lote (DEC-080) |
@@ -369,16 +369,11 @@ no banco** (DEC-037), como no Toada.
 
 **A IA das conversas** (o 17, o 20, o 21 e o 40): chamadas à API do Claude pela credencial "API do Claude (Maria
 Luísa)" (DEC-055, DEC-056), **sem ferramentas** (trava 8). A foto vai junto como imagem; o áudio vira texto antes, pela
-OpenAI (`gpt-transcribe`, credencial "OpenAI (áudio e reserva)"), sem guardar o áudio. **A reserva** (DEC-069): quando
-a API do Claude devolve o erro de cobrança (tratado no próprio nó, sem abrir falha no 01; o 429 e o 529 não ligam a
-reserva), o workflow marca a reserva (`ml.marcar_reserva`), refaz a mesma chamada na
-OpenAI (`gpt-6.2-sol` ou `gpt-6-luna`) e o 30 avisa o Jean; cada resposta soma o gasto (`ml.somar_uso`, o aviso dos
-80% saiu pela DEC-161). Outro erro do Claude, depois de 2 tentativas, faz a OpenAI responder só aquela mensagem, com o
-aviso no máximo uma vez por dia (DEC-160). **Com a reserva ligada, toda chamada vai direto à OpenAI; só o 05 tenta o Claude**, de hora
-em hora, com uma chamada mínima ao Haiku 5.5, e, quando ele responde, desliga a reserva e avisa. Se a OpenAI também
-falhar (o erro de limite de gasto, ou fora do ar depois das novas tentativas), a mensagem que chegou fica marcada "sem
-resposta da IA", a IA fica parada no `estado_geral` (`ml.marcar_ia_parada`, que avisa uma vez) e o 05 a manda de novo
-ao 21 quando uma das duas voltar. O pedido leva o manual e o briefing como instrução e só aquela conversa dentro de um bloco marcado
+OpenAI (`gpt-transcribe`, credencial "OpenAI (áudio e reserva)"), sem guardar o áudio. **A reserva** (DEC-687) é outro
+modelo do Claude: depois de 2 erros que não são de crédito, ele responde só aquela mensagem, com o aviso no máximo uma vez por dia (DEC-160). Quando
+o crédito acaba, a chave não vale ou os dois modelos estão fora, a mensagem que chegou fica marcada "sem resposta da IA", a IA fica parada no
+`estado_geral` (`ml.marcar_ia_parada`, que avisa uma vez) e o 05, de hora em hora, tenta o Claude e, na volta, manda a mensagem de novo ao 21.
+Cada resposta soma o gasto (`ml.somar_uso`; o aviso dos 80% saiu pela DEC-161). O pedido leva o manual e o briefing como instrução e só aquela conversa dentro de um bloco marcado
 como conteúdo de terceiro (trava 23); nunca dados do Jean (trava 4). O 40 recebe só os campos extraídos e a comparação feita pela função do banco (trava 10).
 
 **Os comandos e a leitura no Claude** (DEC-628, que substituiu os dois conectores da DEC-066 e os endereços da DEC-071):

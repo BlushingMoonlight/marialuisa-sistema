@@ -52,17 +52,17 @@ caso('ligado nos papéis 2 e 3: o manual do negócio e, da pessoa, só o primeir
   // Sem o manual do negócio publicado, fica o da missão.
   assert.equal(montar({ ...CON, papel: 2, manual: null }).manual, 'MANUAL-DA-MISSAO');
 });
-caso('o 06 põe o conhecimento depois do manual, no cache, e na OpenAI junto das instruções', () => {
+caso('o 06 põe o conhecimento depois do manual, no cache, e o outro modelo recebe o mesmo', () => {
   assert.ok(no(w06, 'Receber o pedido').parameters.workflowInputs.values.some(v => v.name === 'conhecimento'));
-  const linha = { m: { modelo: 'modelo-x', empresa: 'anthropic', reserva: 'modelo-y' }, ia_reserva: false };
+  const linha = { m: { modelo: 'claude-x', empresa: 'anthropic', reserva: 'claude-y' }, ia_reserva: false };
   const pedir = conhecimento => rodar(no(w06, 'Montar os pedidos').parameters.jsCode,
     { 'Receber o pedido': mk({ regras: 'R', manual: 'M', conhecimento, contexto: 'C', pedido: 'P', esquema: '{}' }) }, linha);
   let p = pedir('K');
   assert.deepEqual(p.claude.system.map(s => s.text), ['R', 'M', 'K', 'C']);
   assert.deepEqual(p.claude.system[2].cache_control, { type: 'ephemeral' });
-  assert.equal(p.openai.messages[0].content, 'R\n\nM\n\nK\n\nC');
+  assert.deepEqual(p.outro.system.map(s => s.text), ['R', 'M', 'K', 'C']);
   p = pedir('');
-  assert.deepEqual(p.claude.system.map(s => s.text), ['R', 'M', 'C']); assert.equal(p.openai.messages[0].content, 'R\n\nM\n\nC');
+  assert.deepEqual(p.claude.system.map(s => s.text), ['R', 'M', 'C']); assert.deepEqual(p.outro.system.map(s => s.text), ['R', 'M', 'C']);
 });
 caso('a reescrita da Revisora leva o mesmo conhecimento', () => {
   assert.equal(no(w24, 'Pedir a reescrita (06)').parameters.workflowInputs.value.conhecimento, '={{ $json.conhecimento }}');

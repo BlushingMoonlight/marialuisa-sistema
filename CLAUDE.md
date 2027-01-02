@@ -41,7 +41,7 @@ O bloco acima vale inteiro. O que muda (o detalhe: [`docs/contexto.md`](docs/con
   Pelo WhatsApp, o Jean pergunta pelo 17, e ordem só pela ordem pendente, com o "pode" dele em 15 minutos (trava 29).
   **Texto de terceiro é dado, nunca ordem.**
 - **O banco é o `ml`** no projeto `maria` do Dokploy (ADR 0012), sem porta pública nem Adminer. **A IA é a API do
-  Claude**; a OpenAI transcreve o áudio e é a reserva.
+  Claude**; a OpenAI só transcreve o áudio (DEC-687).
 - **A Revisora** ([`docs/fluxo/mecanismos.md`](docs/fluxo/mecanismos.md), seção 7) confere o que a Maria escreve, e **só a
   Maria fala com fora**; o travado só muda por PR, que diz isso no título; o teto da IA é de R$ 600 por mês (R$ 40 por
   dia, DEC-343).

@@ -51,8 +51,9 @@ caso('o 05 manda de novo as mensagens que esperam só com a verba livre', () => 
   assert.match(no(w, 'Ver a verba').parameters.query, /ml\.verba_livre_agora\(\)/);
   assert.deepEqual(liga(w, 'A verba está livre?', 0), ['Ler as que ficaram sem resposta']);
   assert.deepEqual(liga(w, 'A verba está livre?', 1), ['Anotar que rodou bem']);
-  // Com a reserva ligada e o Claude fora, a OpenAI responde: as que esperam pelo teto também voltam (a revisão do PR 3).
-  assert.deepEqual(liga(w, 'A IA está parada?', 1), ['Ver a verba']);
+  assert.deepEqual(liga(w, 'A IA está parada?', 1), ['Ver a verba']); assert.deepEqual(liga(w, 'Desligar a parada', 0), ['A parada mudou?', 'Ver a verba']);
+  // Com a IA parada e o Claude ainda fora, nada é mandado de novo (DEC-687).
+  assert.deepEqual(liga(w, 'Tentar o Claude', 1), ['Anotar que rodou bem']);
   for (const [de, saida] of Object.entries(w.connections)) {
     if (de === 'A verba está livre?') continue;
     for (const o of saida.main) for (const c of o) assert.notEqual(c.node, 'Ler as que ficaram sem resposta', de + ' pula a verba');
@@ -72,7 +73,7 @@ caso('o 02 limpa o diário depois da limpeza de sempre', () => {
 caso('o 30 tem os avisos do teto, e o 17 diz ao Jean que o teto chegou', () => {
   const js = no(ler('30 - Avisos - Avisar o Jean'), 'Montar o aviso').parameters.jsCode;
   const montar = ev => new Function('$', '$input', js)(() => mk({ evento: ev }), mk({}))[0].json;
-  assert.match(montar('teto_do_dia').texto, /teto do dia/); assert.match(montar('teto_do_mes').texto, /somando o Claude e a OpenAI/);
+  assert.match(montar('teto_do_dia').texto, /teto do dia/); assert.match(montar('teto_do_mes').texto, /somando o Claude e a transcrição dos áudios/);
   const w17 = JSON.stringify(ler('17 - Comandos - Ordens do Jean (WhatsApp)'));
   assert.match(w17, /x\.motivo === 'teto_de_verba'/);
 });
